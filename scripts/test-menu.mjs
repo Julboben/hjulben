@@ -76,14 +76,9 @@ const PAGE_HELPERS = `
   };`;
 const page = async expression => evaluate(`(async () => { ${expression} })()`);
 
-// --- A first visit leads to Start riding: Trails waits for a rider, unless
-// there are trails of one's own (the dev server's custom ones, say).
+// --- A first visit leads to Start riding: Trails waits for a rider.
 await load(1280, 800, 2);
-const firstVisit = await evaluate(`(async () => {
-  const { customTrailEntries } = await import('/js/trails.js');
-  return { trails: !document.getElementById('menu-trails').hidden, own: customTrailEntries.length > 0 };
-})()`);
-check('a first visit shows Trails only for trails of one\'s own', firstVisit.trails === firstVisit.own, JSON.stringify(firstVisit));
+check('a first visit leaves Trails for when there is a rider', await evaluate(`document.getElementById('menu-trails').hidden`));
 // From here on there is a rider.
 await evaluate(`(async () => {
   const storage = await import('/js/storage.js'), { trails } = await import('/js/trails.js');

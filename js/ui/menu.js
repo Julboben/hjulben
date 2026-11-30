@@ -1013,9 +1013,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       $('active-save-title').textContent = hasSave ? trails[session.unlockedTrail].name : '';
       $('active-save-progress').textContent = hasSave ? session.saveGame.name + ' · ' + (session.unlockedTrail + 1) + ' / ' + trails.length + ' trails' : '';
     }
-    // A first visit leads to Start riding; trails of one's own, such as one
-    // opened from a share link, can still be ridden without a rider.
-    $('menu-trails').hidden = !hasSave && customTrailEntries.length === 0;
+    // A first visit leads to Start riding; trails saved in this browser, such
+    // as one opened from a share link, can still be ridden without a rider.
+    $('menu-trails').hidden = !hasSave && !customTrailEntries.some(entry => entry.storage === 'browser');
     $('menu-continue').hidden = !hasSave && !behind;
     $('menu-first-ride').hidden = hasSave;
     $('menu-first-ride').classList.toggle('menu-action-primary', !behind);
