@@ -330,16 +330,18 @@ const placed = `
   const inHead = id => Boolean(document.getElementById(id).closest('.menu-view-head'));
   const startsInHead = () => Boolean(document.querySelector('.menu-selected')?.closest('.menu-view-head'));
   t.click('menu-garage'); await t.frames(3);
-  const garage = { view: t.view(), inHead: inHead('save-look'), pinned: getComputedStyle(document.querySelector('#save-look').closest('.look-actions')).position === 'fixed', startsInHead: startsInHead() };
+  const garage = { view: t.view(), inHead: inHead('save-look'), pinned: getComputedStyle(document.querySelector('#save-look').closest('.action-bar')).position === 'fixed', startsInHead: startsInHead() };
   t.click('menu-garage'); await t.frames(2);
   t.click('menu-settings'); await t.frames(3);
   const settings = { view: t.view(), reset: inHead('reset-settings'), credits: inHead('show-credits'), about: !document.getElementById('settings-about').hidden, startsInHead: startsInHead() };
-  return { garage, settings };`;
+  const leads = { next: inHead('new-save-next'), status: inHead('save-status'), ride: inHead('how-ride'), pinned: getComputedStyle(document.getElementById('new-save-next-bar')).position === 'fixed' };
+  return { garage, settings, leads };`;
 await load(1280, 800, 2);
 await evaluate(PAGE_HELPERS);
 const wideScreens = await page(placed);
 check('wide: the Garage\'s buttons sit in its head', wideScreens.garage.view === 'look' && wideScreens.garage.inHead && !wideScreens.garage.pinned, JSON.stringify(wideScreens.garage));
 check('wide: and Settings\' Reset and Credits, without the About heading', wideScreens.settings.view === 'settings' && wideScreens.settings.reset && wideScreens.settings.credits && !wideScreens.settings.about, JSON.stringify(wideScreens.settings));
+check('wide: a new rider\'s Next, with its status, and How to play\'s Let\'s Ride sit in their heads', wideScreens.leads.next && wideScreens.leads.status && wideScreens.leads.ride && !wideScreens.leads.pinned, JSON.stringify(wideScreens.leads));
 check('wide: the screens start on what they show, past those buttons', !wideScreens.garage.startsInHead && !wideScreens.settings.startsInHead, JSON.stringify(wideScreens));
 // Changelog, in the column beside the Garage, asks first about an unsaved look.
 const guarded = await page(`
@@ -355,6 +357,7 @@ await load(390, 844);
 await evaluate(PAGE_HELPERS);
 const phoneScreens = await page(placed);
 check('phone: the Garage\'s buttons make a bar along the bottom', phoneScreens.garage.view === 'look' && !phoneScreens.garage.inHead && phoneScreens.garage.pinned, JSON.stringify(phoneScreens.garage));
+check('phone: and a new rider\'s Next and Let\'s Ride make one too', !phoneScreens.leads.next && !phoneScreens.leads.status && !phoneScreens.leads.ride && phoneScreens.leads.pinned, JSON.stringify(phoneScreens.leads));
 check('phone: and Reset and Credits stay in Settings', !phoneScreens.settings.reset && !phoneScreens.settings.credits && phoneScreens.settings.about, JSON.stringify(phoneScreens.settings));
 
 // --- Continue leads on to the next trail not yet finished, not back to the

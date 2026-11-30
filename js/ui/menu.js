@@ -256,7 +256,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (loadSeenHowTo() || hasRidden()) { ride(); return; }
     showView('how');
     rideAfterHowTo = ride;
-    $('how-ride').hidden = false;
+    $('how-ride-bar').hidden = false;
     requestAnimationFrame(() => selectControl($('how-ride')));
   }
 
@@ -445,13 +445,16 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   garage.actions.append($('save-look'));
 
   // Buttons for the whole of a screen, which wide screens put in its head,
-  // beside the ✕, in reach however far it scrolls: a customizer's (Random,
-  // Undo, Redo and its Save) and Settings' Reset and Credits. Narrower
-  // windows keep them where the page has them, which for a customizer's is
-  // under the looks, and phones pin those to the bottom (see .look-actions).
+  // beside the ✕, in reach however far it scrolls: the action bars (a
+  // customizer's Random, Undo, Redo and its Save, a new rider's Next and How
+  // to play's Let's Ride), with the new rider's status under them, and
+  // Settings' Reset and Credits. Narrower windows keep them where the page
+  // has them, which pins the action bars to the bottom (see .action-bar).
   // By button: its screen, and where it goes back to.
   const HEAD_BUTTONS = [
     [garage.actions, 'menu-look-view'], [creator.actions, 'menu-save-view'],
+    [$('new-save-next-bar'), 'menu-save-view'], [$('save-status'), 'menu-save-view'],
+    [$('how-ride-bar'), 'menu-how-view'],
     [$('reset-settings'), 'menu-settings-view'], [$('show-credits'), 'menu-settings-view'],
   ].map(([button, view]) => ({ button, view, parent: button.parentElement, before: button.nextSibling }));
   function placeHeadButtons() {
@@ -472,6 +475,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('new-save-identity-step').hidden = step !== 1;
     $('new-save-style-step').hidden = step !== 2;
     creator.actions.hidden = step !== 2;
+    $('new-save-next-bar').hidden = step !== 1;
     $('new-save-step-1').classList.toggle('active', step === 1);
     $('new-save-step-2').classList.toggle('active', step === 2);
     $('new-save-title').textContent = step === 1 ? 'Who are you?' : 'Pick your style';
@@ -1154,7 +1158,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     viewButton(view)?.setAttribute('aria-current', 'page');
     // Opened by hand, How to play has no ride waiting; either way it has been seen.
     rideAfterHowTo = null;
-    $('how-ride').hidden = true;
+    $('how-ride-bar').hidden = true;
     if (view === 'how') { syncHowTo(); saveSeenHowTo(); }
     syncBell();
     // Previews waiting for this screen paint now, or once it has slid in

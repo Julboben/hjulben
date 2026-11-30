@@ -237,7 +237,7 @@ export function createCustomizer(root, {
   const colors = colorSection();
   const extraColors = colorSection();
 
-  const actions = element('div', 'look-actions');
+  const actions = element('div', 'action-bar');
   const shuffle = element('button', 'menu-back look-random');
   shuffle.type = 'button';
   shuffle.dataset.iconBefore = 'dice';

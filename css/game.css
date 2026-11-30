@@ -1916,6 +1916,9 @@ h2 {
     z-index: 20;
     inset: 0;
     overflow: hidden;
+    /* Bars pinned to the bottom (.action-bar) pin to the menu's frame, which
+       is smaller than the window beside a phone's. */
+    contain: layout;
     background: var(--color-paper);
     &::after {
         content: "";
@@ -1936,10 +1939,10 @@ h2 {
 }
 .menu-scroll {
     /* The heights of the bar the title shrinks into away from home and of the
-       look buttons' bar on phones, and the notch and home indicator that bars
-       reach under there. */
+       action bar pinned at the bottom (.action-bar), and the notch and home
+       indicator that bars reach under. */
     --menu-bar: 76px;
-    --look-actions-bar: 72px;
+    --action-bar: 72px;
     --menu-inset-top: 0px;
     --menu-inset-bottom: 0px;
     position: absolute;
@@ -1955,16 +1958,6 @@ h2 {
             calc(14px + env(safe-area-inset-right, 0px))
             calc(24px + var(--menu-inset-bottom))
             calc(14px + env(safe-area-inset-left, 0px));
-        /* Room for the look buttons pinned at the bottom (.look-actions),
-           so the last looks and a picked control scroll clear of them. */
-        &:has(.look-actions:not([hidden], [hidden] *)) {
-            padding-bottom: calc(
-                24px + var(--look-actions-bar) + var(--menu-inset-bottom)
-            );
-            scroll-padding-bottom: calc(
-                var(--look-actions-bar) + var(--menu-inset-bottom) + 12px
-            );
-        }
     }
     @media (max-width: 520px), (max-height: 500px) {
         --menu-bar: 64px;
@@ -1976,6 +1969,16 @@ h2 {
             padding-top: 0;
             scroll-padding-top: calc(
                 var(--menu-bar) + var(--menu-inset-top) + 12px
+            );
+        }
+        /* Room for the action bar pinned at the bottom, so the end of the
+           screen and a picked control scroll clear of it. */
+        &:has(.action-bar:not([hidden], [hidden] *)) {
+            padding-bottom: calc(
+                24px + var(--action-bar) + var(--menu-inset-bottom)
+            );
+            scroll-padding-bottom: calc(
+                var(--action-bar) + var(--menu-inset-bottom) + 12px
             );
         }
     }
@@ -2266,7 +2269,10 @@ h2 {
         @media (prefers-reduced-motion: reduce) {
             animation: none;
         }
+        /* Over the body, which a status under the head's buttons overlaps. */
         & > .menu-view-head {
+            position: relative;
+            z-index: 1;
             flex: none;
             margin-bottom: 16px;
         }
@@ -3393,7 +3399,23 @@ h2 {
 .look-colors.disabled .look-chips {
     opacity: 0.35;
 }
-.look-actions {
+/* The buttons a screen leads on to: a customizer's, a new rider's Next and
+   How to play's Let's Ride. Short of the wide layout, which puts them in the
+   head beside the ✕ (see placeHeadButtons in js/ui/menu.js), they are pinned
+   in a bar along the bottom of the menu, over a phone's home indicator, lined
+   up with the screen's column above. */
+.action-bar,
+.action-bar-status {
+    --action-bar-left: max(
+        calc(14px + env(safe-area-inset-left, 0px)),
+        calc((100% - 560px) / 2)
+    );
+    --action-bar-right: max(
+        calc(14px + env(safe-area-inset-right, 0px)),
+        calc((100% - 560px) / 2)
+    );
+}
+.action-bar {
     display: flex;
     align-items: stretch;
     gap: 8px;
@@ -3409,33 +3431,45 @@ h2 {
         cursor: default;
         box-shadow: none;
     }
-    /* Phones pin the buttons in a bar along the bottom of the screen, over
-       the home indicator, lined up with the column of looks above. */
-    @media (max-width: 760px) {
+    @media not all and (min-width: 1080px) and (min-height: 760px) {
         position: fixed;
         z-index: 3;
         inset: auto 0 0;
         box-sizing: border-box;
-        height: calc(var(--look-actions-bar) + var(--menu-inset-bottom));
-        padding: 12px
-            max(
-                calc(14px + env(safe-area-inset-right, 0px)),
-                calc((100% - 560px) / 2)
-            )
-            calc(12px + var(--menu-inset-bottom))
-            max(
-                calc(14px + env(safe-area-inset-left, 0px)),
-                calc((100% - 560px) / 2)
-            );
+        height: calc(var(--action-bar) + var(--menu-inset-bottom));
+        padding: 12px var(--action-bar-right)
+            calc(12px + var(--menu-inset-bottom)) var(--action-bar-left);
         border-top: 3px solid var(--color-shadow);
         background: var(--color-shell);
     }
 }
-/* Wide screens put them in the head, beside the ✕ (see placeHeadButtons in
-   js/ui/menu.js). */
-.menu-view-head > .look-actions .primary {
+.menu-view-head > .action-bar .primary {
     flex: none;
     width: auto;
+}
+/* What came of the bar's buttons, such as a passkey that failed, where the
+   rider is looking: just above the pinned bar, or under the head's buttons. */
+.action-bar-status {
+    @media not all and (min-width: 1080px) and (min-height: 760px) {
+        position: fixed;
+        z-index: 3;
+        inset: auto 0 calc(var(--action-bar) + var(--menu-inset-bottom));
+        margin: 0;
+        padding: 10px var(--action-bar-right) 10px var(--action-bar-left);
+        border-top: 3px solid var(--color-shadow);
+        background: var(--color-shell);
+    }
+    .menu-view-head > & {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        max-width: 380px;
+        margin: 0;
+        padding: 8px 12px;
+        border: 1px solid var(--color-border);
+        background: var(--color-shell);
+        box-shadow: var(--shadow-pixel);
+    }
 }
 .look-history,
 .look-random {
@@ -3558,17 +3592,6 @@ h2 {
             color: var(--color-text);
         }
     }
-}
-.create-save-button {
-    margin-top: 16px;
-}
-/* Before a first ride: stays in view while the cards scroll past. */
-.menu-action.how-ride {
-    position: sticky;
-    z-index: 1;
-    bottom: 0;
-    width: 100%;
-    margin-top: 14px;
 }
 .how-grid {
     display: grid;
