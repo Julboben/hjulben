@@ -112,6 +112,18 @@ function icon(name) {
   return node;
 }
 
+/**
+ * The rider's gender symbol in a box tinted blue or pink, hidden from screen
+ * readers: the name or label beside it says the gender.
+ */
+export function genderBadge(gender) {
+  const badge = element('span', 'gender-badge');
+  badge.dataset.gender = gender;
+  badge.setAttribute('aria-hidden', 'true');
+  badge.append(icon(gender));
+  return badge;
+}
+
 /** A section heading: a title, and a note on the right. */
 function sectionHead() {
   const head = element('div', 'look-section-head');
@@ -551,7 +563,7 @@ export function createIdentityPicker(root, { paint, previewKey, onChange = () =>
   function render() {
     genders.replaceChildren(...itemsForSlot('gender').map(item => {
       const option = radio('look-gender', identity.gender === item.id, item.name);
-      option.append(icon(item.id), element('b', '', item.name.toUpperCase()));
+      option.append(genderBadge(item.id), element('b', '', item.name.toUpperCase()));
       option.addEventListener('click', () => set({ gender: item.id }));
       return option;
     }));

@@ -9,7 +9,7 @@ import {
   restoreOnlineSave, linkSave, readGhost, saveLook, saveGhostMode, adoptGhostSetting, loadSeenVersion, saveSeenVersion, loadSeenHowTo, saveSeenHowTo, applyCloudSave, clearSaveToken, hasNisse
 } from '../storage.js';
 import { DEFAULT_LOOK, itemsForSlot, keepIdentity, lookKey, lookParts, randomLook, sameLook, starterLook } from '../cosmetics.js';
-import { createCustomizer, createIdentityPicker, drawLook } from './customizer.js';
+import { createCustomizer, createIdentityPicker, drawLook, genderBadge } from './customizer.js';
 import { ONLINE_LEADERBOARD_EVENT, ONLINE_STANDINGS_EVENT, boardStatus, isOnlineBoardLoading, isOnlineTrail, fetchRiderGhost, settledWorldGhost, refreshOnlineBoard, onlineBoardStanding, myStanding, refreshMyStandings, queuePendingRun, flushPendingRuns, dropPendingRuns } from '../online-leaderboard.js';
 import { registerRider, loginRider, deleteRider, accountErrorText, passkeysSupported, queueSaveSync, fetchCloudSave, fetchNotifications } from '../account.js';
 import { NOTIFICATIONS_EVENT, lastNoticeId, markRead, notificationsFor, notify, setLastNoticeId, unreadCount } from '../notifications.js';
@@ -346,19 +346,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     paintPreview(portrait, sceneKey('avatar', lookKey(look)), image => drawLook(image, look, 'head'));
     avatar.append(portrait);
     return avatar;
-  }
-
-  // The rider's gender symbol in a small box tinted blue or pink, before or
-  // after their name; the name's own text says the gender to screen readers.
-  function genderBadge(gender) {
-    const badge = document.createElement('span');
-    badge.className = 'save-gender';
-    badge.dataset.gender = gender;
-    badge.setAttribute('aria-hidden', 'true');
-    const symbol = document.createElement('span');
-    symbol.dataset.icon = gender;
-    badge.append(symbol);
-    return badge;
   }
 
   function drawActiveSaveIllustration() {

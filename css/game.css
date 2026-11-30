@@ -2517,9 +2517,9 @@ h2 {
     align-items: center;
     gap: 6px;
 }
-/* The rider's gender symbol before their name, in blue or pink, in a box
-   washed and edged in the same colour. */
-.save-gender {
+/* The rider's gender symbol, in blue or pink, in a box washed and edged in
+   the same colour: small beside their name, larger in the gender picker. */
+.gender-badge {
     --px: 1px;
     flex: none;
     padding: 3px;
@@ -3579,7 +3579,6 @@ h2 {
     gap: 8px;
 }
 .look-gender {
-    --px: 3px;
     min-height: 54px;
     display: flex;
     align-items: center;
@@ -3590,6 +3589,10 @@ h2 {
     color: var(--color-text);
     font-size: var(--text-lg);
     letter-spacing: 1.5px;
+}
+.look-gender .gender-badge {
+    --px: 3px;
+    padding: 5px;
 }
 .look-gender:not([aria-checked="true"]):hover,
 .look-chip:not([aria-checked="true"]):not(:disabled):hover,
