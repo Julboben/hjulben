@@ -465,7 +465,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('new-save-next-bar').hidden = step !== 1;
     for (const shown of [1, 2]) {
       const tab = $('new-save-step-' + shown);
-      tab.classList.toggle('active', step === shown);
       if (step === shown) tab.setAttribute('aria-current', 'step');
       else tab.removeAttribute('aria-current');
     }
