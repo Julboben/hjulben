@@ -535,7 +535,8 @@ export function createIdentityPicker(root, { paint, previewKey, onChange = () =>
   const genderSection = element('section', 'look-section');
   const genderHead = sectionHead();
   genderHead.title.textContent = 'GENDER';
-  const genders = element('div', 'look-genders');
+  const genders = element('div', 'setting-options');
+  genders.style.setProperty('--options', '2');
   genders.setAttribute('role', 'radiogroup');
   genders.setAttribute('aria-label', 'Gender');
   genderSection.append(genderHead.head, genders);
@@ -562,7 +563,7 @@ export function createIdentityPicker(root, { paint, previewKey, onChange = () =>
 
   function render() {
     genders.replaceChildren(...itemsForSlot('gender').map(item => {
-      const option = radio('look-gender', identity.gender === item.id, item.name);
+      const option = radio('setting-option look-gender', identity.gender === item.id, item.name);
       option.append(genderBadge(item.id), element('b', '', item.name.toUpperCase()));
       option.addEventListener('click', () => set({ gender: item.id }));
       return option;

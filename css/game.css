@@ -1857,7 +1857,8 @@ h2 {
     font-size: var(--text-md);
     font-weight: var(--weight-heavy);
     text-transform: uppercase;
-    &[aria-pressed="true"] {
+    &[aria-pressed="true"],
+    &[aria-checked="true"] {
         background: var(--color-accent);
         color: var(--color-accent-ink);
     }
@@ -3335,8 +3336,7 @@ h2 {
     }
 }
 .look-option[aria-checked="true"],
-.look-chip[aria-checked="true"],
-.look-gender[aria-checked="true"] {
+.look-chip[aria-checked="true"] {
     border-color: var(--color-accent);
     background: var(--color-option-checked);
     outline: 2px solid var(--color-accent);
@@ -3577,28 +3577,22 @@ h2 {
         color: var(--color-accent);
     }
 }
-.look-genders {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-}
+/* The gender choices: the menu's two-way switch, each half with the rider's
+   badge. On the picked half the badge sits on the ink colour, so its blue or
+   pink stays clear of the orange. */
 .look-gender {
-    min-height: 54px;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
-    border: 1px solid var(--color-border);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font-size: var(--text-lg);
-    letter-spacing: 1.5px;
+    & .gender-badge {
+        --px: 2px;
+        padding: 4px;
+    }
+    &[aria-checked="true"] .gender-badge {
+        background: var(--color-accent-ink);
+    }
 }
-.look-gender .gender-badge {
-    --px: 3px;
-    padding: 5px;
-}
-.look-gender:not([aria-checked="true"]):hover,
 .look-chip:not([aria-checked="true"]):not(:disabled):hover,
 .look-option:not([aria-checked="true"]):not(:disabled):hover {
     background: var(--color-surface-hover);
