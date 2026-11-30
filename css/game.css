@@ -1824,7 +1824,7 @@ h2 {
 .settings-reset {
     justify-self: start;
     margin-top: 6px;
-    .menu-view-head > & {
+    .menu-head-end > & {
         margin: 0;
     }
 }
@@ -3443,9 +3443,35 @@ h2 {
         background: var(--color-shell);
     }
 }
-.menu-view-head > .action-bar .primary {
+.menu-head-end > .action-bar .primary {
     flex: none;
     width: auto;
+}
+/* In the head, a screen's buttons join the ✕ at the end, at its size, so
+   it and the title sit at the same height on every screen. They keep a
+   group's 8px gap, apart from the ✕, and drop under the title together
+   when they don't fit beside it. */
+.menu-head-end {
+    display: contents;
+    @media (min-width: 1080px) and (min-height: 760px) {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 16px;
+        margin-left: auto;
+        .menu-view-head:has(> &) {
+            flex-wrap: wrap;
+            row-gap: 12px;
+        }
+    }
+}
+.menu-head-end > .action-bar > *,
+.menu-head-end > .settings-reset {
+    height: 36px;
+    padding-block: 0;
+}
+.menu-head-end > .settings-reset + .settings-reset {
+    margin-left: -8px;
 }
 /* What came of the bar's buttons, such as a passkey that failed, where the
    rider is looking: just above the pinned bar, or under the head's buttons. */
@@ -3459,7 +3485,7 @@ h2 {
         border-top: 3px solid var(--color-shadow);
         background: var(--color-shell);
     }
-    .menu-view-head > & {
+    .menu-head-end > & {
         position: absolute;
         top: calc(100% + 8px);
         right: 0;

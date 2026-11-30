@@ -460,9 +460,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   function placeHeadButtons() {
     const column = columnLayout();
     for (const { button, view, parent, before } of HEAD_BUTTONS) {
-      const head = $(view).querySelector('.menu-view-head');
-      if (column === (button.parentElement === head)) continue;
-      if (column) head.insertBefore(button, head.querySelector('[data-menu-back]'));
+      const back = $(view).querySelector('.menu-view-head [data-menu-back]');
+      if (column === (button.parentElement === back.parentElement)) continue;
+      if (column) back.before(button);
       else parent.insertBefore(button, before);
     }
     // Credits was all the About section had.

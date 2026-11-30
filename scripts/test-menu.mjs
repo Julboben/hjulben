@@ -361,6 +361,24 @@ const guarded = await page(`
   document.getElementById('look-confirm-discard').click(); await t.frames(2);
   return { asked, view };`);
 check('wide: Changelog asks first about an unsaved look', guarded.asked && guarded.view === 'look', JSON.stringify(guarded));
+// The narrowest wide screen has no room for the style step's buttons beside
+// its title, so they go under it, in one row with the ✕.
+await load(1080, 760);
+await evaluate(PAGE_HELPERS);
+const narrowHead = await page(`
+  t.click('menu-first-ride'); await t.frames(2);
+  document.getElementById('new-save-name').value = 'Tester';
+  t.click('new-save-next'); await t.frames(3);
+  const head = document.querySelector('#menu-save-view .menu-view-head').getBoundingClientRect();
+  const title = document.getElementById('new-save-title').getBoundingClientRect();
+  const boxes = [...document.querySelectorAll('#menu-save-view .menu-head-end button')].filter(button => button.offsetParent).map(button => button.getBoundingClientRect());
+  return {
+    inside: boxes.every(box => box.left >= head.left && box.right <= head.right),
+    apart: boxes.every((box, i) => i === 0 || box.left >= boxes[i - 1].right),
+    oneRow: boxes.every(box => box.top === boxes[0].top),
+    underTitle: boxes[0].top >= title.bottom,
+  };`);
+check('wide: a narrow screen puts the style step\'s buttons under its title, in a row with the ✕', Object.values(narrowHead).every(Boolean), JSON.stringify(narrowHead));
 await load(390, 844);
 await evaluate(PAGE_HELPERS);
 const phoneScreens = await page(placed);
