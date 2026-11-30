@@ -3521,9 +3521,13 @@ h2 {
         cursor: default;
     }
 }
-/* On phones the die alone says it, leaving room for Save Look. */
+/* On phones, and in the head beside the column, the die alone says it,
+   leaving room for Save Look and the title. */
 .look-random-text {
     @media (max-width: 520px) {
+        display: none;
+    }
+    .menu-head-end & {
         display: none;
     }
 }
