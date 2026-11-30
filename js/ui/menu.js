@@ -476,8 +476,12 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('new-save-style-step').hidden = step !== 2;
     creator.actions.hidden = step !== 2;
     $('new-save-next-bar').hidden = step !== 1;
-    $('new-save-step-1').classList.toggle('active', step === 1);
-    $('new-save-step-2').classList.toggle('active', step === 2);
+    for (const shown of [1, 2]) {
+      const tab = $('new-save-step-' + shown);
+      tab.classList.toggle('active', step === shown);
+      if (step === shown) tab.setAttribute('aria-current', 'step');
+      else tab.removeAttribute('aria-current');
+    }
     $('new-save-title').textContent = step === 1 ? 'Who are you?' : 'Pick your style';
     if (step === 2) creator.refresh();
   }
@@ -485,7 +489,10 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   /** Checks the rider name before moving on; false (and a marked field) if it won't do. */
   function checkNewSaveName() {
     const name = cleanRiderName(nameInput.value);
-    if (name && !disallowedNameChars(nameInput.value).length) return name;
+    // Characters that won't do are named as they are typed (see the name's input listener).
+    const bad = disallowedNameChars(nameInput.value).length > 0;
+    if (name && !bad) return name;
+    if (!bad) setStatus('save-status', 'Name your rider first.', true);
     showSaveStep(1);
     nameInput.classList.add('invalid');
     nameInput.focus();
@@ -744,7 +751,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   function goBack() {
     if (closeLookConfirm()) return;
     if (garageUnsaved()) { setLookConfirm(true); return; }
-    if (!$('menu-save-view').hidden && $('new-save-identity-step').hidden) { showSaveStep(1); return; }
     if (!$('menu-save-view').hidden && creatorFromRiders) { showView('riders'); return; }
     if (!$('menu-credits-view').hidden && creditsFrom === 'settings') { syncSettings(); showView('settings'); return; }
     updateDashboard();
@@ -1007,8 +1013,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       $('active-save-title').textContent = hasSave ? trails[session.unlockedTrail].name : '';
       $('active-save-progress').textContent = hasSave ? session.saveGame.name + ' · ' + (session.unlockedTrail + 1) + ' / ' + trails.length + ' trails' : '';
     }
-    $('menu-trails').disabled = !hasSave && customTrailEntries.length === 0
-      && !bonusTrailEntries.some(entry => bonusUnlock(entry).open);
+    // A first visit leads to Start riding; trails of one's own, such as one
+    // opened from a share link, can still be ridden without a rider.
+    $('menu-trails').hidden = !hasSave && customTrailEntries.length === 0;
     $('menu-continue').hidden = !hasSave && !behind;
     $('menu-first-ride').hidden = hasSave;
     $('menu-first-ride').classList.toggle('menu-action-primary', !behind);
@@ -1177,8 +1184,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       if (opener && !opener.hidden) { selectControl(opener); return; }
       const list = controls();
       // A screen starts on what it shows, past the buttons in its head. The
-      // login shortcut is for returning riders, so a new rider starts on the form.
-      selectControl(list.find(button => !button.closest('.menu-view-head') && !button.matches('#save-login-button, #notification-bell')) || list[0]);
+      // login shortcut is for returning riders and the steps for going back
+      // to one, so a new rider starts on the form.
+      selectControl(list.find(button => !button.closest('.menu-view-head, .save-steps') && !button.matches('#save-login-button, #notification-bell')) || list[0]);
     });
   }
 
@@ -2472,12 +2480,15 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     else openTrailPicker();
   });
   document.querySelectorAll('[data-menu-back]').forEach(button => button.addEventListener('click', goBack));
-  $('new-save-next').addEventListener('click', () => {
+  function showStyleStep() {
     if (!checkNewSaveName()) return;
     setStatus('save-status', '');
     showSaveStep(2);
     $('menu-save-view').scrollIntoView?.({ block: 'start' });
-  });
+  }
+  $('new-save-next').addEventListener('click', showStyleStep);
+  $('new-save-step-2').addEventListener('click', showStyleStep);
+  $('new-save-step-1').addEventListener('click', () => showSaveStep(1));
   $('create-save').addEventListener('click', () => {
     if (accountBusy) return;
     const name = checkNewSaveName();

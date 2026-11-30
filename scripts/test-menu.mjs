@@ -76,6 +76,20 @@ const PAGE_HELPERS = `
   };`;
 const page = async expression => evaluate(`(async () => { ${expression} })()`);
 
+// --- A first visit leads to Start riding: Trails waits for a rider, unless
+// there are trails of one's own (the dev server's custom ones, say).
+await load(1280, 800, 2);
+const firstVisit = await evaluate(`(async () => {
+  const { customTrailEntries } = await import('/js/trails.js');
+  return { trails: !document.getElementById('menu-trails').hidden, own: customTrailEntries.length > 0 };
+})()`);
+check('a first visit shows Trails only for trails of one\'s own', firstVisit.trails === firstVisit.own, JSON.stringify(firstVisit));
+// From here on there is a rider.
+await evaluate(`(async () => {
+  const storage = await import('/js/storage.js'), { trails } = await import('/js/trails.js');
+  storage.createSave(0, {}, trails.length, 'Tester');
+})()`);
+
 // --- A wide window: the column layout ------------------------------------
 await load(1280, 800, 2);
 await evaluate(PAGE_HELPERS);
@@ -158,11 +172,10 @@ check('phone: Trails replaces home\'s buttons', phone.view === 'trails' && !phon
 check('phone: Back brings them back', phone.back === 'home' && phone.homeAgain, JSON.stringify(phone));
 
 // --- Continue: flying from the backdrop into the ride ------------------------
-// A rider who has seen How to play, so Continue starts their next trail,
-// the one the backdrop shows.
+// The rider has seen How to play, so Continue starts their next trail, the
+// one the backdrop shows.
 await evaluate(`(async () => {
-  const storage = await import('/js/storage.js'), { trails } = await import('/js/trails.js');
-  storage.createSave(0, {}, trails.length, 'Tester');
+  const storage = await import('/js/storage.js');
   storage.saveSeenHowTo();
 })()`);
 await load(1280, 800, 2);
@@ -359,6 +372,27 @@ const phoneScreens = await page(placed);
 check('phone: the Garage\'s buttons make a bar along the bottom', phoneScreens.garage.view === 'look' && !phoneScreens.garage.inHead && phoneScreens.garage.pinned, JSON.stringify(phoneScreens.garage));
 check('phone: and a new rider\'s Next and Let\'s Ride make one too', !phoneScreens.leads.next && !phoneScreens.leads.status && !phoneScreens.leads.ride && phoneScreens.leads.pinned, JSON.stringify(phoneScreens.leads));
 check('phone: and Reset and Credits stay in Settings', !phoneScreens.settings.reset && !phoneScreens.settings.credits && phoneScreens.settings.about, JSON.stringify(phoneScreens.settings));
+
+// --- A new rider's steps: Next asks for a name, the steps lead to each
+// other, and Back leaves the creator from either.
+const steps = await page(`
+  const step = () => document.getElementById('new-save-identity-step').hidden ? 2 : 1;
+  t.click('menu-first-ride'); await t.frames(2);
+  t.click('new-save-next'); await t.frames(1);
+  const unnamed = { step: step(), status: document.getElementById('save-status').textContent };
+  const name = document.getElementById('new-save-name');
+  name.value = 'Tester';
+  name.dispatchEvent(new Event('input', { bubbles: true }));
+  t.click('new-save-step-2'); await t.frames(1);
+  const forward = step();
+  t.click('new-save-step-1'); await t.frames(1);
+  const backward = step();
+  t.click('new-save-next'); await t.frames(1);
+  document.querySelector('#menu-save-view [data-menu-back]').click(); await t.frames(2);
+  return { unnamed, forward, backward, left: t.view() };`);
+check('a new rider\'s Next without a name asks for one', steps.unnamed.step === 1 && steps.unnamed.status !== '', JSON.stringify(steps.unnamed));
+check('and its steps lead to each other', steps.forward === 2 && steps.backward === 1, JSON.stringify(steps));
+check('and Back leaves the creator from its second step', steps.left === 'home', steps.left);
 
 // --- Continue leads on to the next trail not yet finished, not back to the
 // one opened last.
