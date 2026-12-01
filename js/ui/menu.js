@@ -9,7 +9,7 @@ import {
   restoreOnlineSave, linkSave, readGhost, saveLook, saveGhostMode, adoptGhostSetting, loadSeenVersion, saveSeenVersion, loadSeenHowTo, saveSeenHowTo, applyCloudSave, clearSaveToken, hasNisse
 } from '../storage.js';
 import { DEFAULT_LOOK, itemsForSlot, keepIdentity, lookKey, lookParts, randomLook, sameLook, starterLook } from '../cosmetics.js';
-import { createCustomizer, createIdentityPicker, drawLook } from './customizer.js';
+import { createCustomizer, createIdentityPicker, drawLook, genderBadge } from './customizer.js';
 import { ONLINE_LEADERBOARD_EVENT, ONLINE_STANDINGS_EVENT, boardStatus, isOnlineBoardLoading, isOnlineTrail, fetchRiderGhost, settledWorldGhost, refreshOnlineBoard, onlineBoardStanding, myStanding, refreshMyStandings, queuePendingRun, flushPendingRuns, dropPendingRuns } from '../online-leaderboard.js';
 import { registerRider, loginRider, deleteRider, accountErrorText, passkeysSupported, queueSaveSync, fetchCloudSave, fetchNotifications } from '../account.js';
 import { NOTIFICATIONS_EVENT, lastNoticeId, markRead, notificationsFor, notify, setLastNoticeId, unreadCount } from '../notifications.js';
@@ -17,7 +17,7 @@ import { isSandbox } from '../local-store.js';
 import { loadTheme, onThemeChange, setTheme } from '../theme.js';
 import { NAME_HINT, disallowedNameChars } from '../rider-name.js';
 import { RIDE_VERSION } from '../ride.js';
-import { normalizeAuthor, normalizeTrail, validateTrail, medalFor } from '../trail-schema.js';
+import { normalizeAuthor, normalizeTrail, validateTrail, medalFor, MEDALS } from '../trail-schema.js';
 import { ACTION_LABELS, keyLabel } from '../input.js';
 import { createGamepadDiagram } from './gamepad-diagram.js';
 import { createMenuScene } from './menu-scene.js';
@@ -28,7 +28,7 @@ import { RELEASES } from '../changelog.js';
 import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, statProgressText } from '../achievements.js';
 import {
   $, session, reducedMotion, DEFAULT_BINDINGS, DEFAULT_PREFERENCES, sanitizePreferences,
-  leaderboardTrails, trailKey, nisseKey, trailMarker, runTimeText, bonusUnlock, lookOwner, riderLook, lookItemHint, progressOf, unlockedOf,
+  leaderboardTrails, trailKey, nisseKey, trailMarker, timeText, runTimeText, bonusUnlock, isRankedSource, lookOwner, riderLook, lookItemHint, progressOf, unlockedOf,
   lookItemProgress, unseenGear, markGearSeen, garageRoom, ghostMode
 } from '../state.js';
 
@@ -256,7 +256,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (loadSeenHowTo() || hasRidden()) { ride(); return; }
     showView('how');
     rideAfterHowTo = ride;
-    $('how-ride').hidden = false;
+    $('how-ride-bar').hidden = false;
     requestAnimationFrame(() => selectControl($('how-ride')));
   }
 
@@ -348,19 +348,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     return avatar;
   }
 
-  // The rider's gender symbol in a small box tinted blue or pink, before or
-  // after their name; the name's own text says the gender to screen readers.
-  function genderBadge(gender) {
-    const badge = document.createElement('span');
-    badge.className = 'save-gender';
-    badge.dataset.gender = gender;
-    badge.setAttribute('aria-hidden', 'true');
-    const symbol = document.createElement('span');
-    symbol.dataset.icon = gender;
-    badge.append(symbol);
-    return badge;
-  }
-
   function drawActiveSaveIllustration() {
     const canvasElement = $('active-save-bike');
     if (rideBehind()) { drawRideSnapshot(canvasElement); return; }
@@ -445,21 +432,24 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   garage.actions.append($('save-look'));
 
   // Buttons for the whole of a screen, which wide screens put in its head,
-  // beside the ✕, in reach however far it scrolls: a customizer's (Random,
-  // Undo, Redo and its Save) and Settings' Reset and Credits. Narrower
-  // windows keep them where the page has them, which for a customizer's is
-  // under the looks, and phones pin those to the bottom (see .look-actions).
+  // beside the ✕, in reach however far it scrolls: the action bars (a
+  // customizer's Random, Undo, Redo and its Save, a new rider's Next and How
+  // to play's Let's Ride), with the new rider's status under them, and
+  // Settings' Reset and Credits. Narrower windows keep them where the page
+  // has them, which pins the action bars to the bottom (see .action-bar).
   // By button: its screen, and where it goes back to.
   const HEAD_BUTTONS = [
     [garage.actions, 'menu-look-view'], [creator.actions, 'menu-save-view'],
+    [$('new-save-next-bar'), 'menu-save-view'], [$('save-status'), 'menu-save-view'],
+    [$('how-ride-bar'), 'menu-how-view'], [$('leaderboard-ride-bar'), 'menu-leaderboard-view'],
     [$('reset-settings'), 'menu-settings-view'], [$('show-credits'), 'menu-settings-view'],
   ].map(([button, view]) => ({ button, view, parent: button.parentElement, before: button.nextSibling }));
   function placeHeadButtons() {
     const column = columnLayout();
     for (const { button, view, parent, before } of HEAD_BUTTONS) {
-      const head = $(view).querySelector('.menu-view-head');
-      if (column === (button.parentElement === head)) continue;
-      if (column) head.insertBefore(button, head.querySelector('[data-menu-back]'));
+      const back = $(view).querySelector('.menu-view-head [data-menu-back]');
+      if (column === (button.parentElement === back.parentElement)) continue;
+      if (column) back.before(button);
       else parent.insertBefore(button, before);
     }
     // Credits was all the About section had.
@@ -472,8 +462,12 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('new-save-identity-step').hidden = step !== 1;
     $('new-save-style-step').hidden = step !== 2;
     creator.actions.hidden = step !== 2;
-    $('new-save-step-1').classList.toggle('active', step === 1);
-    $('new-save-step-2').classList.toggle('active', step === 2);
+    $('new-save-next-bar').hidden = step !== 1;
+    for (const shown of [1, 2]) {
+      const tab = $('new-save-step-' + shown);
+      if (step === shown) tab.setAttribute('aria-current', 'step');
+      else tab.removeAttribute('aria-current');
+    }
     $('new-save-title').textContent = step === 1 ? 'Who are you?' : 'Pick your style';
     if (step === 2) creator.refresh();
   }
@@ -481,7 +475,10 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   /** Checks the rider name before moving on; false (and a marked field) if it won't do. */
   function checkNewSaveName() {
     const name = cleanRiderName(nameInput.value);
-    if (name && !disallowedNameChars(nameInput.value).length) return name;
+    // Characters that won't do are named as they are typed (see the name's input listener).
+    const bad = disallowedNameChars(nameInput.value).length > 0;
+    if (name && !bad) return name;
+    if (!bad) setStatus('save-status', 'Name your rider first.', true);
     showSaveStep(1);
     nameInput.classList.add('invalid');
     nameInput.focus();
@@ -740,7 +737,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   function goBack() {
     if (closeLookConfirm()) return;
     if (garageUnsaved()) { setLookConfirm(true); return; }
-    if (!$('menu-save-view').hidden && $('new-save-identity-step').hidden) { showSaveStep(1); return; }
     if (!$('menu-save-view').hidden && creatorFromRiders) { showView('riders'); return; }
     if (!$('menu-credits-view').hidden && creditsFrom === 'settings') { syncSettings(); showView('settings'); return; }
     updateDashboard();
@@ -1003,8 +999,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       $('active-save-title').textContent = hasSave ? trails[session.unlockedTrail].name : '';
       $('active-save-progress').textContent = hasSave ? session.saveGame.name + ' · ' + (session.unlockedTrail + 1) + ' / ' + trails.length + ' trails' : '';
     }
-    $('menu-trails').disabled = !hasSave && customTrailEntries.length === 0
-      && !bonusTrailEntries.some(entry => bonusUnlock(entry).open);
+    // A first visit leads to Start riding; trails saved in this browser, such
+    // as one opened from a share link, can still be ridden without a rider.
+    $('menu-trails').hidden = !hasSave && !customTrailEntries.some(entry => entry.storage === 'browser');
     $('menu-continue').hidden = !hasSave && !behind;
     $('menu-first-ride').hidden = hasSave;
     $('menu-first-ride').classList.toggle('menu-action-primary', !behind);
@@ -1154,7 +1151,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     viewButton(view)?.setAttribute('aria-current', 'page');
     // Opened by hand, How to play has no ride waiting; either way it has been seen.
     rideAfterHowTo = null;
-    $('how-ride').hidden = true;
+    $('how-ride-bar').hidden = true;
     if (view === 'how') { syncHowTo(); saveSeenHowTo(); }
     syncBell();
     // Previews waiting for this screen paint now, or once it has slid in
@@ -1173,8 +1170,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       if (opener && !opener.hidden) { selectControl(opener); return; }
       const list = controls();
       // A screen starts on what it shows, past the buttons in its head. The
-      // login shortcut is for returning riders, so a new rider starts on the form.
-      selectControl(list.find(button => !button.closest('.menu-view-head') && !button.matches('#save-login-button, #notification-bell')) || list[0]);
+      // login shortcut is for returning riders and the steps for going back
+      // to one, so a new rider starts on the form.
+      selectControl(list.find(button => !button.closest('.menu-view-head, .save-steps') && !button.matches('#save-login-button, #notification-bell')) || list[0]);
     });
   }
 
@@ -1656,6 +1654,30 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     return heading;
   }
 
+  /**
+   * A trail's medal times, gold first, as a quiet line under its status on a
+   * trail card or the board's trail: the medal `best` won stands out, those
+   * it beat too stay bright and the rest are dimmed.
+   */
+  function medalLadder(medals, best) {
+    const won = best === null ? null : medalFor(medals, best);
+    const list = document.createElement('ul');
+    list.className = 'trail-medals';
+    list.setAttribute('aria-label', 'Medal times');
+    for (const name of MEDALS) {
+      const item = document.createElement('li');
+      item.dataset.name = name;
+      item.classList.toggle('reached', best !== null && best <= medals[name]);
+      if (name === won) item.dataset.medal = name;
+      const spoken = document.createElement('span');
+      spoken.className = 'sr-only';
+      spoken.textContent = name + (name === won ? ' medal, won: ' : ' medal: ');
+      item.append(spoken, timeText(medals[name]));
+      list.append(item);
+    }
+    return list;
+  }
+
   function trailCard({ entry, number, status, best = null, locked = false, kind = 'official', nisse = false, onSelect }) {
     const { trail } = entry;
     const button = document.createElement('button');
@@ -1683,6 +1705,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       bestLabel.dataset.iconAfter = 'medal';
       bestLabel.title = medal + ' medal';
     }
+    if (trail.medals) copy.append(medalLadder(trail.medals, best));
     button.append(preview, numberLabel, copy, bestLabel);
     // Which trails hide a nisse is a secret: the badge only shows once this
     // rider has found it.
@@ -1781,8 +1804,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('leaderboard-offline').hidden = !text;
   }
 
-  /** Whether the player may open a trail, and so watch runs on it. */
-  function canWatch(entry) {
+  /** Whether the player may ride a trail, and so watch runs on it. */
+  function canRide(entry) {
     if (entry.source === 'official') return Boolean(session.saveGame) && officialTrailEntries.indexOf(entry) <= session.unlockedTrail;
     if (entry.source === 'bonus') return bonusUnlock(entry).open;
     return true;
@@ -1805,6 +1828,14 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     return () => fetchRiderGhost(key, run.name, run.time).then(replay => (replay?.physics === RIDE_VERSION ? replay : null));
   }
 
+  // This device's runs carry the save's id. World runs only carry a name,
+  // which is reserved for an online rider, so it is only trusted for one.
+  const isMine = run => Boolean(session.saveGame && (
+    (run.saveId && run.saveId === session.saveGame.createdAt) ||
+    (run.playerId && run.playerId === session.saveGame.playerId) ||
+    (run.name && session.saveGame.token && run.name === session.saveGame.name)
+  ));
+
   /**
    * @param {object | undefined} run
    * @param {number} rank its rank, or its place on the board for an open row
@@ -1823,13 +1854,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       row.append(rankLabel, empty);
       return row;
     }
-    // This device's runs carry the save's id. World runs only carry a name,
-    // which is reserved for an online rider, so it is only trusted for one.
-    const mine = Boolean(session.saveGame && (
-      (run.saveId && run.saveId === session.saveGame.createdAt) ||
-      (run.playerId && run.playerId === session.saveGame.playerId) ||
-      (run.name && session.saveGame.token && run.name === session.saveGame.name)
-    ));
+    const mine = isMine(run);
     row.classList.toggle('mine', mine);
     const avatar = riderAvatar(run.look);
     // The rider's gender before their name, as in the rider list.
@@ -1904,9 +1929,10 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       + (author ? ' · BY ' + author.toUpperCase() : '')
       + (standing?.total ? ' · ' + standing.total + (standing.total === 1 ? ' RIDER' : ' RIDERS') : '')
       + ' · ' + (leaderboardTrail + 1) + ' / ' + trails.length;
-    const watchable = canWatch(entry);
+    const watchable = canRide(entry);
     const row = (run, place) => leaderboardRow(run, run?.rank ?? place, loading, entry, run && watchable ? replayFor(run, key) : null);
-    const rows = Array.from({ length: LEADERBOARD_SIZE }, (_, index) => row(loading ? undefined : runs[index], index + 1));
+    const top = loading ? [] : runs.slice(0, LEADERBOARD_SIZE);
+    const rows = Array.from({ length: LEADERBOARD_SIZE }, (_, index) => row(top[index], index + 1));
     // A rider below the top sees their own row too, between the riders either side.
     const near = standing?.near ?? [];
     if (near.length) {
@@ -1917,9 +1943,50 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       rows.push(gap, ...near.map(run => row(run, run.rank)));
     }
     $('leaderboard-list').replaceChildren(...rows);
+    syncRide(entry);
     // An unreachable world board falls back to this device's runs, and says so.
     const failed = !loading && isOnlineTrail(key) && boardStatus(key) === 'failed';
     showBoardNote(failed ? BOARD_FAILED_NOTE : '');
+  }
+
+  /**
+   * The board's trail shows its medal times, the rider's best among them,
+   * and the screen's RIDE rides it, or says what unlocks it while it is
+   * locked. Without a rider there is nothing to ride with, so no RIDE.
+   */
+  function syncRide(entry) {
+    const save = session.saveGame;
+    const { medals } = entry.trail;
+    const key = trailKey(entry);
+    // A custom trail has no save best: its board keeps every rider's runs on this device.
+    const best = !save ? null
+      : isRankedSource(entry.source) ? readBest(session.activeSaveSlot, key, trails.length)
+      : readLeaderboard(key).find(isMine)?.time ?? null;
+    const copy = $('leaderboard-trail-pick').querySelector('.trail-copy');
+    copy.querySelector('.trail-medals')?.remove();
+    if (medals) copy.append(medalLadder(medals, best));
+    $('leaderboard-ride-bar').hidden = !save || isTrailPickerOpen();
+    if (!save) return;
+    const open = canRide(entry);
+    const button = $('leaderboard-ride');
+    button.disabled = !open;
+    button.dataset.iconBefore = open ? 'flag' : 'lock';
+    button.textContent = open ? 'RIDE' : entry.source === 'bonus' ? bonusUnlock(entry).hint : lockedOfficialHint(entry);
+  }
+
+  /** Finishing the trail before an official one unlocks it. */
+  function lockedOfficialHint(entry) {
+    const index = officialTrailEntries.indexOf(entry) - 1;
+    return 'FINISH ' + trailMarker(index) + ' ' + officialTrailEntries[index].name.toUpperCase() + ' TO UNLOCK';
+  }
+
+  /** Rides the board's trail, from wherever it sits in the career, the bonus trails or the custom ones. */
+  function rideBoardTrail() {
+    const bonusStart = officialTrailEntries.length;
+    const customStart = bonusStart + bonusTrailEntries.length;
+    if (leaderboardTrail < bonusStart) startTrail(leaderboardTrail);
+    else if (leaderboardTrail < customStart) startBonus(leaderboardTrail - bonusStart);
+    else startCustom(leaderboardTrail - customStart);
   }
 
   function stepLeaderboard(direction) {
@@ -1933,6 +2000,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   function setTrailPicker(open) {
     $('leaderboard-picker').hidden = !open;
     $('leaderboard-list').hidden = open;
+    $('leaderboard-ride-bar').hidden = open || !session.saveGame;
     $('menu-leaderboard-view').querySelector('.leaderboard-help').hidden = open;
     $('leaderboard-offline').hidden = open || !$('leaderboard-offline').textContent;
     $('leaderboard-trail-pick').setAttribute('aria-expanded', String(open));
@@ -2075,7 +2143,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('save-mode-help').textContent = online
       ? 'Your name is yours alone on the world leaderboard. Sign in with a passkey (fingerprint, face or device PIN) to back up your progress.'
       : 'Stays in this browser only: no world leaderboard, and clearing site data deletes it. You can take it online later from Riders.';
-    $('create-save').textContent = online ? 'Create Passkey & Ride' : 'Create Save & Ride';
   }
 
   function setNewSaveGhost(mode) {
@@ -2463,17 +2530,21 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   });
   $('leaderboard-prev').addEventListener('click', () => stepLeaderboard(-1));
   $('leaderboard-next').addEventListener('click', () => stepLeaderboard(1));
+  $('leaderboard-ride').addEventListener('click', rideBoardTrail);
   $('leaderboard-trail-pick').addEventListener('click', () => {
     if (isTrailPickerOpen()) closeTrailPicker(true);
     else openTrailPicker();
   });
   document.querySelectorAll('[data-menu-back]').forEach(button => button.addEventListener('click', goBack));
-  $('new-save-next').addEventListener('click', () => {
+  function showStyleStep() {
     if (!checkNewSaveName()) return;
     setStatus('save-status', '');
     showSaveStep(2);
     $('menu-save-view').scrollIntoView?.({ block: 'start' });
-  });
+  }
+  $('new-save-next').addEventListener('click', showStyleStep);
+  $('new-save-step-2').addEventListener('click', showStyleStep);
+  $('new-save-step-1').addEventListener('click', () => showSaveStep(1));
   $('create-save').addEventListener('click', () => {
     if (accountBusy) return;
     const name = checkNewSaveName();

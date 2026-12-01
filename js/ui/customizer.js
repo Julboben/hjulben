@@ -112,6 +112,18 @@ function icon(name) {
   return node;
 }
 
+/**
+ * The rider's gender symbol in a box tinted blue or pink, hidden from screen
+ * readers: the name or label beside it says the gender.
+ */
+export function genderBadge(gender) {
+  const badge = element('span', 'gender-badge');
+  badge.dataset.gender = gender;
+  badge.setAttribute('aria-hidden', 'true');
+  badge.append(icon(gender));
+  return badge;
+}
+
 /** A section heading: a title, and a note on the right. */
 function sectionHead() {
   const head = element('div', 'look-section-head');
@@ -237,7 +249,7 @@ export function createCustomizer(root, {
   const colors = colorSection();
   const extraColors = colorSection();
 
-  const actions = element('div', 'look-actions');
+  const actions = element('div', 'action-bar');
   const shuffle = element('button', 'menu-back look-random');
   shuffle.type = 'button';
   shuffle.dataset.iconBefore = 'dice';
@@ -523,7 +535,8 @@ export function createIdentityPicker(root, { paint, previewKey, onChange = () =>
   const genderSection = element('section', 'look-section');
   const genderHead = sectionHead();
   genderHead.title.textContent = 'GENDER';
-  const genders = element('div', 'look-genders');
+  const genders = element('div', 'setting-options');
+  genders.style.setProperty('--options', '2');
   genders.setAttribute('role', 'radiogroup');
   genders.setAttribute('aria-label', 'Gender');
   genderSection.append(genderHead.head, genders);
@@ -550,8 +563,8 @@ export function createIdentityPicker(root, { paint, previewKey, onChange = () =>
 
   function render() {
     genders.replaceChildren(...itemsForSlot('gender').map(item => {
-      const option = radio('look-gender', identity.gender === item.id, item.name);
-      option.append(icon(item.id), element('b', '', item.name.toUpperCase()));
+      const option = radio('setting-option look-gender', identity.gender === item.id, item.name);
+      option.append(genderBadge(item.id), element('b', '', item.name.toUpperCase()));
       option.addEventListener('click', () => set({ gender: item.id }));
       return option;
     }));

@@ -652,13 +652,15 @@
                                 <div>
                                     <h3 data-icon-before="crown">Leaderboard</h3>
                                 </div>
-                                <button
-                                    class="menu-back"
-                                    data-menu-back
-                                    data-icon-before="arrow-left"
-                                >
-                                    BACK
-                                </button>
+                                <div class="menu-head-end">
+                                    <button
+                                        class="menu-back"
+                                        data-menu-back
+                                        data-icon-before="arrow-left"
+                                    >
+                                        BACK
+                                    </button>
+                                </div>
                             </div>
                             <div class="menu-view-body">
                                 <div class="leaderboard-trail">
@@ -734,6 +736,16 @@
                                     trails use the world board; custom trails and
                                     offline play show runs from this device.
                                 </p>
+                                <div class="action-bar" id="leaderboard-ride-bar" hidden>
+                                    <button
+                                        type="button"
+                                        class="primary"
+                                        id="leaderboard-ride"
+                                        data-icon-before="flag"
+                                    >
+                                        RIDE
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
@@ -744,24 +756,37 @@
                                         Who are you?
                                     </h3>
                                 </div>
-                                <button
-                                    class="menu-back"
-                                    data-menu-back
-                                    data-icon-before="arrow-left"
-                                >
-                                    BACK
-                                </button>
+                                <div class="menu-head-end">
+                                    <button
+                                        class="menu-back"
+                                        data-menu-back
+                                        data-icon-before="arrow-left"
+                                    >
+                                        BACK
+                                    </button>
+                                </div>
                             </div>
                             <div class="menu-view-body">
                                 <h4 class="menu-section">
                                     <strong id="new-save-slot-label">SAVE SLOT 1</strong>
                                     <small>New rider</small>
                                 </h4>
-                                <div class="save-steps" aria-hidden="true">
-                                    <span id="new-save-step-1" class="active"
-                                        >1 · RIDER</span
+                                <div class="menu-tabs save-steps">
+                                    <button
+                                        type="button"
+                                        class="menu-tab"
+                                        id="new-save-step-1"
+                                        aria-current="step"
                                     >
-                                    <span id="new-save-step-2">2 · STYLE</span>
+                                        1 · RIDER
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="menu-tab"
+                                        id="new-save-step-2"
+                                    >
+                                        2 · STYLE
+                                    </button>
                                 </div>
                                 <div id="new-save-identity-step">
                                     <div
@@ -878,13 +903,15 @@
                                             >
                                         </div>
                                     </div>
-                                    <button
-                                        class="primary create-save-button"
-                                        data-icon-after="arrow-right"
-                                        id="new-save-next"
-                                    >
-                                        Next: Style
-                                    </button>
+                                    <div class="action-bar" id="new-save-next-bar">
+                                        <button
+                                            class="primary"
+                                            data-icon-after="arrow-right"
+                                            id="new-save-next"
+                                        >
+                                            Next: Style
+                                        </button>
+                                    </div>
                                 </div>
                                 <div id="new-save-style-step" hidden>
                                     <div id="new-save-look"></div>
@@ -893,11 +920,11 @@
                                         data-icon-after="arrow-right"
                                         id="create-save"
                                     >
-                                        Create Passkey &amp; Ride
+                                        Create &amp; Ride
                                     </button>
                                 </div>
                                 <p
-                                    class="account-status"
+                                    class="account-status action-bar-status"
                                     id="save-status"
                                     role="status"
                                 ></p>
@@ -909,13 +936,15 @@
                                 <div>
                                     <h3 data-icon-before="garage">Garage</h3>
                                 </div>
-                                <button
-                                    class="menu-back"
-                                    data-menu-back
-                                    data-icon-before="arrow-left"
-                                >
-                                    BACK
-                                </button>
+                                <div class="menu-head-end">
+                                    <button
+                                        class="menu-back"
+                                        data-menu-back
+                                        data-icon-before="arrow-left"
+                                    >
+                                        BACK
+                                    </button>
+                                </div>
                             </div>
                             <div class="menu-view-body">
                                 <h4 class="menu-section">
@@ -939,13 +968,15 @@
                                 <div>
                                     <h3 data-icon-before="book">How to play</h3>
                                 </div>
-                                <button
-                                    class="menu-back"
-                                    data-menu-back
-                                    data-icon-before="arrow-left"
-                                >
-                                    BACK
-                                </button>
+                                <div class="menu-head-end">
+                                    <button
+                                        class="menu-back"
+                                        data-menu-back
+                                        data-icon-before="arrow-left"
+                                    >
+                                        BACK
+                                    </button>
+                                </div>
                             </div>
                             <div class="menu-view-body">
                                 <!-- The first three cards name the controls the player
@@ -1013,14 +1044,15 @@
                                         </div>
                                     </article>
                                 </div>
-                                <button
-                                    class="menu-action menu-action-primary how-ride"
-                                    id="how-ride"
-                                    hidden
-                                >
-                                    <span>LET’S RIDE</span
-                                    ><small>Start your first trail</small>
-                                </button>
+                                <div class="action-bar" id="how-ride-bar" hidden>
+                                    <button
+                                        class="primary"
+                                        data-icon-after="arrow-right"
+                                        id="how-ride"
+                                    >
+                                        Let’s Ride
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
@@ -1029,13 +1061,15 @@
                                 <div>
                                     <h3 data-icon-before="gear">Settings</h3>
                                 </div>
-                                <button
-                                    class="menu-back"
-                                    data-menu-back
-                                    data-icon-before="arrow-left"
-                                >
-                                    BACK
-                                </button>
+                                <div class="menu-head-end">
+                                    <button
+                                        class="menu-back"
+                                        data-menu-back
+                                        data-icon-before="arrow-left"
+                                    >
+                                        BACK
+                                    </button>
+                                </div>
                             </div>
                             <div class="menu-view-body">
                                 <div

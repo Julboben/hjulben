@@ -1752,7 +1752,10 @@ h2 {
     white-space: nowrap;
 }
 
-/* A view's tab bar: tabs stand on a ledge, and the open one joins it like a folder tab. */
+/* A view's tab bar: tabs stand on a ledge, and the open one joins it like a
+   folder tab. The rider creator's steps take its look too, the current step
+   open, though they aren't tabs to a gamepad's bumpers, which keep to the
+   Garage's parts under them. */
 .menu-tabs {
     display: flex;
     gap: 4px;
@@ -1781,11 +1784,12 @@ h2 {
     font-size: var(--text-md);
     font-weight: var(--weight-heavy);
     letter-spacing: 1px;
-    &:not([aria-selected="true"]):hover {
+    &:not([aria-selected="true"], [aria-current="step"]):hover {
         background: var(--color-surface);
         color: var(--color-text);
     }
-    &[aria-selected="true"] {
+    &[aria-selected="true"],
+    &[aria-current="step"] {
         background: var(--color-surface);
         color: var(--color-text);
         /* The open tab's accent strip along its top. */
@@ -1824,7 +1828,7 @@ h2 {
 .settings-reset {
     justify-self: start;
     margin-top: 6px;
-    .menu-view-head > & {
+    .menu-head-end > & {
         margin: 0;
     }
 }
@@ -1853,7 +1857,8 @@ h2 {
     font-size: var(--text-md);
     font-weight: var(--weight-heavy);
     text-transform: uppercase;
-    &[aria-pressed="true"] {
+    &[aria-pressed="true"],
+    &[aria-checked="true"] {
         background: var(--color-accent);
         color: var(--color-accent-ink);
     }
@@ -1916,6 +1921,9 @@ h2 {
     z-index: 20;
     inset: 0;
     overflow: hidden;
+    /* Bars pinned to the bottom (.action-bar) pin to the menu's frame, which
+       is smaller than the window beside a phone's. */
+    contain: layout;
     background: var(--color-paper);
     &::after {
         content: "";
@@ -1936,10 +1944,10 @@ h2 {
 }
 .menu-scroll {
     /* The heights of the bar the title shrinks into away from home and of the
-       look buttons' bar on phones, and the notch and home indicator that bars
-       reach under there. */
+       action bar pinned at the bottom (.action-bar), and the notch and home
+       indicator that bars reach under. */
     --menu-bar: 76px;
-    --look-actions-bar: 72px;
+    --action-bar: 72px;
     --menu-inset-top: 0px;
     --menu-inset-bottom: 0px;
     position: absolute;
@@ -1955,16 +1963,6 @@ h2 {
             calc(14px + env(safe-area-inset-right, 0px))
             calc(24px + var(--menu-inset-bottom))
             calc(14px + env(safe-area-inset-left, 0px));
-        /* Room for the look buttons pinned at the bottom (.look-actions),
-           so the last looks and a picked control scroll clear of them. */
-        &:has(.look-actions:not([hidden], [hidden] *)) {
-            padding-bottom: calc(
-                24px + var(--look-actions-bar) + var(--menu-inset-bottom)
-            );
-            scroll-padding-bottom: calc(
-                var(--look-actions-bar) + var(--menu-inset-bottom) + 12px
-            );
-        }
     }
     @media (max-width: 520px), (max-height: 500px) {
         --menu-bar: 64px;
@@ -1976,6 +1974,16 @@ h2 {
             padding-top: 0;
             scroll-padding-top: calc(
                 var(--menu-bar) + var(--menu-inset-top) + 12px
+            );
+        }
+        /* Room for the action bar pinned at the bottom, so the end of the
+           screen and a picked control scroll clear of it. */
+        &:has(.action-bar:not([hidden], [hidden] *)) {
+            padding-bottom: calc(
+                24px + var(--action-bar) + var(--menu-inset-bottom)
+            );
+            scroll-padding-bottom: calc(
+                var(--action-bar) + var(--menu-inset-bottom) + 12px
             );
         }
     }
@@ -2266,7 +2274,10 @@ h2 {
         @media (prefers-reduced-motion: reduce) {
             animation: none;
         }
+        /* Over the body, which a status under the head's buttons overlaps. */
         & > .menu-view-head {
+            position: relative;
+            z-index: 1;
             flex: none;
             margin-bottom: 16px;
         }
@@ -2511,9 +2522,9 @@ h2 {
     align-items: center;
     gap: 6px;
 }
-/* The rider's gender symbol before their name, in blue or pink, in a box
-   washed and edged in the same colour. */
-.save-gender {
+/* The rider's gender symbol, in blue or pink, in a box washed and edged in
+   the same colour: small beside their name, larger in the gender picker. */
+.gender-badge {
     --px: 1px;
     flex: none;
     padding: 3px;
@@ -2911,6 +2922,57 @@ h2 {
 .trail-best {
     color: var(--color-text-muted);
     font-size: var(--text-xs);
+}
+/* A trail's medal times, gold first, as one quiet line: the medal won in
+   its colour, those it beat too bright, the rest dimmed, with a coloured
+   square to tell them apart. */
+.trail-medals {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    list-style: none;
+    color: var(--color-text-faint);
+    font-size: var(--text-2xs);
+    letter-spacing: 0.6px;
+    font-variant-numeric: tabular-nums;
+    & li {
+        display: flex;
+        /* The square stands on the digits' baseline, about as tall as they
+           are, so it lines up with them. Centring it in the line box puts it
+           low, as the font sits its digits high. */
+        align-items: baseline;
+        gap: 5px;
+        white-space: nowrap;
+        &::before {
+            content: "";
+            flex: none;
+            width: 5px;
+            height: 5px;
+            border-radius: 1px;
+            background: var(--medal-color);
+            opacity: 0.55;
+        }
+    }
+    & [data-name="gold"] {
+        --medal-color: var(--color-medal-gold);
+    }
+    & [data-name="silver"] {
+        --medal-color: var(--color-medal-silver);
+    }
+    & [data-name="bronze"] {
+        --medal-color: var(--color-medal-bronze);
+    }
+    & .reached {
+        color: var(--color-text-soft);
+        &::before {
+            opacity: 1;
+        }
+    }
+    & [data-medal] {
+        color: var(--medal-color);
+    }
 }
 .leaderboard-trail {
     margin-bottom: 10px;
@@ -3325,8 +3387,7 @@ h2 {
     }
 }
 .look-option[aria-checked="true"],
-.look-chip[aria-checked="true"],
-.look-gender[aria-checked="true"] {
+.look-chip[aria-checked="true"] {
     border-color: var(--color-accent);
     background: var(--color-option-checked);
     outline: 2px solid var(--color-accent);
@@ -3393,7 +3454,23 @@ h2 {
 .look-colors.disabled .look-chips {
     opacity: 0.35;
 }
-.look-actions {
+/* The buttons a screen leads on to: a customizer's, a new rider's Next and
+   How to play's Let's Ride. Short of the wide layout, which puts them in the
+   head beside the ✕ (see placeHeadButtons in js/ui/menu.js), they are pinned
+   in a bar along the bottom of the menu, over a phone's home indicator, lined
+   up with the screen's column above. */
+.action-bar,
+.action-bar-status {
+    --action-bar-left: max(
+        calc(14px + env(safe-area-inset-left, 0px)),
+        calc((100% - 560px) / 2)
+    );
+    --action-bar-right: max(
+        calc(14px + env(safe-area-inset-right, 0px)),
+        calc((100% - 560px) / 2)
+    );
+}
+.action-bar {
     display: flex;
     align-items: stretch;
     gap: 8px;
@@ -3409,33 +3486,71 @@ h2 {
         cursor: default;
         box-shadow: none;
     }
-    /* Phones pin the buttons in a bar along the bottom of the screen, over
-       the home indicator, lined up with the column of looks above. */
-    @media (max-width: 760px) {
+    @media not all and (min-width: 1080px) and (min-height: 760px) {
         position: fixed;
         z-index: 3;
         inset: auto 0 0;
         box-sizing: border-box;
-        height: calc(var(--look-actions-bar) + var(--menu-inset-bottom));
-        padding: 12px
-            max(
-                calc(14px + env(safe-area-inset-right, 0px)),
-                calc((100% - 560px) / 2)
-            )
-            calc(12px + var(--menu-inset-bottom))
-            max(
-                calc(14px + env(safe-area-inset-left, 0px)),
-                calc((100% - 560px) / 2)
-            );
+        height: calc(var(--action-bar) + var(--menu-inset-bottom));
+        padding: 12px var(--action-bar-right)
+            calc(12px + var(--menu-inset-bottom)) var(--action-bar-left);
         border-top: 3px solid var(--color-shadow);
         background: var(--color-shell);
     }
 }
-/* Wide screens put them in the head, beside the ✕ (see placeHeadButtons in
-   js/ui/menu.js). */
-.menu-view-head > .look-actions .primary {
+.menu-head-end > .action-bar .primary {
     flex: none;
     width: auto;
+}
+/* In the head, a screen's buttons join the ✕ at the end, at its size, so
+   it and the title sit at the same height on every screen. They keep a
+   group's 8px gap, apart from the ✕, and drop under the title together
+   when they don't fit beside it. */
+.menu-head-end {
+    display: contents;
+    @media (min-width: 1080px) and (min-height: 760px) {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 16px;
+        margin-left: auto;
+        .menu-view-head:has(> &) {
+            flex-wrap: wrap;
+            row-gap: 12px;
+        }
+    }
+}
+.menu-head-end > .action-bar > *,
+.menu-head-end > .settings-reset {
+    height: 36px;
+    padding-block: 0;
+}
+.menu-head-end > .settings-reset + .settings-reset {
+    margin-left: -8px;
+}
+/* What came of the bar's buttons, such as a passkey that failed, where the
+   rider is looking: just above the pinned bar, or under the head's buttons. */
+.action-bar-status {
+    @media not all and (min-width: 1080px) and (min-height: 760px) {
+        position: fixed;
+        z-index: 3;
+        inset: auto 0 calc(var(--action-bar) + var(--menu-inset-bottom));
+        margin: 0;
+        padding: 10px var(--action-bar-right) 10px var(--action-bar-left);
+        border-top: 3px solid var(--color-shadow);
+        background: var(--color-shell);
+    }
+    .menu-head-end > & {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        max-width: 380px;
+        margin: 0;
+        padding: 8px 12px;
+        border: 1px solid var(--color-border);
+        background: var(--color-shell);
+        box-shadow: var(--shadow-pixel);
+    }
 }
 .look-history,
 .look-random {
@@ -3461,9 +3576,13 @@ h2 {
         cursor: default;
     }
 }
-/* On phones the die alone says it, leaving room for Save Look. */
+/* On phones, and in the head beside the column, the die alone says it,
+   leaving room for Save Look and the title. */
 .look-random-text {
     @media (max-width: 520px) {
+        display: none;
+    }
+    .menu-head-end & {
         display: none;
     }
 }
@@ -3509,25 +3628,22 @@ h2 {
         color: var(--color-accent);
     }
 }
-.look-genders {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-}
+/* The gender choices: the menu's two-way switch, each half with the rider's
+   badge. On the picked half the badge sits on the ink colour, so its blue or
+   pink stays clear of the orange. */
 .look-gender {
-    --px: 3px;
-    min-height: 54px;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
-    border: 1px solid var(--color-border);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font-size: var(--text-lg);
-    letter-spacing: 1.5px;
+    & .gender-badge {
+        --px: 2px;
+        padding: 4px;
+    }
+    &[aria-checked="true"] .gender-badge {
+        background: var(--color-accent-ink);
+    }
 }
-.look-gender:not([aria-checked="true"]):hover,
 .look-chip:not([aria-checked="true"]):not(:disabled):hover,
 .look-option:not([aria-checked="true"]):not(:disabled):hover {
     background: var(--color-surface-hover);
@@ -3540,35 +3656,6 @@ h2 {
     @media (max-width: 520px) {
         grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
     }
-}
-.save-steps {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 12px;
-    & span {
-        flex: 1;
-        padding: 5px 8px 4px;
-        border-bottom: 3px solid var(--color-border);
-        color: var(--color-text-muted);
-        font-size: var(--text-xs);
-        font-weight: var(--weight-heavy);
-        letter-spacing: 1.5px;
-        &.active {
-            border-color: var(--color-accent);
-            color: var(--color-text);
-        }
-    }
-}
-.create-save-button {
-    margin-top: 16px;
-}
-/* Before a first ride: stays in view while the cards scroll past. */
-.menu-action.how-ride {
-    position: sticky;
-    z-index: 1;
-    bottom: 0;
-    width: 100%;
-    margin-top: 14px;
 }
 .how-grid {
     display: grid;

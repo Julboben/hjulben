@@ -7,8 +7,9 @@
 // which wait until their screen opens, the flights between the backdrop and
 // the ride (Continue and Resume ride into it, and Escape out of a ride the
 // rider has set off on), the trail Continue leads to, the rewind a restart
-// plays (see test-rewind.mjs for its recorder), and where the Garage keeps
-// its buttons.
+// plays (see test-rewind.mjs for its recorder), where the Garage keeps its
+// buttons, the medal times on the trail cards, and riding a trail from its
+// board.
 //
 //   node scripts/test-menu.mjs
 //
@@ -75,6 +76,19 @@ const PAGE_HELPERS = `
     howArt: () => [...document.querySelectorAll('[data-how-art]')],
   };`;
 const page = async expression => evaluate(`(async () => { ${expression} })()`);
+
+// --- A first visit leads to Start riding: Trails waits for a rider.
+await load(1280, 800, 2);
+check('a first visit leaves Trails for when there is a rider', await evaluate(`document.getElementById('menu-trails').hidden`));
+check('and the board has no RIDE without one, but its trail\'s medal times', await evaluate(`(() => {
+  document.getElementById('menu-leaderboard').click();
+  return document.getElementById('leaderboard-ride-bar').hidden && document.querySelectorAll('#leaderboard-trail-pick .trail-medals li').length === 3;
+})()`));
+// From here on there is a rider.
+await evaluate(`(async () => {
+  const storage = await import('/js/storage.js'), { trails } = await import('/js/trails.js');
+  storage.createSave(0, {}, trails.length, 'Tester');
+})()`);
 
 // --- A wide window: the column layout ------------------------------------
 await load(1280, 800, 2);
@@ -158,11 +172,10 @@ check('phone: Trails replaces home\'s buttons', phone.view === 'trails' && !phon
 check('phone: Back brings them back', phone.back === 'home' && phone.homeAgain, JSON.stringify(phone));
 
 // --- Continue: flying from the backdrop into the ride ------------------------
-// A rider who has seen How to play, so Continue starts their next trail,
-// the one the backdrop shows.
+// The rider has seen How to play, so Continue starts their next trail, the
+// one the backdrop shows.
 await evaluate(`(async () => {
-  const storage = await import('/js/storage.js'), { trails } = await import('/js/trails.js');
-  storage.createSave(0, {}, trails.length, 'Tester');
+  const storage = await import('/js/storage.js');
   storage.saveSeenHowTo();
 })()`);
 await load(1280, 800, 2);
@@ -330,16 +343,18 @@ const placed = `
   const inHead = id => Boolean(document.getElementById(id).closest('.menu-view-head'));
   const startsInHead = () => Boolean(document.querySelector('.menu-selected')?.closest('.menu-view-head'));
   t.click('menu-garage'); await t.frames(3);
-  const garage = { view: t.view(), inHead: inHead('save-look'), pinned: getComputedStyle(document.querySelector('#save-look').closest('.look-actions')).position === 'fixed', startsInHead: startsInHead() };
+  const garage = { view: t.view(), inHead: inHead('save-look'), pinned: getComputedStyle(document.querySelector('#save-look').closest('.action-bar')).position === 'fixed', startsInHead: startsInHead() };
   t.click('menu-garage'); await t.frames(2);
   t.click('menu-settings'); await t.frames(3);
   const settings = { view: t.view(), reset: inHead('reset-settings'), credits: inHead('show-credits'), about: !document.getElementById('settings-about').hidden, startsInHead: startsInHead() };
-  return { garage, settings };`;
+  const leads = { next: inHead('new-save-next'), status: inHead('save-status'), ride: inHead('how-ride'), pinned: getComputedStyle(document.getElementById('new-save-next-bar')).position === 'fixed' };
+  return { garage, settings, leads };`;
 await load(1280, 800, 2);
 await evaluate(PAGE_HELPERS);
 const wideScreens = await page(placed);
 check('wide: the Garage\'s buttons sit in its head', wideScreens.garage.view === 'look' && wideScreens.garage.inHead && !wideScreens.garage.pinned, JSON.stringify(wideScreens.garage));
 check('wide: and Settings\' Reset and Credits, without the About heading', wideScreens.settings.view === 'settings' && wideScreens.settings.reset && wideScreens.settings.credits && !wideScreens.settings.about, JSON.stringify(wideScreens.settings));
+check('wide: a new rider\'s Next, with its status, and How to play\'s Let\'s Ride sit in their heads', wideScreens.leads.next && wideScreens.leads.status && wideScreens.leads.ride && !wideScreens.leads.pinned, JSON.stringify(wideScreens.leads));
 check('wide: the screens start on what they show, past those buttons', !wideScreens.garage.startsInHead && !wideScreens.settings.startsInHead, JSON.stringify(wideScreens));
 // Changelog, in the column beside the Garage, asks first about an unsaved look.
 const guarded = await page(`
@@ -351,11 +366,51 @@ const guarded = await page(`
   document.getElementById('look-confirm-discard').click(); await t.frames(2);
   return { asked, view };`);
 check('wide: Changelog asks first about an unsaved look', guarded.asked && guarded.view === 'look', JSON.stringify(guarded));
+// The narrowest wide screen has no room for the style step's buttons beside
+// its title, so they go under it, in one row with the ✕.
+await load(1080, 760);
+await evaluate(PAGE_HELPERS);
+const narrowHead = await page(`
+  t.click('menu-first-ride'); await t.frames(2);
+  document.getElementById('new-save-name').value = 'Tester';
+  t.click('new-save-next'); await t.frames(3);
+  const head = document.querySelector('#menu-save-view .menu-view-head').getBoundingClientRect();
+  const title = document.getElementById('new-save-title').getBoundingClientRect();
+  const boxes = [...document.querySelectorAll('#menu-save-view .menu-head-end button')].filter(button => button.offsetParent).map(button => button.getBoundingClientRect());
+  return {
+    inside: boxes.every(box => box.left >= head.left && box.right <= head.right),
+    apart: boxes.every((box, i) => i === 0 || box.left >= boxes[i - 1].right),
+    oneRow: boxes.every(box => box.top === boxes[0].top),
+    underTitle: boxes[0].top >= title.bottom,
+  };`);
+check('wide: a narrow screen puts the style step\'s buttons under its title, in a row with the ✕', Object.values(narrowHead).every(Boolean), JSON.stringify(narrowHead));
 await load(390, 844);
 await evaluate(PAGE_HELPERS);
 const phoneScreens = await page(placed);
 check('phone: the Garage\'s buttons make a bar along the bottom', phoneScreens.garage.view === 'look' && !phoneScreens.garage.inHead && phoneScreens.garage.pinned, JSON.stringify(phoneScreens.garage));
+check('phone: and a new rider\'s Next and Let\'s Ride make one too', !phoneScreens.leads.next && !phoneScreens.leads.status && !phoneScreens.leads.ride && phoneScreens.leads.pinned, JSON.stringify(phoneScreens.leads));
 check('phone: and Reset and Credits stay in Settings', !phoneScreens.settings.reset && !phoneScreens.settings.credits && phoneScreens.settings.about, JSON.stringify(phoneScreens.settings));
+
+// --- A new rider's steps: Next asks for a name, the steps lead to each
+// other, and Back leaves the creator from either.
+const steps = await page(`
+  const step = () => document.getElementById('new-save-identity-step').hidden ? 2 : 1;
+  t.click('menu-first-ride'); await t.frames(2);
+  t.click('new-save-next'); await t.frames(1);
+  const unnamed = { step: step(), status: document.getElementById('save-status').textContent };
+  const name = document.getElementById('new-save-name');
+  name.value = 'Tester';
+  name.dispatchEvent(new Event('input', { bubbles: true }));
+  t.click('new-save-step-2'); await t.frames(1);
+  const forward = step();
+  t.click('new-save-step-1'); await t.frames(1);
+  const backward = step();
+  t.click('new-save-next'); await t.frames(1);
+  document.querySelector('#menu-save-view [data-menu-back]').click(); await t.frames(2);
+  return { unnamed, forward, backward, left: t.view() };`);
+check('a new rider\'s Next without a name asks for one', steps.unnamed.step === 1 && steps.unnamed.status !== '', JSON.stringify(steps.unnamed));
+check('and its steps lead to each other', steps.forward === 2 && steps.backward === 1, JSON.stringify(steps));
+check('and Back leaves the creator from its second step', steps.left === 'home', steps.left);
 
 // --- Continue leads on to the next trail not yet finished, not back to the
 // one opened last.
@@ -383,6 +438,42 @@ await page(`
 const earlier = await page(WAITING);
 check('Continue leads back to an earlier trail opened, not the next one', earlier.label === 'CONTINUE' && earlier.title === earlier.trail && earlier.title !== next.third && earlier.landed, JSON.stringify(earlier));
 check('and the menu opens on home without the veil of Trails, which it closed on', earlier.veil === 0, JSON.stringify(earlier));
+
+// --- A trail card and its board show its medal times, the one won in its
+// colour. The board rides the trail, or says what unlocks it.
+await evaluate(`(async () => {
+  const storage = await import('/js/storage.js'), { trails, officialTrailEntries } = await import('/js/trails.js'), { trailKey } = await import('/js/state.js');
+  storage.saveBest(0, trailKey(officialTrailEntries[0]), officialTrailEntries[0].trail.medals.silver, trails.length);
+})()`);
+await load(1280, 800, 2);
+await evaluate(PAGE_HELPERS);
+const cardMedals = await page(`
+  t.click('menu-trails'); await t.frames(2);
+  const items = [...document.querySelector('#menu-trail-grid .trail-card').querySelectorAll('.trail-medals li')];
+  return { names: items.map(li => li.dataset.name).join(), won: items.filter(li => li.dataset.medal).map(li => li.dataset.medal).join(), reached: items.filter(li => li.classList.contains('reached')).length };`);
+check('a trail card lists its medals, gold first, with silver won and bronze beaten too', cardMedals.names === 'gold,silver,bronze' && cardMedals.won === 'silver' && cardMedals.reached === 2, JSON.stringify(cardMedals));
+const board = await page(`
+  const button = document.getElementById('leaderboard-ride');
+  const state = () => ({
+    shown: !document.getElementById('leaderboard-ride-bar').hidden, disabled: button.disabled, label: button.textContent.trim(),
+    won: [...document.querySelectorAll('#leaderboard-trail-pick .trail-medals [data-medal]')].map(li => li.dataset.medal).join(),
+  });
+  t.click('menu-leaderboard'); await t.frames(2);
+  const current = state();
+  t.click('leaderboard-next'); await t.frames(1);
+  const locked = state();
+  t.click('leaderboard-trail-pick'); await t.frames(1);
+  document.querySelector('#leaderboard-picker .leaderboard-pick').click(); await t.frames(1);
+  const first = state();
+  const screen = document.getElementById('menu-screen');
+  button.click();
+  for (let i = 0; i < 180 && !screen.hidden; i++) await t.frames(1);
+  const { session } = await import('/js/state.js');
+  return { current, locked, first, rode: screen.hidden && session.trailSource === 'official' && session.trailIndex === 0 };`);
+check('the board of the current trail has RIDE', board.current.shown && !board.current.disabled && board.current.label === 'RIDE', JSON.stringify(board.current));
+check('a locked trail\'s RIDE is off and says what unlocks it', board.locked.shown && board.locked.disabled && board.locked.label.endsWith('TO UNLOCK'), JSON.stringify(board.locked));
+check('the first trail\'s board shows the silver won among its medals', board.first.won === 'silver', JSON.stringify(board.first));
+check('and its RIDE rides it', board.rode, JSON.stringify(board));
 
 clearTimeout(timer);
 await chrome.close();
