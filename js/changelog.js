@@ -2,6 +2,40 @@
 /** @type {{ version: string, date: string, changes: { type: 'new' | 'improved' | 'fixed', text: string }[] }[]} */
 export const RELEASES = [
   {
+    "version": "0.8.1",
+    "date": "2026-12-01",
+    "changes": [
+      {
+        "type": "new",
+        "text": "Trails show their gold, silver and bronze medal times, with the medal you have won in its colour. You can also ride a trail straight from its leaderboard, which shows its medal times and what unlocks a locked trail."
+      },
+      {
+        "type": "improved",
+        "text": "The rider creator got a tidy-up: its steps look like the menu's other tabs, and you can tap 1 · Rider or 2 · Style to move between them. Gender is picked with the same switch as Online and Offline, with its symbols in blue and pink, as beside a rider's name. ✕ and Back now close the rider creator, as on every other screen, and Next says when your rider still needs a name. The last button reads Create & Ride for online and offline riders alike."
+      },
+      {
+        "type": "improved",
+        "text": "Next when creating a rider and Let's Ride in How to play stay in reach, in a bar along the bottom of the screen on phones and tablets and beside ✕ on wide screens, as the Garage's Save does."
+      },
+      {
+        "type": "improved",
+        "text": "On a wide screen, the Garage's and the rider creator's Random button shows just its die."
+      },
+      {
+        "type": "improved",
+        "text": "A first visit leads straight to Start riding. Trails shows once you have a rider, or a trail of your own such as a shared one."
+      },
+      {
+        "type": "fixed",
+        "text": "On smaller desktop windows, the rider creator's buttons no longer run under ✕."
+      },
+      {
+        "type": "fixed",
+        "text": "A passkey that could not be made while creating a rider now says so next to the button, instead of out of sight below the looks."
+      }
+    ]
+  },
+  {
     "version": "0.8.0",
     "date": "2026-11-28",
     "changes": [

@@ -2,6 +2,21 @@
 
 Player-facing release notes. The game shows them under **What's new**, and each GitHub Release uses its section.
 
+## 0.8.1 — 2026-12-01
+
+### New
+- Trails show their gold, silver and bronze medal times, with the medal you have won in its colour. You can also ride a trail straight from its leaderboard, which shows its medal times and what unlocks a locked trail.
+
+### Improved
+- The rider creator got a tidy-up: its steps look like the menu's other tabs, and you can tap 1 · Rider or 2 · Style to move between them. Gender is picked with the same switch as Online and Offline, with its symbols in blue and pink, as beside a rider's name. ✕ and Back now close the rider creator, as on every other screen, and Next says when your rider still needs a name. The last button reads Create & Ride for online and offline riders alike.
+- Next when creating a rider and Let's Ride in How to play stay in reach, in a bar along the bottom of the screen on phones and tablets and beside ✕ on wide screens, as the Garage's Save does.
+- On a wide screen, the Garage's and the rider creator's Random button shows just its die.
+- A first visit leads straight to Start riding. Trails shows once you have a rider, or a trail of your own such as a shared one.
+
+### Fixed
+- On smaller desktop windows, the rider creator's buttons no longer run under ✕.
+- A passkey that could not be made while creating a rider now says so next to the button, instead of out of sight below the looks.
+
 ## 0.8.0 — 2026-11-28
 
 ### New
