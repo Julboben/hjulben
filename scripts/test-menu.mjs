@@ -503,6 +503,41 @@ check('and Keep keeps the rider', removal.kept, JSON.stringify(removal));
 check('and so does Escape, which stays on Riders', removal.escaped, JSON.stringify(removal));
 check('and Delete deletes', removal.after === removal.before - 1, JSON.stringify(removal));
 
+// --- Each screen opens on what it is about: the active rider, the current
+// trail, the board's trail, the open tab, or Back with nothing else to do.
+await evaluate(`(async () => {
+  const storage = await import('/js/storage.js'), { trails, officialTrailEntries } = await import('/js/trails.js'), { trailKey } = await import('/js/state.js');
+  storage.createSave(1, {}, trails.length, 'Freja');
+  for (const entry of officialTrailEntries.slice(0, 3)) storage.saveBest(1, trailKey(entry), 60, trails.length);
+  storage.saveActiveSlot(1);
+})()`);
+await load(1280, 800, 2);
+await evaluate(PAGE_HELPERS);
+const starts = await page(`
+  const opened = async (button, before = () => {}) => {
+    t.click(button); await t.frames(3);
+    const picked = document.querySelector('.menu-selected');
+    before();
+    t.click(button); await t.frames(3);
+    return picked;
+  };
+  const riders = (await opened('menu-riders'))?.textContent ?? '';
+  const trails = await opened('menu-trails');
+  const board = await opened('menu-leaderboard');
+  await opened('menu-settings', () => t.click('settings-tab-controls'));
+  const settings = await opened('menu-settings');
+  const achievements = await opened('menu-achievements');
+  return {
+    rider: riders.includes('SLOT 2') && riders.includes('Freja'),
+    trail: trails?.querySelector('.trail-number')?.textContent,
+    board: board?.id, settings: settings?.id, achievements: achievements?.matches('[data-menu-back]'),
+  };`);
+check('Riders opens on the active rider', starts.rider, JSON.stringify(starts));
+check('Trails opens on the current trail', starts.trail === '04', JSON.stringify(starts));
+check('Leaderboard opens on its trail', starts.board === 'leaderboard-trail-pick', JSON.stringify(starts));
+check('Settings opens on the tab it shows', starts.settings === 'settings-tab-controls', JSON.stringify(starts));
+check('Achievements, with nothing to act on, opens on Back', starts.achievements, JSON.stringify(starts));
+
 clearTimeout(timer);
 await chrome.close();
 server.close();

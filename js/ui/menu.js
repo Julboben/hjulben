@@ -140,18 +140,27 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   // opens it, marked in the column while it is open. Home's buttons stay on
   // screen beside the others in the column layout, so the stylesheet shows
   // and hides them by the menu's data-view rather than the hidden attribute.
+  // `start` is what a screen picks when it opens, for the keys and a gamepad:
+  // the thing it is about, such as the active rider or the current trail, or
+  // Back on a screen with nothing else to act on.
+  const backOf = view => viewElement(view).querySelector('[data-menu-back]');
   const VIEWS = {
     home: { element: 'menu-home' },
-    riders: { element: 'menu-riders-view', button: 'menu-riders' },
-    trails: { element: 'menu-trail-view', button: 'menu-trails' },
-    leaderboard: { element: 'menu-leaderboard-view', button: 'menu-leaderboard' },
-    save: { element: 'menu-save-view' },
-    look: { element: 'menu-look-view', button: 'menu-garage' },
-    how: { element: 'menu-how-view', button: 'menu-how-to' },
-    settings: { element: 'menu-settings-view', button: 'menu-settings' },
-    changelog: { element: 'menu-changelog-view' },
-    credits: { element: 'menu-credits-view' },
-    achievements: { element: 'menu-achievements-view', button: 'menu-achievements' }
+    riders: {
+      element: 'menu-riders-view', button: 'menu-riders',
+      start: () => $('save-slots').children[session.activeSaveSlot]?.querySelector('.save-slot'),
+    },
+    trails: { element: 'menu-trail-view', button: 'menu-trails', start: () => $('menu-trail-grid').querySelector('.trail-card[aria-current]') },
+    leaderboard: { element: 'menu-leaderboard-view', button: 'menu-leaderboard', start: () => $('leaderboard-trail-pick') },
+    // A new rider starts on the name; the login shortcut is for returning riders.
+    save: { element: 'menu-save-view', start: () => $('new-save-name') },
+    look: { element: 'menu-look-view', button: 'menu-garage', start: () => $('menu-look-view').querySelector('.look-tab[aria-selected="true"]') },
+    // Before the first ride, How to play leads on to it.
+    how: { element: 'menu-how-view', button: 'menu-how-to', start: () => ($('how-ride-bar').hidden ? backOf('how') : $('how-ride')) },
+    settings: { element: 'menu-settings-view', button: 'menu-settings', start: () => $('menu-settings-view').querySelector('[role="tab"][aria-selected="true"]') },
+    changelog: { element: 'menu-changelog-view', start: () => backOf('changelog') },
+    credits: { element: 'menu-credits-view', start: () => backOf('credits') },
+    achievements: { element: 'menu-achievements-view', button: 'menu-achievements', start: () => backOf('achievements') }
   };
   let currentView = 'home';
   const onHome = () => currentView === 'home';
@@ -257,7 +266,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     showView('how');
     rideAfterHowTo = ride;
     $('how-ride-bar').hidden = false;
-    requestAnimationFrame(() => selectControl($('how-ride')));
   }
 
   // Menu art is drawn by the game's renderer from the trails themselves, a
@@ -1204,11 +1212,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       // keys and a gamepad carry on from where they were.
       const opener = view === 'home' ? viewButton(closing) : null;
       if (opener && !opener.hidden) { selectControl(opener); return; }
-      const list = controls();
-      // A screen starts on what it shows, past the buttons in its head. The
-      // login shortcut is for returning riders and the steps for going back
-      // to one, so a new rider starts on the form.
-      selectControl(list.find(button => !button.closest('.menu-view-head, .save-steps') && !button.matches('#save-login-button, #notification-bell')) || list[0]);
+      const start = VIEWS[view].start?.();
+      selectControl(start && controls().includes(start) ? start : controls()[0]);
     });
   }
 
@@ -1715,11 +1720,13 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     return list;
   }
 
-  function trailCard({ entry, number, status, best = null, locked = false, kind = 'official', nisse = false, onSelect }) {
+  function trailCard({ entry, number, status, best = null, locked = false, current = false, kind = 'official', nisse = false, onSelect }) {
     const { trail } = entry;
     const button = document.createElement('button');
     button.className = `trail-card${kind === 'official' ? '' : ` ${kind}-trail-card`}`;
     button.disabled = locked;
+    // The career's next trail, where Trails opens.
+    if (current) button.setAttribute('aria-current', 'true');
     const preview = trailPreview(entry);
     preview.className = 'trail-preview';
     const numberLabel = document.createElement('span');
@@ -1795,6 +1802,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
         entry,
         number: String(index + 1).padStart(2, '0'),
         status: locked ? 'LOCKED' : (index === session.unlockedTrail ? 'CURRENT TRAIL' : 'UNLOCKED'),
+        current: !locked && index === session.unlockedTrail,
         best: readBest(session.activeSaveSlot, trailKey(entry), trails.length),
         locked,
         nisse: nisseFound(entry),
