@@ -635,7 +635,15 @@ export function pruneStaleTrailData(current) {
   pruneGhosts();
 }
 
-// Returns the rank of the rider's best after the new run, or null when it misses the board.
+/**
+ * Records a run on this device's board and returns where the rider's best now
+ * stands, in the world board's shape: `ahead` is the nearest rider faster than
+ * that best and `behind` the nearest one at or behind it. Null when the best
+ * misses the board.
+ * @returns {{ rank: number, total: number, best: number,
+ *   ahead: { name: string | null, time: number, rank: number } | null,
+ *   behind: { name: string | null, time: number, rank: number } | null } | null}
+ */
 export function recordLeaderboardRun(trailId, run) {
   const boards = { ...loadLeaderboards() };
   const entry = normalizeRun({ ...run, date: Date.now() });
@@ -643,6 +651,17 @@ export function recordLeaderboardRun(trailId, run) {
   const ranked = rankRuns([...(Array.isArray(boards[trailId]) ? boards[trailId] : []), entry]);
   boards[trailId] = ranked;
   writeJson(LEADERBOARD_KEY, boards);
+  const rows = withRanks(ranked);
   // The rider's row, which is their best: a slower run doesn't get a row of its own.
-  return withRanks(ranked).find(item => runOwner(item) === runOwner(entry))?.rank ?? null;
+  const index = rows.findIndex(item => runOwner(item) === runOwner(entry));
+  if (index < 0) return null;
+  const own = rows[index];
+  const rival = row => row ? { name: row.name, time: row.time, rank: row.rank } : null;
+  return {
+    rank: own.rank,
+    total: rows.length,
+    best: own.time,
+    ahead: rival(rows.findLast(row => row.time < own.time)),
+    behind: rival(rows.find((row, at) => at !== index && row.time >= own.time))
+  };
 }

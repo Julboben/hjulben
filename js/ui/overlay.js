@@ -298,7 +298,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
 
   /**
    * @param {{
-   *   official: boolean, bonus?: boolean, time: number, previousBest: number | null, rank: number | null,
+   *   official: boolean, bonus?: boolean, time: number, previousBest: number | null, standing: Standing | null,
    *   worldPending?: boolean,
    *   medals?: { gold: number, silver: number, bronze: number }, medal: string | null,
    *   apples: number, primaryLabel: string, author?: string,
@@ -306,11 +306,11 @@ export function createOverlay({ onDismiss, onCard } = {}) {
    * }} result keys: the badges on the buttons, null for none
    */
   function showResults(result) {
-    const { time, previousBest, rank, medals, medal } = result;
+    const { time, previousBest, standing, medals, medal } = result;
     resultsId++;
-    localRank = rank;
+    localStanding = standing;
+    runTime = time;
     const record = previousBest === null || time < previousBest;
-    shownBest = record ? null : previousBest;
     $("overlay-badge").textContent = result.official
       ? "TRAIL COMPLETED"
       : result.bonus
@@ -333,14 +333,10 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     delta.className =
       "results-delta " +
       (previousBest === null ? "" : time <= previousBest ? "ahead" : "behind");
-    // A world rank replaces the local one once the server has timed the run.
-    if (result.worldPending) showRank("WORLD", "…");
-    else showLocalRank();
-    // Keeps the rival line's room while the world rank loads, so nothing jumps.
-    $("results-rival").textContent = "";
-    $("results-rival").hidden = !result.worldPending;
+    // The world board replaces this device's once the server has timed the run.
+    if (result.worldPending) showLadderLoading();
+    else showLadder(standing, "local");
     $("race-rival").hidden = true;
-    $("results").dataset.world = result.worldPending ? "loading" : "";
     // One ladder: the medal won is filled in, the others show their target times.
     const targets = medals
       ? MEDALS.map((name) => {
@@ -379,7 +375,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
         result.apples +
         " apples collected." +
         (record ? " New best time." : "") +
-        (rank && !result.worldPending ? " Leaderboard rank " + rank + "." : "") +
+        (standing && !result.worldPending ? " " + standingSpeech(standing, "local") : "") +
         (medal ? " " + medal + " medal." : "") +
         (author ? " Trail by " + author + "." : ""),
     );
@@ -387,83 +383,145 @@ export function createOverlay({ onDismiss, onCard } = {}) {
 
   /** Bumped by every results screen, so a late world rank can't land on the next one. */
   let resultsId = 0;
-  /** @type {number | null} */
-  let localRank = null;
-  /** The player's best when this run didn't beat it, since the rank is that best's. @type {number | null} */
-  let shownBest = null;
-
-  /**
-   * "LOCAL RANK #1" after a new best, or "YOUR BEST 0:09.500 · LOCAL #1" after a
-   * slower run, so the rank reads as the best's and not this run's.
-   * @param {string} scope "LOCAL" or "WORLD"
-   * @param {string} rank "#1", or "" when there is none
-   */
-  function showRank(scope, rank) {
-    const best = shownBest !== null;
-    $("results-best").hidden = !best;
-    $("results-best-time").hidden = !best;
-    $("results-best-time").textContent = best ? runTimeText(/** @type {number} */ (shownBest)) : "";
-    $("results-rank-sep").hidden = !best || !rank;
-    $("results-rank-label").textContent = !rank ? "" : best ? scope : scope + " RANK";
-    $("results-rank").textContent = rank;
-    $("results-rank").parentElement.hidden = !best && !rank;
-  }
-
-  // Play-test runs and runs off the local top ten have no rank to show.
-  const showLocalRank = () => showRank("LOCAL", localRank ? "#" + localRank : "");
+  /** Where the run left the rider on this device's board, shown when the world's can't be. @type {Standing | null} */
+  let localStanding = null;
+  let runTime = 0;
 
   /** The id of the results screen on show, for showWorldStanding. */
   const currentResults = () => resultsId;
 
   /**
+   * Where the rider's best stands on a board: `ahead` is the nearest rider
+   * faster than it, `behind` the nearest at or behind it. The world board's
+   * `ahead` also says whether its run can be raced.
+   * @typedef {{ name: string | null, time: number, rank: number }} Neighbour
    * @typedef {{ rank: number, total: number, best: number,
-   *   ahead?: { name: string, time: number, replay: boolean } | null,
-   *   behind?: { name: string, time: number } | null }} WorldStanding
+   *   ahead?: (Neighbour & { replay?: boolean }) | null,
+   *   behind?: Neighbour | null }} Standing
    */
 
+  const riderName = (/** @type {string | null} */ name) => (name || "Rider").toUpperCase();
+  const gapText = (/** @type {Standing} */ standing, /** @type {number} */ other) =>
+    Math.abs(other - standing.best).toFixed(3) + "s";
+
   /**
-   * "0.420s TO PASS FREJA", or the leader's margin, from the player's best,
-   * or a cheer when the player is alone at the top.
-   * @param {WorldStanding} standing
+   * The board under the ladder, "WORLD · 120 RIDERS", which the rows leave
+   * out: whose board it is and how many ride it.
+   * @param {Standing} standing
+   * @param {"world" | "local"} scope
    */
-  function rivalText({ rank, best, ahead, behind }) {
-    const gap = (/** @type {number} */ other) => Math.abs(other - best).toFixed(3) + "s";
-    const name = (/** @type {string} */ value) => value.toUpperCase();
-    if (ahead) return gap(ahead.time) + " TO PASS " + name(ahead.name);
-    if (rank === 1 && behind) {
-      return behind.time === best
-        ? "TIED WITH " + name(behind.name) + " FOR #1"
-        : "LEADING " + name(behind.name) + " BY " + gap(behind.time);
-    }
-    // First on the board, with nobody yet to lead.
-    if (rank === 1) return "FIRST PLACE IN THE WORLD!";
-    return "";
+  const boardText = ({ total }, scope) =>
+    (scope === "world" ? "WORLD" : "THIS DEVICE") + " · " + total + (total === 1 ? " RIDER" : " RIDERS");
+
+  /**
+   * Beside the board: the gap to the rider ahead, the leader's margin, or a
+   * cheer when the rider is alone at the top.
+   * @param {Standing} standing
+   */
+  function gapNote(standing) {
+    const { ahead, behind, best } = standing;
+    if (ahead) return gapText(standing, ahead.time) + " TO PASS";
+    if (behind) return behind.time === best ? "TIED FOR #1" : "LEADING BY " + gapText(standing, behind.time);
+    return "FIRST PLACE!";
   }
 
   /**
-   * Swaps the local rank for the world one once the server has timed the run,
-   * or back to the local rank when it couldn't (`standing` null). Returns
+   * The ladder read aloud, with the names the rows show.
+   * @param {Standing} standing
+   * @param {"world" | "local"} scope
+   */
+  function standingSpeech(standing, scope) {
+    const { rank, total, ahead, behind, best } = standing;
+    const where = (scope === "world" ? "World rank " : "Rank on this device ") + rank + " of " + total + ". ";
+    if (ahead) return where + gapText(standing, ahead.time) + " to pass " + riderName(ahead.name) + ".";
+    if (behind) {
+      return where + (behind.time === best
+        ? "Tied with " + riderName(behind.name) + " for first."
+        : "Leading " + riderName(behind.name) + " by " + gapText(standing, behind.time) + ".");
+    }
+    return where + (scope === "world" ? "First place in the world!" : "First place on this device!");
+  }
+
+  /**
+   * One board row. The rider's own row has their best, which is what the
+   * board ranks, so after a slower run it is marked BEST.
+   * @param {string} kind "rival", "own", "own leader" or "" for the rider behind
+   * @param {string} name
+   * @param {{ time: number, rank: number }} row
+   * @param {boolean} [markBest]
+   */
+  function ladderRow(kind, name, { time, rank }, markBest = false) {
+    const item = document.createElement("li");
+    if (kind) item.className = kind;
+    const cell = (/** @type {string} */ part, /** @type {string} */ text) => {
+      const span = document.createElement("span");
+      span.className = "results-row-" + part;
+      span.textContent = text;
+      return span;
+    };
+    const timeCell = cell("time", runTimeText(time));
+    if (markBest) timeCell.prepend(cell("best", "BEST"));
+    item.append(cell("rank", "#" + rank), cell("name", name), timeCell);
+    return item;
+  }
+
+  /**
+   * The rider to chase above the rider's own row, or the rider on top above
+   * the one they lead, with the gap between them underneath. Hidden for runs
+   * with no place on a board: play-tests and runs off this device's top ten.
+   * @param {Standing | null} standing
+   * @param {"world" | "local"} scope
+   */
+  function showLadder(standing, scope) {
+    $("results").dataset.world = "";
+    $("results-ladder").hidden = !standing;
+    if (!standing) return;
+    const { ahead, behind, best } = standing;
+    const own = ladderRow(ahead ? "own" : "own leader", "YOU", { time: best, rank: standing.rank }, best < runTime);
+    $("results-rows").replaceChildren(
+      ...(ahead
+        ? [ladderRow("rival", riderName(ahead.name), ahead), own]
+        : behind
+          ? [own, ladderRow("", riderName(behind.name), behind)]
+          : [own]),
+    );
+    $("results-board").textContent = boardText(standing, scope);
+    $("results-gap").textContent = gapNote(standing);
+    $("results-gap").dataset.tone = ahead ? "behind" : behind && behind.time !== best ? "ahead" : "leader";
+  }
+
+  /** Two pulsing rows hold the ladder's room while the server times the run, so nothing jumps. */
+  function showLadderLoading() {
+    $("results").dataset.world = "loading";
+    $("results-ladder").hidden = false;
+    const placeholder = () => {
+      const item = document.createElement("li");
+      item.className = "placeholder";
+      return item;
+    };
+    $("results-rows").replaceChildren(placeholder(), placeholder());
+    $("results-board").textContent = "";
+    $("results-gap").textContent = "";
+  }
+
+  /**
+   * Swaps this device's ladder for the world's once the server has timed the
+   * run, or back to this device's when it couldn't (`standing` null). Returns
    * false when the player has already left that results screen.
    * @param {number} id from currentResults() when the results were shown
-   * @param {WorldStanding | null} standing
+   * @param {Standing | null} standing
    * @param {string | null} [race] the rider the Race button offers, or none
    */
   function showWorldStanding(id, standing, race = null) {
     if (id !== resultsId) return false;
-    $("results").dataset.world = "";
     if (!standing) {
-      showLocalRank();
-      $("results-rival").hidden = true;
+      showLadder(localStanding, "local");
       return dialog.open;
     }
-    // The server's best is the one the world rank belongs to.
-    if (shownBest !== null) shownBest = standing.best;
-    showRank("WORLD", "#" + standing.rank + " / " + standing.total);
-    const rival = rivalText(standing);
-    $("results-rival").textContent = rival;
+    showLadder(standing, "world");
     $("race-rival-name").textContent = race ?? "";
     $("race-rival").hidden = !race;
-    announce("World rank " + standing.rank + " of " + standing.total + "." + (rival ? " " + rival.replace(/[^!]$/, "$&.") : ""));
+    announce(standingSpeech(standing, "world"));
     return dialog.open;
   }
 

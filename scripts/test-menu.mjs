@@ -475,6 +475,34 @@ check('a locked trail\'s RIDE is off and says what unlocks it', board.locked.sho
 check('the first trail\'s board shows the silver won among its medals', board.first.won === 'silver', JSON.stringify(board.first));
 check('and its RIDE rides it', board.rode, JSON.stringify(board));
 
+// --- Deleting a rider asks in the menu's own dialog, with Keep picked, so a
+// double tap or a stray press deletes nothing; Escape keeps the rider too.
+await evaluate(`(async () => {
+  const storage = await import('/js/storage.js'), { trails } = await import('/js/trails.js');
+  storage.createSave(1, {}, trails.length, 'Spare');
+})()`);
+await load(1280, 800, 2);
+await evaluate(PAGE_HELPERS);
+const removal = await page(`
+  const dialog = document.getElementById('ask-confirm');
+  const riders = () => document.querySelectorAll('#save-slots .delete-save').length;
+  t.click('menu-riders'); await t.frames(2);
+  const before = riders();
+  document.querySelectorAll('#save-slots .delete-save')[1].click(); await t.frames(2);
+  const asked = { open: dialog.open, picked: t.selected(), title: document.getElementById('ask-confirm-title').textContent };
+  document.activeElement.click(); await t.frames(2);
+  const kept = !dialog.open && riders() === before;
+  document.querySelectorAll('#save-slots .delete-save')[1].click(); await t.frames(2);
+  t.key('Escape'); await t.frames(2);
+  const escaped = !dialog.open && riders() === before && t.view() === 'riders';
+  document.querySelectorAll('#save-slots .delete-save')[1].click(); await t.frames(2);
+  t.click('ask-confirm-yes'); await t.frames(2);
+  return { before, asked, kept, escaped, after: riders() };`);
+check('deleting a rider asks first, with Keep picked', removal.asked.open && removal.asked.picked === 'ask-confirm-no' && removal.asked.title === 'Delete Spare?', JSON.stringify(removal));
+check('and Keep keeps the rider', removal.kept, JSON.stringify(removal));
+check('and so does Escape, which stays on Riders', removal.escaped, JSON.stringify(removal));
+check('and Delete deletes', removal.after === removal.before - 1, JSON.stringify(removal));
+
 clearTimeout(timer);
 await chrome.close();
 server.close();

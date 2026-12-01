@@ -146,18 +146,21 @@
                                 id="results-medals"
                                 aria-label="Medal target times"
                             ></ol>
-                            <p class="results-rank">
-                                <span id="results-best" hidden>YOUR BEST</span>
-                                <strong id="results-best-time" hidden></strong>
-                                <span id="results-rank-sep" aria-hidden="true" hidden>·</span>
-                                <span id="results-rank-label">RANK</span>
-                                <strong id="results-rank">—</strong>
-                            </p>
-                            <p
-                                class="results-rival"
-                                id="results-rival"
+                            <div
+                                class="results-ladder"
+                                id="results-ladder"
                                 hidden
-                            ></p>
+                            >
+                                <ol
+                                    class="results-rows"
+                                    id="results-rows"
+                                    aria-label="Leaderboard"
+                                ></ol>
+                                <p class="results-note">
+                                    <span id="results-board"></span>
+                                    <span id="results-gap"></span>
+                                </p>
+                            </div>
                         </div>
                         <p id="overlay-description" hidden></p>
                         <button
@@ -1523,6 +1526,38 @@
                         >
                             KEEP EDITING
                         </button>
+                    </div>
+                </dialog>
+                <!-- Asks before something that can't be undone (see askConfirm in
+                     js/ui/menu.js): a delete, or leaving a ride. Both buttons
+                     close it; the confirming one with the value "yes". -->
+                <dialog
+                    class="menu-confirm"
+                    id="ask-confirm"
+                    role="alertdialog"
+                    aria-labelledby="ask-confirm-title"
+                    aria-describedby="ask-confirm-text"
+                >
+                    <div class="modal">
+                        <span class="modal-badge" id="ask-confirm-badge"></span>
+                        <h2 id="ask-confirm-title"></h2>
+                        <p id="ask-confirm-text"></p>
+                        <button
+                            type="button"
+                            class="primary"
+                            id="ask-confirm-yes"
+                            commandfor="ask-confirm"
+                            command="close"
+                            value="yes"
+                        ></button>
+                        <button
+                            type="button"
+                            class="menu-back"
+                            id="ask-confirm-no"
+                            commandfor="ask-confirm"
+                            command="close"
+                            value=""
+                        ></button>
                     </div>
                 </dialog>
             </section>

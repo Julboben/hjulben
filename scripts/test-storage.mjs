@@ -46,11 +46,26 @@ const ghost = (time, physics = RIDE_VERSION) => ({ time, splits: [], startStep: 
 // --- Riders on the same time share a rank -------------------------------------
 
 {
-  assert.equal(storage.recordLeaderboardRun('trail:ties', { time: 5, name: 'A' }), 1);
-  assert.equal(storage.recordLeaderboardRun('trail:ties', { time: 5, name: 'B' }), 1, 'a tie shares the rank');
-  assert.equal(storage.recordLeaderboardRun('trail:ties', { time: 6, name: 'C' }), 3, 'and the next rider skips it');
+  assert.equal(storage.recordLeaderboardRun('trail:ties', { time: 5, name: 'A' })?.rank, 1);
+  assert.equal(storage.recordLeaderboardRun('trail:ties', { time: 5, name: 'B' })?.rank, 1, 'a tie shares the rank');
+  assert.equal(storage.recordLeaderboardRun('trail:ties', { time: 6, name: 'C' })?.rank, 3, 'and the next rider skips it');
   assert.deepEqual(storage.readLeaderboard('trail:ties').map(run => [run.name, run.rank]), [['A', 1], ['B', 1], ['C', 3]],
     'the older run is listed first');
+}
+
+// --- A run's standing names the riders either side, like the world board's --
+
+{
+  storage.recordLeaderboardRun('trail:ladder', { time: 5, name: 'A' });
+  storage.recordLeaderboardRun('trail:ladder', { time: 7, name: 'B' });
+  assert.deepEqual(storage.recordLeaderboardRun('trail:ladder', { time: 6, name: 'C' }),
+    { rank: 2, total: 3, best: 6, ahead: { name: 'A', time: 5, rank: 1 }, behind: { name: 'B', time: 7, rank: 3 } });
+  assert.deepEqual(storage.recordLeaderboardRun('trail:ladder', { time: 9, name: 'C' })?.best, 6,
+    'a slower run stands on the rider\'s best');
+  assert.deepEqual(storage.recordLeaderboardRun('trail:ladder', { time: 5, name: 'D' })?.behind, { name: 'A', time: 5, rank: 1 },
+    'a rider on the same time is behind, not ahead');
+  assert.deepEqual(storage.recordLeaderboardRun('trail:alone', { time: 5, name: 'A' }),
+    { rank: 1, total: 1, best: 5, ahead: null, behind: null });
 }
 
 // --- A full store is announced, and the session carries on ------------------

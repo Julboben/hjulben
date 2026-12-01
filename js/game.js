@@ -973,7 +973,7 @@ export function startGame({ shared = null } = {}) {
     }
     const medals = session.trail.medals;
     overlay.showResults({
-      official: false, time, previousBest, rank: null, medals, medal: medalFor(medals, time),
+      official: false, time, previousBest, standing: null, medals, medal: medalFor(medals, time),
       apples: ride.apples.length, author: session.trail.author,
       primaryLabel: 'Play Again',
       keys: promptKeys()
@@ -1025,7 +1025,7 @@ export function startGame({ shared = null } = {}) {
         ? readBest(session.activeSaveSlot, key, trails.length)
         // An open bonus trail can be ridden without a save, like a custom one.
         : readLeaderboard(key)[0]?.time ?? null;
-    const rank = recordLeaderboardRun(key, {
+    const localStanding = recordLeaderboardRun(key, {
       time, look: session.look, rider: legacyRider(session.look), name: saveGame?.name,
       slot: saveGame ? session.activeSaveSlot : null, saveId: saveGame?.createdAt
     });
@@ -1073,7 +1073,7 @@ export function startGame({ shared = null } = {}) {
       overlay.toast('Not posted to the world board: the game ran in slow motion · Try Performance mode in Settings', 6000);
     }
     overlay.showResults({
-      official, bonus: session.trailSource === 'bonus', time, previousBest, rank, worldPending: !!submission,
+      official, bonus: session.trailSource === 'bonus', time, previousBest, standing: localStanding, worldPending: !!submission,
       medals, medal: medalFor(medals, time),
       apples: ride.apples.length, author: session.trail.author,
       primaryLabel: official && !last ? 'Next Trail' : creditsAfterResults ? 'Roll Credits' : 'Play Again',

@@ -8,7 +8,8 @@
 // below the top. Each row has its `rank`, shared by riders on the same time,
 // and `replay`, whether it can be watched (imported times can't).
 // `ahead` is the nearest rider faster than the player's best, { name, time,
-// replay } or null, and `behind` the nearest one at or behind it, { name, time } or null.
+// rank, replay } or null, and `behind` the nearest one at or behind it,
+// { name, time, rank } or null.
 // `run` is the ride's recorded inputs ({ inputs, seed, physics }). The server
 // replays them and takes the time from its own simulation, never the client's.
 import { db } from '../lib/db.mjs';
@@ -146,15 +147,17 @@ async function submit(req) {
   const [{ rank, ahead, behind }] = await sql`
     select
       (select count(*) from runs where trail = ${trail} and time_ms < ${best.time_ms})::int + 1 as rank,
-      (select json_build_object('name', p.name, 'time_ms', r.time_ms, 'replay', r.replay is not null)
+      (select json_build_object('name', p.name, 'time_ms', r.time_ms, 'replay', r.replay is not null,
+                'rank', (select count(*) from runs f where f.trail = r.trail and f.time_ms < r.time_ms) + 1)
          from runs r join players p on p.id = r.player_id
          where r.trail = ${trail} and r.time_ms < ${best.time_ms}
          order by r.time_ms desc, r.updated_at desc limit 1) as ahead,
-      (select json_build_object('name', p.name, 'time_ms', r.time_ms)
+      (select json_build_object('name', p.name, 'time_ms', r.time_ms,
+                'rank', (select count(*) from runs f where f.trail = r.trail and f.time_ms < r.time_ms) + 1)
          from runs r join players p on p.id = r.player_id
          where r.trail = ${trail} and r.player_id <> ${playerId} and r.time_ms >= ${best.time_ms}
          order by r.time_ms asc, r.updated_at asc limit 1) as behind`;
-  const rival = row => row ? { name: row.name, time: row.time_ms / 1000 } : null;
+  const rival = row => row ? { name: row.name, time: row.time_ms / 1000, rank: row.rank } : null;
 
   // A tie keeps the older run first, so only a faster one takes the record.
   if (leader && leader.player_id !== playerId && timeMs < leader.time_ms) {

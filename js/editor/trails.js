@@ -568,13 +568,22 @@ export async function createCustomTrail(data) {
   }
 }
 
+/** Asks in the editor's own dialog before a trail is deleted; Cancel is picked first. */
+function confirmDelete(entry) {
+  const dialog = /** @type {HTMLDialogElement} */ ($("delete-confirm"));
+  $("delete-trail-name").textContent = `“${entry.trail.name.toUpperCase()}”`;
+  dialog.returnValue = "";
+  return new Promise((resolve) => {
+    dialog.addEventListener("close", () => resolve(dialog.returnValue === "delete"), {
+      once: true,
+    });
+    dialog.showModal();
+  });
+}
+
 export async function deleteTrail() {
   const entry = currentEntry();
-  if (
-    !canDelete(entry) ||
-    !window.confirm(`Delete “${entry.trail.name}”? This cannot be undone.`)
-  )
-    return;
+  if (!canDelete(entry) || !(await confirmDelete(entry))) return;
   try {
     if (entry.storage === "browser") {
       deleteBrowserTrail(entry.key);

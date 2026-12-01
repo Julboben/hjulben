@@ -124,7 +124,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
   let pendingSaveSlot = 0;
   $('app-version').textContent = 'v' + VERSION;
-  let deleteArmedSlot = -1, deleteArmTimer = 0, leaderboardTrail = 0;
+  let leaderboardTrail = 0;
   let creatorFromRiders = false;
   // Sandbox riders are throwaway, so they never get an online account.
   const onlineAvailable = passkeysSupported() && !isSandbox();
@@ -536,6 +536,44 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (open) requestAnimationFrame(() => selectControl($('look-confirm-save')));
   }
 
+  const askDialog = /** @type {HTMLDialogElement} */ ($('ask-confirm'));
+  /** The menu's question on show, if any: the Garage's or askConfirm's. */
+  const openConfirm = () => (lookConfirm.open ? lookConfirm : askDialog.open ? askDialog : null);
+
+  /**
+   * Asks before something that can't be undone, in the menu's own dialog,
+   * which the keys and a gamepad can answer, unlike the browser's confirm().
+   * The keep button is picked first, so a double tap or a stray press never
+   * confirms. A dangerous confirm is red with a bin; any other leads on with
+   * an arrow. Resolves true when the player confirms.
+   * @param {{ icon: string, badge: string, title: string, text: string,
+   *   confirm: string, keep: string, danger?: boolean }} question
+   * @returns {Promise<boolean>}
+   */
+  function askConfirm({ icon, badge, title, text, confirm, keep, danger = false }) {
+    const opener = selectedControl();
+    $('ask-confirm-badge').dataset.iconBefore = icon;
+    $('ask-confirm-badge').textContent = badge;
+    $('ask-confirm-title').textContent = title;
+    $('ask-confirm-text').textContent = text;
+    const yes = $('ask-confirm-yes');
+    yes.textContent = confirm;
+    yes.classList.toggle('danger', danger);
+    if (danger) { yes.dataset.iconBefore = 'trash'; delete yes.dataset.iconAfter; }
+    else { yes.dataset.iconAfter = 'arrow-right'; delete yes.dataset.iconBefore; }
+    $('ask-confirm-no').textContent = keep.toUpperCase();
+    askDialog.returnValue = '';
+    askDialog.showModal();
+    requestAnimationFrame(() => selectControl($('ask-confirm-no')));
+    return new Promise(resolve => {
+      askDialog.addEventListener('close', () => {
+        // Back where the question came from, unless what was asked about has gone.
+        if (opener?.isConnected && !$('menu-screen').hidden) selectControl(opener);
+        resolve(askDialog.returnValue === 'yes');
+      }, { once: true });
+    });
+  }
+
   function closeLookConfirm() {
     if (!isLookConfirmOpen()) return false;
     setLookConfirm(false);
@@ -573,34 +611,12 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     refreshNotifications();
   }
 
-  function disarmDelete() {
-    clearTimeout(deleteArmTimer);
-    deleteArmedSlot = -1;
-    document.querySelectorAll('.delete-save.armed').forEach(button => {
-      button.classList.remove('armed');
-      button.textContent = '×';
-      button.setAttribute('aria-label', 'Delete save slot ' + (Number(button.dataset.slot) + 1));
-    });
-    document.querySelectorAll('.delete-online.armed').forEach(button => {
-      button.classList.remove('armed');
-      button.textContent = 'DELETE ONLINE';
-      button.setAttribute('aria-label', 'Delete ' + button.dataset.name + ' from the world board, for good');
-    });
-  }
-
-  /**
-   * Whether `button` has been pressed twice in a row for slot `index`: the
-   * first press only arms it, for three seconds, so a stray tap deletes nothing.
-   */
-  function armedFor(index, button, armedText, armedLabel) {
-    if (deleteArmedSlot === index && button.classList.contains('armed')) return true;
-    disarmDelete();
-    deleteArmedSlot = index;
-    button.textContent = armedText;
-    button.classList.add('armed');
-    button.setAttribute('aria-label', armedLabel);
-    deleteArmTimer = setTimeout(disarmDelete, 3000);
-    return false;
+  /** The pixel cross on a rider's delete button. */
+  function closeIcon() {
+    const icon = document.createElement('span');
+    icon.dataset.icon = 'close';
+    icon.setAttribute('aria-hidden', 'true');
+    return icon;
   }
 
   /** Frees a slot on this device and moves on to another rider if it was the active one. */
@@ -614,10 +630,24 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     requestAnimationFrame(() => selectControl($('save-slots').children[index]?.querySelector('.save-slot')));
   }
 
-  function deleteSlot(index, button) {
-    if (!armedFor(index, button, 'SURE?', 'Press again to delete save slot ' + (index + 1))) return;
-    disarmDelete();
-    removeSlot(index);
+  /**
+   * Frees a slot, once the player says so. An online rider keeps their
+   * account, so the question says what goes and what stays.
+   */
+  async function deleteSlot(index) {
+    const save = session.saveSlots[index];
+    if (!save) return;
+    const account = Boolean(save.token || save.online);
+    const sure = await askConfirm({
+      icon: 'helmet', badge: 'RIDERS',
+      title: account ? `Remove ${save.name} from this device?` : `Delete ${save.name}?`,
+      text: account
+        ? `${save.name} stays on the world board with every time. Log in with ${save.name}’s passkey to ride here again.`
+        : `${save.name}’s progress, best times and look on this device are deleted. This can’t be undone.`,
+      confirm: account ? 'Remove from device' : 'Delete rider',
+      keep: `Keep ${save.name}`, danger: true,
+    });
+    if (sure && session.saveSlots[index] === save) removeSlot(index);
   }
 
   /**
@@ -625,11 +655,16 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
    * passkeys and world-board runs) and then from this device. The rider
    * confirms with their passkey; deleting the slot alone keeps the account.
    */
-  async function deleteOnlineRider(index, button) {
+  async function deleteOnlineRider(index) {
     const save = session.saveSlots[index];
     if (!save?.token || accountBusy) return;
-    if (!armedFor(index, button, 'SURE? FOR GOOD', 'Press again to delete ' + save.name + ' from the world board, for good')) return;
-    disarmDelete();
+    const sure = await askConfirm({
+      icon: 'satellite', badge: 'WORLD BOARD',
+      title: `Delete ${save.name} for good?`,
+      text: `${save.name}’s name, cloud save and every world board time are deleted on all devices. The name becomes free for anyone.`,
+      confirm: 'Delete for good', keep: `Keep ${save.name}`, danger: true,
+    });
+    if (!sure || session.saveSlots[index] !== save || accountBusy) return;
     setAccountBusy(true);
     setStatus('riders-status', 'Confirm with ' + save.name + '’s passkey…');
     try {
@@ -712,10 +747,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
         erase.className = 'link-save delete-online';
         erase.type = 'button';
         erase.textContent = 'DELETE ONLINE';
-        erase.dataset.name = save.name;
         erase.disabled = accountBusy;
         erase.setAttribute('aria-label', 'Delete ' + save.name + ' from the world board, for good');
-        erase.addEventListener('click', () => deleteOnlineRider(index, erase));
+        erase.addEventListener('click', () => deleteOnlineRider(index));
         row.classList.add('has-link');
         row.append(erase);
       }
@@ -723,10 +757,10 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
         const remove = document.createElement('button');
         remove.className = 'delete-save';
         remove.type = 'button';
-        remove.textContent = '×';
+        remove.append(closeIcon());
         remove.dataset.slot = String(index);
         remove.setAttribute('aria-label', 'Delete save slot ' + (index + 1));
-        remove.addEventListener('click', () => deleteSlot(index, remove));
+        remove.addEventListener('click', () => deleteSlot(index));
         row.append(remove);
       }
       return row;
@@ -735,6 +769,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
 
   function goBack() {
+    if (askDialog.open) { askDialog.close(); return; }
     if (closeLookConfirm()) return;
     if (garageUnsaved()) { setLookConfirm(true); return; }
     if (!$('menu-save-view').hidden && creatorFromRiders) { showView('riders'); return; }
@@ -1026,7 +1061,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     .filter(control => !control.closest('[hidden]') && control.getClientRects().length > 0);
 
   function controls() {
-    if (isLookConfirmOpen()) return [...$('look-confirm').querySelectorAll('button')];
+    const question = openConfirm();
+    if (question) return [...question.querySelectorAll('button')];
     if (panel.open) return [...panel.querySelectorAll('button')];
     const list = pickable(viewElement(currentView));
     // The bell sits above the home view's buttons, so up from the first reaches it.
@@ -1060,7 +1096,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   /** Crosses to the column (`toColumn`) or to the open screen; false when the selection is already there. */
   function crossOver(toColumn) {
-    if (!columnLayout() || onHome() || isLookConfirmOpen() || panel.open) return false;
+    if (!columnLayout() || onHome() || openConfirm() || panel.open) return false;
     if (inColumn(selectedControl()) === toColumn) return false;
     const opener = viewButton(currentView);
     const target = toColumn
@@ -1074,7 +1110,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   /** LB / RB on a gamepad: the previous or next tab of the open view's tab bar, wrapping round. */
   function stepTab(direction) {
-    if (isLookConfirmOpen()) return;
+    if (openConfirm()) return;
     const tablist = [...document.querySelectorAll('.menu-view:not([hidden]) [role="tablist"]')]
       .find(list => !list.closest('[hidden]'));
     if (!tablist) return;
@@ -1137,9 +1173,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   });
 
   function showView(view) {
-    disarmDelete();
     setTrailPicker(false);
     setLookConfirm(false);
+    if (askDialog.open) askDialog.close();
     if (panel.open) panel.close();
     if (view !== 'home') pushView(view);
     const closing = currentView;
@@ -1238,6 +1274,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   function close() {
     setLookConfirm(false);
+    if (askDialog.open) askDialog.close();
     if (panel.open) panel.close();
     $('menu-screen').hidden = true;
     if (flight) endFlight();
@@ -2415,9 +2452,13 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   $('menu-how-to').addEventListener('click', () => showView('how'));
   $('menu-whats-new').addEventListener('click', showChangelog);
   $('show-credits').addEventListener('click', () => showCredits('settings'));
-  $('menu-editor').addEventListener('click', () => {
+  $('menu-editor').addEventListener('click', async () => {
     // Leaving the page ends a paused ride, so a resumable one asks first.
-    if (canResume() && !window.confirm('Leave this ride and open the trail editor? Your current run will be lost.')) return;
+    if (canResume() && !await askConfirm({
+      icon: 'pencil', badge: 'TRAIL EDITOR', title: 'Leave this ride?',
+      text: 'Your current run will be lost when the trail editor opens.',
+      confirm: 'Open editor', keep: 'Keep riding',
+    })) return;
     window.location.href = './editor.html';
   });
   $('menu-settings').addEventListener('click', () => { syncSettings(); showView('settings'); });
@@ -2460,7 +2501,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   $('menu-screen').addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
-    if (button.matches('[data-menu-back], #look-confirm-discard, #look-confirm-cancel')) sounds.menuBack();
+    if (button.matches('[data-menu-back], #look-confirm-discard, #look-confirm-cancel, #ask-confirm-no')) sounds.menuBack();
     else if (button.id === 'create-save' || button.id === 'save-look' || button.id === 'look-confirm-save' || button.id === 'new-save-next' || button.id === 'menu-continue' || button.id === 'menu-first-ride' || button.id === 'how-ride') sounds.menuConfirm();
     else sounds.menuSelect();
   });

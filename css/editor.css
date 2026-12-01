@@ -245,7 +245,7 @@ button:disabled:hover { background: var(--color-surface); }
 .validation li:has(> button) { padding: 0; }
 .validation li > button { width: 100%; padding: 7px 8px; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; line-height: inherit; text-align: left; }
 .validation li > button:hover, .validation li > button:focus-visible { background: var(--color-row-hover); color: var(--color-text); outline-offset: -2px; }
-.validation li > button::after { content: " →"; color: var(--color-text-muted); }
+.validation li > button::after { content: ""; display: inline-block; width: 9px; height: 7px; margin-left: 0.6em; vertical-align: -1px; background: var(--color-text-muted); mask: var(--icon-arrow-right) center / 100% 100% no-repeat; }
 .selection-issues { margin: 0 0 12px; padding: 0; display: grid; gap: 5px; list-style: none; }
 .selection-issues li { padding: 7px 8px; border-left: 3px solid var(--color-warning); background: var(--color-row); color: var(--color-text-soft); font-size: var(--text-xs); line-height: 1.4; }
 .selection-issues li.error { border-color: var(--color-error); background: var(--color-error-surface); color: var(--color-error-text); }
