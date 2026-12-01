@@ -2923,6 +2923,57 @@ h2 {
     color: var(--color-text-muted);
     font-size: var(--text-xs);
 }
+/* A trail's medal times, gold first, as one quiet line: the medal won in
+   its colour, those it beat too bright, the rest dimmed, with a coloured
+   square to tell them apart. */
+.trail-medals {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    list-style: none;
+    color: var(--color-text-faint);
+    font-size: var(--text-2xs);
+    letter-spacing: 0.6px;
+    font-variant-numeric: tabular-nums;
+    & li {
+        display: flex;
+        /* The square stands on the digits' baseline, about as tall as they
+           are, so it lines up with them. Centring it in the line box puts it
+           low, as the font sits its digits high. */
+        align-items: baseline;
+        gap: 5px;
+        white-space: nowrap;
+        &::before {
+            content: "";
+            flex: none;
+            width: 5px;
+            height: 5px;
+            border-radius: 1px;
+            background: var(--medal-color);
+            opacity: 0.55;
+        }
+    }
+    & [data-name="gold"] {
+        --medal-color: var(--color-medal-gold);
+    }
+    & [data-name="silver"] {
+        --medal-color: var(--color-medal-silver);
+    }
+    & [data-name="bronze"] {
+        --medal-color: var(--color-medal-bronze);
+    }
+    & .reached {
+        color: var(--color-text-soft);
+        &::before {
+            opacity: 1;
+        }
+    }
+    & [data-medal] {
+        color: var(--medal-color);
+    }
+}
 .leaderboard-trail {
     margin-bottom: 10px;
     display: grid;

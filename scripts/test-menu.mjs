@@ -7,8 +7,9 @@
 // which wait until their screen opens, the flights between the backdrop and
 // the ride (Continue and Resume ride into it, and Escape out of a ride the
 // rider has set off on), the trail Continue leads to, the rewind a restart
-// plays (see test-rewind.mjs for its recorder), and where the Garage keeps
-// its buttons.
+// plays (see test-rewind.mjs for its recorder), where the Garage keeps its
+// buttons, the medal times on the trail cards, and riding a trail from its
+// board.
 //
 //   node scripts/test-menu.mjs
 //
@@ -79,6 +80,10 @@ const page = async expression => evaluate(`(async () => { ${expression} })()`);
 // --- A first visit leads to Start riding: Trails waits for a rider.
 await load(1280, 800, 2);
 check('a first visit leaves Trails for when there is a rider', await evaluate(`document.getElementById('menu-trails').hidden`));
+check('and the board has no RIDE without one, but its trail\'s medal times', await evaluate(`(() => {
+  document.getElementById('menu-leaderboard').click();
+  return document.getElementById('leaderboard-ride-bar').hidden && document.querySelectorAll('#leaderboard-trail-pick .trail-medals li').length === 3;
+})()`));
 // From here on there is a rider.
 await evaluate(`(async () => {
   const storage = await import('/js/storage.js'), { trails } = await import('/js/trails.js');
@@ -433,6 +438,42 @@ await page(`
 const earlier = await page(WAITING);
 check('Continue leads back to an earlier trail opened, not the next one', earlier.label === 'CONTINUE' && earlier.title === earlier.trail && earlier.title !== next.third && earlier.landed, JSON.stringify(earlier));
 check('and the menu opens on home without the veil of Trails, which it closed on', earlier.veil === 0, JSON.stringify(earlier));
+
+// --- A trail card and its board show its medal times, the one won in its
+// colour. The board rides the trail, or says what unlocks it.
+await evaluate(`(async () => {
+  const storage = await import('/js/storage.js'), { trails, officialTrailEntries } = await import('/js/trails.js'), { trailKey } = await import('/js/state.js');
+  storage.saveBest(0, trailKey(officialTrailEntries[0]), officialTrailEntries[0].trail.medals.silver, trails.length);
+})()`);
+await load(1280, 800, 2);
+await evaluate(PAGE_HELPERS);
+const cardMedals = await page(`
+  t.click('menu-trails'); await t.frames(2);
+  const items = [...document.querySelector('#menu-trail-grid .trail-card').querySelectorAll('.trail-medals li')];
+  return { names: items.map(li => li.dataset.name).join(), won: items.filter(li => li.dataset.medal).map(li => li.dataset.medal).join(), reached: items.filter(li => li.classList.contains('reached')).length };`);
+check('a trail card lists its medals, gold first, with silver won and bronze beaten too', cardMedals.names === 'gold,silver,bronze' && cardMedals.won === 'silver' && cardMedals.reached === 2, JSON.stringify(cardMedals));
+const board = await page(`
+  const button = document.getElementById('leaderboard-ride');
+  const state = () => ({
+    shown: !document.getElementById('leaderboard-ride-bar').hidden, disabled: button.disabled, label: button.textContent.trim(),
+    won: [...document.querySelectorAll('#leaderboard-trail-pick .trail-medals [data-medal]')].map(li => li.dataset.medal).join(),
+  });
+  t.click('menu-leaderboard'); await t.frames(2);
+  const current = state();
+  t.click('leaderboard-next'); await t.frames(1);
+  const locked = state();
+  t.click('leaderboard-trail-pick'); await t.frames(1);
+  document.querySelector('#leaderboard-picker .leaderboard-pick').click(); await t.frames(1);
+  const first = state();
+  const screen = document.getElementById('menu-screen');
+  button.click();
+  for (let i = 0; i < 180 && !screen.hidden; i++) await t.frames(1);
+  const { session } = await import('/js/state.js');
+  return { current, locked, first, rode: screen.hidden && session.trailSource === 'official' && session.trailIndex === 0 };`);
+check('the board of the current trail has RIDE', board.current.shown && !board.current.disabled && board.current.label === 'RIDE', JSON.stringify(board.current));
+check('a locked trail\'s RIDE is off and says what unlocks it', board.locked.shown && board.locked.disabled && board.locked.label.endsWith('TO UNLOCK'), JSON.stringify(board.locked));
+check('the first trail\'s board shows the silver won among its medals', board.first.won === 'silver', JSON.stringify(board.first));
+check('and its RIDE rides it', board.rode, JSON.stringify(board));
 
 clearTimeout(timer);
 await chrome.close();
