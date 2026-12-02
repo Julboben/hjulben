@@ -124,94 +124,98 @@
                     aria-labelledby="overlay-title"
                 >
                     <div class="modal">
-                        <div class="modal-badge" id="overlay-badge">
-                            CRASHED
-                        </div>
-                        <h2 id="overlay-title">Wiped Out</h2>
-                        <p
-                            class="results-credit"
-                            id="results-credit"
-                            hidden
-                        ></p>
-                        <div class="results" id="results" hidden>
-                            <div class="results-time">
-                                <strong id="results-time">0:00.0</strong
-                                ><span
-                                    class="results-delta"
-                                    id="results-delta"
-                                ></span>
+                        <div class="modal-main">
+                            <div class="modal-badge" id="overlay-badge">
+                                CRASHED
                             </div>
-                            <ol
-                                class="results-medals"
-                                id="results-medals"
-                                aria-label="Medal target times"
-                            ></ol>
-                            <div
-                                class="results-ladder"
-                                id="results-ladder"
+                            <h2 id="overlay-title">Wiped Out</h2>
+                            <p
+                                class="results-credit"
+                                id="results-credit"
                                 hidden
-                            >
+                            ></p>
+                            <div class="results" id="results" hidden>
+                                <div class="results-time">
+                                    <strong id="results-time">0:00.0</strong
+                                    ><span
+                                        class="results-delta"
+                                        id="results-delta"
+                                    ></span>
+                                </div>
                                 <ol
-                                    class="results-rows"
-                                    id="results-rows"
-                                    aria-label="Leaderboard"
+                                    class="results-medals"
+                                    id="results-medals"
+                                    aria-label="Medal target times"
                                 ></ol>
-                                <p class="results-note">
-                                    <span id="results-board"></span>
-                                    <span id="results-gap"></span>
-                                </p>
+                                <div
+                                    class="results-ladder"
+                                    id="results-ladder"
+                                    hidden
+                                >
+                                    <ol
+                                        class="results-rows"
+                                        id="results-rows"
+                                        aria-label="Leaderboard"
+                                    ></ol>
+                                    <p class="results-note">
+                                        <span id="results-board"></span>
+                                        <span id="results-gap"></span>
+                                    </p>
+                                </div>
                             </div>
+                            <p id="overlay-description" hidden></p>
                         </div>
-                        <p id="overlay-description" hidden></p>
-                        <button
-                            class="primary"
-                            id="primary"
-                            data-icon-after="arrow-right"
-                            autofocus
-                        >
-                            <span id="primary-label">Play Again</span
-                            ><span
-                                class="results-key"
-                                id="primary-key"
-                                aria-hidden="true"
-                            ></span>
-                        </button>
-                        <div class="results-actions">
+                        <div class="modal-buttons">
                             <button
-                                class="secondary"
-                                id="secondary"
-                                data-icon-before="retry"
+                                class="primary"
+                                id="primary"
+                                data-icon-after="arrow-right"
+                                autofocus
                             >
-                                Retry<span
+                                <span id="primary-label">Play Again</span
+                                ><span
                                     class="results-key"
-                                    id="retry-key"
+                                    id="primary-key"
                                     aria-hidden="true"
                                 ></span>
                             </button>
-                            <button
-                                class="secondary"
-                                id="watch-replay"
-                                data-icon-before="play"
-                            >
-                                Replay
-                            </button>
-                            <button
-                                class="secondary"
-                                id="race-rival"
-                                data-icon-before="flag"
-                                hidden
-                            >
-                                Race <span id="race-rival-name"></span>
-                            </button>
-                            <button
-                                class="secondary"
-                                id="save-reference"
-                                data-icon-before="upload"
-                                title="Save this run for the replay bot (dev server only)"
-                                hidden
-                            >
-                                Bot Reference
-                            </button>
+                            <div class="results-actions">
+                                <button
+                                    class="secondary"
+                                    id="secondary"
+                                    data-icon-before="retry"
+                                >
+                                    Retry<span
+                                        class="results-key"
+                                        id="retry-key"
+                                        aria-hidden="true"
+                                    ></span>
+                                </button>
+                                <button
+                                    class="secondary"
+                                    id="watch-replay"
+                                    data-icon-before="play"
+                                >
+                                    Replay
+                                </button>
+                                <button
+                                    class="secondary"
+                                    id="race-rival"
+                                    data-icon-before="flag"
+                                    hidden
+                                >
+                                    Race <span id="race-rival-name"></span>
+                                </button>
+                                <button
+                                    class="secondary"
+                                    id="save-reference"
+                                    data-icon-before="upload"
+                                    title="Save this run for the replay bot (dev server only)"
+                                    hidden
+                                >
+                                    Bot Reference
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </dialog>
@@ -1664,6 +1668,9 @@
                 </p>
                 <button type="button" class="primary" id="update-reload">
                     Reload
+                </button>
+                <button type="button" class="menu-back" id="update-later" hidden>
+                    LATER
                 </button>
             </div>
         </dialog>

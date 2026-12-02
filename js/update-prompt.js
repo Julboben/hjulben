@@ -18,6 +18,10 @@ let ready = false;
 let reloading = false;
 /** The page let the player put the reload off; see setUpdatePrompt. */
 let postponed = false;
+/** Whether the results of a run the world board turned down are still on screen; see updateForWorldBoard. */
+let onTurnedDown = () => false;
+/** Looks for a new release now, rather than at the next hourly check. */
+let lookNow = () => {};
 let canShow = () => false;
 let canPostpone = () => false;
 /** @type {() => Promise<void> | void} */
@@ -74,6 +78,11 @@ if ('serviceWorker' in navigator && window.isSecureContext && !embedded) {
     offerUpdate();
   });
   setInterval(check, CHECK_EVERY);
+  lookNow = () => {
+    if (!registration || ready) return;
+    checkedAt = Date.now();
+    registration.update().catch(() => {});
+  };
 }
 
 if (dialog && reloadButton) {
@@ -87,6 +96,8 @@ if (dialog && reloadButton) {
   reloadButton.addEventListener('click', reloadNow);
   laterButton?.addEventListener('click', () => {
     postponed = true;
+    // Put off, it waits for the page's next good moment like any update.
+    onTurnedDown = () => false;
     dialog.close();
   });
 }
@@ -107,14 +118,38 @@ export function setUpdatePrompt(options) {
 
 /** Asks for the reload if a new release is waiting and now is a good moment. */
 export function offerUpdate() {
-  if (!ready || !dialog || dialog.open || !canShow()) return;
-  const later = canPostpone();
+  const turnedDown = onTurnedDown();
+  if (!ready || !dialog || dialog.open || !(turnedDown || canShow())) return;
+  const later = turnedDown || canPostpone();
   // Put off once, it asks again at the next good moment.
   postponed = false;
   if (laterButton) laterButton.hidden = !later;
   if (laterNote) laterNote.hidden = !later;
   dialog.showModal();
   reloadButton?.focus();
+}
+
+/**
+ * The world board has turned down a run from this release as out of date:
+ * asks for the update over that run's results, rather than at the next good
+ * moment, looking for the new release first if it hasn't arrived yet. Once
+ * the player has moved on (`stillShown` false) it waits like any update.
+ * Later lets the player finish with the results.
+ * @param {() => boolean} stillShown
+ */
+export function updateForWorldBoard(stillShown) {
+  onTurnedDown = stillShown;
+  const title = document.getElementById('update-title');
+  const text = document.getElementById('update-text');
+  if (title) title.textContent = 'Update to post runs';
+  if (text) text.textContent = 'The world board runs a newer version of Hjulben, so this run stays on this device. Reload to keep playing; your progress is saved.';
+  lookNow();
+  offerUpdate();
+}
+
+/** Puts the reload off, when the prompt offers Later. */
+export function putOffUpdate() {
+  if (laterButton && !laterButton.hidden) laterButton.click();
 }
 
 /** Whether the prompt is on screen, so the page's own controls can leave it be. */

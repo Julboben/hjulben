@@ -24,7 +24,7 @@ import { createHaptics } from './haptics.js';
 import { createCamera } from './camera.js';
 import { createEffects } from './effects.js';
 import { createFireworks } from './fireworks.js';
-import { offerUpdate, reloadNow, setUpdatePrompt, updatePromptOpen } from './update-prompt.js';
+import { offerUpdate, putOffUpdate, reloadNow, setUpdatePrompt, updateForWorldBoard, updatePromptOpen } from './update-prompt.js';
 import { createRenderer } from './render.js';
 import { createDebugHud } from './debug-hud.js';
 import { bikeExhaustPoint, riderPalette } from './drawing.js';
@@ -909,9 +909,10 @@ export function startGame({ shared = null } = {}) {
 
   function handlePress(action) {
     if (flying) return;
-    // A new release waits for its reload; a pad can only confirm it.
+    // A new release waits for its reload; a pad confirms it, or puts it off when it may be.
     if (updatePromptOpen()) {
       if (action === 'confirm') reloadNow();
+      else if (action === 'cancel') putOffUpdate();
       return;
     }
     if (menu.isOpen()) {
@@ -1073,7 +1074,7 @@ export function startGame({ shared = null } = {}) {
       overlay.toast('Not posted to the world board: the game ran in slow motion · Try Performance mode in Settings', 6000);
     }
     overlay.showResults({
-      official, bonus: session.trailSource === 'bonus', time, previousBest, standing: localStanding, worldPending: !!submission,
+      official, bonus: session.trailSource === 'bonus', time, previousBest, standing: localStanding, rider: saveGame?.name, worldPending: !!submission,
       medals, medal: medalFor(medals, time),
       apples: ride.apples.length, author: session.trail.author,
       primaryLabel: official && !last ? 'Next Trail' : creditsAfterResults ? 'Roll Credits' : 'Play Again',
@@ -1092,7 +1093,10 @@ export function startGame({ shared = null } = {}) {
         } else if (result && 'rejected' in result) {
           // The server replayed the inputs and they didn't finish: that's the egg.
           if (result.reason === 'run does not finish') egg('rejected-run');
-          else overlay.toast(result.reason === 'bad inputs' ? 'Too long for the world board · Runs over ten minutes stay on this device' : 'The world board didn’t take the run · Reload to get the latest version', 6000);
+          else if (result.reason === 'bad inputs') overlay.toast('Too long for the world board · Runs over ten minutes stay on this device', 6000);
+          // Its game version or its trail is older than the board's.
+          else if (/^(outdated|unknown trail)/.test(result.reason)) updateForWorldBoard(() => session.state === 'won' && overlay.currentResults() === shown);
+          else overlay.toast('The world board didn’t take the run', 6000);
         } else if (result && 'failed' in result) {
           // Offline or a server hiccup: the waiting run goes when the server can be reached.
           overlay.toast(queued ? 'Couldn’t reach the world board · Run saved to post later'

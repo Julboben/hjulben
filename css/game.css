@@ -897,44 +897,36 @@ h2 {
     font-variant-numeric: tabular-nums;
     & li {
         display: grid;
-        grid-template-columns: 34px 1fr auto;
+        grid-template-columns: 26px minmax(0, 1fr) auto;
         align-items: center;
         gap: 8px;
-        min-height: 28px;
-        padding: 6px 10px;
-        border: 1px solid transparent;
+        min-height: 30px;
+        padding: 6px 12px 6px 10px;
+        border: 1px solid var(--color-border);
         border-radius: var(--radius-pixel);
         background: var(--color-row);
         color: var(--color-text);
         font-size: var(--text-lg);
         font-weight: var(--weight-heavy);
-        letter-spacing: 0.5px;
+        letter-spacing: 1px;
     }
-    & .own {
-        background: var(--color-surface);
-        color: var(--color-text-soft);
-    }
-    & .rival {
-        border-color: var(--color-accent);
-        & .results-row-name {
-            color: var(--color-accent);
-            font-size: var(--text-2xl);
-        }
-    }
-    & .leader {
-        border-color: var(--color-medal-gold);
-        color: var(--color-text);
-        & .results-row-name {
-            color: var(--color-medal-gold);
-            font-size: var(--text-2xl);
-        }
+    & .podium-1 {
+        background: var(--color-surface-raised);
     }
     & .placeholder {
+        border-color: transparent;
         background: var(--color-border);
     }
 }
 .results-row-rank {
     color: var(--color-text-muted);
+    font-size: var(--text-2xl);
+}
+.results-row-who {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
 }
 .results-row-name {
     overflow: hidden;
@@ -998,6 +990,31 @@ h2 {
     }
     to {
         opacity: 0.9;
+    }
+}
+/* The results' two groups: the result, and the buttons. One column as the
+   card's own children, except on a phone held sideways, where one column
+   doesn't fit the screen: the result goes left, the buttons right. */
+.modal-main,
+.modal-buttons {
+    display: contents;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+    .overlay .modal {
+        width: min(720px, 100%);
+        flex-direction: row;
+        align-items: center;
+        gap: 24px;
+    }
+    .overlay :is(.modal-main, .modal-buttons) {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+    }
+    .overlay .modal-buttons {
+        flex: 0.8;
     }
 }
 .results-actions {
@@ -3164,11 +3181,6 @@ h2 {
             opacity: 0.45;
         }
     }
-    &.mine {
-        border-color: var(--color-accent);
-        outline: 2px solid var(--color-accent);
-        outline-offset: -4px;
-    }
     & .save-avatar {
         width: 34px;
         height: 34px;
@@ -3207,13 +3219,20 @@ h2 {
     font-weight: var(--weight-heavy);
     font-variant-numeric: tabular-nums;
 }
-.podium-1 .leaderboard-rank {
+/* The rider's own row, on the leaderboard and in the results' ladder. */
+.leaderboard-row.mine,
+.results-rows .mine {
+    border-color: var(--color-accent);
+    outline: 2px solid var(--color-accent);
+    outline-offset: -4px;
+}
+.podium-1 :is(.leaderboard-rank, .results-row-rank) {
     color: var(--color-accent);
 }
-.podium-2 .leaderboard-rank {
+.podium-2 :is(.leaderboard-rank, .results-row-rank) {
     color: var(--color-green);
 }
-.podium-3 .leaderboard-rank {
+.podium-3 :is(.leaderboard-rank, .results-row-rank) {
     color: var(--color-medal-bronze);
 }
 .podium-1 {

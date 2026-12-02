@@ -299,6 +299,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   /**
    * @param {{
    *   official: boolean, bonus?: boolean, time: number, previousBest: number | null, standing: Standing | null,
+   *   rider?: string | null,
    *   worldPending?: boolean,
    *   medals?: { gold: number, silver: number, bronze: number }, medal: string | null,
    *   apples: number, primaryLabel: string, author?: string,
@@ -310,6 +311,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     resultsId++;
     localStanding = standing;
     runTime = time;
+    ownName = result.rider ?? null;
     const record = previousBest === null || time < previousBest;
     $("overlay-badge").textContent = result.official
       ? "TRAIL COMPLETED"
@@ -386,6 +388,8 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   /** Where the run left the rider on this device's board, shown when the world's can't be. @type {Standing | null} */
   let localStanding = null;
   let runTime = 0;
+  /** The rider's name, on their own row. @type {string | null} */
+  let ownName = null;
 
   /** The id of the results screen on show, for showWorldStanding. */
   const currentResults = () => resultsId;
@@ -400,7 +404,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
    *   behind?: Neighbour | null }} Standing
    */
 
-  const riderName = (/** @type {string | null} */ name) => (name || "Rider").toUpperCase();
+  const riderName = (/** @type {string | null} */ name) => name || "Rider";
   const gapText = (/** @type {Standing} */ standing, /** @type {number} */ other) =>
     Math.abs(other - standing.best).toFixed(3) + "s";
 
@@ -443,25 +447,35 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   }
 
   /**
-   * One board row. The rider's own row has their best, which is what the
-   * board ranks, so after a slower run it is marked BEST.
-   * @param {string} kind "rival", "own", "own leader" or "" for the rider behind
-   * @param {string} name
+   * One board row, written as the menu's leaderboard writes it: the rank as
+   * "04", the name as typed and the podium in its colours. The rider's own
+   * row is outlined, with "· YOU" after their name, and has their best, which
+   * is what the board ranks, so after a slower run it is marked BEST.
+   * @param {string | null} name
    * @param {{ time: number, rank: number }} row
-   * @param {boolean} [markBest]
+   * @param {{ own?: boolean, markBest?: boolean }} [options]
    */
-  function ladderRow(kind, name, { time, rank }, markBest = false) {
+  function ladderRow(name, { time, rank }, { own = false, markBest = false } = {}) {
     const item = document.createElement("li");
-    if (kind) item.className = kind;
+    if (rank <= 3) item.classList.add("podium-" + rank);
+    item.classList.toggle("mine", own);
     const cell = (/** @type {string} */ part, /** @type {string} */ text) => {
       const span = document.createElement("span");
       span.className = "results-row-" + part;
       span.textContent = text;
       return span;
     };
+    // Outside the name, so a long name is cut short and the tag stays whole.
+    const nameLine = cell("who", "");
+    nameLine.append(cell("name", riderName(name)));
+    if (own) {
+      const you = cell("you", "· YOU");
+      you.className = "leaderboard-you";
+      nameLine.append(you);
+    }
     const timeCell = cell("time", runTimeText(time));
     if (markBest) timeCell.prepend(cell("best", "BEST"));
-    item.append(cell("rank", "#" + rank), cell("name", name), timeCell);
+    item.append(cell("rank", String(rank).padStart(2, "0")), nameLine, timeCell);
     return item;
   }
 
@@ -477,13 +491,9 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     $("results-ladder").hidden = !standing;
     if (!standing) return;
     const { ahead, behind, best } = standing;
-    const own = ladderRow(ahead ? "own" : "own leader", "YOU", { time: best, rank: standing.rank }, best < runTime);
+    const own = ladderRow(ownName, { time: best, rank: standing.rank }, { own: true, markBest: best < runTime });
     $("results-rows").replaceChildren(
-      ...(ahead
-        ? [ladderRow("rival", riderName(ahead.name), ahead), own]
-        : behind
-          ? [own, ladderRow("", riderName(behind.name), behind)]
-          : [own]),
+      ...(ahead ? [ladderRow(ahead.name, ahead), own] : behind ? [own, ladderRow(behind.name, behind)] : [own]),
     );
     $("results-board").textContent = boardText(standing, scope);
     $("results-gap").textContent = gapNote(standing);
