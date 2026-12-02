@@ -2,6 +2,7 @@
 // In-game DOM: HUD pills, toast, pause screen and the results screen.
 import { $, timeText, runTimeText, deltaText } from "../state.js";
 import { MEDALS, normalizeAuthor } from "../trail-schema.js";
+import { markMedal, medalItems } from "./medals.js";
 import { keyTextNodes, keyTextWords } from "./key-text.js";
 
 /**
@@ -309,6 +310,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   function showResults(result) {
     const { time, previousBest, standing, medals, medal } = result;
     resultsId++;
+    runMedals = medals ?? null;
     localStanding = standing;
     runTime = time;
     ownName = result.rider ?? null;
@@ -340,29 +342,19 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     else showLadder(standing, "local");
     $("race-rival").hidden = true;
     // One ladder: the medal won is filled in, the others show their target times.
-    const targets = medals
-      ? MEDALS.map((name) => {
-          const item = document.createElement("li");
-          item.textContent = name.toUpperCase() + " " + timeText(medals[name]);
-          item.classList.toggle("reached", time <= medals[name]);
-          if (name === medal) {
-            item.dataset.medal = name;
-            item.setAttribute("aria-current", "true");
-          }
-          return item;
-        })
-      : [];
-    $("results-medals").replaceChildren(...targets);
+    $("results-medals").replaceChildren(...(medals ? medalItems(medals, time) : []));
     const next =
       medals && !medal
-        ? medals.bronze
+        ? "bronze"
         : medals && medal !== "gold"
-          ? medals[MEDALS[MEDALS.indexOf(medal) - 1]]
+          ? MEDALS[MEDALS.indexOf(medal) - 1]
           : null;
     $("overlay-description").textContent = next
       ? "Shave " +
-        (Math.ceil((time - next) * 10 - 1e-9) / 10).toFixed(1) +
-        "s for the next medal." +
+        (Math.ceil((time - medals[next]) * 10 - 1e-9) / 10).toFixed(1) +
+        "s for " +
+        next +
+        "." +
         (sideNote ? " " + sideNote : "")
       : sideNote;
     $("overlay-description").hidden = !$("overlay-description").textContent;
@@ -388,6 +380,8 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   /** Where the run left the rider on this device's board, shown when the world's can't be. @type {Standing | null} */
   let localStanding = null;
   let runTime = 0;
+  /** The finished trail's medal times, which the ladder's rows are marked with. @type {import("./medals.js").MedalTimes | null} */
+  let runMedals = null;
   /** The rider's name, on their own row. @type {string | null} */
   let ownName = null;
 
@@ -448,16 +442,17 @@ export function createOverlay({ onDismiss, onCard } = {}) {
 
   /**
    * One board row, written as the menu's leaderboard writes it: the rank as
-   * "04", the name as typed and the podium in its colours. The rider's own
-   * row is outlined, with "· YOU" after their name, and has their best, which
-   * is what the board ranks, so after a slower run it is marked BEST.
+   * "04", the name as typed, the leader in their colour and the medal the
+   * time wins. The rider's own row is outlined, with "· YOU" after their
+   * name, and has their best, which is what the board ranks, so after a
+   * slower run it is marked BEST.
    * @param {string | null} name
    * @param {{ time: number, rank: number }} row
    * @param {{ own?: boolean, markBest?: boolean }} [options]
    */
   function ladderRow(name, { time, rank }, { own = false, markBest = false } = {}) {
     const item = document.createElement("li");
-    if (rank <= 3) item.classList.add("podium-" + rank);
+    item.classList.toggle("podium-1", rank === 1);
     item.classList.toggle("mine", own);
     const cell = (/** @type {string} */ part, /** @type {string} */ text) => {
       const span = document.createElement("span");
@@ -475,6 +470,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     }
     const timeCell = cell("time", runTimeText(time));
     if (markBest) timeCell.prepend(cell("best", "BEST"));
+    markMedal(timeCell, runMedals, time);
     item.append(cell("rank", String(rank).padStart(2, "0")), nameLine, timeCell);
     return item;
   }

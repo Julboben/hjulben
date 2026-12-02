@@ -24,7 +24,6 @@ const SETTINGS = {
   weather: "changed the weather",
   timeOfDay: "changed the time of day",
   backdrop: "changed the backdrop",
-  medals: "changed the medal times",
   preview: "moved the preview",
 };
 const COMPARED = new Set(["start", "finish", "nisse", "terrainBlocks", ...Object.keys(LISTS)]);

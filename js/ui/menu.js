@@ -17,7 +17,8 @@ import { isSandbox } from '../local-store.js';
 import { loadTheme, onThemeChange, setTheme } from '../theme.js';
 import { NAME_HINT, disallowedNameChars } from '../rider-name.js';
 import { RIDE_VERSION } from '../ride.js';
-import { normalizeAuthor, normalizeTrail, validateTrail, medalFor, MEDALS } from '../trail-schema.js';
+import { normalizeAuthor, normalizeTrail, validateTrail } from '../trail-schema.js';
+import { markMedal, medalItems } from './medals.js';
 import { ACTION_LABELS, keyLabel } from '../input.js';
 import { createGamepadDiagram } from './gamepad-diagram.js';
 import { createMenuScene } from './menu-scene.js';
@@ -1698,26 +1699,14 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
 
   /**
-   * A trail's medal times, gold first, as a quiet line under its status on a
-   * trail card or the board's trail: the medal `best` won stands out, those
-   * it beat too stay bright and the rest are dimmed.
+   * A trail's medal times as a quiet line under its status on a trail card or
+   * the board's trail, with the medal `best` won standing out.
    */
   function medalLadder(medals, best) {
-    const won = best === null ? null : medalFor(medals, best);
     const list = document.createElement('ul');
-    list.className = 'trail-medals';
+    list.className = 'medal-ladder trail-medals';
     list.setAttribute('aria-label', 'Medal times');
-    for (const name of MEDALS) {
-      const item = document.createElement('li');
-      item.dataset.name = name;
-      item.classList.toggle('reached', best !== null && best <= medals[name]);
-      if (name === won) item.dataset.medal = name;
-      const spoken = document.createElement('span');
-      spoken.className = 'sr-only';
-      spoken.textContent = name + (name === won ? ' medal, won: ' : ' medal: ');
-      item.append(spoken, timeText(medals[name]));
-      list.append(item);
-    }
+    list.append(...medalItems(medals, best));
     return list;
   }
 
@@ -1744,12 +1733,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     const bestLabel = document.createElement('span');
     bestLabel.className = 'trail-best';
     bestLabel.textContent = best === null ? '—' : runTimeText(best);
-    const medal = best === null ? null : medalFor(trail.medals, best);
-    if (medal) {
-      bestLabel.dataset.medal = medal;
-      bestLabel.dataset.iconAfter = 'medal';
-      bestLabel.title = medal + ' medal';
-    }
+    if (best !== null) markMedal(bestLabel, trail.medals, best);
     if (trail.medals) copy.append(medalLadder(trail.medals, best));
     button.append(preview, numberLabel, copy, bestLabel);
     // Which trails hide a nisse is a secret: the badge only shows once this
@@ -1889,7 +1873,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
    */
   function leaderboardRow(run, rank, loading = false, entry = null, replay = null) {
     const row = document.createElement('li');
-    row.className = 'leaderboard-row' + (rank <= 3 && run ? ' podium-' + rank : '') + (run ? '' : ' open');
+    row.className = 'leaderboard-row' + (rank === 1 && run ? ' podium-1' : '') + (run ? '' : ' open');
     const rankLabel = document.createElement('span');
     rankLabel.className = 'leaderboard-rank';
     rankLabel.textContent = String(rank).padStart(2, '0');
@@ -1931,6 +1915,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     const time = document.createElement('span');
     time.className = 'leaderboard-time';
     time.textContent = runTimeText(run.time);
+    markMedal(time, entry?.trail?.medals, run.time);
     row.append(rankLabel, avatar, copy, time);
     if (replay) {
       const watch = document.createElement('button');
@@ -2112,6 +2097,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       best.className = 'trail-best';
       const top = topTime(trailKey(entry));
       best.textContent = top == null ? '—' : runTimeText(top);
+      if (top != null) markMedal(best, entry.trail?.medals, top);
       button.dataset.index = String(index);
       button.append(number, copy, best);
       fillPickStanding(button);

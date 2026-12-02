@@ -382,21 +382,9 @@ canvas {
     align-items: center;
     gap: 5px;
     color: var(--color-hud-text-soft);
+    --px: 1.5px;
     &::before {
-        content: "";
-        width: 7px;
-        height: 7px;
-        border-radius: 1px;
-        background: var(--medal-color);
-    }
-    &[data-medal="gold"] {
-        --medal-color: var(--color-medal-gold);
-    }
-    &[data-medal="silver"] {
-        --medal-color: var(--color-medal-silver);
-    }
-    &[data-medal="bronze"] {
-        --medal-color: var(--color-medal-bronze);
+        margin: 0;
     }
 }
 .split {
@@ -843,42 +831,77 @@ h2 {
         color: var(--color-behind);
     }
 }
-.results-medals {
-    display: flex;
-    justify-content: center;
-    gap: 6px;
+/* Medals look the same on every screen: data-medal names one, and its pixel
+   medal is drawn in its colour wherever it shows. A run's time on a trail
+   card or in the board's trail picker takes the colour too. */
+[data-medal="gold"] {
+    --medal-color: var(--color-medal-gold);
+    --medal-ink: var(--color-medal-gold-ink);
+}
+[data-medal="silver"] {
+    --medal-color: var(--color-medal-silver);
+    --medal-ink: var(--color-medal-silver-ink);
+}
+[data-medal="bronze"] {
+    --medal-color: var(--color-medal-bronze);
+    --medal-ink: var(--color-medal-bronze-ink);
+}
+[data-medal][data-icon-before="medal"]::before,
+[data-medal][data-icon-after="medal"]::after {
+    background: var(--medal-color);
+}
+.trail-best[data-medal] {
+    color: var(--medal-color);
+}
+/* A trail's medal times, gold first: those the run beat bright, the rest
+   dimmed. */
+.medal-ladder {
     margin: 0;
     padding: 0;
+    display: flex;
+    flex-wrap: wrap;
     list-style: none;
     color: var(--color-text-faint);
+    font-variant-numeric: tabular-nums;
+    & li {
+        display: flex;
+        white-space: nowrap;
+        &::before {
+            margin: 0;
+            opacity: 0.55;
+        }
+    }
+    & .reached {
+        color: var(--color-text-soft);
+        &::before {
+            opacity: 1;
+        }
+    }
+}
+/* The medal ladder under a finished run's time, the medal won filled in. */
+.results-medals {
+    justify-content: center;
+    gap: 6px;
     font-size: var(--text-sm);
     font-weight: var(--weight-heavy);
     letter-spacing: 1px;
-    font-variant-numeric: tabular-nums;
+    --px: 1.5px;
     &:empty {
         display: none;
     }
     & li {
+        align-items: center;
+        gap: 5px;
         padding: 5px 8px;
         border-radius: var(--radius-pixel);
     }
-    & .reached {
-        color: var(--color-text-soft);
-    }
-    & [data-medal] {
+    & .won {
+        background: var(--medal-color);
+        color: var(--medal-ink);
         box-shadow: var(--shadow-pixel-small);
-    }
-    & [data-medal="gold"] {
-        background: var(--color-medal-gold);
-        color: var(--color-medal-gold-ink);
-    }
-    & [data-medal="silver"] {
-        background: var(--color-medal-silver);
-        color: var(--color-medal-silver-ink);
-    }
-    & [data-medal="bronze"] {
-        background: var(--color-medal-bronze);
-        color: var(--color-medal-bronze-ink);
+        &::before {
+            background: var(--medal-ink);
+        }
     }
 }
 /* The rider to chase and the rider's own row, as on the leaderboard, with
@@ -975,7 +998,7 @@ h2 {
         color: var(--color-green);
     }
     & [data-tone="leader"] {
-        color: var(--color-medal-gold);
+        color: var(--color-gold);
     }
 }
 /* While the server times the run the placeholder rows pulse; with reduced
@@ -1057,17 +1080,6 @@ h2 {
     }
 }
 
-.trail-best {
-    &[data-medal="gold"] {
-        color: var(--color-medal-gold);
-    }
-    &[data-medal="silver"] {
-        color: var(--color-medal-silver);
-    }
-    &[data-medal="bronze"] {
-        color: var(--color-medal-bronze);
-    }
-}
 
 .setting-range {
     display: flex;
@@ -1173,7 +1185,7 @@ h2 {
         fill: var(--color-pad-x);
     }
     & .pad-face-y {
-        fill: var(--color-medal-gold);
+        fill: var(--color-gold);
     }
     & .pad-letter {
         fill: var(--color-shell);
@@ -1256,7 +1268,7 @@ h2 {
         background: var(--color-pad-x);
     }
     &[data-face="y"] {
-        background: var(--color-medal-gold);
+        background: var(--color-gold);
     }
 }
 
@@ -2965,7 +2977,7 @@ h2 {
     border-color: var(--color-green-border);
     background: var(--color-green-surface);
     & .trail-number,
-    & .trail-best {
+    & .trail-best:not([data-medal]) {
         color: var(--color-green);
     }
 }
@@ -2994,54 +3006,21 @@ h2 {
     color: var(--color-text-muted);
     font-size: var(--text-xs);
 }
-/* A trail's medal times, gold first, as one quiet line: the medal won in
-   its colour, those it beat too bright, the rest dimmed, with a coloured
-   square to tell them apart. */
+/* The medal ladder as one quiet line under a trail's status, with the medal
+   won in its colour. */
 .trail-medals {
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
     gap: 4px 10px;
-    list-style: none;
-    color: var(--color-text-faint);
     font-size: var(--text-2xs);
     letter-spacing: 0.6px;
-    font-variant-numeric: tabular-nums;
+    --px: 1px;
     & li {
-        display: flex;
-        /* The square stands on the digits' baseline, about as tall as they
+        /* The medal stands on the digits' baseline, about as tall as they
            are, so it lines up with them. Centring it in the line box puts it
            low, as the font sits its digits high. */
         align-items: baseline;
         gap: 5px;
-        white-space: nowrap;
-        &::before {
-            content: "";
-            flex: none;
-            width: 5px;
-            height: 5px;
-            border-radius: 1px;
-            background: var(--medal-color);
-            opacity: 0.55;
-        }
     }
-    & [data-name="gold"] {
-        --medal-color: var(--color-medal-gold);
-    }
-    & [data-name="silver"] {
-        --medal-color: var(--color-medal-silver);
-    }
-    & [data-name="bronze"] {
-        --medal-color: var(--color-medal-bronze);
-    }
-    & .reached {
-        color: var(--color-text-soft);
-        &::before {
-            opacity: 1;
-        }
-    }
-    & [data-medal] {
+    & .won {
         color: var(--medal-color);
     }
 }
@@ -3133,7 +3112,7 @@ h2 {
 }
 .custom-pick {
     & .trail-number,
-    & .trail-best {
+    & .trail-best:not([data-medal]) {
         color: var(--color-green);
     }
 }
@@ -3228,12 +3207,6 @@ h2 {
 }
 .podium-1 :is(.leaderboard-rank, .results-row-rank) {
     color: var(--color-accent);
-}
-.podium-2 :is(.leaderboard-rank, .results-row-rank) {
-    color: var(--color-green);
-}
-.podium-3 :is(.leaderboard-rank, .results-row-rank) {
-    color: var(--color-medal-bronze);
 }
 .podium-1 {
     background: var(--color-surface-raised);
