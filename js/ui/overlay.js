@@ -491,7 +491,10 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     $("results-ladder").hidden = !standing;
     if (!standing) return;
     const { ahead, behind, best } = standing;
-    const own = ladderRow(ownName, { time: best, rank: standing.rank }, { own: true, markBest: best < runTime });
+    // At the board's precision: the server keeps whole milliseconds, so a new
+    // best can come back a fraction below this run's own time.
+    const slower = Math.round(best * 1000) < Math.round(runTime * 1000);
+    const own = ladderRow(ownName, { time: best, rank: standing.rank }, { own: true, markBest: slower });
     $("results-rows").replaceChildren(
       ...(ahead ? [ladderRow(ahead.name, ahead), own] : behind ? [own, ladderRow(behind.name, behind)] : [own]),
     );

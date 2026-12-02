@@ -1683,7 +1683,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
 
   // Views with only a Back button, where the arrow keys scroll instead.
-  const scrollsWithArrows = () => !$('menu-changelog-view').hidden || !$('menu-achievements-view').hidden;
+  // Not while a question is open over them: the arrows pick its answer then.
+  const scrollsWithArrows = () => !openConfirm() && (!$('menu-changelog-view').hidden || !$('menu-achievements-view').hidden);
 
   function menuSection(title, description) {
     const heading = document.createElement('h4');
@@ -2395,7 +2396,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   const scroller = () => (columnLayout() && viewElement(currentView).querySelector('.menu-view-body')) || $('menu-scroll');
 
   /** Whether left and right step the leaderboard's trail: on its screen, unless the selection is in the column. */
-  const stepsLeaderboard = () => !$('menu-leaderboard-view').hidden && !isTrailPickerOpen() && !inColumn(selectedControl());
+  const stepsLeaderboard = () => !$('menu-leaderboard-view').hidden && !isTrailPickerOpen() && !openConfirm() && !inColumn(selectedControl());
 
   /** Gamepad navigation while the menu is open. */
   /**

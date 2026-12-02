@@ -488,8 +488,11 @@ const removal = await page(`
   const riders = () => document.querySelectorAll('#save-slots .delete-save').length;
   t.click('menu-riders'); await t.frames(2);
   const before = riders();
-  document.querySelectorAll('#save-slots .delete-save')[1].click(); await t.frames(2);
-  const asked = { open: dialog.open, picked: t.selected(), title: document.getElementById('ask-confirm-title').textContent };
+  document.querySelectorAll('#save-slots .delete-save')[1].click();
+  // Before the next frame too, so a quick second Enter keeps the rider.
+  const focusedAtOnce = document.activeElement.id;
+  await t.frames(2);
+  const asked = { open: dialog.open, focusedAtOnce, picked: t.selected(), title: document.getElementById('ask-confirm-title').textContent };
   document.activeElement.click(); await t.frames(2);
   const kept = !dialog.open && riders() === before;
   document.querySelectorAll('#save-slots .delete-save')[1].click(); await t.frames(2);
@@ -499,6 +502,7 @@ const removal = await page(`
   t.click('ask-confirm-yes'); await t.frames(2);
   return { before, asked, kept, escaped, after: riders() };`);
 check('deleting a rider asks first, with Keep picked', removal.asked.open && removal.asked.picked === 'ask-confirm-no' && removal.asked.title === 'Delete Spare?', JSON.stringify(removal));
+check('and Keep has the focus as soon as it opens', removal.asked.focusedAtOnce === 'ask-confirm-no', JSON.stringify(removal));
 check('and Keep keeps the rider', removal.kept, JSON.stringify(removal));
 check('and so does Escape, which stays on Riders', removal.escaped, JSON.stringify(removal));
 check('and Delete deletes', removal.after === removal.before - 1, JSON.stringify(removal));
@@ -537,6 +541,21 @@ check('Trails opens on the current trail', starts.trail === '04', JSON.stringify
 check('Leaderboard opens on its trail', starts.board === 'leaderboard-trail-pick', JSON.stringify(starts));
 check('Settings opens on the tab it shows', starts.settings === 'settings-tab-controls', JSON.stringify(starts));
 check('Achievements, with nothing to act on, opens on Back', starts.achievements, JSON.stringify(starts));
+
+// --- A question asked over the Leaderboard keeps the arrows: they pick its
+// answer and leave the board's trail alone.
+const asking = await page(`
+  t.click('menu-leaderboard'); await t.frames(3);
+  const trail = () => document.getElementById('leaderboard-trail-number').textContent;
+  const before = trail();
+  const dialog = document.getElementById('ask-confirm');
+  dialog.showModal(); await t.frames(2);
+  t.key('ArrowRight'); await t.frames(2);
+  const result = { before, after: trail(), selected: t.selected() };
+  dialog.close(); await t.frames(1);
+  t.click('menu-leaderboard'); await t.frames(2);
+  return result;`);
+check('the arrows answer a question over the Leaderboard, not step its trail', asking.after === asking.before && asking.selected?.startsWith('ask-confirm'), JSON.stringify(asking));
 
 clearTimeout(timer);
 await chrome.close();
