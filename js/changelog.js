@@ -2,6 +2,36 @@
 /** @type {{ version: string, date: string, changes: { type: 'new' | 'improved' | 'fixed', text: string }[] }[]} */
 export const RELEASES = [
   {
+    "version": "0.8.2",
+    "date": "2026-12-02",
+    "changes": [
+      {
+        "type": "improved",
+        "text": "The results screen now looks like the leaderboard: ranks, your name with YOU, and your row outlined. It shows the rider to beat with the gap between you, which board you're on and how many riders are on it, and does the same offline from this device's times. On a phone held sideways, the buttons sit beside your result so everything fits."
+      },
+      {
+        "type": "improved",
+        "text": "When the world board needs a newer version, the game offers the update right away instead of asking you to reload."
+      },
+      {
+        "type": "improved",
+        "text": "With keys or a controller, each menu screen opens on what it's about: your active rider, your current trail, the board's trail or the open settings tab. Screen readers also say the name of each menu screen as it opens."
+      },
+      {
+        "type": "improved",
+        "text": "Deleting a rider asks in the game's own dialog, with Keep picked first, and says whether an online rider's account stays. Leaving a ride for the trail editor also asks in the game's own dialog, which works with a controller."
+      },
+      {
+        "type": "improved",
+        "text": "The arrows on buttons are redrawn to match the game's other pixel icons, and the delete button on riders uses the pixel cross."
+      },
+      {
+        "type": "improved",
+        "text": "In the editor, deleting a trail asks in the editor's own dialog, and problems in the validation list end in a pixel arrow."
+      }
+    ]
+  },
+  {
     "version": "0.8.1",
     "date": "2026-12-01",
     "changes": [
