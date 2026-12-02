@@ -124,91 +124,98 @@
                     aria-labelledby="overlay-title"
                 >
                     <div class="modal">
-                        <div class="modal-badge" id="overlay-badge">
-                            CRASHED
-                        </div>
-                        <h2 id="overlay-title">Wiped Out</h2>
-                        <p
-                            class="results-credit"
-                            id="results-credit"
-                            hidden
-                        ></p>
-                        <div class="results" id="results" hidden>
-                            <div class="results-time">
-                                <strong id="results-time">0:00.0</strong
-                                ><span
-                                    class="results-delta"
-                                    id="results-delta"
-                                ></span>
+                        <div class="modal-main">
+                            <div class="modal-badge" id="overlay-badge">
+                                CRASHED
                             </div>
-                            <ol
-                                class="results-medals"
-                                id="results-medals"
-                                aria-label="Medal target times"
-                            ></ol>
-                            <p class="results-rank">
-                                <span id="results-best" hidden>YOUR BEST</span>
-                                <strong id="results-best-time" hidden></strong>
-                                <span id="results-rank-sep" aria-hidden="true" hidden>·</span>
-                                <span id="results-rank-label">RANK</span>
-                                <strong id="results-rank">—</strong>
-                            </p>
+                            <h2 id="overlay-title">Wiped Out</h2>
                             <p
-                                class="results-rival"
-                                id="results-rival"
+                                class="results-credit"
+                                id="results-credit"
                                 hidden
                             ></p>
+                            <div class="results" id="results" hidden>
+                                <div class="results-time">
+                                    <strong id="results-time">0:00.0</strong
+                                    ><span
+                                        class="results-delta"
+                                        id="results-delta"
+                                    ></span>
+                                </div>
+                                <ol
+                                    class="results-medals"
+                                    id="results-medals"
+                                    aria-label="Medal target times"
+                                ></ol>
+                                <div
+                                    class="results-ladder"
+                                    id="results-ladder"
+                                    hidden
+                                >
+                                    <ol
+                                        class="results-rows"
+                                        id="results-rows"
+                                        aria-label="Leaderboard"
+                                    ></ol>
+                                    <p class="results-note">
+                                        <span id="results-board"></span>
+                                        <span id="results-gap"></span>
+                                    </p>
+                                </div>
+                            </div>
+                            <p id="overlay-description" hidden></p>
                         </div>
-                        <p id="overlay-description" hidden></p>
-                        <button
-                            class="primary"
-                            id="primary"
-                            data-icon-after="arrow-right"
-                            autofocus
-                        >
-                            <span id="primary-label">Play Again</span
-                            ><span
-                                class="results-key"
-                                id="primary-key"
-                                aria-hidden="true"
-                            ></span>
-                        </button>
-                        <div class="results-actions">
+                        <div class="modal-buttons">
                             <button
-                                class="secondary"
-                                id="secondary"
-                                data-icon-before="retry"
+                                class="primary"
+                                id="primary"
+                                data-icon-after="arrow-right"
+                                autofocus
                             >
-                                Retry<span
+                                <span id="primary-label">Play Again</span
+                                ><span
                                     class="results-key"
-                                    id="retry-key"
+                                    id="primary-key"
                                     aria-hidden="true"
                                 ></span>
                             </button>
-                            <button
-                                class="secondary"
-                                id="watch-replay"
-                                data-icon-before="play"
-                            >
-                                Replay
-                            </button>
-                            <button
-                                class="secondary"
-                                id="race-rival"
-                                data-icon-before="flag"
-                                hidden
-                            >
-                                Race <span id="race-rival-name"></span>
-                            </button>
-                            <button
-                                class="secondary"
-                                id="save-reference"
-                                data-icon-before="upload"
-                                title="Save this run for the replay bot (dev server only)"
-                                hidden
-                            >
-                                Bot Reference
-                            </button>
+                            <div class="results-actions">
+                                <button
+                                    class="secondary"
+                                    id="secondary"
+                                    data-icon-before="retry"
+                                >
+                                    Retry<span
+                                        class="results-key"
+                                        id="retry-key"
+                                        aria-hidden="true"
+                                    ></span>
+                                </button>
+                                <button
+                                    class="secondary"
+                                    id="watch-replay"
+                                    data-icon-before="play"
+                                >
+                                    Replay
+                                </button>
+                                <button
+                                    class="secondary"
+                                    id="race-rival"
+                                    data-icon-before="flag"
+                                    hidden
+                                >
+                                    Race <span id="race-rival-name"></span>
+                                </button>
+                                <button
+                                    class="secondary"
+                                    id="save-reference"
+                                    data-icon-before="upload"
+                                    title="Save this run for the replay bot (dev server only)"
+                                    hidden
+                                >
+                                    Bot Reference
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </dialog>
@@ -488,10 +495,16 @@
                             </div>
                         </div>
 
-                        <div class="menu-view" id="menu-credits-view" hidden>
+                        <div
+                            class="menu-view"
+                            id="menu-credits-view"
+                            role="region"
+                            aria-labelledby="menu-credits-view-title"
+                            hidden
+                        >
                             <div class="menu-view-head">
                                 <div>
-                                    <h3 data-icon-before="star">Credits</h3>
+                                    <h3 id="menu-credits-view-title" data-icon-before="star">Credits</h3>
                                 </div>
                                 <button
                                     class="menu-back"
@@ -512,10 +525,16 @@
                             </div>
                         </div>
 
-                        <div class="menu-view" id="menu-changelog-view" hidden>
+                        <div
+                            class="menu-view"
+                            id="menu-changelog-view"
+                            role="region"
+                            aria-labelledby="menu-changelog-view-title"
+                            hidden
+                        >
                             <div class="menu-view-head">
                                 <div>
-                                    <h3 data-icon-before="update">What’s new</h3>
+                                    <h3 id="menu-changelog-view-title" data-icon-before="update">What’s new</h3>
                                 </div>
                                 <button
                                     class="menu-back"
@@ -533,11 +552,13 @@
                         <div
                             class="menu-view"
                             id="menu-achievements-view"
+                            role="region"
+                            aria-labelledby="menu-achievements-view-title"
                             hidden
                         >
                             <div class="menu-view-head">
                                 <div>
-                                    <h3 data-icon-before="trophy">Achievements</h3>
+                                    <h3 id="menu-achievements-view-title" data-icon-before="trophy">Achievements</h3>
                                 </div>
                                 <button
                                     class="menu-back"
@@ -559,10 +580,16 @@
                             </div>
                         </div>
 
-                        <div class="menu-view" id="menu-riders-view" hidden>
+                        <div
+                            class="menu-view"
+                            id="menu-riders-view"
+                            role="region"
+                            aria-labelledby="menu-riders-view-title"
+                            hidden
+                        >
                             <div class="menu-view-head">
                                 <div>
-                                    <h3 data-icon-before="helmet">Riders</h3>
+                                    <h3 id="menu-riders-view-title" data-icon-before="helmet">Riders</h3>
                                 </div>
                                 <button
                                     class="menu-back"
@@ -604,10 +631,16 @@
                             </div>
                         </div>
 
-                        <div class="menu-view" id="menu-trail-view" hidden>
+                        <div
+                            class="menu-view"
+                            id="menu-trail-view"
+                            role="region"
+                            aria-labelledby="menu-trail-view-title"
+                            hidden
+                        >
                             <div class="menu-view-head">
                                 <div>
-                                    <h3 data-icon-before="flag">Choose a trail</h3>
+                                    <h3 id="menu-trail-view-title" data-icon-before="flag">Choose a trail</h3>
                                 </div>
                                 <button
                                     class="menu-back"
@@ -646,11 +679,13 @@
                         <div
                             class="menu-view"
                             id="menu-leaderboard-view"
+                            role="region"
+                            aria-labelledby="menu-leaderboard-view-title"
                             hidden
                         >
                             <div class="menu-view-head">
                                 <div>
-                                    <h3 data-icon-before="crown">Leaderboard</h3>
+                                    <h3 id="menu-leaderboard-view-title" data-icon-before="crown">Leaderboard</h3>
                                 </div>
                                 <div class="menu-head-end">
                                     <button
@@ -749,7 +784,13 @@
                             </div>
                         </div>
 
-                        <div class="menu-view" id="menu-save-view" hidden>
+                        <div
+                            class="menu-view"
+                            id="menu-save-view"
+                            role="region"
+                            aria-labelledby="new-save-title"
+                            hidden
+                        >
                             <div class="menu-view-head">
                                 <div>
                                     <h3 id="new-save-title" data-icon-before="helmet">
@@ -931,10 +972,16 @@
                             </div>
                         </div>
 
-                        <div class="menu-view" id="menu-look-view" hidden>
+                        <div
+                            class="menu-view"
+                            id="menu-look-view"
+                            role="region"
+                            aria-labelledby="menu-look-view-title"
+                            hidden
+                        >
                             <div class="menu-view-head">
                                 <div>
-                                    <h3 data-icon-before="garage">Garage</h3>
+                                    <h3 id="menu-look-view-title" data-icon-before="garage">Garage</h3>
                                 </div>
                                 <div class="menu-head-end">
                                     <button
@@ -963,10 +1010,16 @@
                             </div>
                         </div>
 
-                        <div class="menu-view" id="menu-how-view" hidden>
+                        <div
+                            class="menu-view"
+                            id="menu-how-view"
+                            role="region"
+                            aria-labelledby="menu-how-view-title"
+                            hidden
+                        >
                             <div class="menu-view-head">
                                 <div>
-                                    <h3 data-icon-before="book">How to play</h3>
+                                    <h3 id="menu-how-view-title" data-icon-before="book">How to play</h3>
                                 </div>
                                 <div class="menu-head-end">
                                     <button
@@ -1056,10 +1109,16 @@
                             </div>
                         </div>
 
-                        <div class="menu-view" id="menu-settings-view" hidden>
+                        <div
+                            class="menu-view"
+                            id="menu-settings-view"
+                            role="region"
+                            aria-labelledby="menu-settings-view-title"
+                            hidden
+                        >
                             <div class="menu-view-head">
                                 <div>
-                                    <h3 data-icon-before="gear">Settings</h3>
+                                    <h3 id="menu-settings-view-title" data-icon-before="gear">Settings</h3>
                                 </div>
                                 <div class="menu-head-end">
                                     <button
@@ -1525,6 +1584,39 @@
                         </button>
                     </div>
                 </dialog>
+                <!-- Asks before something that can't be undone (see askConfirm in
+                     js/ui/menu.js): a delete, or leaving a ride. Both buttons
+                     close it; the confirming one with the value "yes". -->
+                <dialog
+                    class="menu-confirm"
+                    id="ask-confirm"
+                    role="alertdialog"
+                    aria-labelledby="ask-confirm-title"
+                    aria-describedby="ask-confirm-text"
+                >
+                    <div class="modal">
+                        <span class="modal-badge" id="ask-confirm-badge"></span>
+                        <h2 id="ask-confirm-title"></h2>
+                        <p id="ask-confirm-text"></p>
+                        <button
+                            type="button"
+                            class="primary"
+                            id="ask-confirm-yes"
+                            commandfor="ask-confirm"
+                            command="close"
+                            value="yes"
+                        ></button>
+                        <button
+                            type="button"
+                            class="menu-back"
+                            id="ask-confirm-no"
+                            autofocus
+                            commandfor="ask-confirm"
+                            command="close"
+                            value=""
+                        ></button>
+                    </div>
+                </dialog>
             </section>
             <!-- A popover, so it shows on the top layer: over the ride, the
                  results dialog and the menu alike. -->
@@ -1577,6 +1669,9 @@
                 </p>
                 <button type="button" class="primary" id="update-reload">
                     Reload
+                </button>
+                <button type="button" class="menu-back" id="update-later" hidden>
+                    LATER
                 </button>
             </div>
         </dialog>

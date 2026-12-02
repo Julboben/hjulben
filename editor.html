@@ -945,6 +945,18 @@
                 <button value="overwrite" class="danger-solid" data-icon-before="publish">OVERWRITE FILE</button>
             </form>
         </dialog>
+        <dialog class="shortcuts confirm-dialog" id="delete-confirm" aria-labelledby="delete-confirm-title">
+            <div class="shortcuts-head">
+                <strong id="delete-confirm-title">DELETE <span id="delete-trail-name"></span>?</strong>
+            </div>
+            <p class="confirm-text">
+                The trail and its saved drafts are deleted. This cannot be undone.
+            </p>
+            <form method="dialog" class="data-actions confirm-actions">
+                <button value="cancel" autofocus>CANCEL</button>
+                <button value="delete" class="danger-solid" data-icon-before="trash">DELETE TRAIL</button>
+            </form>
+        </dialog>
         <dialog class="shortcuts confirm-dialog" id="rename-dialog" aria-labelledby="rename-title">
             <div class="shortcuts-head">
                 <strong id="rename-title">RENAME TRAIL</strong>

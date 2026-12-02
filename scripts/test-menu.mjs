@@ -475,6 +475,88 @@ check('a locked trail\'s RIDE is off and says what unlocks it', board.locked.sho
 check('the first trail\'s board shows the silver won among its medals', board.first.won === 'silver', JSON.stringify(board.first));
 check('and its RIDE rides it', board.rode, JSON.stringify(board));
 
+// --- Deleting a rider asks in the menu's own dialog, with Keep picked, so a
+// double tap or a stray press deletes nothing; Escape keeps the rider too.
+await evaluate(`(async () => {
+  const storage = await import('/js/storage.js'), { trails } = await import('/js/trails.js');
+  storage.createSave(1, {}, trails.length, 'Spare');
+})()`);
+await load(1280, 800, 2);
+await evaluate(PAGE_HELPERS);
+const removal = await page(`
+  const dialog = document.getElementById('ask-confirm');
+  const riders = () => document.querySelectorAll('#save-slots .delete-save').length;
+  t.click('menu-riders'); await t.frames(2);
+  const before = riders();
+  document.querySelectorAll('#save-slots .delete-save')[1].click();
+  // Before the next frame too, so a quick second Enter keeps the rider.
+  const focusedAtOnce = document.activeElement.id;
+  await t.frames(2);
+  const asked = { open: dialog.open, focusedAtOnce, picked: t.selected(), title: document.getElementById('ask-confirm-title').textContent };
+  document.activeElement.click(); await t.frames(2);
+  const kept = !dialog.open && riders() === before;
+  document.querySelectorAll('#save-slots .delete-save')[1].click(); await t.frames(2);
+  t.key('Escape'); await t.frames(2);
+  const escaped = !dialog.open && riders() === before && t.view() === 'riders';
+  document.querySelectorAll('#save-slots .delete-save')[1].click(); await t.frames(2);
+  t.click('ask-confirm-yes'); await t.frames(2);
+  return { before, asked, kept, escaped, after: riders() };`);
+check('deleting a rider asks first, with Keep picked', removal.asked.open && removal.asked.picked === 'ask-confirm-no' && removal.asked.title === 'Delete Spare?', JSON.stringify(removal));
+check('and Keep has the focus as soon as it opens', removal.asked.focusedAtOnce === 'ask-confirm-no', JSON.stringify(removal));
+check('and Keep keeps the rider', removal.kept, JSON.stringify(removal));
+check('and so does Escape, which stays on Riders', removal.escaped, JSON.stringify(removal));
+check('and Delete deletes', removal.after === removal.before - 1, JSON.stringify(removal));
+
+// --- Each screen opens on what it is about: the active rider, the current
+// trail, the board's trail, the open tab, or Back with nothing else to do.
+await evaluate(`(async () => {
+  const storage = await import('/js/storage.js'), { trails, officialTrailEntries } = await import('/js/trails.js'), { trailKey } = await import('/js/state.js');
+  storage.createSave(1, {}, trails.length, 'Freja');
+  for (const entry of officialTrailEntries.slice(0, 3)) storage.saveBest(1, trailKey(entry), 60, trails.length);
+  storage.saveActiveSlot(1);
+})()`);
+await load(1280, 800, 2);
+await evaluate(PAGE_HELPERS);
+const starts = await page(`
+  const opened = async (button, before = () => {}) => {
+    t.click(button); await t.frames(3);
+    const picked = document.querySelector('.menu-selected');
+    before();
+    t.click(button); await t.frames(3);
+    return picked;
+  };
+  const riders = (await opened('menu-riders'))?.textContent ?? '';
+  const trails = await opened('menu-trails');
+  const board = await opened('menu-leaderboard');
+  await opened('menu-settings', () => t.click('settings-tab-controls'));
+  const settings = await opened('menu-settings');
+  const achievements = await opened('menu-achievements');
+  return {
+    rider: riders.includes('SLOT 2') && riders.includes('Freja'),
+    trail: trails?.querySelector('.trail-number')?.textContent,
+    board: board?.id, settings: settings?.id, achievements: achievements?.matches('[data-menu-back]'),
+  };`);
+check('Riders opens on the active rider', starts.rider, JSON.stringify(starts));
+check('Trails opens on the current trail', starts.trail === '04', JSON.stringify(starts));
+check('Leaderboard opens on its trail', starts.board === 'leaderboard-trail-pick', JSON.stringify(starts));
+check('Settings opens on the tab it shows', starts.settings === 'settings-tab-controls', JSON.stringify(starts));
+check('Achievements, with nothing to act on, opens on Back', starts.achievements, JSON.stringify(starts));
+
+// --- A question asked over the Leaderboard keeps the arrows: they pick its
+// answer and leave the board's trail alone.
+const asking = await page(`
+  t.click('menu-leaderboard'); await t.frames(3);
+  const trail = () => document.getElementById('leaderboard-trail-number').textContent;
+  const before = trail();
+  const dialog = document.getElementById('ask-confirm');
+  dialog.showModal(); await t.frames(2);
+  t.key('ArrowRight'); await t.frames(2);
+  const result = { before, after: trail(), selected: t.selected() };
+  dialog.close(); await t.frames(1);
+  t.click('menu-leaderboard'); await t.frames(2);
+  return result;`);
+check('the arrows answer a question over the Leaderboard, not step its trail', asking.after === asking.before && asking.selected?.startsWith('ask-confirm'), JSON.stringify(asking));
+
 clearTimeout(timer);
 await chrome.close();
 server.close();
