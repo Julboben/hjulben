@@ -308,8 +308,8 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   }
   const chasing = await submit({ body: { trail: firstKey, rider: 'female', run: run() }, token: julianToken });
   assert.equal(chasing.body.rank, 2);
-  assert.deepEqual(chasing.body.ahead, { name: 'Speedy', time: (bestMs - 500) / 1000, replay: false }, 'the nearest faster rider');
-  assert.deepEqual(chasing.body.behind, { name: 'Tied', time: bestMs / 1000 }, 'a tied rider counts as behind');
+  assert.deepEqual(chasing.body.ahead, { name: 'Speedy', time: (bestMs - 500) / 1000, rank: 1, replay: false }, 'the nearest faster rider, with their rank');
+  assert.deepEqual(chasing.body.behind, { name: 'Tied', time: bestMs / 1000, rank: 2 }, 'a tied rider counts as behind, on the same rank');
   assert.deepEqual(chasing.body.runs.map(r => [r.name, r.rank]), [['Speedy', 1], ['Freja', 2], ['Tied', 2], ['Slowpoke', 4], ['Slowest', 5]],
     'riders on the same time share a rank, the older run listed first');
   assert.deepEqual(chasing.body.runs.map(r => r.replay), [false, true, false, false, false], 'only runs with a replay can be watched');
@@ -319,7 +319,7 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   const leading = await submit({ body: { trail: firstKey, rider: 'female', run: run() }, token: julianToken });
   assert.equal(leading.body.rank, 1);
   assert.equal(leading.body.ahead, null);
-  assert.deepEqual(leading.body.behind, { name: 'Slowpoke', time: (bestMs + 1000) / 1000 }, 'the leader sees who is chasing');
+  assert.deepEqual(leading.body.behind, { name: 'Slowpoke', time: (bestMs + 1000) / 1000, rank: 2 }, 'the leader sees who is chasing');
   await sql`delete from players where name_key in ('slowpoke', 'slowest')`;
 
   const ghost = await call(leaderboard, '/api/leaderboard?ghost=1&trail=' + encodeURIComponent(firstKey), { method: 'GET' });
