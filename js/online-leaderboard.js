@@ -163,7 +163,10 @@ export const ONLINE_RANKING_EVENT = 'hjulben:online-ranking';
 
 const rankings = new Map();       // sort -> { riders, total, near, trails, viewer }
 const rankingFetched = new Map(); // sort -> timestamp of the last fetch that got an answer
-const rankingFailed = new Map();  // sort -> timestamp of the last fetch that didn't
+// When a fetch of either sort last failed. A server that can't be reached
+// can't give the other sort either, so switching shows that at once rather
+// than rows waiting to load, and doesn't ask again any sooner.
+let rankingFailedAt = 0;
 const rankingPending = new Set(); // sorts with a fetch in flight
 
 function toRiders(rows) {
@@ -187,7 +190,7 @@ function toRiders(rows) {
  * @returns {'loading' | 'failed' | 'ok'}
  */
 export function rankingStatus(sort) {
-  if (rankingFailed.has(sort) && (rankingFailed.get(sort) ?? 0) > (rankingFetched.get(sort) ?? 0)) return 'failed';
+  if (rankingFailedAt > (rankingFetched.get(sort) ?? 0)) return 'failed';
   return rankings.has(sort) ? 'ok' : 'loading';
 }
 
@@ -215,7 +218,7 @@ export function refreshRanking(sort, maxAge = REFRESH_MS) {
   const rider = viewer();
   const playerId = rider?.playerId ?? null;
   const forSomeoneElse = rankings.has(sort) && rankings.get(sort).viewer !== playerId;
-  const since = forSomeoneElse ? rankingFailed.get(sort) ?? 0 : Math.max(rankingFetched.get(sort) ?? 0, rankingFailed.get(sort) ?? 0);
+  const since = forSomeoneElse ? rankingFailedAt : Math.max(rankingFetched.get(sort) ?? 0, rankingFailedAt);
   const wait = forSomeoneElse || rankingStatus(sort) === 'failed' ? Math.min(RETRY_MS, maxAge) : maxAge;
   if (Date.now() - since < wait) return;
   rankingPending.add(sort);
@@ -230,9 +233,8 @@ export function refreshRanking(sort, maxAge = REFRESH_MS) {
         trails: Number(data.trails) || 0, viewer: playerId,
       });
       rankingFetched.set(sort, Date.now());
-      rankingFailed.delete(sort);
     })
-    .catch(() => { rankingFailed.set(sort, Date.now()); })
+    .catch(() => { rankingFailedAt = Date.now(); })
     .finally(() => {
       rankingPending.delete(sort);
       window.dispatchEvent(new CustomEvent(ONLINE_RANKING_EVENT, { detail: { sort } }));
