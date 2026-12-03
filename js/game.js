@@ -9,6 +9,9 @@ import { terrainAt, terrainCollisionsAt } from './terrain.js';
 import { createRide, stepRide, bikeSpeed, interpolateRide, RIDE_VERSION } from './ride.js';
 import { encodeInputs, decodeInputs } from './replay-codec.js';
 import { medalFor, normalizeTrail } from './trail-schema.js';
+import { DISCORD_LINK_LENGTH, trailShareUrl } from './trail-link.js';
+import { challengeUrl } from './challenge-link.js';
+import { cleanRiderName } from './rider-name.js';
 import {
   readBest, saveBest, readLeaderboard, recordLeaderboardRun, readGhost, saveGhost,
   saveProgress as persistProgress, savePreferences, clearSaveToken, renewSaveToken, recordAchievements, recordNisse,
@@ -33,7 +36,7 @@ import { createOverlay } from './ui/overlay.js';
 import { createTurnUpright } from './ui/turn-upright.js';
 import { keyChoices, keyTextNodes, keyTextWords } from './ui/key-text.js';
 import { createMenu, loadStoredState, showSwitch } from './ui/menu.js';
-import { $, session, currentTrailEntry, trailKey, nisseKey, timeText, isRankedSource, bonusUnlock, riderLook, progressOf, debugMode, ghostMode, newlyOpenedBonusTrails, reducedMotion } from './state.js';
+import { $, session, currentTrailEntry, trailKey, nisseKey, timeText, runTimeText, trailMarker, isRankedSource, bonusUnlock, riderLook, progressOf, debugMode, ghostMode, newlyOpenedBonusTrails, reducedMotion } from './state.js';
 import { notify } from './notifications.js';
 import { isNight } from './time-of-day.js';
 
@@ -51,10 +54,12 @@ const HEAD_GROUND_REACH = 12;
 const CRASH_COLORS = { spike: '#d95832', head: '#ed8b54', fall: '#ed8b54', water: '#8fd6e8' };
 
 /**
- * @param {{ shared?: { entry?: any, error?: Error } | null }} [options]
- *   `shared`: the trail a share link opened (see trail-link.js), or why it couldn't.
+ * @param {{ shared?: { entry?: any, error?: Error } | null, challenge?: { trail: string, rider: string } | null }} [options]
+ *   `shared`: the trail a share link opened (see trail-link.js), or why it couldn't;
+ *   `challenge`: the rider and trail a challenge link dares the player to race
+ *   (see challenge-link.js).
  */
-export function startGame({ shared = null } = {}) {
+export function startGame({ shared = null, challenge = null } = {}) {
   const game = $('game');
   const renderer = createRenderer(/** @type {HTMLCanvasElement} */ ($('canvas')));
   const camera = createCamera();
@@ -993,9 +998,17 @@ export function startGame({ shared = null } = {}) {
     const button = $('race-rival');
     if (session.state !== 'won' || !chase || button.disabled) return;
     const { key, name, time } = chase;
+    // While the ghost downloads the button says so, with the wheel for its flag.
+    const label = [...button.childNodes];
     button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    button.dataset.iconBefore = 'wheel-spin';
+    button.replaceChildren('Loading ghost');
     const data = await fetchRiderGhost(key, name, time);
     button.disabled = false;
+    button.removeAttribute('aria-busy');
+    button.dataset.iconBefore = 'flag';
+    button.replaceChildren(...label);
     // The player may have moved on while the run was on its way.
     if (session.state !== 'won' || chase?.key !== key || chase.name !== name) return;
     if (data?.physics !== RIDE_VERSION) {
@@ -1005,6 +1018,82 @@ export function startGame({ shared = null } = {}) {
     rival = { key, name, data };
     startFresh();
     overlay.toast('Racing ' + name + '’s ghost', 3000);
+  }
+
+  /**
+   * Asks whether to race the rider a challenge link names on its trail, once
+   * their run has arrived, and races their ghost as the results' Race button
+   * does. A player without a rider is sent to make one: a new rider starts
+   * on the first trail, so a challenge there waits on it with the ghost, and
+   * one further on says the trail is locked. A trail still locked for a
+   * rider stays locked.
+   * @param {{ trail: string, rider: string }} link
+   */
+  async function openChallenge(link) {
+    const shipped = [...officialTrailEntries, ...bonusTrailEntries];
+    const at = shipped.findIndex(entry => entry.id === link.trail);
+    const rider = cleanRiderName(link.rider);
+    if (at < 0 || !rider) {
+      overlay.toast('That challenge is for a trail this version of the game doesn’t have', 5000);
+      return;
+    }
+    const entry = shipped[at];
+    const key = trailKey(entry);
+    // Not known until the run arrives, so nothing for the cache to compare.
+    const data = await fetchRiderGhost(key, rider, 0);
+    // The player may have set off on a ride meanwhile.
+    if (session.state !== 'menu') return;
+    const official = entry.source === 'official';
+    const index = official ? at : at - officialTrailEntries.length;
+    const name = data?.name ?? rider;
+    const where = `${trailMarker(at)} ${entry.name}`;
+    /** @param {{ text: string, confirm: string }} question */
+    const ask = question => menu.askConfirm({ icon: 'flag', badge: 'CHALLENGE', title: `${name} dares you`, keep: 'Not now', ...question });
+    if (data?.physics !== RIDE_VERSION) {
+      const text = `Couldn’t load ${name}’s run on ${where}. Check your connection, or ask for a new link.`;
+      if (await ask({ text, confirm: 'Try Again' })) openChallenge(link);
+      return;
+    }
+    const target = `Beat ${runTimeText(data.time)} on ${where}.`;
+    if (official && !session.saveGame) {
+      // Any trail but the first is still locked for a new rider, and riding
+      // another trail drops the ghost, so only the first can wait for them.
+      const text = index === 0 ? `${target} Make a rider first, and their ghost rides with you there.`
+        : `${target} Make a rider first: it opens after ${officialTrailEntries[index - 1].name} in the career.`;
+      if (!await ask({ text, confirm: 'Pick a Rider' })) return;
+      if (index === 0) rival = { key, name, data };
+      menu.showView('riders');
+      return;
+    }
+    const bonus = official ? null : bonusUnlock(entry);
+    if (official ? index > session.unlockedTrail : !bonus.open) {
+      const text = official ? `${target} It opens after ${officialTrailEntries[index - 1].name} in the career.` : `${target} It’s still locked · ${bonus.hint}`;
+      if (await ask({ text, confirm: 'See Trails' })) menu.showView('trails');
+      return;
+    }
+    if (!await ask({ text: `${target} Their run rides beside you as a ghost.`, confirm: `Race ${name}` }) || session.state !== 'menu') return;
+    rival = { key, name, data };
+    // The ride belongs to this rider, as one started from the menu does, so
+    // the menu offers to resume it.
+    session.rideSaveId = session.saveGame?.createdAt ?? null;
+    startSelectedTrail(() => (official ? loadTrail(index) : loadBonusTrail(index)), official);
+    overlay.toast('Racing ' + name + '’s ghost', 3000);
+  }
+
+  /** The game's own address, which links to it start from. */
+  const gameUrl = () => new URL('./', window.location.href).href;
+
+  /**
+   * The link sent with a shared run: the game, or for a custom trail the
+   * trail's own share link, which opens it, when it fits in a chat message.
+   * Once an official or bonus run is on the world board, the overlay sends a
+   * challenge link instead (see `challenge` on its results).
+   */
+  async function runLink() {
+    const game = gameUrl();
+    if (session.trailSource !== 'custom') return game;
+    const link = await trailShareUrl(session.trail, game).catch(() => null);
+    return link && link.length <= DISCORD_LINK_LENGTH ? link : game;
   }
 
   function finishRun(ride) {
@@ -1053,6 +1142,8 @@ export function startGame({ shared = null } = {}) {
     }
     const finished = finishedRun(ride, previousBest, worldBest);
     const racedGhost = ghost?.kind ?? null;
+    // A rider's ghost raced, for the share card; the player's own isn't news.
+    const raced = ghost && ghost.kind !== 'own' ? { name: ghost.data.name ?? null, time: ghost.data.time, run: ghost.data, look: ghost.look } : null;
     earn(finishAchievements(finished), finishGains(finished), before);
     const medals = session.trail.medals;
     const last = session.trailIndex === trails.length - 1;
@@ -1078,7 +1169,13 @@ export function startGame({ shared = null } = {}) {
       medals, medal: medalFor(medals, time),
       apples: ride.apples.length, author: session.trail.author,
       primaryLabel: official && !last ? 'Next Trail' : creditsAfterResults ? 'Roll Credits' : 'Play Again',
-      keys: promptKeys()
+      keys: promptKeys(),
+      share: {
+        trail: session.trail, url: runLink(), raced, run: lastRun,
+        // The world riders a run passed or leads are fetched for the card's picture.
+        riderRun: ranked ? (name, time) => fetchRiderGhost(key, name, time) : null,
+        challenge: ranked && saveGame?.token && saveGame.name ? challengeUrl(gameUrl(), entry.id, saveGame.name) : null
+      }
     });
     showSaveReference();
     if (submission) {
@@ -1628,6 +1725,7 @@ export function startGame({ shared = null } = {}) {
     showMainMenu();
     claimEditorFeats();
     if (shared?.error) menu.showTrailsStatus(`Could not open the shared trail: ${shared.error.message}`, true);
+    if (challenge) openChallenge(challenge);
   }
   requestAnimationFrame(frame);
   // Queued after the first two frames, so the reveal shows a fully drawn

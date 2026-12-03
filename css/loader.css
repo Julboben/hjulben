@@ -1,0 +1,157 @@
+/* The start-up screen of the game and the editor, shown while a page's
+   markup still holds only placeholders: the logo's tyre rolling over trail
+   ground, the page's name, and on a slow load lines that take turns.
+   The page drops `data-booting` once its first screen is drawn. The loader
+   fades in late enough to never show on a fast load. */
+
+[data-booting] > :not(.boot-loader) {
+    visibility: hidden;
+}
+:not([data-booting]) > .boot-loader {
+    display: none;
+}
+
+.boot-loader {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    color: var(--color-text);
+    animation: boot-loader 0.2s 0.4s both;
+}
+@keyframes boot-loader {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* The page is busy starting up the whole time this shows, and a busy page
+   holds back animations of a background's position. Moving the wheel's frames
+   and the ground with `transform` keeps them going: the browser runs those
+   apart from the page. The ground scrolls by one tile of `dirt` in as many
+   steps as it takes the wheel's rim to roll that far, about three art pixels
+   a frame, so the wheel neither skids nor drags. */
+.boot-road {
+    --px: 2px;
+    display: grid;
+    justify-items: center;
+    width: calc(100 * var(--px));
+    overflow-x: clip;
+    & [data-icon] {
+        position: relative;
+        overflow: clip;
+        /* The wheel, not its dust, sits in the middle, a pixel into the grass. */
+        translate: calc(-6 * var(--px)) var(--px);
+        background: none;
+        /* The icon's own animation keeps only its length, for the strip below. */
+        animation-name: none;
+        &::before {
+            content: "";
+            display: block;
+            width: calc(var(--icon-frames) * 100%);
+            height: 100%;
+            background: var(--icon) 0 0 / 100% 100%;
+            animation: boot-frames steps(var(--icon-frames)) infinite;
+            animation-duration: inherit;
+        }
+    }
+    &::after {
+        content: "";
+        justify-self: start;
+        width: calc(100% + 42 * var(--px));
+        height: calc(6 * var(--px));
+        background: var(--icon-dirt) 0 0 / calc(42 * var(--px)) 100% repeat-x;
+        animation: boot-ground 1162ms steps(14) infinite;
+    }
+}
+@keyframes boot-frames {
+    to {
+        transform: translateX(-100%);
+    }
+}
+@keyframes boot-ground {
+    to {
+        transform: translateX(calc(-42 * var(--px)));
+    }
+}
+
+.boot-title {
+    margin: 0;
+    font: calc(var(--font-display-step) * 1.5) / 1 var(--font-display);
+    letter-spacing: 3px;
+}
+
+/* The lines take turns in the same spot, a couple of seconds each. They wait
+   until the load has taken long enough to read them (--lines-at, counted
+   from the page's start), keeping their room meanwhile so nothing moves, and
+   start from the first. With reduced motion only the first shows, from the
+   start, and its dots stay. */
+.boot-lines {
+    --lines-at: 2s;
+    display: grid;
+    justify-items: center;
+    margin: 0;
+    color: var(--color-text-muted);
+    font: var(--weight-bold) var(--text-md) / 1 var(--font-ui);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    animation: boot-loader 0.2s var(--lines-at) both;
+    & > span {
+        grid-area: 1 / 1;
+        animation: boot-line 8.8s var(--lines-at) infinite;
+        &:not(:first-child) {
+            opacity: 0;
+        }
+        &:nth-child(2) {
+            animation-delay: calc(var(--lines-at) - 6.6s);
+        }
+        &:nth-child(3) {
+            animation-delay: calc(var(--lines-at) - 4.4s);
+        }
+        &:nth-child(4) {
+            animation-delay: calc(var(--lines-at) - 2.2s);
+        }
+        /* Dots that fill in one at a time, hanging off the end so the line
+           stays centred. */
+        &::after {
+            content: "...";
+            display: inline-block;
+            width: 3ch;
+            margin-right: -3ch;
+            text-align: left;
+            animation: boot-dots 1.2s steps(4, jump-none) infinite;
+        }
+    }
+}
+@keyframes boot-line {
+    0%,
+    25% {
+        opacity: 1;
+    }
+    25.01%,
+    100% {
+        opacity: 0;
+    }
+}
+@keyframes boot-dots {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+    to {
+        clip-path: inset(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .boot-loader,
+    .boot-loader *,
+    .boot-loader ::before,
+    .boot-loader ::after {
+        animation: none !important;
+    }
+}

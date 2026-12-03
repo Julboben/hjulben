@@ -36,6 +36,18 @@ function resolve(name) {
   let icon;
   if (typeof entry === 'string') icon = { rows: parseGrid(name, entry), palette: {} };
   else if (entry.grid) icon = { rows: parseGrid(name, entry.grid), palette: entry.palette || {} };
+  else if (entry.frames) {
+    // An animation: its frames side by side in one image, stepped through by CSS.
+    const frames = entry.frames.map((grid, index) => parseGrid(`${name} frame ${index + 1}`, grid));
+    if (frames.some(rows => rows.length !== frames[0].length || rows[0].length !== frames[0][0].length)) {
+      fail(`"${name}" has frames of different sizes`);
+    }
+    if (!entry.palette || !entry.frameTime) fail(`"${name}" needs a palette and a frameTime`);
+    icon = {
+      rows: frames[0].map((_, y) => frames.map(rows => rows[y]).join('')),
+      palette: entry.palette, frames: frames.length, frameTime: entry.frameTime,
+    };
+  }
   else if (entry.mirror) {
     const source = resolve(entry.mirror);
     icon = { ...source, rows: mirror(source.rows) };
@@ -44,7 +56,7 @@ function resolve(name) {
     let rows = source.rows;
     for (let turn = 0; turn < (entry.turns ?? 1); turn++) rows = rotate(rows);
     icon = { ...source, rows };
-  } else fail(`"${name}" needs a grid, mirror or rotate`);
+  } else fail(`"${name}" needs a grid, frames, mirror or rotate`);
   for (const char of new Set(icon.rows.join(''))) {
     if (char !== '.' && char !== '#' && !(char in icon.palette)) fail(`"${name}" uses "${char}", which is not in its palette`);
   }
@@ -79,13 +91,20 @@ function svg(icon) {
 const names = Object.keys(icons);
 const urls = names.map(name => `    --icon-${name}: ${svg(resolve(name))};`);
 const rules = names.map(name => {
-  const { rows, palette } = resolve(name);
+  const { rows, palette, frames, frameTime } = resolve(name);
   const selector = `[data-icon="${name}"],\n[data-icon-before="${name}"]::before,\n[data-icon-after="${name}"]::after`;
   // Colour icons are drawn as they are; the rest are masks filled with the text colour.
-  const colour = Object.keys(palette).length
-    ? '\n    background: var(--icon) center / 100% 100% no-repeat;\n    mask: none;'
-    : '';
-  return `${selector} {\n    --icon: var(--icon-${name});\n    --icon-w: ${rows[0].length};\n    --icon-h: ${rows.length};${colour}\n}`;
+  // An animation shows one frame at a time and steps on to the next. Its
+  // frame count is kept in --icon-frames for a page that moves the frames its
+  // own way, such as the start-up screen (see loader.css).
+  const colour = frames
+    ? `\n    --icon-frames: ${frames};\n    background: var(--icon) 0 0 / ${frames * 100}% 100% no-repeat;\n    mask: none;`
+      + `\n    animation: icon-frames ${frames * frameTime}ms steps(var(--icon-frames), jump-none) infinite;`
+    : Object.keys(palette).length
+      ? '\n    background: var(--icon) center / 100% 100% no-repeat;\n    mask: none;'
+      : '';
+  const width = frames ? rows[0].length / frames : rows[0].length;
+  return `${selector} {\n    --icon: var(--icon-${name});\n    --icon-w: ${width};\n    --icon-h: ${rows.length};${colour}\n}`;
 });
 
 const css = `/* Generated from icons/pixel-icons.mjs by scripts/generate-icons.mjs; do not edit.
@@ -111,6 +130,11 @@ ${urls.join('\n')}
 [data-icon-after]::after {
     content: "";
     margin: -0.15em 0 0 0.6em;
+}
+@keyframes icon-frames {
+    to {
+        background-position-x: 100%;
+    }
 }
 ${rules.join('\n')}
 `;

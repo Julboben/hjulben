@@ -6,12 +6,13 @@
 // reload it can't skip (see update-prompt.js): files it loads after that come
 // from the new release, so it can't safely keep running the old one. Trail files and anything
 // else are network-first, and kept so the game also starts offline.
-const CACHE = 'hjulben-8a577e9b';
+const CACHE = 'hjulben-435a3ce6';
 const CORE = [
   './',
   './css/editor.css',
   './css/game.css',
   './css/icons.css',
+  './css/loader.css',
   './css/tokens.css',
   './editor.html',
   './fonts/Jersey10-Regular.woff2',
@@ -30,6 +31,7 @@ const CORE = [
   './js/bike-lamps.js',
   './js/camera.js',
   './js/cave-props.js',
+  './js/challenge-link.js',
   './js/changelog.js',
   './js/city-props.js',
   './js/clouds.js',
@@ -120,6 +122,7 @@ const CORE = [
   './js/rider-hair.js',
   './js/rider-name.js',
   './js/scene-preview.js',
+  './js/share-story.js',
   './js/spider-props.js',
   './js/spike.js',
   './js/state.js',
@@ -141,9 +144,11 @@ const CORE = [
   './js/ui/customizer.js',
   './js/ui/gamepad-diagram.js',
   './js/ui/key-text.js',
+  './js/ui/medals.js',
   './js/ui/menu-scene.js',
   './js/ui/menu.js',
   './js/ui/overlay.js',
+  './js/ui/share-run.js',
   './js/ui/turn-upright.js',
   './js/unlocks.js',
   './js/update-prompt.js',

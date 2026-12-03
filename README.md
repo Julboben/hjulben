@@ -20,6 +20,7 @@ It runs in the browser with no build step and no runtime dependencies, built wit
 - Gold, silver and bronze medal times on every trail
 - A ghost of your best run or the world's best, with split times at each apple, and the world rider just ahead of you to race
 - Replays of your own runs and of the best runs on the world board
+- Finished runs to share as a picture, with a link that dares a friend to race your ghost
 - A world leaderboard for online riders, who sign up with a passkey and get their progress back on any device
 - Achievements for career milestones and stunts
 - Weather and a full day cycle on every trail: sun, fog, rain, snow, lightning and wind, from dawn to night, with a headlight for dark caves

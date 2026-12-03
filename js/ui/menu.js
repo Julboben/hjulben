@@ -17,7 +17,8 @@ import { isSandbox } from '../local-store.js';
 import { loadTheme, onThemeChange, setTheme } from '../theme.js';
 import { NAME_HINT, disallowedNameChars } from '../rider-name.js';
 import { RIDE_VERSION } from '../ride.js';
-import { normalizeAuthor, normalizeTrail, validateTrail, medalFor, MEDALS } from '../trail-schema.js';
+import { normalizeAuthor, normalizeTrail, validateTrail } from '../trail-schema.js';
+import { markMedal, medalItems } from './medals.js';
 import { ACTION_LABELS, keyLabel } from '../input.js';
 import { createGamepadDiagram } from './gamepad-diagram.js';
 import { createMenuScene } from './menu-scene.js';
@@ -1698,26 +1699,14 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
 
   /**
-   * A trail's medal times, gold first, as a quiet line under its status on a
-   * trail card or the board's trail: the medal `best` won stands out, those
-   * it beat too stay bright and the rest are dimmed.
+   * A trail's medal times as a quiet line under its status on a trail card or
+   * the board's trail, with the medal `best` won standing out.
    */
   function medalLadder(medals, best) {
-    const won = best === null ? null : medalFor(medals, best);
     const list = document.createElement('ul');
-    list.className = 'trail-medals';
+    list.className = 'medal-ladder trail-medals';
     list.setAttribute('aria-label', 'Medal times');
-    for (const name of MEDALS) {
-      const item = document.createElement('li');
-      item.dataset.name = name;
-      item.classList.toggle('reached', best !== null && best <= medals[name]);
-      if (name === won) item.dataset.medal = name;
-      const spoken = document.createElement('span');
-      spoken.className = 'sr-only';
-      spoken.textContent = name + (name === won ? ' medal, won: ' : ' medal: ');
-      item.append(spoken, timeText(medals[name]));
-      list.append(item);
-    }
+    list.append(...medalItems(medals, best));
     return list;
   }
 
@@ -1744,12 +1733,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     const bestLabel = document.createElement('span');
     bestLabel.className = 'trail-best';
     bestLabel.textContent = best === null ? '—' : runTimeText(best);
-    const medal = best === null ? null : medalFor(trail.medals, best);
-    if (medal) {
-      bestLabel.dataset.medal = medal;
-      bestLabel.dataset.iconAfter = 'medal';
-      bestLabel.title = medal + ' medal';
-    }
+    if (best !== null) markMedal(bestLabel, trail.medals, best);
     if (trail.medals) copy.append(medalLadder(trail.medals, best));
     button.append(preview, numberLabel, copy, bestLabel);
     // Which trails hide a nisse is a secret: the badge only shows once this
@@ -1843,11 +1827,20 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
 
   const BOARD_FAILED_NOTE = 'Couldn’t reach the world board · showing runs from this device';
+  const BOARD_LOADING_NOTE = 'Fetching the world board';
 
-  /** A line under the board about what went wrong, or none. */
-  function showBoardNote(text) {
-    $('leaderboard-offline').textContent = text;
-    $('leaderboard-offline').hidden = !text;
+  /** A line under the board while it loads or about what went wrong, or none. */
+  function showBoardNote(text, loading = false) {
+    const note = $('leaderboard-note');
+    note.replaceChildren(text);
+    if (loading) {
+      const wheel = document.createElement('span');
+      wheel.dataset.icon = 'wheel-spin';
+      wheel.setAttribute('aria-hidden', 'true');
+      note.prepend(wheel);
+    }
+    note.classList.toggle('loading', loading);
+    note.hidden = !text;
   }
 
   /** Whether the player may ride a trail, and so watch runs on it. */
@@ -1883,20 +1876,44 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   ));
 
   /**
+   * A row in the shape of a run, held while the world board loads so nothing
+   * moves when the runs arrive. The rows light up in turn, down the board.
+   * @param {number} place
+   */
+  function loadingRow(place) {
+    const row = document.createElement('li');
+    row.className = 'leaderboard-row skeleton';
+    row.setAttribute('aria-hidden', 'true');
+    row.style.setProperty('--row', String(place - 1));
+    const rank = document.createElement('span');
+    rank.className = 'leaderboard-rank';
+    rank.textContent = String(place).padStart(2, '0');
+    const block = name => {
+      const part = document.createElement('span');
+      part.className = name;
+      return part;
+    };
+    const lines = block('skeleton-lines');
+    lines.append(block('skeleton-name'), block('skeleton-detail'));
+    row.append(rank, block('skeleton-avatar'), lines, block('skeleton-time'));
+    return row;
+  }
+
+  /**
    * @param {object | undefined} run
    * @param {number} rank its rank, or its place on the board for an open row
    * @param {(() => Promise<object | null>) | null} [replay]
    */
-  function leaderboardRow(run, rank, loading = false, entry = null, replay = null) {
+  function leaderboardRow(run, rank, entry = null, replay = null) {
     const row = document.createElement('li');
-    row.className = 'leaderboard-row' + (rank <= 3 && run ? ' podium-' + rank : '') + (run ? '' : ' open');
+    row.className = 'leaderboard-row' + (rank === 1 && run ? ' podium-1' : '') + (run ? '' : ' open');
     const rankLabel = document.createElement('span');
     rankLabel.className = 'leaderboard-rank';
     rankLabel.textContent = String(rank).padStart(2, '0');
     if (!run) {
       const empty = document.createElement('span');
       empty.className = 'leaderboard-open';
-      empty.textContent = rank > 1 ? '— — —' : loading ? 'LOADING RUNS…' : 'NO RUNS YET · FINISH THE TRAIL TO CLAIM IT';
+      empty.textContent = rank > 1 ? '— — —' : 'NO RUNS YET · FINISH THE TRAIL TO CLAIM IT';
       row.append(rankLabel, empty);
       return row;
     }
@@ -1931,6 +1948,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     const time = document.createElement('span');
     time.className = 'leaderboard-time';
     time.textContent = runTimeText(run.time);
+    markMedal(time, entry?.trail?.medals, run.time);
     row.append(rankLabel, avatar, copy, time);
     if (replay) {
       const watch = document.createElement('button');
@@ -1944,8 +1962,12 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       watch.append(icon);
       watch.addEventListener('click', async () => {
         watch.disabled = true;
+        watch.setAttribute('aria-busy', 'true');
+        icon.dataset.icon = 'wheel-spin';
         const data = await replay();
         watch.disabled = false;
+        watch.removeAttribute('aria-busy');
+        icon.dataset.icon = 'play';
         // The player may have left the board, or moved to another, while it loaded.
         if (!isBoardShown() || shownBoardKey() !== trailKey(entry)) return;
         if (data) onWatchReplay({ entry, data, name: runnerName(run.name) });
@@ -1976,9 +1998,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       + (standing?.total ? ' · ' + standing.total + (standing.total === 1 ? ' RIDER' : ' RIDERS') : '')
       + ' · ' + (leaderboardTrail + 1) + ' / ' + trails.length;
     const watchable = canRide(entry);
-    const row = (run, place) => leaderboardRow(run, run?.rank ?? place, loading, entry, run && watchable ? replayFor(run, key) : null);
-    const top = loading ? [] : runs.slice(0, LEADERBOARD_SIZE);
-    const rows = Array.from({ length: LEADERBOARD_SIZE }, (_, index) => row(top[index], index + 1));
+    const row = (run, place) => leaderboardRow(run, run?.rank ?? place, entry, run && watchable ? replayFor(run, key) : null);
+    const top = runs.slice(0, LEADERBOARD_SIZE);
+    const rows = Array.from({ length: LEADERBOARD_SIZE }, (_, index) => loading ? loadingRow(index + 1) : row(top[index], index + 1));
     // A rider below the top sees their own row too, between the riders either side.
     const near = standing?.near ?? [];
     if (near.length) {
@@ -1992,7 +2014,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     syncRide(entry);
     // An unreachable world board falls back to this device's runs, and says so.
     const failed = !loading && isOnlineTrail(key) && boardStatus(key) === 'failed';
-    showBoardNote(failed ? BOARD_FAILED_NOTE : '');
+    showBoardNote(loading ? BOARD_LOADING_NOTE : failed ? BOARD_FAILED_NOTE : '', loading);
   }
 
   /**
@@ -2048,7 +2070,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('leaderboard-list').hidden = open;
     $('leaderboard-ride-bar').hidden = open || !session.saveGame;
     $('menu-leaderboard-view').querySelector('.leaderboard-help').hidden = open;
-    $('leaderboard-offline').hidden = open || !$('leaderboard-offline').textContent;
+    $('leaderboard-note').hidden = open || !$('leaderboard-note').textContent;
     $('leaderboard-trail-pick').setAttribute('aria-expanded', String(open));
   }
 
@@ -2112,6 +2134,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       best.className = 'trail-best';
       const top = topTime(trailKey(entry));
       best.textContent = top == null ? '—' : runTimeText(top);
+      if (top != null) markMedal(best, entry.trail?.medals, top);
       button.dataset.index = String(index);
       button.append(number, copy, best);
       fillPickStanding(button);
@@ -2655,5 +2678,5 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (!onHome()) { goBack(); return true; }
     return false;
   };
-  return { open, close, isOpen, showsTrail, flyInto, syncHowTo, showTrailsStatus, updateDashboard, drawBackground, syncSettings, handlePad, focusSelected, showView, showCredits, rideBehind, back, refreshCloudSave, refreshNotifications, markRideStarted };
+  return { open, close, isOpen, showsTrail, flyInto, syncHowTo, showTrailsStatus, updateDashboard, drawBackground, syncSettings, handlePad, focusSelected, showView, askConfirm, showCredits, rideBehind, back, refreshCloudSave, refreshNotifications, markRideStarted };
 }

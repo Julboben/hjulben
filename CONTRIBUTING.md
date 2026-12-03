@@ -15,6 +15,7 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── tokens.css      # Shared design tokens and the pixel font
 │   ├── game.css        # Game and dashboard presentation
 │   ├── editor.css      # Visual trail editor presentation
+│   ├── loader.css      # The start-up screen of the game and the editor
 │   └── icons.css       # Generated pixel icons (from icons/pixel-icons.mjs)
 ├── icons/
 │   └── pixel-icons.mjs # Every UI icon and the logo, drawn as ASCII pixel art
@@ -65,6 +66,7 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── account.js      # Passkey sign-up/login and cloud save sync
 │   ├── notifications.js # The log behind the dashboard's bell
 │   ├── online-leaderboard.js # World leaderboard client
+│   ├── challenge-link.js # Links that dare a friend to race a rider's best as a ghost
 │   └── terrain.js      # Heightfield and collision sampling
 ├── editor.html         # Standalone visual trail editor
 ├── CHANGELOG.md        # Player-facing release notes (What's new screen and GitHub Releases)
@@ -130,21 +132,21 @@ A change to how the bike rides needs `RIDE_VERSION` in `js/ride.js` bumped, whic
 
 ## Stylesheets
 
-The CSS is plain CSS served as written, with no preprocessor or build step. Each page loads three stylesheets in this order:
+The CSS is plain CSS served as written, with no preprocessor or build step. Each page loads four stylesheets in this order:
 
-| Page          | Stylesheets                                           |
-| ------------- | ----------------------------------------------------- |
-| `index.html`  | `css/tokens.css`, `css/icons.css`, `css/game.css`     |
-| `editor.html` | `css/tokens.css`, `css/icons.css`, `css/editor.css`   |
+| Page          | Stylesheets                                                           |
+| ------------- | --------------------------------------------------------------------- |
+| `index.html`  | `css/tokens.css`, `css/icons.css`, `css/loader.css`, `css/game.css`   |
+| `editor.html` | `css/tokens.css`, `css/icons.css`, `css/loader.css`, `css/editor.css` |
 
-`tokens.css` holds the design tokens (see [Design tokens](#design-tokens)), `icons.css` is generated from the pixel icons, and the page stylesheet holds everything else. The service worker caches the stylesheets, so run `npm run sw` after changing one (`npm test` fails until you do).
+`tokens.css` holds the design tokens (see [Design tokens](#design-tokens)), `icons.css` is generated from the pixel icons, `loader.css` is the start-up screen both pages show while they load, and the page stylesheet holds everything else. The service worker caches the stylesheets, so run `npm run sw` after changing one (`npm test` fails until you do).
 
 ### How `game.css` is organised
 
 The file runs top to bottom in roughly the order the screen is built:
 
 1. Base: box sizing, the global `[hidden]` rule, `html`/`body`, buttons, focus rings
-2. Game shell: `.game` (including its loading, fullscreen and menu-open states), the viewport, HUD, scene labels, toasts
+2. Game shell: `.game` (including its fullscreen and menu-open states), the viewport, HUD, scene labels, toasts
 3. Dialogs and results: `.overlay`/`.menu-confirm`, pause screen, `.modal`, `.primary`/`.secondary` buttons, the results card
 4. Settings controls: ranges, key bindings, setting groups and options
 5. The handheld controls: `.control-area`, `.controls`, then each pad button and switch

@@ -450,13 +450,13 @@ await evaluate(PAGE_HELPERS);
 const cardMedals = await page(`
   t.click('menu-trails'); await t.frames(2);
   const items = [...document.querySelector('#menu-trail-grid .trail-card').querySelectorAll('.trail-medals li')];
-  return { names: items.map(li => li.dataset.name).join(), won: items.filter(li => li.dataset.medal).map(li => li.dataset.medal).join(), reached: items.filter(li => li.classList.contains('reached')).length };`);
+  return { names: items.map(li => li.dataset.medal).join(), won: items.filter(li => li.classList.contains('won')).map(li => li.dataset.medal).join(), reached: items.filter(li => li.classList.contains('reached')).length };`);
 check('a trail card lists its medals, gold first, with silver won and bronze beaten too', cardMedals.names === 'gold,silver,bronze' && cardMedals.won === 'silver' && cardMedals.reached === 2, JSON.stringify(cardMedals));
 const board = await page(`
   const button = document.getElementById('leaderboard-ride');
   const state = () => ({
     shown: !document.getElementById('leaderboard-ride-bar').hidden, disabled: button.disabled, label: button.textContent.trim(),
-    won: [...document.querySelectorAll('#leaderboard-trail-pick .trail-medals [data-medal]')].map(li => li.dataset.medal).join(),
+    won: [...document.querySelectorAll('#leaderboard-trail-pick .trail-medals .won')].map(li => li.dataset.medal).join(),
   });
   t.click('menu-leaderboard'); await t.frames(2);
   const current = state();
