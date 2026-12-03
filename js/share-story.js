@@ -84,8 +84,8 @@ export function runStory({ time, previousBest, rider, medals, world, raced }) {
   if (world?.rank === 1 && newBest && world.behind?.time !== world.best) return story('record', 'World record!', true);
   // The player's own name on a world ghost means they raced their own best.
   if (raced && time < raced.time && raced.name !== rider) {
-    const whose = raced.name ? raced.name + '’s' : 'the';
-    return story('ghost', `Beat ${whose} ghost by ${gap(time, raced.time)}`, true, [own, raced]);
+    // The rider is beaten, not only their ghost.
+    return story('ghost', `Beat ${raced.name || 'a rider'} by ${gap(time, raced.time)}`, true, [own, raced]);
   }
   const passed = passedRider(world, time, previousBest);
   if (passed) return story('passed', `Passed ${passed.name || 'a rider'}`, true, [own, passed]);

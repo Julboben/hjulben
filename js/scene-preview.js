@@ -4,6 +4,8 @@
 import { RADIUS, STEP, WHEELBASE } from './config.js';
 import { createRenderer } from './render.js';
 import { createRide, stepRide } from './ride.js';
+import { decodeInputs } from './replay-codec.js';
+import { lookParts } from './cosmetics.js';
 import { createEffects } from './effects.js';
 import { terrainGeometry } from './terrain.js';
 import { surfaceProfile, surfaceY, trailPreviewCentre, TRAIL_PREVIEW } from './trail-preview.js';
@@ -51,15 +53,16 @@ export function posedRide(trail, { x = trail.start.x, facing = trail.start.facin
  * @param {HTMLCanvasElement} target
  * @param {{
  *   trail: any, ride?: any, look?: import('./cosmetics.js').Look | null, full?: boolean, headlights?: boolean,
+ *   rival?: { ride: any, look: import('./cosmetics.js').Look | null } | null,
  *   width: number, height: number, scale?: number,
  *   focus?: { x: number, y: number }, anchor?: [number, number]
  * }} options  A view of `width` × `height` world units, `scale` device pixels per
  *   art pixel. `focus` (the bike's axles by default) lands at `anchor`, as
- *   fractions of the view.
+ *   fractions of the view. `rival` is a second rider, drawn solid behind `ride`.
  * @returns {{ x: number, y: number, worldToDevice: number }} the camera used
  */
 export function drawScene(target, {
-  trail, ride = posedRide(trail), look = null, full = true, headlights = true,
+  trail, ride = posedRide(trail), look = null, full = true, headlights = true, rival = null,
   width, height, scale = 4, focus = null, anchor = [0.5, 0.72]
 }) {
   const { canvas, renderer, effects } = shared();
@@ -71,7 +74,10 @@ export function drawScene(target, {
   const point = focus || { x: (ride.rear.x + ride.front.x) / 2, y: (ride.rear.y + ride.front.y) / 2 };
   const view = { x: point.x - renderer.width * anchor[0], y: point.y - renderer.height * anchor[1] };
   const camera = { follow() {}, view: () => view };
-  renderer.draw({ ride, ghost: null, camera, effects, look, state: 'ready', full, dt: 0, debug: false });
+  renderer.draw({
+    ride, ghost: rival?.ride ?? null, ghostLook: rival?.look ?? null, ghostOpacity: 1,
+    camera, effects, look, state: 'ready', full, dt: 0, debug: false
+  });
   target.width = canvas.width;
   target.height = canvas.height;
   const context = target.getContext('2d');
@@ -114,6 +120,22 @@ export function drawFigure(target, { ride, look = null, backdrop = null, width, 
 export function parkedRide(trail) {
   const left = terrainGeometry(trail)?.bounds.left ?? 0;
   return hideNisse(createRide(trail, { start: { x: Math.min(left, trail.start.x) - 100000, y: 0, facing: 1 } }));
+}
+
+/**
+ * A recorded run (a ghost's or a finished run's: seed, lead-in and inputs)
+ * played on `trail` to its finish, or until `steps` steps after it set off.
+ * `steps` is how long it had been under way where it stopped.
+ * @param {{ seed: number, startStep: number, inputs: number[][] }} run
+ * @param {import('./cosmetics.js').Look} look
+ */
+export function replayedRide(trail, run, look, until = Infinity) {
+  const inputs = decodeInputs(run.inputs);
+  const ride = createRide(trail, { seed: run.seed, helmet: lookParts(look).helmet });
+  const end = Math.min(inputs.length, run.startStep + until);
+  let step = 0;
+  for (; step < end && ride.status === 'running'; step++) stepRide(ride, inputs[step]);
+  return { ride: hideNisse(ride), steps: step - run.startStep };
 }
 
 /** A preview never gives away where a trail's nisse hides. */

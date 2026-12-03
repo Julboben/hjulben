@@ -21,10 +21,10 @@ const sofie = { name: 'Sofie', time: 10.12, rank: 3 };
 // A raced ghost beaten names its rider and the margin, but not the player's own.
 {
   const story = runStory({ ...run, raced: { name: 'Sofie', time: 10.12 } });
-  assert.equal(story.headline, 'Beat Sofie’s ghost by 0.420s');
+  assert.equal(story.headline, 'Beat Sofie by 0.420s');
   assert.ok(story.notable);
   assert.deepEqual(story.rows.map(row => [row.name, row.own ?? false]), [['Tester', true], ['Sofie', false]]);
-  assert.equal(runStory({ ...run, raced: { name: null, time: 10 } }).headline, 'Beat the ghost by 0.300s');
+  assert.equal(runStory({ ...run, raced: { name: null, time: 10 } }).headline, 'Beat a rider by 0.300s');
   assert.equal(runStory({ ...run, raced: { name: 'Tester', time: 10 } }).kind, 'medal');
   assert.equal(runStory({ ...run, raced: { name: 'Sofie', time: 9 } }).kind, 'medal', 'a ghost that won is no story');
 }

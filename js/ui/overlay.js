@@ -411,9 +411,17 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   /**
    * What the Share button needs from the game: the trail, the link sent with
    * the picture, the rider whose ghost the run raced, if not the player's own,
-   * and the challenge link (see js/challenge-link.js) sent instead once the
-   * world board has the run, for an online rider on an official or bonus trail.
-   * @typedef {{ trail: any, url: Promise<string>, raced: { name: string | null, time: number } | null, challenge: string | null }} RunShare
+   * the challenge link (see js/challenge-link.js) sent instead once the
+   * world board has the run, for an online rider on an official or bonus
+   * trail, and for the picture the run itself and a way to fetch a world
+   * rider's run (`riderRun`, on official and bonus trails).
+   * @typedef {import("./share-run.js").Run & { look: import("../cosmetics.js").Look }} LookedRun
+   * @typedef {{
+   *   trail: any, url: Promise<string>, challenge: string | null,
+   *   raced: { name: string | null, time: number, run: LookedRun, look: import("../cosmetics.js").Look } | null,
+   *   run: LookedRun,
+   *   riderRun: ((name: string, time: number) => Promise<(LookedRun & { name: string | null, time: number }) | null>) | null
+   * }} RunShare
    */
 
   /**
@@ -437,7 +445,22 @@ export function createOverlay({ onDismiss, onCard } = {}) {
       trail: runShare.trail, name: trailName, marker: trailMarker, story,
       time: runTime, medals: runMedals, details,
       url: worldStanding && runShare.challenge ? Promise.resolve(runShare.challenge) : runShare.url,
+      finish: { run: runShare.run, look: runShare.run.look, rider: ownName, rival: rivalRun(story) },
     });
+  }
+
+  /**
+   * The run of the rider a story is about, for the card's picture: the ghost
+   * the run raced, or the world rider it passed or leads, fetched. Null for
+   * a story about the player alone.
+   * @param {import("../share-story.js").Story} story
+   */
+  function rivalRun(story) {
+    const { raced, riderRun } = /** @type {RunShare} */ (runShare);
+    if (story.kind === "ghost" && raced) return Promise.resolve({ run: raced.run, look: raced.look, name: raced.name, time: raced.time });
+    const other = story.rows.find(row => !row.own);
+    if (!other?.name || !riderRun || (story.kind !== "passed" && story.kind !== "record")) return null;
+    return riderRun(other.name, other.time).then(run => run && { run, look: run.look, name: run.name, time: run.time });
   }
 
   /** The id of the results screen on show, for showWorldStanding. */

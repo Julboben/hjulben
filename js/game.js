@@ -1135,7 +1135,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     const finished = finishedRun(ride, previousBest, worldBest);
     const racedGhost = ghost?.kind ?? null;
     // A rider's ghost raced, for the share card; the player's own isn't news.
-    const raced = ghost && ghost.kind !== 'own' ? { name: ghost.data.name ?? null, time: ghost.data.time } : null;
+    const raced = ghost && ghost.kind !== 'own' ? { name: ghost.data.name ?? null, time: ghost.data.time, run: ghost.data, look: ghost.look } : null;
     earn(finishAchievements(finished), finishGains(finished), before);
     const medals = session.trail.medals;
     const last = session.trailIndex === trails.length - 1;
@@ -1163,7 +1163,9 @@ export function startGame({ shared = null, challenge = null } = {}) {
       primaryLabel: official && !last ? 'Next Trail' : creditsAfterResults ? 'Roll Credits' : 'Play Again',
       keys: promptKeys(),
       share: {
-        trail: session.trail, url: runLink(), raced,
+        trail: session.trail, url: runLink(), raced, run: lastRun,
+        // The world riders a run passed or leads are fetched for the card's picture.
+        riderRun: ranked ? (name, time) => fetchRiderGhost(key, name, time) : null,
         challenge: ranked && saveGame?.token && saveGame.name ? challengeUrl(gameUrl(), entry.id, saveGame.name) : null
       }
     });

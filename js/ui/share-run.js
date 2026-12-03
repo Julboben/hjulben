@@ -4,7 +4,7 @@
 // system share sheet on phones, Safari and most desktops) the picture and the
 // link go there; elsewhere a small menu copies or saves them.
 import { $, runTimeText } from "../state.js";
-import { drawScene, parkedRide } from "../scene-preview.js";
+import { drawScene, parkedRide, replayedRide } from "../scene-preview.js";
 import { trailPreviewCentre } from "../trail-preview.js";
 import { medalFor } from "../trail-schema.js";
 
@@ -15,6 +15,16 @@ export const CARD_HEIGHT = 630;
 // two device pixels per art pixel, as its thumbnail is drawn.
 const SCENE = { width: CARD_WIDTH / 2, height: 150, scale: 2 };
 const SCENE_HEIGHT = SCENE.height * SCENE.scale;
+// Zoomed out to show a rider beaten by a long way: twice the trail at half the detail.
+const WIDE_SCENE = { width: CARD_WIDTH, height: CARD_WIDTH / 4, scale: 1 };
+// How long the card waits for the beaten rider's run before showing the rider alone.
+const RIVAL_WAIT = 3000;
+// How far above a bike's axles its name tag points, in world units; how
+// close two riders' tags may come, in card pixels, before one goes above the
+// other, and by how much.
+const TAG_LIFT = 38;
+const TAG_ROOM = 280;
+const TAG_STACK = 46;
 const MARGIN = 40;
 // The medal's 5 × 5 pixel disc, as the medal icon draws it.
 const MEDAL_ROWS = ["01110", "11111", "11111", "11111", "01110"];
@@ -25,10 +35,24 @@ const MEDAL_ROWS = ["01110", "11111", "11111", "11111", "01110"];
  *   trail: any, name: string, marker: string | null,
  *   story: import("../share-story.js").Story,
  *   time: number, medals: import("./medals.js").MedalTimes | null,
- *   details: string[], url: Promise<string>
+ *   details: string[], url: Promise<string>, finish: Finish | null
  * }} Card  `marker` the trail's number ("01", "B02"), none for custom
  *   trails; `details` the small line under the time; `url` the link sent
- *   with the picture.
+ *   with the picture; `finish` the run, to show the moment it finished.
+ */
+
+/**
+ * A recorded run, as a ghost keeps it.
+ * @typedef {{ seed: number, startStep: number, inputs: number[][] }} Run
+ */
+
+/**
+ * The finished run and who rode it, and the rider it beat, if the story
+ * is about one: `rival` resolves to their run, or null when it can't be had.
+ * @typedef {{
+ *   run: Run, look: import("../cosmetics.js").Look, rider: string | null,
+ *   rival: Promise<{ run: Run, look: import("../cosmetics.js").Look, name: string | null, time: number } | null> | null
+ * }} Finish
  */
 
 /**
@@ -83,9 +107,11 @@ export async function drawShareCard(card) {
   context.fillStyle = look.modal;
   context.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
 
-  // The trail's scene, framed as its thumbnail is, under an accent line.
+  // The moment the run finished, or else the trail's scene, framed as its
+  // thumbnail is, under an accent line.
   const scene = document.createElement("canvas");
-  drawScene(scene, { trail: card.trail, ride: parkedRide(card.trail), focus: trailPreviewCentre(card.trail), ...SCENE, anchor: [0.5, 0.5] });
+  const tags = card.finish && await drawFinish(scene, card);
+  if (!tags) drawScene(scene, { trail: card.trail, ride: parkedRide(card.trail), focus: trailPreviewCentre(card.trail), ...SCENE, anchor: [0.5, 0.5] });
   context.imageSmoothingEnabled = false;
   context.drawImage(scene, 0, 0, CARD_WIDTH, SCENE_HEIGHT);
   context.fillStyle = look.accent;
@@ -116,6 +142,7 @@ export async function drawShareCard(card) {
     context.fillText("HJULBEN", CARD_WIDTH - 28, 58);
   });
   context.textAlign = "left";
+  for (const tag of tags ?? []) drawTag(context, look, tag);
 
   // The riders compared, on the right, as the results' ladder draws them.
   const { rows } = card.story;
@@ -130,10 +157,11 @@ export async function drawShareCard(card) {
     const y = panelTop + index * (rowHeight + rowGap);
     context.fillStyle = look.row;
     context.fillRect(panelX, y, panelWidth, rowHeight);
-    context.lineWidth = 2;
+    // The player's row in one thicker border, as on the boards.
+    const border = row.own ? 4 : 2;
+    context.lineWidth = border;
     context.strokeStyle = row.own ? look.accent : look.border;
-    context.strokeRect(panelX + 1, y + 1, panelWidth - 2, rowHeight - 2);
-    if (row.own) context.strokeRect(panelX + 7, y + 7, panelWidth - 14, rowHeight - 14);
+    context.strokeRect(panelX + border / 2, y + border / 2, panelWidth - border, rowHeight - border);
     context.font = `900 24px ${look.ui}`;
     context.letterSpacing = "2px";
     const middle = y + rowHeight / 2 + 8;
@@ -187,6 +215,91 @@ export async function drawShareCard(card) {
   context.fillStyle = look.accent;
   context.fillText("RIDE IT AT ", CARD_WIDTH - MARGIN - hostWidth, CARD_HEIGHT - 32);
   return canvas;
+}
+
+/**
+ * A name tag over a rider in the scene, in card pixels; `edge` points off
+ * the card's left (-1) or right (1) edge to a rider out of view.
+ * @typedef {{ x: number, y: number, text: string, own: boolean, edge?: -1 | 1 }} Tag
+ */
+
+/** The midpoint of a ride's axles. */
+const middle = (/** @type {any} */ ride) => ({ x: (ride.rear.x + ride.front.x) / 2, y: (ride.rear.y + ride.front.y) / 2 });
+
+/**
+ * Draws the moment the run crossed the finish onto `scene`, with the rider it
+ * beat where they were then: both in view, zoomed out if need be, or else the
+ * rider alone and a tag at the edge saying how far behind the other was.
+ * Null, drawing nothing, when the run doesn't replay to the finish.
+ * @param {HTMLCanvasElement} scene
+ * @param {Card} card
+ * @returns {Promise<Tag[] | null>}
+ */
+async function drawFinish(scene, card) {
+  const { trail } = card;
+  const finish = /** @type {Finish} */ (card.finish);
+  const own = replayedRide(trail, finish.run, finish.look);
+  if (own.ride.status !== "won") return null;
+  const rival = finish.rival && await Promise.race([finish.rival, new Promise(resolve => setTimeout(resolve, RIVAL_WAIT, null))]);
+  // Where the rival was when the player crossed the line: as long under way.
+  const theirs = rival ? { ride: replayedRide(trail, rival.run, rival.look, own.steps).ride, look: rival.look } : null;
+  const at = middle(own.ride), them = theirs ? middle(theirs.ride) : at;
+  const gap = Math.abs(at.x - them.x);
+  // Zoomed out only when that brings the rival into view.
+  const view = gap < SCENE.width * 0.7 || gap > WIDE_SCENE.width * 0.8 ? SCENE : WIDE_SCENE;
+  const together = gap < view.width * 0.8;
+  const focus = together ? { x: (at.x + them.x) / 2, y: (at.y + them.y) / 2 } : { x: at.x - own.ride.facing * view.width * 0.15, y: at.y };
+  const camera = drawScene(scene, { trail, ride: own.ride, look: finish.look, rival: theirs, focus, ...view, anchor: [0.5, 0.6] });
+  const toCard = camera.worldToDevice * (CARD_WIDTH / scene.width);
+  const point = (/** @type {{ x: number, y: number }} */ p) => ({ x: (p.x - camera.x) * toCard, y: (p.y - TAG_LIFT - camera.y) * toCard });
+  /** @type {Tag[]} */
+  const tags = [{ ...point(at), text: (finish.rider || "You").toUpperCase(), own: true }];
+  if (rival) {
+    const name = (rival.name || "Rider").toUpperCase(), behind = (rival.time - card.time).toFixed(3) + "s";
+    const where = point(them);
+    // Riders close together would hide each other's tags: the rival's goes above.
+    if (Math.abs(where.x - tags[0].x) < TAG_ROOM) where.y = Math.min(where.y, tags[0].y) - TAG_STACK;
+    tags.unshift(together
+      ? { ...where, text: `${name} · +${behind}`, own: false }
+      : { x: 0, y: point(at).y, text: `${name} · ${behind} BEHIND`, own: false, edge: them.x < at.x ? -1 : 1 });
+  }
+  return tags;
+}
+
+/**
+ * A name tag: a dark box underlined in the player's accent or a muted grey,
+ * pointing down at its rider, or with an arrow to the card's edge.
+ * @param {CanvasRenderingContext2D} context
+ * @param {ReturnType<typeof palette>} look
+ * @param {Tag} tag
+ */
+function drawTag(context, look, { x, y, text, own, edge }) {
+  context.save();
+  context.font = `900 20px ${look.ui}`;
+  context.letterSpacing = "2px";
+  context.textAlign = "left";
+  context.textBaseline = "middle";
+  const label = edge === -1 ? "← " + text : edge === 1 ? text + " →" : text;
+  const width = Math.round(context.measureText(label).width + 24), height = 34, inset = 16;
+  const left = edge === -1 ? inset : edge === 1 ? CARD_WIDTH - inset - width
+    : Math.max(inset, Math.min(CARD_WIDTH - inset - width, Math.round(x - width / 2)));
+  const top = Math.round(y - height - 10);
+  context.fillStyle = look.shadow;
+  context.globalAlpha = 0.9;
+  context.fillRect(left, top, width, height);
+  if (!edge) {
+    context.beginPath();
+    context.moveTo(x - 8, top + height);
+    context.lineTo(x + 8, top + height);
+    context.lineTo(x, top + height + 9);
+    context.fill();
+  }
+  context.globalAlpha = 1;
+  context.fillStyle = own ? look.accent : look.muted;
+  context.fillRect(left, top + height - 4, width, 4);
+  context.fillStyle = look.text;
+  context.fillText(label, left + 12, top + height / 2 - 1);
+  context.restore();
 }
 
 /** A file name for the picture: hjulben-the-orchard.png. */

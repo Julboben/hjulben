@@ -1499,7 +1499,7 @@ export function createRenderer(canvas, { still = false } = {}) {
   // The hair is many overlapping strokes, so drawing them straight at ghost
   // alpha stacks them up nearly opaque. Draw it solid off screen, then blend
   // the result once.
-  function drawGhostHair(root, look) {
+  function drawGhostHair(root, look, opacity) {
     const transform = ctx.getTransform();
     const x0 = Math.max(0, Math.floor(transform.a * (root.x - GHOST_HAIR_REACH) + transform.e));
     const y0 = Math.max(0, Math.floor(transform.d * (root.y - GHOST_HAIR_REACH) + transform.f));
@@ -1515,12 +1515,12 @@ export function createRenderer(canvas, { still = false } = {}) {
     ghostHair.draw(ghostHairLayer.tools.pixelPath, root, lookParts(look));
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalAlpha = GHOST_ALPHA;
+    ctx.globalAlpha = opacity;
     ctx.drawImage(ghostHairLayer.canvas, 0, 0, width, height, x0, y0, width, height);
     ctx.restore();
   }
 
-  function drawGhost(ghost, look, dt) {
+  function drawGhost(ghost, look, dt, opacity) {
     if (!ghost) {
       ghostHair = null;
       return;
@@ -1536,8 +1536,8 @@ export function createRenderer(canvas, { still = false } = {}) {
       )
     )
       return;
-    if (ghostHair) drawGhostHair(currentHairRoot(ghost, false, ghost.facing, look), look);
-    ctx.globalAlpha = GHOST_ALPHA;
+    if (ghostHair) drawGhostHair(currentHairRoot(ghost, false, ghost.facing, look), look, opacity);
+    ctx.globalAlpha = opacity;
     gameArt.drawBike({
       rear: ghost.rear,
       front: ghost.front,
@@ -2140,8 +2140,10 @@ export function createRenderer(canvas, { still = false } = {}) {
    * @param {{
    *   ride: any, ghost: any, camera: any, effects: any, state: string,
    *   look?: import('./cosmetics.js').Look | null, ghostLook?: import('./cosmetics.js').Look | null,
+   *   ghostOpacity?: number,
    *   full: boolean, dt: number, debug: boolean, kick?: number | null, run?: any
    * }} frame  `look` is the rider's, `ghostLook` the ghost's (the rider's by default);
+   *   `ghostOpacity` how solid the ghost is, see-through as in a ride by default;
    *   `dt` is the seconds since the last frame, 0 for a still scene; `kick`
    *   is how far through kick-starting the engine the rider is, 0 to 1;
    *   `run` is the ride the scene belongs to (see startScene), `ride` itself
@@ -2154,6 +2156,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     effects,
     look = null,
     ghostLook = null,
+    ghostOpacity = GHOST_ALPHA,
     state,
     full,
     dt,
@@ -2274,7 +2277,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     drawApples(ride);
     drawNisseInRide(ride);
     if (fog) drawFog(fog, focus, ride.facing);
-    drawGhost(ghost, ghostLook ?? look, ghostDt);
+    drawGhost(ghost, ghostLook ?? look, ghostDt, ghostOpacity);
     hair = updateHair(hair, ride, look, ride.status === "won" ? 0 : animationDt);
     if (hair) hair.draw(pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look));
     drawBike(ride, look, flipVisual, ride.ragdoll ? "ragdoll" : state);
