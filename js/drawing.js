@@ -4996,12 +4996,9 @@ export function createGameArt(ctx) {
     [2.9, 0.7],
   ];
 
-  // Pass your game clock as `time` (seconds) so the flower stops when paused.
-  function drawFlag(x, y, unlocked, time) {
-    const seconds =
-      time ??
-      (typeof performance !== "undefined" ? performance.now() : Date.now()) /
-        1000;
+  // `seconds` is the scene's clock, so the flower stops when paused; 0 holds
+  // it still, as with reduced motion.
+  function drawFlag(x, y, unlocked, seconds) {
     const cx = Math.round(x / ART_PIXEL) * ART_PIXEL;
     const cy = Math.round((y - FINISH_FLOWER_LIFT) / ART_PIXEL) * ART_PIXEL;
     const c = FLOWER_COLORS[unlocked ? "open" : "locked"];

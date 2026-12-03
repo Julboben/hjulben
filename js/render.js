@@ -2079,16 +2079,14 @@ export function createRenderer(canvas, { still = false } = {}) {
     ctx.restore();
   }
 
+  // The flower turns by the scene clock rather than the ride's, so it moves
+  // in the menu's scenes too, where the ride never starts, and settles with
+  // the rest of the scene at the finish.
   function drawGoal(ride) {
     if (!inView(trail.finish.x, 65)) return;
     const goalY = finishHeight(trail);
     if (inView(trail.finish.x, 65, goalY, 115))
-      gameArt.drawFlag(
-        trail.finish.x,
-        goalY,
-        ride.collected === ride.apples.length,
-        reducedMotion ? 0 : ride.time,
-      );
+      gameArt.drawFlag(trail.finish.x, goalY, ride.collected === ride.apples.length, propScene.time);
   }
 
   // The shine is only decoration, so it follows the scene clock and is left
