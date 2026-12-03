@@ -652,6 +652,11 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   assert.deepEqual((await pushedOut()).map(row => [row.player_id, row.data.rank, row.data.gap]), [[lead, 12, 34]],
     'the old record holder falls out of the top ten; the rider already outside it hears nothing more');
 
+  // The same new best posted twice at once, as a waiting run can be, counts once.
+  await sql`update runs set time_ms = ${bestMs * 4} where trail = ${first} and player_id <> ${lead}`;
+  const twice = await Promise.all([0, 1].map(() => submit({ body: { trail: first, run: run() }, token: julianToken })));
+  assert.deepEqual(twice.map(answer => answer.body.ranking?.gained ?? null).sort(), [50, null], 'one post gains the points, the other moves nothing');
+
   // A run that doesn't better the rider's best moves nothing.
   ({ body } = await submit({ body: { trail: first, run: run() }, token: julianToken }));
   assert.equal(body.improved, false);

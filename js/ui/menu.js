@@ -2212,7 +2212,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   function setTrailPicker(open) {
     $('leaderboard-picker').hidden = !open;
     $('leaderboard-list').hidden = open;
-    $('leaderboard-ride-bar').hidden = open || !session.saveGame;
+    $('leaderboard-ride-bar').hidden = open || !session.saveGame || !showsTrailBoard();
     $('leaderboard-help').hidden = open;
     $('leaderboard-note').hidden = open || !$('leaderboard-note').textContent;
     $('leaderboard-trail-pick').setAttribute('aria-expanded', String(open));

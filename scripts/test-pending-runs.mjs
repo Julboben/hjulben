@@ -135,6 +135,20 @@ const standing = { rank: 1, total: 1, time: 1, best: 1, improved: true, runs: []
   board.refreshRanking('points');
   await settled;
   assert.equal(calls.filter(call => call.url.includes('riders=')).length, 2, 'but is once a run has moved the rider');
+
+  // A rider who takes over while the ranking is on its way gets it fetched again, with their own rows.
+  calls.length = 0;
+  board.useBoardViewer(() => ({ playerId: 'a', token: 'ta' }));
+  answers.push({ status: 200, body: { riders: [], total: 0, near: [], trails: 1 } });
+  answers.push({ status: 200, body: { riders: [], total: 0, near: [], trails: 1 } });
+  settled = fetched();
+  board.refreshRanking('records');
+  board.useBoardViewer(() => ({ playerId: 'b', token: 'tb' }));
+  board.refreshRanking('records');
+  await settled;
+  await fetched();
+  assert.deepEqual(calls.map(call => call.auth), ['Bearer ta', 'Bearer tb'], 'the new rider\'s ranking follows the old one\'s');
+  board.useBoardViewer(() => null);
 }
 
 console.log('Pending run tests passed.');

@@ -266,6 +266,8 @@ export function refreshRanking(sort, maxAge = REFRESH_MS) {
     .catch(() => { rankingFailedAt = Date.now(); })
     .finally(() => {
       rankingPending.delete(sort);
+      // Another rider may have taken over meanwhile, and their request was dropped.
+      if ((viewer()?.playerId ?? null) !== playerId) refreshRanking(sort);
       window.dispatchEvent(new CustomEvent(ONLINE_RANKING_EVENT, { detail: { sort } }));
     });
 }

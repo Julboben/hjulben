@@ -575,7 +575,7 @@ const riders = await page(`
   const switched = { loading: Boolean(document.querySelector('#ranking-list .skeleton')), note: !note.hidden };
   t.click('menu-leaderboard'); await t.frames(2);
   t.click('menu-leaderboard'); await t.frames(2);
-  const again = { ranking: shown('leaderboard-riders'), selected: document.getElementById('leaderboard-tab-riders').getAttribute('aria-selected') };
+  const again = { ranking: shown('leaderboard-riders'), selected: document.getElementById('leaderboard-tab-riders').getAttribute('aria-selected'), ride: shown('leaderboard-ride-bar') };
   t.click('leaderboard-tab-trails'); await t.frames(2);
   return { open, switched, again, back: { board: shown('leaderboard-trails'), ride: shown('leaderboard-ride-bar') } };`);
 check('Riders hides the trail\'s board and its RIDE', riders.open.ranking && !riders.open.board && !riders.open.ride, JSON.stringify(riders));
@@ -583,6 +583,7 @@ check('and the arrows don\'t step the board\'s trail behind it', riders.open.tra
 check('an unreachable ranking says so', riders.open.note.startsWith('Couldn’t reach'), JSON.stringify(riders));
 check('and the other sort says so at once, without rows that flash up to load', !riders.switched.loading && riders.switched.note, JSON.stringify(riders));
 check('the Leaderboard opens on Riders again', riders.again.ranking && riders.again.selected === 'true', JSON.stringify(riders));
+check('and without the hidden board\'s RIDE', !riders.again.ride, JSON.stringify(riders));
 check('and Trails brings the board and RIDE back', riders.back.board && riders.back.ride, JSON.stringify(riders));
 
 // --- A run into the world top ten is kept in the bell's log, and news about
@@ -604,11 +605,11 @@ const worldNews = await page(`
   document.querySelector('#notification-panel .notification').click(); await t.frames(2);
   return {
     logged, expected: 'Your run on ' + entry.name + ' took you to #1 in the world.',
-    view: t.view(), ranking: !document.getElementById('leaderboard-riders').hidden,
+    view: t.view(), ranking: !document.getElementById('leaderboard-riders').hidden, ride: !document.getElementById('leaderboard-ride-bar').hidden,
     points: document.querySelector('[data-ranking-sort="points"]').getAttribute('aria-pressed'),
   };`);
 check('a run into the world top ten is logged, only its latest', worldNews.logged.length === 1 && worldNews.logged[0][0] === 'WORLD NO. 1' && worldNews.logged[0][1] === worldNews.expected, JSON.stringify(worldNews));
-check('and news about the ranking opens it, by points', worldNews.view === 'leaderboard' && worldNews.ranking && worldNews.points === 'true', JSON.stringify(worldNews));
+check('and news about the ranking opens it, by points', worldNews.view === 'leaderboard' && worldNews.ranking && !worldNews.ride && worldNews.points === 'true', JSON.stringify(worldNews));
 
 clearTimeout(timer);
 await chrome.close();
