@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { passedRider, runStory } from '../js/share-story.js';
+import { challengeFromHash, challengeUrl } from '../js/challenge-link.js';
 
 // The story a shared run tells, best first, from what the results know.
 const medals = { gold: 8, silver: 10, bronze: 14 };
@@ -56,6 +57,15 @@ const sofie = { name: 'Sofie', time: 10.12, rank: 3 };
   assert.deepEqual(runStory(run).rows, []);
   const rows = runStory({ ...run, previousBest: 9.9, world: world(2, 9.7, mads, null) }).rows;
   assert.deepEqual(rows.map(row => [row.name, row.rank]), [['Mads', 1], ['Tester', 2]]);
+}
+
+// A challenge link names the trail and the rider, and reads back the same.
+{
+  const url = challengeUrl('https://h.julben.dk/?from=menu#trail=1.x', 'official:the-orchard', 'Mads & Co #1');
+  assert.equal(url, 'https://h.julben.dk/#race=official:the-orchard&rider=Mads%20%26%20Co%20%231');
+  assert.deepEqual(challengeFromHash(new URL(url).hash), { trail: 'official:the-orchard', rider: 'Mads & Co #1' });
+  assert.equal(challengeFromHash('#race=official:the-orchard'), null, 'a challenge needs a rider');
+  assert.equal(challengeFromHash('#trail=1.abc'), null);
 }
 
 console.log('Share checks passed.');

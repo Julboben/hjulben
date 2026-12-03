@@ -66,6 +66,7 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── account.js      # Passkey sign-up/login and cloud save sync
 │   ├── notifications.js # The log behind the dashboard's bell
 │   ├── online-leaderboard.js # World leaderboard client
+│   ├── challenge-link.js # Links that dare a friend to race a rider's best as a ghost
 │   └── terrain.js      # Heightfield and collision sampling
 ├── editor.html         # Standalone visual trail editor
 ├── CHANGELOG.md        # Player-facing release notes (What's new screen and GitHub Releases)

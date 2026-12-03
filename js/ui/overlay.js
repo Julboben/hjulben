@@ -410,8 +410,10 @@ export function createOverlay({ onDismiss, onCard } = {}) {
 
   /**
    * What the Share button needs from the game: the trail, the link sent with
-   * the picture, and the rider whose ghost the run raced, if not the player's own.
-   * @typedef {{ trail: any, url: Promise<string>, raced: { name: string | null, time: number } | null }} RunShare
+   * the picture, the rider whose ghost the run raced, if not the player's own,
+   * and the challenge link (see js/challenge-link.js) sent instead once the
+   * world board has the run, for an online rider on an official or bonus trail.
+   * @typedef {{ trail: any, url: Promise<string>, raced: { name: string | null, time: number } | null, challenge: string | null }} RunShare
    */
 
   /**
@@ -433,7 +435,8 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     ].filter(part => typeof part === "string");
     sharing.prepare({
       trail: runShare.trail, name: trailName, marker: trailMarker, story,
-      time: runTime, medals: runMedals, details, url: runShare.url,
+      time: runTime, medals: runMedals, details,
+      url: worldStanding && runShare.challenge ? Promise.resolve(runShare.challenge) : runShare.url,
     });
   }
 

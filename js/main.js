@@ -2,6 +2,7 @@
 import './update-prompt.js';
 import { startGame } from './game.js';
 import { readSharedTrail, trailLinkFromHash } from './trail-link.js';
+import { challengeFromHash } from './challenge-link.js';
 import { saveSharedTrail } from './trails.js';
 
 // A share link (#trail=…) rides its trail straight away and keeps it under
@@ -13,12 +14,15 @@ try {
 } catch (error) {
   shared = { error };
 }
-// So a reload doesn't open the trail again, and the address bar stays short.
-if (shared) history.replaceState(null, '', window.location.pathname + window.location.search);
+// A challenge link (#race=…, see challenge-link.js) dares the player to race
+// a rider's best.
+const challenge = shared ? null : challengeFromHash(window.location.hash);
+// So a reload doesn't open the link again, and the address bar stays short.
+if (shared || challenge) history.replaceState(null, '', window.location.pathname + window.location.search);
 
-startGame({ shared });
+startGame({ shared, challenge });
 
-// A share link opened in a tab that already has the game only changes the hash.
+// A link opened in a tab that already has the game only changes the hash.
 window.addEventListener('hashchange', () => {
-  if (trailLinkFromHash(window.location.hash) !== null) window.location.reload();
+  if (trailLinkFromHash(window.location.hash) !== null || challengeFromHash(window.location.hash)) window.location.reload();
 });
