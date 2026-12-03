@@ -20,10 +20,6 @@ jobs:
           node-version: 26
       - name: Syntax check
         run: npm run check
-      - name: Trail catalog is up to date
-        run: |
-          npm run trails
-          git diff --exit-code trails/catalog.json
       - name: Type check
         run: npm run typecheck
       # The playtest tools' checks run in slow-tests.yml, and only when

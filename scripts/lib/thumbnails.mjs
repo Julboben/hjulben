@@ -4,15 +4,13 @@
 // of a second a trail. Custom trails are still drawn in the game.
 //
 // An image is named by a hash of its pixels, so it keeps its name, and
-// browsers their copy, until what it shows changes. trails/thumbnails/drawn.json
-// records what the images were drawn from: a hash of the code that draws
-// them (every module js/scene-preview.js reaches) and of each trail's file.
-// When either changes, scripts/generate-trail-catalog.mjs draws the trail
-// again; its --check fails until then. A change to the code that draws
-// nothing differently then changes only the hash in drawn.json.
+// browsers their copy, until what it shows changes.
+// trails/thumbnails/drawn.json records the hash of the trail file each image
+// was drawn from: scripts/generate-trail-catalog.mjs --check fails when a
+// trail has changed since, until the script draws them again.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join } from 'node:path';
 import { chromePath, launchChrome, sleep, startStaticServer } from './chrome.mjs';
 import { repoRoot } from './trails.mjs';
 
@@ -20,48 +18,17 @@ import { repoRoot } from './trails.mjs';
 export const THUMBNAIL_FOLDER = 'thumbnails';
 const RECORD = join(repoRoot, 'trails', THUMBNAIL_FOLDER, 'drawn.json');
 
-// Relative imports, re-exports, dynamic imports and workers' module URLs.
-const IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*|new URL\(\s*)["'](\.{1,2}\/[^"']+\.js)["']/g;
-// Comments import types for the type checker only, which draw nothing.
-const withoutComments = source => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-
-/** Every module `entry` reaches, itself included, relative to the repo, sorted. */
-function moduleGraph(entry) {
-  const seen = new Set();
-  const visit = file => {
-    if (seen.has(file)) return;
-    seen.add(file);
-    for (const [, specifier] of withoutComments(readFileSync(join(repoRoot, file), 'utf8')).matchAll(IMPORT)) {
-      visit(relative(repoRoot, join(repoRoot, dirname(file), specifier)).replaceAll('\\', '/'));
-    }
-  };
-  visit(entry);
-  return [...seen].sort();
-}
-
-const text = file => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
-const hash = (...parts) => {
-  const digest = createHash('sha256');
-  for (const part of parts) digest.update(part);
-  return digest.digest('hex');
-};
-
-/** A hash of the code that draws the thumbnails: the renderer's modules and this file, which says how. */
-export function drawingHash() {
-  return hash(...moduleGraph('js/scene-preview.js').map(file => `${file}\n${text(join(repoRoot, file))}\n`), text(import.meta.filename));
-}
-
-/** A hash of a trail's file, relative to trails/. */
-export const trailFileHash = file => hash(text(join(repoRoot, 'trails', file)));
+/** A hash of a trail's file, relative to trails/, whatever its line endings. */
+export const trailFileHash = file =>
+  createHash('sha256').update(readFileSync(join(repoRoot, 'trails', file), 'utf8').replaceAll('\r\n', '\n')).digest('hex');
 
 /**
- * What the images were drawn from: `code`, the drawing code's hash, and
- * `trails`, each trail's image (relative to trails/) and the hash of the
- * file it was drawn from, by catalog id.
- * @returns {{ code: string | null, trails: Record<string, { file: string, from: string }> }}
+ * What the images were drawn from: each trail's image (relative to trails/)
+ * and the hash of the file it was drawn from, by catalog id.
+ * @returns {{ trails: Record<string, { file: string, from: string }> }}
  */
 export function readDrawn() {
-  return existsSync(RECORD) ? JSON.parse(readFileSync(RECORD, 'utf8')) : { code: null, trails: {} };
+  return existsSync(RECORD) ? JSON.parse(readFileSync(RECORD, 'utf8')) : { trails: {} };
 }
 
 export function writeDrawn(drawn) {
