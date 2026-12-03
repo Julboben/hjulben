@@ -265,15 +265,19 @@ export function createRunSharing({ toast }) {
 
   /** @param {"picture" | "link" | "save"} action */
   async function act(action) {
-    const ready = await current?.ready;
+    const shown = current;
+    const ready = await shown?.ready;
     menu.hidePopover();
     anchor?.focus();
-    if (!ready) return;
+    if (!shown || !ready) return;
     const { file, url } = ready;
     try {
       if (action === "picture") {
-        await navigator.clipboard.write([new ClipboardItem({ "image/png": file })]);
-        toast("Picture copied", 2600, "share");
+        // The words and the link go along as text: chats like Slack paste
+        // both, so the picture arrives with something to tap.
+        const text = new Blob([`${message(shown.card)}\n${url}`], { type: "text/plain" });
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": file, "text/plain": text })]);
+        toast("Picture and link copied", 2600, "share");
       } else if (action === "link") {
         await navigator.clipboard.writeText(url);
         toast("Link copied", 2600, "share");
