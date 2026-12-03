@@ -1,6 +1,6 @@
 /* The start-up screen of the game and the editor, shown while a page's
    markup still holds only placeholders: the logo's tyre rolling over trail
-   ground, the page's name, and a line that changes every couple of seconds.
+   ground, the page's name, and on a slow load lines that take turns.
    The page drops `data-booting` once its first screen is drawn. The loader
    fades in late enough to never show on a fast load. */
 
@@ -86,9 +86,13 @@
     letter-spacing: 3px;
 }
 
-/* The lines take turns in the same spot. With reduced motion only the first
-   shows, and its dots stay. */
+/* The lines take turns in the same spot, a couple of seconds each. They wait
+   until the load has taken long enough to read them (--lines-at, counted
+   from the page's start), keeping their room meanwhile so nothing moves, and
+   start from the first. With reduced motion only the first shows, from the
+   start, and its dots stay. */
 .boot-lines {
+    --lines-at: 2s;
     display: grid;
     justify-items: center;
     margin: 0;
@@ -96,20 +100,21 @@
     font: var(--weight-bold) var(--text-md) / 1 var(--font-ui);
     letter-spacing: 1.5px;
     text-transform: uppercase;
+    animation: boot-loader 0.2s var(--lines-at) both;
     & > span {
         grid-area: 1 / 1;
-        animation: boot-line 8.8s infinite;
+        animation: boot-line 8.8s var(--lines-at) infinite;
         &:not(:first-child) {
             opacity: 0;
         }
         &:nth-child(2) {
-            animation-delay: -6.6s;
+            animation-delay: calc(var(--lines-at) - 6.6s);
         }
         &:nth-child(3) {
-            animation-delay: -4.4s;
+            animation-delay: calc(var(--lines-at) - 4.4s);
         }
         &:nth-child(4) {
-            animation-delay: -2.2s;
+            animation-delay: calc(var(--lines-at) - 2.2s);
         }
         /* Dots that fill in one at a time, hanging off the end so the line
            stays centred. */
