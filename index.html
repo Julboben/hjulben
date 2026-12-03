@@ -878,33 +878,31 @@
                                     aria-labelledby="leaderboard-tab-riders"
                                     hidden
                                 >
-                                    <div
-                                        class="setting-options ranking-sort"
-                                        style="--options: 2"
-                                        role="group"
-                                        aria-label="Rank riders by"
-                                    >
-                                        <button
-                                            type="button"
-                                            class="setting-option"
-                                            data-ranking-sort="points"
-                                            aria-pressed="true"
+                                    <div class="ranking-meta">
+                                        <span id="ranking-total"
+                                            >OFFICIAL + BONUS TRAILS</span
                                         >
-                                            Points
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="setting-option"
-                                            data-ranking-sort="records"
-                                            aria-pressed="false"
+                                        <div
+                                            class="ranking-sort"
+                                            role="group"
+                                            aria-label="Rank riders by"
                                         >
-                                            Records
-                                        </button>
+                                            <button
+                                                type="button"
+                                                data-ranking-sort="points"
+                                                aria-pressed="true"
+                                            >
+                                                Points
+                                            </button>
+                                            <button
+                                                type="button"
+                                                data-ranking-sort="records"
+                                                aria-pressed="false"
+                                            >
+                                                Records
+                                            </button>
+                                        </div>
                                     </div>
-                                    <p class="ranking-meta">
-                                        <span id="ranking-total">WORLD RANKING</span
-                                        ><span>OFFICIAL + BONUS TRAILS</span>
-                                    </p>
                                     <ol
                                         class="leaderboard-list"
                                         id="ranking-list"

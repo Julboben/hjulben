@@ -3408,19 +3408,60 @@ button[aria-busy="true"]:disabled {
 }
 /* The riders ranking: its sort above the rows, a rider's score where a
    run's time goes, and the crown before a record holder's records. */
-.ranking-sort {
-    margin-bottom: 10px;
-}
+/* Over the ranking: how many riders it has and over which trails, and on
+   the right what it is sorted by, a small switch that orders the list
+   rather than tabs that lead somewhere. */
 .ranking-meta {
-    margin: 0 2px 8px;
+    margin: 0 0 10px 2px;
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: 4px 10px;
+    gap: 10px;
     color: var(--color-text-muted);
     font-size: var(--text-xs);
     font-weight: var(--weight-heavy);
     letter-spacing: 1.2px;
+    white-space: nowrap;
+    /* One line at every width: the count gives way before the switch does. */
+    & #ranking-total {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+.ranking-sort {
+    display: inline-flex;
+    flex: none;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--radius-pixel);
+    background: var(--color-option-track);
+    & button {
+        position: relative;
+        padding: 5px 10px;
+        border: 0;
+        border-radius: var(--radius-pixel);
+        background: transparent;
+        color: var(--color-text-muted);
+        font: inherit;
+        letter-spacing: inherit;
+        text-transform: uppercase;
+        cursor: pointer;
+        /* Drawn small, but as easy to hit as the menu's other buttons. */
+        &::after {
+            content: "";
+            position: absolute;
+            inset: -10px 0;
+        }
+        &:not([aria-pressed="true"]):hover {
+            color: var(--color-text);
+        }
+        &[aria-pressed="true"] {
+            background: var(--color-surface-raised);
+            color: var(--color-accent);
+            box-shadow: var(--shadow-pixel-small);
+        }
+    }
 }
 .ranking-score {
     display: flex;

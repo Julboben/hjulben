@@ -2161,7 +2161,10 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     });
     const status = rankingStatus(rankingSort);
     const ranking = cachedRanking(rankingSort);
-    $('ranking-total').textContent = 'WORLD RANKING' + (ranking?.total ? ' · ' + ranking.total + (ranking.total === 1 ? ' RIDER' : ' RIDERS') : '');
+    // Short enough to share a line with the sort switch on the narrowest phones.
+    $('ranking-total').textContent = ranking?.total
+      ? ranking.total + (ranking.total === 1 ? ' RIDER · ' : ' RIDERS · ') + ranking.trails + ' TRAILS'
+      : 'OFFICIAL + BONUS TRAILS';
     /** @type {HTMLElement[]} */
     let rows;
     if (status === 'loading') rows = Array.from({ length: LEADERBOARD_SIZE }, (_, index) => loadingRow(index + 1));
