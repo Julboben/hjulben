@@ -994,9 +994,17 @@ export function startGame({ shared = null } = {}) {
     if (session.state !== 'won' || !chase || button.disabled) return;
     const { key, name, time } = chase;
     button.disabled = true;
+    // While the ghost downloads the button says so, with the wheel for its flag.
+    const label = [...button.childNodes];
     const data = await fetchRiderGhost(key, name, time);
+    button.setAttribute('aria-busy', 'true');
+    button.dataset.iconBefore = 'wheel-spin';
+    button.replaceChildren('Loading ghost');
     button.disabled = false;
     // The player may have moved on while the run was on its way.
+    button.removeAttribute('aria-busy');
+    button.dataset.iconBefore = 'flag';
+    button.replaceChildren(...label);
     if (session.state !== 'won' || chase?.key !== key || chase.name !== name) return;
     if (data?.physics !== RIDE_VERSION) {
       overlay.toast('Couldn’t load ' + name + '’s run · Try again', 4000);

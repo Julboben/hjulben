@@ -7,10 +7,23 @@
         <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
         <link rel="stylesheet" href="./css/tokens.css" />
         <link rel="stylesheet" href="./css/icons.css" />
+        <link rel="stylesheet" href="./css/loader.css" />
         <link rel="stylesheet" href="./css/editor.css" />
     </head>
     <body>
         <main class="editor-shell" data-booting>
+            <div class="boot-loader" role="status" aria-label="Loading">
+                <div class="boot-road" aria-hidden="true">
+                    <span data-icon="wheel-roll"></span>
+                </div>
+                <p class="boot-title" aria-hidden="true">TRAIL EDITOR</p>
+                <p class="boot-lines" aria-hidden="true">
+                    <span>Opening the workshop</span>
+                    <span>Laying out the blocks</span>
+                    <span>Sharpening the pencil</span>
+                    <span>Sorting the props</span>
+                </p>
+            </div>
             <header class="editor-header">
                 <a
                     class="back-game icon-button"

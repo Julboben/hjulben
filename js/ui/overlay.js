@@ -483,7 +483,6 @@ export function createOverlay({ onDismiss, onCard } = {}) {
    * @param {"world" | "local"} scope
    */
   function showLadder(standing, scope) {
-    $("results").dataset.world = "";
     $("results-ladder").hidden = !standing;
     if (!standing) return;
     const { ahead, behind, best } = standing;
@@ -499,17 +498,29 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     $("results-gap").dataset.tone = ahead ? "behind" : behind && behind.time !== best ? "ahead" : "leader";
   }
 
-  /** Two pulsing rows hold the ladder's room while the server times the run, so nothing jumps. */
+  /**
+   * Two rows in the shape of the ladder's hold its room while the server
+   * times the run, so nothing jumps, and the note says what is going on.
+   */
   function showLadderLoading() {
-    $("results").dataset.world = "loading";
     $("results-ladder").hidden = false;
-    const placeholder = () => {
+    const skeleton = (index) => {
       const item = document.createElement("li");
-      item.className = "placeholder";
+      item.className = "skeleton";
+      item.setAttribute("aria-hidden", "true");
+      item.style.setProperty("--row", String(index));
+      for (const part of ["rank", "name", "time"]) {
+        const span = document.createElement("span");
+        span.className = "results-skeleton-" + part;
+        item.append(span);
+      }
       return item;
     };
-    $("results-rows").replaceChildren(placeholder(), placeholder());
-    $("results-board").textContent = "";
+    $("results-rows").replaceChildren(skeleton(0), skeleton(1));
+    const wheel = document.createElement("span");
+    wheel.dataset.icon = "wheel-spin";
+    wheel.setAttribute("aria-hidden", "true");
+    $("results-board").replaceChildren(wheel, "TIMING YOUR RUN ON THE WORLD BOARD");
     $("results-gap").textContent = "";
   }
 

@@ -36,6 +36,7 @@
         <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
         <link rel="stylesheet" href="./css/tokens.css" />
         <link rel="stylesheet" href="./css/icons.css" />
+        <link rel="stylesheet" href="./css/loader.css" />
         <link rel="stylesheet" href="./css/game.css" />
         <link
             rel="preload"
@@ -53,6 +54,18 @@
             tabindex="0"
             aria-label="Hjulben motorcycle game"
         >
+            <div class="boot-loader" role="status" aria-label="Loading">
+                <div class="boot-road" aria-hidden="true">
+                    <span data-icon="wheel-roll"></span>
+                </div>
+                <p class="boot-title" aria-hidden="true">HJULBEN</p>
+                <p class="boot-lines" aria-hidden="true">
+                    <span>Warming up the engine</span>
+                    <span>Pumping the tyres</span>
+                    <span>Polishing the apples</span>
+                    <span>Raking the dirt</span>
+                </p>
+            </div>
             <div class="viewport">
                 <canvas
                     id="canvas"
@@ -762,8 +775,8 @@
                                     aria-label="Fastest runs"
                                 ></ol>
                                 <p
-                                    class="load-game-help leaderboard-offline"
-                                    id="leaderboard-offline"
+                                    class="load-game-help leaderboard-note"
+                                    id="leaderboard-note"
                                     role="status"
                                     hidden
                                 ></p>
