@@ -613,6 +613,54 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   await sql`delete from runs`;
 }
 
+// A new best's move in the ranking, and the riders it pushes out of the top ten.
+{
+  await sql`delete from notifications`;
+  const first = keyOf(firstTrail.id), second = keyOf(secondTrail.id);
+  const bestMs = Math.round(firstTrailRun.outcome.elapsed * 1000);
+  const rider = async (name, trail, ms) => {
+    const id = crypto.randomUUID();
+    await sql`insert into players (id, name, name_key, rider) values (${id}, ${name}, ${name.toLowerCase()}, 'male')`;
+    await sql`insert into runs (trail, player_id, rider, time_ms) values (${trail}, ${id}, 'male', ${ms})`;
+    return id;
+  };
+  // Ten riders on the second trail, on 100, 98 … 82 points.
+  const top = [];
+  for (let index = 0; index < 10; index++) top.push(await rider('Top' + index, second, Math.round(2_000_000 / (100 - 2 * index))));
+  const pushedOut = () => sql`select player_id, data, id from notifications where kind = 'ranking-top-ten-lost'`;
+
+  // Freja's first time on a shipped trail puts her in the ranking, level with the leader.
+  let { body } = await submit({ body: { trail: first, run: run() }, token: julianToken });
+  assert.deepEqual(body.ranking, { points: 100, gained: 100, rank: 1, was: null, total: 11 }, 'a first finish is new in the ranking');
+  let pushed = await pushedOut();
+  assert.deepEqual(pushed.map(row => [row.player_id, row.data]), [[top[9], { name: 'Freja', trail: first, rank: 11, gap: 2 }]],
+    'the rider pushed out of the top ten hears who did it, where they are and how far from the top ten');
+  // Pushed out again, they keep only the latest news.
+  const seen = pushed[0].id;
+  await sql`delete from runs where trail = ${first}`;
+  await submit({ body: { trail: first, run: run() }, token: julianToken });
+  pushed = await pushedOut();
+  assert.equal(pushed.length, 1, 'one notice per rider');
+  assert.ok(Number(pushed[0].id) > Number(seen), 'under a new id, so devices that read the old one fetch it again');
+
+  // Taking a record lowers the old holder's points, which can push them out too.
+  await sql`delete from notifications`;
+  const lead = await rider('Lead', first, bestMs * 2);
+  await sql`update runs set time_ms = ${bestMs * 4} where trail = ${first} and player_id <> ${lead}`;
+  ({ body } = await submit({ body: { trail: first, run: run() }, token: julianToken }));
+  assert.deepEqual(body.ranking, { points: 100, gained: 50, rank: 1, was: 12, total: 12 }, 'a new best gains points and places');
+  assert.deepEqual((await pushedOut()).map(row => [row.player_id, row.data.rank, row.data.gap]), [[lead, 12, 34]],
+    'the old record holder falls out of the top ten; the rider already outside it hears nothing more');
+
+  // A run that doesn't better the rider's best moves nothing.
+  ({ body } = await submit({ body: { trail: first, run: run() }, token: julianToken }));
+  assert.equal(body.improved, false);
+  assert.equal(body.ranking, null, 'only a new best moves a rider in the ranking');
+  await sql`delete from players where name_key like 'top%' or name_key = 'lead'`;
+  await sql`delete from runs`;
+  await sql`delete from notifications`;
+}
+
 // --- Rate limits ----------------------------------------------------------------
 
 {

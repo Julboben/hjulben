@@ -970,6 +970,72 @@ h2 {
     font-size: var(--text-2xs);
     letter-spacing: 1.5px;
 }
+/* After a new best: how the run moved the rider in the world ranking by
+   points, gold once they are in its top ten. */
+.results-ranking {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px 8px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pixel);
+    background: var(--color-row);
+    text-align: left;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-heavy);
+    letter-spacing: 1.5px;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+    & > [data-icon] {
+        --px: 2px;
+        color: var(--color-gold);
+    }
+    &.top {
+        background: var(--color-gold-surface);
+        border-color: var(--color-gold-border);
+        & :is(strong, b) {
+            color: var(--color-gold);
+        }
+    }
+}
+.results-ranking-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    & strong {
+        color: var(--color-text);
+        font-size: var(--text-md);
+        letter-spacing: 1px;
+    }
+    & small {
+        font-size: var(--text-2xs);
+        letter-spacing: 1.2px;
+    }
+}
+.results-ranking-gain {
+    color: var(--color-ahead);
+}
+.results-ranking-move {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    & b {
+        color: var(--color-text);
+        font-size: var(--text-2xl);
+        letter-spacing: 1px;
+    }
+    & small {
+        color: var(--color-ahead);
+        font-size: var(--text-2xs);
+        letter-spacing: 1.2px;
+        &.held {
+            color: var(--color-text-muted);
+        }
+    }
+}
 /* The board and its size on the left, the gap on the right. */
 .modal .results-note {
     /* One line, kept while the world board loads, so the card keeps its size. */
@@ -1014,6 +1080,12 @@ h2 {
 .modal-main,
 .modal-buttons {
     display: contents;
+}
+/* The ranking line leads the buttons' group, so a phone held sideways shows
+   it in their column, where there is room; in one column it comes up to sit
+   under the ladder, before the medal hint. */
+.overlay :is(#overlay-description, #primary, .results-actions) {
+    order: 1;
 }
 @media (orientation: landscape) and (max-height: 500px) {
     .overlay .modal {

@@ -67,6 +67,9 @@ begin
   -- Likewise one notice per rider and trail for being pushed out of the top ten.
   create unique index if not exists notifications_top_ten_lost_key
     on notifications (player_id, (data->>'trail')) where kind = 'top-ten-lost';
+  -- And one per rider for being pushed out of the riders ranking's top ten.
+  create unique index if not exists notifications_ranking_top_ten_lost_key
+    on notifications (player_id) where kind = 'ranking-top-ten-lost';
 
   -- Fixed-window request counts (see rate-limit.mjs). Stale rows are harmless.
   create table if not exists rate_limits (

@@ -10,7 +10,7 @@ import {
 } from '../storage.js';
 import { DEFAULT_LOOK, itemsForSlot, keepIdentity, lookKey, lookParts, randomLook, sameLook, starterLook } from '../cosmetics.js';
 import { createCustomizer, createIdentityPicker, drawLook, genderBadge } from './customizer.js';
-import { ONLINE_LEADERBOARD_EVENT, ONLINE_RANKING_EVENT, ONLINE_STANDINGS_EVENT, boardStatus, cachedRanking, rankingStatus, refreshRanking, isOnlineBoardLoading, isOnlineTrail, fetchRiderGhost, settledWorldGhost, refreshOnlineBoard, onlineBoardStanding, myStanding, refreshMyStandings, queuePendingRun, flushPendingRuns, dropPendingRuns } from '../online-leaderboard.js';
+import { ONLINE_LEADERBOARD_EVENT, ONLINE_RANKING_EVENT, ONLINE_STANDINGS_EVENT, WORLD_TOP_EVENT, boardStatus, cachedRanking, rankingStatus, refreshRanking, isOnlineBoardLoading, isOnlineTrail, fetchRiderGhost, settledWorldGhost, refreshOnlineBoard, onlineBoardStanding, myStanding, refreshMyStandings, queuePendingRun, flushPendingRuns, dropPendingRuns } from '../online-leaderboard.js';
 import { registerRider, loginRider, deleteRider, accountErrorText, passkeysSupported, queueSaveSync, fetchCloudSave, fetchNotifications } from '../account.js';
 import { NOTIFICATIONS_EVENT, lastNoticeId, markRead, notificationsFor, notify, setLastNoticeId, unreadCount } from '../notifications.js';
 import { isSandbox } from '../local-store.js';
@@ -29,7 +29,7 @@ import { RELEASES } from '../changelog.js';
 import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, statProgressText } from '../achievements.js';
 import {
   $, session, reducedMotion, DEFAULT_BINDINGS, DEFAULT_PREFERENCES, sanitizePreferences,
-  leaderboardTrails, trailKey, nisseKey, trailMarker, timeText, runTimeText, bonusUnlock, isRankedSource, lookOwner, riderLook, lookItemHint, progressOf, unlockedOf,
+  leaderboardTrails, trailKey, nisseKey, trailMarker, timeText, runTimeText, pointsText, bonusUnlock, isRankedSource, lookOwner, riderLook, lookItemHint, progressOf, unlockedOf,
   lookItemProgress, unseenGear, markGearSeen, garageRoom, ghostMode
 } from '../state.js';
 
@@ -1450,6 +1450,11 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       if (index >= 0) leaderboardTrail = index;
       showLeaderboardTab('trails');
       showView('leaderboard');
+    } else if (opens.view === 'riders') {
+      // The news is about the ranking by points.
+      rankingSort = 'points';
+      showLeaderboardTab('riders');
+      showView('leaderboard');
     }
   }
 
@@ -1479,6 +1484,35 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     }),
   };
 
+  /**
+   * A log entry for the server's news that another rider's run pushed this
+   * one out of the world top ten. Only the latest is kept; it opens the
+   * ranking.
+   */
+  function rankingNotice(playerId, notice) {
+    const rival = cleanRiderName(notice.name) || 'Another rider';
+    const gap = Number(notice.gap);
+    return {
+      key: `${notice.kind}:${playerId}`, playerId, at: Number(notice.at) || Date.now(),
+      label: 'OUT OF THE WORLD TOP 10', icon: 'arrow-down', title: 'World ranking',
+      text: `${rival}’s run put you at #${Number(notice.rank)}, ${gap} ${gap === 1 ? 'point' : 'points'} from the top ten.`,
+      opens: { view: 'riders' },
+    };
+  }
+
+  // A rider's own run that takes them into the world top ten, or to first
+  // place, is kept in the log too, after the results screen has cheered it.
+  window.addEventListener(WORLD_TOP_EVENT, event => {
+    const { playerId, trail, rank } = /** @type {CustomEvent} */ (event).detail;
+    if (!playerId) return;
+    const id = trail.replace(/@.*/, '');
+    const name = leaderboardTrails().find(entry => entry.id === id)?.name ?? 'a trail';
+    notify({
+      key: `world-top:${playerId}`, playerId, label: rank === 1 ? 'WORLD NO. 1' : 'WORLD TOP 10', icon: 'crown',
+      title: 'World ranking', text: `Your run on ${name} took you to #${rank} in the world.`, opens: { view: 'riders' },
+    });
+  });
+
   let fetchingNotifications = false;
   // Asked again while fetching, maybe for another rider: fetch once more after.
   let notificationsAskedAgain = false;
@@ -1496,6 +1530,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
         for (const notice of page?.notices ?? []) {
           const kind = BOARD_NOTICES[notice.kind];
           if (kind) notify(boardNotice(save.playerId, notice, kind(notice)));
+          else if (notice.kind === 'ranking-top-ten-lost') notify(rankingNotice(save.playerId, notice));
           setLastNoticeId(save.playerId, notice.id);
         }
       } while (page?.more);
@@ -2089,7 +2124,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   // --- Riders ranking -------------------------------------------------------
 
   /** Points with their thousands apart, as 4 412. */
-  const scoreText = points => String(points).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
   const recordsText = records => records + (records === 1 ? ' RECORD' : ' RECORDS');
 
   /**
@@ -2101,7 +2135,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     const byPoints = rankingSort === 'points';
     const finished = rider.trails + '/' + trails + ' TRAILS';
     const detail = [];
-    if (!byPoints) detail.push(scoreText(rider.points) + ' POINTS · ');
+    if (!byPoints) detail.push(pointsText(rider.points) + ' POINTS · ');
     else if (rider.records) {
       const crown = document.createElement('span');
       crown.className = 'ranking-crown';
@@ -2114,7 +2148,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     score.className = 'leaderboard-time ranking-score';
     const label = document.createElement('small');
     label.textContent = byPoints ? 'POINTS' : rider.records === 1 ? 'RECORD' : 'RECORDS';
-    score.append(byPoints ? scoreText(rider.points) : String(rider.records), ' ', label);
+    score.append(byPoints ? pointsText(rider.points) : String(rider.records), ' ', label);
     row.append(score);
     return row;
   }

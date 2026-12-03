@@ -585,6 +585,31 @@ check('and the other sort says so at once, without rows that flash up to load', 
 check('the Leaderboard opens on Riders again', riders.again.ranking && riders.again.selected === 'true', JSON.stringify(riders));
 check('and Trails brings the board and RIDE back', riders.back.board && riders.back.ride, JSON.stringify(riders));
 
+// --- A run into the world top ten is kept in the bell's log, and news about
+// the ranking opens the Riders tab on the ranking by points.
+const worldNews = await page(`
+  const { notify, notificationsFor } = await import('/js/notifications.js');
+  const { WORLD_TOP_EVENT } = await import('/js/online-leaderboard.js');
+  const { leaderboardTrails } = await import('/js/state.js');
+  const entry = leaderboardTrails()[0];
+  const trail = entry.id + '@0123abcd';
+  window.dispatchEvent(new CustomEvent(WORLD_TOP_EVENT, { detail: { playerId: 'p1', trail, rank: 7 } }));
+  window.dispatchEvent(new CustomEvent(WORLD_TOP_EVENT, { detail: { playerId: 'p1', trail, rank: 1 } }));
+  const logged = notificationsFor('p1').filter(item => item.key === 'world-top:p1').map(item => [item.label, item.text]);
+  t.click('leaderboard-tab-riders'); await t.frames(2);
+  document.querySelector('[data-ranking-sort="records"]').click();
+  t.click('leaderboard-tab-trails'); await t.frames(2);
+  notify({ key: 'world-test', playerId: null, label: 'OUT OF THE WORLD TOP 10', icon: 'arrow-down', title: 'World ranking', text: '', opens: { view: 'riders' } });
+  t.click('notification-bell'); await t.frames(2);
+  document.querySelector('#notification-panel .notification').click(); await t.frames(2);
+  return {
+    logged, expected: 'Your run on ' + entry.name + ' took you to #1 in the world.',
+    view: t.view(), ranking: !document.getElementById('leaderboard-riders').hidden,
+    points: document.querySelector('[data-ranking-sort="points"]').getAttribute('aria-pressed'),
+  };`);
+check('a run into the world top ten is logged, only its latest', worldNews.logged.length === 1 && worldNews.logged[0][0] === 'WORLD NO. 1' && worldNews.logged[0][1] === worldNews.expected, JSON.stringify(worldNews));
+check('and news about the ranking opens it, by points', worldNews.view === 'leaderboard' && worldNews.ranking && worldNews.points === 'true', JSON.stringify(worldNews));
+
 clearTimeout(timer);
 await chrome.close();
 server.close();

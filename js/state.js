@@ -321,6 +321,9 @@ export function deltaText(seconds) {
   return sign + Math.abs(seconds).toFixed(2);
 }
 
+/** Ranking points with a non-breaking space between thousands, "2 961", as the Riders tab and the results screen write them. */
+export const pointsText = points => String(points).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+
 /** A trail's number, by its index in leaderboardTrails(): 01, B01 or C01. */
 export function trailMarker(index) {
   if (index < officialTrailEntries.length) return String(index + 1).padStart(2, '0');
