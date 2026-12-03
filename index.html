@@ -199,10 +199,12 @@
                                     id="secondary"
                                     data-icon-before="retry"
                                 >
-                                    Retry<span
-                                        class="results-key"
-                                        id="retry-key"
-                                        aria-hidden="true"
+                                    <span
+                                        >Retry<span
+                                            class="results-key"
+                                            id="retry-key"
+                                            aria-hidden="true"
+                                        ></span
                                     ></span>
                                 </button>
                                 <button
@@ -210,7 +212,15 @@
                                     id="watch-replay"
                                     data-icon-before="play"
                                 >
-                                    Replay
+                                    <span>Replay</span>
+                                </button>
+                                <button
+                                    class="secondary"
+                                    id="share-run"
+                                    data-icon-before="share"
+                                    hidden
+                                >
+                                    <span>Share</span>
                                 </button>
                                 <button
                                     class="secondary"
@@ -231,6 +241,22 @@
                                 </button>
                             </div>
                         </div>
+                    </div>
+                    <div
+                        class="share-menu"
+                        id="share-menu"
+                        aria-label="Share the run"
+                        popover
+                    >
+                        <button data-share="picture">
+                            Copy Picture<small>Paste it into a chat</small>
+                        </button>
+                        <button data-share="link">
+                            Copy Link<small id="share-link-note"></small>
+                        </button>
+                        <button data-share="save">
+                            Save Picture<small id="share-file-name"></small>
+                        </button>
                     </div>
                 </dialog>
                 <div class="pause-overlay" id="pause-overlay" hidden>

@@ -4,6 +4,8 @@ import { $, timeText, runTimeText, deltaText } from "../state.js";
 import { MEDALS, normalizeAuthor } from "../trail-schema.js";
 import { markMedal, medalItems } from "./medals.js";
 import { keyTextNodes, keyTextWords } from "./key-text.js";
+import { createRunSharing } from "./share-run.js";
+import { passedRider, runStory } from "../share-story.js";
 
 /**
  * @param {{ onDismiss?: () => void, onCard?: (card: { opens: string }) => void }} [hooks]
@@ -59,8 +61,15 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   }
   window.addEventListener("resize", () => { if (dialog.open) pinToGame(dialog); });
 
+  const sharing = createRunSharing({ toast });
+  $("share-run").addEventListener("click", () => sharing.share($("share-run")));
+
   /** @type {{ gold: number, silver: number, bronze: number } | null} */
   let medalTimes = null;
+  /** The trail being ridden, for the share card: its name and its number, none for a custom trail. */
+  let trailName = "";
+  /** @type {string | null} */
+  let trailMarker = null;
   let shownMedal = "";
   let lastTimer = "",
     toastUntil = 0,
@@ -76,6 +85,8 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   function setTrail(name, marker, total, medals = null) {
     medalTimes = medals;
     shownMedal = "";
+    trailName = name;
+    trailMarker = /^C/.test(marker) ? null : marker;
     $("scene-label").textContent = name.toUpperCase();
     $("scene-label").dataset.trailNumber = marker;
     setApples(0, total);
@@ -304,8 +315,10 @@ export function createOverlay({ onDismiss, onCard } = {}) {
    *   worldPending?: boolean,
    *   medals?: { gold: number, silver: number, bronze: number }, medal: string | null,
    *   apples: number, primaryLabel: string, author?: string,
-   *   keys: { confirm: import("./key-text.js").KeyPart | null, restart: import("./key-text.js").KeyPart | null }
-   * }} result keys: the badges on the buttons, null for none
+   *   keys: { confirm: import("./key-text.js").KeyPart | null, restart: import("./key-text.js").KeyPart | null },
+   *   share?: RunShare
+   * }} result keys: the badges on the buttons, null for none; share: what
+   *   the Share button needs, none to leave it out
    */
   function showResults(result) {
     const { time, previousBest, standing, medals, medal } = result;
@@ -313,7 +326,11 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     runMedals = medals ?? null;
     localStanding = standing;
     runTime = time;
+    runBest = previousBest;
     ownName = result.rider ?? null;
+    runShare = result.share ?? null;
+    worldStanding = null;
+    updateShare();
     const record = previousBest === null || time < previousBest;
     $("overlay-badge").textContent = result.official
       ? "TRAIL COMPLETED"
@@ -382,8 +399,43 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   let runTime = 0;
   /** The finished trail's medal times, which the ladder's rows are marked with. @type {import("./medals.js").MedalTimes | null} */
   let runMedals = null;
+  /** The rider's best before this run, null for a first finish. @type {number | null} */
+  let runBest = null;
   /** The rider's name, on their own row. @type {string | null} */
   let ownName = null;
+  /** @type {RunShare | null} */
+  let runShare = null;
+  /** Where the run left the rider on the world board, once the server has timed it. @type {Standing | null} */
+  let worldStanding = null;
+
+  /**
+   * What the Share button needs from the game: the trail, the link sent with
+   * the picture, and the rider whose ghost the run raced, if not the player's own.
+   * @typedef {{ trail: any, url: Promise<string>, raced: { name: string | null, time: number } | null }} RunShare
+   */
+
+  /**
+   * Picks the run's story and draws its card for the Share button, which
+   * stands out when the run is worth bragging about. Again when the world
+   * board's answer changes the story.
+   */
+  function updateShare() {
+    const button = $("share-run");
+    button.hidden = !runShare;
+    if (!runShare) { sharing.prepare(null); return; }
+    const story = runStory({ time: runTime, previousBest: runBest, rider: ownName, medals: runMedals, world: worldStanding, raced: runShare.raced });
+    button.classList.toggle("notable", story.notable);
+    const newBest = runBest !== null && runTime < runBest;
+    const details = [
+      ownName?.toUpperCase(),
+      newBest && story.kind !== "best" ? "NEW BEST" : null,
+      worldStanding ? `WORLD #${worldStanding.rank} OF ${worldStanding.total}` : null,
+    ].filter(part => typeof part === "string");
+    sharing.prepare({
+      trail: runShare.trail, name: trailName, marker: trailMarker, story,
+      time: runTime, medals: runMedals, details, url: runShare.url,
+    });
+  }
 
   /** The id of the results screen on show, for showWorldStanding. */
   const currentResults = () => resultsId;
@@ -445,12 +497,13 @@ export function createOverlay({ onDismiss, onCard } = {}) {
    * "04", the name as typed, the leader in their colour and the medal the
    * time wins. The rider's own row is outlined, with "· YOU" after their
    * name, and has their best, which is what the board ranks, so after a
-   * slower run it is marked BEST.
+   * slower run it is marked BEST. A rider the run just passed is marked
+   * PASSED.
    * @param {string | null} name
    * @param {{ time: number, rank: number }} row
-   * @param {{ own?: boolean, markBest?: boolean }} [options]
+   * @param {{ own?: boolean, markBest?: boolean, passed?: boolean }} [options]
    */
-  function ladderRow(name, { time, rank }, { own = false, markBest = false } = {}) {
+  function ladderRow(name, { time, rank }, { own = false, markBest = false, passed = false } = {}) {
     const item = document.createElement("li");
     item.classList.toggle("podium-1", rank === 1);
     item.classList.toggle("mine", own);
@@ -467,6 +520,10 @@ export function createOverlay({ onDismiss, onCard } = {}) {
       const you = cell("you", "· YOU");
       you.className = "leaderboard-you";
       nameLine.append(you);
+    }
+    if (passed) {
+      item.classList.add("passed");
+      nameLine.append(cell("passed", "PASSED"));
     }
     const timeCell = cell("time", runTimeText(time));
     if (markBest) timeCell.prepend(cell("best", "BEST"));
@@ -490,12 +547,16 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     // best can come back a fraction below this run's own time.
     const slower = Math.round(best * 1000) < Math.round(runTime * 1000);
     const own = ladderRow(ownName, { time: best, rank: standing.rank }, { own: true, markBest: slower });
+    // A new best that passed a rider on the world board shows them under it.
+    const passed = scope === "world" ? passedRider(standing, runTime, runBest) : null;
     $("results-rows").replaceChildren(
-      ...(ahead ? [ladderRow(ahead.name, ahead), own] : behind ? [own, ladderRow(behind.name, behind)] : [own]),
+      ...(passed
+        ? [...(ahead ? [ladderRow(ahead.name, ahead)] : []), own, ladderRow(passed.name, passed, { passed: true })]
+        : ahead ? [ladderRow(ahead.name, ahead), own] : behind ? [own, ladderRow(behind.name, behind)] : [own]),
     );
     $("results-board").textContent = boardText(standing, scope);
-    $("results-gap").textContent = gapNote(standing);
-    $("results-gap").dataset.tone = ahead ? "behind" : behind && behind.time !== best ? "ahead" : "leader";
+    $("results-gap").textContent = passed ? "PASSED " + riderName(passed.name).toUpperCase() : gapNote(standing);
+    $("results-gap").dataset.tone = passed ? "ahead" : ahead ? "behind" : behind && behind.time !== best ? "ahead" : "leader";
   }
 
   /**
@@ -538,7 +599,9 @@ export function createOverlay({ onDismiss, onCard } = {}) {
       showLadder(localStanding, "local");
       return dialog.open;
     }
+    worldStanding = standing;
     showLadder(standing, "world");
+    updateShare();
     $("race-rival-name").textContent = race ?? "";
     $("race-rival").hidden = !race;
     announce(standingSpeech(standing, "world"));

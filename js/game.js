@@ -9,6 +9,7 @@ import { terrainAt, terrainCollisionsAt } from './terrain.js';
 import { createRide, stepRide, bikeSpeed, interpolateRide, RIDE_VERSION } from './ride.js';
 import { encodeInputs, decodeInputs } from './replay-codec.js';
 import { medalFor, normalizeTrail } from './trail-schema.js';
+import { DISCORD_LINK_LENGTH, trailShareUrl } from './trail-link.js';
 import {
   readBest, saveBest, readLeaderboard, recordLeaderboardRun, readGhost, saveGhost,
   saveProgress as persistProgress, savePreferences, clearSaveToken, renewSaveToken, recordAchievements, recordNisse,
@@ -993,18 +994,18 @@ export function startGame({ shared = null } = {}) {
     const button = $('race-rival');
     if (session.state !== 'won' || !chase || button.disabled) return;
     const { key, name, time } = chase;
-    button.disabled = true;
     // While the ghost downloads the button says so, with the wheel for its flag.
     const label = [...button.childNodes];
-    const data = await fetchRiderGhost(key, name, time);
+    button.disabled = true;
     button.setAttribute('aria-busy', 'true');
     button.dataset.iconBefore = 'wheel-spin';
     button.replaceChildren('Loading ghost');
+    const data = await fetchRiderGhost(key, name, time);
     button.disabled = false;
-    // The player may have moved on while the run was on its way.
     button.removeAttribute('aria-busy');
     button.dataset.iconBefore = 'flag';
     button.replaceChildren(...label);
+    // The player may have moved on while the run was on its way.
     if (session.state !== 'won' || chase?.key !== key || chase.name !== name) return;
     if (data?.physics !== RIDE_VERSION) {
       overlay.toast('Couldn’t load ' + name + '’s run · Try again', 4000);
@@ -1013,6 +1014,17 @@ export function startGame({ shared = null } = {}) {
     rival = { key, name, data };
     startFresh();
     overlay.toast('Racing ' + name + '’s ghost', 3000);
+  }
+
+  /**
+   * The link sent with a shared run: the game, or for a custom trail the
+   * trail's own share link, which opens it, when it fits in a chat message.
+   */
+  async function runLink() {
+    const game = new URL('./', window.location.href).href;
+    if (session.trailSource !== 'custom') return game;
+    const link = await trailShareUrl(session.trail, game).catch(() => null);
+    return link && link.length <= DISCORD_LINK_LENGTH ? link : game;
   }
 
   function finishRun(ride) {
@@ -1061,6 +1073,8 @@ export function startGame({ shared = null } = {}) {
     }
     const finished = finishedRun(ride, previousBest, worldBest);
     const racedGhost = ghost?.kind ?? null;
+    // A rider's ghost raced, for the share card; the player's own isn't news.
+    const raced = ghost && ghost.kind !== 'own' ? { name: ghost.data.name ?? null, time: ghost.data.time } : null;
     earn(finishAchievements(finished), finishGains(finished), before);
     const medals = session.trail.medals;
     const last = session.trailIndex === trails.length - 1;
@@ -1086,7 +1100,8 @@ export function startGame({ shared = null } = {}) {
       medals, medal: medalFor(medals, time),
       apples: ride.apples.length, author: session.trail.author,
       primaryLabel: official && !last ? 'Next Trail' : creditsAfterResults ? 'Roll Credits' : 'Play Again',
-      keys: promptKeys()
+      keys: promptKeys(),
+      share: { trail: session.trail, url: runLink(), raced }
     });
     showSaveReference();
     if (submission) {
