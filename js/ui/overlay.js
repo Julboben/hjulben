@@ -451,15 +451,16 @@ export function createOverlay({ onDismiss, onCard } = {}) {
 
   /**
    * The run of the rider a story is about, for the card's picture: the ghost
-   * the run raced, or the world rider it passed or leads, fetched. Null for
-   * a story about the player alone.
+   * the run raced and beat, or else the world rider it passed or leads,
+   * fetched. Null for a story about the player alone.
    * @param {import("../share-story.js").Story} story
    */
   function rivalRun(story) {
     const { raced, riderRun } = /** @type {RunShare} */ (runShare);
-    if (story.kind === "ghost" && raced) return Promise.resolve({ run: raced.run, look: raced.look, name: raced.name, time: raced.time });
     const other = story.rows.find(row => !row.own);
-    if (!other?.name || !riderRun || (story.kind !== "passed" && story.kind !== "record")) return null;
+    if (!other || (story.kind !== "took" && story.kind !== "record" && story.kind !== "beat")) return null;
+    if (raced && raced.name === other.name && raced.time === other.time) return Promise.resolve({ run: raced.run, look: raced.look, name: raced.name, time: raced.time });
+    if (!other.name || !riderRun) return null;
     return riderRun(other.name, other.time).then(run => run && { run, look: run.look, name: run.name, time: run.time });
   }
 

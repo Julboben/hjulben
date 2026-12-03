@@ -9,36 +9,42 @@ const world = (rank, best, ahead, behind) => ({ rank, best, ahead, behind });
 const mads = { name: 'Mads', time: 7, rank: 1 };
 const sofie = { name: 'Sofie', time: 10.12, rank: 3 };
 
-// First on the world board with a new best is a record; a tie isn't.
+// First on the world board with a new best: the record taken from the rider
+// it passed, or the player's own record bettered. A tie takes no record.
 {
-  const story = runStory({ ...run, world: world(1, 9.7, null, sofie) });
-  assert.equal(story.kind, 'record');
-  assert.equal(story.headline, 'World record!');
-  assert.deepEqual(story.rows.map(row => row.name), ['Tester', 'Sofie']);
+  const took = runStory({ ...run, world: world(1, 9.7, null, { ...sofie, rank: 2 }) });
+  assert.equal(took.kind, 'took');
+  assert.equal(took.headline, 'Took the world record from Sofie');
+  assert.deepEqual(took.rows.map(row => row.name), ['Tester', 'Sofie']);
+  assert.equal(runStory({ ...run, previousBest: null, world: world(1, 9.7, null, { ...sofie, rank: 2 }) }).kind, 'took', 'a first finish can take it too');
+  const own = runStory({ ...run, previousBest: 9.9, world: world(1, 9.7, null, { ...sofie, rank: 2 }) });
+  assert.equal(own.headline, 'New world record!', 'Sofie was behind the old record already');
+  assert.equal(runStory({ ...run, world: world(1, 9.7, null, null) }).headline, 'New world record!', 'alone on the board');
   assert.equal(runStory({ ...run, world: world(1, 9.7, null, { ...sofie, time: 9.7 }) }).kind, 'medal', 'a tie neither takes the record nor passes');
 }
 
-// A raced ghost beaten names its rider and the margin, but not the player's own.
-{
-  const story = runStory({ ...run, raced: { name: 'Sofie', time: 10.12 } });
-  assert.equal(story.headline, 'Beat Sofie by 0.420s');
-  assert.ok(story.notable);
-  assert.deepEqual(story.rows.map(row => [row.name, row.own ?? false]), [['Tester', true], ['Sofie', false]]);
-  assert.equal(runStory({ ...run, raced: { name: null, time: 10 } }).headline, 'Beat a rider by 0.300s');
-  assert.equal(runStory({ ...run, raced: { name: 'Tester', time: 10 } }).kind, 'medal');
-  assert.equal(runStory({ ...run, raced: { name: 'Sofie', time: 9 } }).kind, 'medal', 'a ghost that won is no story');
-}
-
-// A new best passes the rider now behind it when they were ahead of the old best.
+// A rider the new best passed on the world board is beaten, by the margin.
 {
   const standing = world(2, 9.7, mads, sofie);
   assert.equal(passedRider(standing, 9.7, 11), sofie);
   assert.equal(passedRider(standing, 9.7, 10), null, 'Sofie was behind the old best already');
-  assert.equal(passedRider(standing, 9.7, null), null, 'a first finish passes no one');
+  assert.equal(passedRider(standing, 9.7, null), sofie, 'a first finish passes the riders behind it');
   assert.equal(passedRider(standing, 12, 11), null, 'a slower run passes no one');
   const story = runStory({ ...run, world: standing });
-  assert.equal(story.headline, 'Passed Sofie');
+  assert.equal(story.headline, 'Beat Sofie by 0.420s');
+  assert.ok(story.notable);
   assert.deepEqual(story.rows.map(row => row.rank), [2, 3]);
+}
+
+// So is the rider whose ghost the run raced and beat, but not the player's own.
+{
+  const story = runStory({ ...run, raced: { name: 'Sofie', time: 10.12 } });
+  assert.equal(story.kind, 'beat');
+  assert.equal(story.headline, 'Beat Sofie by 0.420s');
+  assert.deepEqual(story.rows.map(row => [row.name, row.own ?? false]), [['Tester', true], ['Sofie', false]]);
+  assert.equal(runStory({ ...run, raced: { name: null, time: 10 } }).headline, 'Beat a rider by 0.300s');
+  assert.equal(runStory({ ...run, raced: { name: 'Tester', time: 10 } }).kind, 'medal');
+  assert.equal(runStory({ ...run, raced: { name: 'Sofie', time: 9 } }).kind, 'medal', 'a ghost that won is no story');
 }
 
 // Then a better medal than the old best had, a new best, a first finish, or just the finish.

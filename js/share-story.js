@@ -32,7 +32,7 @@ import { MEDALS, medalFor } from './trail-schema.js';
 
 /**
  * @typedef {{
- *   kind: 'record' | 'ghost' | 'passed' | 'medal' | 'best' | 'first' | 'finish',
+ *   kind: 'took' | 'record' | 'beat' | 'medal' | 'best' | 'first' | 'finish',
  *   headline: string, notable: boolean, rows: CardRider[]
  * }} Story  `notable` for a run worth bragging about, which lights up the
  *   Share button; `rows` the riders the card compares, none when there is no one.
@@ -42,22 +42,25 @@ const gap = (/** @type {number} */ a, /** @type {number} */ b) => Math.abs(a - b
 
 /**
  * The rider a new best passed on the world board: the one now just behind,
- * when they were ahead of the old best. Null when it passed no one.
+ * when they were ahead of the old best, or a first finish put the player
+ * ahead of them. Null when it passed no one.
  * @param {WorldStanding | null} world
  * @param {number} time
  * @param {number | null} previousBest
  */
 export function passedRider(world, time, previousBest) {
   const behind = world?.behind;
+  const before = previousBest ?? Infinity;
   // A rider tied with the new best was caught, not passed.
-  return behind && previousBest !== null && time < previousBest && behind.time < previousBest && behind.time > world.best ? behind : null;
+  return behind && time < before && behind.time < before && behind.time > world.best ? behind : null;
 }
 
 /**
- * The best story a run tells, best first: a world record, a raced ghost
- * beaten, a rider passed on the world board, a new medal, a new best, a first
- * finish, or just the finish. Only the world board is compared with: a
- * friend never sees this device's.
+ * The best story a run tells, best first: the world record taken from
+ * someone or bettered, a rider beaten (passed on the world board, or whose
+ * ghost the run raced and beat), a new medal, a new best, a first finish, or
+ * just the finish. Only the world board is compared with: a friend never
+ * sees this device's.
  * @param {SharedRun} run
  * @returns {Story}
  */
@@ -80,15 +83,16 @@ export function runStory({ time, previousBest, rider, medals, world, raced }) {
    */
   const story = (kind, headline, notable = false, rows = ladder()) => ({ kind, headline, notable, rows });
 
+  const passed = passedRider(world, time, previousBest);
   // A tie keeps the older run first, so it takes no record.
-  if (world?.rank === 1 && newBest && world.behind?.time !== world.best) return story('record', 'World record!', true);
+  if (world?.rank === 1 && newBest && world.behind?.time !== world.best) {
+    return passed ? story('took', `Took the world record from ${passed.name || 'a rider'}`, true) : story('record', 'New world record!', true);
+  }
+  if (passed) return story('beat', `Beat ${passed.name || 'a rider'} by ${gap(time, passed.time)}`, true, [own, passed]);
   // The player's own name on a world ghost means they raced their own best.
   if (raced && time < raced.time && raced.name !== rider) {
-    // The rider is beaten, not only their ghost.
-    return story('ghost', `Beat ${raced.name || 'a rider'} by ${gap(time, raced.time)}`, true, [own, raced]);
+    return story('beat', `Beat ${raced.name || 'a rider'} by ${gap(time, raced.time)}`, true, [own, raced]);
   }
-  const passed = passedRider(world, time, previousBest);
-  if (passed) return story('passed', `Passed ${passed.name || 'a rider'}`, true, [own, passed]);
   const medal = medalFor(medals, time);
   const before = previousBest === null ? null : medalFor(medals, previousBest);
   if (medal && (before === null || MEDALS.indexOf(medal) < MEDALS.indexOf(before))) {
