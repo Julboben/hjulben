@@ -2,8 +2,10 @@
 // git-ignored custom catalog beside it, from the files in trails/official,
 // trails/bonus and trails/custom; then TRAILS.md (see
 // generate-trails-overview.mjs). Each official and bonus trail is listed with
-// its thumbnail (see scripts/lib/thumbnails.mjs): this draws the ones that are
-// out of date in headless Chrome and deletes the ones no trail uses any more.
+// its hash, which the server reads to tell which boards are current (see
+// netlify/lib/shipped-trails.mjs), and its thumbnail (see
+// scripts/lib/thumbnails.mjs): this draws the thumbnails that are out of date
+// in headless Chrome and deletes the ones no trail uses any more.
 //
 //   node scripts/generate-trail-catalog.mjs           write them, drawing thumbnails
 //   node scripts/generate-trail-catalog.mjs --check   fail if the catalog or a thumbnail is out of date
@@ -16,6 +18,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { writeTrailsOverview } from './generate-trails-overview.mjs';
+import { trailHash } from '../js/trail-hash.js';
 import { drawingHash, drawThumbnails, readDrawn, THUMBNAIL_FOLDER, trailFileHash, writeDrawn } from './lib/thumbnails.mjs';
 
 const projectRoot = path.resolve(import.meta.dirname, '..');
@@ -75,7 +78,8 @@ async function readCatalogs() {
       }
       ids.set(id, relativePath);
       trails.set(relativePath, trail);
-      (source === 'custom' ? customCatalog : catalog).trails.push({ id, source, file: relativePath, name: trail.name });
+      if (source === 'custom') customCatalog.trails.push({ id, source, file: relativePath, name: trail.name });
+      else catalog.trails.push({ id, source, file: relativePath, name: trail.name, hash: trailHash(trail) });
     }
   }
   return { catalog, customCatalog, warnings, trails };
@@ -160,7 +164,8 @@ async function checkTrailCatalog() {
   }
   if (drawn.code !== code) console.error('The code that draws trails has changed since their thumbnails were drawn.');
   else if (stale.length) console.error(`The thumbnails of ${stale.map(entry => entry.name).join(', ')} are out of date with their trails.`);
-  else console.error('trails/catalog.json is out of date with the trail files.');
+  // Every hash covers the physics and terrain compiler versions too.
+  else console.error('trails/catalog.json is out of date with the trail files, or with RIDE_VERSION or TERRAIN_COMPILER_VERSION.');
   console.error('Run `npm run trails` and commit the result.');
   process.exit(1);
 }

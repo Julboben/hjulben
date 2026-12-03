@@ -26,7 +26,7 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── bonus/          # Shipped extra trails outside the career, unlocked by progress
 │   ├── custom/         # Locally authored standalone trails (git-ignored)
 │   ├── thumbnails/     # Generated thumbnails of the official and bonus trails, and what they were drawn from
-│   ├── catalog.json    # Generated index of official and bonus trails, with their thumbnails
+│   ├── catalog.json    # Generated index of official and bonus trails, with their hashes and thumbnails
 │   └── custom-catalog.json # Generated local index of custom trails (git-ignored)
 ├── netlify/            # Serverless API: passkey accounts, cloud saves, verified leaderboard
 ├── scripts/            # Catalog generator, dev server, tests, and replay recorder
@@ -125,7 +125,7 @@ When changing physics values, validate at least these cases:
 6. Reversing direction and riding back through a trail
 7. Crossing the gap in Skybound
 
-A change to how the bike rides needs `RIDE_VERSION` in `js/ride.js` bumped, which starts fresh leaderboards, ghosts and best times on every trail, and every replay re-recorded. So changes that need one wait here, to go in together with the next one that does:
+A change to how the bike rides needs `RIDE_VERSION` in `js/ride.js` bumped, which starts fresh leaderboards, ghosts and best times on every trail, every replay re-recorded, and `npm run trails` to write the trails' new hashes into the catalog. So changes that need one wait here, to go in together with the next one that does:
 
 - Drop `mode` from the points in trail files. It never changes the ride, only how the editor drags a point's curve handles, and the editor can tell it from the handles: none is a corner, two in a straight line is smooth, anything else is a curved corner (the editor's name for what files call `independent`). It is part of the trail hash, so taking it out changes every trail's hash, which costs nothing when a bump starts fresh boards anyway.
 - Hash only what decides a run. `trailHash` in `js/trail-hash.js` hashes the terrain blocks as the file writes them, so things the ride never uses change a trail's hash and start fresh boards: the ids of blocks and points, each point's `mode`, and the first block's material, which only changes how the ground looks. Hashing the ground's shape instead (each solid block's outline and caves, as the points and curve handles draw them), with the start, finish, apples, spikes and water, would let editor-only changes like these keep a trail's boards. It changes every trail's hash once, so it belongs with a bump.
@@ -217,6 +217,8 @@ Online riders sign up with a passkey and nothing else. Deleting a slot with × o
 
 The world board doesn't trust times sent by the browser. A finished run is sent as its recorded inputs, and the server replays them through the same deterministic simulation (`js/ride.js`) against the official or bonus trail, checks that it finishes, and uses its own time. It keeps each rider's best run per trail, and that replay becomes the ghost when a save is restored. A run that can't be posted (offline, or the server didn't answer) is kept in `hjulben-pending-runs-v1` and sent the next time the dashboard opens, the browser comes back online, or the rider logs in. A run ridden in slow motion, because the device couldn't keep up with the physics, is kept on the device but not posted. `netlify/lib/rate-limit.mjs` limits how many runs a rider may post and how many passkey ceremonies an address may start each minute.
 
+The Leaderboard's Riders tab ranks every online rider over the official and bonus trails as they are now. On each trail a rider has a time on, the world record scores 100 points and a slower time `100 × record ÷ time`; a rider's points are the sum, and their records the trails they hold the record on. It can be sorted by points or by records. The server knows which board is a trail's current one from the hashes `npm run trails` writes into `trails/catalog.json`, which it fetches from the deployed site (`netlify/lib/shipped-trails.mjs`), so times on an older version of a trail stop counting when the new one ships.
+
 When another rider takes an online rider's world record, or pushes them out of a trail's top ten, the server keeps a notice for them for 60 days, which the dashboard's bell shows the next time they open the game. A record lost again on the same trail before they come back is one notice, with the latest time.
 
 The cloud save is merged on the server rather than replaced: best times keep the faster, progress and lifetime stats the higher, achievements and nisse finds the union, so a device that uploads a stale copy never wipes out another device's progress. Sessions last 180 days; one used in its last 30 days gets a fresh token with the reply, so a rider who keeps playing is never signed out.
@@ -236,7 +238,7 @@ If the game outgrows the free Netlify and Neon plans, the function calls run out
 - Let Netlify's cache answer board fetches: every player on a trail gets the same top 10, so a `Netlify-CDN-Cache-Control` header of a few seconds on the `GET` in `leaderboard.mjs` makes the function run a few times a minute per trail, however many people ride it. Check in Netlify's docs that cached answers don't count as calls.
 - Upload the save less often: after a new best or a finished trail, and when the tab is hidden, rather than shortly after every change (`SAVE_SYNC_DELAY_MS` in `js/account.js`).
 
-The game also loads every trail file before the menu shows (`loadTrailEntries` in `js/trails.js`), because the menu needs each trail's name, medals, author, nisse and hash, and best times and the board are keyed by the hash. A trail built from thousands of blocks, like Copenhagen Rooftops, makes every player download and parse it at startup. If startup gets slow, on phones especially, let the generated catalog carry what the menu needs and fetch a trail's file only when it is ridden, edited or previewed, with the service worker fetching the rest after the menu is up so offline play keeps working. `npm test` must then check the catalog against the files: a stale hash would file times under the wrong key.
+The game also loads every trail file before the menu shows (`loadTrailEntries` in `js/trails.js`), because the menu needs each trail's name, medals, author, nisse and hash, and best times and the board are keyed by the hash. A trail built from thousands of blocks, like Copenhagen Rooftops, makes every player download and parse it at startup. If startup gets slow, on phones especially, let the generated catalog carry what the menu needs (it already has each shipped trail's hash, which `npm test` checks against the files) and fetch a trail's file only when it is ridden, edited or previewed, with the service worker fetching the rest after the menu is up so offline play keeps working.
 
 ## Releasing
 

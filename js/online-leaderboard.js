@@ -154,6 +154,91 @@ export function refreshOnlineBoard(trail, maxAge = REFRESH_MS) {
     });
 }
 
+// --- Riders ranking --------------------------------------------------------------
+// Every online rider ranked over the shipped trails, by points or by records
+// (see the riders ranking in netlify/functions/leaderboard.mjs).
+
+export const ONLINE_RANKING_EVENT = 'hjulben:online-ranking';
+/** @typedef {'points' | 'records'} RankingSort */
+
+const rankings = new Map();       // sort -> { riders, total, near, trails, viewer }
+const rankingFetched = new Map(); // sort -> timestamp of the last fetch that got an answer
+const rankingFailed = new Map();  // sort -> timestamp of the last fetch that didn't
+const rankingPending = new Set(); // sorts with a fetch in flight
+
+function toRiders(rows) {
+  return (Array.isArray(rows) ? rows : [])
+    .map(r => ({
+      name: cleanName(r.name) || null,
+      look: lookOf(r),
+      points: Number(r.points),
+      records: Number(r.records) || 0,
+      trails: Number(r.trails) || 0,
+      rank: Number(r.rank) || null,
+    }))
+    .filter(r => r.name && Number.isFinite(r.points));
+}
+
+/**
+ * How the ranking stands: 'loading' before its first answer, 'failed' when
+ * the server couldn't be reached last time (an older ranking may still be
+ * shown), otherwise 'ok'.
+ * @param {RankingSort} sort
+ * @returns {'loading' | 'failed' | 'ok'}
+ */
+export function rankingStatus(sort) {
+  if (rankingFailed.has(sort) && (rankingFailed.get(sort) ?? 0) > (rankingFetched.get(sort) ?? 0)) return 'failed';
+  return rankings.has(sort) ? 'ok' : 'loading';
+}
+
+/**
+ * The top riders, how many riders and shipped trails there are, and the
+ * active rider's row with the rows either side when it is below the top
+ * (empty when it isn't, or the ranking was fetched for someone else).
+ * @param {RankingSort} sort
+ * @returns {{ riders: ReturnType<typeof toRiders>, total: number, near: ReturnType<typeof toRiders>, trails: number } | null}
+ */
+export function cachedRanking(sort) {
+  const ranking = rankings.get(sort);
+  if (!ranking) return null;
+  return { ...ranking, near: ranking.viewer === (viewer()?.playerId ?? null) ? ranking.near : [] };
+}
+
+/**
+ * Fetches the ranking in the background unless it is younger than `maxAge`
+ * ms, or was fetched for another rider, or is already on its way. Fires
+ * ONLINE_RANKING_EVENT when the fetch settles.
+ * @param {RankingSort} sort
+ */
+export function refreshRanking(sort, maxAge = REFRESH_MS) {
+  if (typeof window === 'undefined' || rankingPending.has(sort)) return;
+  const rider = viewer();
+  const playerId = rider?.playerId ?? null;
+  const forSomeoneElse = rankings.has(sort) && rankings.get(sort).viewer !== playerId;
+  const since = forSomeoneElse ? rankingFailed.get(sort) ?? 0 : Math.max(rankingFetched.get(sort) ?? 0, rankingFailed.get(sort) ?? 0);
+  const wait = forSomeoneElse || rankingStatus(sort) === 'failed' ? Math.min(RETRY_MS, maxAge) : maxAge;
+  if (Date.now() - since < wait) return;
+  rankingPending.add(sort);
+  fetch(`${API}?riders=${sort}`, {
+    headers: rider ? { authorization: 'Bearer ' + rider.token } : {},
+    signal: AbortSignal.timeout(5000),
+  })
+    .then(res => (res.ok ? res.json() : Promise.reject(res.status)))
+    .then(data => {
+      rankings.set(sort, {
+        riders: toRiders(data.riders), total: Number(data.total) || 0, near: toRiders(data.near),
+        trails: Number(data.trails) || 0, viewer: playerId,
+      });
+      rankingFetched.set(sort, Date.now());
+      rankingFailed.delete(sort);
+    })
+    .catch(() => { rankingFailed.set(sort, Date.now()); })
+    .finally(() => {
+      rankingPending.delete(sort);
+      window.dispatchEvent(new CustomEvent(ONLINE_RANKING_EVENT, { detail: { sort } }));
+    });
+}
+
 const worldGhosts = new Map();  // trailKey -> Promise<ghost | null>
 const settledGhosts = new Map(); // trailKey -> ghost | null, once its fetch has succeeded
 

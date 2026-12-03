@@ -1,12 +1,13 @@
 // End-to-end tests for the online API (netlify/functions) against an in-memory
 // Postgres (PGlite) and a software passkey authenticator: schema setup,
-// passkey sign-up and login, cloud saves, and server-side run verification.
+// passkey sign-up and login, cloud saves, server-side run verification and
+// the riders ranking.
 // Needs the npm dependencies: run `npm ci` first.
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, randomBytes, sign as signData } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 import { useSql } from '../netlify/lib/db.mjs';
-import { useTrailLoader } from '../netlify/lib/verify-run.mjs';
+import { useSiteFiles } from '../netlify/lib/shipped-trails.mjs';
 import { sign } from '../netlify/lib/auth.mjs';
 import account from '../netlify/functions/account.mjs';
 import leaderboard from '../netlify/functions/leaderboard.mjs';
@@ -43,7 +44,8 @@ const trails = new Map(officialTrails.map(entry => [entry.id, entry.trail]));
 // Tests pick trails by catalog position, so renaming a trail never breaks them.
 const [firstTrail, secondTrail, thirdTrail] = officialTrails;
 assert.ok(thirdTrail, 'online tests need at least three official trails');
-useTrailLoader(async id => trails.get(id) ?? null);
+// The site's files are the repo's, as a deploy serves them.
+useSiteFiles(async path => readJson(path.slice(1)));
 const keyOf = id => {
   assert.ok(trails.has(id), `unknown official trail ${id}`);
   return `${id}@${trailHash(trails.get(id))}`;
@@ -556,6 +558,59 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   assert.equal(ghost.splits.length, firstTrailRun.outcome.apples, 'ghost has a split per apple');
   assert.ok(Number.isInteger(ghost.startStep) && ghost.startStep >= 0);
   assert.equal(ghost.inputs.reduce((sum, row) => sum + row[0], 0), firstTrailRun.steps, 'ghost keeps the inputs up to the finish');
+}
+
+// --- Riders ranking -------------------------------------------------------------
+
+{
+  await sql`delete from runs`;
+  const ranking = (sort, token) => call(leaderboard, '/api/leaderboard?riders=' + sort, { method: 'GET', token });
+  assert.equal((await ranking('fastest')).status, 400, 'only points and records rank riders');
+  const empty = (await ranking('points')).body;
+  const shipped = readJson('trails/catalog.json').trails.filter(entry => entry.source !== 'custom');
+  assert.deepEqual(empty, { riders: [], total: 0, near: [], trails: shipped.length });
+  for (const entry of shipped) {
+    assert.equal(`${entry.id}@${entry.hash}`, `${entry.id}@${trailHash(readJson('trails/' + entry.file))}`, `the catalog has ${entry.id}'s hash (run npm run trails)`);
+  }
+
+  const first = keyOf(firstTrail.id), second = keyOf(secondTrail.id), third = keyOf(thirdTrail.id);
+  const rider = async name => {
+    const id = crypto.randomUUID();
+    await sql`insert into players (id, name, name_key, rider) values (${id}, ${name}, ${name.toLowerCase()}, 'female')`;
+    return id;
+  };
+  const time = (trail, player, ms, age = 0) =>
+    sql`insert into runs (trail, player_id, rider, time_ms, updated_at) values (${trail}, ${player}, 'female', ${ms}, now() - ${age + ' minutes'}::interval)`;
+  const ada = await rider('Ada'), bo = await rider('Bo');
+  const freja = (await sql`select id from players where name_key = 'freja'`)[0].id;
+  // Ada holds the record on the first trail, and on the second by the older of two equal times.
+  await time(first, ada, 10000);
+  await time(second, ada, 20000, 10);
+  await time(second, bo, 20000);
+  await time(first, bo, 12500);
+  await time(third, bo, 30000);
+  await time(first, freja, 40000);
+  // A faster time on an older version of the first trail no longer counts.
+  await time(firstTrail.id + '@00000000', freja, 5000);
+
+  const rows = body => body.riders.map(row => [row.name, row.points, row.records, row.trails, row.rank]);
+  const byPoints = (await ranking('points')).body;
+  assert.deepEqual(rows(byPoints), [['Bo', 280, 1, 3, 1], ['Ada', 200, 2, 2, 2], ['Freja', 25, 0, 1, 3]],
+    '100 points for a record, fewer the further behind it, over the trails as they are now');
+  assert.equal(byPoints.total, 3);
+  assert.deepEqual(byPoints.riders[0].look, legacyLook('female'), 'each row has the rider’s look');
+  assert.deepEqual(rows((await ranking('records')).body).map(row => row[0]), ['Ada', 'Bo', 'Freja'], 'most records first');
+
+  // Riders on the same points share a rank, and Freja below the top sees her row between the rows either side.
+  for (let index = 0; index < 12; index++) await time(second, await rider('Filler' + index), 40000 + Math.max(0, index - 1) * 1000);
+  const fillers = rows((await ranking('points')).body).filter(row => row[0].startsWith('Filler'));
+  assert.deepEqual(fillers.slice(0, 3).map(row => [row[1], row[4]]), [[50, 3], [50, 3], [49, 5]]);
+  assert.equal((await ranking('points')).body.total, 15);
+  assert.deepEqual((await ranking('points')).body.near, [], 'no rows below the top for a signed-out rider');
+  const near = (await ranking('points', julianToken)).body.near;
+  assert.deepEqual(near.map(row => [row.name, row.rank]), [['Filler11', 14], ['Freja', 15]]);
+  await sql`delete from players where name_key like 'filler%' or name_key in ('ada', 'bo')`;
+  await sql`delete from runs`;
 }
 
 // --- Rate limits ----------------------------------------------------------------

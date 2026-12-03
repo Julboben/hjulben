@@ -557,6 +557,31 @@ const asking = await page(`
   return result;`);
 check('the arrows answer a question over the Leaderboard, not step its trail', asking.after === asking.before && asking.selected?.startsWith('ask-confirm'), JSON.stringify(asking));
 
+// --- The Riders tab ranks the world's riders in place of a trail's board:
+// RIDE goes, the arrows leave the board's trail alone, an unreachable server
+// says so, and the screen opens on the tab again next time.
+const riders = await page(`
+  if (t.view() !== 'leaderboard') { t.click('menu-leaderboard'); await t.frames(2); }
+  const trail = () => document.getElementById('leaderboard-trail-number').textContent;
+  const shown = id => !document.getElementById(id).hidden;
+  const before = trail();
+  t.click('leaderboard-tab-riders'); await t.frames(2);
+  document.getElementById('leaderboard-tab-riders').focus();
+  t.key('ArrowRight'); await t.frames(2);
+  const note = document.getElementById('ranking-note');
+  for (let i = 0; i < 120 && note.hidden; i++) await t.frames(1);
+  const open = { board: shown('leaderboard-trails'), ranking: shown('leaderboard-riders'), ride: shown('leaderboard-ride-bar'), trail: trail() === before, note: note.textContent };
+  t.click('menu-leaderboard'); await t.frames(2);
+  t.click('menu-leaderboard'); await t.frames(2);
+  const again = { ranking: shown('leaderboard-riders'), selected: document.getElementById('leaderboard-tab-riders').getAttribute('aria-selected') };
+  t.click('leaderboard-tab-trails'); await t.frames(2);
+  return { open, again, back: { board: shown('leaderboard-trails'), ride: shown('leaderboard-ride-bar') } };`);
+check('Riders hides the trail\'s board and its RIDE', riders.open.ranking && !riders.open.board && !riders.open.ride, JSON.stringify(riders));
+check('and the arrows don\'t step the board\'s trail behind it', riders.open.trail, JSON.stringify(riders));
+check('an unreachable ranking says so', riders.open.note.startsWith('Couldn’t reach'), JSON.stringify(riders));
+check('the Leaderboard opens on Riders again', riders.again.ranking && riders.again.selected === 'true', JSON.stringify(riders));
+check('and Trails brings the board and RIDE back', riders.back.board && riders.back.ride, JSON.stringify(riders));
+
 clearTimeout(timer);
 await chrome.close();
 server.close();
