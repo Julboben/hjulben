@@ -405,7 +405,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   let ownName = null;
   /** @type {RunShare | null} */
   let runShare = null;
-  /** Where the run left the rider on the world board, once the server has timed it. @type {Standing | null} */
+  /** Where the run left the rider on the world board, once the server has timed it. @type {WorldStanding | null} */
   let worldStanding = null;
 
   /**
@@ -475,6 +475,8 @@ export function createOverlay({ onDismiss, onCard } = {}) {
    * @typedef {{ rank: number, total: number, best: number,
    *   ahead?: (Neighbour & { replay?: boolean }) | null,
    *   behind?: Neighbour | null }} Standing
+   * @typedef {Standing & { improved: boolean }} WorldStanding  the world
+   *   board's, which also says whether the run bettered the rider's best there
    */
 
   const riderName = (/** @type {string | null} */ name) => name || "Rider";
@@ -575,7 +577,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     const slower = Math.round(best * 1000) < Math.round(runTime * 1000);
     const own = ladderRow(ownName, { time: best, rank: standing.rank }, { own: true, markBest: slower });
     // A new best that passed a rider on the world board shows them under it.
-    const passed = scope === "world" ? passedRider(standing, runTime, runBest) : null;
+    const passed = scope === "world" ? passedRider(worldStanding, runTime, runBest) : null;
     $("results-rows").replaceChildren(
       ...(passed
         ? [...(ahead ? [ladderRow(ahead.name, ahead)] : []), own, ladderRow(passed.name, passed, { passed: true })]
@@ -617,7 +619,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
    * run, or back to this device's when it couldn't (`standing` null). Returns
    * false when the player has already left that results screen.
    * @param {number} id from currentResults() when the results were shown
-   * @param {Standing | null} standing
+   * @param {WorldStanding | null} standing
    * @param {string | null} [race] the rider the Race button offers, or none
    */
   function showWorldStanding(id, standing, race = null) {

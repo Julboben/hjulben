@@ -13,9 +13,11 @@ import { MEDALS, medalFor } from './trail-schema.js';
 /**
  * Where a run left the rider on the world board, as the results' ladder
  * shows it (see Standing in js/ui/overlay.js): `ahead` the nearest rider
- * faster than their best, `behind` the nearest at or behind it.
+ * faster than their best, `behind` the nearest at or behind it; `improved`
+ * whether the run bettered their best there, which may come from another
+ * device and be faster than this one's.
  * @typedef {{ name: string | null, time: number, rank: number }} BoardRider
- * @typedef {{ rank: number, best: number, ahead?: BoardRider | null, behind?: BoardRider | null }} WorldStanding
+ * @typedef {{ rank: number, best: number, improved: boolean, ahead?: BoardRider | null, behind?: BoardRider | null }} WorldStanding
  */
 
 /**
@@ -43,7 +45,8 @@ const gap = (/** @type {number} */ a, /** @type {number} */ b) => Math.abs(a - b
 /**
  * The rider a new best passed on the world board: the one now just behind,
  * when they were ahead of the old best, or a first finish put the player
- * ahead of them. Null when it passed no one.
+ * ahead of them. Null when it passed no one, or didn't better the rider's
+ * best on the board, which may be faster than this device's.
  * @param {WorldStanding | null} world
  * @param {number} time
  * @param {number | null} previousBest
@@ -52,7 +55,7 @@ export function passedRider(world, time, previousBest) {
   const behind = world?.behind;
   const before = previousBest ?? Infinity;
   // A rider tied with the new best was caught, not passed.
-  return behind && time < before && behind.time < before && behind.time > world.best ? behind : null;
+  return behind && world.improved && time < before && behind.time < before && behind.time > world.best ? behind : null;
 }
 
 /**
@@ -66,7 +69,8 @@ export function passedRider(world, time, previousBest) {
  */
 export function runStory({ time, previousBest, rider, medals, world, raced }) {
   const newBest = previousBest === null || time < previousBest;
-  const own = { name: rider, time, rank: world && newBest ? world.rank : undefined, own: true };
+  // The run's world rank, when it is the rider's best there.
+  const own = { name: rider, time, rank: world?.improved ? world.rank : undefined, own: true };
   // As the results' ladder shows them: the rider just ahead, or the one the
   // player leads, beside the player's best.
   /** @returns {CardRider[]} */
@@ -84,8 +88,9 @@ export function runStory({ time, previousBest, rider, medals, world, raced }) {
   const story = (kind, headline, notable = false, rows = ladder()) => ({ kind, headline, notable, rows });
 
   const passed = passedRider(world, time, previousBest);
-  // A tie keeps the older run first, so it takes no record.
-  if (world?.rank === 1 && newBest && world.behind?.time !== world.best) {
+  // A tie keeps the older run first, so it takes no record; nor does a run
+  // that only bettered this device's best while the board has a faster one.
+  if (world?.rank === 1 && world.improved && world.behind?.time !== world.best) {
     return passed ? story('took', `Took the world record from ${passed.name || 'a rider'}`, true) : story('record', 'New world record!', true);
   }
   if (passed) return story('beat', `Beat ${passed.name || 'a rider'} by ${gap(time, passed.time)}`, true, [own, passed]);

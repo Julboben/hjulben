@@ -409,11 +409,13 @@ export function createRunSharing({ toast }) {
   for (const option of menu.querySelectorAll("button")) {
     option.addEventListener("click", () => act(/** @type {"picture" | "link" | "save"} */ (option.dataset.share)));
   }
-  // Escape closes the menu only: the game would take it as a call for its own menu.
+  // Keys stay in the menu: the game would take Space as a flip and cancel
+  // the button's press, and Escape as a call for its own menu. Escape closes
+  // this one instead.
   menu.addEventListener("keydown", event => {
+    event.stopPropagation();
     if (event.code !== "Escape") return;
     event.preventDefault();
-    event.stopPropagation();
     menu.hidePopover();
     anchor?.focus();
   });

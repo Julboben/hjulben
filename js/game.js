@@ -1023,9 +1023,10 @@ export function startGame({ shared = null, challenge = null } = {}) {
   /**
    * Asks whether to race the rider a challenge link names on its trail, once
    * their run has arrived, and races their ghost as the results' Race button
-   * does. A player without a rider is sent to make or pick one, and the
-   * ghost waits on the trail for them, as a new rider starts on the first
-   * one; a trail still locked for them stays locked.
+   * does. A player without a rider is sent to make one: a new rider starts
+   * on the first trail, so a challenge there waits on it with the ghost, and
+   * one further on says the trail is locked. A trail still locked for a
+   * rider stays locked.
    * @param {{ trail: string, rider: string }} link
    */
   async function openChallenge(link) {
@@ -1055,8 +1056,12 @@ export function startGame({ shared = null, challenge = null } = {}) {
     }
     const target = `Beat ${runTimeText(data.time)} on ${where}.`;
     if (official && !session.saveGame) {
-      if (!await ask({ text: `${target} Make a rider first, and their ghost rides with you there.`, confirm: 'Pick a Rider' })) return;
-      rival = { key, name, data };
+      // Any trail but the first is still locked for a new rider, and riding
+      // another trail drops the ghost, so only the first can wait for them.
+      const text = index === 0 ? `${target} Make a rider first, and their ghost rides with you there.`
+        : `${target} Make a rider first: it opens after ${officialTrailEntries[index - 1].name} in the career.`;
+      if (!await ask({ text, confirm: 'Pick a Rider' })) return;
+      if (index === 0) rival = { key, name, data };
       menu.showView('riders');
       return;
     }
@@ -1068,6 +1073,9 @@ export function startGame({ shared = null, challenge = null } = {}) {
     }
     if (!await ask({ text: `${target} Their run rides beside you as a ghost.`, confirm: `Race ${name}` }) || session.state !== 'menu') return;
     rival = { key, name, data };
+    // The ride belongs to this rider, as one started from the menu does, so
+    // the menu offers to resume it.
+    session.rideSaveId = session.saveGame?.createdAt ?? null;
     startSelectedTrail(() => (official ? loadTrail(index) : loadBonusTrail(index)), official);
     overlay.toast('Racing ' + name + '’s ghost', 3000);
   }

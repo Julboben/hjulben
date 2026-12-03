@@ -5,7 +5,7 @@ import { challengeFromHash, challengeUrl } from '../js/challenge-link.js';
 // The story a shared run tells, best first, from what the results know.
 const medals = { gold: 8, silver: 10, bronze: 14 };
 const run = { time: 9.7, previousBest: 11, rider: 'Tester', medals, world: null, raced: null };
-const world = (rank, best, ahead, behind) => ({ rank, best, ahead, behind });
+const world = (rank, best, ahead, behind, improved = true) => ({ rank, best, improved, ahead, behind });
 const mads = { name: 'Mads', time: 7, rank: 1 };
 const sofie = { name: 'Sofie', time: 10.12, rank: 3 };
 
@@ -21,6 +21,9 @@ const sofie = { name: 'Sofie', time: 10.12, rank: 3 };
   assert.equal(own.headline, 'New world record!', 'Sofie was behind the old record already');
   assert.equal(runStory({ ...run, world: world(1, 9.7, null, null) }).headline, 'New world record!', 'alone on the board');
   assert.equal(runStory({ ...run, world: world(1, 9.7, null, { ...sofie, time: 9.7 }) }).kind, 'medal', 'a tie neither takes the record nor passes');
+  // A faster best from another device stays first: this run bettered only this device's.
+  const elsewhere = runStory({ ...run, world: world(1, 7, null, { name: 'Sofie', time: 8, rank: 2 }, false) });
+  assert.equal(elsewhere.kind, 'medal', 'no record or pass claimed for a run the board already beats');
 }
 
 // A rider the new best passed on the world board is beaten, by the margin.
