@@ -4,37 +4,12 @@ import { createRide, stepRide, RIDE_VERSION } from '../../js/ride.js';
 import { encodeInputs, decodeInputs } from '../../js/replay-codec.js';
 import { trailHash } from '../../js/trail-hash.js';
 import { HttpError } from './auth.mjs';
+import { shippedTrail } from './shipped-trails.mjs';
 
 // Shipped trails only: official and bonus. Custom trails never reach the server.
 export const TRAIL_RE = /^(official|bonus):[a-z0-9][a-z0-9-]{0,55}@[0-9a-f]{8}$/;
 const MAX_STEPS = 600 * 120;      // ten minutes at 120 steps per second
 const MAX_ROWS = 20_000;
-
-const trailCache = new Map();
-let trailLoader = null;
-
-/** Swaps where shipped trails come from, for tests. */
-export function useTrailLoader(loader) {
-  trailLoader = loader;
-}
-
-/** Shipped trails, fetched from the deployed site so they always match the game build. */
-async function fetchShippedTrail(id, origin) {
-  if (trailLoader) return trailLoader(id);
-  if (!trailCache.has(id)) {
-    trailCache.set(id, (async () => {
-      const load = async path => {
-        const res = await fetch(new URL(path, origin), { signal: AbortSignal.timeout(5000) });
-        if (!res.ok) throw new Error(`${path}: ${res.status}`);
-        return res.json();
-      };
-      const catalog = await load('/trails/catalog.json');
-      const entry = catalog.trails?.find(item => item.id === id && ['official', 'bonus'].includes(item.source));
-      return entry ? load('/trails/' + entry.file) : null;
-    })().catch(error => { trailCache.delete(id); throw error; }));
-  }
-  return trailCache.get(id);
-}
 
 /** Whether `rows` are well-formed encoded inputs no longer than MAX_STEPS, checked before decoding them. */
 export function validRows(rows) {
@@ -66,13 +41,12 @@ export async function verifyRun(trailKey, run, origin) {
   const seed = Number(run.seed) >>> 0;
 
   const [id, hash] = trailKey.split('@');
-  let trail = await fetchShippedTrail(id, origin);
+  let trail = await shippedTrail(id, origin);
   if (!trail) throw new HttpError(400, 'unknown trail');
   if (trailHash(trail) !== hash) {
     // A warm instance may still hold the trail from before a deploy changed
     // its ride; fetch it once more before calling the run outdated.
-    trailCache.delete(id);
-    trail = await fetchShippedTrail(id, origin);
+    trail = await shippedTrail(id, origin, { fresh: true });
     if (!trail || trailHash(trail) !== hash) throw new HttpError(409, 'outdated trail');
   }
 

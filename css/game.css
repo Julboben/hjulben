@@ -879,6 +879,21 @@ h2 {
         }
     }
 }
+/* Under the medal times, how far the run was from the next medal, written
+   as the gap under the ladder is. */
+.modal .results-medal-gap {
+    margin-top: -4px;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-heavy);
+    line-height: 14px;
+    letter-spacing: 1.5px;
+    font-variant-numeric: tabular-nums;
+    & b {
+        color: var(--medal-color);
+        font-weight: inherit;
+    }
+}
 /* The rider to chase and the rider's own row, as on the leaderboard, with
    the gap between them underneath. */
 .results-ladder {
@@ -969,6 +984,73 @@ h2 {
     color: var(--color-ahead);
     font-size: var(--text-2xs);
     letter-spacing: 1.5px;
+}
+/* After a new best: how the run moved the rider in the world ranking by
+   points, gold once they are in its top ten. It leads the buttons' group, so
+   a phone held sideways shows it in their column, where there is room. */
+.results-ranking {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px 8px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pixel);
+    background: var(--color-row);
+    text-align: left;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-heavy);
+    letter-spacing: 1.5px;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+    & > [data-icon] {
+        --px: 2px;
+        color: var(--color-gold);
+    }
+    &.top {
+        background: var(--color-gold-surface);
+        border-color: var(--color-gold-border);
+        & :is(strong, b) {
+            color: var(--color-gold);
+        }
+    }
+}
+.results-ranking-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    & strong {
+        color: var(--color-text);
+        font-size: var(--text-md);
+        letter-spacing: 1px;
+    }
+    & small {
+        font-size: var(--text-2xs);
+        letter-spacing: 1.2px;
+    }
+}
+.results-ranking-gain {
+    color: var(--color-ahead);
+}
+.results-ranking-move {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    & b {
+        color: var(--color-text);
+        font-size: var(--text-2xl);
+        letter-spacing: 1px;
+    }
+    & small {
+        color: var(--color-ahead);
+        font-size: var(--text-2xs);
+        letter-spacing: 1.2px;
+        &.held {
+            color: var(--color-text-muted);
+        }
+    }
 }
 /* The board and its size on the left, the gap on the right. */
 .modal .results-note {
@@ -3323,6 +3405,38 @@ button[aria-busy="true"]:disabled {
     font-size: var(--text-xs);
     font-weight: var(--weight-heavy);
     letter-spacing: 1.2px;
+}
+/* The riders ranking: its sort above the rows, a rider's score where a
+   run's time goes, and the crown before a record holder's records. */
+.ranking-sort {
+    margin-bottom: 10px;
+}
+.ranking-meta {
+    margin: 0 2px 8px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 10px;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-heavy);
+    letter-spacing: 1.2px;
+}
+.ranking-score {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    & small {
+        color: var(--color-text-muted);
+        font-size: var(--text-2xs);
+        letter-spacing: 1px;
+    }
+}
+.ranking-crown {
+    --px: 1px;
+    margin-right: 4px;
+    color: var(--color-gold);
 }
 .leaderboard-help,
 .leaderboard-note {

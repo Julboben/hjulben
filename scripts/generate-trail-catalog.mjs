@@ -2,11 +2,14 @@
 // git-ignored custom catalog beside it, from the files in trails/official,
 // trails/bonus and trails/custom; then TRAILS.md (see
 // generate-trails-overview.mjs). Each official and bonus trail is listed with
-// its thumbnail (see scripts/lib/thumbnails.mjs): this draws the ones that are
-// out of date in headless Chrome and deletes the ones no trail uses any more.
+// its hash, which the server reads to tell which boards are current (see
+// netlify/lib/shipped-trails.mjs), and its thumbnail (see
+// scripts/lib/thumbnails.mjs): this draws every thumbnail again in headless
+// Chrome, so a change to how trails are drawn shows the next time it runs,
+// and deletes the ones no trail uses any more.
 //
 //   node scripts/generate-trail-catalog.mjs           write them, drawing thumbnails
-//   node scripts/generate-trail-catalog.mjs --check   fail if the catalog or a thumbnail is out of date
+//   node scripts/generate-trail-catalog.mjs --check   fail if the catalog is out of date, or a thumbnail with its trail's file
 //
 // The dev server and its trail watcher rebuild the catalogs without drawing,
 // so a save doesn't wait for Chrome: a trail whose thumbnail is out of date
@@ -16,7 +19,8 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { writeTrailsOverview } from './generate-trails-overview.mjs';
-import { drawingHash, drawThumbnails, readDrawn, THUMBNAIL_FOLDER, trailFileHash, writeDrawn } from './lib/thumbnails.mjs';
+import { trailHash } from '../js/trail-hash.js';
+import { drawThumbnails, readDrawn, THUMBNAIL_FOLDER, trailFileHash, writeDrawn } from './lib/thumbnails.mjs';
 
 const projectRoot = path.resolve(import.meta.dirname, '..');
 const trailsRoot = path.join(projectRoot, 'trails');
@@ -75,7 +79,8 @@ async function readCatalogs() {
       }
       ids.set(id, relativePath);
       trails.set(relativePath, trail);
-      (source === 'custom' ? customCatalog : catalog).trails.push({ id, source, file: relativePath, name: trail.name });
+      if (source === 'custom') customCatalog.trails.push({ id, source, file: relativePath, name: trail.name });
+      else catalog.trails.push({ id, source, file: relativePath, name: trail.name, hash: trailHash(trail) });
     }
   }
   return { catalog, customCatalog, warnings, trails };
@@ -85,43 +90,38 @@ const json = value => `${JSON.stringify(value, null, 2)}\n`;
 
 /**
  * Whether each official and bonus trail's thumbnail is fresh: drawn from the
- * trail's file as it is now and the drawing code whose hash is `code`, and
- * still there.
+ * trail's file as it is now, and still there. A change to the code that
+ * draws trails doesn't make one stale: a picture a little behind it is
+ * harmless, and the next run of this script draws them all again.
  */
-function freshness(drawn, code) {
+function freshness(drawn) {
   return entry => {
     const image = drawn.trails[entry.id];
-    return drawn.code === code && image?.from === trailFileHash(entry.file) && existsSync(path.join(trailsRoot, image.file));
+    return image?.from === trailFileHash(entry.file) && existsSync(path.join(trailsRoot, image.file));
   };
 }
 
 /**
  * Writes trails/catalog.json, the custom catalog and TRAILS.md. With `draw`,
- * draws the thumbnails that are out of date first, and deletes those no
- * trail uses any more; without, or without Chrome, a trail whose thumbnail
- * is out of date is listed without one. Returns the warnings, one per
- * skipped file.
+ * draws every thumbnail first, and deletes those no trail uses any more;
+ * without, or without Chrome, a trail whose thumbnail is out of date is
+ * listed without one. Returns the warnings, one per skipped file.
  */
 export async function generateTrailCatalog({ draw = false } = {}) {
   const { catalog, customCatalog, warnings, trails } = await readCatalogs();
-  const code = drawingHash();
   let drawn = readDrawn();
-  let fresh = freshness(drawn, code);
-  const stale = catalog.trails.filter(entry => !fresh(entry));
-  if (draw && stale.length) {
-    const files = await drawThumbnails(stale.map(entry => ({ id: entry.id, trail: trails.get(entry.file) })));
+  if (draw) {
+    const files = await drawThumbnails(catalog.trails.map(entry => ({ id: entry.id, trail: trails.get(entry.file) })));
     if (files) {
+      const changed = catalog.trails.filter(entry => files.get(entry.id) !== drawn.trails[entry.id]?.file).length;
       drawn = {
-        code,
-        trails: Object.fromEntries(catalog.trails.map(entry => [
-          entry.id, files.has(entry.id) ? { file: files.get(entry.id), from: trailFileHash(entry.file) } : drawn.trails[entry.id],
-        ])),
+        trails: Object.fromEntries(catalog.trails.map(entry => [entry.id, { file: files.get(entry.id), from: trailFileHash(entry.file) }])),
       };
       writeDrawn(drawn);
-      fresh = freshness(drawn, code);
-      console.log(`Drew ${stale.length} thumbnail${stale.length === 1 ? '' : 's'}.`);
+      console.log(`Drew ${catalog.trails.length} thumbnails: ${changed ? changed + ' changed' : 'none changed'}.`);
     } else warnings.push('Could not draw the thumbnails: they need Chrome (set CHROME_PATH). The game draws those trails itself until then.');
   }
+  const fresh = freshness(drawn);
   for (const entry of catalog.trails) if (fresh(entry)) entry.thumbnail = drawn.trails[entry.id].file;
   if (draw) {
     const used = new Set(Object.values(drawn.trails).map(image => image.file));
@@ -148,9 +148,8 @@ export async function generateTrailCatalog({ draw = false } = {}) {
 /** Fails if catalog.json isn't what the trail files make, or a thumbnail is out of date. */
 async function checkTrailCatalog() {
   const { catalog } = await readCatalogs();
-  const code = drawingHash();
   const drawn = readDrawn();
-  const fresh = freshness(drawn, code);
+  const fresh = freshness(drawn);
   const stale = catalog.trails.filter(entry => !fresh(entry));
   for (const entry of catalog.trails) if (fresh(entry)) entry.thumbnail = drawn.trails[entry.id].file;
   const committed = await readFile(path.join(trailsRoot, 'catalog.json'), 'utf8').catch(() => '');
@@ -158,9 +157,9 @@ async function checkTrailCatalog() {
     console.log(`trails/catalog.json: up to date, ${catalog.trails.length} trails, each with its thumbnail.`);
     return;
   }
-  if (drawn.code !== code) console.error('The code that draws trails has changed since their thumbnails were drawn.');
-  else if (stale.length) console.error(`The thumbnails of ${stale.map(entry => entry.name).join(', ')} are out of date with their trails.`);
-  else console.error('trails/catalog.json is out of date with the trail files.');
+  if (stale.length) console.error(`The thumbnails of ${stale.map(entry => entry.name).join(', ')} are out of date with their trails.`);
+  // Every hash covers the physics and terrain compiler versions too.
+  else console.error('trails/catalog.json is out of date with the trail files, or with RIDE_VERSION or TERRAIN_COMPILER_VERSION.');
   console.error('Run `npm run trails` and commit the result.');
   process.exit(1);
 }

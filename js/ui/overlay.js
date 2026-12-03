@@ -1,11 +1,12 @@
 // @ts-check
 // In-game DOM: HUD pills, toast, pause screen and the results screen.
-import { $, timeText, runTimeText, deltaText } from "../state.js";
+import { $, timeText, runTimeText, deltaText, pointsText } from "../state.js";
 import { MEDALS, normalizeAuthor } from "../trail-schema.js";
 import { markMedal, medalItems } from "./medals.js";
 import { keyTextNodes, keyTextWords } from "./key-text.js";
 import { createRunSharing } from "./share-run.js";
 import { passedRider, runStory } from "../share-story.js";
+import { WORLD_TOP, rankingNews } from "../online-leaderboard.js";
 
 /**
  * @param {{ onDismiss?: () => void, onCard?: (card: { opens: string }) => void }} [hooks]
@@ -337,10 +338,6 @@ export function createOverlay({ onDismiss, onCard } = {}) {
       : result.bonus
         ? "BONUS TRAIL COMPLETED"
         : "CUSTOM TRAIL COMPLETED";
-    const sideNote = result.official
-      ? ""
-      : (result.bonus ? "Bonus" : "Custom") +
-        " trails do not affect career progression.";
     $("overlay-title").textContent =
       record && previousBest !== null ? "New Best!" : "Goal Reached!";
     const author = normalizeAuthor(result.author);
@@ -357,6 +354,9 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     // The world board replaces this device's once the server has timed the run.
     if (result.worldPending) showLadderLoading();
     else showLadder(standing, "local");
+    // A new best here is most likely one on the world board too, so the
+    // ranking line holds its room while the server times the run.
+    showRanking(result.worldPending && record ? "loading" : null);
     $("race-rival").hidden = true;
     // One ladder: the medal won is filled in, the others show their target times.
     $("results-medals").replaceChildren(...(medals ? medalItems(medals, time) : []));
@@ -366,15 +366,18 @@ export function createOverlay({ onDismiss, onCard } = {}) {
         : medals && medal !== "gold"
           ? MEDALS[MEDALS.indexOf(medal) - 1]
           : null;
-    $("overlay-description").textContent = next
-      ? "Shave " +
-        (Math.ceil((time - medals[next]) * 10 - 1e-9) / 10).toFixed(1) +
-        "s for " +
-        next +
-        "." +
-        (sideNote ? " " + sideNote : "")
-      : sideNote;
-    $("overlay-description").hidden = !$("overlay-description").textContent;
+    // Under the medal times: how far the run was from the next medal, rounded
+    // up so shaving that much is sure to win it.
+    const gap = next ? (Math.ceil((time - medals[next]) * 10 - 1e-9) / 10).toFixed(1) + "s" : "";
+    const gapText = $("results-medal-gap");
+    gapText.hidden = !next;
+    if (next) {
+      const seconds = document.createElement("b");
+      seconds.dataset.medal = next;
+      seconds.textContent = gap;
+      gapText.replaceChildren(seconds, " FROM " + next.toUpperCase());
+    }
+    $("overlay-description").hidden = true;
     $("primary-label").textContent = result.primaryLabel;
     setResultKeys(result.keys);
     $("pause-overlay").hidden = true;
@@ -388,6 +391,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
         (record ? " New best time." : "") +
         (standing && !result.worldPending ? " " + standingSpeech(standing, "local") : "") +
         (medal ? " " + medal + " medal." : "") +
+        (next ? " " + gap + " from " + next + "." : "") +
         (author ? " Trail by " + author + "." : ""),
     );
   }
@@ -475,8 +479,9 @@ export function createOverlay({ onDismiss, onCard } = {}) {
    * @typedef {{ rank: number, total: number, best: number,
    *   ahead?: (Neighbour & { replay?: boolean }) | null,
    *   behind?: Neighbour | null }} Standing
-   * @typedef {Standing & { improved: boolean }} WorldStanding  the world
-   *   board's, which also says whether the run bettered the rider's best there
+   * @typedef {Standing & { improved: boolean, ranking?: import("../online-leaderboard.js").RankingMove | null }} WorldStanding
+   *   the world board's, which also says whether the run bettered the
+   *   rider's best there and, when it did, how it moved them in the ranking
    */
 
   const riderName = (/** @type {string | null} */ name) => name || "Rider";
@@ -615,6 +620,52 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   }
 
   /**
+   * The line under the ladder after a new best on the world board: the points
+   * it gained, the rider's points in all and their rank in the world ranking
+   * by points, and how far it moved them. Gold in the top ten, cheering when
+   * the run took them there or to first place. "loading" while the server
+   * times the run; null for a run that moved nothing.
+   * @param {import("../online-leaderboard.js").RankingMove | "loading" | null} move
+   */
+  function showRanking(move) {
+    const line = $("results-ranking");
+    line.hidden = !move;
+    if (!move) return;
+    const change = $("results-ranking-change");
+    if (move === "loading") {
+      line.classList.remove("top");
+      $("results-ranking-title").textContent = "WORLD RANKING";
+      $("results-ranking-points").textContent = "COUNTING POINTS";
+      $("results-ranking-rank").textContent = "··";
+      change.textContent = "";
+      return;
+    }
+    const { points, gained, rank, was } = move;
+    const news = rankingNews(move);
+    line.classList.toggle("top", rank <= WORLD_TOP);
+    $("results-ranking-title").textContent =
+      rank === 1 ? (news ? "WORLD NO. 1!" : "WORLD NO. 1")
+        : rank <= WORLD_TOP ? (news ? "WORLD TOP 10!" : "WORLD TOP 10")
+          : "WORLD RANKING";
+    const gain = document.createElement("span");
+    gain.className = "results-ranking-gain";
+    gain.textContent = "+" + pointsText(gained) + (gained === 1 ? " POINT" : " POINTS");
+    $("results-ranking-points").replaceChildren(gain, " · " + pointsText(points) + " IN ALL");
+    $("results-ranking-rank").textContent = "#" + rank;
+    const places = was === null ? 0 : was - rank;
+    change.textContent = was === null ? "NEW" : places ? "▲ " + places + (places === 1 ? " PLACE" : " PLACES") : "SAME PLACE";
+    change.classList.toggle("held", !places && was !== null);
+  }
+
+  /** The ranking line read aloud. @param {import("../online-leaderboard.js").RankingMove} move */
+  function rankingSpeech({ points, gained, rank, was }) {
+    const moved = was === null ? "New in the world ranking at " + rank + "."
+      : was > rank ? "Up " + (was - rank) + " in the world ranking, to " + rank + "."
+        : "Still " + rank + " in the world ranking.";
+    return moved + " " + gained + " points gained, " + points + " in all.";
+  }
+
+  /**
    * Swaps this device's ladder for the world's once the server has timed the
    * run, or back to this device's when it couldn't (`standing` null). Returns
    * false when the player has already left that results screen.
@@ -626,14 +677,16 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     if (id !== resultsId) return false;
     if (!standing) {
       showLadder(localStanding, "local");
+      showRanking(null);
       return dialog.open;
     }
     worldStanding = standing;
     showLadder(standing, "world");
+    showRanking(standing.ranking ?? null);
     updateShare();
     $("race-rival-name").textContent = race ?? "";
     $("race-rival").hidden = !race;
-    announce(standingSpeech(standing, "world"));
+    announce(standingSpeech(standing, "world") + (standing.ranking ? " " + rankingSpeech(standing.ranking) : ""));
     return dialog.open;
   }
 

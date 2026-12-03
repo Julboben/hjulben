@@ -2,19 +2,30 @@
 //   GET  /api/leaderboard?trail=ID              (Bearer token optional)  -> { runs, total, near }
 //   GET  /api/leaderboard?trail=ID&ghost=1[&name=NAME]                   -> { ghost: { name, look, rider, replay } | null }
 //   GET  /api/leaderboard?mine=1                (Bearer token)           -> { standings: { [trail]: { time, rank, total } } }
-//   POST /api/leaderboard  { trail, look, run }  (Bearer token)     -> { rank, total, time, best, improved, ahead, behind, runs, near }
+//   GET  /api/leaderboard?riders=points|records (Bearer token optional)  -> { riders, total, near, trails }
+//   POST /api/leaderboard  { trail, look, run }  (Bearer token)     -> { rank, total, time, best, improved, ahead, behind, runs, near, ranking }
 // `runs` is the top of the board, `total` how many riders it has, and `near`
 // the signed-in player's row with the rows either side of it, when it is
 // below the top. Each row has its `rank`, shared by riders on the same time,
 // and `replay`, whether it can be watched (imported times can't).
+// The riders ranking scores every rider over the shipped trails as they are
+// now (`trails` of them): on each trail they have a time on, 100 points for
+// the world record and fewer the slower they were, 100 × record ÷ their time.
+// Each row has the rider's `points`, summed and rounded, how many `records`
+// they hold and on how many `trails` they have a time, and its `rank`, by
+// points or by records with points to break a tie. `near` is as on a trail.
 // `ahead` is the nearest rider faster than the player's best, { name, time,
 // rank, replay } or null, and `behind` the nearest one at or behind it,
-// { name, time, rank } or null.
+// { name, time, rank } or null. `ranking` is how a new best moved the player
+// in the riders ranking by points, { points, gained, rank, was, total }, with
+// `was` their rank before it or null when it put them in the ranking, and is
+// null when the run didn't better their best.
 // `run` is the ride's recorded inputs ({ inputs, seed, physics }). The server
 // replays them and takes the time from its own simulation, never the client's.
 import { db } from '../lib/db.mjs';
 import { HttpError, json, respond, readBody, requireSession, optionalPlayer, renewedToken } from '../lib/auth.mjs';
 import { TRAIL_RE, verifyRun } from '../lib/verify-run.mjs';
+import { shippedTrailKeys } from '../lib/shipped-trails.mjs';
 import { lookOf, legacyRider, playerLook } from '../lib/looks.mjs';
 import { rateLimit } from '../lib/rate-limit.mjs';
 
@@ -50,6 +61,122 @@ async function board(sql, trail, playerId = null) {
   };
 }
 
+/**
+ * The top riders over every shipped trail, ranked by points or by records,
+ * and for a signed-in player below the top, their row with the rows either
+ * side, as on a trail's board. A record is held as on the board: a tie keeps
+ * the older run first.
+ * @param {'points' | 'records'} sort
+ */
+async function riders(sql, keys, sort, playerId = null) {
+  const byRecords = sort === 'records';
+  const rows = await sql`
+    with board as (
+      select player_id, time_ms,
+        min(time_ms) over (partition by trail) as record_ms,
+        row_number() over (partition by trail order by time_ms, updated_at) as place
+      from runs where trail = any(${keys}::text[])
+    ), scores as (
+      select player_id,
+        round(sum(100.0 * record_ms / time_ms))::int as points,
+        (count(*) filter (where place = 1))::int as records,
+        count(*)::int as trails
+      from board group by player_id
+    ), ranked as (
+      select p.name, p.rider, p.look, s.player_id, s.points, s.records, s.trails,
+        rank() over (order by case when ${byRecords} then s.records else 0 end desc, s.points desc)::int as rank,
+        row_number() over (order by case when ${byRecords} then s.records else 0 end desc, s.points desc, s.records desc, p.name)::int as place,
+        count(*) over ()::int as total
+      from scores s join players p on p.id = s.player_id
+    ), mine as (select place from ranked where player_id = ${playerId} and place > ${TOP})
+    select * from ranked
+    where place <= ${TOP} or place between (select place from mine) - 1 and (select place from mine) + 1
+    order by place`;
+  const row = r => ({ name: r.name, rider: r.rider, look: lookOf(r), points: r.points, records: r.records, trails: r.trails, rank: r.rank });
+  return {
+    riders: rows.filter(r => r.place <= TOP).map(row),
+    total: rows[0]?.total ?? 0,
+    near: rows.filter(r => r.place > TOP).map(row),
+    trails: keys.length,
+  };
+}
+
+// The setting through which a run's transaction tells rankingMove the time
+// the run betters: the player's earlier time on the trail, 'none' for a first
+// finish, or unset when the run moves nothing in the ranking.
+const RANKING_PREVIOUS = 'hjulben.ranking_previous';
+
+/**
+ * Takes the riders ranking's turn for a run that betters the player's best
+ * on a shipped trail, and leaves the time it betters for rankingMove. New
+ * bests take turns across every trail, so each one is ranked against the one
+ * before it, and of two that each push a rider out of the top ten at once,
+ * one tells them. Runs in the run's transaction, before its upsert.
+ */
+function takeRankingTurn(sql, ranked, trail, playerId, timeMs) {
+  return sql`
+    select pg_advisory_xact_lock(hashtext('ranking')),
+      set_config(${RANKING_PREVIOUS},
+        coalesce((select time_ms::text from runs where trail = ${trail} and player_id = ${playerId}), 'none'), true)
+    where ${ranked} and not exists (
+      select 1 from runs where trail = ${trail} and player_id = ${playerId} and time_ms <= ${timeMs})`;
+}
+
+/**
+ * How a new best moved the player in the riders ranking by points, after its
+ * upsert in the same transaction as takeRankingTurn; a row of nulls for a run
+ * that moved nothing. The ranking before it is the one now with the player's
+ * earlier time on the trail put back. Riders it pushed out of the top ten
+ * hear of it: a rider only falls in the ranking when another's new best
+ * passes them or takes a record from them, so this is the only place that can
+ * happen. Only the latest such news per rider is kept, under a new id so
+ * devices that read the old one fetch it again.
+ */
+function rankingMove(sql, keys, trail, playerId, name) {
+  return sql`
+    with setting as (
+      select nullif(current_setting(${RANKING_PREVIOUS}, true), '') as previous
+    ), live as (
+      select trail, player_id, time_ms from runs
+      where trail = any(${keys}::text[]) and (select previous from setting) is not null
+    ), board as (
+      select 1 as v, trail, player_id, time_ms from live
+      union all
+      select 0, trail, player_id,
+        case when trail = ${trail} and player_id = ${playerId}
+          then nullif((select previous from setting), 'none')::int else time_ms end
+      from live
+      where not (trail = ${trail} and player_id = ${playerId} and (select previous from setting) = 'none')
+    ), scores as (
+      select v, player_id, round(sum(100.0 * record_ms / time_ms))::int as points
+      from (select *, min(time_ms) over (partition by v, trail) as record_ms from board) timed
+      group by v, player_id
+    ), ranked as (
+      select *, rank() over (partition by v order by points desc)::int as rank from scores
+    ), pushed as (
+      insert into notifications (player_id, kind, data)
+      select was.player_id, 'ranking-top-ten-lost', jsonb_build_object(
+        'name', ${name}::text, 'trail', ${trail}::text, 'rank', after.rank,
+        'gap', (select min(points) from ranked where v = 1 and rank <= ${TOP}) - after.points)
+      from ranked was join ranked after on after.player_id = was.player_id and after.v = 1
+      where was.v = 0 and was.rank <= ${TOP} and after.rank > ${TOP} and was.player_id <> ${playerId}
+      on conflict (player_id) where kind = 'ranking-top-ten-lost'
+      do update set id = default, data = excluded.data, created_at = now()
+    )
+    select
+      (select points from ranked where v = 1 and player_id = ${playerId}) as points,
+      (select rank from ranked where v = 1 and player_id = ${playerId}) as rank,
+      (select points from ranked where v = 0 and player_id = ${playerId}) as was_points,
+      (select rank from ranked where v = 0 and player_id = ${playerId}) as was_rank,
+      (select count(*) from ranked where v = 1)::int as total`;
+}
+
+/** The response's `ranking` from rankingMove's row. */
+const toMove = row => row.points === null ? null : {
+  points: row.points, gained: row.points - (row.was_points ?? 0),
+  rank: row.rank, was: row.was_rank, total: row.total,
+};
+
 /** The player's place on every trail they have a time on, for the trail picker. */
 async function standings(sql, playerId) {
   const rows = await sql`
@@ -67,6 +194,12 @@ async function standings(sql, playerId) {
 async function list(req) {
   const params = new URL(req.url).searchParams;
   if (params.has('mine')) return json({ standings: await standings(await db(), requireSession(req).player) });
+  if (params.has('riders')) {
+    const sort = params.get('riders');
+    if (sort !== 'points' && sort !== 'records') throw new HttpError(400, 'bad sort');
+    const keys = await shippedTrailKeys(new URL(req.url).origin);
+    return json(await riders(await db(), keys, sort, optionalPlayer(req)));
+  }
   const trail = params.get('trail') ?? '';
   if (!TRAIL_RE.test(trail)) throw new HttpError(400, 'bad trail');
   if (params.has('ghost')) return json({ ghost: await ghost(await db(), trail, params.get('name')) });
@@ -100,8 +233,8 @@ async function submit(req) {
 
   const [player] = await sql`select name, look, rider from players where id = ${playerId}`;
   if (!player) throw new HttpError(401, 'not signed in');
-  // Whether this run beats the player's row, before the upsert folds them together.
-  const [previous] = await sql`select time_ms from runs where trail = ${trail} and player_id = ${playerId}`;
+  // Only runs on the shipped trails as they are now count in the riders ranking.
+  const keys = await shippedTrailKeys(new URL(req.url).origin);
   // Who held the world record before it, to tell them if this run took it.
   const [leader] = await sql`
     select player_id, time_ms from runs where trail = ${trail}
@@ -114,7 +247,7 @@ async function submit(req) {
   // Runs on one trail take turns from the top-ten check to the upsert, so two
   // that enter the top ten at once push out, and tell, two different riders.
   const topTenLost = { trail, name: player.name, time: timeMs / 1000 };
-  const [, , [best]] = await sql.transaction([
+  const [, , [previous], , [best], [move]] = await sql.transaction([
     sql`select pg_advisory_xact_lock(hashtext(${'runs:' + trail}))`,
     // The rider last in the top ten hears of it when this run pushes them
     // below it: a faster run from a player not yet in the top ten. A tie
@@ -131,6 +264,9 @@ async function submit(req) {
         and not exists (select 1 from ranked where player_id = ${playerId} and place <= ${TOP})
       on conflict (player_id, (data->>'trail')) where kind = 'top-ten-lost'
       do update set id = default, data = excluded.data, created_at = now()`,
+    // Whether this run beats the player's row, before the upsert folds them together.
+    sql`select time_ms from runs where trail = ${trail} and player_id = ${playerId}`,
+    takeRankingTurn(sql, keys.includes(trail), trail, playerId, timeMs),
     // Keep only each player's best run per trail, with its replay for the ghost.
     sql`
       insert into runs (trail, player_id, rider, look, time_ms, replay)
@@ -142,6 +278,7 @@ async function submit(req) {
         updated_at = case when excluded.time_ms < runs.time_ms then now() else runs.updated_at end,
         time_ms    = least(runs.time_ms, excluded.time_ms)
       returning time_ms`,
+    rankingMove(sql, keys, trail, playerId, player.name),
   ]);
 
   const [{ rank, ahead, behind }] = await sql`
@@ -185,6 +322,7 @@ async function submit(req) {
     behind: rival(behind),
     // The board as it stands after this run, with `total`.
     ...await board(sql, trail, playerId),
+    ranking: toMove(move),
     token: renewedToken(session),
   });
 }

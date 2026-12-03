@@ -2,7 +2,8 @@
 // The notification log behind the menu's bell: what the game announced to a
 // rider (achievements, gear, nisse finds, bonus trails), what happened while
 // they were away (a world record taken from them, see the notifications
-// endpoint in netlify/functions/account.mjs), and new versions of the game.
+// endpoint in netlify/functions/account.mjs), how far they have come in the
+// world ranking, and new versions of the game.
 // Each entry is kept as it was shown, so it reads the same after the catalog
 // changes. The log lives on this device; see loadNotifications in storage.js.
 import { loadNotifications, saveNotifications } from './storage.js';
@@ -14,8 +15,9 @@ export const NOTIFICATIONS_EVENT = 'hjulben:notifications';
 const MAX_ITEMS = 60;
 
 /**
- * Where tapping an entry goes: a menu view, or a trail's world board.
- * @typedef {{ view: 'achievements' | 'garage' | 'trails' | 'changelog' } | { view: 'leaderboard', trail: string }} NotificationTarget
+ * Where tapping an entry goes: a menu view, a trail's world board, or the
+ * riders ranking.
+ * @typedef {{ view: 'achievements' | 'garage' | 'trails' | 'changelog' | 'riders' } | { view: 'leaderboard', trail: string }} NotificationTarget
  */
 /**
  * @typedef {{

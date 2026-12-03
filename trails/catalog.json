@@ -6,6 +6,7 @@
       "source": "official",
       "file": "official/01-the-orchard.json",
       "name": "The Orchard",
+      "hash": "e4eb2b6b",
       "thumbnail": "thumbnails/official/the-orchard-13f61c0e.webp"
     },
     {
@@ -13,6 +14,7 @@
       "source": "official",
       "file": "official/02-apple-valley.json",
       "name": "Apple Valley",
+      "hash": "85b1abef",
       "thumbnail": "thumbnails/official/apple-valley-4463ca09.webp"
     },
     {
@@ -20,6 +22,7 @@
       "source": "official",
       "file": "official/03-windfall.json",
       "name": "Windfall",
+      "hash": "cbfb692d",
       "thumbnail": "thumbnails/official/windfall-2ce6a557.webp"
     },
     {
@@ -27,6 +30,7 @@
       "source": "official",
       "file": "official/04-hay-lane.json",
       "name": "Hay Lane",
+      "hash": "422ffbaf",
       "thumbnail": "thumbnails/official/hay-lane-475fc913.webp"
     },
     {
@@ -34,6 +38,7 @@
       "source": "official",
       "file": "official/05-windmill-hills.json",
       "name": "Windmill Hills",
+      "hash": "6e66e8ae",
       "thumbnail": "thumbnails/official/windmill-hills-a24ab301.webp"
     },
     {
@@ -41,6 +46,7 @@
       "source": "official",
       "file": "official/06-sky-ladder.json",
       "name": "Sky Ladder",
+      "hash": "7d2acedb",
       "thumbnail": "thumbnails/official/sky-ladder-c3b64fd0.webp"
     },
     {
@@ -48,6 +54,7 @@
       "source": "official",
       "file": "official/07-windmill-hill.json",
       "name": "Windmill Hill",
+      "hash": "df7fc15c",
       "thumbnail": "thumbnails/official/windmill-hill-c72e091c.webp"
     },
     {
@@ -55,6 +62,7 @@
       "source": "official",
       "file": "official/08-floating-fields.json",
       "name": "Floating Fields",
+      "hash": "07123e2d",
       "thumbnail": "thumbnails/official/floating-fields-438b4424.webp"
     },
     {
@@ -62,6 +70,7 @@
       "source": "official",
       "file": "official/09-high-orchard.json",
       "name": "High Orchard",
+      "hash": "f40ca7a6",
       "thumbnail": "thumbnails/official/high-orchard-060240f9.webp"
     },
     {
@@ -69,6 +78,7 @@
       "source": "official",
       "file": "official/10-splinter-ridge.json",
       "name": "Splinter Ridge",
+      "hash": "34bd411a",
       "thumbnail": "thumbnails/official/splinter-ridge-2f30cf4e.webp"
     },
     {
@@ -76,6 +86,7 @@
       "source": "official",
       "file": "official/11-kickback.json",
       "name": "Kickback",
+      "hash": "e8c48fa3",
       "thumbnail": "thumbnails/official/kickback-10ce3ad0.webp"
     },
     {
@@ -83,6 +94,7 @@
       "source": "official",
       "file": "official/12-stoppie-slope.json",
       "name": "Stoppie Slope",
+      "hash": "61f70ace",
       "thumbnail": "thumbnails/official/stoppie-slope-0d5b3b5b.webp"
     },
     {
@@ -90,6 +102,7 @@
       "source": "official",
       "file": "official/13-stump-drops.json",
       "name": "Stump Drops",
+      "hash": "b47b170f",
       "thumbnail": "thumbnails/official/stump-drops-22e945ca.webp"
     },
     {
@@ -97,6 +110,7 @@
       "source": "official",
       "file": "official/14-switchback.json",
       "name": "Switchback",
+      "hash": "4bd181c7",
       "thumbnail": "thumbnails/official/switchback-928c4fc5.webp"
     },
     {
@@ -104,6 +118,7 @@
       "source": "official",
       "file": "official/15-dune-sea.json",
       "name": "Dune Sea",
+      "hash": "d202be06",
       "thumbnail": "thumbnails/official/dune-sea-f9689bc9.webp"
     },
     {
@@ -111,6 +126,7 @@
       "source": "official",
       "file": "official/16-kicker-canyon.json",
       "name": "Kicker Canyon",
+      "hash": "1bbc6a02",
       "thumbnail": "thumbnails/official/kicker-canyon-9b3f4258.webp"
     },
     {
@@ -118,6 +134,7 @@
       "source": "official",
       "file": "official/17-the-sandpits.json",
       "name": "The Sandpits",
+      "hash": "e62f1aea",
       "thumbnail": "thumbnails/official/the-sandpits-76e2835f.webp"
     },
     {
@@ -125,6 +142,7 @@
       "source": "official",
       "file": "official/18-hoodoo-crossing.json",
       "name": "Hoodoo Crossing",
+      "hash": "2b8f4a6b",
       "thumbnail": "thumbnails/official/hoodoo-crossing-906707bc.webp"
     },
     {
@@ -132,6 +150,7 @@
       "source": "official",
       "file": "official/19-mirage.json",
       "name": "Mirage",
+      "hash": "8d0cdcb0",
       "thumbnail": "thumbnails/official/mirage-a4a57822.webp"
     },
     {
@@ -139,6 +158,7 @@
       "source": "official",
       "file": "official/20-wet-feet.json",
       "name": "Wet Feet",
+      "hash": "1c5a8be3",
       "thumbnail": "thumbnails/official/wet-feet-36f985ad.webp"
     },
     {
@@ -146,6 +166,7 @@
       "source": "official",
       "file": "official/21-deep-end.json",
       "name": "Deep End",
+      "hash": "30397489",
       "thumbnail": "thumbnails/official/deep-end-c58686b5.webp"
     },
     {
@@ -153,6 +174,7 @@
       "source": "official",
       "file": "official/22-jetty-jump.json",
       "name": "Jetty Jump",
+      "hash": "622e14fe",
       "thumbnail": "thumbnails/official/jetty-jump-4e055d97.webp"
     },
     {
@@ -160,6 +182,7 @@
       "source": "official",
       "file": "official/23-boomerang.json",
       "name": "Boomerang",
+      "hash": "f045bd99",
       "thumbnail": "thumbnails/official/boomerang-43039b3c.webp"
     },
     {
@@ -167,6 +190,7 @@
       "source": "official",
       "file": "official/24-out-and-back.json",
       "name": "Out and Back",
+      "hash": "0f4e8bb0",
       "thumbnail": "thumbnails/official/out-and-back-9bca7baf.webp"
     },
     {
@@ -174,6 +198,7 @@
       "source": "official",
       "file": "official/25-low-bridge.json",
       "name": "Low Bridge",
+      "hash": "5cc28d92",
       "thumbnail": "thumbnails/official/low-bridge-bd6010bc.webp"
     },
     {
@@ -181,6 +206,7 @@
       "source": "official",
       "file": "official/26-lantern-mine.json",
       "name": "Lantern Mine",
+      "hash": "8ba3de32",
       "thumbnail": "thumbnails/official/lantern-mine-047ee828.webp"
     },
     {
@@ -188,6 +214,7 @@
       "source": "official",
       "file": "official/27-sinkhole.json",
       "name": "Sinkhole",
+      "hash": "2520dc72",
       "thumbnail": "thumbnails/official/sinkhole-bb15eb33.webp"
     },
     {
@@ -195,6 +222,7 @@
       "source": "official",
       "file": "official/28-the-shaft.json",
       "name": "The Shaft",
+      "hash": "3d9c6bb8",
       "thumbnail": "thumbnails/official/the-shaft-19ab9149.webp"
     },
     {
@@ -202,6 +230,7 @@
       "source": "official",
       "file": "official/29-the-ring.json",
       "name": "The Ring",
+      "hash": "23f1f108",
       "thumbnail": "thumbnails/official/the-ring-27ea636e.webp"
     },
     {
@@ -209,6 +238,7 @@
       "source": "official",
       "file": "official/30-kerbside.json",
       "name": "Kerbside",
+      "hash": "9cedf3d7",
       "thumbnail": "thumbnails/official/kerbside-f6391607.webp"
     },
     {
@@ -216,6 +246,7 @@
       "source": "official",
       "file": "official/31-killer-street.json",
       "name": "Killer Street",
+      "hash": "e74d621a",
       "thumbnail": "thumbnails/official/killer-street-9fcac2e8.webp"
     },
     {
@@ -223,6 +254,7 @@
       "source": "official",
       "file": "official/32-spin-cycle.json",
       "name": "Spin Cycle",
+      "hash": "6a077227",
       "thumbnail": "thumbnails/official/spin-cycle-a7d20001.webp"
     },
     {
@@ -230,6 +262,7 @@
       "source": "official",
       "file": "official/33-night-shift.json",
       "name": "Night Shift",
+      "hash": "27793f91",
       "thumbnail": "thumbnails/official/night-shift-573c3939.webp"
     },
     {
@@ -237,6 +270,7 @@
       "source": "official",
       "file": "official/34-brake-point.json",
       "name": "Brake Point",
+      "hash": "d9625596",
       "thumbnail": "thumbnails/official/brake-point-a2fbee14.webp"
     },
     {
@@ -244,6 +278,7 @@
       "source": "official",
       "file": "official/35-rooftops.json",
       "name": "Rooftops",
+      "hash": "bf8f3d48",
       "thumbnail": "thumbnails/official/rooftops-77aaebfe.webp"
     },
     {
@@ -251,6 +286,7 @@
       "source": "official",
       "file": "official/36-copenhagen-rooftops.json",
       "name": "Copenhagen Rooftops",
+      "hash": "6d31b5bc",
       "thumbnail": "thumbnails/official/copenhagen-rooftops-d763bff0.webp"
     },
     {
@@ -258,6 +294,7 @@
       "source": "official",
       "file": "official/37-sandcastle.json",
       "name": "Sandcastle",
+      "hash": "12328836",
       "thumbnail": "thumbnails/official/sandcastle-3e626f8d.webp"
     },
     {
@@ -265,6 +302,7 @@
       "source": "official",
       "file": "official/38-long-way-up.json",
       "name": "Long Way Up",
+      "hash": "a6b83910",
       "thumbnail": "thumbnails/official/long-way-up-d7c8c128.webp"
     },
     {
@@ -272,6 +310,7 @@
       "source": "official",
       "file": "official/39-whiteout.json",
       "name": "Whiteout",
+      "hash": "b43ed23e",
       "thumbnail": "thumbnails/official/whiteout-e502930a.webp"
     },
     {
@@ -279,6 +318,7 @@
       "source": "official",
       "file": "official/40-big-air.json",
       "name": "Big Air",
+      "hash": "ee49f218",
       "thumbnail": "thumbnails/official/big-air-e59a8d6f.webp"
     },
     {
@@ -286,6 +326,7 @@
       "source": "official",
       "file": "official/41-thunderhead.json",
       "name": "Thunderhead",
+      "hash": "eea1a079",
       "thumbnail": "thumbnails/official/thunderhead-7af1777b.webp"
     },
     {
@@ -293,6 +334,7 @@
       "source": "official",
       "file": "official/42-elastic-summit.json",
       "name": "Elastic Summit",
+      "hash": "d9115d18",
       "thumbnail": "thumbnails/official/elastic-summit-bf2e1eb5.webp"
     },
     {
@@ -300,6 +342,7 @@
       "source": "official",
       "file": "official/47-high-hopes.json",
       "name": "High Hopes",
+      "hash": "06fd4406",
       "thumbnail": "thumbnails/official/high-hopes-a4aca200.webp"
     },
     {
@@ -307,6 +350,7 @@
       "source": "bonus",
       "file": "bonus/01-the-bonny-tyler.json",
       "name": "THE BONNY TYLER",
+      "hash": "078835e1",
       "thumbnail": "thumbnails/bonus/the-bonny-tyler-6af06727.webp"
     },
     {
@@ -314,6 +358,7 @@
       "source": "bonus",
       "file": "bonus/02-the-mining-cave.json",
       "name": "The Mining Cave",
+      "hash": "f1ff2826",
       "thumbnail": "thumbnails/bonus/the-mining-cave-d479b56e.webp"
     },
     {
@@ -321,6 +366,7 @@
       "source": "bonus",
       "file": "bonus/03-proving-ground-i.json",
       "name": "Proving Ground I",
+      "hash": "0a72ac23",
       "thumbnail": "thumbnails/bonus/proving-ground-i-848128fc.webp"
     }
   ]

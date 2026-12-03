@@ -161,6 +161,11 @@
                                     id="results-medals"
                                     aria-label="Medal target times"
                                 ></ol>
+                                <p
+                                    class="results-medal-gap"
+                                    id="results-medal-gap"
+                                    hidden
+                                ></p>
                                 <div
                                     class="results-ladder"
                                     id="results-ladder"
@@ -180,6 +185,28 @@
                             <p id="overlay-description" hidden></p>
                         </div>
                         <div class="modal-buttons">
+                            <div
+                                class="results-ranking"
+                                id="results-ranking"
+                                hidden
+                            >
+                                <span
+                                    data-icon="crown"
+                                    aria-hidden="true"
+                                ></span>
+                                <span class="results-ranking-copy">
+                                    <strong
+                                        id="results-ranking-title"
+                                    ></strong>
+                                    <small id="results-ranking-points"></small>
+                                </span>
+                                <span class="results-ranking-move">
+                                    <b id="results-ranking-rank"></b>
+                                    <small
+                                        id="results-ranking-change"
+                                    ></small>
+                                </span>
+                            </div>
                             <button
                                 class="primary"
                                 id="primary"
@@ -738,79 +765,165 @@
                                 </div>
                             </div>
                             <div class="menu-view-body">
-                                <div class="leaderboard-trail">
+                                <div
+                                    class="menu-tabs"
+                                    role="tablist"
+                                    aria-label="Leaderboard"
+                                >
                                     <button
                                         type="button"
-                                        class="leaderboard-step"
-                                        id="leaderboard-prev"
-                                        aria-label="Previous trail"
+                                        class="menu-tab"
+                                        role="tab"
+                                        id="leaderboard-tab-trails"
+                                        aria-controls="leaderboard-trails"
+                                        aria-selected="true"
+                                        data-icon-before="flag"
                                     >
-                                        <span
-                                            data-icon="arrow-left"
-                                            aria-hidden="true"
-                                        ></span>
+                                        TRAILS
                                     </button>
                                     <button
                                         type="button"
-                                        class="leaderboard-trail-copy"
-                                        id="leaderboard-trail-pick"
-                                        aria-expanded="false"
-                                        aria-controls="leaderboard-picker"
-                                        title="Choose a trail"
+                                        class="menu-tab"
+                                        role="tab"
+                                        id="leaderboard-tab-riders"
+                                        aria-controls="leaderboard-riders"
+                                        aria-selected="false"
+                                        data-icon-before="crown"
                                     >
-                                        <span
-                                            class="trail-number"
-                                            id="leaderboard-trail-number"
-                                            >01</span
-                                        >
-                                        <span class="trail-copy" aria-live="polite"
-                                            ><strong id="leaderboard-trail-name"
-                                                >THE ORCHARD</strong
-                                            ><small id="leaderboard-trail-meta"
-                                                >OFFICIAL TRAIL</small
-                                            ></span
-                                        >
-                                        <span
-                                            class="leaderboard-trail-chevron"
-                                            data-icon="chevron-down"
-                                            aria-hidden="true"
-                                        ></span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="leaderboard-step"
-                                        id="leaderboard-next"
-                                        aria-label="Next trail"
-                                    >
-                                        <span
-                                            data-icon="arrow-right"
-                                            aria-hidden="true"
-                                        ></span>
+                                        RIDERS
                                     </button>
                                 </div>
                                 <div
-                                    class="leaderboard-picker"
-                                    id="leaderboard-picker"
-                                    role="group"
-                                    aria-label="Choose a trail"
+                                    id="leaderboard-trails"
+                                    role="tabpanel"
+                                    aria-labelledby="leaderboard-tab-trails"
+                                >
+                                    <div class="leaderboard-trail">
+                                        <button
+                                            type="button"
+                                            class="leaderboard-step"
+                                            id="leaderboard-prev"
+                                            aria-label="Previous trail"
+                                        >
+                                            <span
+                                                data-icon="arrow-left"
+                                                aria-hidden="true"
+                                            ></span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="leaderboard-trail-copy"
+                                            id="leaderboard-trail-pick"
+                                            aria-expanded="false"
+                                            aria-controls="leaderboard-picker"
+                                            title="Choose a trail"
+                                        >
+                                            <span
+                                                class="trail-number"
+                                                id="leaderboard-trail-number"
+                                                >01</span
+                                            >
+                                            <span class="trail-copy" aria-live="polite"
+                                                ><strong id="leaderboard-trail-name"
+                                                    >THE ORCHARD</strong
+                                                ><small id="leaderboard-trail-meta"
+                                                    >OFFICIAL TRAIL</small
+                                                ></span
+                                            >
+                                            <span
+                                                class="leaderboard-trail-chevron"
+                                                data-icon="chevron-down"
+                                                aria-hidden="true"
+                                            ></span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="leaderboard-step"
+                                            id="leaderboard-next"
+                                            aria-label="Next trail"
+                                        >
+                                            <span
+                                                data-icon="arrow-right"
+                                                aria-hidden="true"
+                                            ></span>
+                                        </button>
+                                    </div>
+                                    <div
+                                        class="leaderboard-picker"
+                                        id="leaderboard-picker"
+                                        role="group"
+                                        aria-label="Choose a trail"
+                                        hidden
+                                    ></div>
+                                    <ol
+                                        class="leaderboard-list"
+                                        id="leaderboard-list"
+                                        aria-label="Fastest runs"
+                                    ></ol>
+                                    <p
+                                        class="load-game-help leaderboard-note"
+                                        id="leaderboard-note"
+                                        role="status"
+                                        hidden
+                                    ></p>
+                                    <p class="load-game-help leaderboard-help" id="leaderboard-help">
+                                        Each rider’s best time. Official and bonus
+                                        trails use the world board; custom trails and
+                                        offline play show runs from this device.
+                                    </p>
+                                </div>
+                                <div
+                                    id="leaderboard-riders"
+                                    role="tabpanel"
+                                    aria-labelledby="leaderboard-tab-riders"
                                     hidden
-                                ></div>
-                                <ol
-                                    class="leaderboard-list"
-                                    id="leaderboard-list"
-                                    aria-label="Fastest runs"
-                                ></ol>
-                                <p
-                                    class="load-game-help leaderboard-note"
-                                    id="leaderboard-note"
-                                    role="status"
-                                    hidden
-                                ></p>
-                                <p class="load-game-help leaderboard-help">
-                                    Each rider’s best time. Official and bonus
-                                    trails use the world board; custom trails and
-                                    offline play show runs from this device.
-                                </p>
+                                >
+                                    <div
+                                        class="setting-options ranking-sort"
+                                        style="--options: 2"
+                                        role="group"
+                                        aria-label="Rank riders by"
+                                    >
+                                        <button
+                                            type="button"
+                                            class="setting-option"
+                                            data-ranking-sort="points"
+                                            aria-pressed="true"
+                                        >
+                                            Points
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="setting-option"
+                                            data-ranking-sort="records"
+                                            aria-pressed="false"
+                                        >
+                                            Records
+                                        </button>
+                                    </div>
+                                    <p class="ranking-meta">
+                                        <span id="ranking-total">WORLD RANKING</span
+                                        ><span>OFFICIAL + BONUS TRAILS</span>
+                                    </p>
+                                    <ol
+                                        class="leaderboard-list"
+                                        id="ranking-list"
+                                        aria-label="Top riders"
+                                    ></ol>
+                                    <p
+                                        class="load-game-help leaderboard-note"
+                                        id="ranking-note"
+                                        role="status"
+                                        hidden
+                                    ></p>
+                                    <p class="load-game-help leaderboard-help">
+                                        On each official and bonus trail, the
+                                        world record scores 100 points and a
+                                        slower time fewer: half the record’s pace
+                                        scores 50. Records counts the trails a
+                                        rider holds the world record on.
+                                    </p>
+                                </div>
                                 <div class="action-bar" id="leaderboard-ride-bar" hidden>
                                     <button
                                         type="button"

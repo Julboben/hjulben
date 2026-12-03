@@ -21,7 +21,7 @@ It runs in the browser with no build step and no runtime dependencies, built wit
 - A ghost of your best run or the world's best, with split times at each apple, and the world rider just ahead of you to race
 - Replays of your own runs and of the best runs on the world board
 - Finished runs to share as a picture, with a link that dares a friend to race your ghost
-- A world leaderboard for online riders, who sign up with a passkey and get their progress back on any device
+- A world leaderboard for online riders, who sign up with a passkey and get their progress back on any device, and a world ranking of riders by points and records across every trail, with the points and places a new best wins shown on its results
 - Achievements for career milestones and stunts
 - Weather and a full day cycle on every trail: sun, fog, rain, snow, lightning and wind, from dawn to night, with a headlight for dark caves
 - Water to ride through: shallow fords slow the bike, deep water wipes the rider out

@@ -154,6 +154,124 @@ export function refreshOnlineBoard(trail, maxAge = REFRESH_MS) {
     });
 }
 
+// --- Riders ranking --------------------------------------------------------------
+// Every online rider ranked over the shipped trails, by points or by records
+// (see the riders ranking in netlify/functions/leaderboard.mjs).
+
+export const ONLINE_RANKING_EVENT = 'hjulben:online-ranking';
+/** @typedef {'points' | 'records'} RankingSort */
+
+const rankings = new Map();       // sort -> { riders, total, near, trails, viewer }
+const rankingFetched = new Map(); // sort -> timestamp of the last fetch that got an answer
+// When a fetch of either sort last failed. A server that can't be reached
+// can't give the other sort either, so switching shows that at once rather
+// than rows waiting to load, and doesn't ask again any sooner.
+let rankingFailedAt = 0;
+const rankingPending = new Set(); // sorts with a fetch in flight
+// Sorts a run posted here has moved the rider in since they were last asked
+// for, so the next look fetches them again, however young they are.
+const movedRankings = new Set();
+
+/** Fired on window when a rider's run takes them into the world top ten or to first place, detail { playerId, trail, rank }. */
+export const WORLD_TOP_EVENT = 'hjulben:world-top';
+/** How many riders the ranking's top, and the news about it, covers, as on the server. */
+export const WORLD_TOP = 10;
+
+/**
+ * How a new best moved the rider in the riders ranking by points (see the
+ * leaderboard's POST): their points, how many the run gained, their rank,
+ * the rank before it (null for a rider it put in the ranking) and how many
+ * riders are ranked.
+ * @typedef {{ points: number, gained: number, rank: number, was: number | null, total: number }} RankingMove
+ */
+
+/**
+ * The news in a move: 'first' for a rider who just reached first place,
+ * 'top' for one who just reached the top ten, otherwise null.
+ * @param {RankingMove} move
+ * @returns {'first' | 'top' | null}
+ */
+export function rankingNews({ rank, was }) {
+  if (rank === 1 && was !== 1) return 'first';
+  if (rank <= WORLD_TOP && (was === null || was > WORLD_TOP)) return 'top';
+  return null;
+}
+
+function toRiders(rows) {
+  return (Array.isArray(rows) ? rows : [])
+    .map(r => ({
+      name: cleanName(r.name) || null,
+      look: lookOf(r),
+      points: Number(r.points),
+      records: Number(r.records) || 0,
+      trails: Number(r.trails) || 0,
+      rank: Number(r.rank) || null,
+    }))
+    .filter(r => r.name && Number.isFinite(r.points));
+}
+
+/**
+ * How the ranking stands: 'loading' before its first answer, 'failed' when
+ * the server couldn't be reached last time (an older ranking may still be
+ * shown), otherwise 'ok'.
+ * @param {RankingSort} sort
+ * @returns {'loading' | 'failed' | 'ok'}
+ */
+export function rankingStatus(sort) {
+  if (rankingFailedAt > (rankingFetched.get(sort) ?? 0)) return 'failed';
+  return rankings.has(sort) ? 'ok' : 'loading';
+}
+
+/**
+ * The top riders, how many riders and shipped trails there are, and the
+ * active rider's row with the rows either side when it is below the top
+ * (empty when it isn't, or the ranking was fetched for someone else).
+ * @param {RankingSort} sort
+ * @returns {{ riders: ReturnType<typeof toRiders>, total: number, near: ReturnType<typeof toRiders>, trails: number } | null}
+ */
+export function cachedRanking(sort) {
+  const ranking = rankings.get(sort);
+  if (!ranking) return null;
+  return { ...ranking, near: ranking.viewer === (viewer()?.playerId ?? null) ? ranking.near : [] };
+}
+
+/**
+ * Fetches the ranking in the background unless it is younger than `maxAge`
+ * ms, or was fetched for another rider, or is already on its way. Fires
+ * ONLINE_RANKING_EVENT when the fetch settles.
+ * @param {RankingSort} sort
+ */
+export function refreshRanking(sort, maxAge = REFRESH_MS) {
+  if (typeof window === 'undefined' || rankingPending.has(sort)) return;
+  const rider = viewer();
+  const playerId = rider?.playerId ?? null;
+  const forSomeoneElse = rankings.has(sort) && rankings.get(sort).viewer !== playerId;
+  const since = forSomeoneElse ? rankingFailedAt : Math.max(rankingFetched.get(sort) ?? 0, rankingFailedAt);
+  const wait = forSomeoneElse || rankingStatus(sort) === 'failed' ? Math.min(RETRY_MS, maxAge) : maxAge;
+  if (Date.now() - since < wait && !movedRankings.has(sort)) return;
+  movedRankings.delete(sort);
+  rankingPending.add(sort);
+  fetch(`${API}?riders=${sort}`, {
+    headers: rider ? { authorization: 'Bearer ' + rider.token } : {},
+    signal: AbortSignal.timeout(5000),
+  })
+    .then(res => (res.ok ? res.json() : Promise.reject(res.status)))
+    .then(data => {
+      rankings.set(sort, {
+        riders: toRiders(data.riders), total: Number(data.total) || 0, near: toRiders(data.near),
+        trails: Number(data.trails) || 0, viewer: playerId,
+      });
+      rankingFetched.set(sort, Date.now());
+    })
+    .catch(() => { rankingFailedAt = Date.now(); })
+    .finally(() => {
+      rankingPending.delete(sort);
+      // Another rider may have taken over meanwhile, and their request was dropped.
+      if ((viewer()?.playerId ?? null) !== playerId) refreshRanking(sort);
+      window.dispatchEvent(new CustomEvent(ONLINE_RANKING_EVENT, { detail: { sort } }));
+    });
+}
+
 const worldGhosts = new Map();  // trailKey -> Promise<ghost | null>
 const settledGhosts = new Map(); // trailKey -> ghost | null, once its fetch has succeeded
 
@@ -263,7 +381,7 @@ export function fetchRiderGhost(trail, name, time) {
 
 /**
  * @typedef {{ inputs: number[][], seed: number, physics: number }} RunInputs
- * @typedef {{rank:number,total:number,time:number,best:number,improved:boolean,ahead?:{name:string,time:number,replay:boolean}|null,behind?:{name:string,time:number}|null}} Standing
+ * @typedef {{rank:number,total:number,time:number,best:number,improved:boolean,ahead?:{name:string,time:number,replay:boolean}|null,behind?:{name:string,time:number}|null,ranking?:RankingMove|null}} Standing
  */
 
 /**
@@ -303,6 +421,11 @@ export async function submitOnlineRun(trail, { look, token, playerId, run }) {
     if (standings && standings.playerId === playerId) standings.byTrail[trail] = { time: data.best, rank: data.rank, total: data.total };
     lastFetch.set(trail, Date.now());
     failed.delete(trail);
+    const move = data.ranking;
+    if (move) {
+      movedRankings.add('points').add('records');
+      if (rankingNews(move)) window.dispatchEvent(new CustomEvent(WORLD_TOP_EVENT, { detail: { playerId: playerId ?? null, trail, rank: move.rank } }));
+    }
     return data;
   } catch (_) {
     return { failed: true };

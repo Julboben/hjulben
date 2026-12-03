@@ -106,4 +106,49 @@ const standing = { rank: 1, total: 1, time: 1, best: 1, improved: true, runs: []
   assert.equal(items.has('hjulben-pending-runs-v1'), false, 'an empty queue takes no room');
 }
 
+// --- A new best's move in the world ranking -------------------------------------
+
+{
+  const tops = [];
+  window.addEventListener(board.WORLD_TOP_EVENT, event => tops.push(/** @type {CustomEvent} */ (event).detail));
+  const moved = (rank, was) => ({ ...standing, ranking: { points: 900, gained: 10, rank, was, total: 40 } });
+  for (const [rank, was] of [[12, 15], [10, 11], [8, 10], [3, null], [1, 2], [1, 1]]) {
+    answers.push({ status: 200, body: moved(rank, was) });
+    await board.submitOnlineRun(trail, { look, token: 't', playerId: 'p', run });
+  }
+  assert.deepEqual(tops.map(top => top.rank), [10, 3, 1], 'a run into the top ten, or to first place, is news');
+  assert.deepEqual(tops[0], { playerId: 'p', trail, rank: 10 });
+
+  // The ranking is fetched again on the next look after a run moved the rider, however young it is.
+  const fetched = () => new Promise(resolve => window.addEventListener(board.ONLINE_RANKING_EVENT, resolve, { once: true }));
+  calls.length = 0;
+  answers.push({ status: 200, body: { riders: [], total: 0, near: [], trails: 1 } });
+  let settled = fetched();
+  board.refreshRanking('points');
+  await settled;
+  board.refreshRanking('points');
+  assert.equal(calls.length, 1, 'a young ranking is not fetched again');
+  answers.push({ status: 200, body: moved(20, 25) });
+  await board.submitOnlineRun(trail, { look, token: 't', playerId: 'p', run });
+  answers.push({ status: 200, body: { riders: [], total: 0, near: [], trails: 1 } });
+  settled = fetched();
+  board.refreshRanking('points');
+  await settled;
+  assert.equal(calls.filter(call => call.url.includes('riders=')).length, 2, 'but is once a run has moved the rider');
+
+  // A rider who takes over while the ranking is on its way gets it fetched again, with their own rows.
+  calls.length = 0;
+  board.useBoardViewer(() => ({ playerId: 'a', token: 'ta' }));
+  answers.push({ status: 200, body: { riders: [], total: 0, near: [], trails: 1 } });
+  answers.push({ status: 200, body: { riders: [], total: 0, near: [], trails: 1 } });
+  settled = fetched();
+  board.refreshRanking('records');
+  board.useBoardViewer(() => ({ playerId: 'b', token: 'tb' }));
+  board.refreshRanking('records');
+  await settled;
+  await fetched();
+  assert.deepEqual(calls.map(call => call.auth), ['Bearer ta', 'Bearer tb'], 'the new rider\'s ranking follows the old one\'s');
+  board.useBoardViewer(() => null);
+}
+
 console.log('Pending run tests passed.');
