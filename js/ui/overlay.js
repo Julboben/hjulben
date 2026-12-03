@@ -338,10 +338,6 @@ export function createOverlay({ onDismiss, onCard } = {}) {
       : result.bonus
         ? "BONUS TRAIL COMPLETED"
         : "CUSTOM TRAIL COMPLETED";
-    const sideNote = result.official
-      ? ""
-      : (result.bonus ? "Bonus" : "Custom") +
-        " trails do not affect career progression.";
     $("overlay-title").textContent =
       record && previousBest !== null ? "New Best!" : "Goal Reached!";
     const author = normalizeAuthor(result.author);
@@ -370,15 +366,18 @@ export function createOverlay({ onDismiss, onCard } = {}) {
         : medals && medal !== "gold"
           ? MEDALS[MEDALS.indexOf(medal) - 1]
           : null;
-    $("overlay-description").textContent = next
-      ? "Shave " +
-        (Math.ceil((time - medals[next]) * 10 - 1e-9) / 10).toFixed(1) +
-        "s for " +
-        next +
-        "." +
-        (sideNote ? " " + sideNote : "")
-      : sideNote;
-    $("overlay-description").hidden = !$("overlay-description").textContent;
+    // Under the medal times: how far the run was from the next medal, rounded
+    // up so shaving that much is sure to win it.
+    const gap = next ? (Math.ceil((time - medals[next]) * 10 - 1e-9) / 10).toFixed(1) + "s" : "";
+    const gapText = $("results-medal-gap");
+    gapText.hidden = !next;
+    if (next) {
+      const seconds = document.createElement("b");
+      seconds.dataset.medal = next;
+      seconds.textContent = gap;
+      gapText.replaceChildren(seconds, " FROM " + next.toUpperCase());
+    }
+    $("overlay-description").hidden = true;
     $("primary-label").textContent = result.primaryLabel;
     setResultKeys(result.keys);
     $("pause-overlay").hidden = true;
@@ -392,6 +391,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
         (record ? " New best time." : "") +
         (standing && !result.worldPending ? " " + standingSpeech(standing, "local") : "") +
         (medal ? " " + medal + " medal." : "") +
+        (next ? " " + gap + " from " + next + "." : "") +
         (author ? " Trail by " + author + "." : ""),
     );
   }
