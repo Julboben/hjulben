@@ -442,7 +442,7 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   assert.equal((await call(leaderboard, '/api/leaderboard?mine=1', { method: 'GET' })).status, 401, 'standings need a signed-in rider');
   const mine = await call(leaderboard, '/api/leaderboard?mine=1', { method: 'GET', token: racer.token });
   assert.deepEqual(Object.keys(mine.body.standings), [firstKey]);
-  assert.deepEqual({ ...mine.body.standings[firstKey], time: undefined }, { rank: 10, total: 12, time: undefined });
+  assert.deepEqual({ ...mine.body.standings[firstKey], time: undefined }, { rank: 10, total: 12, record: false, time: undefined });
   assert.deepEqual((await board(firstKey, racer.token)).body.near, [], 'a rider tenth on the board has no rows below the top');
 
   // A run that moves up within the top ten pushes nobody out.
@@ -667,6 +667,60 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   await sql`delete from players where name_key like 'top%' or name_key = 'lead'`;
   await sql`delete from runs`;
   await sql`delete from notifications`;
+}
+
+// --- The record holder's curls -------------------------------------------------
+
+{
+  // The Bonny Tyler's record holder is shown with glimmering curls, and
+  // anyone else in the plain ones, whatever they saved (see recordLook).
+  const bonny = loadCatalogTrails('bonus').find(entry => entry.id === 'bonus:the-bonny-tyler');
+  const bonnyKey = `${bonny.id}@${trailHash(bonny.trail)}`;
+  const { body: first } = await registerRider('Hairspray', createAuthenticator(), 'female');
+  const { body: second } = await registerRider('Lacquer', createAuthenticator(), 'female');
+  const curled = { ...legacyLook('female'), hair: 'big-curls' };
+  const sprayed = { ...curled, hair: 'hairspray' };
+  const ids = {};
+  for (const [name, look] of [['Hairspray', curled], ['Lacquer', sprayed]]) {
+    ids[name] = (await sql`select id from players where name = ${name}`)[0].id;
+    await sql`update players set look = ${JSON.stringify(look)}::jsonb where id = ${ids[name]}`;
+  }
+  // The same time: the first to set it holds the record.
+  await sql`insert into runs (trail, player_id, rider, look, time_ms, replay, updated_at) values
+    (${bonnyKey}, ${ids.Hairspray}, 'female', ${JSON.stringify(curled)}::jsonb, 50000, '{}'::jsonb, now() - interval '1 day'),
+    (${bonnyKey}, ${ids.Lacquer}, 'female', ${JSON.stringify(sprayed)}::jsonb, 50000, '{}'::jsonb, now())`;
+  const hairOn = async () => Object.fromEntries((await board(bonnyKey)).body.runs.map(row => [row.name, row.look.hair]));
+  const ghostHair = async name =>
+    (await call(leaderboard, `/api/leaderboard?ghost=1&name=${name}&trail=${encodeURIComponent(bonnyKey)}`, { method: 'GET' })).body.ghost.look.hair;
+  const rankedHair = async (name, token) => {
+    const { body } = await call(leaderboard, '/api/leaderboard?riders=points', { method: 'GET', token });
+    return [...body.riders, ...body.near].find(row => row.name === name).look.hair;
+  };
+  const holds = async token => (await call(leaderboard, '/api/leaderboard?mine=1', { method: 'GET', token })).body.standings[bonnyKey].record;
+  assert.deepEqual(await hairOn(), { Hairspray: 'hairspray', Lacquer: 'big-curls' }, 'a tie keeps the record, and the shine, with the first');
+  assert.equal(await ghostHair('Hairspray'), 'hairspray');
+  assert.equal(await ghostHair('Lacquer'), 'big-curls', 'a look sent glimmering shows plain on anyone else');
+  assert.equal(await rankedHair('Hairspray', first.token), 'hairspray');
+  assert.equal(await rankedHair('Lacquer', second.token), 'big-curls', 'the riders ranking shows the look the same way');
+  assert.equal(await holds(first.token), true);
+  assert.equal(await holds(second.token), false, 'a tied time holds no record');
+
+  // Beating it takes the record, and the shine.
+  await sql`update runs set time_ms = 49000, updated_at = now() where trail = ${bonnyKey} and player_id = ${ids.Lacquer}`;
+  assert.deepEqual(await hairOn(), { Lacquer: 'hairspray', Hairspray: 'big-curls' });
+  assert.equal(await ghostHair('Hairspray'), 'big-curls');
+  assert.equal(await holds(first.token), false);
+  assert.equal(await holds(second.token), true);
+
+  // A posted run says whether the rider holds its trail's record after it.
+  await sql`update runs set time_ms = 90000 where trail = ${firstKey}`;
+  const taken = await submit({ body: { trail: firstKey, look: curled, run: run() }, token: first.token });
+  assert.equal(taken.status, 200);
+  assert.equal(taken.body.record, true);
+  assert.equal(taken.body.runs.find(row => row.name === 'Hairspray').look.hair, 'big-curls', 'a record elsewhere brings no shine');
+  await sql`insert into runs (trail, player_id, rider, time_ms) values (${firstKey}, ${ids.Lacquer}, 'female', 1000)`;
+  assert.equal((await submit({ body: { trail: firstKey, run: run() }, token: first.token })).body.record, false);
+  await sql`delete from players where id in (${ids.Hairspray}, ${ids.Lacquer})`;
 }
 
 // --- Rate limits ----------------------------------------------------------------

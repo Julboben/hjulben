@@ -1,13 +1,16 @@
 // Online leaderboard API.
 //   GET  /api/leaderboard?trail=ID              (Bearer token optional)  -> { runs, total, near }
 //   GET  /api/leaderboard?trail=ID&ghost=1[&name=NAME]                   -> { ghost: { name, look, rider, replay } | null }
-//   GET  /api/leaderboard?mine=1                (Bearer token)           -> { standings: { [trail]: { time, rank, total } } }
+//   GET  /api/leaderboard?mine=1                (Bearer token)           -> { standings: { [trail]: { time, rank, total, record } } }
 //   GET  /api/leaderboard?riders=points|records (Bearer token optional)  -> { riders, total, near, trails }
-//   POST /api/leaderboard  { trail, look, run }  (Bearer token)     -> { rank, total, time, best, improved, ahead, behind, runs, near, ranking }
+//   POST /api/leaderboard  { trail, look, run }  (Bearer token)     -> { rank, total, time, best, improved, record, ahead, behind, runs, near, ranking }
 // `runs` is the top of the board, `total` how many riders it has, and `near`
 // the signed-in player's row with the rows either side of it, when it is
 // below the top. Each row has its `rank`, shared by riders on the same time,
-// and `replay`, whether it can be watched (imported times can't).
+// and `replay`, whether it can be watched (imported times can't). `record`
+// is whether the player holds the trail's world record: theirs is the time
+// nobody has beaten, set first if others tie it. Every look is shown as
+// shownLook says, so only The Bonny Tyler's record holder has glimmering curls.
 // The riders ranking scores every rider over the shipped trails as they are
 // now (`trails` of them): on each trail they have a time on, 100 points for
 // the world record and fewer the slower they were, 100 × record ÷ their time.
@@ -26,7 +29,7 @@ import { db } from '../lib/db.mjs';
 import { HttpError, json, respond, readBody, requireSession, optionalPlayer, renewedToken } from '../lib/auth.mjs';
 import { TRAIL_RE, verifyRun } from '../lib/verify-run.mjs';
 import { shippedTrailKeys } from '../lib/shipped-trails.mjs';
-import { lookOf, legacyRider, playerLook } from '../lib/looks.mjs';
+import { legacyRider, playerLook, recordHolder, shownLook } from '../lib/looks.mjs';
 import { rateLimit } from '../lib/rate-limit.mjs';
 
 const TOP = 10;
@@ -36,8 +39,9 @@ const SUBMITS_PER_MINUTE = 12;
 /**
  * The top of a trail's board and, for a signed-in player below it, their row
  * with the rows either side, in one query so a board costs one round trip.
+ * `holder` is who holds the record that changes their look (recordHolder).
  */
-async function board(sql, trail, playerId = null) {
+async function board(sql, trail, holder, playerId = null) {
   const rows = await sql`
     with ranked as (
       select p.name, r.player_id, r.rider, r.look, r.time_ms, r.updated_at, r.replay is not null as replay,
@@ -51,7 +55,7 @@ async function board(sql, trail, playerId = null) {
     where place <= ${TOP} or place between (select place from mine) - 1 and (select place from mine) + 1
     order by place`;
   const row = r => ({
-    name: r.name, rider: r.rider, look: lookOf(r), time: r.time_ms / 1000, date: new Date(r.updated_at).getTime(),
+    name: r.name, rider: r.rider, look: shownLook(r, r.player_id, holder), time: r.time_ms / 1000, date: new Date(r.updated_at).getTime(),
     rank: r.rank, replay: r.replay,
   });
   return {
@@ -65,10 +69,10 @@ async function board(sql, trail, playerId = null) {
  * The top riders over every shipped trail, ranked by points or by records,
  * and for a signed-in player below the top, their row with the rows either
  * side, as on a trail's board. A record is held as on the board: a tie keeps
- * the older run first.
+ * the older run first. `holder` as for board.
  * @param {'points' | 'records'} sort
  */
-async function riders(sql, keys, sort, playerId = null) {
+async function riders(sql, keys, sort, holder, playerId = null) {
   const byRecords = sort === 'records';
   const rows = await sql`
     with board as (
@@ -92,7 +96,7 @@ async function riders(sql, keys, sort, playerId = null) {
     select * from ranked
     where place <= ${TOP} or place between (select place from mine) - 1 and (select place from mine) + 1
     order by place`;
-  const row = r => ({ name: r.name, rider: r.rider, look: lookOf(r), points: r.points, records: r.records, trails: r.trails, rank: r.rank });
+  const row = r => ({ name: r.name, rider: r.rider, look: shownLook(r, r.player_id, holder), points: r.points, records: r.records, trails: r.trails, rank: r.rank });
   return {
     riders: rows.filter(r => r.place <= TOP).map(row),
     total: rows[0]?.total ?? 0,
@@ -177,47 +181,56 @@ const toMove = row => row.points === null ? null : {
   rank: row.rank, was: row.was_rank, total: row.total,
 };
 
-/** The player's place on every trail they have a time on, for the trail picker. */
+/**
+ * The player's place on every trail they have a time on, for the trail
+ * picker, and whether they hold its world record.
+ */
 async function standings(sql, playerId) {
   const rows = await sql`
-    select trail, time_ms, rank, total from (
+    select trail, time_ms, rank, total, place = 1 as record from (
       select trail, player_id, time_ms,
         rank() over (partition by trail order by time_ms)::int as rank,
+        row_number() over (partition by trail order by time_ms, updated_at)::int as place,
         count(*) over (partition by trail)::int as total
       from runs
       where trail in (select trail from runs where player_id = ${playerId})
     ) ranked
     where player_id = ${playerId}`;
-  return Object.fromEntries(rows.map(r => [r.trail, { time: r.time_ms / 1000, rank: r.rank, total: r.total }]));
+  return Object.fromEntries(rows.map(r => [r.trail, { time: r.time_ms / 1000, rank: r.rank, total: r.total, record: r.record }]));
 }
 
 async function list(req) {
   const params = new URL(req.url).searchParams;
   if (params.has('mine')) return json({ standings: await standings(await db(), requireSession(req).player) });
+  const { origin } = new URL(req.url);
   if (params.has('riders')) {
     const sort = params.get('riders');
     if (sort !== 'points' && sort !== 'records') throw new HttpError(400, 'bad sort');
-    const keys = await shippedTrailKeys(new URL(req.url).origin);
-    return json(await riders(await db(), keys, sort, optionalPlayer(req)));
+    const sql = await db();
+    const keys = await shippedTrailKeys(origin);
+    return json(await riders(sql, keys, sort, await recordHolder(sql, origin), optionalPlayer(req)));
   }
   const trail = params.get('trail') ?? '';
   if (!TRAIL_RE.test(trail)) throw new HttpError(400, 'bad trail');
-  if (params.has('ghost')) return json({ ghost: await ghost(await db(), trail, params.get('name')) });
-  return json(await board(await db(), trail, optionalPlayer(req)));
+  const sql = await db();
+  const holder = await recordHolder(sql, origin);
+  if (params.has('ghost')) return json({ ghost: await ghost(sql, trail, params.get('name'), holder) });
+  return json(await board(sql, trail, holder, optionalPlayer(req)));
 }
 
 /**
  * A rider's run with its replay, to watch or race: the named rider's, or
- * else the fastest that has one (imported times have none), for the World ghost.
+ * else the fastest that has one (imported times have none), for the World
+ * ghost. `holder` as for board.
  */
-async function ghost(sql, trail, name) {
+async function ghost(sql, trail, name, holder) {
   const [row] = await sql`
-    select p.name, r.rider, r.look, r.replay
+    select p.name, r.player_id, r.rider, r.look, r.replay
     from runs r join players p on p.id = r.player_id
     where r.trail = ${trail} and r.replay is not null and (${name}::text is null or p.name = ${name})
     order by r.time_ms asc, r.updated_at asc
     limit 1`;
-  return row ? { name: row.name, rider: row.rider, look: lookOf(row), replay: row.replay } : null;
+  return row ? { name: row.name, rider: row.rider, look: shownLook(row, row.player_id, holder), replay: row.replay } : null;
 }
 
 async function submit(req) {
@@ -281,9 +294,10 @@ async function submit(req) {
     rankingMove(sql, keys, trail, playerId, player.name),
   ]);
 
-  const [{ rank, ahead, behind }] = await sql`
+  const [{ rank, record, ahead, behind }] = await sql`
     select
       (select count(*) from runs where trail = ${trail} and time_ms < ${best.time_ms})::int + 1 as rank,
+      (select player_id from runs where trail = ${trail} order by time_ms, updated_at limit 1) = ${playerId} as record,
       (select json_build_object('name', p.name, 'time_ms', r.time_ms, 'replay', r.replay is not null,
                 'rank', (select count(*) from runs f where f.trail = r.trail and f.time_ms < r.time_ms) + 1)
          from runs r join players p on p.id = r.player_id
@@ -317,11 +331,12 @@ async function submit(req) {
     best: best.time_ms / 1000,
     // A run that only ties the row's time changes nothing on the board.
     improved: !previous || timeMs < previous.time_ms,
+    record,
     // The rider to chase, and whether their run can be raced as a ghost.
     ahead: ahead && { ...rival(ahead), replay: ahead.replay },
     behind: rival(behind),
     // The board as it stands after this run, with `total`.
-    ...await board(sql, trail, playerId),
+    ...await board(sql, trail, await recordHolder(sql, new URL(req.url).origin), playerId),
     ranking: toMove(move),
     token: renewedToken(session),
   });

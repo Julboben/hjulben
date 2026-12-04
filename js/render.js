@@ -1055,7 +1055,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     drawProps("front", full, glowMask.art, area);
     if (hair) hair.draw(glowMask.tools.pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look));
     glowMask.art.drawBike(bikeDrawing(ride, look, flipVisual, state));
-    if (ride.ragdoll) glowMask.art.drawRagdoll(ride.ragdoll, look, riderWet);
+    if (ride.ragdoll) glowMask.art.drawRagdoll(ride.ragdoll, look, riderWet, riderGlimmer());
     const context = glowLayer.context;
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.globalCompositeOperation = "destination-out";
@@ -1224,7 +1224,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (hair)
       hair.draw(xrayRider.tools.pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look));
     xrayRider.art.drawBike(bikeDrawing(ride, look, flipVisual, state));
-    if (ride.ragdoll) xrayRider.art.drawRagdoll(ride.ragdoll, look, riderWet);
+    if (ride.ragdoll) xrayRider.art.drawRagdoll(ride.ragdoll, look, riderWet, riderGlimmer());
 
     const context = xrayRider.context;
     context.setTransform(1, 0, 0, 1, 0, 0);
@@ -1488,7 +1488,13 @@ export function createRenderer(canvas, { still = false } = {}) {
       squish: wheelSquish,
       foot: feet.get(ride) ?? null,
       wet: riderWet,
+      glimmer: riderGlimmer(),
     };
+  }
+
+  /** The moment of a glimmering cut (see drawBareHead): the scene's clock, held still with reduced motion. */
+  function riderGlimmer() {
+    return reducedMotion ? null : sceneClock / 1000;
   }
 
   /** The player's look as worn, wet where the effects say they are. */
@@ -1549,8 +1555,9 @@ export function createRenderer(canvas, { still = false } = {}) {
       leanVisual: ghost.leanVisual,
       look,
       foot: feet.get(ghost) ?? null,
+      glimmer: riderGlimmer(),
     });
-    if (ghost.ragdoll) gameArt.drawRagdoll(ghost.ragdoll, look);
+    if (ghost.ragdoll) gameArt.drawRagdoll(ghost.ragdoll, look, null, riderGlimmer());
     ctx.globalAlpha = 1;
   }
 
@@ -2282,7 +2289,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (hair) hair.draw(pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look));
     drawBike(ride, look, flipVisual, ride.ragdoll ? "ragdoll" : state);
     if (debug) drawPhysicsOverlay(ride.vehicle, ride);
-    if (ride.ragdoll) gameArt.drawRagdoll(ride.ragdoll, look, riderWet);
+    if (ride.ragdoll) gameArt.drawRagdoll(ride.ragdoll, look, riderWet, riderGlimmer());
     // Water props in front are drawn before the water, so what is under the
     // surface looks wet.
     drawProps("front", full, gameArt, null, true);
@@ -2352,12 +2359,13 @@ export function createRenderer(canvas, { still = false } = {}) {
    * own: no trail, props, shadow, weather or lighting. `backdrop` paints first,
    * in world units, given the view (`x`, `y`, `width`, `height`); without one
    * the rest of the canvas stays transparent. `dark` turns the room's lights
-   * off, leaving the bike's headlight and tail light to light it.
+   * off, leaving the bike's headlight and tail light to light it. `glimmer`
+   * is the moment of a glimmering cut (see drawBareHead), or null to hold it still.
    * @param {{ ride: any, look?: import('./cosmetics.js').Look | null, view: { x: number, y: number },
    *   backdrop?: ((ctx: CanvasRenderingContext2D, view: { x: number, y: number, width: number, height: number }) => void) | null,
-   *   dark?: boolean }} frame
+   *   dark?: boolean, glimmer?: number | null }} frame
    */
-  function drawFigure({ ride, look = null, view, backdrop = null, dark = false }) {
+  function drawFigure({ ride, look = null, view, backdrop = null, dark = false, glimmer = null }) {
     const worldToDevice = pixelScale / ART_PIXEL;
     cameraX = Math.round(view.x * worldToDevice) / worldToDevice;
     cameraY = Math.round(view.y * worldToDevice) / worldToDevice;
@@ -2377,7 +2385,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     const lit = headlights;
     // In the dark the bike's lights are on, whatever the setting.
     if (dark) headlights = true;
-    gameArt.drawBike(bikeDrawing(ride, look, flipVisual, "ready"));
+    gameArt.drawBike({ ...bikeDrawing(ride, look, flipVisual, "ready"), glimmer });
     headlights = lit;
     if (dark) lighting.drawDark(ctx, { ride, look, cameraX, cameraY, width: W, height: H, flip: flipVisual });
     ctx.restore();

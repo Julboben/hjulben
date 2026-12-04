@@ -79,7 +79,8 @@ function previewPlace(dx, dy) {
  * 'head', 'outfit', 'bike' or 'full' (the big preview). `dark` turns the
  * garage lights off, to show the bike's lights, `room` is what the
  * rider's career has put in the garage (see garageRoom in state.js), and
- * `time` brings it to life at that moment (see drawGarage).
+ * `time` brings it to life at that moment (see drawGarage), glimmering hair
+ * and all; without one, or with reduced motion, it holds still.
  * @param {HTMLCanvasElement} target
  * @param {any} look
  * @param {string} [view]
@@ -92,7 +93,7 @@ export function drawLook(target, look, view = 'full', { dark = false, room = nul
   const { ride, x, y, backdrop } = posed();
   const frame = SWATCH_VIEWS[view] ?? SWATCH_VIEWS.full;
   return drawFigure(target, {
-    ride, look, backdrop: backdrop(room, time, dark), dark,
+    ride, look, backdrop: backdrop(room, time, dark), dark, glimmer: still.matches ? null : time?.seconds ?? null,
     width: frame.width, height: frame.height,
     focus: { x: x + frame.dx * ride.facing, y: y + frame.dy }, anchor: [0.5, 0.5]
   });
@@ -169,17 +170,19 @@ function radio(className, checked, label) {
  *   isNew?: (slot: string, id: string) => boolean,
  *   onSeen?: (keys: string[]) => void,
  *   room?: () => import('../garage-backdrop.js').GarageRoom | null,
- *   onPet?: () => void
+ *   onPet?: () => void,
+ *   worn?: (look: any) => any
  * }} hooks  `owns` says which items the rider may wear; locked items are
  *   shown but cannot be picked, with `hint` saying what unlocks them.
  *   `isNew` marks items just won with a NEW tag, and their part's tab with a
  *   dot until it is opened; `onSeen` gets the new items ('slot:id') of each
  *   part as it is shown. `room` furnishes the garage in the big preview,
- *   and `onPet` hears Coda being petted there, to woof.
+ *   and `onPet` hears Coda being petted there, to woof. `worn` is a look
+ *   as the rider is drawn in it (see wornLook in state.js).
  */
 export function createCustomizer(root, {
   paint, previewKey, onChange = () => {}, owns = isDefaultItem, hint = () => '', isNew = () => false, onSeen = () => {},
-  room = () => null, onPet = () => {}
+  room = () => null, onPet = () => {}, worn = look => look
 }) {
   let look = { ...DEFAULT_LOOK };
   // The looks to step back and forward through, since the customizer opened.
@@ -341,7 +344,8 @@ export function createCustomizer(root, {
     onChange({ ...look });
   }
 
-  function paintLook(target, shown, view) {
+  function paintLook(target, look, view) {
+    const shown = worn(look);
     paint(target, previewKey('look', view, lookKey(shown)), image => drawLook(image, shown, view));
   }
 
@@ -355,7 +359,7 @@ export function createCustomizer(root, {
     drawnAt = stamp;
     const petted = pettedAt === null || stamp - pettedAt > CODA_HAPPY * 1000 ? null : still.matches ? 0 : (stamp - pettedAt) / 1000;
     const seconds = still.matches ? 0 : (stamp - shownAt) / 1000;
-    drawLook(preview, look, 'full', { dark, room: furnished, time: { seconds, petted } });
+    drawLook(preview, worn(look), 'full', { dark, room: furnished, time: { seconds, petted } });
   }
 
   function animate(stamp) {

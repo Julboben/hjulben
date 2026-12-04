@@ -2422,7 +2422,8 @@ const HEADWEAR_COLORS = {
   d: "#9c2f26",
 };
 
-// Hair that still shows under headwear; the rest is tucked under it.
+// Hair that still shows whole under headwear; the rest is tucked under it,
+// or spills out below it (HAIR_SPILLS).
 const HAIR_UNDER_HEADWEAR = new Set(["mullet"]);
 
 /** Whether a helmet shape is headwear worn over the bare head (see HEADWEAR). */
@@ -2445,25 +2446,28 @@ function drawHeadwear(rect, shape, colors) {
 /**
  * The rider's head as `parts` (lookParts) wears it, centred on (0, 0) and
  * facing right: bare, or under its helmet. `loose` draws a knocked-off
- * helmet on its own, without the head headwear sits on.
+ * helmet on its own, without the head headwear sits on. `glimmer` is the
+ * moment of a glimmering cut (see drawBareHead).
  */
-function drawRiderHead(rect, parts, colors, { bare = !parts.helmet, loose = false } = {}) {
+function drawRiderHead(rect, parts, colors, { bare = !parts.helmet, loose = false, glimmer = null } = {}) {
   const shape = parts.shapes.helmet;
   if (bare) {
-    drawBareHead(rect, colors, parts.hair, parts.face);
+    drawBareHead(rect, colors, parts.hair, parts.face, glimmer);
     drawFaceWear(rect, parts.faceWear);
   } else if (shape === "mx") {
+    if (!loose) drawHairSpill(rect, colors, parts.hair, glimmer);
     drawMxHelmet(rect, colors);
     drawHelmetBeads(rect, parts.wet?.head);
   } else if (isHeadwear(shape)) {
     if (!loose) {
       const { extra } = parts.hair;
-      const hair = extra && !HAIR_UNDER_HEADWEAR.has(extra) ? { ...parts.hair, extra: null } : parts.hair;
-      drawBareHead(rect, colors, hair, parts.face);
+      const hair = extra && !HAIR_UNDER_HEADWEAR.has(extra) ? { ...parts.hair, extra: HAIR_SPILLS[extra] ?? null } : parts.hair;
+      drawBareHead(rect, colors, hair, parts.face, glimmer);
       drawFaceWear(rect, parts.faceWear);
     }
     drawHeadwear(rect, shape, colors);
   } else {
+    if (!loose) drawHairSpill(rect, colors, parts.hair, glimmer);
     drawHelmetShell(rect, colors);
     drawHelmetBeads(rect, parts.wet?.head);
   }
@@ -2562,7 +2566,31 @@ const HAIR_EXTRAS = {
   },
   // Short on top, long at the back, down over the collar.
   mullet: { x: -4, y: -2, rows: ["Oh ", "Ohh", "Ohh", "Ohd", "Odd", " OO"] },
+  // The mane's curls as they spill out under a helmet or hat: falling from
+  // under its back to the shoulders, the top climbing to it in two curls.
+  "mane-spill": {
+    x: -8,
+    y: -4,
+    rows: [
+      "    OO",
+      "   OdO",
+      "   OLhOOOOOOO",
+      " OOhhdhhO",
+      "OhLhhLhhO",
+      "OhhdhhdhO",
+      "OhhhhhhO",
+      " OhhdhhO",
+      " OhhhhOO",
+      "  OhhOhhO",
+      "   OO OO",
+    ],
+  },
 };
+
+// What of a cut's extra still shows under any helmet or hat (see
+// HAIR_EXTRAS); without one, it is tucked under. Headwear leaves the
+// mullet whole (HAIR_UNDER_HEADWEAR).
+const HAIR_SPILLS = { mane: "mane-spill" };
 
 // The rider's bare head facing right: the face with its outline, ear, eye,
 // nose, mouth, a soft temple brow (`B`, skinShade or skinLight by face.lips),
@@ -2650,8 +2678,10 @@ export const hasBeardArt = (shape) => Object.hasOwn(BEARDS, shape);
  * drawHelmetShell. `hair` is the cut from lookParts: its cap (HAIR_CAPS),
  * any extra hair over it (HAIR_EXTRAS) and its beard (BEARDS); `face` sets
  * whether the temple catches a highlight (`lips: true`) or a soft brow shade.
+ * A cut with `glimmer` glimmers at `glimmer` seconds (see drawGlimmer), or
+ * at a still moment of it when that is null.
  */
-export function drawBareHead(rect, colors, hair, face = null) {
+export function drawBareHead(rect, colors, hair, face = null, glimmer = null) {
   const { cap = "short", extra = null, beard = null } = hair ?? {};
   const palette = {
     O: RIDER_OUTLINE,
@@ -2670,14 +2700,112 @@ export function drawBareHead(rect, colors, hair, face = null) {
   if (hairCap) drawPixelRows(rect, hairCap.x, -8, hairCap.rows, palette);
   if (BEARDS[beard]) drawPixelRows(rect, -6, -8, BEARDS[beard], palette);
 
+  drawHairExtra(rect, colors, extra);
+  if (hair?.glimmer) drawGlimmer(rect, colors, hairPixels(cap, extra, beard), glimmer ?? GLIMMER_STILL);
+}
+
+/** More hair over the head (HAIR_EXTRAS), in drawBareHead's units. */
+function drawHairExtra(rect, colors, extra) {
   const more = HAIR_EXTRAS[extra];
-  if (more)
-    drawPixelRows(rect, more.x * 2, more.y * 2, more.rows, {
-      O: RIDER_OUTLINE,
-      h: colors.hair,
-      L: colors.hairLight,
-      d: colors.hairShade,
+  if (!more) return;
+  drawPixelRows(rect, more.x * 2, more.y * 2, more.rows, {
+    O: RIDER_OUTLINE,
+    h: colors.hair,
+    L: colors.hairLight,
+    d: colors.hairShade,
+  });
+}
+
+/**
+ * The curls of `hair`'s extra that spill out under a helmet (HAIR_SPILLS),
+ * drawn before it, glimmering as drawBareHead's do.
+ */
+function drawHairSpill(rect, colors, hair, glimmer) {
+  const spill = HAIR_SPILLS[hair.extra];
+  if (!spill) return;
+  drawHairExtra(rect, colors, spill);
+  if (hair.glimmer) drawGlimmer(rect, colors, hairPixels(null, spill, null), glimmer ?? GLIMMER_STILL);
+}
+
+// Hair held in place by a world record's worth of hairspray (a cut's
+// `glimmer`): every GLIMMER_SWEEP + GLIMMER_REST seconds a shine sweeps over
+// it from the front of the crown to the ends, stepping each hair pixel up a
+// tone, with a sparkle on the crown as it leaves, one at the ends after it,
+// and one somewhere between sweeps. GLIMMER_STILL is the moment shown where
+// nothing moves: the shine on the crown and its sparkle at its brightest.
+const GLIMMER_SWEEP = 1.1;
+const GLIMMER_REST = 1.9;
+const GLIMMER_STILL = 0.62;
+const GLIMMER_SPARKLE = 0.55;
+const GLIMMER_WHITE = "#fffdf2";
+
+const hairPixelCache = new Map();
+
+/**
+ * The hair pixels of a bare head with this cut, as drawBareHead layers it,
+ * in art pixels from the head's centre: each with its tone (0 shade, 1 hair,
+ * 2 highlight), in rows from the top. Whatever a later layer draws over a
+ * pixel (an outline, a face) takes it out of the hair.
+ */
+function hairPixels(cap, extra, beard) {
+  const key = `${cap}|${extra}|${beard}`;
+  if (hairPixelCache.has(key)) return hairPixelCache.get(key);
+  const grid = new Map();
+  const layer = (x, y, rows, tones) =>
+    rows.forEach((row, r) => {
+      [...row].forEach((char, c) => {
+        if (char !== " ") grid.set(`${x + c},${y + r}`, tones[char] ?? null);
+      });
     });
+  const capTones = { H: 1, h: 2, b: 0 };
+  const hairCap = HAIR_CAPS[cap];
+  if (hairCap) layer(hairCap.x / 2, -4, hairCap.rows, capTones);
+  if (BEARDS[beard]) layer(-3, -4, BEARDS[beard], capTones);
+  const more = HAIR_EXTRAS[extra];
+  if (more) layer(more.x, more.y, more.rows, { h: 1, L: 2, d: 0 });
+  const pixels = [...grid]
+    .filter(([, tone]) => tone !== null)
+    .map(([at, tone]) => {
+      const [x, y] = at.split(",").map(Number);
+      return { x, y, tone };
+    })
+    .sort((a, b) => a.y - b.y || a.x - b.x);
+  hairPixelCache.set(key, pixels);
+  return pixels;
+}
+
+/** The glimmer over `pixels` (see hairPixels) at `seconds`, in drawBareHead's units. */
+function drawGlimmer(rect, colors, pixels, seconds) {
+  const cycle = GLIMMER_SWEEP + GLIMMER_REST;
+  const phase = seconds % cycle;
+  const dot = (x, y, color) => rect(x * 2, y * 2, 2, 2, color);
+  if (phase <= GLIMMER_SWEEP) {
+    // A band along x - y/2, so it slants with the mane as it falls back.
+    const front = 20 - (phase / GLIMMER_SWEEP) * 34;
+    const lifted = [colors.hair, colors.hairLight, mixHex(colors.hairLight, GLIMMER_WHITE, 0.55)];
+    for (const pixel of pixels) {
+      if (Math.abs(pixel.x - pixel.y / 2 - front) < 1.5) dot(pixel.x, pixel.y, lifted[pixel.tone]);
+    }
+  }
+  const spots = pixels.filter((pixel) => pixel.tone === 2);
+  if (!spots.length) return;
+  const crown = spots.reduce((best, spot) => (spot.y < best.y || (spot.y === best.y && spot.x > best.x) ? spot : best));
+  const ends = spots.reduce((best, spot) => (spot.y > best.y ? spot : best));
+  // Between sweeps the sparkle moves on each cycle, by a hash of its number.
+  const between = spots[((Math.floor(seconds / cycle) * 5 + 2) * 2654435761 >>> 0) % spots.length];
+  const glow = mixHex(colors.hairLight, GLIMMER_WHITE, 0.6);
+  for (const [spot, start] of [[crown, 0.35], [ends, 1], [between, 1.9]]) {
+    const age = (phase - start) / GLIMMER_SPARKLE;
+    if (age < 0 || age >= 1) continue;
+    // A dot, a four-point star at its height, and a dot again.
+    dot(spot.x, spot.y, glow);
+    if (age < 0.25 || age >= 0.75) continue;
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) dot(spot.x + dx, spot.y + dy, glow);
+    if (age >= 0.4 && age < 0.6) {
+      for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) dot(spot.x + dx, spot.y + dy, glow);
+    }
+    dot(spot.x, spot.y, GLIMMER_WHITE);
+  }
 }
 
 // Kick-starting, the foot goes up from RIDER_PEG onto the kick lever and
@@ -4878,6 +5006,7 @@ export function createGameArt(ctx) {
   const backgroundStrips = new Map();
   // Head sprites by look key and helmet state.
   const headSprites = new Map();
+  const glimmerHeads = new Map();
   let bikeSprite = null;
   let propLayer = null;
 
@@ -7542,6 +7671,8 @@ export function createGameArt(ctx) {
     scrambler: { wheel: drawScramblerWheel, frame: drawScramblerFrame },
   };
 
+  // `glimmer` is the moment, in seconds, of a glimmering cut (see
+  // drawBareHead), or null to hold it still.
   function drawBike({
     rear,
     front,
@@ -7561,6 +7692,7 @@ export function createGameArt(ctx) {
     squish = null,
     foot = null,
     wet = null,
+    glimmer = null,
   }) {
     const parts = wetLookParts(lookParts(look), wet);
     const modelId = bikeModel(look, bike);
@@ -7885,7 +8017,7 @@ export function createGameArt(ctx) {
         headDY = Math.round((headX * ps + headY * pc + drop - headY) / 2) * 2;
       const head = (x, y, width, height, color) =>
         rect(x + headX + headDX, y + headY + headDY, width, height, color);
-      drawRiderHead(head, parts, colors);
+      drawRiderHead(head, parts, colors, { glimmer });
     }
 
     ctx.save();
@@ -7905,14 +8037,21 @@ export function createGameArt(ctx) {
 
   // One tiny cached head as worn, one bare head, and one loose helmet, per
   // look. Rotating the sprite with nearest-neighbour sampling keeps it sharp.
-  function ragdollHeadSprite(parts, mode) {
+  // A glimmering head changes every frame, so it is drawn afresh each time
+  // into one canvas per mode instead.
+  function ragdollHeadSprite(parts, mode, glimmer) {
+    const glimmers = parts.hair.glimmer && mode !== "loose";
     // Only the head's own wetness shows on it, so the rest of a wet rider's
     // drying doesn't fill the cache with copies.
     const key = `${lookParts(parts.look).key}|${parts.wet?.head ?? 0}|${mode}`;
-    if (headSprites.has(key)) return headSprites.get(key);
+    if (!glimmers && headSprites.has(key)) return headSprites.get(key);
 
-    const canvas = createCanvas(32 / ART_PIXEL, 38 / ART_PIXEL);
+    const canvas = glimmers
+      ? glimmerHeads.get(mode) ?? glimmerHeads.set(mode, createCanvas(32 / ART_PIXEL, 38 / ART_PIXEL)).get(mode)
+      : createCanvas(32 / ART_PIXEL, 38 / ART_PIXEL);
     const context = canvas.getContext("2d");
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, canvas.width, canvas.height);
 
     // Local helmet anchor is (0, 0).
     // Sprite bounds: x -16..16, y -26..12 (room for the motocross chin bar,
@@ -7927,9 +8066,9 @@ export function createGameArt(ctx) {
     );
 
     const { pixelRect: rect } = createDrawingTools(context);
-    drawRiderHead(rect, parts, parts.palette, { bare: mode === "bare", loose: mode === "loose" });
+    drawRiderHead(rect, parts, parts.palette, { bare: mode === "bare", loose: mode === "loose", glimmer });
 
-    headSprites.set(key, canvas);
+    if (!glimmers) headSprites.set(key, canvas);
     return canvas;
   }
 
@@ -7944,8 +8083,11 @@ export function createGameArt(ctx) {
     ctx.restore();
   }
 
-  /** Draws the thrown rider, `wet` as riderWetness says, and the helmet if it has been knocked off. */
-  function drawRagdoll(ragdoll, look, wet = null) {
+  /**
+   * Draws the thrown rider, `wet` as riderWetness says, and the helmet if it
+   * has been knocked off; `glimmer` as for drawBike.
+   */
+  function drawRagdoll(ragdoll, look, wet = null, glimmer = null) {
     const p = ragdoll.points;
     const parts = wetLookParts(lookParts(look), wet);
     const colors = parts.palette;
@@ -8198,7 +8340,7 @@ export function createGameArt(ctx) {
     // on its own.
     const { helmet } = ragdoll;
     drawHeadSprite(
-      ragdollHeadSprite(parts, helmet || !parts.helmet ? "bare" : "worn"),
+      ragdollHeadSprite(parts, helmet || !parts.helmet ? "bare" : "worn", glimmer),
       p.head.x,
       p.head.y,
       headAngle,
@@ -8206,7 +8348,7 @@ export function createGameArt(ctx) {
     );
     if (helmet)
       drawHeadSprite(
-        ragdollHeadSprite(parts, "loose"),
+        ragdollHeadSprite(parts, "loose", glimmer),
         helmet.x,
         helmet.y,
         helmet.spin,

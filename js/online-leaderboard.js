@@ -313,14 +313,62 @@ export function fetchWorldGhost(trail) {
   return worldGhosts.get(trail);
 }
 
-/** @type {{ playerId: string, at: number, byTrail: Record<string, { time: number, rank: number, total: number }> } | null} */
+/** @type {{ playerId: string, at: number, byTrail: Record<string, { time: number, rank: number, total: number, record: boolean }> } | null} */
 let standings = null;
 let standingsPending = false;
 
 function toStandings(byTrail) {
   return Object.fromEntries(Object.entries(byTrail && typeof byTrail === 'object' ? byTrail : {})
     .filter(([trail, row]) => isOnlineTrail(trail) && [row?.time, row?.rank, row?.total].every(Number.isFinite))
-    .map(([trail, row]) => [trail, { time: row.time, rank: row.rank, total: row.total }]));
+    .map(([trail, row]) => [trail, { time: row.time, rank: row.rank, total: row.total, record: row.record === true }]));
+}
+
+// --- World records held -------------------------------------------------------
+// The boards ('<id>@<hash>') on which each of the device's online riders holds
+// the world record: the time nobody has beaten, set first if others tie it.
+// A record can change its holder's look (RECORD_LOOK in cosmetics.js), so
+// the device keeps what it last heard, to show it offline too; the rider's
+// standings and every run they post bring it up to date. The rider is drawn
+// in it every frame, so it is read from storage once.
+
+const RECORDS_KEY = 'hjulben-world-records-v1';
+/** Fired on window, with `{ playerId }`, when the records a rider holds change. */
+export const WORLD_RECORDS_EVENT = 'hjulben:world-records';
+
+/** @type {Record<string, string[]> | null} */
+let records = null;
+
+function readRecords() {
+  if (records) return records;
+  try {
+    const all = JSON.parse(store().getItem(RECORDS_KEY) || '{}');
+    records = all && typeof all === 'object' && !Array.isArray(all) ? all : {};
+  } catch (_) {
+    records = {};
+  }
+  return records;
+}
+
+/** @returns {string[]} the boards on which the rider holds the world record, as last heard */
+export function heldRecords(playerId) {
+  if (typeof window === 'undefined' || isSandbox() || !playerId) return [];
+  const held = readRecords()[playerId];
+  return Array.isArray(held) ? held.filter(isOnlineTrail) : [];
+}
+
+function keepRecords(playerId, held) {
+  const before = heldRecords(playerId);
+  if (held.length === before.length && held.every(trail => before.includes(trail))) return;
+  const all = { ...readRecords() };
+  if (held.length) all[playerId] = held;
+  else delete all[playerId];
+  records = all;
+  try {
+    store().setItem(RECORDS_KEY, JSON.stringify(all));
+  } catch (_) {
+    // Kept for this visit, then.
+  }
+  window.dispatchEvent(new CustomEvent(WORLD_RECORDS_EVENT, { detail: { playerId } }));
 }
 
 /**
@@ -334,18 +382,19 @@ export function myStanding(trail) {
 
 /**
  * Fetches the active online rider's place on every trail in one request,
- * unless that was done less than a minute ago. Fires ONLINE_STANDINGS_EVENT
- * when they arrive.
+ * unless that was done less than a minute ago (or `fresh` asks for it now).
+ * Fires ONLINE_STANDINGS_EVENT when they arrive.
  */
-export function refreshMyStandings() {
+export function refreshMyStandings({ fresh = false } = {}) {
   const rider = viewer();
   if (typeof window === 'undefined' || !rider || standingsPending) return;
-  if (standings?.playerId === rider.playerId && Date.now() - standings.at < STANDINGS_MS) return;
+  if (!fresh && standings?.playerId === rider.playerId && Date.now() - standings.at < STANDINGS_MS) return;
   standingsPending = true;
   fetch(`${API}?mine=1`, { headers: { authorization: 'Bearer ' + rider.token }, signal: AbortSignal.timeout(5000) })
     .then(res => (res.ok ? res.json() : Promise.reject(res.status)))
     .then(data => {
       standings = { playerId: rider.playerId, at: Date.now(), byTrail: toStandings(data.standings) };
+      keepRecords(rider.playerId, Object.keys(standings.byTrail).filter(trail => standings.byTrail[trail].record));
       window.dispatchEvent(new CustomEvent(ONLINE_STANDINGS_EVENT));
     })
     .catch(() => {})
@@ -381,7 +430,7 @@ export function fetchRiderGhost(trail, name, time) {
 
 /**
  * @typedef {{ inputs: number[][], seed: number, physics: number }} RunInputs
- * @typedef {{rank:number,total:number,time:number,best:number,improved:boolean,ahead?:{name:string,time:number,replay:boolean}|null,behind?:{name:string,time:number}|null,ranking?:RankingMove|null}} Standing
+ * @typedef {{rank:number,total:number,time:number,best:number,improved:boolean,record:boolean,ahead?:{name:string,time:number,replay:boolean}|null,behind?:{name:string,time:number}|null,ranking?:RankingMove|null}} Standing
  */
 
 /**
@@ -418,7 +467,9 @@ export async function submitOnlineRun(trail, { look, token, playerId, run }) {
     if (data.rank === 1 && data.improved) dropWorldGhost(trail);
     if (setBoard(trail, toBoard(data, playerId ?? null))) announce(trail);
     // The posted run's place, without asking for every trail again.
-    if (standings && standings.playerId === playerId) standings.byTrail[trail] = { time: data.best, rank: data.rank, total: data.total };
+    const record = data.record === true;
+    if (standings && standings.playerId === playerId) standings.byTrail[trail] = { time: data.best, rank: data.rank, total: data.total, record };
+    if (playerId) keepRecords(playerId, [...heldRecords(playerId).filter(held => held !== trail), ...(record ? [trail] : [])]);
     lastFetch.set(trail, Date.now());
     failed.delete(trail);
     const move = data.ranking;

@@ -3,11 +3,12 @@
 // ride and the state machine; the menu changes saves and preferences.
 import { trails, officialTrailEntries, bonusTrailEntries, customTrailEntries } from './trails.js';
 import { trailHash } from './trail-hash.js';
-import { DEFAULT_LOOK, LOOK_ITEMS, lookItem, ownedLook, ownsWith } from './cosmetics.js';
+import { DEFAULT_LOOK, LOOK_ITEMS, RECORD_LOOK, lookItem, ownedLook, ownsWith, recordLook } from './cosmetics.js';
 import { lookUnlock, trailUnlock, unlockStatus } from './unlocks.js';
 import { achievement, hasAchievement, statProgressText } from './achievements.js';
 import { GHOST_MODES, loadSeenGear, saveSeenGear } from './storage.js';
 import { isNight } from './time-of-day.js';
+import { heldRecords } from './online-leaderboard.js';
 
 /** @typedef {import('./types.js').Ride} Ride */
 /** @typedef {'menu' | 'running' | 'paused' | 'ragdoll' | 'won'} GameState */
@@ -223,6 +224,19 @@ export const lookOwner = save => (debugMode() ? (slot, id) => Boolean(lookItem(s
 
 /** The look a save rides in: its own, with any item it hasn't unlocked swapped for a starter one. */
 export const riderLook = (save = session.saveGame) => (save ? ownedLook(save.look, lookOwner(save)) : DEFAULT_LOOK);
+
+/**
+ * Whether a save's rider holds the world record that changes their look
+ * (RECORD_LOOK), on its trail as it is now, as the device last heard (see
+ * heldRecords).
+ */
+export function holdsRecordLook(save = session.saveGame) {
+  const entry = bonusTrailEntries.find(shipped => shipped.id === RECORD_LOOK.trail);
+  return Boolean(entry) && heldRecords(save?.playerId).includes(trailKey(entry));
+}
+
+/** `look` as a save's rider is drawn in it, its curls glimmering while they hold the record (see recordLook). */
+export const wornLook = (look, save = session.saveGame) => recordLook(look, holdsRecordLook(save));
 
 /** A shipped trail's name, by catalog id, for unlock hints. */
 const shippedTrailName = trailId =>

@@ -6,7 +6,7 @@ import {
   LOOK_SLOTS, IDENTITY_SLOTS, LOOK_PARTS, SLOT_LABELS, LOOK_ITEMS, DEFAULT_LOOK, STARTER_LOOKS, lookItem, itemsForSlot,
   isDefaultItem, starterLook, legacyLook, legacyRider, normalizeLook, keepIdentity, lookOf, isCompleteLook, lookKey,
   sameLook, isColorless, partName, randomLook, lookParts, wetLookParts, ownsWith, ownedLook, shownItemsForSlot, newlyUnlockedItems,
-  gearCard, extraHiddenBy
+  gearCard, extraHiddenBy, RECORD_LOOK, recordLook
 } from '../js/cosmetics.js';
 import { hasHairTail, hasTrailArt, hairRoot } from '../js/rider-hair.js';
 import { lookUnlock } from '../js/unlocks.js';
@@ -205,6 +205,20 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   assert.ok(!ownsWith(progress(20))('hair', 'big-curls'));
   const veteran = ownsWith(progress(8, [curlsTrail], ['career-rider']));
   assert.ok(veteran('bike', 'classic') && veteran('helmet', 'bike') && veteran('hair', 'big-curls'));
+
+  // The Bonny Tyler's record holder wears the curls glimmering, as if held by
+  // hairspray: an item never picked in the Garage, only shown.
+  assert.equal(RECORD_LOOK.trail, curlsTrail);
+  assert.ok(lookItem('hair', RECORD_LOOK.worn).hidden && lookItem('hair', RECORD_LOOK.worn).style.glimmer);
+  assert.ok(!itemsForSlot('hair').some(item => item.id === RECORD_LOOK.worn));
+  const curled = { ...STARTER_LOOKS.female, hair: 'big-curls' };
+  const sprayed = { ...curled, hair: 'hairspray' };
+  assert.equal(recordLook(curled, true).hair, 'hairspray');
+  assert.equal(recordLook(curled, true), recordLook(curled, true), 'the same worn look each time it is asked for');
+  assert.equal(recordLook(curled, false), curled);
+  assert.equal(recordLook(sprayed, false).hair, 'big-curls', 'nobody else glimmers, whatever their look says');
+  assert.equal(recordLook(sprayed, true), sprayed);
+  assert.equal(recordLook(STARTER_LOOKS.female, true), STARTER_LOOKS.female, 'other hair stays as it is');
 
   // Each chapter's gear comes with its last trail: the cowboy hat with the desert's.
   assert.ok(!fresh('helmet', 'cowboy'));
@@ -528,13 +542,13 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 
   // Bare head art: female vs male temple highlight/brow, matte buzz vs glossy
   // short, and outlined long hair kick-out at x = -8.
-  const drawnPixels = (look) => {
+  const drawnPixels = (look, glimmer = null) => {
     const parts = lookParts(look);
     const pixels = new Map();
     drawBareHead((x, y, width, height, color) => {
       for (let px = x; px < x + width; px += 2)
         for (let py = y; py < y + height; py += 2) pixels.set(`${px},${py}`, color);
-    }, parts.palette, parts.hair, parts.face);
+    }, parts.palette, parts.hair, parts.face, glimmer);
     return pixels;
   };
   const femaleBare = drawnPixels({ ...STARTER_LOOKS.female, hair: 'bob', helmet: 'none' });
@@ -544,6 +558,27 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   assert.equal(maleBare.get('4,-4'), lookParts(STARTER_LOOKS.male).palette.skinShade, 'male temple gets a soft skinShade brow');
   assert.equal(femaleBare.get('-8,0'), '#263b36', 'long hair kicks out 1px at the back with an outline');
   assert.notEqual(buzzBare.get('-2,-6'), maleBare.get('-2,-6'), 'buzz cut differs from short hair');
+
+  // Hairspray Hero is the big curls with a glimmer: still where nothing moves,
+  // and between sweeps and sparkles exactly the curls.
+  const curls = { ...STARTER_LOOKS.female, hair: 'big-curls', hairColor: 'blonde', helmet: 'none' };
+  const sprayLook = { ...curls, hair: 'hairspray' };
+  const plain = drawnPixels(curls);
+  const changed = pixels => [...pixels].filter(([at, color]) => plain.get(at) !== color).map(([at]) => at);
+  assert.deepEqual(changed(drawnPixels(sprayLook, 1.7)), [], 'between sweeps and sparkles it is the curls');
+  for (const moment of [null, 0.5, 1.2, 2.1, 3.62]) {
+    const glimmering = changed(drawnPixels(sprayLook, moment));
+    assert.ok(glimmering.length > 0, `it glimmers at ${moment}`);
+  }
+  assert.deepEqual(drawnPixels(sprayLook, 0.62), drawnPixels(sprayLook, null), 'held still at its brightest');
+  assert.deepEqual(drawnPixels(sprayLook, 0.62), drawnPixels(sprayLook, 3.62), 'and the same every sweep');
+  const sparkle = drawnPixels(sprayLook, null);
+  assert.ok(changed(sparkle).some(at => sparkle.get(at) === '#fffdf2'), 'with a white sparkle');
+  // Thrown, a glimmering head is drawn afresh each frame rather than cached.
+  for (const glimmer of [null, 0.5]) {
+    const ragdoll = createRagdoll({ x: 100, y: 200, ox: 98, oy: 200 }, { x: 150, y: 200, ox: 148, oy: 200 }, 1, random, { helmet: false });
+    art.drawRagdoll(ragdoll, sprayLook, null, glimmer);
+  }
 }
 
 console.log('Cosmetics tests passed.');
