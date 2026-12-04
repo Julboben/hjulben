@@ -743,6 +743,16 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   const oldKey = 'official:gone@0000abcd';
   await sql`delete from runs`;
 
+  // A first digest that finds no records still counts, so the first record after it is news.
+  await digest();
+  await time(firstKey, anna, 50000);
+  await digest();
+  assert.deepEqual(posts.splice(0), [
+    `🏆 *New world record today*\n• *${firstTrail.name}*: *Anna* set the first time, 0:50.000\n<${SITE}|Ride them>`,
+  ], 'the first record after an empty first digest is posted');
+  await sql`delete from record_digest_run`;
+  await sql`delete from record_digest`;
+
   await time(firstKey, anna, 50000);
   await time(oldKey, anna, 1000);
   await digest();

@@ -33,8 +33,9 @@ export default async (req, context) => {
     where r.trail = any(${trails.map(trail => trail.key)})
     order by r.trail, r.time_ms, r.updated_at`;
   const seen = await sql`select trail, player_id, name, time_ms from record_digest`;
+  const [ran] = await sql`select at from record_digest_run`;
 
-  if (seen.length) {
+  if (ran) {
     const now = new Map(records.map(record => [record.trail, record]));
     const before = new Map(seen.map(record => [record.trail, record]));
     const lines = trails.flatMap(({ key, name }) => {
@@ -55,6 +56,7 @@ export default async (req, context) => {
       insert into record_digest (trail, player_id, name, time_ms)
       select trail, player_id, name, time_ms
       from jsonb_to_recordset(${JSON.stringify(records)}::jsonb) as r(trail text, player_id uuid, name text, time_ms integer)`,
+    sql`insert into record_digest_run (at) values (now()) on conflict (single) do update set at = excluded.at`,
   ]);
 };
 

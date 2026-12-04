@@ -79,6 +79,12 @@ begin
     name text not null,
     time_ms integer not null
   );
+  -- When the last digest ran, in a single row. Kept apart from the records,
+  -- because a digest that found none still ran: the next one posts the first.
+  create table if not exists record_digest_run (
+    single boolean constraint record_digest_run_pkey primary key default true check (single),
+    at timestamptz not null
+  );
 
   -- Fixed-window request counts (see rate-limit.mjs). Stale rows are harmless.
   create table if not exists rate_limits (
