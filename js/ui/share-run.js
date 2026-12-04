@@ -1,8 +1,9 @@
 // @ts-check
 // Sharing a finished run: a picture of the result, drawn on a canvas in the
-// game's look, and a link to the game. Where the browser can share files (the
-// system share sheet on phones, Safari and most desktops) the picture and the
-// link go there; elsewhere a small menu copies or saves them.
+// game's look, and a link to the game. On phones and tablets the picture and
+// the link go to the system's share sheet; on desktops, and where files can't
+// be shared, a small menu copies or saves them. A desktop's share sheet would
+// copy the picture alone, without the link.
 import { $, runTimeText } from "../state.js";
 import { drawScene, parkedRide, replayedRide } from "../scene-preview.js";
 import { trailPreviewCentre } from "../trail-preview.js";
@@ -309,7 +310,7 @@ const fileName = (/** @type {string} */ name) =>
 /**
  * The Share button's behaviour: the card drawn while the results are up, so a
  * tap shares it at once (browsers only open the share sheet straight after a
- * tap), then the share sheet, or the menu where files can't be shared.
+ * tap), then the share sheet on a touch screen, or else the menu.
  * @param {{ toast: (message: string, duration?: number, icon?: string) => void }} hooks
  */
 export function createRunSharing({ toast }) {
@@ -347,8 +348,10 @@ export function createRunSharing({ toast }) {
     if (current?.card !== card) return;
     if (!ready) { toast("Couldn’t draw the picture", 4000); return; }
     const { file, url } = ready;
-    const data = { files: [file], title: "Hjulben", text: message(card), url };
-    if (navigator.canShare?.(data)) {
+    // The link goes in the text rather than as a url: share targets given a
+    // url add their own preview of it, a second picture beside the card.
+    const data = { files: [file], title: "Hjulben", text: `${message(card)}\n${url}` };
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.(data)) {
       try {
         await navigator.share(data);
       } catch (error) {

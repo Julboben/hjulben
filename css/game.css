@@ -1143,6 +1143,9 @@ h2 {
     box-shadow: var(--shadow-pixel);
     &:popover-open {
         display: grid;
+        /* A track no wider than the menu: the long link in a note would
+           otherwise stretch the buttons past its edge instead of ending in "…". */
+        grid-template-columns: minmax(0, 1fr);
         gap: 4px;
     }
     & button {
