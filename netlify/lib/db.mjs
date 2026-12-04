@@ -71,6 +71,15 @@ begin
   create unique index if not exists notifications_ranking_top_ten_lost_key
     on notifications (player_id) where kind = 'ranking-top-ten-lost';
 
+  -- The world record on each shipped trail as the last Slack digest saw it
+  -- (see record-digest.mjs), so the next one posts only what changed since.
+  create table if not exists record_digest (
+    trail text constraint record_digest_pkey primary key,
+    player_id uuid not null,  -- no foreign key: a deleted rider's old record still names them
+    name text not null,
+    time_ms integer not null
+  );
+
   -- Fixed-window request counts (see rate-limit.mjs). Stale rows are harmless.
   create table if not exists rate_limits (
     key text constraint rate_limits_pkey primary key,

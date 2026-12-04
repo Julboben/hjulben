@@ -62,3 +62,12 @@ export async function shippedTrail(id, origin, { fresh = false } = {}) {
 export async function shippedTrailKeys(origin) {
   return (await shippedEntries(origin)).map(entry => `${entry.id}@${entry.hash}`);
 }
+
+/**
+ * The board key and name of every shipped trail as it is now, in the
+ * catalog's order.
+ * @returns {Promise<{ key: string, name: string }[]>}
+ */
+export async function shippedTrailNames(origin) {
+  return (await shippedEntries(origin)).map(entry => ({ key: `${entry.id}@${entry.hash}`, name: entry.name }));
+}
