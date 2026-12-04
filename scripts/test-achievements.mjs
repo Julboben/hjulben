@@ -1,5 +1,5 @@
 // Achievements and unlocks: the achievement catalog and how each kind is
-// earned, the unlock table pointing at real trails, items and achievements,
+// earned (Christmas time too), the unlock table pointing at real trails, items and achievements,
 // unlock rules and hints, and achievements and stats in saves and cloud sync.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,6 +10,7 @@ import {
 } from '../js/achievements.js';
 import { createRide } from '../js/ride.js';
 import { createLimWatcher } from '../js/easter-eggs.js';
+import { isChristmas } from '../js/christmas.js';
 import { UNLOCKS, trailUnlock, lookUnlock, unlockStatus } from '../js/unlocks.js';
 import { lookItem } from '../js/cosmetics.js';
 import icons from '../icons/pixel-icons.mjs';
@@ -162,7 +163,7 @@ const trailIds = new Set(catalog.trails.map(entry => entry.id));
 
   const run = {
     flips: 0, time: 30, medal: null, gold: 20, helmet: true, bike: 'elasto', night: false, rain: false, snow: false,
-    attempts: 3, previousBest: null, worldBest: null, custom: false, shared: false
+    attempts: 3, previousBest: null, worldBest: null, custom: false, shared: false, christmas: false
   };
   const gold = { ...run, time: 19.5, medal: 'gold' };
   assert.deepEqual(finishAchievements(run), [], 'a plain finish earns nothing');
@@ -194,6 +195,13 @@ const trailIds = new Set(catalog.trails.map(entry => entry.id));
   assert.deepEqual(finishAchievements({ ...run, custom: true }), ['homebrew']);
   assert.deepEqual(finishAchievements({ ...run, custom: true, shared: true }), ['homebrew', 'guest-rider']);
   assert.deepEqual(finishAchievements({ ...run, rain: true, snow: true }), ['singin-in-the-rain', 'snow-day']);
+  assert.deepEqual(finishAchievements({ ...run, christmas: true }), ['jul-paa-hjul']);
+  // Christmas time runs from 1 December to Epiphany, by the local clock.
+  assert.equal(isChristmas(new Date(2026, 10, 30, 23, 59)), false, 'not yet on 30 November');
+  assert.equal(isChristmas(new Date(2026, 11, 1, 0, 0)), true, 'from the first of December');
+  assert.equal(isChristmas(new Date(2026, 11, 31, 23, 59)), true, 'over New Year');
+  assert.equal(isChristmas(new Date(2027, 0, 6, 23, 59)), true, 'until the end of Epiphany');
+  assert.equal(isChristmas(new Date(2027, 0, 7, 0, 0)), false, 'and over on 7 January');
   assert.deepEqual(finishAchievements({ ...run, previousBest: 30.0004 }), ['deja-vu'], 'matching to the millisecond');
   assert.deepEqual(finishAchievements({ ...run, time: 30.001, previousBest: 30 }), []);
   assert.deepEqual(finishAchievements({ ...run, time: 0.9, gold: null }), ['any-percent']);

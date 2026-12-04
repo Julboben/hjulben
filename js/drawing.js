@@ -2375,6 +2375,19 @@ const HEADWEAR = {
       " O       ",
     ],
   },
+  // A nissehue, its tip flopped back to the bobble behind the head.
+  nissehue: {
+    x: -7,
+    y: -8,
+    rows: [
+      "  OOOOOO  ",
+      " OdRRRRrO ",
+      "OWWOdRRRrO",
+      "OWgOOdRRRO",
+      " OO OWWWWWO",
+      "    OgwwwgO",
+    ],
+  },
   // A riveted steel helmet with a horn either side.
   viking: {
     x: -6,
@@ -2392,7 +2405,7 @@ const HEADWEAR = {
   },
 };
 
-// The colours headwear has whatever the helmet colour: paper, steel, horn.
+// The colours headwear has whatever the helmet colour: paper, steel, horn, felt.
 const HEADWEAR_COLORS = {
   O: RIDER_OUTLINE,
   K: RIDER_OUTLINE,
@@ -2404,6 +2417,9 @@ const HEADWEAR_COLORS = {
   n: "#727c80",
   I: "#fff8e7",
   i: "#d9cfae",
+  R: "#d64a3a",
+  r: "#f2836a",
+  d: "#9c2f26",
 };
 
 // Hair that still shows under headwear; the rest is tucked under it.

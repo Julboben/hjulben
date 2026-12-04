@@ -34,13 +34,14 @@ import { WHEELBASE } from './config.js';
  *   flips: number, time: number, medal: string | null, gold: number | null,
  *   helmet: boolean, bike: string, night: boolean, rain: boolean, snow: boolean,
  *   attempts: number, previousBest: number | null, worldBest: number | null, custom: boolean,
- *   shared: boolean
+ *   shared: boolean, christmas: boolean
  * }} FinishedRun what a run that reached the finish did: its flips, time,
  *   medal and the gold time, whether the rider wore a helmet, the bike
  *   (item id), whether the trail is at night or has rain or snow, how many
  *   attempts it took since the trail was opened, the best time on the trail
  *   before it and the world-best time (null if none), whether it is a
- *   custom trail, and whether it came from someone's share link
+ *   custom trail, whether it came from someone's share link, and whether
+ *   it was finished in Christmas time (see christmas.js)
  * @typedef {{ type: 'air' | 'wheelie' | 'stoppie', time: number }} Feat
  *   a stretch in the air, on the back wheel only or on the front wheel only,
  *   in seconds
@@ -238,6 +239,10 @@ export const ACHIEVEMENTS = /** @type {readonly Achievement[]} */ (Object.freeze
   {
     id: 'snow-day', group: 'riding', name: 'Snow Day', icon: 'snowflake',
     blurb: 'Finish a trail in the snow.', finish: run => run.snow
+  },
+  {
+    id: 'jul-paa-hjul', group: 'riding', name: 'Jul på Hjul', icon: 'nissehue',
+    blurb: 'Finish a trail between 1 December and 6 January.', finish: run => run.christmas
   },
   {
     id: 'hang-time', group: 'riding', name: 'Hang Time', icon: 'arrow-up',

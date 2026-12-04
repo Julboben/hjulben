@@ -27,6 +27,7 @@ import { canRumble } from '../haptics.js';
 import { VERSION } from '../version.js';
 import { RELEASES } from '../changelog.js';
 import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, statProgressText } from '../achievements.js';
+import { isChristmas } from '../christmas.js';
 import {
   $, session, reducedMotion, DEFAULT_BINDINGS, DEFAULT_PREFERENCES, sanitizePreferences,
   leaderboardTrails, trailKey, nisseKey, trailMarker, timeText, runTimeText, pointsText, bonusUnlock, isRankedSource, lookOwner, riderLook, lookItemHint, progressOf, unlockedOf,
@@ -125,6 +126,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
   let pendingSaveSlot = 0;
   $('app-version').textContent = 'v' + VERSION;
+  $('menu-title-hat').hidden = !isChristmas();
   let leaderboardTrail = 0;
   /** @type {import('../online-leaderboard.js').RankingSort} */
   let rankingSort = 'points';

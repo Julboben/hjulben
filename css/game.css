@@ -2601,6 +2601,20 @@ button[aria-busy="true"]:disabled {
     }
 }
 
+/* At Christmas the title wears a nissehue tilted onto its H (see christmas.js).
+   It scales with the title, its pixels three fifths of the title's blocks,
+   and casts the title's shadow. */
+#menu-title {
+    position: relative;
+}
+.menu-title-hat {
+    --px: calc(1em * 0.6 / 18.6667);
+    position: absolute;
+    top: calc(var(--px) * -4);
+    left: calc(var(--px) * -2);
+    filter: drop-shadow(var(--shadow-pixel));
+    pointer-events: none;
+}
 .menu-logo {
     --px: 4px;
     @media (max-width: 520px) {

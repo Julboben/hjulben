@@ -196,6 +196,11 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
     id: 'dunce', slot: 'helmet', name: 'Dunce cap', shape: 'dunce', showsHead: true, colorless: true, secret: true,
     blurb: 'Go sit in the corner.'
   },
+  // Won by finishing a trail in Christmas time, and kept all year.
+  {
+    id: 'nissehue', slot: 'helmet', name: 'Nissehue', shape: 'nissehue', showsHead: true, colorless: true,
+    blurb: 'Red, floppy and bobbled. God jul!'
+  },
 
   helmetColor('orange', 'Orange', ['#f4a442', '#ffd078', '#bd7034'], '#fff8e7', '#83bcb6', 'male'),
   helmetColor('teal', 'Teal', ['#63aa98', '#a8dfcf', '#3c786e'], '#fff8e7', '#b0dfd4', 'female'),

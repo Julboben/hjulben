@@ -57,6 +57,7 @@ export const UNLOCKS = Object.freeze({
 
   'look:hair:big-curls': { trail: 'bonus:the-bonny-tyler' },
   'look:helmet:dunce': { achievement: 'i-saw-that' },
+  'look:helmet:nissehue': { achievement: 'jul-paa-hjul' }, // A trail finished at Christmas
 
   // Extras, each with the chapter or achievement it suits.
   'look:faceWear:sunglasses': { achievement: 'show-off' },

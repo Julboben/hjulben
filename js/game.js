@@ -31,6 +31,7 @@ import { offerUpdate, putOffUpdate, reloadNow, setUpdatePrompt, updateForWorldBo
 import { createRenderer } from './render.js';
 import { createDebugHud } from './debug-hud.js';
 import { bikeExhaustPoint, riderPalette } from './drawing.js';
+import { isChristmas } from './christmas.js';
 import { gearCard, legacyRider, lookOf, lookParts, newlyUnlockedItems } from './cosmetics.js';
 import { createOverlay } from './ui/overlay.js';
 import { createTurnUpright } from './ui/turn-upright.js';
@@ -517,7 +518,8 @@ export function startGame({ shared = null, challenge = null } = {}) {
       helmet: lookParts(session.look).helmet, bike: session.look.bike,
       night: isNight(timeOfDay), rain: (weather?.rain ?? 0) > 0, snow: (weather?.snow ?? 0) > 0,
       attempts, previousBest, worldBest, custom: session.trailSource === 'custom',
-      shared: session.trailSource === 'custom' && currentTrailEntry()?.shared === true
+      shared: session.trailSource === 'custom' && currentTrailEntry()?.shared === true,
+      christmas: isChristmas()
     };
   }
 

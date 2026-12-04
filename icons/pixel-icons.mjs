@@ -55,6 +55,29 @@ export default {
     `,
   },
 
+  // The nissehue the title wears at Christmas (see .menu-title-hat in
+  // css/game.css), tilted onto the H with its bobble hanging over the J.
+  'title-nissehue': {
+    palette: { k: '#141b1e', r: '#d63b2f', l: '#ec6a52', d: '#9e2620', w: '#f6f3e8', g: '#c9ced6' },
+    grid: `
+      .........kkkk.......
+      ........kllllkk.....
+      .......klrrrrldk....
+      ......klrrrrrrrdk...
+      .....klrrrrrrrrrdk..
+      ....klrrrrrddkkldk..
+      ...kllrrrrrddkkldwk.
+      ...klrrrrrrrdkkwwwwk
+      ..kllrrrrrrrdkkwwwwk
+      .kwwwwwrrrrrddkwwwgk
+      kwwwwwwwwwwrrdkkkgk.
+      kgggggwwwwwwwwwk.k..
+      .kkkkkgggggwwwwk....
+      ......kkkkgggggk....
+      ..........kkkkk.....
+    `,
+  },
+
   // --- Loading ----------------------------------------------------------------
   // Loading animations, one frame after another (see `frames` in
   // scripts/generate-icons.mjs). The logo's tyre rolling, with dust behind it,
@@ -1238,6 +1261,20 @@ export default {
     #########
     #.##.##.#
   `,
+  // A nissehue, its tip flopped over onto the bobble.
+  nissehue: {
+    palette: { r: '#d63b2c', h: '#e8755b', d: '#a8322a', w: '#f4e9d1' },
+    grid: `
+      ..rrrh...
+      .drrrrh..
+      .drrrrrh.
+      ddrrr.drh
+      ddrrr..ww
+      ddrrr..ww
+      wwwwwww..
+      wwwwwww..
+    `,
+  },
   snowflake: `
     ....#....
     .#..#..#.
