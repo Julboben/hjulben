@@ -1,16 +1,18 @@
 // End-to-end tests for the online API (netlify/functions) against an in-memory
 // Postgres (PGlite) and a software passkey authenticator: schema setup,
-// passkey sign-up and login, cloud saves, server-side run verification and
-// the riders ranking.
+// passkey sign-up and login, cloud saves, server-side run verification,
+// the riders ranking and the daily record digest.
 // Needs the npm dependencies: run `npm ci` first.
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, randomBytes, sign as signData } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 import { useSql } from '../netlify/lib/db.mjs';
 import { useSiteFiles } from '../netlify/lib/shipped-trails.mjs';
+import { useSlack } from '../netlify/lib/slack.mjs';
 import { sign } from '../netlify/lib/auth.mjs';
 import account from '../netlify/functions/account.mjs';
 import leaderboard from '../netlify/functions/leaderboard.mjs';
+import recordDigest from '../netlify/functions/record-digest.mjs';
 import { trailHash } from '../js/trail-hash.js';
 import { RIDE_VERSION } from '../js/ride.js';
 import { legacyLook } from '../js/cosmetics.js';
@@ -18,6 +20,7 @@ import { loadCatalogTrails, readJson, replayFile } from './lib/trails.mjs';
 
 process.env.AUTH_SECRET = randomBytes(32).toString('hex');
 delete process.env.RP_ID;
+delete process.env.SLACK_WEBHOOK_URL;
 
 const SITE = 'https://h.julben.dk';
 const RP_ID = 'julben.dk';
@@ -719,6 +722,82 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   const local = new Request('http://localhost:8888/api/account/login-options', { method: 'POST', headers: { origin: 'http://localhost:8888' }, body: '{}' });
   const localOptions = await (await account(local)).json();
   assert.equal(localOptions.options.rpId, 'localhost', 'other hosts use their own rpID');
+}
+
+// --- Daily record digest ----------------------------------------------------------
+
+{
+  const posts = [];
+  const toPosts = async message => { posts.push(message.text); };
+  useSlack(toPosts);
+  const digest = () => recordDigest(new Request(SITE + '/.netlify/functions/record-digest', { method: 'POST' }), { site: { url: SITE } });
+  const rider = async name => (await sql`
+    insert into players (id, name, name_key) values (${crypto.randomUUID()}, ${name}, ${name.toLowerCase()}) returning id`)[0].id;
+  const time = (trail, player, ms) => sql`
+    insert into runs (trail, player_id, rider, time_ms) values (${trail}, ${player}, 'male', ${ms})
+    on conflict (trail, player_id) do update set time_ms = excluded.time_ms, updated_at = now()`;
+  const anna = await rider('Anna');
+  // Not a name the game allows, but the digest must not let one make a link or a mention.
+  const bo = await rider('Bo<b>');
+  const secondKey = keyOf(secondTrail.id);
+  const oldKey = 'official:gone@0000abcd';
+  await sql`delete from runs`;
+
+  // A first digest that finds no records still counts, so the first record after it is news.
+  await digest();
+  await time(firstKey, anna, 50000);
+  await digest();
+  assert.deepEqual(posts.splice(0), [
+    `🏆 *New world record today*\n• *${firstTrail.name}*: *Anna* set the first time, 0:50.000\n<${SITE}|Ride them>`,
+  ], 'the first record after an empty first digest is posted');
+  await sql`delete from record_digest_run`;
+  await sql`delete from record_digest`;
+
+  await time(firstKey, anna, 50000);
+  await time(oldKey, anna, 1000);
+  await digest();
+  assert.deepEqual(posts, [], 'the first digest only remembers the records');
+  assert.deepEqual((await sql`select trail from record_digest`).map(row => row.trail), [firstKey], 'of the shipped trails');
+  await digest();
+  assert.deepEqual(posts, [], 'a day without new records posts nothing');
+
+  // A record taken back and forth in a day is one line, against the one the last digest saw.
+  await time(firstKey, bo, 45000);
+  await time(firstKey, anna, 44000);
+  await time(firstKey, bo, 43000);
+  await time(secondKey, anna, 30000);
+  await time(oldKey, bo, 500);
+  await digest();
+  assert.deepEqual(posts.splice(0), [[
+    '🏆 *New world records today*',
+    `• *${firstTrail.name}*: *Bo&lt;b&gt;* 0:43.000, from *Anna* (was 0:50.000)`,
+    `• *${secondTrail.name}*: *Anna* set the first time, 0:30.000`,
+    `<${SITE}|Ride them>`,
+  ].join('\n')], 'new records in the catalog\'s order, and none on trails no longer shipped');
+
+  // A tie keeps the older run as the record.
+  await time(firstKey, bo, 42000);
+  await time(secondKey, bo, 30000);
+  await digest();
+  assert.deepEqual(posts.splice(0), [
+    `🏆 *New world record today*\n• *${firstTrail.name}*: *Bo&lt;b&gt;* 0:42.000, bettered their own record (was 0:43.000)\n<${SITE}|Ride them>`,
+  ], 'a bettered record is news, a tie is not');
+
+  await sql`delete from players where id = ${bo}`;
+  await digest();
+  assert.deepEqual(posts, [], 'a record that got slower because its holder left is only remembered');
+
+  useSlack(async () => { throw new Error('Slack is down'); });
+  await time(secondKey, anna, 29000);
+  await assert.rejects(digest(), /Slack is down/);
+  useSlack(toPosts);
+  await digest();
+  assert.equal(posts.length, 1, 'a day Slack missed is posted the next day');
+  assert.ok(posts[0].includes(`*Anna* 0:29.000, bettered their own record (was 0:30.000)`), posts[0]);
+
+  useSlack(null);
+  await digest();
+  assert.equal(posts.length, 1, 'without a webhook nothing is posted');
 }
 
 // --- Not configured -------------------------------------------------------------

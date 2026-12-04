@@ -56,3 +56,17 @@ jobs:
           node scripts/release.mjs notes "${TAG#v}" > "$RUNNER_TEMP/notes.md"
           gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
           echo "Published $TAG." >> "$GITHUB_STEP_SUMMARY"
+      # Without the secret, releases simply aren't announced. Slack being down
+      # doesn't fail a release that is already live.
+      - name: Announce on Slack
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          TAG: ${{ needs.check.outputs.tag }}
+        run: |
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then
+            echo "No SLACK_WEBHOOK_URL secret, so $TAG isn't announced." >> "$GITHUB_STEP_SUMMARY"
+          elif node scripts/release.mjs slack "${TAG#v}" | curl -sSf -X POST -H 'content-type: application/json' --data-binary @- "$SLACK_WEBHOOK_URL"; then
+            echo "Announced $TAG on Slack." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Could not announce $TAG on Slack."
+          fi

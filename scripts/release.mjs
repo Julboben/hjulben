@@ -6,6 +6,9 @@
 //       and sw.js. --dry-run only prints the notes.
 //   node scripts/release.mjs notes [version]
 //       Prints a release's notes from CHANGELOG.md.
+//   node scripts/release.mjs slack [version]
+//       Prints the Slack message that announces a release, as the JSON an
+//       incoming webhook takes.
 //
 // Notes come from merged PRs and commits. A PR or commit description can pin
 // its own lines, which are kept instead of being summarised from the commits.
@@ -234,14 +237,30 @@ async function prepare(kind, dryRun) {
   output('ai', String(ai));
 }
 
-function notes(version) {
+function findRelease(version) {
   const wanted = version || JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8')).version;
   const release = readChangelog().releases.find(r => r.version === wanted.replace(/^v/, ''));
   if (!release) fail(`CHANGELOG.md has no release ${wanted}.`);
-  console.log(releaseMarkdown(release));
+  return release;
+}
+
+function notes(version) {
+  console.log(releaseMarkdown(findRelease(version)));
+}
+
+// Slack writes bold with single stars and has no headings or lists, and
+// treats &, < and > as markup.
+function slack(version) {
+  const release = findRelease(version);
+  const notes = releaseMarkdown(release)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/^### (.+)$/gm, '*$1*')
+    .replace(/^- /gm, '• ');
+  console.log(JSON.stringify({ text: `🏍️ *Hjulben ${release.version} is out!* <https://h.julben.dk|Play it>\n\n${notes}` }));
 }
 
 const [command, arg] = process.argv.slice(2);
 if (command === 'prepare') await prepare(arg, process.argv.includes('--dry-run'));
 else if (command === 'notes') notes(arg);
-else fail('Usage: node scripts/release.mjs prepare <patch|minor|major> [--dry-run] | notes [version]');
+else if (command === 'slack') slack(arg);
+else fail('Usage: node scripts/release.mjs prepare <patch|minor|major> [--dry-run] | notes [version] | slack [version]');
