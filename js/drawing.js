@@ -2422,9 +2422,11 @@ const HEADWEAR_COLORS = {
   d: "#9c2f26",
 };
 
-// Hair that still shows whole under headwear; the rest is tucked under it,
-// or spills out below it (HAIR_SPILLS).
-const HAIR_UNDER_HEADWEAR = new Set(["mullet"]);
+// Hair that still shows whole under headwear, or only as much as shows
+// under headwear that comes down over the back of the head (HAIR_CUTS); the
+// rest is tucked under it, or spills out below it (HAIR_SPILLS).
+const HAIR_UNDER_HEADWEAR = new Set(["afro", "mullet"]);
+const HAIR_CUTS = { "open-face": { mullet: "mullet-tail" } };
 
 /** Whether a helmet shape is headwear worn over the bare head (see HEADWEAR). */
 export const isHeadwear = (shape) => Object.hasOwn(HEADWEAR, shape);
@@ -2461,7 +2463,8 @@ function drawRiderHead(rect, parts, colors, { bare = !parts.helmet, loose = fals
   } else if (isHeadwear(shape)) {
     if (!loose) {
       const { extra } = parts.hair;
-      const hair = extra && !HAIR_UNDER_HEADWEAR.has(extra) ? { ...parts.hair, extra: HAIR_SPILLS[extra] ?? null } : parts.hair;
+      const shown = HAIR_CUTS[shape]?.[extra] ?? (HAIR_UNDER_HEADWEAR.has(extra) ? extra : HAIR_SPILLS[extra]);
+      const hair = extra && shown !== extra ? { ...parts.hair, extra: shown ?? null } : parts.hair;
       drawBareHead(rect, colors, hair, parts.face, glimmer);
       drawFaceWear(rect, parts.faceWear);
     }
@@ -2566,6 +2569,8 @@ const HAIR_EXTRAS = {
   },
   // Short on top, long at the back, down over the collar.
   mullet: { x: -4, y: -2, rows: ["Oh ", "Ohh", "Ohh", "Ohd", "Odd", " OO"] },
+  // The mullet's tail, all that shows of it below an open-face helmet.
+  "mullet-tail": { x: -4, y: 1, rows: ["Ohd", "Odd", " OO"] },
   // The mane's curls as they spill out under a helmet or hat: falling from
   // under its back to the shoulders, the top climbing to it in two curls.
   "mane-spill": {
@@ -2588,8 +2593,8 @@ const HAIR_EXTRAS = {
 };
 
 // What of a cut's extra still shows under any helmet or hat (see
-// HAIR_EXTRAS); without one, it is tucked under. Headwear leaves the
-// mullet whole (HAIR_UNDER_HEADWEAR).
+// HAIR_EXTRAS); without one, it is tucked under. Headwear leaves the afro
+// and the mullet whole (HAIR_UNDER_HEADWEAR).
 const HAIR_SPILLS = { mane: "mane-spill" };
 
 // The rider's bare head facing right: the face with its outline, ear, eye,
