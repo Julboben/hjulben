@@ -2,6 +2,56 @@
 /** @type {{ version: string, date: string, changes: { type: 'new' | 'improved' | 'fixed', text: string }[] }[]} */
 export const RELEASES = [
   {
+    "version": "0.8.3",
+    "date": "2026-12-04",
+    "changes": [
+      {
+        "type": "new",
+        "text": "From 1 December to 6 January the Hjulben title wears a nissehue. Finish a trail in that time to earn \"Jul på Hjul\" and win the Nissehue for your rider."
+      },
+      {
+        "type": "new",
+        "text": "The leaderboard has a Riders tab that ranks every online rider across the official and bonus trails, by points (100 for a world record, fewer the slower the time) or by world records held."
+      },
+      {
+        "type": "new",
+        "text": "A new best on an official or bonus trail shows on the results how many points it won, how far it moved you in the world ranking, and which rider on the world board you passed."
+      },
+      {
+        "type": "new",
+        "text": "The bell tells you when a run takes you into the world top 10 or to first place, and when another rider pushes you out of it."
+      },
+      {
+        "type": "new",
+        "text": "Share a finished run as a picture from the results, with the trail, your time and what you beat, such as a friend's ghost or a rider you passed on the world board. The link shared with a run on an official or bonus trail dares your friends to race your ghost there, once the world board has the run."
+      },
+      {
+        "type": "improved",
+        "text": "The results screen shows how far you are from the next medal, such as \"Shave 1.7s for gold\", right under the medal times. It no longer repeats that bonus and custom trails don't count toward the career."
+      },
+      {
+        "type": "improved",
+        "text": "Medals look the same everywhere, as the pixel medal in its colour: in the HUD, on the results screen, on trail cards and on the leaderboard, where every time now shows the medal it earns."
+      },
+      {
+        "type": "improved",
+        "text": "Retry, Replay and Share sit side by side in the results, and your own row on the leaderboards is marked with a single border, so it no longer looks smaller than the others."
+      },
+      {
+        "type": "improved",
+        "text": "Waiting looks the part: a wheel rolls over trail dirt while the game and the editor start, the world board and your results show their rows filling in, and Watch and Race show they're fetching the run."
+      },
+      {
+        "type": "fixed",
+        "text": "A medal on a custom trail's best time shows in its colour instead of green."
+      },
+      {
+        "type": "fixed",
+        "text": "The finish flower turns in the menu's trail scenes again."
+      }
+    ]
+  },
+  {
     "version": "0.8.2",
     "date": "2026-12-02",
     "changes": [
