@@ -1397,6 +1397,17 @@ button[aria-busy="true"]:disabled {
     & .pad-face-y {
         fill: var(--color-gold);
     }
+    &.playstation {
+        & .pad-face-a {
+            fill: var(--color-pad-x);
+        }
+        & .pad-face-x {
+            fill: var(--color-pad-square);
+        }
+        & .pad-face-y {
+            fill: var(--color-green);
+        }
+    }
     & .pad-letter {
         fill: var(--color-shell);
         font-size: var(--text-sm);
@@ -1433,7 +1444,7 @@ button[aria-busy="true"]:disabled {
         & .pad-button-shade {
             fill: color-mix(in srgb, var(--color-gold) 70%, black);
         }
-        &.pad-face rect {
+        &.pad-face rect:not(.pad-letter) {
             fill: var(--color-text);
         }
         &.pad-face {
@@ -1545,6 +1556,26 @@ button[aria-busy="true"]:disabled {
     }
     &[data-face="y"] {
         background: var(--color-gold);
+    }
+    &[data-family="playstation"] {
+        &[data-face="a"] {
+            background: var(--color-pad-x);
+        }
+        &[data-face="x"] {
+            background: var(--color-pad-square);
+        }
+        &[data-face="y"] {
+            background: var(--color-green);
+        }
+    }
+    /* A PlayStation face symbol, drawn in pixels at the text's size. */
+    & svg {
+        display: inline-block;
+        width: 0.75em;
+        height: 0.75em;
+        vertical-align: -0.05em;
+        fill: currentColor;
+        shape-rendering: crispEdges;
     }
 }
 

@@ -72,9 +72,11 @@
     --color-medal-gold-ink: #3d2c07;
     --color-medal-silver-ink: #27322f;
     --color-medal-bronze-ink: #2f1a0c;
-    /* Gamepad face buttons; A and Y use green and gold. */
+    /* Gamepad face buttons; A and Y use green and gold. A PlayStation pad's
+       cross, circle and triangle take X's blue, B's red and A's green. */
     --color-pad-b: #e6866f;
     --color-pad-x: #7fb2d9;
+    --color-pad-square: #e79ac6;
 
     /* Status */
     --color-ahead: #9fd88a;

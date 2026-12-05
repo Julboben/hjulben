@@ -1,11 +1,13 @@
 // @ts-check
 // A pixel-art gamepad with labelled callouts, for the controls settings. While
 // a gamepad is connected the drawing follows it: what the player presses
-// lights up, with its label, so they can see the pad is read as expected.
+// lights up, with its label, so they can see the pad is read as expected,
+// and its buttons carry the pad's own names (see pad-names.js).
 // The mapping mirrors pollGamepad in ../input.js; gamepad buttons can't be remapped.
 
 import { PAD, STICK_DEADZONE, buttonDown } from '../input.js';
 import { keyTextNodes } from './key-text.js';
+import { padFamily, padLayout, padName, padSymbol } from './pad-names.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -16,9 +18,9 @@ const SVG = 'http://www.w3.org/2000/svg';
  */
 
 /**
- * Callouts: the parts that light them, the label's side and row, then the
- * leader line's corners up to the control. Left labels end at x 128, right
- * ones start at x 336.
+ * Callouts: the parts that light them, the label's side and row, the button
+ * by its standard name (see padName), then the leader line's corners up to
+ * the control. Left labels end at x 128, right ones start at x 336.
  * @type {{ parts: Part[], side: 'left' | 'right', y: number, key: string, action: string, to: number[] }[]}
  */
 const CALLOUTS = [
@@ -44,9 +46,10 @@ const MENU_CONTROLS = [
   { pads: ['D-PAD'], action: 'MOVE' },
 ];
 
-export const GAMEPAD_SUMMARY = 'Gamepad: right trigger or A for gas, left trigger or X for brake, ' +
+/** The whole mapping in words, for the diagram's label. */
+const summary = () => `Gamepad: ${padName('RT')} or ${padName('A')} for gas, ${padName('LT')} or ${padName('X')} for brake, ` +
   'left stick or d-pad left and right to lean, d-pad up for the headlight, d-pad down to interact, ' +
-  'B to turn around, Y to restart, Start to pause and Select for the menu.';
+  `${padName('B')} to turn around, ${padName('Y')} to restart, ${padName('START')} to pause and ${padName('SELECT')} for the menu.`;
 
 /** How far, in drawing units, a stick's cap travels in its well. */
 const STICK_TRAVEL = 4;
@@ -81,44 +84,55 @@ const mirror = (/** @type {number[]} */ [x, y, width, height]) => [460 - x - wid
 const grow = (/** @type {number[]} */ [x, y, width, height], /** @type {number} */ by) =>
   [x - by, y - by, width + 2 * by, height + 2 * by];
 
+/** A PlayStation face symbol's pixels, from its top-left corner. */
+const symbol = (/** @type {string} */ part, /** @type {number[][]} */ runs, /** @type {number} */ left, /** @type {number} */ top) =>
+  runs.map(([x, y, width]) => block(part, [left + x, top + y, width, 1]));
+
 /**
- * The diagram, a line saying whether a pad is connected, what the pad does in
- * menus, and a legend that stands in for the callouts on narrow screens.
+ * Draws into `figure` the diagram, a line saying whether a pad is connected,
+ * what the pad does in menus, and a legend that stands in for the callouts on
+ * narrow screens. They're drawn again when a pad with other labels is picked up.
+ * @param {HTMLElement} figure
  * @param {() => Gamepad | null} readGamepad the pad the game reads, if any
  */
-export function createGamepadDiagram(readGamepad) {
-  /** @type {Map<Part, Element[]>} */
-  const lights = new Map();
-  const light = (/** @type {Part} */ part, /** @type {Element} */ element) => {
-    lights.set(part, [...lights.get(part) ?? [], element]);
-    return element;
-  };
-  const { svg, sticks } = drawGamepad(light);
-
-  const legend = document.createElement('ul');
-  legend.className = 'gamepad-legend';
-  // The diagram's label already reads out the whole mapping.
-  legend.setAttribute('aria-hidden', 'true');
-  for (const { parts, key, action } of CALLOUTS) {
-    const item = document.createElement('li');
-    item.append(...keyTextNodes([{ pad: key }]), action);
-    for (const part of parts) light(part, item);
-    legend.append(item);
-  }
-
+export function showGamepadDiagram(figure, readGamepad) {
   const status = document.createElement('p');
   status.className = 'gamepad-status';
+  let drawn = draw();
 
-  const menus = document.createElement('p');
-  menus.className = 'gamepad-menus';
-  const heading = document.createElement('span');
-  heading.className = 'gamepad-menus-heading';
-  heading.textContent = 'IN MENUS';
-  menus.append(heading, ...MENU_CONTROLS.map(({ pads, action }) => {
-    const item = document.createElement('span');
-    item.append(...keyTextNodes(pads.map(pad => ({ pad }))), ' ' + action);
-    return item;
-  }));
+  function draw() {
+    /** @type {Map<Part, Element[]>} */
+    const lights = new Map();
+    const light = (/** @type {Part} */ part, /** @type {Element} */ element) => {
+      lights.set(part, [...lights.get(part) ?? [], element]);
+      return element;
+    };
+    const { svg, sticks } = drawGamepad(light);
+
+    const legend = document.createElement('ul');
+    legend.className = 'gamepad-legend';
+    // The diagram's label already reads out the whole mapping.
+    legend.setAttribute('aria-hidden', 'true');
+    for (const { parts, key, action } of CALLOUTS) {
+      const item = document.createElement('li');
+      item.append(...keyTextNodes([{ pad: key }]), action);
+      for (const part of parts) light(part, item);
+      legend.append(item);
+    }
+
+    const menus = document.createElement('p');
+    menus.className = 'gamepad-menus';
+    const heading = document.createElement('span');
+    heading.className = 'gamepad-menus-heading';
+    heading.textContent = 'IN MENUS';
+    menus.append(heading, ...MENU_CONTROLS.map(({ pads, action }) => {
+      const item = document.createElement('span');
+      item.append(...keyTextNodes(pads.map(pad => ({ pad }))), ' ' + action);
+      return item;
+    }));
+    figure.replaceChildren(svg, legend, status, menus);
+    return { layout: padLayout(), lights, svg, legend, sticks };
+  }
 
   /** @type {Set<Element>} */
   let lit = new Set();
@@ -129,6 +143,8 @@ export function createGamepadDiagram(readGamepad) {
       status.textContent = connected ? 'CONTROLLER CONNECTED · PRESS A BUTTON TO TRY IT' : 'NO CONTROLLER CONNECTED';
       status.classList.toggle('connected', connected);
     }
+    if (drawn.layout !== padLayout()) drawn = draw();
+    const { lights, svg, legend, sticks } = drawn;
     const axes = gamepad?.axes ?? [];
     /** @type {Set<Element>} */
     const next = new Set();
@@ -158,9 +174,7 @@ export function createGamepadDiagram(readGamepad) {
   new IntersectionObserver(([entry]) => {
     cancelAnimationFrame(frame);
     if (entry.isIntersecting) follow();
-  }).observe(svg);
-
-  return [svg, legend, status, menus];
+  }).observe(figure);
 }
 
 /**
@@ -169,7 +183,7 @@ export function createGamepadDiagram(readGamepad) {
  */
 function drawGamepad(light) {
   const svg = /** @type {SVGSVGElement} */ (node('svg', {
-    class: 'gamepad-diagram', viewBox: '0 0 460 172', role: 'img', 'aria-label': GAMEPAD_SUMMARY,
+    class: 'gamepad-diagram ' + padFamily(), viewBox: '0 0 460 172', role: 'img', 'aria-label': summary(),
   }));
 
   // Triggers and bumpers sit behind the shell, each with a darker underside.
@@ -234,9 +248,14 @@ function drawGamepad(light) {
   const faces = [['y', 284, 64], ['x', 271, 78], ['b', 297, 78], ['a', 284, 92]];
   for (const [part, cx, cy] of faces) {
     const button = round('pad-face pad-face-' + part, cx, cy, 7);
-    const letter = node('text', { x: cx, y: cy + 0.5, class: 'pad-letter' });
-    letter.textContent = part.toUpperCase();
-    button.append(letter);
+    const name = part.toUpperCase();
+    const runs = padSymbol(name);
+    if (runs) button.append(...symbol('pad-letter', runs, cx - 3.5, cy - 3.5));
+    else {
+      const letter = node('text', { x: cx, y: cy + 0.5, class: 'pad-letter' });
+      letter.textContent = name;
+      button.append(letter);
+    }
     svg.append(round('pad-face-shadow', cx, cy + 2, 7), light(part, button));
   }
 
@@ -245,17 +264,23 @@ function drawGamepad(light) {
     const points = [left ? 132 : 328, y, ...to];
     const [endX, endY] = points.slice(-2);
     const callout = node('g', { class: 'pad-callout' });
-    const text = node('text', { x: left ? 128 : 336, y, 'text-anchor': left ? 'end' : 'start' });
-    const name = node('tspan', { class: 'pad-key' });
-    name.textContent = key;
-    const what = node('tspan', { class: 'pad-action', dx: 6 });
-    what.textContent = action;
-    text.append(name, what);
     callout.append(
       node('polyline', { class: 'pad-leader', points: points.join(' ') }),
       block('pad-leader-end', [endX - 1.5, endY - 1.5, 3, 3]),
-      text,
     );
+    // A face button's symbol goes before its action; the face buttons' callouts are all on the right.
+    const runs = padSymbol(key);
+    if (runs) callout.append(...symbol('pad-key', runs, 336, y - 3.5));
+    const text = node('text', { x: left ? 128 : runs ? 349 : 336, y, 'text-anchor': left ? 'end' : 'start' });
+    const what = node('tspan', { class: 'pad-action', dx: runs ? 0 : 6 });
+    what.textContent = action;
+    if (!runs) {
+      const name = node('tspan', { class: 'pad-key' });
+      name.textContent = padName(key);
+      text.append(name);
+    }
+    text.append(what);
+    callout.append(text);
     for (const part of parts) light(part, callout);
     svg.append(callout);
   }

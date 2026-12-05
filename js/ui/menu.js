@@ -20,7 +20,7 @@ import { RIDE_VERSION } from '../ride.js';
 import { normalizeAuthor, normalizeTrail, validateTrail } from '../trail-schema.js';
 import { markMedal, medalItems } from './medals.js';
 import { ACTION_LABELS, keyLabel } from '../input.js';
-import { createGamepadDiagram } from './gamepad-diagram.js';
+import { showGamepadDiagram } from './gamepad-diagram.js';
 import { createMenuScene } from './menu-scene.js';
 import { keyChoices, keyTextNodes } from './key-text.js';
 import { canRumble } from '../haptics.js';
@@ -2592,8 +2592,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('key-bindings').replaceChildren(...buttons, reset);
   }
 
-  // Gamepad buttons aren't remappable, so the diagram is drawn once; it follows the pad itself.
-  $('gamepad-diagram').append(...createGamepadDiagram(input.connectedGamepad));
+  // Gamepad buttons aren't remappable; the diagram follows the pad itself.
+  showGamepadDiagram($('gamepad-diagram'), input.connectedGamepad);
 
   // Vibration is offered on a phone that can vibrate, and while a gamepad that
   // can rumble is connected. Desktop browsers have navigator.vibrate too, but
