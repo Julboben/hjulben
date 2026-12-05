@@ -22,9 +22,11 @@
 // `ahead` is the nearest rider faster than the player's best, { name, time,
 // rank, replay } or null, and `behind` the nearest one at or behind it,
 // { name, time, rank } or null. `ranking` is how a new best moved the player
-// in the riders ranking by points, { points, gained, rank, was, total }, with
-// `was` their rank before it or null when it put them in the ranking, and is
-// null when the run didn't better their best.
+// in the riders ranking by points, { points, gained, rank, was, total,
+// trailPoints, trailWas }, with `was` their rank before it or null when it put
+// them in the ranking, and `trailPoints` and `trailWas` the points the trail
+// scores them now and before it (null for a first finish), and is null when
+// the run didn't better their best.
 // `run` is the ride's recorded inputs ({ inputs, seed, physics }). The server
 // replays them and takes the time from its own simulation, never the client's.
 import { db } from '../lib/db.mjs';
@@ -156,10 +158,10 @@ function rankingMove(sql, keys, trail, playerId, name) {
           then nullif((select previous from setting), 'none')::int else time_ms end
       from live
       where not (trail = ${trail} and player_id = ${playerId} and (select previous from setting) = 'none')
+    ), timed as (
+      select *, 100.0 * min(time_ms) over (partition by v, trail) / time_ms as score from board
     ), scores as (
-      select v, player_id, round(sum(100.0 * record_ms / time_ms))::int as points
-      from (select *, min(time_ms) over (partition by v, trail) as record_ms from board) timed
-      group by v, player_id
+      select v, player_id, round(sum(score))::int as points from timed group by v, player_id
     ), ranked as (
       select *, rank() over (partition by v order by points desc)::int as rank from scores
     ), pushed as (
@@ -177,6 +179,8 @@ function rankingMove(sql, keys, trail, playerId, name) {
       (select rank from ranked where v = 1 and player_id = ${playerId}) as rank,
       (select points from ranked where v = 0 and player_id = ${playerId}) as was_points,
       (select rank from ranked where v = 0 and player_id = ${playerId}) as was_rank,
+      (select round(score)::int from timed where v = 1 and trail = ${trail} and player_id = ${playerId}) as trail_points,
+      (select round(score)::int from timed where v = 0 and trail = ${trail} and player_id = ${playerId}) as trail_was,
       (select count(*) from ranked where v = 1)::int as total`;
 }
 
@@ -184,6 +188,7 @@ function rankingMove(sql, keys, trail, playerId, name) {
 const toMove = row => row.points === null ? null : {
   points: row.points, gained: row.points - (row.was_points ?? 0),
   rank: row.rank, was: row.was_rank, total: row.total,
+  trailPoints: row.trail_points, trailWas: row.trail_was,
 };
 
 /**

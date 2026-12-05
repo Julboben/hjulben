@@ -634,7 +634,7 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
 
   // Freja's first time on a shipped trail puts her in the ranking, level with the leader.
   let { body } = await submit({ body: { trail: first, run: run() }, token: julianToken });
-  assert.deepEqual(body.ranking, { points: 100, gained: 100, rank: 1, was: null, total: 11 }, 'a first finish is new in the ranking');
+  assert.deepEqual(body.ranking, { points: 100, gained: 100, rank: 1, was: null, total: 11, trailPoints: 100, trailWas: null }, 'a first finish is new in the ranking');
   let pushed = await pushedOut();
   assert.deepEqual(pushed.map(row => [row.player_id, row.data]), [[top[9], { name: 'Freja', trail: first, rank: 11, gap: 2 }]],
     'the rider pushed out of the top ten hears who did it, where they are and how far from the top ten');
@@ -651,7 +651,7 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   const lead = await rider('Lead', first, bestMs * 2);
   await sql`update runs set time_ms = ${bestMs * 4} where trail = ${first} and player_id <> ${lead}`;
   ({ body } = await submit({ body: { trail: first, run: run() }, token: julianToken }));
-  assert.deepEqual(body.ranking, { points: 100, gained: 50, rank: 1, was: 12, total: 12 }, 'a new best gains points and places');
+  assert.deepEqual(body.ranking, { points: 100, gained: 50, rank: 1, was: 12, total: 12, trailPoints: 100, trailWas: 50 }, 'a new best gains points and places');
   assert.deepEqual((await pushedOut()).map(row => [row.player_id, row.data.rank, row.data.gap]), [[lead, 12, 34]],
     'the old record holder falls out of the top ten; the rider already outside it hears nothing more');
 

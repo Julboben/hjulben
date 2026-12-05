@@ -181,9 +181,10 @@ export const WORLD_TOP = 10;
 /**
  * How a new best moved the rider in the riders ranking by points (see the
  * leaderboard's POST): their points, how many the run gained, their rank,
- * the rank before it (null for a rider it put in the ranking) and how many
- * riders are ranked.
- * @typedef {{ points: number, gained: number, rank: number, was: number | null, total: number }} RankingMove
+ * the rank before it (null for a rider it put in the ranking), how many
+ * riders are ranked, and the points the run's trail scores them now and
+ * scored them before it (null for a first finish there).
+ * @typedef {{ points: number, gained: number, rank: number, was: number | null, total: number, trailPoints: number, trailWas: number | null }} RankingMove
  */
 
 /**
