@@ -1,5 +1,5 @@
 // The selection and trail panels on the right.
-import { TEXT_PROPS, canRotate, glareStrength } from "../drawing.js";
+import { TEXT_PROPS, canRotate, glareStrength, hourPalette } from "../drawing.js";
 import {
   cubicPoint,
   edgeCurve,
@@ -18,7 +18,7 @@ import {
 import { store } from "../local-store.js";
 import { WEATHER_LEVELS, WEATHER_PRESETS, resolveWeather } from "../weather.js";
 import { startWindsock } from "./windsock.js";
-import { TIME_MARKS, clockTime, hourName, normalizeHour } from "../time-of-day.js";
+import { HOURS, TIME_MARKS, clockTime, hourName, isNight, normalizeHour } from "../time-of-day.js";
 import {
   blocks,
   boundariesOf,
@@ -697,7 +697,12 @@ function syncTimeOfDay() {
 }
 
 function showTimeOfDay(hour) {
-  $("time-of-day-value").textContent = `${clockTime(hour)} · ${hourName(hour)}`;
+  // The sun or the moon, in the colour the game draws it at this hour.
+  const body = document.createElement("span");
+  body.dataset.icon = isNight(hour) ? "moon" : "sun";
+  body.setAttribute("aria-hidden", "true");
+  body.style.color = hourPalette(hour).sun;
+  $("time-of-day-value").replaceChildren(body, `${clockTime(hour)} · ${hourName(hour)}`);
   showSunGlare();
 }
 
@@ -793,18 +798,20 @@ export function bindInspector() {
     editor.trail.description = value;
   });
 
-  // The hour, dragged through the day, with a help point for each of the
-  // classic times.
+  // The hour, dragged along a strip of the day's skies, with a help point
+  // for each of the classic times. Each hour's cell is its sky between the
+  // top and the horizon, as the game blends it.
+  const cells = Array.from({ length: HOURS }, (_, hour) => {
+    const { skyTop, sky } = hourPalette(hour);
+    return `color-mix(in srgb, ${skyTop}, ${sky}) ${(hour * 100) / HOURS}% ${((hour + 1) * 100) / HOURS}%`;
+  });
+  $("time-of-day").style.setProperty("--day-cells", `linear-gradient(to right, ${cells.join(", ")})`);
   bindTrailSlider(
     "time-of-day",
     (hour) => { editor.trail.timeOfDay = normalizeHour(hour); },
     () => showTimeOfDay(editor.trail.timeOfDay),
   );
   for (const mark of TIME_MARKS) {
-    const option = document.createElement("option");
-    option.value = String(mark.hour);
-    option.label = mark.name;
-    $("time-of-day-marks").append(option);
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = mark.name;

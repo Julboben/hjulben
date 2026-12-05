@@ -19,7 +19,7 @@ class Element {
     this.tagName = String(tag).toUpperCase();
     this.id = id || '';
     this.children = [];
-    this.style = {};
+    this.style = { setProperty(name, value) { this[name] = value; } };
     this.dataset = {};
     this.classList = new ClassList();
     this.attributes = new Map();

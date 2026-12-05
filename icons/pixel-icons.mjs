@@ -1379,6 +1379,16 @@ export default {
     .##...##.
     .#.....#.
   `,
+  // The sun and the moon mark the hour in the editor's time of day readout.
+  sun: `
+    ..###..
+    .#####.
+    #######
+    #######
+    #######
+    .#####.
+    ..###..
+  `,
   moon: `
     .####.
     ###...
