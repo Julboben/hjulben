@@ -2375,6 +2375,18 @@ const HEADWEAR = {
       " O       ",
     ],
   },
+  // A gold circlet with three points, a jewel at the front.
+  crown: {
+    x: -4,
+    y: -7,
+    rows: [
+      " O  O  O ",
+      "OyOOyOOyO",
+      "OYYYYYYRO",
+      "OGGGGGGGO",
+      " OOOOOOO ",
+    ],
+  },
   // A nissehue, its tip flopped back to the bobble behind the head.
   nissehue: {
     x: -7,
@@ -2405,7 +2417,7 @@ const HEADWEAR = {
   },
 };
 
-// The colours headwear has whatever the helmet colour: paper, steel, horn, felt.
+// The colours headwear has whatever the helmet colour: paper, steel, horn, felt, gold.
 const HEADWEAR_COLORS = {
   O: RIDER_OUTLINE,
   K: RIDER_OUTLINE,
@@ -2420,6 +2432,9 @@ const HEADWEAR_COLORS = {
   R: "#d64a3a",
   r: "#f2836a",
   d: "#9c2f26",
+  Y: "#f2cf3c",
+  y: "#fff4b0",
+  G: "#b8862a",
 };
 
 // Hair that still shows whole under headwear, or only as much as shows

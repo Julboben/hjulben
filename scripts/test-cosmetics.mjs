@@ -194,8 +194,8 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   assert.deepEqual(lookUnlock('hair', 'big-curls'), { trail: curlsTrail });
   assert.equal(lookUnlock('helmet', 'mx'), null, 'the motocross helmet is everyone\'s');
 
-  const progress = (golds, finished = [], earned = []) =>
-    ({ trails: 0, golds, finished: id => finished.includes(id), has: id => earned.includes(id) });
+  const progress = (golds, finished = [], earned = [], held = []) =>
+    ({ trails: 0, golds, finished: id => finished.includes(id), has: id => earned.includes(id), holds: title => held.includes(title) });
   const nobody = ownsWith(null);
   assert.ok(nobody('bike', 'elasto') && !nobody('bike', 'classic'), 'won items need a career');
   const fresh = ownsWith(progress(0));
@@ -247,6 +247,15 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   assert.ok(!shownItemsForSlot('helmet', veteran).some(item => item.id === 'dunce'));
   assert.ok(shownItemsForSlot('helmet', caught).some(item => item.id === 'dunce'));
   assert.ok(shownItemsForSlot('hair', fresh).some(item => item.id === 'big-curls'), 'locked items that aren\'t secret still show');
+  // The crown is worn only while its rider holds the most world records, and
+  // shows in the Garage, locked, to everyone else.
+  assert.deepEqual(lookUnlock('helmet', 'crown'), { title: 'crown' });
+  const crowned = ownsWith(progress(0, [], [], ['crown']));
+  assert.ok(crowned('helmet', 'crown') && !veteran('helmet', 'crown'));
+  assert.ok(shownItemsForSlot('helmet', fresh).some(item => item.id === 'crown'));
+  assert.deepEqual(newlyUnlockedItems(progress(0), progress(0, [], [], ['crown'])).map(item => item.id), ['crown']);
+  const crown = lookParts({ ...DEFAULT_LOOK, helmet: 'crown' });
+  assert.ok(crown.helmet && crown.bareHead, 'the crown can be knocked off, and the head shows under it');
   const dunce = lookParts({ ...DEFAULT_LOOK, helmet: 'dunce' });
   assert.ok(dunce.helmet && dunce.bareHead, 'the cap can be knocked off, and the head shows under it');
 }

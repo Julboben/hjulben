@@ -206,6 +206,12 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
     id: 'nissehue', slot: 'helmet', name: 'Nissehue', shape: 'nissehue', showsHead: true, colorless: true,
     blurb: 'Red, floppy and bobbled. God jul!'
   },
+  // Worn only while its rider holds the most world records online (see TITLES
+  // in unlocks.js): the Garage marks it as held rather than won.
+  {
+    id: 'crown', slot: 'helmet', name: 'Crown', shape: 'crown', showsHead: true, colorless: true,
+    blurb: 'The most world records. For now.'
+  },
 
   helmetColor('orange', 'Orange', ['#f4a442', '#ffd078', '#bd7034'], '#fff8e7', '#83bcb6', 'male'),
   helmetColor('teal', 'Teal', ['#63aa98', '#a8dfcf', '#3c786e'], '#fff8e7', '#b0dfd4', 'female'),

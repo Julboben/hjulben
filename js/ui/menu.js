@@ -10,7 +10,7 @@ import {
 } from '../storage.js';
 import { DEFAULT_LOOK, RECORD_LOOK, itemsForSlot, keepIdentity, lookKey, lookParts, randomLook, sameLook, starterLook } from '../cosmetics.js';
 import { createCustomizer, createIdentityPicker, drawLook, genderBadge } from './customizer.js';
-import { ONLINE_LEADERBOARD_EVENT, ONLINE_RANKING_EVENT, ONLINE_STANDINGS_EVENT, WORLD_TOP_EVENT, boardStatus, cachedRanking, rankingStatus, refreshRanking, isOnlineBoardLoading, isOnlineTrail, fetchRiderGhost, settledWorldGhost, refreshOnlineBoard, onlineBoardStanding, myStanding, refreshMyStandings, WORLD_RECORDS_EVENT, queuePendingRun, flushPendingRuns, dropPendingRuns } from '../online-leaderboard.js';
+import { ONLINE_LEADERBOARD_EVENT, ONLINE_RANKING_EVENT, ONLINE_STANDINGS_EVENT, WORLD_TOP_EVENT, boardStatus, cachedRanking, rankingStatus, refreshRanking, isOnlineBoardLoading, cachedOnlineBoard, isOnlineTrail, fetchRiderGhost, settledWorldGhost, refreshOnlineBoard, onlineBoardStanding, myStanding, refreshMyStandings, WORLD_RECORDS_EVENT, queuePendingRun, flushPendingRuns, dropPendingRuns } from '../online-leaderboard.js';
 import { registerRider, loginRider, deleteRider, accountErrorText, passkeysSupported, queueSaveSync, fetchCloudSave, fetchNotifications } from '../account.js';
 import { NOTIFICATIONS_EVENT, lastNoticeId, markRead, notificationsFor, notify, setLastNoticeId, unreadCount } from '../notifications.js';
 import { isSandbox } from '../local-store.js';
@@ -30,7 +30,7 @@ import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, statProgressText } from '../achieveme
 import { isChristmas } from '../christmas.js';
 import {
   $, session, reducedMotion, DEFAULT_BINDINGS, DEFAULT_PREFERENCES, sanitizePreferences,
-  leaderboardTrails, trailKey, nisseKey, trailMarker, timeText, runTimeText, pointsText, bonusUnlock, isRankedSource, lookOwner, riderLook, wornLook, lookItemHint, progressOf, unlockedOf,
+  leaderboardTrails, trailKey, nisseKey, trailMarker, timeText, runTimeText, pointsText, trailPoints, bonusUnlock, isRankedSource, lookOwner, riderLook, wornLook, lookItemHint, progressOf, unlockedOf,
   lookItemProgress, unseenGear, markGearSeen, garageRoom, ghostMode
 } from '../state.js';
 
@@ -195,11 +195,18 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   window.addEventListener(ONLINE_STANDINGS_EVENT, () => {
     if (isTrailPickerOpen()) $('leaderboard-picker').querySelectorAll('.leaderboard-pick').forEach(fillPickStanding);
   });
-  // A world record won or lost can change how the rider is drawn (see recordLook).
+  // A world record or title won or lost can change how the rider is drawn
+  // (see recordLook) and what they may wear, such as the crown.
   window.addEventListener(WORLD_RECORDS_EVENT, event => {
-    if (/** @type {CustomEvent} */ (event).detail.playerId !== session.saveGame?.playerId || !isOpen()) return;
+    if (/** @type {CustomEvent} */ (event).detail.playerId !== session.saveGame?.playerId) return;
+    session.look = riderLook();
+    if (!isOpen()) return;
     if ($('menu-look-view').hidden) updateDashboard();
-    else garage.refresh();
+    else {
+      garageOwns = lookOwner(session.saveGame);
+      garageFresh = new Set(unseenGear(session.saveGame));
+      garage.refresh();
+    }
   });
 
   // Opening the board, flipping to a trail or coming back to the tab fetches
@@ -545,7 +552,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     garageOwns = lookOwner(session.saveGame);
     garageProgress = progressOf(session.saveGame);
     garageFresh = new Set(unseenGear(session.saveGame));
-    // Whether the rider still holds the world record that changes their look.
+    // Whether the rider still holds the world records and titles that change their look.
     refreshMyStandings();
     // Opens on the tab the rider was last on.
     garage.setLook(session.look);
@@ -2027,8 +2034,10 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
    * @param {object | undefined} run
    * @param {number} rank its rank, or its place on the board for an open row
    * @param {(() => Promise<object | null>) | null} [replay]
+   * @param {number | null} [record] the world record's time, on a world board,
+   *   to show under each time the points it scores in the riders ranking
    */
-  function leaderboardRow(run, rank, entry = null, replay = null) {
+  function leaderboardRow(run, rank, entry = null, replay = null, record = null) {
     if (!run) return openRow(rank, rank > 1 ? '— — —' : 'NO RUNS YET · FINISH THE TRAIL TO CLAIM IT');
     const date = run.date ? new Date(run.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase() : 'CAREER BEST';
     const where = run.name && run.slot === null ? 'ONLINE' : run.slot === null ? 'NO SAVE' : 'SLOT ' + (run.slot + 1);
@@ -2037,7 +2046,16 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     time.className = 'leaderboard-time';
     time.textContent = runTimeText(run.time);
     markMedal(time, entry?.trail?.medals, run.time);
-    row.append(time);
+    // Beside the medal drawn after the time, so the points go under both.
+    const score = document.createElement('span');
+    score.className = 'leaderboard-score';
+    score.append(time);
+    if (record) {
+      const points = document.createElement('small');
+      points.textContent = pointsText(trailPoints(record, run.time)) + ' POINTS';
+      score.append(points);
+    }
+    row.append(score);
     if (replay) {
       const watch = document.createElement('button');
       watch.type = 'button';
@@ -2095,7 +2113,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       + (standing?.total ? ' · ' + standing.total + (standing.total === 1 ? ' RIDER' : ' RIDERS') : '')
       + ' · ' + (leaderboardTrail + 1) + ' / ' + trails.length;
     const watchable = canRide(entry);
-    const row = (run, place) => leaderboardRow(run, run?.rank ?? place, entry, run && watchable ? replayFor(run, key) : null);
+    // Only the world board's top is the record the ranking scores against.
+    const record = cachedOnlineBoard(key)?.[0]?.time ?? null;
+    const row = (run, place) => leaderboardRow(run, run?.rank ?? place, entry, run && watchable ? replayFor(run, key) : null, record);
     const top = runs.slice(0, LEADERBOARD_SIZE);
     const rows = Array.from({ length: LEADERBOARD_SIZE }, (_, index) => loading ? loadingRow(index + 1) : row(top[index], index + 1));
     // A rider below the top sees their own row too, between the riders either side.
@@ -2141,7 +2161,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   // --- Riders ranking -------------------------------------------------------
 
-  /** Points with their thousands apart, as 4 412. */
+  /** A count of world records, as 3 RECORDS. */
   const recordsText = records => records + (records === 1 ? ' RECORD' : ' RECORDS');
 
   /**

@@ -3496,6 +3496,86 @@ button[aria-busy="true"]:disabled {
     margin-right: 4px;
     color: var(--color-gold);
 }
+/* A time on a world board, with the points it scores in the riders ranking
+   under it, as a rider's score stands in the ranking. */
+.leaderboard-score {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    & small {
+        color: var(--color-gold);
+        font-size: var(--text-2xs);
+        font-weight: var(--weight-heavy);
+        letter-spacing: 1px;
+    }
+}
+/* Under the riders ranking: how a time scores, drawn as bars filled by the
+   share of the record's pace each step scores. */
+.points-guide {
+    margin: 13px 0 0;
+    padding: 10px 12px 11px;
+    display: grid;
+    gap: 9px;
+    border: 1px solid var(--color-gold-border);
+    border-radius: var(--radius-pixel);
+    background: var(--color-gold-surface);
+    color: var(--color-text-muted);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-heavy);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    & h4 {
+        margin: 0;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        color: var(--color-gold);
+        font-size: var(--text-xs);
+        letter-spacing: 1.5px;
+        & small {
+            color: var(--color-text-muted);
+            font-size: inherit;
+        }
+    }
+    & ol {
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        list-style: none;
+    }
+    & li {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        &::before {
+            content: "";
+            height: 6px;
+            border-radius: var(--radius-pixel);
+            background: linear-gradient(to right, var(--color-gold) var(--share), var(--color-option-track) 0);
+        }
+    }
+    & b {
+        color: var(--color-text);
+        font-size: var(--text-xl);
+        letter-spacing: 1px;
+        & small {
+            color: var(--color-text-muted);
+            font-size: var(--text-2xs);
+        }
+    }
+    & p {
+        margin: 0;
+        color: var(--color-text-soft);
+        font-weight: var(--weight-regular);
+        letter-spacing: 0.4px;
+        text-transform: none;
+        font-size: var(--text-xs);
+        line-height: 1.5;
+    }
+}
 .leaderboard-help,
 .leaderboard-note {
     margin: 13px 0 0;
@@ -3785,6 +3865,18 @@ button[aria-busy="true"]:disabled {
 .look-option.locked canvas,
 .look-chip.locked .look-chip-colors {
     filter: grayscale(1) brightness(0.6);
+}
+/* Items a title unlocks are only held while it is: a gold corner, opposite
+   the check badge, and a gold edge while someone else holds it. */
+.look-option .look-title {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-top: 14px solid var(--color-gold);
+    border-right: 14px solid transparent;
+}
+.look-option.locked:has(.look-title) {
+    border-color: color-mix(in srgb, var(--color-gold) 45%, var(--color-border));
 }
 .look-option [data-icon="lock"],
 .look-chip [data-icon="lock"] {

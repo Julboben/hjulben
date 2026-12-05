@@ -13,6 +13,7 @@ import {
   DEFAULT_LOOK, LOOK_PARTS, SLOT_LABELS, extraHiddenBy, isColorless, isDefaultItem, itemsForSlot, lookItem, lookKey,
   normalizeLook, partName, randomLook, sameLook, shownItemsForSlot, starterLook
 } from '../cosmetics.js';
+import { lookUnlock } from '../unlocks.js';
 
 // What each view frames, in world units around the bike's axles.
 const SWATCH_VIEWS = {
@@ -98,6 +99,9 @@ export function drawLook(target, look, view = 'full', { dark = false, room = nul
     focus: { x: x + frame.dx * ride.facing, y: y + frame.dy }, anchor: [0.5, 0.5]
   });
 }
+
+/** Whether an item is worn only while its rider holds a title (see TITLES in unlocks.js). */
+const isTitled = item => Boolean(lookUnlock(item.slot, item.id)?.title);
 
 function element(tag, className = '', text = '') {
   const node = document.createElement(tag);
@@ -323,6 +327,7 @@ export function createCustomizer(root, {
   }
 
   function lockedLabel(item, locked) {
+    if (!locked && isTitled(item)) return `${item.name} (yours while you hold the title)`;
     if (!locked) return isNew(item.slot, item.id) ? `${item.name} (new)` : item.name;
     const how = hint(item);
     return how ? `${item.name} (locked: ${how.toLowerCase()})` : `${item.name} (locked)`;
@@ -418,6 +423,8 @@ export function createCustomizer(root, {
       option.dataset.lookItem = item.id;
       option.setAttribute('aria-disabled', String(locked));
       option.classList.toggle('locked', locked);
+      // Items a title unlocks are only held, never kept: a gold corner says so.
+      if (isTitled(item)) option.append(element('i', 'look-title'));
       const swatch = element('canvas');
       swatch.setAttribute('aria-hidden', 'true');
       const shown = { ...look, ...SWATCH_CLEAR[part.id]?.(look), [slot]: item.id };

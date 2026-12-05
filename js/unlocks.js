@@ -8,6 +8,8 @@
 //   golds        gold medals won on official trails
 //   trail        a trail (by catalog id) finished
 //   achievement  an achievement (see achievements.js) earned
+//   title        a title (see TITLES) held online right now: the reward is
+//                only worn while it is held, and locks again once it is lost
 //   soon         nothing yet: the reward is in the game, but its way to win
 //                it comes later
 // Every part given must be met. Keeping every rule here shows the whole
@@ -58,6 +60,7 @@ export const UNLOCKS = Object.freeze({
   'look:hair:big-curls': { trail: 'bonus:the-bonny-tyler' },
   'look:helmet:dunce': { achievement: 'i-saw-that' },
   'look:helmet:nissehue': { achievement: 'jul-paa-hjul' }, // A trail finished at Christmas
+  'look:helmet:crown': { title: 'crown' },
 
   // Extras, each with the chapter or achievement it suits.
   'look:faceWear:sunglasses': { achievement: 'show-off' },
@@ -72,14 +75,26 @@ export const UNLOCKS = Object.freeze({
 });
 
 /**
- * @typedef {{ trails?: number, golds?: number, trail?: string, achievement?: string, soon?: true }} UnlockRule
+ * The titles held online, each by one rider at a time, with what holds it in
+ * the words the menus use. The server decides who holds each one (see
+ * netlify/lib/looks.mjs), and the device keeps what it last heard.
+ *   crown  the most world records over the shipped trails: the top of the
+ *          riders ranking by records, with points to break a tie
+ */
+export const TITLES = Object.freeze({
+  crown: 'HOLD THE MOST WORLD RECORDS',
+});
+
+/**
+ * @typedef {{ trails?: number, golds?: number, trail?: string, achievement?: string, title?: string, soon?: true }} UnlockRule
  * @typedef {{
  *   trails: number, golds: number,
  *   finished: (trailId: string) => boolean,
- *   has: (achievementId: string) => boolean
+ *   has: (achievementId: string) => boolean,
+ *   holds: (title: string) => boolean
  * }} UnlockProgress what a career has done: official trails finished, gold
  *   medals won on them, whether a trail (by catalog id) has been finished,
- *   and whether an achievement has been earned
+ *   whether an achievement has been earned, and whether a title is held
  */
 
 /** @returns {UnlockRule | null} what opens a bonus or official trail, by catalog id */
@@ -110,10 +125,13 @@ export function unlockStatus(rule, progress, trailName = () => 'a trail') {
     const wanted = achievement(rule.achievement);
     parts.push(wanted && !wanted.secret ? `EARN “${wanted.name.toUpperCase()}”` : 'EARN A SECRET ACHIEVEMENT');
   }
+  if (rule.title) parts.push(TITLES[rule.title]);
   const open = Boolean(progress
     && progress.trails >= (rule.trails || 0)
     && progress.golds >= (rule.golds || 0)
     && (!rule.trail || progress.finished(rule.trail))
-    && (!rule.achievement || progress.has(rule.achievement)));
-  return { open, hint: parts.join(' & ') + ' TO UNLOCK' };
+    && (!rule.achievement || progress.has(rule.achievement))
+    && (!rule.title || progress.holds(rule.title)));
+  // A title's reward is only worn while it is held, never kept.
+  return { open, hint: parts.join(' & ') + (rule.title ? ' TO WEAR' : ' TO UNLOCK') };
 }

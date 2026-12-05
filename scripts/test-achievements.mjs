@@ -11,7 +11,7 @@ import {
 import { createRide } from '../js/ride.js';
 import { createLimWatcher } from '../js/easter-eggs.js';
 import { isChristmas } from '../js/christmas.js';
-import { UNLOCKS, trailUnlock, lookUnlock, unlockStatus } from '../js/unlocks.js';
+import { TITLES, UNLOCKS, trailUnlock, lookUnlock, unlockStatus } from '../js/unlocks.js';
 import { lookItem } from '../js/cosmetics.js';
 import icons from '../icons/pixel-icons.mjs';
 
@@ -50,10 +50,11 @@ const trailIds = new Set(catalog.trails.map(entry => entry.id));
     else if (kind === 'look') assert.ok(lookItem(rest[0], rest[1]), `${key} is a rider item`);
     else assert.fail(`${key} is a trail or look reward`);
     for (const [part, value] of Object.entries(rule)) {
-      assert.ok(['trails', 'golds', 'trail', 'achievement', 'soon'].includes(part), `${key}.${part} is a rule part`);
+      assert.ok(['trails', 'golds', 'trail', 'achievement', 'title', 'soon'].includes(part), `${key}.${part} is a rule part`);
       if (part === 'soon') assert.equal(value, true, `${key}.soon is true`);
       else if (part === 'trail') assert.ok(trailIds.has(value), `${key} asks for a trail in the catalog`);
       else if (part === 'achievement') assert.ok(achievement(value), `${key} asks for a known achievement`);
+      else if (part === 'title') assert.ok(Object.hasOwn(TITLES, value), `${key} asks for a known title`);
       else assert.ok(Number.isInteger(value) && value > 0, `${key}.${part} is a positive count`);
     }
   }
@@ -66,8 +67,8 @@ const trailIds = new Set(catalog.trails.map(entry => entry.id));
 // --- Unlock rules ------------------------------------------------------------------
 
 {
-  const progress = ({ trails = 0, golds = 0, finished = [], has = [] } = {}) =>
-    ({ trails, golds, finished: id => finished.includes(id), has: id => has.includes(id) });
+  const progress = ({ trails = 0, golds = 0, finished = [], has = [], holds = [] } = {}) =>
+    ({ trails, golds, finished: id => finished.includes(id), has: id => has.includes(id), holds: title => holds.includes(title) });
   assert.deepEqual(unlockStatus(null, null), { open: true, hint: '' }, 'no rule is open, even without a save');
   assert.equal(unlockStatus({ trails: 3 }, null).open, false, 'a rule stays shut without a save');
   assert.equal(unlockStatus({ trails: 3 }, progress({ trails: 2, golds: 9 })).open, false);
@@ -89,6 +90,12 @@ const trailIds = new Set(catalog.trails.map(entry => entry.id));
   assert.equal(unlockStatus(earnRule, progress({ has: ['triple-threat'] })).open, true);
   assert.equal(unlockStatus(earnRule, null).hint, 'EARN “TRIPLE THREAT” TO UNLOCK');
   assert.equal(unlockStatus({ achievement: 'photo-finish' }, null).hint, 'EARN A SECRET ACHIEVEMENT TO UNLOCK', 'secrets stay secret');
+
+  // A title's reward is worn only while the title is held.
+  const titleRule = { title: 'crown' };
+  assert.equal(unlockStatus(titleRule, everything).open, false, 'no career wins a title');
+  assert.equal(unlockStatus(titleRule, progress({ holds: ['crown'] })).open, true);
+  assert.equal(unlockStatus(titleRule, null).hint, 'HOLD THE MOST WORLD RECORDS TO WEAR');
 }
 
 // --- Earning -----------------------------------------------------------------------
