@@ -71,7 +71,7 @@ export async function crownHolder(sql, keys) {
 export async function lookHolders(sql, keys, rows) {
   const looks = rows.map(lookOf);
   const curls = looks.some(look => [RECORD_LOOK.id, RECORD_LOOK.worn].includes(look[RECORD_LOOK.slot]));
-  const crowned = looks.some(look => lookUnlock('helmet', look.helmet)?.title === 'crown');
+  const crowned = looks.some(look => look.helmet === 'crown');
   const [record, crown] = await Promise.all([
     curls ? recordHolder(sql, keys) : null,
     crowned ? crownHolder(sql, keys) : null,
@@ -90,7 +90,7 @@ export function shownLook(record, playerId, holders) {
   const look = recordLook(lookOf(record), playerId === holders.record);
   return ownedLook(look, (slot, id) => {
     const title = lookUnlock(slot, id)?.title;
-    return !title || holders[title] === playerId;
+    return !title || /** @type {Record<string, string | null>} */ (holders)[title] === playerId;
   });
 }
 

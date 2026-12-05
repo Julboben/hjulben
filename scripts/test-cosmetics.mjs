@@ -277,7 +277,7 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   assert.ok(!isCompleteLook({ ...look, bike: 'rocket' }));
   assert.deepEqual(normalizeLook(null), DEFAULT_LOOK);
   assert.deepEqual(normalizeLook('tan'), DEFAULT_LOOK);
-  assert.deepEqual(normalizeLook({ ...look, helmet: 'crown', bike: 5 }), { ...look, helmet: DEFAULT_LOOK.helmet, bike: DEFAULT_LOOK.bike }, 'bad items fall back per slot');
+  assert.deepEqual(normalizeLook({ ...look, helmet: 'top-hat', bike: 5 }), { ...look, helmet: DEFAULT_LOOK.helmet, bike: DEFAULT_LOOK.bike }, 'bad items fall back per slot');
   assert.deepEqual(normalizeLook({ skin: 'fair' }, { fallback: legacyLook('female') }), { ...legacyLook('female'), skin: 'fair' });
   // Slots never borrow ids from each other.
   assert.equal(normalizeLook({ ...look, hairColor: 'teal' }).hairColor, DEFAULT_LOOK.hairColor);
@@ -374,7 +374,7 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   assert.deepEqual(saved.look, restyled);
   assert.equal(saved.rider, 'male', 'a ponytail does not change who the rider is');
   assert.deepEqual(storage.saveLook(1, 9, { ...restyled, gender: 'female', skin: 'deep' }, everything).look, restyled, 'gender and skin are fixed');
-  assert.deepEqual(storage.saveLook(1, 9, { ...restyled, helmet: 'crown' }, everything).look, restyled, 'a bad item keeps the current one');
+  assert.deepEqual(storage.saveLook(1, 9, { ...restyled, helmet: 'top-hat' }, everything).look, restyled, 'a bad item keeps the current one');
   assert.deepEqual(JSON.parse(items.get('hjulben-saves-v2'))[1].look, restyled, 'looks are written to storage');
   saved.look.hair = 'bald';
   assert.equal(storage.loadSaveSlots(9)[1].look.hair, 'ponytail', 'loaded saves are copies');

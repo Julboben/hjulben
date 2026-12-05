@@ -723,6 +723,65 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   await sql`delete from players where id in (${ids.Hairspray}, ${ids.Lacquer})`;
 }
 
+// --- The crown -------------------------------------------------------------------
+
+{
+  // The crown is worn only by the rider holding the most world records over
+  // the shipped trails, whatever anyone saved or rode in (see TITLES).
+  const [keyA, keyB, keyC] = [firstTrail, secondTrail, thirdTrail].map(entry => keyOf(entry.id));
+  const { body: king } = await registerRider('Monarch', createAuthenticator());
+  const { body: rival } = await registerRider('Pretender', createAuthenticator());
+  const crowned = { ...legacyLook('male'), helmet: 'crown' };
+  const ids = {};
+  for (const name of ['Monarch', 'Pretender']) {
+    ids[name] = (await sql`select id from players where name = ${name}`)[0].id;
+    await sql`update players set look = ${JSON.stringify(crowned)}::jsonb where id = ${ids[name]}`;
+  }
+  await sql`delete from runs where trail in (${keyA}, ${keyB}, ${keyC})`;
+  const lap = (trail, name, time) => sql`
+    insert into runs (trail, player_id, rider, look, time_ms, replay) values
+      (${trail}, ${ids[name]}, 'male', ${JSON.stringify(crowned)}::jsonb, ${time}, '{}'::jsonb)
+    on conflict (trail, player_id) do update set time_ms = excluded.time_ms, updated_at = now()`;
+  await lap(keyA, 'Monarch', 40000);
+  await lap(keyB, 'Monarch', 40000);
+  await lap(keyC, 'Pretender', 40000);
+  await lap(keyA, 'Pretender', 45000);
+  const helmetsOn = async trail => Object.fromEntries((await board(trail)).body.runs.map(row => [row.name, row.look.helmet]));
+  const holds = async token => (await call(leaderboard, '/api/leaderboard?mine=1', { method: 'GET', token })).body.crown;
+  const starter = legacyLook('male').helmet;
+  assert.deepEqual(await helmetsOn(keyA), { Monarch: 'crown', Pretender: starter }, 'only the holder wears the crown, anyone else their starter helmet');
+  assert.deepEqual(await helmetsOn(keyC), { Pretender: starter }, 'on every board');
+  const ghost = await call(leaderboard, `/api/leaderboard?ghost=1&name=Pretender&trail=${encodeURIComponent(keyC)}`, { method: 'GET' });
+  assert.equal(ghost.body.ghost.look.helmet, starter, 'and on ghosts');
+  assert.equal(await holds(king.token), true);
+  assert.equal(await holds(rival.token), false);
+
+  // Taking more records takes the crown.
+  await lap(keyB, 'Pretender', 39000);
+  assert.deepEqual(await helmetsOn(keyA), { Monarch: starter, Pretender: 'crown' });
+  assert.equal(await holds(king.token), false);
+  assert.equal(await holds(rival.token), true);
+  // Level on records, points break the tie, as in the riders ranking by records.
+  await lap(keyA, 'Pretender', 39000);
+  await lap(keyC, 'Monarch', 39000);
+  const top = (await call(leaderboard, '/api/leaderboard?riders=records', { method: 'GET' })).body.riders[0];
+  assert.equal(top.look.helmet, 'crown', 'the top of the ranking by records wears it');
+  assert.equal(await holds(top.name === 'Monarch' ? king.token : rival.token), true);
+
+  // A posted run says whether the rider holds the crown after it: Monarch
+  // takes the record on the first trail back, and with it the most records.
+  await lap(keyA, 'Pretender', 90000);
+  await lap(keyA, 'Monarch', 95000);
+  await lap(keyB, 'Monarch', 95000);
+  assert.equal(await holds(rival.token), true);
+  const posted = await submit({ body: { trail: keyA, look: crowned, run: run() }, token: king.token });
+  assert.equal(posted.status, 200);
+  assert.equal(posted.body.record, true);
+  assert.equal(posted.body.crown, true);
+  assert.equal(posted.body.runs[0].look.helmet, 'crown');
+  await sql`delete from players where id in (${ids.Monarch}, ${ids.Pretender})`;
+}
+
 // --- Rate limits ----------------------------------------------------------------
 
 {

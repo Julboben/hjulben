@@ -1160,8 +1160,10 @@ export function startGame({ shared = null, challenge = null } = {}) {
     const run = { inputs, seed: ride.seed, physics: RIDE_VERSION };
     const eligible = ranked && session.state === 'running' && Boolean(saveGame?.token) && !slowMotion;
     const queued = eligible ? queuePendingRun(key, { look: session.look, playerId: saveGame.playerId, run, time }) : null;
-    // Taking the record that changes the holder's look is told on the results.
+    // Taking the record that changes the holder's look is told on the results,
+    // and gear a title won with the run (see TITLES in unlocks.js) gets its card.
     const heldRecordLook = holdsRecordLook(saveGame);
+    const titlesBefore = progressOf(saveGame);
     const submission = eligible
       ? submitOnlineRun(key, { look: session.look, token: saveGame.token, playerId: saveGame.playerId, run })
       : null;
@@ -1224,6 +1226,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
             ? `Your ${curls} curls shine with hairspray while the record is yours`
             : `Wear the ${curls} curls while the record is yours, and they shine with hairspray`, 6000);
         }
+        earn([], {}, titlesBefore);
       });
     }
     setState('won');
