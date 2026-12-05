@@ -1226,7 +1226,11 @@ export function startGame({ shared = null, challenge = null } = {}) {
             ? `Your ${curls} curls shine with hairspray while the record is yours`
             : `Wear the ${curls} curls while the record is yours, and they shine with hairspray`, 6000);
         }
-        earn([], {}, titlesBefore);
+        // Only titles can have changed since the finish, which announced the
+        // rest, and only for the rider who sent the run: they may have ridden
+        // again or switched saves while it was on its way.
+        const now = session.saveGame?.playerId === saveGame.playerId ? progressOf(session.saveGame) : null;
+        if (now) earn([], {}, { ...now, holds: titlesBefore.holds });
       });
     }
     setState('won');

@@ -8,7 +8,7 @@ import {
   readLeaderboard, LEADERBOARD_SIZE, loadPreferences, savePreferences, cleanRiderName,
   restoreOnlineSave, linkSave, readGhost, saveLook, saveGhostMode, adoptGhostSetting, loadSeenVersion, saveSeenVersion, loadSeenHowTo, saveSeenHowTo, applyCloudSave, clearSaveToken, hasNisse
 } from '../storage.js';
-import { DEFAULT_LOOK, RECORD_LOOK, itemsForSlot, keepIdentity, lookKey, lookParts, randomLook, sameLook, starterLook } from '../cosmetics.js';
+import { DEFAULT_LOOK, RECORD_LOOK, itemsForSlot, keepIdentity, lookKey, lookParts, ownedLook, randomLook, sameLook, starterLook } from '../cosmetics.js';
 import { createCustomizer, createIdentityPicker, drawLook, genderBadge } from './customizer.js';
 import { ONLINE_LEADERBOARD_EVENT, ONLINE_RANKING_EVENT, ONLINE_STANDINGS_EVENT, WORLD_TOP_EVENT, boardStatus, cachedRanking, rankingStatus, refreshRanking, isOnlineBoardLoading, cachedOnlineBoard, isOnlineTrail, fetchRiderGhost, settledWorldGhost, refreshOnlineBoard, onlineBoardStanding, myStanding, refreshMyStandings, WORLD_RECORDS_EVENT, queuePendingRun, flushPendingRuns, dropPendingRuns } from '../online-leaderboard.js';
 import { registerRider, loginRider, deleteRider, accountErrorText, passkeysSupported, queueSaveSync, fetchCloudSave, fetchNotifications } from '../account.js';
@@ -199,14 +199,11 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   // (see recordLook) and what they may wear, such as the crown.
   window.addEventListener(WORLD_RECORDS_EVENT, event => {
     if (/** @type {CustomEvent} */ (event).detail.playerId !== session.saveGame?.playerId) return;
+    const before = session.look;
     session.look = riderLook();
     if (!isOpen()) return;
     if ($('menu-look-view').hidden) updateDashboard();
-    else {
-      garageOwns = lookOwner(session.saveGame);
-      garageFresh = new Set(unseenGear(session.saveGame));
-      garage.refresh();
-    }
+    else regearGarage(before);
   });
 
   // Opening the board, flipping to a trail or coming back to the tab fetches
@@ -559,6 +556,24 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     garageBike = session.look.bike;
     syncGarage();
     showView('look');
+  }
+
+  /**
+   * Gear won or lost while the Garage is open, such as the crown: a look left
+   * as it was follows the saved one, now drawn as `before` wasn't, and an
+   * edited look keeps its edits but gives back what the rider no longer owns.
+   * The save is left alone, so a crown saved on stays on for when it is won back.
+   */
+  function regearGarage(before) {
+    garageOwns = lookOwner(session.saveGame);
+    garageProgress = progressOf(session.saveGame);
+    garageFresh = new Set(unseenGear(session.saveGame));
+    const draft = garage.look();
+    const next = sameLook(draft, before) ? session.look : ownedLook(draft, garageOwns);
+    // A new look starts the Garage's undo afresh, so undo can't bring back what was lost.
+    if (sameLook(next, draft)) garage.refresh();
+    else garage.setLook(next);
+    syncGarage();
   }
 
   /** True while the Garage shows a look that differs from the saved one. */
