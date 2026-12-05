@@ -3,11 +3,12 @@
 // ride and the state machine; the menu changes saves and preferences.
 import { trails, officialTrailEntries, bonusTrailEntries, customTrailEntries } from './trails.js';
 import { trailHash } from './trail-hash.js';
-import { DEFAULT_LOOK, LOOK_ITEMS, lookItem, ownedLook, ownsWith } from './cosmetics.js';
+import { DEFAULT_LOOK, LOOK_ITEMS, RECORD_LOOK, lookItem, ownedLook, ownsWith, recordLook } from './cosmetics.js';
 import { lookUnlock, trailUnlock, unlockStatus } from './unlocks.js';
 import { achievement, hasAchievement, statProgressText } from './achievements.js';
 import { GHOST_MODES, loadSeenGear, saveSeenGear } from './storage.js';
 import { isNight } from './time-of-day.js';
+import { heldRecords, heldTitles } from './online-leaderboard.js';
 
 /** @typedef {import('./types.js').Ride} Ride */
 /** @typedef {'menu' | 'running' | 'paused' | 'ragdoll' | 'won'} GameState */
@@ -181,7 +182,8 @@ export function unlockedOf(save) {
 /**
  * What a save has done, for unlocks and achievements: official trails
  * finished and gold medals won on them, which trails it has finished, its
- * lifetime stats and the achievements it has earned. A shipped trail counts
+ * lifetime stats, the achievements it has earned and the titles its rider
+ * holds online, as the device last heard (see heldTitles). A shipped trail counts
  * as finished under any version of it, so an edit that moves its best time
  * to a new key keeps what it won; a gold medal is checked against the
  * current medal times. A snapshot: later changes to the save don't show.
@@ -211,7 +213,8 @@ export function progressOf(save) {
   };
   const achievements = { ...save.achievements };
   const stats = { ...save.stats };
-  return { ...career, finished, stats, has: id => hasAchievement(id, achievements, stats, career) };
+  const titles = heldTitles(save.playerId);
+  return { ...career, finished, stats, has: id => hasAchievement(id, achievements, stats, career), holds: title => titles.includes(title) };
 }
 
 /**
@@ -223,6 +226,19 @@ export const lookOwner = save => (debugMode() ? (slot, id) => Boolean(lookItem(s
 
 /** The look a save rides in: its own, with any item it hasn't unlocked swapped for a starter one. */
 export const riderLook = (save = session.saveGame) => (save ? ownedLook(save.look, lookOwner(save)) : DEFAULT_LOOK);
+
+/**
+ * Whether a save's rider holds the world record that changes their look
+ * (RECORD_LOOK), on its trail as it is now, as the device last heard (see
+ * heldRecords).
+ */
+export function holdsRecordLook(save = session.saveGame) {
+  const entry = bonusTrailEntries.find(shipped => shipped.id === RECORD_LOOK.trail);
+  return Boolean(entry) && heldRecords(save?.playerId).includes(trailKey(entry));
+}
+
+/** `look` as a save's rider is drawn in it, its curls glimmering while they hold the record (see recordLook). */
+export const wornLook = (look, save = session.saveGame) => recordLook(look, holdsRecordLook(save));
 
 /** A shipped trail's name, by catalog id, for unlock hints. */
 const shippedTrailName = trailId =>
@@ -323,6 +339,13 @@ export function deltaText(seconds) {
 
 /** Ranking points with a non-breaking space between thousands, "2 961", as the Riders tab and the results screen write them. */
 export const pointsText = points => String(points).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+
+/**
+ * The points a time scores on one trail in the riders ranking, rounded: 100
+ * for the world record and fewer for a slower time, by the share of the
+ * record's pace, as netlify/functions/leaderboard.mjs counts them.
+ */
+export const trailPoints = (record, time) => Math.round(100 * record / time);
 
 /** A trail's number, by its index in leaderboardTrails(): 01, B01 or C01. */
 export function trailMarker(index) {

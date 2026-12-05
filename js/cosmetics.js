@@ -5,7 +5,8 @@
 // they are picked once, when the rider is created. Every other part is a style
 // plus a colour, each its own slot, so a colour can be won on its own later.
 // Item ids are stored in saves, runs and ghosts, so they are never renamed or
-// reused: retire an item with `hidden: true` instead. Items are everyone's
+// reused: retire an item with `hidden: true` instead, which also keeps an
+// item that is only ever shown, never picked, out of the Garage. Items are everyone's
 // from the start unless js/unlocks.js has a rule that wins them, so new
 // rewards don't change what a look is.
 import { lookUnlock, unlockStatus } from './unlocks.js';
@@ -82,7 +83,8 @@ const hairColor = (id, name, [hair, hairLight, hairShade, hairDark], lean) =>
 // 'buzz' is the top row only, 'bald' has none), `tail` adds a swinging
 // 'ponytail' or 'braid' (HAIR_TAILS in rider-hair.js) and `extra` draws more
 // hair over the head ('bun', 'buns', 'mohawk', 'afro', 'mane' or 'mullet';
-// see HAIR_EXTRAS in drawing.js).
+// see HAIR_EXTRAS in drawing.js). `glimmer` makes it glimmer as if held by
+// hairspray (see drawBareHead).
 const hairStyle = (id, name, style, blurb, extra = {}) =>
   ({ id, slot: 'hair', name, blurb, style, shape: id, ...extra });
 
@@ -157,6 +159,9 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
   hairStyle('mohawk', 'Mohawk', { cap: 'bald', extra: 'mohawk' }, 'Built for headwinds.'),
   hairStyle('afro', 'Afro', { cap: 'bald', extra: 'afro' }, 'Big hair, soft landings.'),
   hairStyle('big-curls', 'Total Eclipse', { cap: 'long', extra: 'mane' }, 'Turn around, bright eyes.', { lean: 'female' }),
+  // The curls as The Bonny Tyler's world record holder wears them: never
+  // picked, only shown (see recordLook).
+  hairStyle('hairspray', 'Total Eclipse', { cap: 'long', extra: 'mane', glimmer: true }, 'Turn around, bright eyes.', { lean: 'female', hidden: true }),
   hairStyle('mullet', 'Mullet', { cap: 'short', extra: 'mullet' }, 'Business up front, trails out back.', { lean: 'male' }),
 
   beard('none', 'Clean shaven', 'Smooth as fresh tarmac.'),
@@ -200,6 +205,12 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
   {
     id: 'nissehue', slot: 'helmet', name: 'Nissehue', shape: 'nissehue', showsHead: true, colorless: true,
     blurb: 'Red, floppy and bobbled. God jul!'
+  },
+  // Worn only while its rider holds the most world records online (see TITLES
+  // in unlocks.js): the Garage marks it as held rather than won.
+  {
+    id: 'crown', slot: 'helmet', name: 'Crown', shape: 'crown', showsHead: true, colorless: true,
+    blurb: 'The most world records. For now.'
   },
 
   helmetColor('orange', 'Orange', ['#f4a442', '#ffd078', '#bd7034'], '#fff8e7', '#83bcb6', 'male'),
@@ -430,6 +441,31 @@ export function ownedLook(look, owns) {
   return normalizeLook(valid, { fallback: starterLook(valid.gender, valid.skin), owns });
 }
 
+/**
+ * What a world record does to its holder's look: on The Bonny Tyler the big
+ * curls (`id`) glimmer, as if held by hairspray (`worn`). One rider holds a
+ * record, the first to set the time nobody has beaten.
+ */
+export const RECORD_LOOK = Object.freeze({ trail: 'bonus:the-bonny-tyler', slot: 'hair', id: 'big-curls', worn: 'hairspray' });
+
+// One worn look per look, so a rider drawn every frame keeps the same object.
+const recordLooks = new WeakMap();
+
+/**
+ * `look` as a rider who does (`holds`) or doesn't hold RECORD_LOOK's record
+ * wears it: the holder's curls glimmer, and anyone else's are the plain
+ * ones, whichever of the two the look names.
+ * @param {Look} look
+ * @param {boolean} holds
+ * @returns {Look}
+ */
+export function recordLook(look, holds) {
+  const { slot, id, worn } = RECORD_LOOK;
+  if (look[slot] === (holds ? worn : id) || (look[slot] !== id && look[slot] !== worn)) return look;
+  if (!recordLooks.has(look)) recordLooks.set(look, { ...look, [slot]: holds ? worn : id });
+  return recordLooks.get(look);
+}
+
 /** `next`, keeping `current`'s gender and skin: identity is never changed after creation. */
 export const keepIdentity = (next, current) => {
   const look = { ...next };
@@ -525,7 +561,7 @@ export function randomLook(identity = DEFAULT_LOOK, { random = Math.random, owns
  *   roles: Record<string, Record<string, string> | null>,
  *   shapes: { hair: string, beard: string, helmet: string, outfit: string, accessory: string | null, bike: string },
  *   face: { lips: boolean },
- *   hair: { cap: string, tail: string | null, beard: string | null, strands: string[], outline: string, shine: string },
+ *   hair: { cap: string, tail: string | null, extra?: string, glimmer?: boolean, beard: string | null, strands: string[], outline: string, shine: string },
  *   accessory: { shape: string, fill: string, light: string, shade: string, outline: string, wrap?: boolean } | null,
  *   faceWear: { shape: string, base: string, light: string, shade: string } | null,
  *   helmet: boolean,

@@ -32,12 +32,12 @@ import { createRenderer } from './render.js';
 import { createDebugHud } from './debug-hud.js';
 import { bikeExhaustPoint, riderPalette } from './drawing.js';
 import { isChristmas } from './christmas.js';
-import { gearCard, legacyRider, lookOf, lookParts, newlyUnlockedItems } from './cosmetics.js';
+import { RECORD_LOOK, gearCard, legacyRider, lookItem, lookOf, lookParts, newlyUnlockedItems } from './cosmetics.js';
 import { createOverlay } from './ui/overlay.js';
 import { createTurnUpright } from './ui/turn-upright.js';
 import { keyChoices, keyTextNodes, keyTextWords } from './ui/key-text.js';
 import { createMenu, loadStoredState, showSwitch } from './ui/menu.js';
-import { $, session, currentTrailEntry, trailKey, nisseKey, timeText, runTimeText, trailMarker, isRankedSource, bonusUnlock, riderLook, progressOf, debugMode, ghostMode, newlyOpenedBonusTrails, reducedMotion } from './state.js';
+import { $, session, currentTrailEntry, trailKey, nisseKey, timeText, runTimeText, trailMarker, isRankedSource, bonusUnlock, riderLook, wornLook, holdsRecordLook, progressOf, debugMode, ghostMode, newlyOpenedBonusTrails, reducedMotion } from './state.js';
 import { notify } from './notifications.js';
 import { isNight } from './time-of-day.js';
 
@@ -213,7 +213,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
    */
   let replay = null;
   /** The look of whoever is riding: a replay's rider, or the player. */
-  const shownLook = () => replay?.look ?? session.look;
+  const shownLook = () => replay?.look ?? wornLook(session.look);
   /** The ride as the renderer draws it: the rider, the ghost and their looks, and the effects around them. */
   const rideScene = () => ({ ride: session.ride, ghost: ghost?.ride ?? null, look: shownLook(), ghostLook: ghost?.look, effects });
   /** Where the ride is drawn, for the menu to fly from or to: the game's canvas, its last view and the scene's clock. */
@@ -1160,6 +1160,10 @@ export function startGame({ shared = null, challenge = null } = {}) {
     const run = { inputs, seed: ride.seed, physics: RIDE_VERSION };
     const eligible = ranked && session.state === 'running' && Boolean(saveGame?.token) && !slowMotion;
     const queued = eligible ? queuePendingRun(key, { look: session.look, playerId: saveGame.playerId, run, time }) : null;
+    // Taking the record that changes the holder's look is told on the results,
+    // and gear a title won with the run (see TITLES in unlocks.js) gets its card.
+    const heldRecordLook = holdsRecordLook(saveGame);
+    const titlesBefore = progressOf(saveGame);
     const submission = eligible
       ? submitOnlineRun(key, { look: session.look, token: saveGame.token, playerId: saveGame.playerId, run })
       : null;
@@ -1216,6 +1220,17 @@ export function startGame({ shared = null, challenge = null } = {}) {
         // A new world record gets a show, but only over its own results,
         // not over the next ride.
         if (onResults && standing?.rank === 1 && standing.improved) celebrateRecord();
+        if (!heldRecordLook && holdsRecordLook(saveGame)) {
+          const curls = lookItem(RECORD_LOOK.slot, RECORD_LOOK.id).name;
+          overlay.toast(riderLook(saveGame)[RECORD_LOOK.slot] === RECORD_LOOK.id
+            ? `Your ${curls} curls shine with hairspray while the record is yours`
+            : `Wear the ${curls} curls while the record is yours, and they shine with hairspray`, 6000);
+        }
+        // Only titles can have changed since the finish, which announced the
+        // rest, and only for the rider who sent the run: they may have ridden
+        // again or switched saves while it was on its way.
+        const now = session.saveGame?.playerId === saveGame.playerId ? progressOf(session.saveGame) : null;
+        if (now) earn([], {}, { ...now, holds: titlesBefore.holds });
       });
     }
     setState('won');

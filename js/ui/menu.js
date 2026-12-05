@@ -8,9 +8,9 @@ import {
   readLeaderboard, LEADERBOARD_SIZE, loadPreferences, savePreferences, cleanRiderName,
   restoreOnlineSave, linkSave, readGhost, saveLook, saveGhostMode, adoptGhostSetting, loadSeenVersion, saveSeenVersion, loadSeenHowTo, saveSeenHowTo, applyCloudSave, clearSaveToken, hasNisse
 } from '../storage.js';
-import { DEFAULT_LOOK, itemsForSlot, keepIdentity, lookKey, lookParts, randomLook, sameLook, starterLook } from '../cosmetics.js';
+import { DEFAULT_LOOK, RECORD_LOOK, itemsForSlot, keepIdentity, lookKey, lookParts, ownedLook, randomLook, sameLook, starterLook } from '../cosmetics.js';
 import { createCustomizer, createIdentityPicker, drawLook, genderBadge } from './customizer.js';
-import { ONLINE_LEADERBOARD_EVENT, ONLINE_RANKING_EVENT, ONLINE_STANDINGS_EVENT, WORLD_TOP_EVENT, boardStatus, cachedRanking, rankingStatus, refreshRanking, isOnlineBoardLoading, isOnlineTrail, fetchRiderGhost, settledWorldGhost, refreshOnlineBoard, onlineBoardStanding, myStanding, refreshMyStandings, queuePendingRun, flushPendingRuns, dropPendingRuns } from '../online-leaderboard.js';
+import { ONLINE_LEADERBOARD_EVENT, ONLINE_RANKING_EVENT, ONLINE_STANDINGS_EVENT, WORLD_TOP_EVENT, boardStatus, cachedRanking, rankingStatus, refreshRanking, isOnlineBoardLoading, cachedOnlineBoard, isOnlineTrail, fetchRiderGhost, settledWorldGhost, refreshOnlineBoard, onlineBoardStanding, myStanding, refreshMyStandings, WORLD_RECORDS_EVENT, queuePendingRun, flushPendingRuns, dropPendingRuns } from '../online-leaderboard.js';
 import { registerRider, loginRider, deleteRider, accountErrorText, passkeysSupported, queueSaveSync, fetchCloudSave, fetchNotifications } from '../account.js';
 import { NOTIFICATIONS_EVENT, lastNoticeId, markRead, notificationsFor, notify, setLastNoticeId, unreadCount } from '../notifications.js';
 import { isSandbox } from '../local-store.js';
@@ -30,7 +30,7 @@ import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, statProgressText } from '../achieveme
 import { isChristmas } from '../christmas.js';
 import {
   $, session, reducedMotion, DEFAULT_BINDINGS, DEFAULT_PREFERENCES, sanitizePreferences,
-  leaderboardTrails, trailKey, nisseKey, trailMarker, timeText, runTimeText, pointsText, bonusUnlock, isRankedSource, lookOwner, riderLook, lookItemHint, progressOf, unlockedOf,
+  leaderboardTrails, trailKey, nisseKey, trailMarker, timeText, runTimeText, pointsText, trailPoints, bonusUnlock, isRankedSource, lookOwner, riderLook, wornLook, lookItemHint, progressOf, unlockedOf,
   lookItemProgress, unseenGear, markGearSeen, garageRoom, ghostMode
 } from '../state.js';
 
@@ -195,6 +195,16 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   window.addEventListener(ONLINE_STANDINGS_EVENT, () => {
     if (isTrailPickerOpen()) $('leaderboard-picker').querySelectorAll('.leaderboard-pick').forEach(fillPickStanding);
   });
+  // A world record or title won or lost can change how the rider is drawn
+  // (see recordLook) and what they may wear, such as the crown.
+  window.addEventListener(WORLD_RECORDS_EVENT, event => {
+    if (/** @type {CustomEvent} */ (event).detail.playerId !== session.saveGame?.playerId) return;
+    const before = session.look;
+    session.look = riderLook();
+    if (!isOpen()) return;
+    if ($('menu-look-view').hidden) updateDashboard();
+    else regearGarage(before);
+  });
 
   // Opening the board, flipping to a trail or coming back to the tab fetches
   // other riders' runs, unless the board is only seconds old.
@@ -294,7 +304,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   /** A cache key for a scene that shows the active rider. */
   function previewKey(...parts) {
-    return sceneKey(...parts, lookKey(session.look));
+    return sceneKey(...parts, lookKey(wornLook(session.look)));
   }
 
   /** A cache key for a scene, with the settings that change how it looks. */
@@ -305,7 +315,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   function sceneOptions() {
     return {
-      look: session.look,
+      look: wornLook(session.look),
       full: session.preferences.scenery === 'full',
       headlights: session.preferences.headlight !== 'off'
     };
@@ -450,6 +460,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     hint: item => [lookItemHint(item), lookItemProgress(item, garageProgress)].filter(Boolean).join(' · '),
     isNew: (slot, id) => garageFresh.has(slot + ':' + id),
     onSeen: keys => markGearSeen(session.saveGame, keys),
+    worn: look => wornLook(look),
     room: () => garageRoom(session.saveGame),
     onPet: () => sounds.woof()
   });
@@ -538,11 +549,31 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     garageOwns = lookOwner(session.saveGame);
     garageProgress = progressOf(session.saveGame);
     garageFresh = new Set(unseenGear(session.saveGame));
+    // Whether the rider still holds the world records and titles that change their look.
+    refreshMyStandings();
     // Opens on the tab the rider was last on.
     garage.setLook(session.look);
     garageBike = session.look.bike;
     syncGarage();
     showView('look');
+  }
+
+  /**
+   * Gear won or lost while the Garage is open, such as the crown: a look left
+   * as it was follows the saved one, now drawn as `before` wasn't, and an
+   * edited look keeps its edits but gives back what the rider no longer owns.
+   * The save is left alone, so a crown saved on stays on for when it is won back.
+   */
+  function regearGarage(before) {
+    garageOwns = lookOwner(session.saveGame);
+    garageProgress = progressOf(session.saveGame);
+    garageFresh = new Set(unseenGear(session.saveGame));
+    const draft = garage.look();
+    const next = sameLook(draft, before) ? session.look : ownedLook(draft, garageOwns);
+    // A new look starts the Garage's undo afresh, so undo can't bring back what was lost.
+    if (sameLook(next, draft)) garage.refresh();
+    else garage.setLook(next);
+    syncGarage();
   }
 
   /** True while the Garage shows a look that differs from the saved one. */
@@ -633,6 +664,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     updateDashboard();
     onRiderChange();
     refreshNotifications();
+    refreshMyStandings();
   }
 
   /** The pixel cross on a rider's delete button. */
@@ -876,7 +908,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   function showBackdrop() {
     const left = canResume() ? leftRide() : null;
     const trail = rideBehind() ? session.trail : trails[session.unlockedTrail];
-    menuScene.show(trail, left?.look ?? session.look, session.preferences.headlight !== 'off', left);
+    menuScene.show(trail, left?.look ?? wornLook(session.look), session.preferences.headlight !== 'off', left);
   }
 
   /**
@@ -1253,6 +1285,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     requestAnimationFrame(selectFirst);
     refreshCloudSave();
     refreshNotifications();
+    refreshMyStandings();
   }
 
   /** Selects home's first button: back to the ride, or on with the rider. */
@@ -1478,7 +1511,10 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   const BOARD_NOTICES = {
     'record-lost': notice => ({
       label: 'WORLD RECORD LOST', icon: 'crown',
-      text: rival => `${rival} beat your world record with ${runTimeText(Number(notice.time))}, ahead of your ${runTimeText(Number(notice.was))}.`,
+      // The record that changes its holder's look takes it along, if they wear the curls.
+      text: rival => `${rival} beat your world record with ${runTimeText(Number(notice.time))}, ahead of your ${runTimeText(Number(notice.was))}.`
+        + (String(notice.trail).replace(/@.*/, '') === RECORD_LOOK.trail && riderLook()[RECORD_LOOK.slot] === RECORD_LOOK.id
+          ? ' Your curls lose their hairspray shine.' : ''),
     }),
     'top-ten-lost': notice => ({
       label: 'OUT OF THE TOP TEN', icon: 'arrow-down',
@@ -1532,6 +1568,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
         for (const notice of page?.notices ?? []) {
           const kind = BOARD_NOTICES[notice.kind];
           if (kind) notify(boardNotice(save.playerId, notice, kind(notice)));
+          // A lost record may change the rider's look.
+          if (notice.kind === 'record-lost') refreshMyStandings({ fresh: true });
           else if (notice.kind === 'ranking-top-ten-lost') notify(rankingNotice(save.playerId, notice));
           setLastNoticeId(save.playerId, notice.id);
         }
@@ -2011,8 +2049,10 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
    * @param {object | undefined} run
    * @param {number} rank its rank, or its place on the board for an open row
    * @param {(() => Promise<object | null>) | null} [replay]
+   * @param {number | null} [record] the world record's time, on a world board,
+   *   to show under each time the points it scores in the riders ranking
    */
-  function leaderboardRow(run, rank, entry = null, replay = null) {
+  function leaderboardRow(run, rank, entry = null, replay = null, record = null) {
     if (!run) return openRow(rank, rank > 1 ? '— — —' : 'NO RUNS YET · FINISH THE TRAIL TO CLAIM IT');
     const date = run.date ? new Date(run.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase() : 'CAREER BEST';
     const where = run.name && run.slot === null ? 'ONLINE' : run.slot === null ? 'NO SAVE' : 'SLOT ' + (run.slot + 1);
@@ -2021,7 +2061,16 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     time.className = 'leaderboard-time';
     time.textContent = runTimeText(run.time);
     markMedal(time, entry?.trail?.medals, run.time);
-    row.append(time);
+    // Beside the medal drawn after the time, so the points go under both.
+    const score = document.createElement('span');
+    score.className = 'leaderboard-score';
+    score.append(time);
+    if (record) {
+      const points = document.createElement('small');
+      points.textContent = pointsText(trailPoints(record, run.time)) + ' POINTS';
+      score.append(points);
+    }
+    row.append(score);
     if (replay) {
       const watch = document.createElement('button');
       watch.type = 'button';
@@ -2079,7 +2128,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       + (standing?.total ? ' · ' + standing.total + (standing.total === 1 ? ' RIDER' : ' RIDERS') : '')
       + ' · ' + (leaderboardTrail + 1) + ' / ' + trails.length;
     const watchable = canRide(entry);
-    const row = (run, place) => leaderboardRow(run, run?.rank ?? place, entry, run && watchable ? replayFor(run, key) : null);
+    // Only the world board's top is the record the ranking scores against.
+    const record = cachedOnlineBoard(key)?.[0]?.time ?? null;
+    const row = (run, place) => leaderboardRow(run, run?.rank ?? place, entry, run && watchable ? replayFor(run, key) : null, record);
     const top = runs.slice(0, LEADERBOARD_SIZE);
     const rows = Array.from({ length: LEADERBOARD_SIZE }, (_, index) => loading ? loadingRow(index + 1) : row(top[index], index + 1));
     // A rider below the top sees their own row too, between the riders either side.
@@ -2125,7 +2176,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   // --- Riders ranking -------------------------------------------------------
 
-  /** Points with their thousands apart, as 4 412. */
+  /** A count of world records, as 3 RECORDS. */
   const recordsText = records => records + (records === 1 ? ' RECORD' : ' RECORDS');
 
   /**
@@ -2240,8 +2291,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   /**
    * The active rider's own time under a trail in the picker: with their world
-   * rank once the server has sent it, their place on this device's board for
-   * a custom trail, or else just their best.
+   * rank and the points the time scores in the riders ranking once the server
+   * has sent them, their place on this device's board for a custom trail, or
+   * else just their best.
    */
   function fillPickStanding(button) {
     const entry = leaderboardTrails()[Number(button.dataset.index)];
@@ -2253,6 +2305,12 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     const place = world ? ' · #' + world.rank + ' / ' + world.total : local ? ' · #' + local.rank : '';
     const yours = button.querySelector('.leaderboard-pick-copy small');
     yours.textContent = best == null ? '' : 'YOU ' + runTimeText(best) + place;
+    if (world) {
+      const points = document.createElement('span');
+      points.className = 'leaderboard-pick-points';
+      points.textContent = ' · ' + pointsText(trailPoints(world.recordTime, world.time)) + ' POINTS';
+      yours.append(points);
+    }
     yours.hidden = best == null;
   }
 

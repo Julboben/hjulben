@@ -206,6 +206,11 @@
                                         id="results-ranking-change"
                                     ></small>
                                 </span>
+                                <span
+                                    class="results-ranking-bar"
+                                    id="results-ranking-bar"
+                                    aria-hidden="true"
+                                ></span>
                             </div>
                             <button
                                 class="primary"
@@ -920,13 +925,33 @@
                                         role="status"
                                         hidden
                                     ></p>
-                                    <p class="load-game-help leaderboard-help">
-                                        On each official and bonus trail, the
-                                        world record scores 100 points and a
-                                        slower time fewer: half the record’s pace
-                                        scores 50. Records counts the trails a
-                                        rider holds the world record on.
-                                    </p>
+                                    <section
+                                        class="points-guide"
+                                        aria-labelledby="points-guide-title"
+                                    >
+                                        <h4 id="points-guide-title">
+                                            How points work
+                                            <small>Per trail, added up</small>
+                                        </h4>
+                                        <ol>
+                                            <li style="--share: 100%">
+                                                <b>100 <small>Points</small></b>
+                                                The record
+                                            </li>
+                                            <li style="--share: 80%">
+                                                <b>80 <small>Points</small></b>
+                                                25% slower
+                                            </li>
+                                            <li style="--share: 50%">
+                                                <b>50 <small>Points</small></b>
+                                                Twice as slow
+                                            </li>
+                                        </ol>
+                                        <p>
+                                            Records counts the trails a rider
+                                            holds the world record on.
+                                        </p>
+                                    </section>
                                 </div>
                                 <div class="action-bar" id="leaderboard-ride-bar" hidden>
                                     <button

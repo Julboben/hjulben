@@ -111,7 +111,7 @@ const standing = { rank: 1, total: 1, time: 1, best: 1, improved: true, runs: []
 {
   const tops = [];
   window.addEventListener(board.WORLD_TOP_EVENT, event => tops.push(/** @type {CustomEvent} */ (event).detail));
-  const moved = (rank, was) => ({ ...standing, ranking: { points: 900, gained: 10, rank, was, total: 40 } });
+  const moved = (rank, was) => ({ ...standing, ranking: { points: 900, gained: 10, rank, was, total: 40, trailPoints: 80, trailWas: 70 } });
   for (const [rank, was] of [[12, 15], [10, 11], [8, 10], [3, null], [1, 2], [1, 1]]) {
     answers.push({ status: 200, body: moved(rank, was) });
     await board.submitOnlineRun(trail, { look, token: 't', playerId: 'p', run });

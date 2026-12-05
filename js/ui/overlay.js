@@ -621,7 +621,8 @@ export function createOverlay({ onDismiss, onCard } = {}) {
 
   /**
    * The line under the ladder after a new best on the world board: the points
-   * it gained, the rider's points in all and their rank in the world ranking
+   * it gained and the trail's score out of 100, drawn as a bar along its
+   * edge with what the run added, and the rider's rank in the world ranking
    * by points, and how far it moved them. Gold in the top ten, cheering when
    * the run took them there or to first place. "loading" while the server
    * times the run; null for a run that moved nothing.
@@ -632,7 +633,9 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     line.hidden = !move;
     if (!move) return;
     const change = $("results-ranking-change");
+    const bar = $("results-ranking-bar");
     if (move === "loading") {
+      bar.hidden = true;
       line.classList.remove("top");
       $("results-ranking-title").textContent = "WORLD RANKING";
       $("results-ranking-points").textContent = "COUNTING POINTS";
@@ -640,7 +643,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
       change.textContent = "";
       return;
     }
-    const { points, gained, rank, was } = move;
+    const { gained, rank, was, trailPoints, trailWas } = move;
     const news = rankingNews(move);
     line.classList.toggle("top", rank <= WORLD_TOP);
     $("results-ranking-title").textContent =
@@ -650,7 +653,12 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     const gain = document.createElement("span");
     gain.className = "results-ranking-gain";
     gain.textContent = "+" + pointsText(gained) + (gained === 1 ? " POINT" : " POINTS");
-    $("results-ranking-points").replaceChildren(gain, " · " + pointsText(points) + " IN ALL");
+    const score = document.createElement("b");
+    score.textContent = String(trailPoints);
+    $("results-ranking-points").replaceChildren(gain, " · TRAIL ", score, "/100");
+    bar.hidden = false;
+    bar.style.setProperty("--trail-was", (trailWas ?? 0) + "%");
+    bar.style.setProperty("--trail-now", trailPoints + "%");
     $("results-ranking-rank").textContent = "#" + rank;
     const places = was === null ? 0 : was - rank;
     change.textContent = was === null ? "NEW" : places ? "▲ " + places + (places === 1 ? " PLACE" : " PLACES") : "SAME PLACE";
@@ -658,11 +666,11 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   }
 
   /** The ranking line read aloud. @param {import("../online-leaderboard.js").RankingMove} move */
-  function rankingSpeech({ points, gained, rank, was }) {
+  function rankingSpeech({ gained, rank, was, trailPoints }) {
     const moved = was === null ? "New in the world ranking at " + rank + "."
       : was > rank ? "Up " + (was - rank) + " in the world ranking, to " + rank + "."
         : "Still " + rank + " in the world ranking.";
-    return moved + " " + gained + " points gained, " + points + " in all.";
+    return moved + " " + gained + " points gained, " + trailPoints + " of 100 on this trail.";
   }
 
   /**
