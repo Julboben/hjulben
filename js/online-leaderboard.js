@@ -315,14 +315,14 @@ export function fetchWorldGhost(trail) {
   return worldGhosts.get(trail);
 }
 
-/** @type {{ playerId: string, at: number, byTrail: Record<string, { time: number, rank: number, total: number, record: boolean }> } | null} */
+/** @type {{ playerId: string, at: number, byTrail: Record<string, { time: number, recordTime: number, rank: number, total: number, record: boolean }> } | null} */
 let standings = null;
 let standingsPending = false;
 
 function toStandings(byTrail) {
   return Object.fromEntries(Object.entries(byTrail && typeof byTrail === 'object' ? byTrail : {})
-    .filter(([trail, row]) => isOnlineTrail(trail) && [row?.time, row?.rank, row?.total].every(Number.isFinite))
-    .map(([trail, row]) => [trail, { time: row.time, rank: row.rank, total: row.total, record: row.record === true }]));
+    .filter(([trail, row]) => isOnlineTrail(trail) && [row?.time, row?.recordTime, row?.rank, row?.total].every(Number.isFinite))
+    .map(([trail, row]) => [trail, { time: row.time, recordTime: row.recordTime, rank: row.rank, total: row.total, record: row.record === true }]));
 }
 
 // --- World records and titles held -----------------------------------------
@@ -387,8 +387,9 @@ function keepHeld(playerId, { records: boards = heldRecords(playerId), titles = 
 const titlesOf = data => Object.keys(TITLES).filter(title => data?.[title] === true);
 
 /**
- * The active online rider's time, rank and board size on a trail, once their
- * standings have been fetched; null otherwise, or without a time there.
+ * The active online rider's time, rank and board size on a trail, and the
+ * world record's time there, once their standings have been fetched; null
+ * otherwise, or without a time there.
  */
 export function myStanding(trail) {
   const rider = viewer();
@@ -483,7 +484,7 @@ export async function submitOnlineRun(trail, { look, token, playerId, run }) {
     if (setBoard(trail, toBoard(data, playerId ?? null))) announce(trail);
     // The posted run's place, without asking for every trail again.
     const record = data.record === true;
-    if (standings && standings.playerId === playerId) standings.byTrail[trail] = { time: data.best, rank: data.rank, total: data.total, record };
+    if (standings && standings.playerId === playerId) standings.byTrail[trail] = { time: data.best, recordTime: toRuns(data.runs)[0]?.time ?? data.best, rank: data.rank, total: data.total, record };
     if (playerId) keepHeld(playerId, { records: [...heldRecords(playerId).filter(board => board !== trail), ...(record ? [trail] : [])], titles: titlesOf(data) });
     lastFetch.set(trail, Date.now());
     failed.delete(trail);

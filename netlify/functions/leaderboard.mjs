@@ -1,7 +1,7 @@
 // Online leaderboard API.
 //   GET  /api/leaderboard?trail=ID              (Bearer token optional)  -> { runs, total, near }
 //   GET  /api/leaderboard?trail=ID&ghost=1[&name=NAME]                   -> { ghost: { name, look, rider, replay } | null }
-//   GET  /api/leaderboard?mine=1                (Bearer token)           -> { standings: { [trail]: { time, rank, total, record } }, crown }
+//   GET  /api/leaderboard?mine=1                (Bearer token)           -> { standings: { [trail]: { time, recordTime, rank, total, record } }, crown }
 //   GET  /api/leaderboard?riders=points|records (Bearer token optional)  -> { riders, total, near, trails }
 //   POST /api/leaderboard  { trail, look, run }  (Bearer token)     -> { rank, total, time, best, improved, record, crown, ahead, behind, runs, near, ranking }
 // `runs` is the top of the board, `total` how many riders it has, and `near`
@@ -193,12 +193,13 @@ const toMove = row => row.points === null ? null : {
 
 /**
  * The player's place on every trail they have a time on, for the trail
- * picker, and whether they hold its world record.
+ * picker, with the world record's time there and whether they hold it.
  */
 async function standings(sql, playerId) {
   const rows = await sql`
-    select trail, time_ms, rank, total, place = 1 as record from (
+    select trail, time_ms, record_ms, rank, total, place = 1 as record from (
       select trail, player_id, time_ms,
+        min(time_ms) over (partition by trail) as record_ms,
         rank() over (partition by trail order by time_ms)::int as rank,
         row_number() over (partition by trail order by time_ms, updated_at)::int as place,
         count(*) over (partition by trail)::int as total
@@ -206,7 +207,7 @@ async function standings(sql, playerId) {
       where trail in (select trail from runs where player_id = ${playerId})
     ) ranked
     where player_id = ${playerId}`;
-  return Object.fromEntries(rows.map(r => [r.trail, { time: r.time_ms / 1000, rank: r.rank, total: r.total, record: r.record }]));
+  return Object.fromEntries(rows.map(r => [r.trail, { time: r.time_ms / 1000, recordTime: r.record_ms / 1000, rank: r.rank, total: r.total, record: r.record }]));
 }
 
 async function list(req) {

@@ -442,7 +442,8 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   assert.equal((await call(leaderboard, '/api/leaderboard?mine=1', { method: 'GET' })).status, 401, 'standings need a signed-in rider');
   const mine = await call(leaderboard, '/api/leaderboard?mine=1', { method: 'GET', token: racer.token });
   assert.deepEqual(Object.keys(mine.body.standings), [firstKey]);
-  assert.deepEqual({ ...mine.body.standings[firstKey], time: undefined }, { rank: 10, total: 12, record: false, time: undefined });
+  assert.deepEqual({ ...mine.body.standings[firstKey], time: undefined }, { recordTime: (bestMs - 900) / 1000, rank: 10, total: 12, record: false, time: undefined },
+    'with the world record\'s time, to count the points the rider\'s time scores');
   assert.deepEqual((await board(firstKey, racer.token)).body.near, [], 'a rider tenth on the board has no rows below the top');
 
   // A run that moves up within the top ten pushes nobody out.

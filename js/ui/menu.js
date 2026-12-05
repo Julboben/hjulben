@@ -2276,8 +2276,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   /**
    * The active rider's own time under a trail in the picker: with their world
-   * rank once the server has sent it, their place on this device's board for
-   * a custom trail, or else just their best.
+   * rank and the points the time scores in the riders ranking once the server
+   * has sent them, their place on this device's board for a custom trail, or
+   * else just their best.
    */
   function fillPickStanding(button) {
     const entry = leaderboardTrails()[Number(button.dataset.index)];
@@ -2289,6 +2290,12 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     const place = world ? ' · #' + world.rank + ' / ' + world.total : local ? ' · #' + local.rank : '';
     const yours = button.querySelector('.leaderboard-pick-copy small');
     yours.textContent = best == null ? '' : 'YOU ' + runTimeText(best) + place;
+    if (world) {
+      const points = document.createElement('span');
+      points.className = 'leaderboard-pick-points';
+      points.textContent = ' · ' + pointsText(trailPoints(world.recordTime, world.time)) + ' POINTS';
+      yours.append(points);
+    }
     yours.hidden = best == null;
   }
 

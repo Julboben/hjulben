@@ -3314,6 +3314,10 @@ button[aria-busy="true"]:disabled {
         letter-spacing: 0.6px;
     }
 }
+/* In gold, as under the times on a world board. */
+.leaderboard-pick-points {
+    color: var(--color-gold);
+}
 .bonus-pick .trail-number {
     color: var(--color-gold);
 }
