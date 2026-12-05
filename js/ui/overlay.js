@@ -657,8 +657,8 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     score.textContent = String(trailPoints);
     $("results-ranking-points").replaceChildren(gain, " · TRAIL ", score, "/100");
     bar.hidden = false;
-    bar.style.setProperty("--was", (trailWas ?? 0) + "%");
-    bar.style.setProperty("--now", trailPoints + "%");
+    bar.style.setProperty("--trail-was", (trailWas ?? 0) + "%");
+    bar.style.setProperty("--trail-now", trailPoints + "%");
     $("results-ranking-rank").textContent = "#" + rank;
     const places = was === null ? 0 : was - rank;
     change.textContent = was === null ? "NEW" : places ? "▲ " + places + (places === 1 ? " PLACE" : " PLACES") : "SAME PLACE";

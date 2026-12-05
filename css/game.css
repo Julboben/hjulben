@@ -1039,19 +1039,32 @@ h2 {
     color: var(--color-ahead);
 }
 /* Along the line's bottom edge: the trail's score out of 100, what it scored
-   before the run in grey and what the run added in green. */
+   before the run in grey and what the run added in green, which fills in
+   once the line shows the answer. Registered, so the gradient's stop can be
+   animated. */
+@property --trail-now {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 0%;
+}
 .results-ranking-bar {
     position: absolute;
     inset: auto 0 0;
     height: 3px;
     background: linear-gradient(
         to right,
-        var(--color-border) var(--was),
-        var(--color-ahead) var(--was) var(--now),
-        var(--color-option-track) var(--now)
+        var(--color-border) var(--trail-was),
+        var(--color-ahead) var(--trail-was) var(--trail-now),
+        var(--color-option-track) var(--trail-now)
     );
+    animation: trail-score-fill 0.6s ease-out 0.2s backwards;
     &[hidden] {
         display: none;
+    }
+}
+@keyframes trail-score-fill {
+    from {
+        --trail-now: var(--trail-was);
     }
 }
 .results-ranking-move {
