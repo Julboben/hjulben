@@ -2592,8 +2592,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('key-bindings').replaceChildren(...buttons, reset);
   }
 
-  // Gamepad buttons aren't remappable, so the diagram is drawn once.
-  $('gamepad-diagram').append(...createGamepadDiagram());
+  // Gamepad buttons aren't remappable, so the diagram is drawn once; it follows the pad itself.
+  $('gamepad-diagram').append(...createGamepadDiagram(input.connectedGamepad));
 
   // Vibration is offered on a phone that can vibrate, and while a gamepad that
   // can rumble is connected. Desktop browsers have navigator.vibrate too, but

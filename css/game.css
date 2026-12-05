@@ -1348,25 +1348,42 @@ button[aria-busy="true"]:disabled {
     overflow: hidden;
 }
 .gamepad-diagram {
+    --pad-shell: var(--color-surface-hover);
+    --pad-button: var(--color-text-soft);
     display: block;
     width: 100%;
     height: auto;
     overflow: visible;
     shape-rendering: crispEdges;
-    & .pad-shell {
-        fill: var(--color-surface-hover);
+    & .pad-outline {
+        fill: color-mix(in srgb, var(--pad-shell) 55%, black);
     }
-    & .pad-trigger,
-    & .pad-dpad,
-    & .pad-stick,
-    & .pad-small {
-        fill: var(--color-text-soft);
+    & .pad-shell {
+        fill: var(--pad-shell);
+    }
+    & .pad-shell-light {
+        fill: color-mix(in srgb, var(--pad-shell) 75%, white);
+    }
+    & .pad-shell-dark {
+        fill: color-mix(in srgb, var(--pad-shell) 78%, black);
     }
     & .pad-well {
         fill: var(--color-shell);
     }
+    & .pad-button {
+        fill: var(--pad-button);
+    }
+    & .pad-button-shade {
+        fill: color-mix(in srgb, var(--pad-button) 75%, black);
+    }
     & .pad-idle {
         fill: var(--color-border);
+    }
+    & .pad-idle-shade {
+        fill: color-mix(in srgb, var(--color-border) 82%, black);
+    }
+    & .pad-face-shadow {
+        fill: color-mix(in srgb, var(--pad-shell) 50%, black);
     }
     & .pad-face-a {
         fill: var(--color-green);
@@ -1407,16 +1424,44 @@ button[aria-busy="true"]:disabled {
     & .pad-action {
         fill: var(--color-text-muted);
     }
+    /* What the connected pad holds down lights up, and buttons sink as they're pressed. */
+    & .pressed {
+        & .pad-button,
+        &.pad-button {
+            fill: var(--color-gold);
+        }
+        & .pad-button-shade {
+            fill: color-mix(in srgb, var(--color-gold) 70%, black);
+        }
+        &.pad-face rect {
+            fill: var(--color-text);
+        }
+        &.pad-face {
+            transform: translateY(2px);
+        }
+        &.pad-sinks {
+            transform: translateY(1px);
+        }
+        & .pad-key,
+        & .pad-action,
+        & .pad-leader-end {
+            fill: var(--color-gold);
+        }
+        & .pad-leader {
+            stroke: var(--color-gold);
+        }
+    }
+    &.live .pad-callout:not(.pressed) {
+        opacity: 0.45;
+    }
     /* Too narrow for readable callouts: crop to the pad and list them below. */
     @container (max-width: 420px) {
         /* The pad spans x 137–327 of the 460-wide drawing. */
         width: calc(100% * 460 / 190);
         margin-left: calc(-100% * 137 / 190);
         /* And trim the empty band above the triggers where Select and Start's leaders run. */
-        margin-top: calc(-100% * 22 / 190);
-        & .pad-callout,
-        & .pad-leader,
-        & .pad-leader-end {
+        margin-top: calc(-100% * 16 / 190);
+        & .pad-callout {
             display: none;
         }
     }
@@ -1437,9 +1482,47 @@ button[aria-busy="true"]:disabled {
         align-items: center;
         gap: 8px;
     }
+    & li.pressed {
+        color: var(--color-gold);
+    }
+    &.live li:not(.pressed) {
+        opacity: 0.45;
+    }
     @container (max-width: 420px) {
         display: grid;
     }
+}
+.gamepad-status {
+    margin: 10px 0 0;
+    color: var(--color-text-faint);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-heavy);
+    text-align: center;
+    &.connected {
+        color: var(--color-green);
+    }
+}
+.gamepad-menus {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 18px;
+    margin: 10px 0 0;
+    padding-top: 10px;
+    border-top: 2px dashed var(--color-border);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-heavy);
+    & > span {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+}
+.gamepad-menus-heading {
+    color: var(--color-text-faint);
+    letter-spacing: 1px;
 }
 .gamepad-chip {
     min-width: 20px;
