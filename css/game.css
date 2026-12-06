@@ -4404,18 +4404,23 @@ button[aria-busy="true"]:disabled {
             translate: 0 -10px;
         }
     }
-    /* A notch pointing up at the bell. */
+    /* A notch pointing up at the bell: a square turned on its point, cut to
+       the half above the panel's content so nothing in the panel shows it.
+       Its base covers the panel's top border, so the outline runs up the
+       notch's sides as one line. */
     &::before {
         content: "";
         position: absolute;
-        top: -7px;
+        top: -6px;
         right: var(--notch-right);
+        box-sizing: border-box;
         width: 12px;
         height: 12px;
         border: solid var(--color-border);
         border-width: 1px 0 0 1px;
         background: var(--color-shell);
         rotate: 45deg;
+        clip-path: polygon(0 0, 100% 0, 0 100%);
     }
     &::backdrop {
         background: transparent;
