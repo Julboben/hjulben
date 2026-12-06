@@ -1077,7 +1077,10 @@ h2 {
         font-size: var(--text-2xl);
         letter-spacing: 1px;
     }
+    /* Its line's room is kept while it is empty as the server times the
+       run, so the line doesn't grow when the move comes in. */
     & small {
+        min-height: 1lh;
         color: var(--color-ahead);
         font-size: var(--text-2xs);
         letter-spacing: 1.2px;
