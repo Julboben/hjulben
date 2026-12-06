@@ -2,7 +2,11 @@
 // Text that names keys, such as ["Press ", { key: "R" }, " to retry"]: shown
 // with each key in a <kbd> badge, and read out as plain words. Gamepad
 // buttons, { pad: "A" }, get a chip coloured like the button, as in the
-// gamepad diagram.
+// gamepad diagram, named as on the pad in hand (see pad-names.js).
+
+import { padFamily, padName, padSymbol } from './pad-names.js';
+
+const SVG = 'http://www.w3.org/2000/svg';
 
 /** A key, or a gamepad button. @typedef {{ key: string } | { pad: string }} KeyPart */
 /** @typedef {string | (string | KeyPart)[]} KeyText */
@@ -18,8 +22,26 @@ export function keyTextNodes(text) {
     if ('pad' in part) {
       const chip = document.createElement('span');
       chip.className = 'gamepad-chip';
+      chip.dataset.family = padFamily();
       if (/^[ABXY]$/.test(part.pad)) chip.dataset.face = part.pad.toLowerCase();
-      chip.textContent = part.pad;
+      const symbol = padSymbol(part.pad);
+      if (!symbol) {
+        chip.textContent = padName(part.pad);
+        return chip;
+      }
+      // The symbol is drawn; its name is there for screen readers.
+      const drawing = document.createElementNS(SVG, 'svg');
+      drawing.setAttribute('viewBox', '0 0 7 7');
+      drawing.setAttribute('aria-hidden', 'true');
+      for (const [x, y, width] of symbol) {
+        const pixel = document.createElementNS(SVG, 'rect');
+        for (const [key, value] of Object.entries({ x, y, width, height: 1 })) pixel.setAttribute(key, String(value));
+        drawing.append(pixel);
+      }
+      const name = document.createElement('span');
+      name.className = 'sr-only';
+      name.textContent = padName(part.pad);
+      chip.append(drawing, name);
       return chip;
     }
     const badge = document.createElement('kbd');
@@ -33,7 +55,7 @@ export function keyTextNodes(text) {
  * @param {KeyText} text
  */
 export function keyTextWords(text) {
-  return [text].flat().map(part => typeof part === 'string' ? part : 'pad' in part ? part.pad : part.key).join('');
+  return [text].flat().map(part => typeof part === 'string' ? part : 'pad' in part ? padName(part.pad) : part.key).join('');
 }
 
 /**

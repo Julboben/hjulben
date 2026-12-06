@@ -19,7 +19,7 @@ class Element {
     this.tagName = String(tag).toUpperCase();
     this.id = id || '';
     this.children = [];
-    this.style = {};
+    this.style = { setProperty(name, value) { this[name] = value; } };
     this.dataset = {};
     this.classList = new ClassList();
     this.attributes = new Map();
@@ -42,7 +42,13 @@ class Element {
   get firstChild() { return this.children[0] || null; }
   get firstElementChild() { return this.children[0] || null; }
   append(...nodes) { for (const node of nodes) { this.children.push(node); if (node.id) byId.set(node.id, node); } }
-  replaceChildren(...nodes) { this.children = []; for (const node of nodes) { this.children.push(node); if (node.id) byId.set(node.id, node); } }
+  // As in a browser, the text is what the new children hold: strings as they
+  // are and elements by their own text.
+  replaceChildren(...nodes) {
+    this.children = [];
+    for (const node of nodes) { this.children.push(node); if (node.id) byId.set(node.id, node); }
+    this.textContent = nodes.map(node => typeof node === 'string' ? node : node.textContent).join('');
+  }
   append(...nodes) { for (const node of nodes) { this.children.push(node); if (node.id) byId.set(node.id, node); } }
   prepend(...nodes) { this.children.unshift(...nodes); }
   scrollIntoView() {}

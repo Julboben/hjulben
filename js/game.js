@@ -36,6 +36,7 @@ import { RECORD_LOOK, gearCard, legacyRider, lookItem, lookOf, lookParts, newlyU
 import { createOverlay } from './ui/overlay.js';
 import { createTurnUpright } from './ui/turn-upright.js';
 import { keyChoices, keyTextNodes, keyTextWords } from './ui/key-text.js';
+import { setPadLayout } from './ui/pad-names.js';
 import { createMenu, loadStoredState, showSwitch } from './ui/menu.js';
 import { $, session, currentTrailEntry, trailKey, nisseKey, timeText, runTimeText, trailMarker, isRankedSource, bonusUnlock, riderLook, wornLook, holdsRecordLook, progressOf, debugMode, ghostMode, newlyOpenedBonusTrails, reducedMotion } from './state.js';
 import { notify } from './notifications.js';
@@ -268,10 +269,12 @@ export function startGame({ shared = null, challenge = null } = {}) {
     renderer.setInteractKey(input.device === 'pad' ? '↓' : input.device === 'touch' ? 'TAP' : code ? keyLabel(code) : '');
   }
 
-  // Prompts on screen follow the device the player picks up: How to play,
-  // the pause hint, the results' badges, a toast naming a key, and the
-  // interact key cap. A pad button also lets a phone or handheld ride sideways.
+  // Prompts on screen follow the device the player picks up, and a pad's own
+  // button names: How to play, the pause hint, the results' badges, a toast
+  // naming a key, and the interact key cap. A pad button also lets a phone or
+  // handheld ride sideways.
   function syncDevice() {
+    setPadLayout(input.padLayout);
     if (input.device === 'pad') turnUpright.setController(true);
     menu.syncHowTo();
     if (session.state === 'paused') overlay.setPauseHint(pauseHint());

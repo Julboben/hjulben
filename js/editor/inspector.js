@@ -1,5 +1,5 @@
 // The selection and trail panels on the right.
-import { TEXT_PROPS, canRotate, glareStrength } from "../drawing.js";
+import { TEXT_PROPS, canRotate, glareStrength, hourPalette } from "../drawing.js";
 import {
   cubicPoint,
   edgeCurve,
@@ -18,7 +18,7 @@ import {
 import { store } from "../local-store.js";
 import { WEATHER_LEVELS, WEATHER_PRESETS, resolveWeather } from "../weather.js";
 import { startWindsock } from "./windsock.js";
-import { TIME_MARKS, clockTime, hourName, normalizeHour } from "../time-of-day.js";
+import { HOURS, TIME_MARKS, clockTime, hourName, isNight, normalizeHour } from "../time-of-day.js";
 import {
   blocks,
   boundariesOf,
@@ -642,9 +642,26 @@ function putOnGround() {
   render();
 }
 
+// A weather level's meter has a cell for each step of its slider (5%).
+const METER_CELLS = 20;
+
+/** The pixel icon in front of each weather level's readout. */
+const WEATHER_ICONS = { sun: "sun", clouds: "cloud", fog: "fog", rain: "rain", snow: "snowflake", lightning: "bolt", wind: "wind" };
+
+/** A pixel icon for a readout, in `color` if given, else the text's. */
+function readoutIcon(name, color) {
+  const icon = document.createElement("span");
+  icon.dataset.icon = name;
+  icon.setAttribute("aria-hidden", "true");
+  if (color) icon.style.color = color;
+  return icon;
+}
+
 function showWeatherValue(key) {
   const value = Number($(`weather-${key}`).value) || 0;
-  $(`weather-${key}-value`).textContent = `${Math.round(value * 100)}%`;
+  const filled = Math.round(value * METER_CELLS);
+  for (const [index, cell] of [...$(`weather-${key}-cells`).children].entries()) cell.classList.toggle("on", index < filled);
+  $(`weather-${key}-value`).replaceChildren(`${Math.round(value * 100)}%`, readoutIcon(WEATHER_ICONS[key]));
   showSunGlare();
 }
 
@@ -657,7 +674,10 @@ function showSunGlare() {
   const sun = Number($("weather-sun").value) || 0;
   const glare = glareStrength({ timeOfDay: editor.trail.timeOfDay, weather: resolveWeather(editor.trail.weather) });
   const word = glare >= 0.9 ? "full glare" : glare >= 0.5 ? "strong glare" : glare > 0.05 ? "some glare" : "no glare";
-  $("weather-sun-value").textContent = `${Math.round(sun * 100)}% · ${word}`;
+  $("weather-sun-value").replaceChildren(
+    `${Math.round(sun * 100)}% · ${word}`,
+    readoutIcon(WEATHER_ICONS.sun, "var(--color-weather-sun)"),
+  );
 }
 
 /**
@@ -697,7 +717,9 @@ function syncTimeOfDay() {
 }
 
 function showTimeOfDay(hour) {
-  $("time-of-day-value").textContent = `${clockTime(hour)} · ${hourName(hour)}`;
+  // The sun or the moon, in the colour the game draws it at this hour.
+  const body = readoutIcon(isNight(hour) ? "moon" : "sun", hourPalette(hour).sun);
+  $("time-of-day-value").replaceChildren(`${clockTime(hour)} · ${hourName(hour)}`, body);
   showSunGlare();
 }
 
@@ -793,18 +815,20 @@ export function bindInspector() {
     editor.trail.description = value;
   });
 
-  // The hour, dragged through the day, with a help point for each of the
-  // classic times.
+  // The hour, dragged along a strip of the day's skies, with a help point
+  // for each of the classic times. Each hour's cell is its sky between the
+  // top and the horizon, as the game blends it.
+  const cells = Array.from({ length: HOURS }, (_, hour) => {
+    const { skyTop, sky } = hourPalette(hour);
+    return `color-mix(in srgb, ${skyTop}, ${sky}) ${(hour * 100) / HOURS}% ${((hour + 1) * 100) / HOURS}%`;
+  });
+  $("time-of-day").style.setProperty("--day-cells", `linear-gradient(to right, ${cells.join(", ")})`);
   bindTrailSlider(
     "time-of-day",
     (hour) => { editor.trail.timeOfDay = normalizeHour(hour); },
     () => showTimeOfDay(editor.trail.timeOfDay),
   );
   for (const mark of TIME_MARKS) {
-    const option = document.createElement("option");
-    option.value = String(mark.hour);
-    option.label = mark.name;
-    $("time-of-day-marks").append(option);
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = mark.name;
@@ -825,6 +849,10 @@ export function bindInspector() {
     else delete editor.trail.backdrop;
   });
 
+  for (const key of WEATHER_LEVELS) {
+    const cells = Array.from({ length: METER_CELLS }, () => document.createElement("span"));
+    $(`weather-${key}-cells`).append(...cells);
+  }
   for (const key of WEATHER_LEVELS)
     bindTrailSlider(
       `weather-${key}`,

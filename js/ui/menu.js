@@ -20,7 +20,7 @@ import { RIDE_VERSION } from '../ride.js';
 import { normalizeAuthor, normalizeTrail, validateTrail } from '../trail-schema.js';
 import { markMedal, medalItems } from './medals.js';
 import { ACTION_LABELS, keyLabel } from '../input.js';
-import { createGamepadDiagram } from './gamepad-diagram.js';
+import { showGamepadDiagram } from './gamepad-diagram.js';
 import { createMenuScene } from './menu-scene.js';
 import { keyChoices, keyTextNodes } from './key-text.js';
 import { canRumble } from '../haptics.js';
@@ -2055,8 +2055,10 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   function leaderboardRow(run, rank, entry = null, replay = null, record = null) {
     if (!run) return openRow(rank, rank > 1 ? '— — —' : 'NO RUNS YET · FINISH THE TRAIL TO CLAIM IT');
     const date = run.date ? new Date(run.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase() : 'CAREER BEST';
-    const where = run.name && run.slot === null ? 'ONLINE' : run.slot === null ? 'NO SAVE' : 'SLOT ' + (run.slot + 1);
-    const row = boardRow(rank, run, isMine(run), where + ' · ' + date);
+    // A world board's runs are all online, so only this device's runs say
+    // where they were ridden.
+    const where = run.name && run.slot === null ? '' : run.slot === null ? 'NO SAVE · ' : 'SLOT ' + (run.slot + 1) + ' · ';
+    const row = boardRow(rank, run, isMine(run), where + date);
     const time = document.createElement('span');
     time.className = 'leaderboard-time';
     time.textContent = runTimeText(run.time);
@@ -2592,8 +2594,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('key-bindings').replaceChildren(...buttons, reset);
   }
 
-  // Gamepad buttons aren't remappable, so the diagram is drawn once.
-  $('gamepad-diagram').append(...createGamepadDiagram());
+  // Gamepad buttons aren't remappable; the diagram follows the pad itself.
+  showGamepadDiagram($('gamepad-diagram'), input.connectedGamepad);
 
   // Vibration is offered on a phone that can vibrate, and while a gamepad that
   // can rumble is connected. Desktop browsers have navigator.vibrate too, but

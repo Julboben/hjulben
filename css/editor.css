@@ -213,7 +213,45 @@ fieldset:disabled :is(input, select, textarea, button) { opacity: .55; cursor: n
 .inspector legend { padding: 0 5px; }
 input[type="range"] { padding: 0; accent-color: var(--color-accent); }
 .range-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.range-head output { color: var(--color-text); font-variant-numeric: tabular-nums; }
+.range-head output { display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); font-variant-numeric: tabular-nums; }
+/* A readout's icon follows its text, centred on the line. It hangs over the
+   line rather than making the row taller, and sits in a slot as wide as the
+   widest icon, so every row has the same height and every readout's text
+   ends at the same place whatever its icon. */
+.range-head output [data-icon] { width: 18px; margin-block: -5px; mask-size: calc(var(--icon-w) * 2px) calc(var(--icon-h) * 2px); }
+/* The time of day: a slider whose track is the day, a flat cell of each
+   hour's sky (set from the game's palette as --day-cells), and whose thumb is
+   a bracket one cell wide. The label is the container, so the thumb can take
+   a 24th of the track and sit exactly round its hour's cell. */
+label:has(> .day-strip) { container-type: inline-size; }
+.day-strip { --cell: calc((100cqi - 2px) / 24); height: 26px; min-height: 0; border: 0; appearance: none; background: none; cursor: pointer; }
+.day-strip::-webkit-slider-runnable-track { height: 18px; border: 1px solid var(--color-border); background: var(--day-cells); }
+.day-strip::-moz-range-track { height: 18px; border: 1px solid var(--color-border); background: var(--day-cells); }
+.day-strip::-webkit-slider-thumb { box-sizing: border-box; width: var(--cell); height: 26px; margin-top: -5px; appearance: none; border: 2px solid var(--color-accent); background: none; box-shadow: 2px 2px 0 var(--color-shadow); }
+.day-strip::-moz-range-thumb { box-sizing: border-box; width: var(--cell); height: 26px; border: 2px solid var(--color-accent); border-radius: 0; background: none; box-shadow: 2px 2px 0 var(--color-shadow); }
+/* The hour marks under the strip, each centred on its hour's cell. */
+.day-ticks { position: relative; height: 10px; margin: -4px 1px 10px; color: var(--color-text-muted); font-size: var(--text-xs); font-weight: var(--weight-heavy); }
+.day-ticks span { position: absolute; left: calc((var(--hour) + .5) * 100% / 24); translate: -50% 0; }
+/* The weather levels: a meter of 20 pixel cells, one per 5%, in a dark well,
+   filled in the weather's colour up to its level, with the range input laid
+   over it. The well's border and padding put each gap between two cells
+   exactly where the 4px thumb's centre lands at that step. */
+.meter { position: relative; display: block; height: 22px; }
+.meter-cells { position: absolute; inset: 3px 0; display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; padding: 2px; border: 1px solid var(--color-border); background: var(--color-meter-well); }
+.meter-cells span { background: var(--color-meter-empty); }
+.meter-cells span.on { background: var(--fill); }
+.meter[data-kind="sun"] { --fill: var(--color-weather-sun); }
+.meter[data-kind="clouds"] { --fill: var(--color-weather-clouds); }
+.meter[data-kind="fog"] { --fill: var(--color-weather-fog); }
+.meter[data-kind="rain"] { --fill: var(--color-weather-rain); }
+.meter[data-kind="snow"] { --fill: var(--color-weather-snow); }
+.meter[data-kind="lightning"] { --fill: var(--color-weather-lightning); }
+.meter[data-kind="wind"] { --fill: var(--color-weather-wind); }
+.meter input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; border: 0; appearance: none; background: none; cursor: pointer; }
+.meter input::-webkit-slider-runnable-track { height: 100%; background: none; }
+.meter input::-moz-range-track { height: 100%; background: none; }
+.meter input::-webkit-slider-thumb { box-sizing: border-box; width: 4px; height: 22px; appearance: none; border: 0; background: var(--color-accent); box-shadow: 2px 2px 0 var(--color-shadow); }
+.meter input::-moz-range-thumb { box-sizing: border-box; width: 4px; height: 22px; border: 0; border-radius: 0; background: var(--color-accent); box-shadow: 2px 2px 0 var(--color-shadow); }
 .size-readout { color: var(--color-text); font-variant-numeric: tabular-nums; }
 .wide-action { width: 100%; min-height: 34px; margin-bottom: 10px; font-size: var(--text-xs); }
 .danger { width: 100%; min-height: 34px; border-color: var(--color-danger-border); color: var(--color-danger-text); font-size: var(--text-xs); }

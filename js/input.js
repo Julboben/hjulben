@@ -30,8 +30,17 @@ export function shortcutName(code) {
 }
 
 // Standard gamepad layout (https://w3c.github.io/gamepad/#remapping).
-const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, select: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
-const STICK_DEADZONE = .25;
+export const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, select: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
+export const STICK_DEADZONE = .25;
+// Sony's pads, by their USB vendor id as Chrome ("Vendor: 054c") and Firefox
+// ("054c-…", or "54c-…") write it, or by name, as Safari gives only that. A
+// DualShock 4 (products 05c4 and 09cc) labels Select "Share", where the
+// DualSense, and any Sony pad not recognised, has "Create".
+const SONY_PAD = /\b0?54c\b|dualsense|dualshock|playstation/i;
+const DUALSHOCK = /dualshock|\b0?(5c4|9cc)\b/i;
+
+/** A gamepad button counts as down when pressed, or a trigger half-way in. */
+export const buttonDown = (/** @type {GamepadButton | undefined} */ button) => Boolean(button && (button.pressed || button.value > .5));
 
 /** What the player is using, which prompts name: a gamepad, the keyboard, or the on-screen buttons. @typedef {'pad' | 'keys' | 'touch'} InputDevice */
 
@@ -41,6 +50,8 @@ const typing = target => target instanceof HTMLElement && target.matches('input,
 /**
  * `buttons` press their `data-action`. `indicators` handle their own clicks
  * but still look pressed while their `data-shows` action is held.
+ * `onDevice` runs when the player picks up another device, or a pad whose
+ * buttons are labelled differently (see padLayout).
  * @param {{
  *   element: HTMLElement,
  *   buttons: HTMLElement[],
@@ -63,8 +74,8 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
     // What the pad's buttons map to, held or not, so the on-screen buttons
     // press in with them even when the press does nothing.
     shown: new Set(), previous: /** @type {boolean[]} */ ([]), connected: false, stickX: 0, stickY: 0,
-    // Which pad was read.
-    index: -1,
+    // Which pad was read, and whose labels its buttons carry.
+    index: -1, layout: /** @type {import('./ui/pad-names.js').PadLayout} */ ('xbox'),
   };
   // The prompts follow what the player last used: a key, a touch, or a pad
   // button (see pollGamepad). A mouse goes with either a keyboard or a pad, so
@@ -243,7 +254,13 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
       return;
     }
     pad.index = gamepad.index;
-    const pressed = gamepad.buttons.map(button => button.pressed || button.value > .5);
+    // Prompts name the buttons as the pad in hand labels them.
+    const layout = !SONY_PAD.test(gamepad.id) ? 'xbox' : DUALSHOCK.test(gamepad.id) ? 'dualshock' : 'dualsense';
+    if (layout !== pad.layout) {
+      pad.layout = layout;
+      onDevice(device);
+    }
+    const pressed = gamepad.buttons.map(buttonDown);
     // Only a button claims the pad: an idle stick can drift past the deadzone,
     // which must not switch the prompts over to pad buttons.
     if (pressed.some(Boolean)) useDevice('pad');
@@ -291,16 +308,22 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
     paint();
   }
 
+  function connectedGamepad() {
+    if (pad.index < 0 || typeof navigator.getGamepads !== 'function') return null;
+    return navigator.getGamepads()[pad.index] ?? null;
+  }
+
   return {
     held, down, leanInput, clear, clearTouches, paint, keyDown, holdKey, keyUp, pollGamepad, setBindings, captureNextKey,
     get gamepadConnected() { return pad.connected; },
+    /** Whose labels the last pad read carries, for prompts. */
+    get padLayout() { return pad.layout; },
     /** What the player is using, for prompts. */
     get device() { return device; },
-    /** The gamepad being played with, fresh from the browser, or null when keys or touch took over. */
-    activeGamepad() {
-      if (device !== 'pad' || pad.index < 0 || typeof navigator.getGamepads !== 'function') return null;
-      return navigator.getGamepads()[pad.index] ?? null;
-    },
+    /** The gamepad being read, fresh from the browser, whatever the player last used. */
+    connectedGamepad,
+    /** The gamepad being played with, or null when keys or touch took over. */
+    activeGamepad: () => device === 'pad' ? connectedGamepad() : null,
     get capturing() { return capture !== null; }
   };
 }
