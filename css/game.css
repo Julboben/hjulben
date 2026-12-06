@@ -3554,10 +3554,14 @@ button[aria-busy="true"]:disabled {
         text-overflow: ellipsis;
         white-space: nowrap;
     }
+    /* One line, cut short like the name, so every row has the same height. */
     & small {
+        overflow: hidden;
         color: var(--color-text-muted);
         font-size: var(--text-2xs);
         letter-spacing: 0.6px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 }
 .leaderboard-time {

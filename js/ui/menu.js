@@ -2055,8 +2055,10 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   function leaderboardRow(run, rank, entry = null, replay = null, record = null) {
     if (!run) return openRow(rank, rank > 1 ? '— — —' : 'NO RUNS YET · FINISH THE TRAIL TO CLAIM IT');
     const date = run.date ? new Date(run.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase() : 'CAREER BEST';
-    const where = run.name && run.slot === null ? 'ONLINE' : run.slot === null ? 'NO SAVE' : 'SLOT ' + (run.slot + 1);
-    const row = boardRow(rank, run, isMine(run), where + ' · ' + date);
+    // A world board's runs are all online, so only this device's runs say
+    // where they were ridden.
+    const where = run.name && run.slot === null ? '' : run.slot === null ? 'NO SAVE · ' : 'SLOT ' + (run.slot + 1) + ' · ';
+    const row = boardRow(rank, run, isMine(run), where + date);
     const time = document.createElement('span');
     time.className = 'leaderboard-time';
     time.textContent = runTimeText(run.time);
