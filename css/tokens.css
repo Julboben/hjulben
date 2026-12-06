@@ -86,6 +86,19 @@
     --color-danger-border: light-dark(#d9a596, #75463f);
     --color-danger-surface: #342a2a;
     --color-danger-surface-hover: #60362f;
+    /* The editor's weather meters: a dark well in both themes, so pale
+       weather (snow, cloud, fog) still shows on a light page, and a fill for
+       each weather in its colour in the game: the sun's, the clouds', the
+       fog's, a blue for rain, snow, a lightning flash and the windsock's orange. */
+    --color-meter-well: #142126;
+    --color-meter-empty: #23353b;
+    --color-weather-sun: #f2c082;
+    --color-weather-clouds: #f8f7e9;
+    --color-weather-fog: #c9cdc4;
+    --color-weather-rain: #8fb4c4;
+    --color-weather-snow: #f6f9fa;
+    --color-weather-lightning: #f6f0a8;
+    --color-weather-wind: #e0702f;
     /* Editor validation and toasts: error, warning, info */
     --color-error: light-dark(#c64a22, #ec7044);
     --color-error-surface: light-dark(#f6ddd2, #3a2320);

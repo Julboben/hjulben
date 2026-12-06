@@ -642,9 +642,26 @@ function putOnGround() {
   render();
 }
 
+// A weather level's meter has a cell for each step of its slider (5%).
+const METER_CELLS = 20;
+
+/** The pixel icon in front of each weather level's readout. */
+const WEATHER_ICONS = { sun: "sun", clouds: "cloud", fog: "fog", rain: "rain", snow: "snowflake", lightning: "bolt", wind: "wind" };
+
+/** A pixel icon for a readout, in `color` if given, else the text's. */
+function readoutIcon(name, color) {
+  const icon = document.createElement("span");
+  icon.dataset.icon = name;
+  icon.setAttribute("aria-hidden", "true");
+  if (color) icon.style.color = color;
+  return icon;
+}
+
 function showWeatherValue(key) {
   const value = Number($(`weather-${key}`).value) || 0;
-  $(`weather-${key}-value`).textContent = `${Math.round(value * 100)}%`;
+  const filled = Math.round(value * METER_CELLS);
+  for (const [index, cell] of [...$(`weather-${key}-cells`).children].entries()) cell.classList.toggle("on", index < filled);
+  $(`weather-${key}-value`).replaceChildren(`${Math.round(value * 100)}%`, readoutIcon(WEATHER_ICONS[key]));
   showSunGlare();
 }
 
@@ -657,7 +674,10 @@ function showSunGlare() {
   const sun = Number($("weather-sun").value) || 0;
   const glare = glareStrength({ timeOfDay: editor.trail.timeOfDay, weather: resolveWeather(editor.trail.weather) });
   const word = glare >= 0.9 ? "full glare" : glare >= 0.5 ? "strong glare" : glare > 0.05 ? "some glare" : "no glare";
-  $("weather-sun-value").textContent = `${Math.round(sun * 100)}% · ${word}`;
+  $("weather-sun-value").replaceChildren(
+    `${Math.round(sun * 100)}% · ${word}`,
+    readoutIcon(WEATHER_ICONS.sun, "var(--color-weather-sun)"),
+  );
 }
 
 /**
@@ -698,11 +718,8 @@ function syncTimeOfDay() {
 
 function showTimeOfDay(hour) {
   // The sun or the moon, in the colour the game draws it at this hour.
-  const body = document.createElement("span");
-  body.dataset.icon = isNight(hour) ? "moon" : "sun";
-  body.setAttribute("aria-hidden", "true");
-  body.style.color = hourPalette(hour).sun;
-  $("time-of-day-value").replaceChildren(body, `${clockTime(hour)} · ${hourName(hour)}`);
+  const body = readoutIcon(isNight(hour) ? "moon" : "sun", hourPalette(hour).sun);
+  $("time-of-day-value").replaceChildren(`${clockTime(hour)} · ${hourName(hour)}`, body);
   showSunGlare();
 }
 
@@ -832,6 +849,10 @@ export function bindInspector() {
     else delete editor.trail.backdrop;
   });
 
+  for (const key of WEATHER_LEVELS) {
+    const cells = Array.from({ length: METER_CELLS }, () => document.createElement("span"));
+    $(`weather-${key}-cells`).append(...cells);
+  }
   for (const key of WEATHER_LEVELS)
     bindTrailSlider(
       `weather-${key}`,
