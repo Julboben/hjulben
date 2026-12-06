@@ -140,7 +140,7 @@ export function showGamepadDiagram(figure, readGamepad) {
   function show(/** @type {Gamepad | null} */ gamepad) {
     if (connected !== Boolean(gamepad)) {
       connected = Boolean(gamepad);
-      status.textContent = connected ? 'CONTROLLER CONNECTED · PRESS A BUTTON TO TRY IT' : 'NO CONTROLLER CONNECTED';
+      status.textContent = connected ? 'CONTROLLER CONNECTED · WHAT YOU PRESS LIGHTS UP' : 'NO CONTROLLER CONNECTED';
       status.classList.toggle('connected', connected);
     }
     if (drawn.layout !== padLayout()) drawn = draw();
