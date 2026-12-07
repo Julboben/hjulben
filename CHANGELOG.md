@@ -2,6 +2,27 @@
 
 Player-facing release notes. The game shows them under **What's new**, and each GitHub Release uses its section.
 
+## 0.8.4 — 2026-12-07
+
+### New
+- Hold the world record on The Bonny Tyler and your Total Eclipse curls shine with hairspray, for everyone to see. Only one rider shines: tie the record and its holder keeps it, beat it and it's yours.
+- With a PlayStation controller, prompts and the gamepad diagram show its own buttons: ✕ ○ □ △, L1/R1, L2/R2, and Create or Share and Options.
+- With a controller connected, the gamepad diagram in Settings lights up each button as you press it.
+
+### Improved
+- The gamepad diagram in Settings has a more detailed controller, a line for each d-pad direction, and the bumpers and other menu controls.
+- The Total Eclipse curls now spill out under every helmet and hat.
+- In the editor, the weather sliders are pixel meters that fill in each weather's colour, with an icon by each level.
+- In the editor, the time of day slider shows each hour's sky, with the sun or the moon by the time.
+
+### Fixed
+- After a new best, the world ranking line on the results no longer grows and pushes the buttons down when the world board answers.
+- On small phones, every leaderboard row is the same height again: the line under a rider's name now shows just the run's date and stays on one line.
+- The notch under the notifications bell no longer shows as a dark diamond over your notifications.
+- On a computer, Share now opens the menu, so Copy Picture copies the link with the picture instead of the picture alone.
+- Sharing from a phone no longer adds a second picture of the link beside the card.
+- The share menu's options no longer run past its edge.
+
 ## 0.8.3 — 2026-12-04
 
 ### New
