@@ -2,6 +2,64 @@
 /** @type {{ version: string, date: string, changes: { type: 'new' | 'improved' | 'fixed', text: string }[] }[]} */
 export const RELEASES = [
   {
+    "version": "0.8.4",
+    "date": "2026-12-07",
+    "changes": [
+      {
+        "type": "new",
+        "text": "Hold the world record on The Bonny Tyler and your Total Eclipse curls shine with hairspray, for everyone to see. Only one rider shines: tie the record and its holder keeps it, beat it and it's yours."
+      },
+      {
+        "type": "new",
+        "text": "With a PlayStation controller, prompts and the gamepad diagram show its own buttons: ✕ ○ □ △, L1/R1, L2/R2, and Create or Share and Options."
+      },
+      {
+        "type": "new",
+        "text": "With a controller connected, the gamepad diagram in Settings lights up each button as you press it."
+      },
+      {
+        "type": "improved",
+        "text": "The gamepad diagram in Settings has a more detailed controller, a line for each d-pad direction, and the bumpers and other menu controls."
+      },
+      {
+        "type": "improved",
+        "text": "The Total Eclipse curls now spill out under every helmet and hat."
+      },
+      {
+        "type": "improved",
+        "text": "In the editor, the weather sliders are pixel meters that fill in each weather's colour, with an icon by each level."
+      },
+      {
+        "type": "improved",
+        "text": "In the editor, the time of day slider shows each hour's sky, with the sun or the moon by the time."
+      },
+      {
+        "type": "fixed",
+        "text": "After a new best, the world ranking line on the results no longer grows and pushes the buttons down when the world board answers."
+      },
+      {
+        "type": "fixed",
+        "text": "On small phones, every leaderboard row is the same height again: the line under a rider's name now shows just the run's date and stays on one line."
+      },
+      {
+        "type": "fixed",
+        "text": "The notch under the notifications bell no longer shows as a dark diamond over your notifications."
+      },
+      {
+        "type": "fixed",
+        "text": "On a computer, Share now opens the menu, so Copy Picture copies the link with the picture instead of the picture alone."
+      },
+      {
+        "type": "fixed",
+        "text": "Sharing from a phone no longer adds a second picture of the link beside the card."
+      },
+      {
+        "type": "fixed",
+        "text": "The share menu's options no longer run past its edge."
+      }
+    ]
+  },
+  {
     "version": "0.8.3",
     "date": "2026-12-04",
     "changes": [
