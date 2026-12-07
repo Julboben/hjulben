@@ -294,11 +294,14 @@ const RIDE_AND_RESTART = `${RIDE}
   ride('keyup', 'ArrowUp');
   ride('keydown', 'KeyR'); ride('keyup', 'KeyR');
   const rewinding = 'rewinding' in game.dataset;`;
+// The rewind is timed in seconds, not frames, so it is measured in seconds:
+// a slow machine draws it in fewer frames. Its first frame may count a little
+// of the time before R, so it can look a frame short of REWIND_SECONDS.
 const rewound = await page(`${RIDE_AND_RESTART}
-  let frames = 0;
-  for (; frames < 120 && 'rewinding' in game.dataset; frames++) await t.frames(1);
-  return { rewinding, frames, back: !('rewinding' in game.dataset), elapsed: session.ride.elapsed, state: session.state };`);
-check('R rewinds a run to the start', rewound.rewinding && rewound.back && rewound.frames > 10 && rewound.elapsed === 0 && rewound.state === 'running', JSON.stringify(rewound));
+  const start = performance.now();
+  for (let i = 0; i < 120 && 'rewinding' in game.dataset; i++) await t.frames(1);
+  return { rewinding, seconds: (performance.now() - start) / 1000, back: !('rewinding' in game.dataset), elapsed: session.ride.elapsed, state: session.state };`);
+check('R rewinds a run to the start', rewound.rewinding && rewound.back && rewound.seconds > 0.35 && rewound.elapsed === 0 && rewound.state === 'running', JSON.stringify(rewound));
 // Losing the focus during a rewind skips to the new run, which waits paused.
 const blurred = await page(`${RIDE_AND_RESTART}
   await t.frames(3);
