@@ -12,7 +12,7 @@ import { useSlack } from '../netlify/lib/slack.mjs';
 import { sign } from '../netlify/lib/auth.mjs';
 import account from '../netlify/functions/account.mjs';
 import leaderboard from '../netlify/functions/leaderboard.mjs';
-import recordDigest from '../netlify/functions/record-digest.mjs';
+import { postRecordDigest } from '../netlify/lib/record-digest.mjs';
 import { trailHash } from '../js/trail-hash.js';
 import { RIDE_VERSION } from '../js/ride.js';
 import { legacyLook } from '../js/cosmetics.js';
@@ -844,7 +844,7 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   const posts = [];
   const toPosts = async message => { posts.push(message.text); };
   useSlack(toPosts);
-  const digest = () => recordDigest(new Request(SITE + '/.netlify/functions/record-digest', { method: 'POST' }), { site: { url: SITE } });
+  const digest = () => postRecordDigest(SITE);
   const rider = async name => (await sql`
     insert into players (id, name, name_key) values (${crypto.randomUUID()}, ${name}, ${name.toLowerCase()}) returning id`)[0].id;
   const time = (trail, player, ms) => sql`
@@ -862,7 +862,7 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   await time(firstKey, anna, 50000);
   await digest();
   assert.deepEqual(posts.splice(0), [
-    `🏆 *New world record today*\n• *${firstTrail.name}*: *Anna* set the first time, 0:50.000\n<${SITE}|Ride them>`,
+    `🏆 *New world record since yesterday*\n• *${firstTrail.name}* — *Anna* 0:50.000, the first record\n<${SITE}|Can you beat it?>`,
   ], 'the first record after an empty first digest is posted');
   await sql`delete from record_digest_run`;
   await sql`delete from record_digest`;
@@ -883,10 +883,10 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   await time(oldKey, bo, 500);
   await digest();
   assert.deepEqual(posts.splice(0), [[
-    '🏆 *New world records today*',
-    `• *${firstTrail.name}*: *Bo&lt;b&gt;* 0:43.000, from *Anna* (was 0:50.000)`,
-    `• *${secondTrail.name}*: *Anna* set the first time, 0:30.000`,
-    `<${SITE}|Ride them>`,
+    '🏆 *New world records since yesterday*',
+    `• *${firstTrail.name}* — *Bo&lt;b&gt;* 0:43.000, took it from *Anna* by 7.000 s`,
+    `• *${secondTrail.name}* — *Anna* 0:30.000, the first record`,
+    `<${SITE}|Can you beat them?>`,
   ].join('\n')], 'new records in the catalog\'s order, and none on trails no longer shipped');
 
   // A tie keeps the older run as the record.
@@ -894,7 +894,7 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   await time(secondKey, bo, 30000);
   await digest();
   assert.deepEqual(posts.splice(0), [
-    `🏆 *New world record today*\n• *${firstTrail.name}*: *Bo&lt;b&gt;* 0:42.000, bettered their own record (was 0:43.000)\n<${SITE}|Ride them>`,
+    `🏆 *New world record since yesterday*\n• *${firstTrail.name}* — *Bo&lt;b&gt;* 0:42.000, beat their own record by 1.000 s\n<${SITE}|Can you beat it?>`,
   ], 'a bettered record is news, a tie is not');
 
   await sql`delete from players where id = ${bo}`;
@@ -907,7 +907,7 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   useSlack(toPosts);
   await digest();
   assert.equal(posts.length, 1, 'a day Slack missed is posted the next day');
-  assert.ok(posts[0].includes(`*Anna* 0:29.000, bettered their own record (was 0:30.000)`), posts[0]);
+  assert.ok(posts[0].includes(`*Anna* 0:29.000, beat their own record by 1.000 s`), posts[0]);
 
   useSlack(null);
   await digest();
