@@ -569,7 +569,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   /**
    * The rider to chase above the rider's own row, or the rider on top above
    * the one they lead, with the gap between them underneath. Hidden for runs
-   * with no place on a board: play-tests and runs off this device's top ten.
+   * with no place on a board: playtests and runs off this device's top ten.
    * @param {Standing | null} standing
    * @param {"world" | "local"} scope
    */

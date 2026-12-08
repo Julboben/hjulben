@@ -144,7 +144,7 @@ function selectedKeys() {
 
 // The words and icons of the hide and lock buttons, off and on.
 // What each flag's button says and shows. Hiding is the editor's alone: the
-// trail and its play tests are unchanged, so its tooltip says so.
+// trail and its playtests are unchanged, so its tooltip says so.
 const FLAGS = {
   hide: { off: ["Hide", "eye"], on: ["Show", "eye-closed"], group: "hidden", note: " in the editor only" },
   lock: { off: ["Lock", "unlock"], on: ["Unlock", "lock"], group: "locked", note: "" },

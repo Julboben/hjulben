@@ -50,7 +50,7 @@ const runnerName = name => name || 'RIDER';
  */
 function howToText(device, bindings) {
   const air = 'Carry momentum into jumps and use small lean inputs to match the landing. ';
-  const leanTip = ' to lean. Move forward on climbs and back under hard braking.';
+  const leanTip = ' to lean. Lean forward on climbs and back under hard braking.';
   if (device === 'pad') return {
     'how-gas': ['Hold ', { pad: 'RT' }, ' or ', { pad: 'A' }, ' to accelerate. Use ', { pad: 'LT' }, ' or ', { pad: 'X' }, ' to brake.'],
     'how-lean': ['Use the ', { pad: 'L-STICK' }, ' or ', { pad: 'D-PAD' }, leanTip],
@@ -1476,7 +1476,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     const { opens } = item;
     if (opens.view === 'achievements') { buildAchievements(); showView('achievements'); }
     else if (opens.view === 'garage') { closeNotifications(); openGarage(); }
-    else if (opens.view === 'trails') { buildTrailCards(); showView('trails'); }
+    else if (opens.view === 'trails') { buildTrailCards(opens.tab); showView('trails'); }
     else if (opens.view === 'changelog') showChangelog();
     else if (opens.view === 'leaderboard') {
       // By catalog id: the board for the trail as it is now, even after a change.
@@ -1867,10 +1867,42 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   /** Whether the active rider has found a trail's nisse; never, without a rider. */
   const nisseFound = entry => Boolean(session.saveGame) && hasNisse(session.activeSaveSlot, nisseKey(entry), trails.length);
 
-  function buildTrailCards() {
-    const cards = [menuSection('OFFICIAL TRAILS', 'Career progression and official best times')];
+  /** @typedef {'official' | 'bonus' | 'custom'} TrailsTab */
+  // The Trails tab shown, kept while the game is open so Trails comes back to it.
+  /** @type {TrailsTab} */
+  let trailsTab = 'official';
+
+  /** Shows the trail cards of `tab`, or of the tab already shown. */
+  function buildTrailCards(tab = trailsTab) {
+    trailsTab = tab === 'bonus' && !bonusTrailEntries.length ? 'official' : tab;
+    $('trails-tab-bonus').hidden = !bonusTrailEntries.length;
+    document.querySelectorAll('[data-trails-tab]').forEach(button =>
+      button.setAttribute('aria-selected', String(button.dataset.trailsTab === trailsTab)));
+    $('menu-trail-panel').setAttribute('aria-labelledby', `trails-tab-${trailsTab}`);
+    $('trail-import').hidden = trailsTab !== 'custom';
+    if (trailsTab !== 'custom') setImportStatus('');
+    const cards = trailsTab === 'official' ? officialTrailCards() : trailsTab === 'bonus' ? bonusTrailCards() : customTrailCards();
+    $('menu-trail-grid').replaceChildren(...cards);
+  }
+
+  /**
+   * The career, a heading for each world: how many of its trails the rider has
+   * finished and how many nisse they've found there. Nisse not yet found
+   * aren't counted, so which trails hide one stays a secret.
+   */
+  function officialTrailCards() {
+    const cards = [];
+    let world;
     officialTrailEntries.forEach((entry, index) => {
       const locked = !session.saveGame || index > session.unlockedTrail;
+      if (entry.trail.world !== world) {
+        world = entry.trail.world;
+        const group = officialTrailEntries.filter(other => other.trail.world === world);
+        const finished = group.filter(other => readBest(session.activeSaveSlot, trailKey(other), trails.length) !== null).length;
+        const found = group.filter(nisseFound).length;
+        cards.push(menuSection((world ?? 'More trails').toUpperCase(), locked ? 'LOCKED'
+          : `${finished} / ${group.length} FINISHED${found ? ` · ${found} NISSE` : ''}`));
+      }
       cards.push(trailCard({
         entry,
         number: String(index + 1).padStart(2, '0'),
@@ -1882,12 +1914,16 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
         onSelect: () => startTrail(index)
       }));
     });
-    if (bonusTrailEntries.length) {
-      cards.push(menuSection('BONUS TRAILS', 'Extra trails outside career progression, with best times and world boards'));
-      bonusTrailEntries.forEach((entry, index) => {
+    return cards;
+  }
+
+  function bonusTrailCards() {
+    return [
+      menuSection('BONUS TRAILS', 'Outside the career, opened by medals, with best times and world boards'),
+      ...bonusTrailEntries.map((entry, index) => {
         const key = trailKey(entry);
         const { open, hint } = bonusUnlock(entry);
-        cards.push(trailCard({
+        return trailCard({
           entry,
           number: `B${String(index + 1).padStart(2, '0')}`,
           status: open ? 'BONUS TRAIL' : hint,
@@ -1896,12 +1932,21 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
           kind: 'bonus',
           nisse: nisseFound(entry),
           onSelect: () => startBonus(index)
-        }));
-      });
+        });
+      }),
+    ];
+  }
+
+  function customTrailCards() {
+    if (!customTrailEntries.length) {
+      const empty = document.createElement('p');
+      empty.className = 'trail-grid-empty';
+      empty.textContent = 'No custom trails yet. Import one, open a share link, or build one in the editor.';
+      return [empty];
     }
-    if (customTrailEntries.length) {
-      cards.push(menuSection('CUSTOM TRAILS', 'Local trails outside career progression'));
-      customTrailEntries.forEach((entry, index) => cards.push(trailCard({
+    return [
+      menuSection('CUSTOM TRAILS', 'Your own and shared trails, outside the career'),
+      ...customTrailEntries.map((entry, index) => trailCard({
         entry,
         number: `C${String(index + 1).padStart(2, '0')}`,
         status: entry.storage === 'browser' ? 'CUSTOM · SAVED IN BROWSER' : 'CUSTOM TRAIL',
@@ -1909,12 +1954,11 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
         kind: 'custom',
         nisse: nisseFound(entry),
         onSelect: () => startCustom(index)
-      })));
-    }
-    $('menu-trail-grid').replaceChildren(...cards);
+      })),
+    ];
   }
 
-  const BOARD_FAILED_NOTE = 'Couldn’t reach the world board · showing runs from this device';
+  const BOARD_FAILED_NOTE = 'Couldn’t reach the world board · Showing runs from this device';
   const BOARD_LOADING_NOTE = 'Fetching the world board';
 
   /** A line under the board while it loads or about what went wrong, or none. */
@@ -2532,7 +2576,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   /** Opens the trail list with a message by Import trail, such as why a share link failed. */
   function showTrailsStatus(text, isError = false) {
-    buildTrailCards();
+    buildTrailCards('custom');
     showView('trails');
     setImportStatus(text, isError);
   }
@@ -2786,6 +2830,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   document.querySelectorAll('[data-save-ghost]').forEach(button => button.addEventListener('click', () => setNewSaveGhost(button.dataset.saveGhost)));
   $('menu-trails').addEventListener('click', () => { buildTrailCards(); showView('trails'); });
   $('import-trail').addEventListener('click', () => $('import-trail-file').click());
+  document.querySelectorAll('[data-trails-tab]').forEach(button => button.addEventListener('click', () =>
+    buildTrailCards(/** @type {TrailsTab} */ (button.dataset.trailsTab))));
   $('import-trail-file').addEventListener('change', async event => {
     const file = event.target.files?.[0];
     event.target.value = '';
@@ -2796,10 +2842,11 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       if (errors.length) throw new Error(errors[0].text);
       saveBrowserTrail(trail);
       updateDashboard();
+      buildTrailCards('custom');
       showView('trails');
       const kept = await browserTrailSaved();
       setImportStatus(kept
-        ? `Imported “${trail.name}”. It is saved in this browser under Custom Trails.`
+        ? `Imported “${trail.name}”. It is saved in this browser.`
         : `Imported “${trail.name}” for now, but browser storage is full or blocked, so it will be gone after a reload.`, !kept);
     } catch (error) {
       setImportStatus(`Could not import ${file.name}: ${error.message}`, true);

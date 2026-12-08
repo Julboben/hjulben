@@ -46,7 +46,7 @@ export const SLOT_LABELS = Object.freeze({
   helmet: 'Helmet', helmetColor: 'Helmet colour',
   outfit: 'Outfit', outfitColor: 'Outfit colour',
   bike: 'Bike', bikeColor: 'Bike colour',
-  faceWear: 'Face', faceWearColor: 'Face colour', trail: 'Trailing', trailColor: 'Trailing colour',
+  faceWear: 'Face', faceWearColor: 'Face colour', trail: 'Behind', trailColor: 'Behind colour',
 });
 
 /**
@@ -65,9 +65,10 @@ export const LOOK_ART = 'pocket';
  * }} Look
  * @typedef {{
  *   id: string, slot: string, name: string,
- *   hidden?: boolean, secret?: boolean, colorless?: boolean, lean?: string, blurb?: string, chip?: string[],
+ *   hidden?: boolean, secret?: boolean, colorless?: boolean, empty?: boolean, lean?: string, blurb?: string, chip?: string[],
  *   [key: string]: any
- * }} LookItem
+ * }} LookItem a colorless item comes in fixed colours; an empty one, such as
+ *   No helmet, puts nothing on the rider, so it has nothing to colour
  */
 
 // Skin: the face, its highlight and shadow, a plain mouth and a rosier one.
@@ -153,7 +154,7 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
   hairStyle('braid', 'Braid', { cap: 'tied', tail: 'braid' }, 'Plaited tight for the long rides.', { lean: 'female' }),
   hairStyle('bob', 'Bob', { cap: 'long' }, 'Chin length, sharp lines.', { lean: 'female' }),
   hairStyle('buzz', 'Buzz cut', { cap: 'buzz' }, 'Low drag, no fuss.', { lean: 'male' }),
-  hairStyle('bald', 'Bald', { cap: 'bald' }, 'Nothing to mess up.', { colorless: true }),
+  hairStyle('bald', 'Bald', { cap: 'bald' }, 'Nothing to mess up.', { colorless: true, empty: true }),
   hairStyle('man-bun', 'Man bun', { cap: 'short', extra: 'bun' }, 'Tied up and out of the way.', { lean: 'male' }),
   hairStyle('space-buns', 'Space buns', { cap: 'tied', extra: 'buns' }, 'Two buns, twice the style.', { lean: 'female' }),
   hairStyle('mohawk', 'Mohawk', { cap: 'bald', extra: 'mohawk' }, 'Built for headwinds.'),
@@ -180,7 +181,7 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
   hairColor('pink', 'Pink', ['#d97a9c', '#f2a6c0', '#ab5576', '#5e2a3d'], 'female'),
 
   // No helmet: the bare head shows while riding, and a crash has none to knock off.
-  { id: 'none', slot: 'helmet', name: 'No helmet', bare: true, colorless: true, blurb: 'Wind in your hair. Mind the rocks.' },
+  { id: 'none', slot: 'helmet', name: 'No helmet', bare: true, colorless: true, empty: true, blurb: 'Wind in your hair. Mind the rocks.' },
   { id: 'mx', slot: 'helmet', name: 'Motocross', shape: 'mx', blurb: 'Long peak, goggles, chin bar out front.' },
   { id: 'classic', slot: 'helmet', name: 'Full face', shape: 'classic', blurb: 'Tinted visor, stripe on top.' },
   // Headwear over the bare head: the face shows, and it still comes off in a crash.
@@ -308,10 +309,10 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
   bikeColor('pink', 'Pink', ['#e07a9a', '#f7b0c6', '#a8506e'], '#c8607f', 'female'),
   bikeColor('purple', 'Purple', ['#7b5cc0', '#a98be6', '#53398a'], '#674aa6', 'female'),
 
-  faceWear('none', 'Nothing', 'Just your face.', { colorless: true }),
+  faceWear('none', 'Nothing', 'Just your face.', { colorless: true, empty: true }),
   faceWear('glasses', 'Glasses', 'See every rock coming.'),
   faceWear('sunglasses', 'Sunglasses', 'Too cool for the desert glare.'),
-  faceWear('ski-goggles', 'Ski goggles', 'Orange lenses for the white-out.'),
+  faceWear('ski-goggles', 'Ski goggles', 'Orange lenses for the whiteout.'),
   faceWear('bandana', 'Bandana mask', 'Keeps the dust out. Looks like trouble.'),
   faceWear('monocle', 'Monocle', 'On a chain, naturally.'),
   faceWear('3d-glasses', '3D glasses', 'The jumps really pop.', { colorless: true }),
@@ -321,7 +322,7 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
   faceWear('eyepatch', 'Eye patch', 'Arr. Half the view, twice the nerve.', { secret: true }),
   ...extraColors('faceWearColor'),
 
-  trail('none', 'Nothing', 'Nothing streaming behind.', { colorless: true }),
+  trail('none', 'Nothing', 'Nothing streaming behind.', { colorless: true, empty: true }),
   trail('scarf', 'Scarf', 'Streams out behind you on the fast bits.'),
   trail('ribbon', 'Ribbon', 'A long streamer from the shoulder.'),
   trail('balloon', 'Balloon', 'Tied to your back. It wants to go up.'),

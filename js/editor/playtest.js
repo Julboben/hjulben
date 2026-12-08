@@ -1,4 +1,4 @@
-// The in-editor play test overlay.
+// The in-editor playtest overlay.
 import { store } from "../local-store.js";
 import { validateTrail } from "../trail-schema.js";
 import { PLAYTEST_EXIT_MESSAGE, PLAYTEST_TRAIL_GLOBAL, PLAYTEST_TRAIL_KEY } from "../trails.js";
@@ -24,14 +24,14 @@ export function openPlaytest(spawn = null) {
   const errors = validateTrail(trail).filter(
     (message) => message.type === "error",
   );
-  if (errors.length && !refuse("play testing", errors)) return;
+  if (errors.length && !refuse("playtesting", errors)) return;
   window[PLAYTEST_TRAIL_GLOBAL] = JSON.stringify(trail);
   cancelPendingShape();
   endPointer();
   editor.spaceHeld = false;
   $("playtest-name").textContent = editor.trail.name.toUpperCase();
   $("playtest").hidden = false;
-  // Debug mode follows the editor's own ?debug=1 into the play test.
+  // Debug mode follows the editor's own ?debug=1 into the playtest.
   const debug = new URLSearchParams(window.location.search).get("debug") === "1";
   playtestFrame.src = `./index.html?playtest=1${debug ? "&debug=1" : ""}`;
   playtestFrame.focus();
@@ -42,12 +42,12 @@ export function closePlaytest() {
   $("playtest").hidden = true;
   playtestFrame.src = "about:blank";
   canvas.focus({ preventScroll: true });
-  // A release that came in during the play test asks now.
+  // A release that came in during the playtest asks now.
   offerUpdate();
 }
 
 export function bindPlaytest() {
-  // Play tests used to hand the trail over in storage; a copy may be left there.
+  // Playtests used to hand the trail over in storage; a copy may be left there.
   try {
     store().removeItem(PLAYTEST_TRAIL_KEY);
   } catch (_) {}
@@ -64,7 +64,7 @@ export function bindPlaytest() {
       closePlaytest();
   });
 
-  $("play-test").addEventListener("click", () => openPlaytest());
+  $("playtest-button").addEventListener("click", () => openPlaytest());
 
   $("close-playtest").addEventListener("click", closePlaytest);
 }

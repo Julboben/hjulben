@@ -1,7 +1,7 @@
 # Security headers for every page Netlify serves. The game loads scripts,
 # styles, fonts and trails from its own origin only, and talks to its own
 # /api/ functions. Inline styles are allowed for the few style attributes in
-# the markup; there are no inline scripts. The editor's play test runs the
+# the markup; there are no inline scripts. The editor's playtest runs the
 # game in a same-origin iframe.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'

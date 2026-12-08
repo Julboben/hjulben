@@ -37,7 +37,7 @@ export function refuse(action, errors) {
   const text = `Fix ${reasons.length || "the"} validation error${reasons.length === 1 ? "" : "s"} before ${action}: ${first}${extra}`;
   showStatus("error", text);
   flash(
-    $("play-test"),
+    $("playtest-button"),
     `${reasons.length} ERROR${reasons.length === 1 ? "" : "S"}`,
   );
   // The full list lives in the header's more menu, so it is opened and given
@@ -60,8 +60,10 @@ export function refuseEdit() {
 
 let toastTimer = null;
 
-/** How long a toast that isn't an error stays up, in milliseconds. */
+/** How long an info toast stays up, in milliseconds. */
 export const NOTICE_TIME = 3500;
+/** How long a warning or error stays up: they run longer and need reading. */
+const ALERT_TIME = 7000;
 
 /** Whether the toast over the canvas is up and says `text`. */
 export function statusShowing(text) {
@@ -80,6 +82,6 @@ export function showStatus(type, text) {
     () => {
       toast.hidden = true;
     },
-    type === "error" ? 7000 : NOTICE_TIME,
+    type === "info" ? NOTICE_TIME : ALERT_TIME,
   );
 }

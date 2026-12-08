@@ -58,7 +58,7 @@ function showLoadError(error) {
   text.style.margin = '0';
   text.textContent = local
     ? `Could not load the trails: ${error.message}. Start the game with "npm run dev" so the trail files can be fetched.`
-    : 'Couldn’t load the trails — check your connection and reload.';
+    : 'Couldn’t load the trails. Check your connection and reload.';
   const retry = document.createElement('button');
   retry.type = 'button';
   retry.textContent = 'Retry';
@@ -124,7 +124,7 @@ export function readPlaytestTrail() {
 
 // Trail Maker achievements (see editorProgress in achievements.js) waiting for
 // the game to give them to the active rider: the editor has no rider of its
-// own, and an editor play-test doesn't count as the rider's ride.
+// own, and an editor playtest doesn't count as the rider's ride.
 export const EDITOR_FEATS_KEY = 'hjulben-editor-feats-v1';
 
 /**

@@ -100,11 +100,11 @@
                         </div>
                     </div>
                     <button
-                        id="play-test"
+                        id="playtest-button"
                         class="play-action"
                         title="Ride the trail as it is now (Cmd/Ctrl+Enter; add Shift to start at the mouse)"
                     >
-                        <span data-icon="play" aria-hidden="true"></span> PLAY TEST
+                        <span data-icon="play" aria-hidden="true"></span> PLAYTEST
                     </button>
                     <button
                         id="save-draft"
@@ -208,7 +208,7 @@
                             <span class="objects-flag-everything" id="flag-everything"></span>
                         </div>
                         <p class="objects-hint" id="objects-no-match" hidden>
-                            Nothing here is named like that.
+                            Nothing matches that name.
                         </p>
                         <section class="tool-group" id="named-groups-section" hidden>
                             <h3>GROUPS</h3>
@@ -665,7 +665,7 @@
                                         <option value="moss">Moss</option>
                                         <option value="roots">Roots</option>
                                         <option value="graffiti">Graffiti</option>
-                                        <option value="shell-decor">Shell decor</option>
+                                        <option value="shell-decor">Shell mosaic</option>
                                     </optgroup>
                                     <optgroup label="Water">
                                         <option value="lily">Water lilies</option>
@@ -689,7 +689,7 @@
                                     <optgroup label="Farm and countryside">
                                         <option value="fence">Fence</option>
                                         <option value="crates">Crates</option>
-                                        <option value="apple">Apple (decor)</option>
+                                        <option value="apple">Decorative apple</option>
                                         <option value="ladder">Ladder</option>
                                         <option value="wheelbarrow">Wheelbarrow</option>
                                         <option value="scarecrow">Scarecrow</option>
@@ -794,8 +794,8 @@
                                         <option value="tutorial-brake">Drawing: brake</option>
                                         <option value="tutorial-lean">Drawing: lean back</option>
                                         <option value="tutorial-lean-forward">Drawing: lean forward</option>
-                                        <option value="tutorial-flip">Drawing: flip (turn around)</option>
-                                        <option value="tutorial-rotate">Drawing: rotate</option>
+                                        <option value="tutorial-flip">Drawing: turn around</option>
+                                        <option value="tutorial-rotate">Drawing: spin in the air</option>
                                         <option value="tutorial-restart">Drawing: restart</option>
                                         <option value="tutorial-ledge">Drawing: hang from a ledge</option>
                                         <option value="tutorial-light">Drawing: headlight</option>
@@ -913,7 +913,7 @@
             hidden
         >
             <div class="playtest-bar">
-                <strong id="playtest-title">PLAY TEST</strong>
+                <strong id="playtest-title">PLAYTEST</strong>
                 <span class="playtest-name" id="playtest-name"></span>
                 <span class="playtest-hint"
                     >ESC OR THE MENU BUTTON RETURNS TO THE EDITOR · RUNS ARE NOT
@@ -925,7 +925,7 @@
             </div>
             <iframe
                 id="playtest-frame"
-                title="Play test of the trail being edited"
+                title="Playtest of the trail being edited"
                 allow="fullscreen; screen-wake-lock"
             ></iframe>
         </div>
@@ -1133,8 +1133,8 @@
                     <dl>
                         <div><dt><kbd data-mod>⌘</kbd> <kbd>S</kbd></dt><dd>Save a draft</dd></div>
                         <div><dt><kbd data-mod>⌘</kbd> <kbd>Shift</kbd> <kbd>S</kbd></dt><dd>Publish</dd></div>
-                        <div><dt><kbd data-mod>⌘</kbd> <kbd>Enter</kbd></dt><dd>Play test</dd></div>
-                        <div><dt><kbd data-mod>⌘</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd></dt><dd>Play test from the mouse</dd></div>
+                        <div><dt><kbd data-mod>⌘</kbd> <kbd>Enter</kbd></dt><dd>Playtest</dd></div>
+                        <div><dt><kbd data-mod>⌘</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd></dt><dd>Playtest from the mouse</dd></div>
                         <div><dt><kbd data-mod>⌘</kbd> <kbd>P</kbd></dt><dd>Quick pick</dd></div>
                         <div><dt><kbd>?</kbd></dt><dd>This list</dd></div>
                     </dl>

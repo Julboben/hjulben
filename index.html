@@ -729,27 +729,76 @@
                                 </button>
                             </div>
                             <div class="menu-view-body">
-                                <div class="trail-grid" id="menu-trail-grid"></div>
-                                <div class="trail-import">
+                                <div
+                                    class="menu-tabs"
+                                    role="tablist"
+                                    aria-label="Trails"
+                                >
                                     <button
                                         type="button"
-                                        class="menu-back"
-                                        id="import-trail"
-                                        data-icon-before="upload"
+                                        class="menu-tab"
+                                        role="tab"
+                                        id="trails-tab-official"
+                                        aria-controls="menu-trail-panel"
+                                        aria-selected="true"
+                                        data-trails-tab="official"
+                                        data-icon-before="flag"
                                     >
-                                        IMPORT TRAIL (.JSON)
+                                        OFFICIAL
                                     </button>
-                                    <input
-                                        type="file"
-                                        id="import-trail-file"
-                                        accept=".json,application/json"
-                                        hidden
-                                    />
-                                    <p
-                                        class="trail-import-status"
-                                        id="import-trail-status"
-                                        role="status"
-                                    ></p>
+                                    <button
+                                        type="button"
+                                        class="menu-tab"
+                                        role="tab"
+                                        id="trails-tab-bonus"
+                                        aria-controls="menu-trail-panel"
+                                        aria-selected="false"
+                                        data-trails-tab="bonus"
+                                        data-icon-before="star"
+                                    >
+                                        BONUS
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="menu-tab"
+                                        role="tab"
+                                        id="trails-tab-custom"
+                                        aria-controls="menu-trail-panel"
+                                        aria-selected="false"
+                                        data-trails-tab="custom"
+                                        data-icon-before="pencil"
+                                    >
+                                        CUSTOM
+                                    </button>
+                                </div>
+                                <div
+                                    id="menu-trail-panel"
+                                    role="tabpanel"
+                                    aria-labelledby="trails-tab-official"
+                                >
+                                    <!-- Import leads the Custom tab; menu.js shows it there only. -->
+                                    <div class="trail-import" id="trail-import">
+                                        <button
+                                            type="button"
+                                            class="menu-back"
+                                            id="import-trail"
+                                            data-icon-before="upload"
+                                        >
+                                            IMPORT TRAIL (.JSON)
+                                        </button>
+                                        <input
+                                            type="file"
+                                            id="import-trail-file"
+                                            accept=".json,application/json"
+                                            hidden
+                                        />
+                                        <p
+                                            class="trail-import-status"
+                                            id="import-trail-status"
+                                            role="status"
+                                        ></p>
+                                    </div>
+                                    <div class="trail-grid" id="menu-trail-grid"></div>
                                 </div>
                             </div>
                         </div>

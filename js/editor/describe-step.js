@@ -7,13 +7,28 @@ import { isBackWall } from "../trail-schema.js";
 /** At most this many kinds of change are named; the rest are "more". */
 const MAX_PHRASES = 3;
 
-// The lists of objects on a trail, and what one of their items is called.
-const LISTS = {
+// The lists of objects on a trail, and what one of their items is called: a
+// prop by its name in the editor's list (`propNames`, by type).
+const lists = (propNames) => ({
   apples: () => ["apple", "apples"],
-  props: (prop) => [prop.type.replaceAll("-", " "), "props"],
+  props: (prop) => propWords(prop.type, propNames.get(prop.type)),
   spikes: () => ["spike", "spikes"],
   water: () => ["pool of water", "pools of water"],
-};
+});
+
+// Props that are someone, called by their name alone: "added Coda".
+const PROP_CHARACTERS = { corgi: "Coda" };
+// Names that stay capitalised inside a sentence.
+const PROPER_NAME = /^(Dannebrog|Copenhagen|Christiania)\b/;
+// Props that are many things or a mass, which take no "a": "added flowers", "added moss".
+const NO_ARTICLE = /(?<![su])s$|^(grass|moss|ivy|seaweed|driftwood|graffiti|smoke|heat haze|scaffolding|bunting|course tape|dripping water)$/;
+
+/** What a prop of `type`, listed as `label`, is called: [one, many, kind] for Changes.add. */
+function propWords(type, label = type.replaceAll("-", " ")) {
+  if (PROP_CHARACTERS[type]) return [PROP_CHARACTERS[type], "props", "name"];
+  const one = PROPER_NAME.test(label) ? label : label[0].toLowerCase() + label.slice(1);
+  return [one, "props", NO_ARTICLE.test(one) ? "mass" : "thing"];
+}
 
 // Trail settings, and what changing each is called. Anything else at the top
 // of the trail counts as its settings.
@@ -26,7 +41,7 @@ const SETTINGS = {
   backdrop: "changed the backdrop",
   preview: "moved the preview",
 };
-const COMPARED = new Set(["start", "finish", "nisse", "terrainBlocks", ...Object.keys(LISTS)]);
+const COMPARED = new Set(["start", "finish", "nisse", "terrainBlocks", "apples", "props", "spikes", "water"]);
 
 // Lock and hide groups and single things, as js/editor/locks.js keys them; a
 // prop is named from its key, which holds the prop.
@@ -53,17 +68,18 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /**
  * What changed from the step `before` to `after`, both snapshots from
  * js/editor/history.js, in words; null when the trail, its locks and its hides
- * are all the same.
+ * are all the same. `propNames` holds the editor's name for each prop type.
  */
-export function describeStep(before, after) {
+export function describeStep(before, after, propNames = new Map()) {
   const from = JSON.parse(before.trail);
   const to = JSON.parse(after.trail);
   const changes = new Changes();
   compareMarkers(changes, from, to);
   compareBlocks(changes, from.terrainBlocks || [], to.terrainBlocks || []);
-  for (const [key, name] of Object.entries(LISTS))
+  const named = lists(propNames);
+  for (const [key, name] of Object.entries(named))
     compareList(changes, key, name, from[key] || [], to[key] || []);
-  compareFlags(changes, before.flags, after.flags);
+  compareFlags(changes, before.flags, after.flags, named.props);
   compareSettings(changes, from, to);
   return changes.words();
 }
@@ -72,11 +88,14 @@ export function describeStep(before, after) {
 class Changes {
   verbs = new Map();
 
-  /** One thing, called `one` alone and counted as `many`, had `verb` done to it. */
-  add(verb, one, many = one) {
+  /**
+   * One thing, called `one` alone and counted as `many`, had `verb` done to
+   * it. Its `kind` is "thing" (a tree), "mass" (flowers) or "name" (Coda).
+   */
+  add(verb, one, many = one, kind = "thing") {
     if (!this.verbs.has(verb)) this.verbs.set(verb, new Map());
     const nouns = this.verbs.get(verb);
-    const noun = nouns.get(many) || { one, many, count: 0 };
+    const noun = nouns.get(many) || { one, many, kind, count: 0 };
     noun.count++;
     nouns.set(many, noun);
   }
@@ -96,10 +115,12 @@ class Changes {
   }
 }
 
-/** "the tree", "a tree", "3 props": something new is "a", the rest "the". */
-function nounWords(verb, { one, many, count }) {
+/** "the tree", "a tree", "3 props": something new is "a", the rest "the"; flowers are never "a", and Coda is just Coda. */
+function nounWords(verb, { one, many, kind, count }) {
   if (count > 1) return `${count} ${many}`;
+  if (kind === "name") return one;
   if (verb !== "added") return `the ${one}`;
+  if (kind === "mass") return one;
   return `${/^[aeiou]/.test(one) ? "an" : "a"} ${one}`;
 }
 
@@ -219,7 +240,7 @@ function objectVerb(from, to) {
 }
 
 /** Locks and hides, on whole groups and on single things. */
-function compareFlags(changes, from, to) {
+function compareFlags(changes, from, to, propName) {
   if (!from || !to) return;
   for (const [kind, [on, off]] of Object.entries(FLAG_VERBS)) {
     for (const [verb, a, b] of [
@@ -228,15 +249,15 @@ function compareFlags(changes, from, to) {
     ]) {
       for (const group of a.groups)
         if (!b.groups.includes(group)) changes.add(verb, FLAG_GROUPS[group] || "group", "groups");
-      for (const item of a.items) if (!b.items.includes(item)) changes.add(verb, ...flaggedName(item));
+      for (const item of a.items) if (!b.items.includes(item)) changes.add(verb, ...flaggedName(item, propName));
     }
   }
 }
 
-/** What a lock or hide key, `type:content#copy` or `block:id`, is called. */
-function flaggedName(key) {
+/** What a lock or hide key, `type:content#copy` or `block:id`, is called; `propName` names a prop. */
+function flaggedName(key, propName) {
   const [type] = key.split(":", 1);
-  if (type === "prop") return LISTS.props(JSON.parse(key.slice("prop:".length, key.lastIndexOf("#"))));
+  if (type === "prop") return propName(JSON.parse(key.slice("prop:".length, key.lastIndexOf("#"))));
   return FLAG_ITEMS[type];
 }
 

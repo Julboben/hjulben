@@ -32,7 +32,7 @@ const reloadButton = /** @type {HTMLButtonElement | null} */ (document.getElemen
 const laterButton = /** @type {HTMLButtonElement | null} */ (document.getElementById('update-later'));
 const laterNote = document.getElementById('update-later-note');
 
-// The editor's play test runs the game in a frame; the editor around it asks.
+// The editor's playtest runs the game in a frame; the editor around it asks.
 const embedded = window.parent !== window;
 
 if ('serviceWorker' in navigator && window.isSecureContext && !embedded) {

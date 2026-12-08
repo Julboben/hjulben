@@ -1156,7 +1156,7 @@ h2 {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
-    /* Play-tests have no Share button. */
+    /* Playtests have no Share button. */
     &:has(#share-run[hidden]) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -3216,11 +3216,17 @@ button[aria-busy="true"]:disabled {
     }
 }
 .trail-import {
-    margin-top: 14px;
+    margin-bottom: 14px;
     display: flex;
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
+}
+.trail-grid-empty {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
 }
 .trail-import-status {
     margin: 0;
@@ -4062,9 +4068,6 @@ button[aria-busy="true"]:disabled {
     height: 100%;
     background: linear-gradient(90deg, var(--chip-a) 50%, var(--chip-b) 50%);
     box-shadow: inset 0 0 0 1px var(--color-shade);
-}
-.look-colors.disabled .look-chips {
-    opacity: 0.35;
 }
 /* The buttons a screen leads on to: a customizer's, a new rider's Next and
    How to play's Let's Ride. Short of the wide layout, which puts them in the
