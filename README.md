@@ -8,7 +8,7 @@
   <a href="https://h.julben.dk"><img src="design/readme-preview.png" alt="Hjulben on a phone: the rider at the start of Windfall, under an apple tree, with the on-screen controls below" width="300"></a>
 </p>
 
-Hjulben is a small side-scrolling motorcycle trials game inspired by the physics-driven handling of **Elasto Mania**. Build momentum over rolling terrain, shift the rider's weight, control wheelies and stoppies, collect every apple, and reach the finish flag without putting the rider's helmet into the ground.
+Hjulben is a small side-scrolling motorcycle trials game inspired by the physics-driven handling of **Elasto Mania**. Build momentum over rolling terrain, shift the rider's weight, control wheelies and stoppies, collect every apple, and reach the finish flower without putting the rider's helmet into the ground.
 
 It runs in the browser with no build step and no runtime dependencies, built with native JavaScript modules, Canvas rendering, and custom bike physics.
 
@@ -31,27 +31,28 @@ It runs in the browser with no build step and no runtime dependencies, built wit
 
 ## Controls
 
-| Action                           | Keyboard                                  | Touch                                        |
-| -------------------------------- | ----------------------------------------- | -------------------------------------------- |
-| Gas                              | `Up Arrow` or `W`                         | Gas button                                   |
-| Brake                            | `Down Arrow` or `S`                       | Brake button                                 |
-| Lean backward / forward          | `Left Arrow` / `Right Arrow` or `A` / `D` | Lean buttons                                 |
-| Flip riding direction            | `Space`                                   | —                                            |
-| Headlight on / off               | `L`                                       | Lights button in the control area            |
-| Restart trail                    | `R`                                       | Retry under the crash notice, or in the menu |
-| Pause / resume                   | `P`                                       | Pause button                                 |
-| Open / close the main menu       | `Escape`                                  | In-game menu button                          |
-| Toggle fullscreen                | `F`                                       | Fullscreen On/Off in Settings                |
+| Action                     | Keyboard                                  | Touch                         |
+| -------------------------- | ----------------------------------------- | ----------------------------- |
+| Gas                        | `Up Arrow` or `W`                         | Gas button                    |
+| Brake                      | `Down Arrow` or `S`                       | Brake button                  |
+| Lean backward / forward    | `Left Arrow` / `Right Arrow` or `A` / `D` | Lean buttons                  |
+| Turn around                | `Space`                                   | Turn button                   |
+| Headlight on / off         | `L`                                       | Lights button                 |
+| Restart trail              | `R`                                       | Restart button                |
+| Interact                   | `E`                                       | Tap the trail                 |
+| Pause / resume             | `P`                                       | Open the menu                 |
+| Open / close the main menu | `Escape`                                  | Menu button                   |
+| Toggle fullscreen          | `F`                                       | Fullscreen On/Off in Settings |
 
-Every keyboard action can be rebound under **Settings → Keys**. Restart with your hands off the controls and the run rewinds back to the start line; with gas, brake or lean held, or pressed during the rewind, it starts again at once. Holding restart freezes the bike until you let go, so you can line up a clean start.
+Every keyboard action can be rebound under **Settings → Controls**. Restart with your hands off the controls and the run rewinds back to the start line; with gas, brake or lean held, or pressed during the rewind, it starts again at once. Holding restart freezes the bike until you let go, so you can line up a clean start.
 
 Phones play upright with the touch controls. With a controller, a phone or a gaming handheld plays sideways too: press any button on the "Turn your phone upright" screen.
 
-Gamepads use the standard mapping: `RT` or `A` for gas, `LT` or `X` for brake, the left stick or d-pad to lean, `B` to turn around, d-pad up for the headlight, `Y` to restart, and `Start` to pause. In menus, the d-pad or stick moves the selection, `A` confirms, `B` goes back, and `LB` / `RB` switch tabs. With a PlayStation controller, the game names its own buttons instead: ✕ for `A`, `R2` for `RT` and so on.
+Gamepads use the standard mapping: `RT` or `A` for gas, `LT` or `X` for brake, the left stick or d-pad to lean, `B` to turn around, d-pad up for the headlight, d-pad down to interact, `Y` to restart, and `Start` to pause. In menus, the d-pad or stick moves the selection, `A` confirms, `B` goes back, and `LB` / `RB` switch tabs. With a PlayStation controller, the game names its own buttons instead: ✕ for `A`, `R2` for `RT` and so on.
 
 ## Trails
 
-Every apple must be collected before the finish gate opens, and finishing a trail unlocks the next. The career starts with gentle rollers that teach throttle rhythm and balance, then builds through turning around, steep climbs, committed jumps, hard braking, caves, water and weather to long technical trails that combine everything.
+Every apple must be collected before the finish flower opens, and finishing a trail unlocks the next. The career starts with gentle rollers that teach throttle rhythm and balance, then builds through turning around, steep climbs, committed jumps, hard braking, caves, water and weather to long technical trails that combine everything.
 
 - [`TRAILS.md`](./TRAILS.md): the career trail by trail, with what each one teaches
 - [`TRAILS_GUIDE.md`](./TRAILS_GUIDE.md): how the career is designed, and the rules every trail follows

@@ -311,7 +311,7 @@ render();
 document.querySelector(".editor-shell").removeAttribute("data-booting");
 announceVersion();
 
-// A new release asks for its reload once any play test is over, and keeps the
+// A new release asks for its reload once any playtest is over, and keeps the
 // trail first. Edits the browser can't store would be lost, so then the
 // reload can wait while they are exported.
 setUpdatePrompt({

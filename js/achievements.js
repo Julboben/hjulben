@@ -12,12 +12,12 @@
 //   egg       an easter egg game.js reports by name: poking at the game from
 //             the console, breaking it, or a cheat code held down
 //   editor    something done with the trail editor: publishing a custom trail,
-//             sharing one or finishing a play-test. It's handed to the game (see
+//             sharing one or finishing a playtest. It's handed to the game (see
 //             reportEditorFeat in trails.js), which gives it to the active rider.
 //             New trails published count towards the `published` stat
 // Only event, finish, interact, egg and editor achievements are stored, in
 // `save.achievements` as id -> time earned; the rest are worked out whenever
-// they're needed. Every trail counts, custom ones too, but editor play-tests
+// they're needed. Every trail counts, custom ones too, but editor playtests
 // don't (see game.js). Ids are stored in saves, so they are never renamed or
 // reused.
 

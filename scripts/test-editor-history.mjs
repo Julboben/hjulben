@@ -8,6 +8,8 @@ const check = (name, ok, detail = '') => {
   if (!ok) failures++;
 };
 
+// Names as the editor's prop list gives them.
+const PROP_NAMES = new Map([['pine-tree', 'Pine tree'], ['rock', 'Rock'], ['flowers', 'Flowers'], ['moss', 'Moss'], ['corgi', 'Coda (corgi)'], ['bench', 'Copenhagen bench']]);
 const noFlags = () => ({ lock: { groups: [], items: [] }, hide: { groups: [], items: [] } });
 const state = (trail, flags = noFlags()) => ({ trail: JSON.stringify(normalizeTrail(trail)), flags });
 const base = () => {
@@ -21,7 +23,7 @@ const words = (edit, flags) => {
   const before = base();
   const after = structuredClone(before);
   edit(after);
-  return describeStep(state(before), state(after, flags));
+  return describeStep(state(before), state(after, flags), PROP_NAMES);
 };
 const says = (name, edit, expected, flags) => {
   const got = words(edit, flags);
@@ -54,6 +56,12 @@ says('grouping several kinds at once', (t) => {
 says('the start turned round', (t) => { t.start.facing = -1; }, 'turned the start around');
 says('the finish and the weather', (t) => { t.finish.x += 10; t.weather.rain = 0.5; }, 'moved the finish, changed the weather');
 says('the nisse', (t) => { t.nisse = { x: 300, y: null }; }, 'added a nisse');
+says('props that are many things or a mass take no "a"', (t) => {
+  t.props.push({ x: 50, y: null, type: 'flowers' });
+}, 'added flowers');
+says('a mass noun takes no "a" either', (t) => { t.props.push({ x: 50, y: null, type: 'moss' }); }, 'added moss');
+says('Coda is called by name', (t) => { t.props.push({ x: 50, y: null, type: 'corgi' }); }, 'added Coda');
+says('a proper name keeps its capital', (t) => { t.props.push({ x: 50, y: null, type: 'bench' }); }, 'added a Copenhagen bench');
 says('a rename', (t) => { t.name = 'Elsewhere'; }, 'renamed the trail');
 says('more than three kinds of change are cut short', (t) => {
   t.name = 'Elsewhere';

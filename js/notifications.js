@@ -17,7 +17,7 @@ const MAX_ITEMS = 60;
 /**
  * Where tapping an entry goes: a menu view, a trail's world board, or the
  * riders ranking.
- * @typedef {{ view: 'achievements' | 'garage' | 'trails' | 'changelog' | 'riders' } | { view: 'leaderboard', trail: string }} NotificationTarget
+ * @typedef {{ view: 'achievements' | 'garage' | 'changelog' | 'riders' } | { view: 'trails', tab?: 'official' | 'bonus' | 'custom' } | { view: 'leaderboard', trail: string }} NotificationTarget
  */
 /**
  * @typedef {{

@@ -168,7 +168,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
       // board never sets off.
       celebrate() { celebrateRecord(); }
     };
-    // In the editor's play test, the same tools also answer from the editor
+    // In the editor's playtest, the same tools also answer from the editor
     // page's console, so there is no frame to pick.
     if (window.parent !== window) {
       try {
@@ -234,7 +234,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
   let wakeLock = null;
   const playtestData = readPlaytestTrail();
   const playtestTrail = playtestData ? normalizeTrail(playtestData) : null;
-  /** Best play-test run; kept in memory so edited trails never reach saved ghosts or leaderboards. */
+  /** Best playtest run; kept in memory so edited trails never reach saved ghosts or leaderboards. */
   let playtestBest = null;
 
   // --- Device features -----------------------------------------------------
@@ -416,7 +416,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
 
   /**
    * Gives the active rider the Trail Maker achievements for what the editor
-   * did since. They wait for a rider, and play-tests leave them for the game.
+   * did since. They wait for a rider, and playtests leave them for the game.
    */
   function claimEditorFeats() {
     if (!session.saveGame || playtestTrail) return;
@@ -435,7 +435,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
    * lifetime stats, then announces every achievement that is new since
    * `before`, including career and stat ones the change completed, and the
    * gear the run or those achievements won. Without a
-   * save nothing is kept: achievements belong to a rider. Editor play-tests
+   * save nothing is kept: achievements belong to a rider. Editor playtests
    * never count, like their times.
    * @param {string[]} ids
    * @param {Record<string, number>} [gains]
@@ -472,7 +472,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     for (const entry of newlyOpenedBonusTrails(before, after)) {
       notify({
         key: `bonus:${playerId}:${entry.id}`, playerId, label: 'BONUS TRAIL OPEN',
-        title: entry.name, text: 'Ride it from Trails, under Bonus trails.', icon: 'unlock', opens: { view: 'trails' },
+        title: entry.name, text: 'Ride it from the Bonus tab in Trails.', icon: 'unlock', opens: { view: 'trails', tab: 'bonus' },
       });
     }
     // Earned in the menu: its "earned" count is on screen.
@@ -483,7 +483,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
   /**
    * Remembers that the rider found this trail's nisse, then gives them any
    * career achievement that completes (finding every official one). Like
-   * achievements it belongs to a rider, and play-tests and replays don't count.
+   * achievements it belongs to a rider, and playtests and replays don't count.
    */
   /** Whether the active rider has already found this trail's nisse. A playtest always shows it. */
   function nisseFound() {
@@ -503,7 +503,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     saveGame.nisse = { ...saveGame.nisse, [key]: Date.now() };
     notify({
       key: `nisse:${saveGame.playerId}:${key}`, playerId: saveGame.playerId, label: 'NISSE FOUND',
-      title: entry.name, text: `You found the nisse hiding on ${entry.name}.`, icon: 'nisse', opens: { view: 'trails' },
+      title: entry.name, text: `You found the nisse hiding on ${entry.name}.`, icon: 'nisse', opens: { view: 'trails', tab: entry.source },
     });
     earn([], {}, before);
     queueSaveSync(saveGame);
@@ -950,7 +950,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
 
   // The replay bot's reference runs live in the repo (tests/replays/human), so
   // only the dev server can save them. It works out which official trail the
-  // run finishes, which also covers play tests.
+  // run finishes, which also covers playtests.
   function showSaveReference() {
     const button = $('save-reference');
     // Run from the local dev server, finished runs can be saved for the replay bot.
@@ -989,11 +989,11 @@ export function startGame({ shared = null, challenge = null } = {}) {
       primaryLabel: 'Play Again',
       keys: promptKeys()
     });
-    // Test Pilot: given to the rider back in the game, as play-tests don't count as riding.
+    // Test Pilot: given to the rider back in the game, as playtests don't count as riding.
     if (!replay) reportEditorFeat('playtest');
     showSaveReference();
-    $('overlay-badge').textContent = 'PLAY TEST COMPLETED';
-    $('overlay-description').replaceChildren(...keyTextNodes(['Play-test runs are not saved. Press ', { key: 'Esc' }, ' to return to the editor.']));
+    $('overlay-badge').textContent = 'PLAYTEST COMPLETED';
+    $('overlay-description').replaceChildren(...keyTextNodes(['Playtest runs are not saved. Press ', { key: 'Esc' }, ' to return to the editor.']));
     $('overlay-description').hidden = false;
     setState('won');
   }
@@ -1072,8 +1072,8 @@ export function startGame({ shared = null, challenge = null } = {}) {
     }
     const bonus = official ? null : bonusUnlock(entry);
     if (official ? index > session.unlockedTrail : !bonus.open) {
-      const text = official ? `${target} It opens after ${officialTrailEntries[index - 1].name} in the career.` : `${target} It’s still locked · ${bonus.hint}`;
-      if (await ask({ text, confirm: 'See Trails' })) menu.showView('trails');
+      const text = official ? `${target} It opens after ${officialTrailEntries[index - 1].name} in the career.` : `${target} It’s still locked: ${bonus.hint.toLowerCase()}.`;
+      if (await ask({ text, confirm: 'See Trails' })) menu.showTrails(entry.source);
       return;
     }
     if (!await ask({ text: `${target} Their run rides beside you as a ghost.`, confirm: `Race ${name}` }) || session.state !== 'menu') return;
@@ -1340,7 +1340,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
         overlay.announce(event.collected + ' of ' + event.total + ' apples collected.');
         const ghostSplit = ghost?.data.splits?.[event.collected - 1];
         if (Number.isFinite(ghostSplit)) overlay.split(event.split - ghostSplit);
-        if (event.collected === event.total) overlay.toast('All apples collected! Finish gate unlocked', undefined, 'flag');
+        if (event.collected === event.total) overlay.toast('All apples collected! Finish flower unlocked', undefined, 'flag');
         break;
       }
       case 'nisse':
@@ -1740,7 +1740,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     startSelectedTrail(loadPlaytestTrail, false);
   } else if (shared?.entry) {
     startSelectedTrail(() => loadCustomTrail(customTrailEntries.indexOf(shared.entry)), false);
-    overlay.toast(`Shared trail “${shared.entry.name}” · Saved under Custom Trails`, 5000);
+    overlay.toast(`Shared trail “${shared.entry.name}” · Saved in Trails, under Custom`, 5000);
   } else {
     showMainMenu();
     claimEditorFeats();

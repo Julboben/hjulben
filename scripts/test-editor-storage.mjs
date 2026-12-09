@@ -2,7 +2,7 @@
 // a real browser: they are kept in IndexedDB, compressed, so a trail far
 // larger than localStorage holds can be saved; what was kept in localStorage
 // before moves over; a quick write as the page closes is never overwritten by
-// a slower one started before it; and the play test gets its trail without
+// a slower one started before it; and the playtest gets its trail without
 // anything being stored.
 //
 //   node scripts/test-editor-storage.mjs
@@ -124,7 +124,7 @@ assert.ok(reopened.largest < 100_000, `and stored compressed (largest record ${r
 assert.equal(reopened.race, 'closing', 'the write as the page closes wins over an earlier, slower one');
 assert.deepEqual(reopened.browser, [['Old one', 0], ['Big', 8e6]], 'the browser\'s trails are there after a reload, whole and in order');
 
-// The play test reads its trail from the editor's window.
+// The playtest reads its trail from the editor's window.
 const playtest = await inEditor(`
   const { openPlaytest } = await import('/js/editor/playtest.js');
   openPlaytest();
@@ -134,7 +134,7 @@ const playtest = await inEditor(`
   return { name: trails.readPlaytestTrail()?.name, stored: localStorage.getItem('hjulben-playtest-v1') };
 `);
 const editing = await evaluate(`import('/js/editor/state.js').then(module => module.editor.trail.name)`);
-assert.equal(playtest.name, editing, 'the play test gets the trail being edited');
+assert.equal(playtest.name, editing, 'the playtest gets the trail being edited');
 assert.equal(playtest.stored, null, 'without storing it');
 
 assert.deepEqual(problems, [], 'no exceptions');

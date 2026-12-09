@@ -1436,12 +1436,12 @@ run('pinch', () => { fire('wheel', { deltaX: 0, deltaY: -10, deltaMode: 0, ctrlK
 // A refusal has to be visible, and it has to say what is wrong, here for a
 // trail whose ground-anchored finish has no terrain under it.
 if (process.env.TSC_ENV_TRAIL === 'badgoal') {
-  const button = document.getElementById('play-test');
+  const button = document.getElementById('playtest-button');
   const before = JSON.stringify(current());
   button.click();
   const toast = document.getElementById('editor-toast');
   report.refusalText = toast.textContent;
-  report.refused = report.refusalText.includes('before play testing');
+  report.refused = report.refusalText.includes('before playtesting');
   report.refusalShown = toast.hidden === false;
   // It has to name the actual problem, not just "fix the validation errors".
   report.refusalNamed = /finish has no terrain under it/.test(report.refusalText);

@@ -442,25 +442,34 @@ export function createCustomizer(root, {
     }));
   }
 
-  /** Fills `panel` (from colorSection) with `slot`'s colours, for `style`'s item; `colorless` greys them out. */
-  function renderColors(panel, slot, style, colorless) {
+  /**
+   * Fills `panel` (from colorSection) with `slot`'s colours. A style in fixed
+   * colours (`colorless`) shows only the heading, saying so, and one that puts
+   * nothing on the rider (`empty`) hides the panel.
+   */
+  function renderColors(panel, slot, { colorless, empty }) {
     const { section, head, chips } = panel;
     const selected = lookItem(slot, look[slot]);
+    section.hidden = empty;
     head.title.textContent = SLOT_LABELS[slot].toUpperCase();
-    head.note.textContent = colorless ? `None for ${lookItem(style, look[style])?.name.toLowerCase()}` : selected?.name ?? '';
-    section.classList.toggle('disabled', colorless);
+    head.note.textContent = colorless ? 'Fixed colours' : selected?.name ?? '';
+    chips.hidden = colorless;
     chips.setAttribute('aria-label', SLOT_LABELS[slot]);
     chips.replaceChildren(...itemsForSlot(slot).map(item => {
       const locked = !owns(slot, item.id);
       const option = radio('look-chip', look[slot] === item.id, lockedLabel(item, locked));
       option.dataset.lookSlot = slot;
       option.dataset.lookItem = item.id;
-      option.disabled = locked || colorless;
+      option.setAttribute('aria-disabled', String(locked));
       option.classList.toggle('locked', locked);
       option.append(chip(item));
       if (locked) option.append(icon('lock'));
       else if (isNew(slot, item.id)) option.append(element('span', 'look-new'));
-      option.addEventListener('click', () => set({ ...look, [slot]: item.id }));
+      // A locked colour can't be worn, but tapping it says what unlocks it, as a locked style does.
+      option.addEventListener('click', () => {
+        if (!locked) { set({ ...look, [slot]: item.id }); return; }
+        head.note.textContent = hint(item) || 'Locked';
+      });
       return option;
     }));
   }
@@ -491,11 +500,13 @@ export function createCustomizer(root, {
     const extra = part.extra === 'beard' && !lookItem('gender', look.gender)?.face.beard ? null : part.extra;
     extras.section.hidden = !extra;
     if (extra) renderStyles(extras, extra);
-    renderColors(colors, part.color, part.style, isColorless(look, part));
+    const colorless = isColorless(look, part);
+    renderColors(colors, part.color, { colorless, empty: colorless && Boolean(lookItem(part.style, look[part.style])?.empty) });
     // An extra with colours of its own has them under it, and the part's colours under the part's styles.
     extraColors.section.hidden = !part.extraColor;
     if (part.extraColor) {
-      renderColors(extraColors, part.extraColor, part.extra, Boolean(lookItem(part.extra, look[part.extra])?.colorless));
+      const extraItem = lookItem(part.extra, look[part.extra]);
+      renderColors(extraColors, part.extraColor, { colorless: Boolean(extraItem?.colorless), empty: Boolean(extraItem?.empty) });
       root.insertBefore(colors.section, extras.section);
     } else root.insertBefore(colors.section, extraColors.section);
     undo.disabled = !past.length;

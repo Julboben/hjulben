@@ -7,6 +7,7 @@ import { flagsSnapshot, restoreFlags } from "./locks.js";
 import { render } from "./render.js";
 import { editor } from "./state.js";
 import { showStatus } from "./status.js";
+import { propTypeOptions } from "./tools.js";
 
 /** How many steps undo keeps. */
 const HISTORY_LIMIT = 80;
@@ -95,7 +96,7 @@ function stepWords(before, after, label) {
   if (label) return label;
   const cached = wordsCache.get(before);
   if (cached?.after === after) return cached.words;
-  const words = describeStep(before, after);
+  const words = describeStep(before, after, new Map(propTypeOptions()));
   wordsCache.set(before, { after, words });
   return words;
 }

@@ -105,8 +105,8 @@ async function handleTrailRequest(request, response, file) {
 
 // Saves a finished run as the replay bot's reference for the official trail
 // it finishes (see scripts/record-replays.mjs). The run says nothing about
-// which trail it was, as a play test doesn't know its file, so it's replayed
-// against every saved official trail. A play test of unsaved edits finishes
+// which trail it was, as a playtest doesn't know its file, so it's replayed
+// against every saved official trail. A playtest of unsaved edits finishes
 // none of them.
 async function handleReferenceRun(request, response) {
   if (request.method !== 'POST') return sendJson(response, 405, { error: 'Use POST to save a reference run.' });

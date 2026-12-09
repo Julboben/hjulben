@@ -47,7 +47,7 @@ Set the time of day by the hour, with Morning, Noon, Evening and Night help poin
 
 ## Testing
 
-Play test in place with `Cmd`/`Ctrl` + `Enter`; add `Shift` to start the bike where the mouse is, without moving the trail's start. The trail is validated as you edit: the **⋯** menu lists what it finds and shows a badge when there are errors or warnings.
+Playtest in place with `Cmd`/`Ctrl` + `Enter`; add `Shift` to start the bike where the mouse is, without moving the trail's start. The trail is validated as you edit: the **⋯** menu lists what it finds and shows a badge when there are errors or warnings.
 
 ## Drafts and autosave
 
