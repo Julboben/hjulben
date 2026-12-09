@@ -2826,17 +2826,10 @@ button[aria-busy="true"]:disabled {
         font-size: var(--text-xs);
     }
 }
-/* Only a save has a slot to name: CONTINUE · SLOT 1. */
-#active-save-slot::before {
-    content: " · ";
-}
 .continue-save .save-label {
     color: var(--color-green);
-    font-size: var(--text-xs);
-    letter-spacing: 1.5px;
-    & b {
-        font-weight: var(--weight-heavy);
-    }
+    font-size: var(--text-2xl);
+    letter-spacing: 1px;
 }
 .continue-save.menu-action-primary {
     & .save-label,

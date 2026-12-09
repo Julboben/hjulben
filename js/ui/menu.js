@@ -1073,23 +1073,17 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     // One orange card: resume the ride going on, else continue the ride
     // waiting at its start or the save, else Start riding takes its place.
     // Retry is in the game's own controls. Either way it names the trail it
-    // leads to, the one behind the menu.
+    // leads to, the one behind the menu. The rider's name says whose career
+    // it is, the more so on a shared device; then the trail's number, out of
+    // the career's when continuing it. Resume ride keeps to the number, so the
+    // line fits a small phone.
     const behind = rideBehind(), resumable = canResume();
-    const slot = hasSave ? 'SLOT ' + (session.activeSaveSlot + 1) : '';
     $('active-save-label').textContent = resumable ? 'RESUME RIDE' : 'CONTINUE';
-    $('active-save-slot').textContent = slot;
-    $('active-save-slot').hidden = !slot;
-    if (resumable) {
-      $('active-save-title').textContent = session.trail?.name ?? 'Your ride';
-      $('active-save-progress').textContent = [hasSave ? session.saveGame.name : '', session.stateBeforeMenu === 'paused' ? 'Paused' : 'Back to the trail']
-        .filter(Boolean).join(' · ');
-    } else if (behind) {
-      $('active-save-title').textContent = session.trail.name;
-      $('active-save-progress').textContent = hasSave ? session.saveGame.name + ' · ' + (session.unlockedTrail + 1) + ' / ' + trails.length + ' trails' : '';
-    } else {
-      $('active-save-title').textContent = hasSave ? trails[session.unlockedTrail].name : '';
-      $('active-save-progress').textContent = hasSave ? session.saveGame.name + ' · ' + (session.unlockedTrail + 1) + ' / ' + trails.length + ' trails' : '';
-    }
+    const at = behind ? currentLeaderboardTrail() : session.unlockedTrail;
+    $('active-save-title').textContent = behind ? session.trail.name : hasSave ? trails[at].name : '';
+    const career = !resumable && at < officialTrailEntries.length;
+    const number = `Trail ${trailMarker(at)}` + (career ? ` of ${officialTrailEntries.length}` : '');
+    $('active-save-progress').textContent = behind || hasSave ? [session.saveGame?.name, number].filter(Boolean).join(' · ') : '';
     // A first visit leads to Start riding; trails saved in this browser, such
     // as one opened from a share link, can still be ridden without a rider.
     $('menu-trails').hidden = !hasSave && !customTrailEntries.some(entry => entry.storage === 'browser');
