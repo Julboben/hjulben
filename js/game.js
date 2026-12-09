@@ -1073,7 +1073,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     const bonus = official ? null : bonusUnlock(entry);
     if (official ? index > session.unlockedTrail : !bonus.open) {
       const text = official ? `${target} It opens after ${officialTrailEntries[index - 1].name} in the career.` : `${target} It’s still locked: ${bonus.hint.toLowerCase()}.`;
-      if (await ask({ text, confirm: 'See Trails' })) menu.showView('trails');
+      if (await ask({ text, confirm: 'See Trails' })) menu.showTrails(entry.source);
       return;
     }
     if (!await ask({ text: `${target} Their run rides beside you as a ghost.`, confirm: `Race ${name}` }) || session.state !== 'menu') return;

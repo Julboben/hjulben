@@ -1476,7 +1476,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     const { opens } = item;
     if (opens.view === 'achievements') { buildAchievements(); showView('achievements'); }
     else if (opens.view === 'garage') { closeNotifications(); openGarage(); }
-    else if (opens.view === 'trails') { buildTrailCards(opens.tab); showView('trails'); }
+    else if (opens.view === 'trails') showTrails(opens.tab);
     else if (opens.view === 'changelog') showChangelog();
     else if (opens.view === 'leaderboard') {
       // By catalog id: the board for the trail as it is now, even after a change.
@@ -1872,6 +1872,12 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   /** @type {TrailsTab} */
   let trailsTab = 'official';
 
+  /** Opens Trails on `tab`, or on the tab it was left on. */
+  function showTrails(tab = trailsTab) {
+    buildTrailCards(tab);
+    showView('trails');
+  }
+
   /** Shows the trail cards of `tab`, or of the tab already shown. */
   function buildTrailCards(tab = trailsTab) {
     trailsTab = tab === 'bonus' && !bonusTrailEntries.length ? 'official' : tab;
@@ -1892,13 +1898,15 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
    */
   function officialTrailCards() {
     const cards = [];
+    const progress = progressOf(session.saveGame);
     let world;
     officialTrailEntries.forEach((entry, index) => {
       const locked = !session.saveGame || index > session.unlockedTrail;
       if (entry.trail.world !== world) {
         world = entry.trail.world;
         const group = officialTrailEntries.filter(other => other.trail.world === world);
-        const finished = group.filter(other => readBest(session.activeSaveSlot, trailKey(other), trails.length) !== null).length;
+        // Finished under any version of the trail, as the career counts it.
+        const finished = progress ? group.filter(other => progress.finished(other.id)).length : 0;
         const found = group.filter(nisseFound).length;
         cards.push(menuSection((world ?? 'More trails').toUpperCase(), locked ? 'LOCKED'
           : `${finished} / ${group.length} FINISHED${found ? ` · ${found} NISSE` : ''}`));
@@ -2576,8 +2584,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   /** Opens the trail list with a message by Import trail, such as why a share link failed. */
   function showTrailsStatus(text, isError = false) {
-    buildTrailCards('custom');
-    showView('trails');
+    showTrails('custom');
     setImportStatus(text, isError);
   }
 
@@ -2828,7 +2835,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     setStatus('save-status', '');
   }));
   document.querySelectorAll('[data-save-ghost]').forEach(button => button.addEventListener('click', () => setNewSaveGhost(button.dataset.saveGhost)));
-  $('menu-trails').addEventListener('click', () => { buildTrailCards(); showView('trails'); });
+  $('menu-trails').addEventListener('click', () => showTrails());
   $('import-trail').addEventListener('click', () => $('import-trail-file').click());
   document.querySelectorAll('[data-trails-tab]').forEach(button => button.addEventListener('click', () =>
     buildTrailCards(/** @type {TrailsTab} */ (button.dataset.trailsTab))));
@@ -2842,8 +2849,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       if (errors.length) throw new Error(errors[0].text);
       saveBrowserTrail(trail);
       updateDashboard();
-      buildTrailCards('custom');
-      showView('trails');
+      showTrails('custom');
       const kept = await browserTrailSaved();
       setImportStatus(kept
         ? `Imported “${trail.name}”. It is saved in this browser.`
@@ -2941,5 +2947,5 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (!onHome()) { goBack(); return true; }
     return false;
   };
-  return { open, close, isOpen, showsTrail, flyInto, syncHowTo, showTrailsStatus, updateDashboard, drawBackground, syncSettings, handlePad, focusSelected, showView, askConfirm, showCredits, rideBehind, back, refreshCloudSave, refreshNotifications, markRideStarted };
+  return { open, close, isOpen, showsTrail, flyInto, syncHowTo, showTrails, showTrailsStatus, updateDashboard, drawBackground, syncSettings, handlePad, focusSelected, showView, askConfirm, showCredits, rideBehind, back, refreshCloudSave, refreshNotifications, markRideStarted };
 }
