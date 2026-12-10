@@ -31,6 +31,7 @@ import { NISSE_GROUND_LIFT, playerTouchesNisse } from "./nisse.js";
 import { playerTouch } from "./player-shape.js";
 import { spikeShape } from "./spike.js";
 import { createRagdoll, ragdollCenter, stepRagdoll } from "./ragdoll.js";
+import { riderMotion } from "./bike-lamps.js";
 import { atan2, cos, exp, hypot, sin } from "./det-math.js";
 import { copyRideTerrain, rideTerrain, shatterGlass } from "./glass.js";
 import {
@@ -358,6 +359,7 @@ function crash(ride, cause, x, y, events) {
   // Capture the rider's lean before changing the crash state.
   const visual = {
     leanVisual: ride.leanVisual ?? 0,
+    ...riderMotion(ride),
     helmet: ride.helmet !== false,
   };
 

@@ -21,17 +21,26 @@ body {
         overflow-x: hidden;
     }
 }
+/* The screen's height: in a browser the visible viewport (dvh), or the
+   smallest one (svh) where the layout shouldn't move as the toolbar comes
+   and goes. Installed on an iPhone, the app's window, and with it dvh, svh
+   and a fixed box's inset: 0, ends short of the screen by the status bar,
+   though the page is drawn below it; an installed app has no toolbar, so
+   there the large viewport (lvh) is the screen. */
 html {
+    --screen-height: 100dvh;
+    --screen-small-height: 100svh;
     width: 100%;
     min-height: 100%;
     background: var(--color-page);
+    @media (display-mode: standalone), (display-mode: fullscreen) {
+        --screen-height: 100lvh;
+        --screen-small-height: 100lvh;
+    }
 }
-/* vh is the toolbar-hidden height on mobile, which overflows by the toolbar;
-   dvh tracks the visible viewport. vh stays as the fallback. */
 body {
     margin: 0;
-    min-height: 100vh;
-    min-height: 100dvh;
+    min-height: var(--screen-height);
     padding: 28px;
     display: flex;
     align-items: center;
@@ -87,8 +96,7 @@ select:focus-visible {
 .game {
     position: relative;
     width: min(1440px, 100%);
-    height: clamp(560px, calc(100vh - 58px), 920px);
-    height: clamp(560px, calc(100dvh - 58px), 920px);
+    height: clamp(560px, calc(var(--screen-height) - 58px), 920px);
     display: flex;
     flex-direction: column;
     padding: 0;
@@ -139,8 +147,7 @@ select:focus-visible {
         border-radius: 20px;
     }
     @media (max-width: 520px) {
-        min-height: 100vh;
-        min-height: 100dvh;
+        min-height: var(--screen-height);
         padding: 0;
         border: 0;
         border-radius: 0;
@@ -151,7 +158,7 @@ select:focus-visible {
     @media (orientation: landscape) and (pointer: coarse) and (max-height: 500px) {
         width: 100%;
         max-width: none;
-        height: 100dvh;
+        height: var(--screen-height);
         min-height: 0;
         padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
             env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
@@ -648,7 +655,7 @@ canvas {
     position: fixed;
     inset: 0;
     width: 100%;
-    height: 100%;
+    height: var(--screen-height);
     max-width: none;
     max-height: none;
     margin: 0;
@@ -2341,6 +2348,7 @@ button[aria-busy="true"]:disabled {
     }
     @media (max-width: 760px) {
         position: fixed;
+        height: var(--screen-height);
     }
 }
 .menu-scroll {
@@ -2408,7 +2416,7 @@ button[aria-busy="true"]:disabled {
     /* Portrait phones: title at the top, home buttons at the bottom within thumb reach. */
     @media (max-width: 520px) and (min-height: 600px) {
         min-height: calc(
-            100svh - 48px - env(safe-area-inset-top, 0px) -
+            var(--screen-small-height) - 48px - env(safe-area-inset-top, 0px) -
                 env(safe-area-inset-bottom, 0px)
         );
         display: flex;
@@ -3654,6 +3662,82 @@ button[aria-busy="true"]:disabled {
     margin-right: 4px;
     color: var(--color-gold);
 }
+/* Ranked by records, a row has the rider's records strip on a line of its
+   own, under the avatar and name and as wide as they are. */
+.leaderboard-row.ranking-records {
+    row-gap: 7px;
+}
+/* A mark for every shipped trail, a gap between worlds, gold where the
+   rider holds the record. The marks are drawn 6px tall, but the strip takes
+   touches 24px tall, reaching into the row's padding, as the press-and-slide
+   along it needs room for a finger. The script sizes the marks to whole
+   pixels (--record-mark) and the gaps between worlds take what is left. */
+.record-strip {
+    grid-column: 2 / -1;
+    position: relative;
+    margin: -9px 0;
+    padding: 9px 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 3px;
+    border: 0;
+    background: none;
+    /* Up and down still scroll the list; sliding along the strip picks a record. */
+    touch-action: pan-y;
+    &:disabled {
+        cursor: default;
+    }
+    & i {
+        flex: none;
+        width: var(--record-mark, 4px);
+        height: 6px;
+        background: var(--color-option-track);
+        &.held {
+            background: var(--color-gold);
+        }
+        &.active {
+            outline: 1px solid var(--color-text);
+            outline-offset: 1px;
+        }
+    }
+}
+.record-strip-world {
+    display: flex;
+    gap: 1px;
+}
+/* The record a pointer or finger is on, named above the strip so a finger
+   never covers it, and kept inside the row by the script. */
+.record-tip {
+    position: absolute;
+    bottom: calc(100% - 3px);
+    z-index: 1;
+    padding: 6px 8px;
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 3px 6px;
+    border: 1px solid var(--color-gold-border);
+    background: var(--color-gold-surface);
+    box-shadow: var(--shadow-pixel-small);
+    color: var(--color-text);
+    text-align: left;
+    white-space: nowrap;
+    pointer-events: none;
+    & [data-icon] {
+        --px: 1px;
+        color: var(--color-gold);
+    }
+    & b {
+        font-size: var(--text-xs);
+        letter-spacing: 0.8px;
+    }
+    & small {
+        grid-column: 2;
+        color: var(--color-gold);
+        font-size: var(--text-2xs);
+        letter-spacing: 1px;
+    }
+}
 /* A time on a world board, with the points it scores in the riders ranking
    under it, as a rider's score stands in the ranking. */
 .leaderboard-score {
@@ -4496,7 +4580,7 @@ button[aria-busy="true"]:disabled {
    over the menu's trail. With reduced motion it is a plain list to scroll. */
 .credits {
     position: relative;
-    height: min(520px, calc(100svh - 210px));
+    height: min(520px, calc(var(--screen-small-height) - 210px));
     min-height: 260px;
     overflow: hidden;
     outline: none;
@@ -4876,7 +4960,7 @@ html[data-sandbox] body::after {
     z-index: 1001;
     inset: 0;
     width: 100%;
-    height: 100%;
+    height: var(--screen-height);
     max-width: none;
     max-height: none;
     margin: 0;

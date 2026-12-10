@@ -7,11 +7,15 @@
 //   node scripts/playtest.mjs <trail> --without turn         solve without turning around (see SKILLS)
 //   node scripts/playtest.mjs <trail> --probe 1200,ground,1,300 --script "gas 1; gas fwd 0.4; coast 1"
 //   node scripts/playtest.mjs <trail> --probe 1200,ground,1,300 --goal apple:3
+//   node scripts/playtest.mjs <trail> --optimise                 look for the fastest run, for setting medals
 //
 // Options:
 //   --order 2,1,3    the order to take the apples in (default: the bot's choice, nearest first)
 //   --budget N       search budget per stretch, in millions of simulation steps (default 4,
-//                    a minute or two); the same budget gives the same result on any machine
+//                    a minute or two); the same budget gives the same result on any machine.
+//                    With --optimise, the optimiser's whole budget (default 20, a quarter of an hour or so)
+//   --reference FILE with --optimise, a run to start from instead of the bot's, such as a
+//                    human run in tests/replays/human/
 //   --trials N       jittered reruns per second of riding for the forgiveness score (default 6; 0 skips it)
 //   --fresh          ignore the runs saved from the last playtest
 //   --json FILE      also write the whole report as JSON
@@ -28,17 +32,24 @@
 // and no crash, so a player can only restart by hand. Last, it looks for
 // escapes: an end of the trail the rider can ride out of.
 //
+// --optimise starts from a finished run instead (one given with --reference,
+// else the one optimised before, else the bot's, solving the trail first if
+// there is none saved) and makes it
+// as fast as it can (see scripts/lib/optimiser.mjs), as a near-best time to
+// set gold against.
+//
 // Runs are saved in .playtest/ and tried first next time, so after a small
 // edit only the stretches it broke are searched again. Progress goes to
 // stderr and the report to stdout.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { RADIUS, STEP, WHEELBASE } from '../js/config.js';
-import { bikeSpeed, cloneRide, createRide, seededRandom, stepRide } from '../js/ride.js';
+import { RIDE_VERSION, bikeSpeed, cloneRide, createRide, seededRandom, simulateRun, stepRide } from '../js/ride.js';
 import { decodeInputs, encodeInputs } from '../js/replay-codec.js';
 import { DESCRIPTION_MAX_LENGTH, normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { terrainAt } from '../js/terrain.js';
 import { hangsBelowWheel } from '../js/vehicle-physics.js';
 import { MILLION, exploreTrail, recordTrail } from './lib/replay-bot.mjs';
+import { optimiseRun } from './lib/optimiser.mjs';
 import { MAX_JSON_BYTES } from '../js/trail-link.js';
 import { trailHash } from '../js/trail-hash.js';
 import { loadCatalogTrails, loadTrailArgument, playtestRunPath, repoRoot } from './lib/trails.mjs';
@@ -52,10 +63,11 @@ const option = name => {
   const at = args.indexOf(name);
   return at >= 0 ? args[at + 1] : undefined;
 };
-const VALUED = ['--budget', '--trials', '--json', '--every', '--probe', '--script', '--goal', '--without', '--order'];
+const VALUED = ['--budget', '--trials', '--json', '--every', '--probe', '--script', '--goal', '--without', '--order', '--reference'];
 const target = args.find((arg, index) => !arg.startsWith('--') && !VALUED.includes(args[index - 1]));
 // The bot's budget counts simulation steps, not time, so a playtest's result doesn't depend on the machine.
-const BUDGET = (Number(option('--budget')) || 4) * MILLION;
+const OPTIMISE = args.includes('--optimise');
+const BUDGET = (Number(option('--budget')) || (OPTIMISE ? 20 : 4)) * MILLION;
 const TRIALS = Number(option('--trials') ?? 6);
 // The forgiveness score nudges input timing by up to JITTER steps, in one WINDOW of seconds at a time.
 const JITTER = 6;
@@ -64,7 +76,7 @@ const EVERY = Number(option('--every')) || 0.1;
 const budgetText = `${BUDGET / MILLION} million steps of search`;
 
 if (!target) {
-  out('Usage: node scripts/playtest.mjs <trail file or catalog id> [--check] [--without SKILL] [--probe X,Y,FACING,SPEED --script "..." | --goal GOAL]');
+  out('Usage: node scripts/playtest.mjs <trail file or catalog id> [--check] [--without SKILL] [--optimise] [--probe X,Y,FACING,SPEED --script "..." | --goal GOAL]');
   out('See the comment at the top of scripts/playtest.mjs for every option.');
   process.exit(1);
 }
@@ -442,7 +454,9 @@ function describeForgiveness({ share, windows, traps }) {
 // --- Solving ----------------------------------------------------------------
 
 const cacheDir = repoRoot + '.playtest/';
-const cachePath = playtestRunPath(entry.id, without.length ? `.without-${without.join('-')}` : '');
+// Runs without a skill are kept apart from the plain ones, solved and optimised alike.
+const variant = without.length ? `.without-${without.join('-')}` : '';
+const cachePath = playtestRunPath(entry.id, variant);
 let cache = null;
 // The escape searches' answers, saved for the next playtest by findEscapes.
 const escapeCache = {};
@@ -755,11 +769,66 @@ function probe() {
   report.probe = { seconds: found.inputs.length * STEP, method: found.method, stats, forgiveness: forgiving };
 }
 
+// --- Optimising -------------------------------------------------------------
+
+/** A saved run, { seed, inputs }, if it still finishes the trail. */
+function finishingRun(path) {
+  if (!path || !existsSync(path)) return null;
+  const run = JSON.parse(readFileSync(path, 'utf8'));
+  if (!run.inputs) return null;
+  const seed = Number.isFinite(run.seed) ? run.seed : 1;
+  const inputs = decodeInputs(run.inputs);
+  const { ride } = simulateRun(trail, inputs, { seed });
+  return ride.status === 'won' ? { seed, inputs, time: ride.elapsed } : null;
+}
+
+function optimise() {
+  const optimisedPath = playtestRunPath(entry.id, `${variant}.optimised`);
+  // A run given with --reference is tried as asked. Otherwise a run optimised before carries on from
+  // where it got to, and only without one does it start from the bot's run, solving the trail if need be.
+  const given = option('--reference');
+  let from = given ? finishingRun(given) : null, start = 'the run given';
+  if (given && !from) throw new Error(`--reference: ${given} does not finish this trail`);
+  if (!from && !args.includes('--fresh')) { from = finishingRun(optimisedPath); start = 'the run optimised before'; }
+  if (!from) { from = finishingRun(cachePath); start = 'the bot\'s run'; }
+  if (!from) {
+    out('\nNo finished run of this trail is saved, so the bot solves it first.');
+    solveTrail();
+    from = finishingRun(cachePath);
+    if (!from) return out('\nThe bot could not finish the trail, so there is no run to optimise.');
+  }
+  out();
+  out(`Optimising from ${start}, of ${from.time.toFixed(3)} s, ${budgetText}${without.length ? `, without: ${without.join(', ')}` : ''}.`);
+  let reported = Date.now();
+  const found = optimiseRun(trail, from.inputs, {
+    seed: from.seed,
+    steps: BUDGET,
+    constrain,
+    progress: (time, done) => {
+      if (Date.now() - reported < 5000) return;
+      reported = Date.now();
+      process.stderr.write(`  ${time.toFixed(3)} s, ${Math.round(done * 100)}% of the budget\n`);
+    },
+  });
+  out(`Optimised: ${found.time.toFixed(3)} s (the beam search ${found.beamTime === null ? 'did not finish' : `found ${found.beamTime.toFixed(3)} s`}, ${found.beamWidth} riders wide).`);
+  out('  This is the fastest run found, not a proven best: a longer --budget, or another --reference, may find a faster one.');
+  const gold = trail.medals?.gold;
+  if (Number.isFinite(gold)) out(`  The trail's gold of ${gold} s is ${(gold / found.time).toFixed(2)}x this run.`);
+  report.optimised = { seconds: found.time, from: from.time, beam: found.beamTime };
+  mkdirSync(cacheDir, { recursive: true });
+  // In the human runs' format, so it can be given back with --reference or used as a human run for scripts/record-replays.mjs.
+  // Its clock starts at the first input, as a run in the game does.
+  const startStep = Math.max(0, found.inputs.findIndex(input => input.accelerating || input.braking || input.leanInput));
+  writeFileSync(optimisedPath, JSON.stringify({ trail: entry.id, time: found.time, seed: from.seed, startStep, physics: RIDE_VERSION, inputs: encodeInputs(found.inputs) }) + '\n');
+  out(`  Saved in ${optimisedPath.slice(repoRoot.length)}.`);
+}
+
 // --- Main -------------------------------------------------------------------
 
 const broken = survey();
 if (option('--probe')) probe();
 else if (broken) out('\nFix the errors above before playtesting.');
+else if (OPTIMISE) optimise();
 else if (!args.includes('--check')) solveTrail();
 const jsonPath = option('--json');
 if (jsonPath) writeFileSync(jsonPath, JSON.stringify(report, null, 2) + '\n');

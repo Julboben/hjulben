@@ -15,6 +15,7 @@
 
 import { WHEELBASE, clamp } from "./config.js";
 import { cos, hypot, sin } from "./det-math.js";
+import { RIDER_UPPER_FLEX, riderFlex } from "./rider-flex.js";
 
 export const BIKE_LAMPS = {
   // A motocross number plate on the forks with a small lamp low in it, and
@@ -142,8 +143,8 @@ const RIDER_REST_KNEE = [2, -16];
 export const RIDER_PEG = [-2, -3];
 // The riding pose, in bike body coordinates before lean: where the helmet's
 // centre sits at rest, over the collar, and the hand on the handlebar every
-// bike model shares. riderSeatedPose moves the joints with lean and landing
-// flex, and the root of the hair's tail follows the head.
+// bike model shares. riderSeatedPose moves the joints with lean, braking,
+// flight and landing flex, and the root of the hair's tail follows the head.
 export const RIDER_HEAD = [-1, -44];
 export const RIDER_HAND = [16, -28];
 export const RIDER_THIGH = hypot(
@@ -173,26 +174,52 @@ export function riderKnee(hip, ankle, thigh = RIDER_THIGH, shin = RIDER_SHIN) {
 }
 
 /**
+ * What the seated pose follows on a ride besides its lean: how hard the rider
+ * brakes, and whether both wheels are off the ground.
+ */
+export function riderMotion(ride) {
+  return {
+    brakePressure: ride.brakePressure,
+    airborne: !ride.rear.grounded && !ride.front.grounded,
+  };
+}
+
+/**
  * The seated rider's joint positions and body offsets in bike-body coordinates
  * (before suspension pitch and drop), shared by drawBike, riderBodyFrame and
  * createRagdoll. Leaning forward rises off the saddle clear of the tank with
  * the arms tucked over the bars; leaning back shifts over the rear fender with
- * braced legs and taut arms; heavy landings past sag flex the hips, shoulders
- * and elbows.
+ * braced legs and taut arms; braking slides the hips back too. `flex`, from
+ * riderFlex unless the renderer gives its own (see rider-flex.js), sinks or
+ * lifts the hips, and the shoulders, head and elbows within RIDER_UPPER_FLEX
+ * of their hitbox, the knees taking up the rest. Everything moves by whole art
+ * pixels, so the art keeps its shape.
+ * `heel` is 1 with the heel dropped (braking, leaning back or flexed deep), -1
+ * with the toes pointed down in the air, and 0 level.
  */
-export function riderSeatedPose({ leanVisual = 0, drop = 0 }, exact = false) {
+export function riderSeatedPose(
+  { leanVisual = 0, drop = 0, brakePressure = 0, airborne = false, flex = riderFlex({ drop, airborne }) },
+  exact = false,
+) {
   const snap = (value) => (exact ? value : Math.round(value / 2) * 2);
   const fwd = Math.max(0, leanVisual),
     back = Math.max(0, -leanVisual);
-  const flex = snap(clamp((drop - 5) / 10, 0, 1) * 3);
-  const hipDX = snap(fwd * 6 - back * 6);
-  const hipDY = snap(-fwd * 2 + back * 2) + flex;
-  const torsoDX = snap(fwd * 8 - back * 6);
-  const torsoDY = snap(-fwd * 2 + back * 2) + flex;
+  // Leaning back already puts the hips over the fender, so braking adds to
+  // it only as far as the rider is upright.
+  const brake = clamp(brakePressure, 0, 1) * (1 - back);
+  const sink = snap(flex);
+  const upper = clamp(sink, RIDER_UPPER_FLEX[0], RIDER_UPPER_FLEX[1]);
+  // Braking slides the hips back three art pixels but the head, over its
+  // hitbox, only one.
+  const hipDX = snap(fwd * 6 - back * 6 - brake * 6);
+  const hipDY = snap(-fwd * 2 + back * 2) + sink;
+  const torsoDX = snap(fwd * 8 - back * 6 - brake * 2);
+  const torsoDY = snap(-fwd * 2 + back * 2) + upper;
   const headDX = torsoDX + snap(fwd * 2);
-  const headDY = snap(back * 2) + flex;
-  const elbowDX = fwd * 3 - back * 4.5;
-  const elbowDY = -fwd * 3 + back * 0.5 + flex * 0.5;
+  const headDY = snap(back * 2) + upper;
+  const elbowDX = fwd * 3 - back * 4.5 - brake * 2;
+  const elbowDY = -fwd * 3 + back * 0.5 + upper * 0.5;
+  const heel = back > 0.5 || brake > 0.5 || sink >= 4 ? 1 : airborne && fwd < 0.5 ? -1 : 0;
   const hip = [RIDER_REST_HIP[0] + hipDX, RIDER_REST_HIP[1] + hipDY];
   const pegKnee = riderKnee(hip, RIDER_PEG);
   return {
@@ -207,6 +234,7 @@ export function riderSeatedPose({ leanVisual = 0, drop = 0 }, exact = false) {
     headDY,
     elbowDX,
     elbowDY,
+    heel,
     kneeDX: pegKnee[0] - RIDER_REST_KNEE[0],
     kneeDY: pegKnee[1] - RIDER_REST_KNEE[1],
   };

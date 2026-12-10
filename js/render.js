@@ -3,6 +3,8 @@
 // pixel grid, while the camera and moving sprites are placed to the nearest
 // device pixel so scrolling and riding stay smooth.
 import { RADIUS, TAU, clamp, lerp } from "./config.js";
+import { bodyPose, riderMotion } from "./bike-lamps.js";
+import { createRiderFlex, riderFlexAirborne, stepRiderFlex } from "./rider-flex.js";
 import {
   ART_PIXEL,
   birdFlight,
@@ -331,6 +333,8 @@ export function createRenderer(canvas, { still = false } = {}) {
     pixelScale = 1;
   /** Each rider's foot, by ride; see stepFoot. */
   const feet = new WeakMap();
+  /** How each seated rider rises and sinks, by ride; see stepFlex. */
+  const flexes = new WeakMap();
   /** The player's tyre dirt and wet clothes from the effects; the ghost stays clean and dry. */
   let wheelDirt = null,
     wheelSquish = null,
@@ -1304,7 +1308,7 @@ export function createRenderer(canvas, { still = false } = {}) {
   function drawParticles(particles, splatter) {
     for (const p of particles) {
       if (Boolean(p.splatter) !== splatter) continue;
-      ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
+      ctx.globalAlpha = (p.alpha ?? 1) * clamp(p.life / p.max, 0, 1);
       // A particle that grows (smoke) swells round its centre by whole art
       // pixels, up to `grow` more by the end of its life.
       const grown = p.grow ? Math.round(((1 - p.life / p.max) * p.grow) / 2) * 2 : 0;
@@ -1321,6 +1325,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       facing: ride.facing,
       flipVisual: flip,
       leanVisual: ride.leanVisual,
+      ...riderMotionDrawn(ride),
     };
   }
 
@@ -1418,6 +1423,34 @@ export function createRenderer(canvas, { still = false } = {}) {
     foot.kick = standing ? kick : null;
   }
 
+  /**
+   * Steps how the seated rider on `ride` rises and sinks, by `dt` seconds (see
+   * rider-flex.js), starting afresh when the ride is rewound. Drawing only:
+   * nothing here feeds the simulation.
+   */
+  function stepFlex(ride, dt) {
+    if (ride.ragdoll) {
+      flexes.delete(ride);
+      return;
+    }
+    const drop = bodyPose(ride.rear, ride.front, ride.facing).drop;
+    const flex = flexes.get(ride);
+    if (!flex || ride.steps < flex.steps) {
+      flexes.set(ride, { ...createRiderFlex(drop), steps: ride.steps });
+      return;
+    }
+    flex.steps = ride.steps;
+    const airborne = !ride.rear.grounded && !ride.front.grounded;
+    stepRiderFlex(flex, { drop, airborne }, dt, !reducedMotion);
+  }
+
+  /** What the seated rider follows on `ride` besides its lean, as drawn. */
+  function riderMotionDrawn(ride) {
+    const flex = flexes.get(ride);
+    if (!flex) return riderMotion(ride);
+    return { brakePressure: ride.brakePressure, airborne: riderFlexAirborne(flex), flex: flex.level };
+  }
+
   function bikeGeometry(ride) {
     const { rear, front } = ride;
     return {
@@ -1479,7 +1512,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       ...geometry,
       flipVisual: flip,
       facing: ride.facing,
-      brakePressure: ride.brakePressure,
+      ...riderMotionDrawn(ride),
       lights: headlights,
       state,
       leanVisual: ride.leanVisual,
@@ -1550,7 +1583,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       ...bikeGeometry(ghost),
       flipVisual: ghost.facing,
       facing: ghost.facing,
-      brakePressure: ghost.brakePressure,
+      ...riderMotionDrawn(ghost),
       state: ghost.ragdoll ? "ragdoll" : "running",
       leanVisual: ghost.leanVisual,
       look,
@@ -2188,7 +2221,11 @@ export function createRenderer(canvas, { still = false } = {}) {
     // rider's feet stop on the pedals at the finish, as the hair does.
     if (state !== "ready") {
       stepFoot(ride, ride.status === "won" ? 0 : animationDt, kick);
-      if (ghost) stepFoot(ghost, ghostDt);
+      stepFlex(ride, ride.status === "won" ? 0 : animationDt);
+      if (ghost) {
+        stepFoot(ghost, ghostDt);
+        stepFlex(ghost, ghostDt);
+      }
     }
     const focus = rideFocus(ride);
     // The ride is already interpolated for this frame, and nothing here feeds

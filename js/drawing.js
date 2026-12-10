@@ -2234,16 +2234,17 @@ export function drawPixelRows(rect, x, y, rows, colors) {
   });
 }
 
-// Motocross helmet facing right: a long peak over the goggles, a chin bar
-// jutting forward, and a stripe over the crown, its back rounded. Top left
-// at (-7, -10), so it sits a pixel above the bare head and barely past its
-// back, and its chin bar clears the shoulder.
+// Motocross helmet facing right: a long peak over the goggles, a dark goggle
+// strap wrapping around the back, a chin bar jutting forward, and a stripe
+// over the crown, its back rounded. Top left at (-7, -10), so it sits a pixel
+// above the bare head and barely past its back, and its chin bar clears the
+// shoulder.
 const MX_HELMET = [
   "  OOOO    ",
   " OLsLHOOOO",
   "OLHsHHHLLO",
   "OHHSOOOOO ",
-  "OHHHOvVVO ",
+  "OOOOOvVVO ",
   "OSHHHOOHHO",
   " OSHHHSSO ",
   "  OOOOOO  ",
@@ -2257,7 +2258,6 @@ export function drawMxHelmet(rect, colors) {
     L: colors.helmetLight,
     S: colors.helmetShade,
     s: colors.stripe,
-    g: colors.visor,
     V: colors.visor,
     v: colors.visorLight,
   });
@@ -2509,17 +2509,17 @@ function drawHelmetBeads(rect, wet = 0) {
 
 // The full-face helmet facing right: a shell with a stripe over the crown, a
 // tinted visor with a glint, and a chin bar, outlined all round, its lower
-// edge where the bare head's jaw line is. Top left at (-7, -8), a pixel
+// edge where the bare head's jaw line is. Top left at (-7, -10), a pixel
 // above the bare head, so it clears the collar.
 const HELMET_SHELL = [
-  "  OOOO    ",
-  " OLLsLO   ",
-  "OLLHsHLLLH",
-  "OSSSSVvvV ",
-  "OHHHHVVVV ",
-  "OSSSSOOHH ",
-  " OOOOSSSS ",
-  " OOOOOOOO ",
+  "  OOOOO   ",
+  " OLLsLLO  ",
+  "OLLHsHLLHO",
+  "OSSSSVvvVO",
+  "OHHHHVVVVO",
+  "OSSSSOOHHO",
+  " OOOOSSSSO",
+  "  OOOOOOO ",
 ];
 
 /** The full-face helmet, centred on (0, 0) and facing right, like the bare head. */
@@ -7703,6 +7703,8 @@ export function createGameArt(ctx) {
     flipVisual = 1,
     facing = 1,
     brakePressure = 0,
+    airborne = false,
+    flex = undefined,
     lights = false,
     state = "ready",
     leanVisual = 0,
@@ -7783,17 +7785,43 @@ export function createGameArt(ctx) {
         colors,
       );
     };
+    const seated =
+      state === "ragdoll"
+        ? null
+        : riderSeatedPose({ leanVisual, drop: bodyDrop, brakePressure, airborne, flex });
+    // Places a boot's pieces, drawn round the peg, at `ankle` by whole art
+    // pixels. With the heel dropped (`tilt` 1) the back of the boot sits an art
+    // pixel lower and the toe a pixel higher, and the other way round with the
+    // toes pointed down (-1). A foot off its peg, kicking the engine over,
+    // stays level.
+    const bootAt = (ankle, tilt) => {
+      const bootX = Math.round((ankle[0] - RIDER_PEG[0]) / 2) * 2,
+        bootY = Math.round((ankle[1] - RIDER_PEG[1]) / 2) * 2;
+      const piece = (x, y, width, height, color) => {
+        const rise = x < -1 ? tilt * 2 : x >= 3 ? -tilt * 2 : 0;
+        bodyRect(x + bootX, y + bootY + rise, width, height, color);
+      };
+      // Pieces spanning the heel and the middle are split where they meet.
+      return (x, y, width, height, color) => {
+        if (!tilt || x >= -1 || x + width <= -1) piece(x, y, width, height, color);
+        else {
+          piece(x, y, -1 - x, height, color);
+          piece(-1, y, x + width + 1, height, color);
+        }
+      };
+    };
+    const heel = seated && foot?.kick == null ? seated.heel : 0;
     // On the Pocket Classic the far leg rides the far pedal, half a turn on
     // from the near one. It is drawn first, so the frame, the chainring and
     // the far crank arm cross in front of it: trousers (or the bare leg
     // under shorts and briefs, or a tall boot's shaft) and a plain boot, all
     // shaded, in the near leg's outline.
-    if (modelId === "classic" && state !== "ragdoll") {
+    if (modelId === "classic" && seated) {
       const colors = parts.palette;
       const outline = "#263b36";
       const shade = (color) => mixHex(color, outline, CLASSIC_FAR_LEG_SHADE);
       const style = outfitStyle(parts.shapes.outfit);
-      const { hip } = riderSeatedPose({ leanVisual, drop: bodyDrop });
+      const { hip } = seated;
       const pedal = classicPedal((foot?.crank ?? 0) + Math.PI);
       const ankle = [pedal[0] + CLASSIC_ANKLE_OVER_PEDAL[0], pedal[1] + CLASSIC_ANKLE_OVER_PEDAL[1]];
       const knee = riderKnee(hip, ankle);
@@ -7806,9 +7834,7 @@ export function createGameArt(ctx) {
       if (style.boots === "tall" || style.boots === "welly") {
         bodyPath([towards(knee, legEnd, 0.44), legEnd], shade(colors.boots), 2);
       }
-      const bootX = Math.round((ankle[0] - RIDER_PEG[0]) / 2) * 2,
-        bootY = Math.round((ankle[1] - RIDER_PEG[1]) / 2) * 2;
-      const bootRect = (x, y, width, height, color) => bodyRect(x + bootX, y + bootY, width, height, color);
+      const bootRect = bootAt(ankle, heel);
       bootRect(-5, -5, 10, 4, shade(colors.boots));
       bootRect(-5, -3, 10, 2, shade(colors.sole));
       bootRect(1, -7, 4, 2, outline);
@@ -7832,19 +7858,14 @@ export function createGameArt(ctx) {
     bodyRows(lamps.head.x, lamps.head.y, lamps.head.rows, lampPaint);
     bodyRows(lamps.tail.x, lamps.tail.y, lamps.tail.rows, lampPaint);
 
-    if (state !== "ragdoll") {
-      const seated = riderSeatedPose({ leanVisual, drop: bodyDrop });
+    if (seated) {
       const colors = parts.palette;
       const outline = "#263b36";
 
       const { hip, shoulder, elbow } = seated;
       const ankle = riderAnkle(foot, modelId === "classic");
       const knee = riderKnee(hip, ankle);
-      // The boot moves with the ankle by whole art pixels.
-      const bootX = Math.round((ankle[0] - RIDER_PEG[0]) / 2) * 2,
-        bootY = Math.round((ankle[1] - RIDER_PEG[1]) / 2) * 2;
-      const bootRect = (x, y, width, height, color) =>
-        bodyRect(x + bootX, y + bootY, width, height, color);
+      const bootRect = bootAt(ankle, heel);
 
       const hand = RIDER_HAND;
 

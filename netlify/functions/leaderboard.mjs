@@ -19,6 +19,8 @@
 // Each row has the rider's `points`, summed and rounded, how many `records`
 // they hold and on how many `trails` they have a time, and its `rank`, by
 // points or by records with points to break a tie. `near` is as on a trail.
+// Ranked by records, each row also has `recordTrails`, the board keys of the
+// trails the rider holds the record on, so the game can show which.
 // `ahead` is the nearest rider faster than the player's best, { name, time,
 // rank, replay } or null, and `behind` the nearest one at or behind it,
 // { name, time, rank } or null. `ranking` is how a new best moved the player
@@ -82,7 +84,7 @@ async function riders(sql, keys, sort, playerId = null) {
   const byRecords = sort === 'records';
   const rows = await sql`
     with board as (
-      select player_id, time_ms,
+      select trail, player_id, time_ms,
         min(time_ms) over (partition by trail) as record_ms,
         row_number() over (partition by trail order by time_ms, updated_at) as place
       from runs where trail = any(${keys}::text[])
@@ -90,10 +92,11 @@ async function riders(sql, keys, sort, playerId = null) {
       select player_id,
         round(sum(100.0 * record_ms / time_ms))::int as points,
         (count(*) filter (where place = 1))::int as records,
+        coalesce(array_agg(trail order by trail) filter (where place = 1), '{}') as record_trails,
         count(*)::int as trails
       from board group by player_id
     ), ranked as (
-      select p.name, p.rider, p.look, s.player_id, s.points, s.records, s.trails,
+      select p.name, p.rider, p.look, s.player_id, s.points, s.records, s.record_trails, s.trails,
         rank() over (order by case when ${byRecords} then s.records else 0 end desc, s.points desc)::int as rank,
         row_number() over (order by case when ${byRecords} then s.records else 0 end desc, s.points desc, s.records desc, p.name)::int as place,
         count(*) over ()::int as total
@@ -103,7 +106,10 @@ async function riders(sql, keys, sort, playerId = null) {
     where place <= ${TOP} or place between (select place from mine) - 1 and (select place from mine) + 1
     order by place`;
   const holders = await lookHolders(sql, keys, rows);
-  const row = r => ({ name: r.name, rider: r.rider, look: shownLook(r, r.player_id, holders), points: r.points, records: r.records, trails: r.trails, rank: r.rank });
+  const row = r => ({
+    name: r.name, rider: r.rider, look: shownLook(r, r.player_id, holders), points: r.points, records: r.records, trails: r.trails, rank: r.rank,
+    ...(byRecords && { recordTrails: r.record_trails }),
+  });
   return {
     riders: rows.filter(r => r.place <= TOP).map(row),
     total: rows[0]?.total ?? 0,

@@ -1,6 +1,6 @@
 // The game loop and state machine: loads trails, steps the ride at a fixed
 // rate, turns ride events into sound, effects and UI, and saves results.
-import { STEP, MAX_STEPS_PER_FRAME, clamp } from './config.js';
+import { STEP, MAX_STEPS_PER_FRAME, ENGINE, clamp } from './config.js';
 import { trails, officialTrailEntries, bonusTrailEntries, customTrailEntries, readPlaytestTrail, reportEditorFeat, takeEditorFeats, EDITOR_FEATS_KEY, PLAYTEST_EXIT_MESSAGE, devServerWritable } from './trails.js';
 import { createAudio, skidAmount } from './audio.js';
 import { createPhysicsDebugger } from './physics-debug.js';
@@ -41,6 +41,7 @@ import { createMenu, loadStoredState, showSwitch } from './ui/menu.js';
 import { $, session, currentTrailEntry, trailKey, nisseKey, timeText, runTimeText, trailMarker, isRankedSource, bonusUnlock, riderLook, wornLook, holdsRecordLook, progressOf, debugMode, ghostMode, newlyOpenedBonusTrails, reducedMotion } from './state.js';
 import { notify } from './notifications.js';
 import { isNight } from './time-of-day.js';
+import { waterAt } from './water.js';
 
 /** @typedef {import('./ui/key-text.js').KeyPart} KeyPart */
 
@@ -51,6 +52,12 @@ const HARD_LANDING_IMPACT = 170;
 const KICK_SECONDS = .9;
 // The drawing's stamp bottoms out at this point too (riderAnkle in drawing.js).
 const KICK_CATCHES = KICK_SECONDS / 2;
+// Seconds between the wisps of smoke an idling engine puffs, fewer than when
+// the rider revs it, and the speed (world units/s) below which it idles.
+const IDLE_SMOKE_INTERVAL = [.35, .45];
+const REV_SMOKE_INTERVAL = [.18, .26];
+const IDLE_SMOKE_SPEED = 40;
+const nextSmokeDelay = ([min, max]) => min + Math.random() * (max - min);
 // How far from the head's centre a head crash looks for the ground it hit.
 const HEAD_GROUND_REACH = 12;
 const CRASH_COLORS = { spike: '#d95832', head: '#ed8b54', fall: '#ed8b54', water: '#8fd6e8' };
@@ -194,6 +201,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
   // or null once it has caught, on a retry, or when the rider sets off first.
   // It is drawing and sound only; the bike can be ridden from the first frame.
   let kick = null;
+  let idleSmokeTimer = nextSmokeDelay(IDLE_SMOKE_INTERVAL);
   // How much of the attempt was simulated against the time that passed. A
   // device too slow for the fixed step drops time (see frame()), which plays
   // in slow motion: more time to react per simulated second, so such a run
@@ -215,6 +223,11 @@ export function startGame({ shared = null, challenge = null } = {}) {
   let replay = null;
   /** The look of whoever is riding: a replay's rider, or the player. */
   const shownLook = () => replay?.look ?? wornLook(session.look);
+  /** Where the bike's exhaust smokes: null on a bike without one, or with it under water. */
+  const smokingExhaust = ride => {
+    const exhaust = bikeExhaustPoint({ rear: ride.rear, front: ride.front, facing: ride.facing, look: shownLook() });
+    return exhaust && !waterAt(ride.water, exhaust.x, exhaust.y) ? exhaust : null;
+  };
   /** The ride as the renderer draws it: the rider, the ghost and their looks, and the effects around them. */
   const rideScene = () => ({ ride: session.ride, ghost: ghost?.ride ?? null, look: shownLook(), ghostLook: ghost?.look, effects });
   /** Where the ride is drawn, for the menu to fly from or to: the game's canvas, its last view and the scene's clock. */
@@ -602,6 +615,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
 
   function initializeTrail(trail, marker) {
     kick = openingTrail && !replay ? 0 : null;
+    idleSmokeTimer = nextSmokeDelay(IDLE_SMOKE_INTERVAL);
     if (openingTrail) attempts = 0;
     openingTrail = false;
     feats.reset();
@@ -1444,6 +1458,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
 
   function startRewind() {
     rewind = { time: 0, shown: session.ride.elapsed };
+    idleSmokeTimer = nextSmokeDelay(IDLE_SMOKE_INTERVAL);
     setState('rewinding');
     // The rider is getting back on: no more `Rider down`.
     overlay.clearToast();
@@ -1536,10 +1551,27 @@ export function startGame({ shared = null, challenge = null } = {}) {
         if (ride.started && state === 'running') { simulatedTime += steps * STEP; passedTime += elapsed; }
         // As the kick catches, the engine coughs smoke out of the exhaust.
         if (kick !== null && !ride.started && kick < KICK_CATCHES && kick + dt >= KICK_CATCHES && !reducedMotion) {
-          const exhaust = bikeExhaustPoint({ rear: ride.rear, front: ride.front, facing: ride.facing, look: session.look });
+          const exhaust = smokingExhaust(ride);
           if (exhaust) effects.exhaustPuff(exhaust, ride.facing);
+          idleSmokeTimer = nextSmokeDelay(IDLE_SMOKE_INTERVAL);
         }
         if (kick !== null) kick = ride.started || kick + dt >= KICK_SECONDS ? null : kick + dt;
+        // Idling, at the line or standing on the ground, the running engine
+        // puffs wisps of smoke, more often as the rider revs it.
+        const idling = state === 'running' && (kick === null || kick >= KICK_CATCHES) &&
+          (!ride.started || ((ride.rear.grounded || ride.front.grounded) && Math.abs(bikeSpeed(ride)) < IDLE_SMOKE_SPEED));
+        if (idling && !reducedMotion) {
+          const revving = ride.throttle > .1 || (ride.vehicle.engine.rev - ENGINE.idle) / (ENGINE.redline - ENGINE.idle) > .15;
+          const interval = revving ? REV_SMOKE_INTERVAL : IDLE_SMOKE_INTERVAL;
+          // Revving cuts short a longer wait from idling.
+          if (revving && idleSmokeTimer > interval[1]) idleSmokeTimer = nextSmokeDelay(interval);
+          idleSmokeTimer -= dt;
+          if (idleSmokeTimer <= 0) {
+            const exhaust = smokingExhaust(ride);
+            if (exhaust) effects.exhaustWisp(exhaust, ride.facing, revving);
+            idleSmokeTimer = nextSmokeDelay(interval);
+          }
+        } else idleSmokeTimer = Math.max(idleSmokeTimer, IDLE_SMOKE_INTERVAL[0]);
       } else if (state === 'won' && ghostRiding()) {
         // A ghost the player beat rides on to the finish while all else stays frozen.
         accumulator += dt;

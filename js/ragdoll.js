@@ -117,6 +117,8 @@ const cross = (a, b, c) =>
  *   angle?: number,
  *   flipVisual?: number,
  *   leanVisual?: number,
+ *   brakePressure?: number,
+ *   airborne?: boolean,
  *   helmet?: boolean
  * }} [visual]  `helmet: false` throws a rider who wears none: a bare head
  *   from the start, and nothing to knock off.
@@ -139,6 +141,8 @@ export function createRagdoll(rear, front, facing, random, visual = {}) {
   const seated = riderSeatedPose({
     leanVisual: visual.leanVisual ?? 0,
     drop: suspension.drop,
+    brakePressure: visual.brakePressure ?? 0,
+    airborne: visual.airborne ?? false,
   });
   const bodyDrop = Math.round(suspension.drop / 2) * 2;
   const bodyPitch = suspension.pitch;

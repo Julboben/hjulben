@@ -59,7 +59,10 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 // Maps rider-local coordinates onto a bike pose the same way drawBike does.
 // Without `exact`, positions snap to the pixel grid drawBike renders on.
-export function riderBodyFrame({ rear, front, facing = 1, flipVisual = facing, leanVisual = 0 }, exact = false) {
+export function riderBodyFrame(
+  { rear, front, facing = 1, flipVisual = facing, leanVisual = 0, brakePressure = 0, airborne = false, flex = undefined },
+  exact = false,
+) {
   const snap = (value, step) => exact ? value : Math.round(value / step) * step;
   const mx = snap((rear.x + front.x) / 2, 1);
   const my = snap((rear.y + front.y) / 2, 1);
@@ -67,7 +70,7 @@ export function riderBodyFrame({ rear, front, facing = 1, flipVisual = facing, l
   const suspension = bodyPose(rear, front, facing);
   const bodyDrop = snap(suspension.drop, 2);
   const bodyPitch = suspension.pitch;
-  const seated = riderSeatedPose({ leanVisual, drop: suspension.drop }, exact);
+  const seated = riderSeatedPose({ leanVisual, drop: suspension.drop, brakePressure, airborne, flex }, exact);
   const cosPitch = Math.cos(bodyPitch), sinPitch = Math.sin(bodyPitch);
   const cosAngle = Math.cos(angle), sinAngle = Math.sin(angle);
   const rotate = (localX, localY, drop) => {
