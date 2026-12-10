@@ -99,7 +99,14 @@ try {
   for (const input of decodeInputs(best.inputs)) if (rerun.status === 'running') stepRide(rerun, input);
   assert.equal(rerun.status, 'won', 'the optimised run replays to the finish');
   assert.equal(rerun.elapsed, best.time, 'in the time it was saved with');
-  assert.match(run('playtest.mjs', '--optimise', '--budget', '0.05'), /carrying on from the [\d.]+ s found before/, 'a later optimisation carries on from it');
+  assert.match(run('playtest.mjs', '--optimise', '--budget', '0.05'), /Optimising from the run optimised before/, 'a later optimisation carries on from it');
+  writeFileSync(path.join(dir, 'reference.json'), JSON.stringify({ seed: 1, inputs: saved.inputs }));
+  assert.match(run('playtest.mjs', '--optimise', '--budget', '0.05', '--reference', path.join(dir, 'reference.json')),
+    /Optimising from the run given, of [\d.]+ s/, 'and a run given with --reference is tried instead');
+  // A skill taken away stays away: the optimised run never leans back.
+  assert.match(run('playtest.mjs', '--optimise', '--without', 'lean-back', '--budget', '0.2', '--trials', '0'), /Optimised: [\d.]+ s/);
+  const unleaned = JSON.parse(readFileSync(playtestRunPath(ID, '.without-lean-back.optimised'), 'utf8'));
+  assert.ok(decodeInputs(unleaned.inputs).every(input => input.leanInput * input.facing >= 0), 'the run optimised --without lean-back never leans back');
 
   // Without turning around, the finish behind the start can't be reached.
   const unturned = run('playtest.mjs', '--fresh', '--without', 'turn', '--budget', '0.05', '--trials', '0');
@@ -197,4 +204,6 @@ try {
   rmSync(playtestRunPath(PIT_ID), { force: true });
   rmSync(playtestRunPath(ID, '.without-turn'), { force: true });
   rmSync(playtestRunPath(ID, '.optimised'), { force: true });
+  rmSync(playtestRunPath(ID, '.without-lean-back'), { force: true });
+  rmSync(playtestRunPath(ID, '.without-lean-back.optimised'), { force: true });
 }

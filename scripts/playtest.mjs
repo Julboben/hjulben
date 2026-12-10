@@ -32,8 +32,9 @@
 // and no crash, so a player can only restart by hand. Last, it looks for
 // escapes: an end of the trail the rider can ride out of.
 //
-// --optimise starts from a finished run instead (the bot's, solving the trail
-// first if there is none saved, or one given with --reference) and makes it
+// --optimise starts from a finished run instead (one given with --reference,
+// else the one optimised before, else the bot's, solving the trail first if
+// there is none saved) and makes it
 // as fast as it can (see scripts/lib/optimiser.mjs), as a near-best time to
 // set gold against.
 //
@@ -453,7 +454,9 @@ function describeForgiveness({ share, windows, traps }) {
 // --- Solving ----------------------------------------------------------------
 
 const cacheDir = repoRoot + '.playtest/';
-const cachePath = playtestRunPath(entry.id, without.length ? `.without-${without.join('-')}` : '');
+// Runs without a skill are kept apart from the plain ones, solved and optimised alike.
+const variant = without.length ? `.without-${without.join('-')}` : '';
+const cachePath = playtestRunPath(entry.id, variant);
 let cache = null;
 // The escape searches' answers, saved for the next playtest by findEscapes.
 const escapeCache = {};
@@ -780,24 +783,27 @@ function finishingRun(path) {
 }
 
 function optimise() {
-  const optimisedPath = playtestRunPath(entry.id, '.optimised');
-  let reference = option('--reference') ? finishingRun(option('--reference')) : finishingRun(cachePath);
-  if (option('--reference') && !reference) throw new Error(`--reference: ${option('--reference')} does not finish this trail`);
-  if (!reference) {
+  const optimisedPath = playtestRunPath(entry.id, `${variant}.optimised`);
+  // A run given with --reference is tried as asked. Otherwise a run optimised before carries on from
+  // where it got to, and only without one does it start from the bot's run, solving the trail if need be.
+  const given = option('--reference');
+  let from = given ? finishingRun(given) : null, start = 'the run given';
+  if (given && !from) throw new Error(`--reference: ${given} does not finish this trail`);
+  if (!from && !args.includes('--fresh')) { from = finishingRun(optimisedPath); start = 'the run optimised before'; }
+  if (!from) { from = finishingRun(cachePath); start = 'the bot\'s run'; }
+  if (!from) {
     out('\nNo finished run of this trail is saved, so the bot solves it first.');
     solveTrail();
-    reference = finishingRun(cachePath);
-    if (!reference) return out('\nThe bot could not finish the trail, so there is no run to optimise.');
+    from = finishingRun(cachePath);
+    if (!from) return out('\nThe bot could not finish the trail, so there is no run to optimise.');
   }
-  // A run optimised before carries on from where it got to, when it is faster than the reference.
-  const previous = args.includes('--fresh') ? null : finishingRun(optimisedPath);
-  const from = previous && previous.time < reference.time ? previous : reference;
   out();
-  out(`Optimising from a run of ${reference.time.toFixed(3)} s${from === previous ? `, carrying on from the ${previous.time.toFixed(3)} s found before` : ''}, ${budgetText}.`);
+  out(`Optimising from ${start}, of ${from.time.toFixed(3)} s, ${budgetText}${without.length ? `, without: ${without.join(', ')}` : ''}.`);
   let reported = Date.now();
   const found = optimiseRun(trail, from.inputs, {
     seed: from.seed,
     steps: BUDGET,
+    constrain,
     progress: (time, done) => {
       if (Date.now() - reported < 5000) return;
       reported = Date.now();
@@ -808,7 +814,7 @@ function optimise() {
   out('  This is the fastest run found, not a proven best: a longer --budget, or another --reference, may find a faster one.');
   const gold = trail.medals?.gold;
   if (Number.isFinite(gold)) out(`  The trail's gold of ${gold} s is ${(gold / found.time).toFixed(2)}x this run.`);
-  report.optimised = { seconds: found.time, reference: reference.time, beam: found.beamTime };
+  report.optimised = { seconds: found.time, from: from.time, beam: found.beamTime };
   mkdirSync(cacheDir, { recursive: true });
   // In the human runs' format, so it can be given back with --reference or used as a human run for scripts/record-replays.mjs.
   // Its clock starts at the first input, as a run in the game does.

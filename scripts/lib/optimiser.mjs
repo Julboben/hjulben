@@ -45,13 +45,23 @@ const velocity = ride => ({
   y: (ride.rear.y - ride.rear.oy + ride.front.y - ride.front.oy) / (2 * STEP),
 });
 
+/**
+ * Rides one step of `input` on `ride`, changed first by the course's rule when it has one (a skill
+ * taken away, as with playtest's --without), and returns the input ridden.
+ */
+function ridden(course, ride, input) {
+  const used = course.constrain ? course.constrain(ride, input) : input;
+  stepRide(ride, used);
+  return used;
+}
+
 /** Where the reference run goes: its place, distance along the way and facing at every step, and when it takes each apple. */
-function routeOf(trail, inputs, seed) {
-  const ride = createRide(trail, { seed });
-  const places = [], along = [], facings = [], appleSteps = trail.apples.map(() => Infinity);
+function routeOf(course, inputs) {
+  const ride = createRide(course.trail, { seed: course.seed });
+  const places = [], along = [], facings = [], appleSteps = course.trail.apples.map(() => Infinity);
   let distance = 0, previous = midpoint(ride);
   for (const input of inputs) {
-    stepRide(ride, input);
+    ridden(course, ride, input);
     const place = midpoint(ride);
     distance += Math.hypot(place.x - previous.x, place.y - previous.y);
     places.push(place); along.push(distance); facings.push(ride.facing);
@@ -77,11 +87,11 @@ function placeOnRoute(route, ride, last) {
 }
 
 /** Rides the trail from the start, keeping the riders furthest along the route, and returns the fastest that finished. */
-function beamSearch(trail, route, seed, budget) {
+function beamSearch(course, route, budget) {
   const actions = [];
   for (const accelerating of [true, false]) for (const leanInput of BEAM_LEANS) actions.push({ leanInput, accelerating, braking: false });
   const width = Math.max(BEAM_MIN_WIDTH, Math.min(BEAM_MAX_WIDTH, Math.floor(budget / (actions.length * route.places.length))));
-  let beam = [{ ride: createRide(trail, { seed }), inputs: [], index: 0 }];
+  let beam = [{ ride: createRide(course.trail, { seed: course.seed }), inputs: [], index: 0 }];
   let work = 0, best = null;
   for (let depth = 0; beam.length && !best && depth * BEAM_STEPS < route.places.length * BEAM_SLOWEST && work < budget; depth++) {
     const next = [];
@@ -89,7 +99,7 @@ function beamSearch(trail, route, seed, budget) {
       const ride = cloneRide(rider.ride);
       const input = { facing: route.facings[rider.index], ...action };
       const inputs = rider.inputs.slice();
-      for (let step = 0; step < BEAM_STEPS && ride.status === 'running'; step++) { stepRide(ride, input); inputs.push(input); work++; }
+      for (let step = 0; step < BEAM_STEPS && ride.status === 'running'; step++) { inputs.push(ridden(course, ride, input)); work++; }
       if (ride.status === 'won') { if (!best || ride.elapsed < best.time) best = { time: ride.elapsed, inputs }; continue; }
       if (ride.status !== 'running') continue;
       const { index, distance } = placeOnRoute(route, ride, rider.index);
@@ -124,19 +134,19 @@ function beamSearch(trail, route, seed, budget) {
 }
 
 /** Rides a run, from the latest checkpoint before `from` when given some; the time it wins in, or Infinity. */
-function rideRun(trail, seed, inputs, from = 0, checkpoints = null) {
+function rideRun(course, inputs, from = 0, checkpoints = null) {
   let ride = null, start = 0, work = 0;
   if (checkpoints) {
     for (let index = Math.min(Math.floor(from / CHECKPOINT_STEPS), checkpoints.length - 1); index >= 0 && !ride; index--) {
       if (checkpoints[index]) { ride = cloneRide(checkpoints[index]); start = index * CHECKPOINT_STEPS; }
     }
   }
-  ride ??= createRide(trail, { seed });
+  ride ??= createRide(course.trail, { seed: course.seed });
   const saved = Array(Math.floor(start / CHECKPOINT_STEPS)).fill(null);
   const last = inputs[inputs.length - 1];
   for (let step = start; step < inputs.length + CLIMB_TAIL; step++) {
     if (step % CHECKPOINT_STEPS === 0 && step < inputs.length) saved[step / CHECKPOINT_STEPS] = cloneRide(ride);
-    stepRide(ride, inputs[step] ?? last);
+    ridden(course, ride, inputs[step] ?? last);
     work++;
     if (ride.status === 'won') return { time: ride.elapsed, steps: step + 1, checkpoints: saved, from: start, work };
     if (ride.status !== 'running') break;
@@ -174,16 +184,16 @@ function mutate(rows, random) {
 }
 
 /** Nudges a winning run's inputs, keeping changes that make it faster, and returns the fastest found. */
-function hillClimb(trail, seed, inputs, budget, random, progress) {
+function hillClimb(course, inputs, budget, random, progress) {
   let rows = encodeInputs(inputs);
-  let current = rideRun(trail, seed, inputs);
+  let current = rideRun(course, inputs);
   let work = current.work;
   let best = { time: current.time, rows };
   let checkpoints = current.checkpoints;
   while (work < budget) {
     const change = mutate(rows, random);
     if (!change) continue;
-    const tried = rideRun(trail, seed, decodeInputs(change.rows), change.from, checkpoints);
+    const tried = rideRun(course, decodeInputs(change.rows), change.from, checkpoints);
     work += tried.work;
     if (tried.time === Infinity) continue;
     const temperature = CLIMB_TEMPERATURE * (1 - work / budget);
@@ -192,9 +202,9 @@ function hillClimb(trail, seed, inputs, budget, random, progress) {
       || (temperature > 0 && random() < exp(-(tried.time - current.time) / temperature));
     if (!keep) continue;
     // Keep only the steps to the finish, holding the last input on where the change made the run end later.
-    const ridden = decodeInputs(change.rows);
-    while (ridden.length < tried.steps) ridden.push(ridden[ridden.length - 1]);
-    rows = encodeInputs(ridden.slice(0, tried.steps));
+    const inputs = decodeInputs(change.rows);
+    while (inputs.length < tried.steps) inputs.push(inputs[inputs.length - 1]);
+    rows = encodeInputs(inputs.slice(0, tried.steps));
     // The checkpoints before the change still hold; the ride just now saved the rest.
     checkpoints = tried.checkpoints.map((checkpoint, index) => index < tried.from / CHECKPOINT_STEPS ? checkpoints[index] : checkpoint);
     current = tried;
@@ -203,24 +213,30 @@ function hillClimb(trail, seed, inputs, budget, random, progress) {
       progress?.(best.time, work / budget);
     }
   }
-  return { time: best.time, inputs: decodeInputs(best.rows), work };
+  // The inputs as ridden, with the course's rule applied, so the run replays without it.
+  const ride = createRide(course.trail, { seed: course.seed });
+  const run = decodeInputs(best.rows).map(input => ridden(course, ride, input));
+  return { time: best.time, inputs: run, work };
 }
 
 /**
  * Looks for a faster run of `trail` than `reference`, a run that finishes it.
  * @param {object} trail a normalized trail
  * @param {object[]} reference the run's per-step inputs
- * @param {{ seed?: number, steps: number, progress?: (time: number, done: number) => void }} options
- *   the ride's seed, the search budget in simulation steps, and a callback for each faster run found
+ * @param {{ seed?: number, steps: number, constrain?: (ride: any, input: any) => any,
+ *   progress?: (time: number, done: number) => void }} options
+ *   the ride's seed, the search budget in simulation steps, a rule that changes each input before it
+ *   is ridden (as the replay bot takes one), and a callback for each faster run found
  * @returns {{ time: number, inputs: object[], referenceTime: number, beamTime: number | null, beamWidth: number }}
  */
-export function optimiseRun(trail, reference, { seed = 1, steps: budget, progress = null }) {
-  const route = routeOf(trail, reference, seed);
-  const beam = beamSearch(trail, route, seed, budget * BEAM_SHARE);
+export function optimiseRun(trail, reference, { seed = 1, steps: budget, constrain = null, progress = null }) {
+  const course = { trail, seed, constrain };
+  const route = routeOf(course, reference);
+  const beam = beamSearch(course, route, budget * BEAM_SHARE);
   const start = beam.best && beam.best.time < route.time ? beam.best.inputs : reference.slice(0, route.places.length);
   const startTime = Math.min(beam.best?.time ?? Infinity, route.time);
   progress?.(startTime, beam.work / budget);
   const random = seededRandom(seed);
-  const climbed = hillClimb(trail, seed, start, budget - beam.work, random, progress && ((time, done) => progress(time, (beam.work + done * (budget - beam.work)) / budget)));
+  const climbed = hillClimb(course, start, budget - beam.work, random, progress && ((time, done) => progress(time, (beam.work + done * (budget - beam.work)) / budget)));
   return { ...climbed, referenceTime: route.time, beamTime: beam.best?.time ?? null, beamWidth: beam.width };
 }
