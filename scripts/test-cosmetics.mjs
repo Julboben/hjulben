@@ -12,7 +12,8 @@ import { hasHairTail, hasTrailArt, hairRoot } from '../js/rider-hair.js';
 import { lookUnlock } from '../js/unlocks.js';
 import { readFileSync } from 'node:fs';
 import { BIKE_MODELS, createGameArt, drawBareHead, hasBeardArt, hasFaceWearArt, hasOutfitStyle, isHeadwear } from '../js/drawing.js';
-import { BIKE_LAMPS, riderSeatedPose } from '../js/bike-lamps.js';
+import { BIKE_LAMPS, RIDER_PEG, RIDER_SHIN, RIDER_THIGH, riderSeatedPose } from '../js/bike-lamps.js';
+import { RIDER_FLEX, RIDER_UPPER_FLEX, createRiderFlex, riderFlex, stepRiderFlex } from '../js/rider-flex.js';
 import { createRagdoll } from '../js/ragdoll.js';
 
 let seed = 7;
@@ -465,6 +466,62 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   const landed = riderSeatedPose({ leanVisual: 0, drop: 15 });
   assert.ok(landed.hip[1] > rest.hip[1] && landed.shoulder[1] > rest.shoulder[1], 'heavy landings flex the rider');
 
+  // Braking, flight and follow-through move whole parts by whole art pixels.
+  const onGrid = pose => [pose.hipDX, pose.hipDY, pose.torsoDX, pose.torsoDY, pose.headDX, pose.headDY].every(value => value % 2 === 0);
+  const braking = riderSeatedPose({ leanVisual: 0, drop: 0, brakePressure: 1 });
+  assert.ok(braking.hip[0] < rest.hip[0] && braking.shoulder[0] < rest.shoulder[0], 'braking slides the hips back');
+  assert.equal(braking.heel, 1, 'braking drops the heel');
+  assert.equal(riderSeatedPose({ leanVisual: -1, drop: 0, brakePressure: 1 }).hipDX, back.hipDX, 'leaning back already sits over the fender');
+  const flying = riderSeatedPose({ leanVisual: 0, drop: 0, airborne: true });
+  assert.equal(flying.hip[1], rest.hip[1] - 4, 'in the air the rider rises two art pixels off the seat');
+  assert.equal(flying.headDY, -2, 'the head only one, staying over its hitbox');
+  assert.equal(flying.heel, -1, 'toes pointed down');
+  assert.equal(rest.heel, 0);
+  for (const absorb of [-9, 9]) {
+    for (const airborne of [false, true]) {
+      const flex = riderFlex({ drop: 20, airborne, absorb });
+      assert.ok(flex >= RIDER_FLEX[0] && flex <= RIDER_FLEX[1], `flex stays within its limit (${absorb}, ${airborne})`);
+    }
+  }
+  assert.equal(riderSeatedPose({ leanVisual: 0, drop: 0, flex: 6 }).hipDY, 6, 'the renderer can set the flex');
+  // Only the hips and legs move far: the head and shoulders keep within an
+  // art pixel of their hitbox, which stays put.
+  for (let flex = RIDER_FLEX[0]; flex <= RIDER_FLEX[1]; flex += 2) {
+    for (const brakePressure of [0, 1]) {
+      const pose = riderSeatedPose({ leanVisual: 0, drop: 0, brakePressure, flex });
+      for (const offset of [pose.headDX, pose.headDY, pose.torsoDX, pose.torsoDY]) {
+        assert.ok(offset >= RIDER_UPPER_FLEX[0] && offset <= RIDER_UPPER_FLEX[1], `head and shoulders stay over their hitbox (${flex}, ${brakePressure})`);
+      }
+    }
+  }
+  // However the suspension jitters and the wheels bounce, the drawn body moves
+  // by one art pixel at a time and never turns straight back.
+  {
+    let seed = 3;
+    const noise = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const flex = createRiderFlex(8);
+    let last = flex.level, lastMove = { at: -1, direction: 0 };
+    for (let frame = 0, time = 0; frame < 6000; frame++) {
+      const dt = [1 / 60, 1 / 144, 1 / 30][frame % 3];
+      time += dt;
+      const drop = 8 + (noise() - 0.5) * 12 + (frame % 400 < 40 ? 10 : 0);
+      stepRiderFlex(flex, { drop, airborne: noise() < 0.3 }, dt);
+      if (flex.level === last) continue;
+      const direction = Math.sign(flex.level - last);
+      assert.equal(Math.abs(flex.level - last), 2, 'one art pixel at a time');
+      assert.ok(direction === lastMove.direction || time - lastMove.at >= 0.15 - 1e-9, `no flicker at ${time.toFixed(3)} s`);
+      assert.ok(flex.level >= RIDER_FLEX[0] && flex.level <= RIDER_FLEX[1]);
+      lastMove = { at: time, direction };
+      last = flex.level;
+    }
+  }
+  // At the highest rise, leaning forward, the legs still reach the pegs.
+  const highest = riderSeatedPose({ leanVisual: 1, drop: 0, airborne: true, flex: RIDER_FLEX[0] });
+  assert.ok(Math.hypot(highest.hip[0] - RIDER_PEG[0], highest.hip[1] - RIDER_PEG[1]) < RIDER_THIGH + RIDER_SHIN, 'the feet stay on the pegs');
+  for (const pose of [braking, flying, landed, riderSeatedPose({ leanVisual: 0.3, drop: 9, brakePressure: 0.6, flex: 1.3 })]) {
+    assert.ok(onGrid(pose), 'joints stay on the art grid');
+  }
+
   // Ragdoll joints move by the exact offsets riderSeatedPose gives drawBike.
   const rear = { x: 100, y: 200, ox: 100, oy: 200, compression: 14 };
   const front = { x: 150, y: 200, ox: 150, oy: 200, compression: 14 };
@@ -475,9 +532,9 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
     random,
     { leanVisual: 0 },
   );
-  for (const leanVisual of [-1, 1]) {
-    const expected = riderSeatedPose({ leanVisual, drop: 14 });
-    const thrown = createRagdoll(rear, front, 1, random, { leanVisual });
+  for (const visual of [{ leanVisual: -1 }, { leanVisual: 1 }, { leanVisual: 0, brakePressure: 1, airborne: true }]) {
+    const expected = riderSeatedPose({ ...visual, drop: 14 });
+    const thrown = createRagdoll(rear, front, 1, random, visual);
     const bodyDrop = 14;
     assert.equal(thrown.points.head.x - neutralThrow.points.head.x, expected.headDX);
     assert.equal(thrown.points.head.y - neutralThrow.points.head.y, expected.headDY + bodyDrop);
@@ -532,6 +589,8 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
         front: { x: 150, y: 200, spin: 0.4, compression: leanVisual === 0 ? 14 : 2 },
         mx: 125, my: 200, angle: 0, length: 50, facing: 1, flipVisual: 1,
         leanVisual, look, state: 'running', foot: { crank: 0.8, kick: null, tap: null }, wet: leanVisual ? null : soaked,
+        // Every boot is drawn heel down, level and toes down.
+        brakePressure: leanVisual < 0 ? 1 : 0, airborne: leanVisual === 0, flex: leanVisual === 0 ? 6 : undefined,
       });
     }
     const ragdoll = createRagdoll(

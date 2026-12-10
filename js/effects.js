@@ -9,7 +9,7 @@ import { inGlass } from './glass.js';
 import { ringArea } from './terrain-geometry.js';
 import { WATER_COLORS, createWaterSurface, deepWater, submergedFraction, waterAt, waterBodies } from './water.js';
 import { terrainSolidAt } from './terrain-runtime.js';
-import { RIDER_HAND, RIDER_HEAD, RIDER_PEG, riderKnee } from './bike-lamps.js';
+import { RIDER_HAND, RIDER_HEAD, RIDER_PEG, riderKnee, riderMotion } from './bike-lamps.js';
 import { riderBodyFrame } from './rider-hair.js';
 import { rainSlant, resolveWeather, windSign } from './weather.js';
 import { weatherGroundAt } from './weather-fall.js';
@@ -669,7 +669,7 @@ function riderJoints(ride) {
     };
   }
   const { rear, front, facing, leanVisual } = ride;
-  const frame = riderBodyFrame({ rear, front, facing, leanVisual }, true);
+  const frame = riderBodyFrame({ rear, front, facing, leanVisual, ...riderMotion(ride) }, true);
   const { hip, shoulder } = frame.seated;
   const knee = riderKnee(hip, RIDER_PEG);
   const vx = (rear.x - rear.ox + front.x - front.ox) / 2 / STEP, vy = (rear.y - rear.oy + front.y - front.oy) / 2 / STEP;
