@@ -603,7 +603,11 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
     '100 points for a record, fewer the further behind it, over the trails as they are now');
   assert.equal(byPoints.total, 3);
   assert.deepEqual(byPoints.riders[0].look, legacyLook('female'), 'each row has the rider’s look');
-  assert.deepEqual(rows((await ranking('records')).body).map(row => row[0]), ['Ada', 'Bo', 'Freja'], 'most records first');
+  const byRecords = (await ranking('records')).body;
+  assert.deepEqual(rows(byRecords).map(row => row[0]), ['Ada', 'Bo', 'Freja'], 'most records first');
+  assert.deepEqual(byRecords.riders.map(row => [row.name, row.recordTrails]), [['Ada', [first, second].sort()], ['Bo', [third]], ['Freja', []]],
+    'ranked by records, each row names the trails its records are on');
+  assert.ok(byPoints.riders.every(row => !('recordTrails' in row)), 'ranked by points, it doesn’t');
 
   // Riders on the same points share a rank, and Freja below the top sees her row between the rows either side.
   for (let index = 0; index < 12; index++) await time(second, await rider('Filler' + index), 40000 + Math.max(0, index - 1) * 1000);

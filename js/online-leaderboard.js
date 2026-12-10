@@ -206,6 +206,8 @@ function toRiders(rows) {
       look: lookOf(r),
       points: Number(r.points),
       records: Number(r.records) || 0,
+      // The board keys of the trails the rider holds the record on, sent with the ranking by records.
+      recordTrails: Array.isArray(r.recordTrails) ? r.recordTrails.filter(isOnlineTrail) : [],
       trails: Number(r.trails) || 0,
       rank: Number(r.rank) || null,
     }))
