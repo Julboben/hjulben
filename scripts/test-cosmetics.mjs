@@ -11,9 +11,12 @@ import {
 import { hasHairTail, hasTrailArt, hairRoot } from '../js/rider-hair.js';
 import { lookUnlock } from '../js/unlocks.js';
 import { readFileSync } from 'node:fs';
-import { BIKE_MODELS, createGameArt, drawBareHead, hasBeardArt, hasFaceWearArt, hasOutfitStyle, isHeadwear } from '../js/drawing.js';
+import {
+  BIKE_MODELS, createGameArt, drawBareHead, drawMxHelmet, hasBeardArt, hasFaceWearArt, hasOutfitStyle, isHeadwear,
+} from '../js/drawing.js';
 import { BIKE_LAMPS, RIDER_PEG, RIDER_SHIN, RIDER_THIGH, riderSeatedPose } from '../js/bike-lamps.js';
 import { RIDER_FLEX, RIDER_UPPER_FLEX, createRiderFlex, riderFlex, stepRiderFlex } from '../js/rider-flex.js';
+import { createEffects } from '../js/effects.js';
 import { createRagdoll } from '../js/ragdoll.js';
 
 let seed = 7;
@@ -646,6 +649,45 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   for (const glimmer of [null, 0.5]) {
     const ragdoll = createRagdoll({ x: 100, y: 200, ox: 98, oy: 200 }, { x: 150, y: 200, ox: 148, oy: 200 }, 1, random, { helmet: false });
     art.drawRagdoll(ragdoll, sprayLook, null, glimmer);
+  }
+
+  // The MX helmet's goggle strap wraps from the goggles round the back, a row
+  // of dark art pixels, in every helmet colour.
+  for (const color of itemsForSlot('helmetColor')) {
+    const palette = lookParts({ ...STARTER_LOOKS.male, helmet: 'mx', helmetColor: color.id }).palette;
+    const pixels = new Map();
+    drawMxHelmet((x, y, width, height, fill) => {
+      assert.equal(width % 2, 0, 'MX helmet rect width stays on 2-unit art grid');
+      assert.equal(height % 2, 0, 'MX helmet rect height stays on 2-unit art grid');
+      for (let px = x; px < x + width; px += 2)
+        for (let py = y; py < y + height; py += 2) pixels.set(`${px},${py}`, fill);
+    }, palette);
+    // Row 4 of the helmet, from its back to the goggles.
+    for (const x of [-7, -5, -3, -1, 1]) {
+      assert.equal(pixels.get(`${x},-2`), '#263b36', `MX goggle strap at x=${x} for ${color.id}`);
+    }
+    assert.equal(pixels.get('3,-2'), palette.visorLight, `MX goggle highlight intact for ${color.id}`);
+    assert.equal(pixels.get('5,-2'), palette.visor, `MX goggle lens intact for ${color.id}`);
+    assert.equal(pixels.get('7,-2'), palette.visor, `MX goggle lens front intact for ${color.id}`);
+    assert.equal(pixels.get('9,-2'), '#263b36', `MX goggle front outline intact for ${color.id}`);
+  }
+
+  // An idling engine's wisps of smoke: an art pixel of grey growing to two, drifting back and up.
+  {
+    const fx = createEffects();
+    const palette = new Set(['#eceee9', '#c4c9c3', '#9aa29c']);
+    fx.exhaustWisp({ x: 80, y: 180 }, 1, false);
+    assert.equal(fx.particles.length, 1, 'idle emits a subtle single wisp');
+    const idleWisp = fx.particles[0];
+    assert.ok(palette.has(idleWisp.color), 'uses exhaust grey smoke palette');
+    assert.equal(idleWisp.size, 2, 'starts at 2px');
+    assert.equal(idleWisp.grow, 2, 'grows gently to 4px');
+    assert.ok(idleWisp.vx < 0, 'drifts backward against facing');
+    assert.ok(idleWisp.vy < 0 && idleWisp.gravity < 0, 'drifts lazily upward');
+    assert.ok(idleWisp.alpha > 0 && idleWisp.alpha < 1, 'fades softly');
+    fx.exhaustWisp({ x: 80, y: 180 }, -1, true);
+    assert.equal(fx.particles.length, 3, 'revving emits a slightly livelier wisp');
+    assert.ok(fx.particles[1].vx > 0, 'drifts backward when facing left');
   }
 }
 

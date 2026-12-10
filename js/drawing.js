@@ -2234,16 +2234,17 @@ export function drawPixelRows(rect, x, y, rows, colors) {
   });
 }
 
-// Motocross helmet facing right: a long peak over the goggles, a chin bar
-// jutting forward, and a stripe over the crown, its back rounded. Top left
-// at (-7, -10), so it sits a pixel above the bare head and barely past its
-// back, and its chin bar clears the shoulder.
+// Motocross helmet facing right: a long peak over the goggles, a dark goggle
+// strap wrapping around the back, a chin bar jutting forward, and a stripe
+// over the crown, its back rounded. Top left at (-7, -10), so it sits a pixel
+// above the bare head and barely past its back, and its chin bar clears the
+// shoulder.
 const MX_HELMET = [
   "  OOOO    ",
   " OLsLHOOOO",
   "OLHsHHHLLO",
   "OHHSOOOOO ",
-  "OHHHOvVVO ",
+  "OOOOOvVVO ",
   "OSHHHOOHHO",
   " OSHHHSSO ",
   "  OOOOOO  ",
@@ -2257,7 +2258,6 @@ export function drawMxHelmet(rect, colors) {
     L: colors.helmetLight,
     S: colors.helmetShade,
     s: colors.stripe,
-    g: colors.visor,
     V: colors.visor,
     v: colors.visorLight,
   });

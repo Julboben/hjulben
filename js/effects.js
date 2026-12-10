@@ -142,19 +142,41 @@ export function createEffects() {
     }
   }
 
+  const EXHAUST_COLORS = ['#eceee9', '#c4c9c3', '#9aa29c'];
+
   /**
    * The engine's cough as the kick-start catches: grey puffs out of the
    * exhaust, thrown back against `facing`, that slow, drift up, swell and
    * fade.
    */
   function exhaustPuff({ x, y }, facing) {
-    const colors = ['#eceee9', '#c4c9c3', '#9aa29c'];
     for (let index = 0; index < 10; index++) {
       const life = .4 + Math.random() * .35;
       particles.push({
         x, y: y + (Math.random() - .5) * 3,
         vx: -facing * (20 + Math.random() * 50), vy: -(2 + Math.random() * 16),
-        life, max: life, color: colors[index % colors.length], size: 4, grow: index % 2 ? 4 : 2, drag: 5, gravity: -24
+        life, max: life, color: EXHAUST_COLORS[index % EXHAUST_COLORS.length], size: 4, grow: index % 2 ? 4 : 2, drag: 5, gravity: -24
+      });
+    }
+  }
+
+  /**
+   * A subtle idle smoke wisp from a running motorised bike's exhaust: grey
+   * smoke starting at 2 units (1 art pixel), growing gently to 4 as it drifts
+   * backward and lazily upward and fades out.
+   */
+  function exhaustWisp({ x, y }, facing, revving = false) {
+    const count = revving ? 2 : 1;
+    for (let index = 0; index < count; index++) {
+      const life = (revving ? .45 : .55) + Math.random() * .25;
+      particles.push({
+        x, y: y + (Math.random() - .5) * 2,
+        vx: -facing * ((revving ? 18 : 10) + Math.random() * (revving ? 16 : 10)),
+        vy: -(3 + Math.random() * 6),
+        life, max: life,
+        color: EXHAUST_COLORS[Math.floor(Math.random() * EXHAUST_COLORS.length)],
+        size: 2, grow: 2, drag: 3.5, gravity: -18,
+        alpha: revving ? .72 : .6,
       });
     }
   }
@@ -646,7 +668,7 @@ export function createEffects() {
     removeExpired(tyreTracks, MAX_TYRE_TRACKS);
   }
 
-  return { particles, skidMarks, tyreTracks, wheelDirt, tyreSquish, riderWet, weather, water, bubbles, reset, burst, dustPuff, exhaustPuff, crashDebris, brakeMarks, layTracks, terrainSpray, splash, shatter, crack, waterWake, wheelGrime, squishTyres, riderWetness, stepWeather, carryWeather, rewindTo, update, prune };
+  return { particles, skidMarks, tyreTracks, wheelDirt, tyreSquish, riderWet, weather, water, bubbles, reset, burst, dustPuff, exhaustPuff, exhaustWisp, crashDebris, brakeMarks, layTracks, terrainSpray, splash, shatter, crack, waterWake, wheelGrime, squishTyres, riderWetness, stepWeather, carryWeather, rewindTo, update, prune };
 }
 
 const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });

@@ -1308,7 +1308,7 @@ export function createRenderer(canvas, { still = false } = {}) {
   function drawParticles(particles, splatter) {
     for (const p of particles) {
       if (Boolean(p.splatter) !== splatter) continue;
-      ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
+      ctx.globalAlpha = (p.alpha ?? 1) * clamp(p.life / p.max, 0, 1);
       // A particle that grows (smoke) swells round its centre by whole art
       // pixels, up to `grow` more by the end of its life.
       const grown = p.grow ? Math.round(((1 - p.life / p.max) * p.grow) / 2) * 2 : 0;
