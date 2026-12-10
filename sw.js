@@ -6,7 +6,7 @@
 // reload it can't skip (see update-prompt.js): files it loads after that come
 // from the new release, so it can't safely keep running the old one. Trail files and anything
 // else are network-first, and kept so the game also starts offline.
-const CACHE = 'hjulben-ccaa0931';
+const CACHE = 'hjulben-44ad874c';
 const CORE = [
   './',
   './css/editor.css',
@@ -157,6 +157,7 @@ const CORE = [
   './js/update-prompt.js',
   './js/vehicle-physics.js',
   './js/version.js',
+  './js/viewport-probe.js',
   './js/water-props.js',
   './js/water.js',
   './js/weather-fall.js',

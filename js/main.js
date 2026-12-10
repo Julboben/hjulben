@@ -1,5 +1,7 @@
 // First, so it listens for a new release while the trails load.
 import './update-prompt.js';
+// Temporary: measures the home-screen app's viewport on iPhone.
+import './viewport-probe.js';
 import { startGame } from './game.js';
 import { readSharedTrail, trailLinkFromHash } from './trail-link.js';
 import { challengeFromHash } from './challenge-link.js';
