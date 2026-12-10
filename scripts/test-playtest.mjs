@@ -89,6 +89,18 @@ try {
   assert.match(run('playtest.mjs', '--trials', '0'), /gold of 999 s is more than 5% over the bot's time/, 'a gold that is too easy is flagged');
   writeFileSync(file, JSON.stringify(trail));
 
+  // The optimiser starts from the saved run and finds one at least as fast, saved where --reference can take it.
+  const botTime = Number(/Result: the bot finished in ([\d.]+) s/.exec(solved)[1]);
+  const optimised = run('playtest.mjs', '--optimise', '--fresh', '--budget', '0.2');
+  const optimisedTime = Number(/Optimised: ([\d.]+) s/.exec(optimised)?.[1]);
+  assert.ok(optimisedTime <= botTime + .005, `the optimised run (${optimisedTime} s) is no slower than the bot's (${botTime} s)`);
+  const best = JSON.parse(readFileSync(playtestRunPath(ID, '.optimised'), 'utf8'));
+  const rerun = createRide(normalizeTrail(trail), { seed: best.seed });
+  for (const input of decodeInputs(best.inputs)) if (rerun.status === 'running') stepRide(rerun, input);
+  assert.equal(rerun.status, 'won', 'the optimised run replays to the finish');
+  assert.equal(rerun.elapsed, best.time, 'in the time it was saved with');
+  assert.match(run('playtest.mjs', '--optimise', '--budget', '0.05'), /carrying on from the [\d.]+ s found before/, 'a later optimisation carries on from it');
+
   // Without turning around, the finish behind the start can't be reached.
   const unturned = run('playtest.mjs', '--fresh', '--without', 'turn', '--budget', '0.05', '--trials', '0');
   assert.match(unturned, /Stretch 2: FAILED to reach the finish/);
@@ -184,4 +196,5 @@ try {
   rmSync(playtestRunPath(ID), { force: true });
   rmSync(playtestRunPath(PIT_ID), { force: true });
   rmSync(playtestRunPath(ID, '.without-turn'), { force: true });
+  rmSync(playtestRunPath(ID, '.optimised'), { force: true });
 }
