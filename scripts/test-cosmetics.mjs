@@ -12,7 +12,7 @@ import { hasHairTail, hasTrailArt, hairRoot } from '../js/rider-hair.js';
 import { lookUnlock } from '../js/unlocks.js';
 import { readFileSync } from 'node:fs';
 import {
-  BIKE_MODELS, createGameArt, drawBareHead, drawMxHelmet, hasBeardArt, hasFaceWearArt, hasOutfitStyle, isHeadwear,
+  BIKE_MODELS, createGameArt, drawBareHead, drawHelmetShell, drawMxHelmet, hasBeardArt, hasFaceWearArt, hasOutfitStyle, isHeadwear,
 } from '../js/drawing.js';
 import { BIKE_LAMPS, RIDER_PEG, RIDER_SHIN, RIDER_THIGH, riderSeatedPose } from '../js/bike-lamps.js';
 import { RIDER_FLEX, RIDER_UPPER_FLEX, createRiderFlex, riderFlex, stepRiderFlex } from '../js/rider-flex.js';
@@ -670,6 +670,36 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
     assert.equal(pixels.get('5,-2'), palette.visor, `MX goggle lens intact for ${color.id}`);
     assert.equal(pixels.get('7,-2'), palette.visor, `MX goggle lens front intact for ${color.id}`);
     assert.equal(pixels.get('9,-2'), '#263b36', `MX goggle front outline intact for ${color.id}`);
+  }
+
+  // The full-face helmet keeps its 10×8 shell on the 2-unit art grid, with an
+  // outline along the front of its brow, visor and chin bar, and all three
+  // wet-helmet bead positions sitting on painted shell pixels.
+  for (const color of itemsForSlot('helmetColor')) {
+    const palette = lookParts({ ...STARTER_LOOKS.male, helmet: 'classic', helmetColor: color.id }).palette;
+    const pixels = new Map();
+    drawHelmetShell((x, y, width, height, fill) => {
+      assert.equal(width % 2, 0, 'full-face helmet rect width stays on 2-unit art grid');
+      assert.equal(height % 2, 0, 'full-face helmet rect height stays on 2-unit art grid');
+      for (let px = x; px < x + width; px += 2)
+        for (let py = y; py < y + height; py += 2) pixels.set(`${px},${py}`, fill);
+    }, palette);
+    // Front-right outline on every row, including brow, visor and chin bar.
+    for (const [x, y] of [[5, -10], [7, -8], [11, -6], [11, -4], [11, -2], [11, 0], [11, 2], [9, 4]]) {
+      assert.equal(pixels.get(`${x},${y}`), '#263b36', `full-face front outline at (${x},${y}) for ${color.id}`);
+    }
+    // Visor and glint pixels remain intact inside the outline.
+    assert.equal(pixels.get('3,-4'), palette.visor, `full-face visor back intact for ${color.id}`);
+    assert.equal(pixels.get('5,-4'), palette.visorLight, `full-face visor glint intact for ${color.id}`);
+    assert.equal(pixels.get('7,-4'), palette.visorLight, `full-face visor glint right intact for ${color.id}`);
+    assert.equal(pixels.get('9,-4'), palette.visor, `full-face visor front intact for ${color.id}`);
+    for (const x of [3, 5, 7, 9]) {
+      assert.equal(pixels.get(`${x},-2`), palette.visor, `full-face lower visor at x=${x} for ${color.id}`);
+    }
+    // Water beads (glint + drop) stay on painted shell pixels.
+    for (const [x, y] of [[-3, -2], [-3, 0], [-1, -6], [-1, -4], [1, 0], [1, 2]]) {
+      assert.ok(pixels.has(`${x},${y}`), `helmet bead pixel (${x},${y}) sits on painted shell for ${color.id}`);
+    }
   }
 
   // An idling engine's wisps of smoke: an art pixel of grey growing to two, drifting back and up.

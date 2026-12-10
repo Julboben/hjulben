@@ -2509,17 +2509,17 @@ function drawHelmetBeads(rect, wet = 0) {
 
 // The full-face helmet facing right: a shell with a stripe over the crown, a
 // tinted visor with a glint, and a chin bar, outlined all round, its lower
-// edge where the bare head's jaw line is. Top left at (-7, -8), a pixel
+// edge where the bare head's jaw line is. Top left at (-7, -10), a pixel
 // above the bare head, so it clears the collar.
 const HELMET_SHELL = [
-  "  OOOO    ",
-  " OLLsLO   ",
-  "OLLHsHLLLH",
-  "OSSSSVvvV ",
-  "OHHHHVVVV ",
-  "OSSSSOOHH ",
-  " OOOOSSSS ",
-  " OOOOOOOO ",
+  "  OOOOO   ",
+  " OLLsLLO  ",
+  "OLLHsHLLHO",
+  "OSSSSVvvVO",
+  "OHHHHVVVVO",
+  "OSSSSOOHHO",
+  " OOOOSSSSO",
+  "  OOOOOOO ",
 ];
 
 /** The full-face helmet, centred on (0, 0) and facing right, like the bare head. */

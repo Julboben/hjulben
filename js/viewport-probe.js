@@ -52,7 +52,7 @@ if (installed) {
       `body ${rect('body')}`,
       `.game ${rect('.game')}`,
       `menu ${rect('#menu-screen')}`,
-      `scroll y ${px(scrollY)}`,
+      `scroll y ${px(scrollY)}, page height ${document.documentElement.scrollHeight}`,
       navigator.userAgent.replace(/^.*?\(/, '(').replace(/\).*$/, ')'),
     ].join('\n');
   };
