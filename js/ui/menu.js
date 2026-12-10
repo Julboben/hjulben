@@ -1448,9 +1448,10 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     // ends inside the frame.
     const bell = $('notification-bell').getBoundingClientRect();
     const frame = $('menu-screen').getBoundingClientRect();
-    panel.style.setProperty('--drop-top', `${bell.bottom + 12}px`);
+    const top = bell.bottom + 12;
+    panel.style.setProperty('--drop-top', `${top}px`);
     panel.style.setProperty('--drop-right', `${innerWidth - bell.right}px`);
-    panel.style.setProperty('--drop-bottom', `${innerHeight - frame.bottom + 14}px`);
+    panel.style.setProperty('--drop-height', `${frame.bottom - 14 - top}px`);
     panel.style.setProperty('--notch-right', `${bell.width / 2 - 7}px`);
     panel.showModal();
     pushView('notifications');
