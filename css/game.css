@@ -4466,7 +4466,7 @@ button[aria-busy="true"]:disabled {
     inset: var(--drop-top) var(--drop-right) auto auto;
     width: min(360px, calc(100% - 2 * var(--drop-right)));
     max-width: none;
-    max-height: var(--drop-height);
+    max-height: calc(100dvh - var(--drop-top) - var(--drop-bottom));
     margin: 0;
     padding: 0;
     border: 1px solid var(--color-border);
