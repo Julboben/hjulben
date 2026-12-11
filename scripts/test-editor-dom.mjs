@@ -197,7 +197,7 @@ const reported = (report, label) => {
     JSON.stringify(report.lockUndo) === '["false",true,true,true,"false"]', `(${JSON.stringify(report.lockUndo)})`);
   check('⌘\' hides the grid and its snapping, and again shows both',
     JSON.stringify(report.gridKey) === JSON.stringify([[false, 'Show grid', false], [true, 'Hide grid', true]]), `(${JSON.stringify(report.gridKey)})`);
-  check('⌘\\ hides the side panels, and again shows them', JSON.stringify(report.panelsKey) === '[true,false]', `(${JSON.stringify(report.panelsKey)})`);
+  check('⌘\\ hides the side panels, and again shows them, typed on a Danish keyboard', JSON.stringify(report.panelsKey) === '[true,false]', `(${JSON.stringify(report.panelsKey)})`);
   check('with nothing selected the inspector shows the trail settings, and a selection replaces them',
     JSON.stringify(report.trailSettings) === JSON.stringify([true, 'TRAIL', true, true, 'INSPECTOR']), `(${JSON.stringify(report.trailSettings)})`);
   check('the filter keeps only matching groups, open', JSON.stringify(report.filtered) === '[1,2]', `(${JSON.stringify(report.filtered)})`);
@@ -368,6 +368,7 @@ const reported = (report, label) => {
   check('Delete removes the body and undo brings it back', report.afterDelete === 1 && report.afterUndo === 2, `(${report.afterDelete}, ${report.afterUndo})`);
   check('water editing raises no errors', report.errors.length === 0);
   check('a shortcut works after a tool button is clicked', report.toolAfterButton === 'cut', `(${report.toolAfterButton})`);
+  check('a tool key goes by its letter, or its place on a layout without Latin letters', JSON.stringify(report.toolByLetter) === '["apple","cut"]', `(${JSON.stringify(report.toolByLetter)})`);
 }
 
 // ---------------------------------------------------------------------------

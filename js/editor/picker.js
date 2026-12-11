@@ -5,6 +5,7 @@
 // button and the dialog just mirror it.
 // Only present in a real browser; without it, selects are left as they are.
 import { $, canvas } from "./dom.js";
+import { commandHeld, shortcutKey } from "./keys.js";
 
 const selectValue =
   (typeof HTMLSelectElement !== "undefined" &&
@@ -238,7 +239,7 @@ function bind() {
   // Cmd/Ctrl+P would print instead; in the quick pick it closes it again.
   dialog.addEventListener("keydown", (event) => {
     event.stopPropagation();
-    if ((event.metaKey || event.ctrlKey) && event.code === "KeyP") {
+    if (commandHeld(event) && shortcutKey(event) === "p") {
       event.preventDefault();
       if (session?.toggle) dialog.close();
     }

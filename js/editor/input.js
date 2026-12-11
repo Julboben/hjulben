@@ -75,6 +75,7 @@ import { clampZoom, editor, snapGridSpacing } from "./state.js";
 import { NOTICE_TIME, refuseEdit, refuseReadOnly, showStatus, statusShowing } from "./status.js";
 import { closeToolMenu, toolMenuOpen } from "./toolbar.js";
 import { PLACING_TOOLS, TOOL_KEYS, setTool, toolSettings } from "./tools.js";
+import { commandHeld, shortcutKey } from "./keys.js";
 import { groupLabel, isGroupHidden, isGroupLocked, toolGroup } from "./locks.js";
 import { commitWater } from "./water.js";
 import {
@@ -1115,12 +1116,14 @@ export function bindInput() {
   window.addEventListener("keydown", (event) => {
     // The reload for a new release comes first; the trail is kept for it.
     if (updatePromptOpen()) return;
+    const key = shortcutKey(event);
+    const command = commandHeld(event);
     if (event.key === "Escape" && cancelDrag()) {
       event.preventDefault();
       return;
     }
     // Cmd/Ctrl+P opens the quick pick in place of printing, which the editor has no use for.
-    if ((event.metaKey || event.ctrlKey) && event.code === "KeyP" && !event.shiftKey && !event.altKey) {
+    if (command && key === "p" && !event.shiftKey && !event.altKey) {
       event.preventDefault();
       if (!playtestOpen() && !document.querySelector("dialog[open]")) {
         /** @type {HTMLElement} */ (document.activeElement)?.blur?.();
@@ -1146,7 +1149,7 @@ export function bindInput() {
       stopEditingPreview();
       return;
     }
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+    if (command && event.key === "Enter") {
       // Blurring commits a field that is still being typed in through its change handler.
       event.preventDefault();
       /** @type {HTMLElement} */ (document.activeElement)?.blur?.();
@@ -1168,12 +1171,12 @@ export function bindInput() {
       return;
     }
     // Undo and redo in a text field belong to the field.
-    if ((event.metaKey || event.ctrlKey) && event.code === "KeyZ" && !typingInField()) {
+    if (command && key === "z" && !typingInField()) {
       event.preventDefault();
       event.shiftKey ? redo() : undo();
       return;
     }
-    if ((event.metaKey || event.ctrlKey) && event.code === "KeyS") {
+    if (command && key === "s") {
       event.preventDefault();
       /** @type {HTMLElement} */ (document.activeElement)?.blur?.();
       if (!event.shiftKey) saveDraft();
@@ -1181,18 +1184,14 @@ export function bindInput() {
       else refuseReadOnly();
       return;
     }
-    if ((event.metaKey || event.ctrlKey) && event.code === "KeyY" && !typingInField()) {
+    if (command && key === "y" && !typingInField()) {
       event.preventDefault();
       redo();
       return;
     }
-    if (
-      (event.metaKey || event.ctrlKey) &&
-      (event.code === "KeyA" || event.code === "KeyD") &&
-      !typingInField()
-    ) {
+    if (command && (key === "a" || key === "d") && !typingInField()) {
       event.preventDefault();
-      if (event.code === "KeyA") selectAll();
+      if (key === "a") selectAll();
       else if (editor.selection) {
         editor.selection = null;
         syncInspector();
@@ -1202,21 +1201,21 @@ export function bindInput() {
     }
 
     // As in Figma, ⌘\ hides both side panels for room to draw, and brings them back.
-    if ((event.metaKey || event.ctrlKey) && event.code === "Backslash") {
+    if (command && key === "\\") {
       event.preventDefault();
       toggleSidePanels();
       return;
     }
 
     // ⌘', as in Photoshop and Illustrator, shows or hides the grid.
-    if ((event.metaKey || event.ctrlKey) && event.code === "Quote") {
+    if (command && key === "'") {
       event.preventDefault();
       toggleGrid();
       showStatus("info", editor.grid ? "Grid shown" : "Grid hidden: things snap only to each other");
       return;
     }
 
-    if ((event.metaKey || event.ctrlKey) && event.code === "KeyG" && shortcutsReach()) {
+    if (command && key === "g" && shortcutsReach()) {
       event.preventDefault();
       if (event.shiftKey ? ungroupSelection() : groupSelection()) {
         syncInspector();
@@ -1224,15 +1223,10 @@ export function bindInput() {
       }
       return;
     }
-    // By the key's place rather than its character, which Shift changes.
-    if (
-      (event.metaKey || event.ctrlKey) &&
-      event.shiftKey &&
-      (event.code === "BracketRight" || event.code === "BracketLeft") &&
-      shortcutsReach()
-    ) {
+    // Shift turns the brackets into braces on most layouts.
+    if (command && event.shiftKey && "[]{}".includes(key) && shortcutsReach()) {
       event.preventDefault();
-      orderSelection(event.code === "BracketRight");
+      orderSelection(key === "]" || key === "}");
       return;
     }
     if (
@@ -1247,20 +1241,16 @@ export function bindInput() {
       event.preventDefault();
       editor.spaceHeld = true;
     }
-    if (
-      !shortcutsReach() ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.altKey
-    )
-      return;
+    // Option, or AltGr, is how many layouts type characters such as [, so it
+    // may be held for a character but not for a key such as an arrow.
+    if (!shortcutsReach() || command || (event.altKey && key.length !== 1)) return;
     if (event.key === "Escape") {
       // A held key repeats, which would answer the question it just asked.
       if (!event.repeat) escape();
       return;
     }
-    if (TOOL_KEYS[event.code] && !event.shiftKey) {
-      setTool(TOOL_KEYS[event.code]);
+    if (TOOL_KEYS[key] && !event.shiftKey) {
+      setTool(TOOL_KEYS[key]);
       render();
       return;
     }
@@ -1282,28 +1272,28 @@ export function bindInput() {
     }
     // X flips a selection with blocks in it, Shift+X upside down; props alone
     // flip where they stand.
-    if (event.code === "KeyX") {
+    if (key === "x") {
       if (!mirrorSelection(!event.shiftKey) && !event.shiftKey) toggleFlip();
       return;
     }
-    if (event.code === "KeyY") {
+    if (key === "y") {
       toggleGameArt();
       return;
     }
-    if (event.code === "KeyL") {
+    if (key === "l") {
       lockSelection();
       return;
     }
-    if (event.code === "KeyM") {
+    if (key === "m") {
       toggleMinimap();
       return;
     }
-    if (event.code === "KeyN") {
+    if (key === "n") {
       const snapping = setSnapping(!snappingOn());
       showStatus("info", snapping ? "Snapping on" : "Snapping off: N turns it back on");
       return;
     }
-    if (event.code === "KeyR") {
+    if (key === "r") {
       rotateSelection(event.shiftKey ? -ROTATE_STEP : ROTATE_STEP);
       return;
     }
@@ -1319,7 +1309,8 @@ export function bindInput() {
       zoomToActualSize();
       return;
     }
-    // By physical key, as Shift+2 types a different character on each layout.
+    // By the key's place, as Shift+2 types a different character on each
+    // layout, while the digit row is in the same place on all of them.
     if (event.shiftKey && event.code === "Digit2") {
       zoomToSelection();
       return;

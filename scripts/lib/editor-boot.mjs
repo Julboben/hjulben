@@ -59,7 +59,7 @@ let cameraX = 0,
 const world = (x, y) => ({ clientX: x - cameraX, clientY: y - cameraY });
 const key = (keyName, extra = {}) => {
   document.activeElement = canvas;
-  for (const handler of windowListeners.get('keydown') || []) handler({ key: keyName, code: '', preventDefault() {}, ...extra });
+  for (const handler of windowListeners.get('keydown') || []) handler({ key: keyName, code: '', preventDefault() {}, getModifierState: () => false, ...extra });
   runFrames();
 };
 // Mid-drag the JSON waits for the drag to end, so it is flushed first.
@@ -379,8 +379,14 @@ if (kind === 'water') {
   // A tool picked with its button keeps focus there, and the shortcuts still answer.
   toolButton('select').click();
   document.activeElement = toolButton('select');
-  for (const handler of windowListeners.get('keydown') || []) handler({ key: 'c', code: 'KeyC', preventDefault() {} });
+  for (const handler of windowListeners.get('keydown') || []) handler({ key: 'c', code: 'KeyC', preventDefault() {}, getModifierState: () => false });
   out.toolAfterButton = editorState.tool;
+  // A tool key goes by the letter on it: on a French keyboard A sits where a
+  // US one has Q, and a Russian one types no Latin letters at all.
+  for (const handler of windowListeners.get('keydown') || []) handler({ key: 'a', code: 'KeyQ', preventDefault() {}, getModifierState: () => false });
+  out.toolByLetter = [editorState.tool];
+  for (const handler of windowListeners.get('keydown') || []) handler({ key: 'с', code: 'KeyC', preventDefault() {}, getModifierState: () => false });
+  out.toolByLetter.push(editorState.tool);
   process.stdout.write(JSON.stringify(out));
   process.exit(0);
 }
@@ -1008,17 +1014,19 @@ if (kind === 'locks') {
   out.filterKey = document.activeElement === document.getElementById('objects-filter');
   document.activeElement = null;
   const workspace = document.querySelector('.workspace');
-  key('\\', { code: 'Backslash', metaKey: true });
+  // On a Danish Mac, \ is typed with Shift and Option on the 7.
+  key('\\', { code: 'Digit7', metaKey: true, shiftKey: true, altKey: true });
   out.panelsKey = [workspace.classList.contains('panels-hidden')];
-  key('\\', { code: 'Backslash', metaKey: true });
+  key('\\', { code: 'Digit7', metaKey: true, shiftKey: true, altKey: true });
   out.panelsKey.push(workspace.classList.contains('panels-hidden'));
 
-  // ⌘' hides the grid, and with it the snapping to it; again shows both.
+  // ⌘' hides the grid, and with it the snapping to it; again shows both. On
+  // a Danish keyboard ' sits where a US one has \, which hides the panels.
   const { snapGridSpacing } = await import('../../js/editor/state.js');
   const gridState = () => [editor.grid, document.getElementById('toggle-grid-label').textContent, snapGridSpacing() > 0];
-  key("'", { code: 'Quote', metaKey: true });
+  key("'", { code: 'Backslash', metaKey: true });
   out.gridKey = [gridState()];
-  key("'", { code: 'Quote', metaKey: true });
+  key("'", { code: 'Backslash', metaKey: true });
   out.gridKey.push(gridState());
 
   // With nothing selected the inspector holds the trail's own settings, named after it.

@@ -30,7 +30,7 @@ import { propThumbnail } from "./thumbnails.js";
 import { segmentSelects } from "./segmented.js";
 import { editingPreview, resetPreview, startEditingPreview, stopEditingPreview } from "./preview.js";
 import { bindToolbar } from "./toolbar.js";
-import { labelToolButtons, materialLabel, resolveToolKeyLabels, setTool } from "./tools.js";
+import { labelToolButtons, materialLabel, setTool } from "./tools.js";
 import {
   announceVersion,
   bindVersions,
@@ -115,10 +115,6 @@ document
   );
 
 labelToolButtons();
-// On a non-QWERTY keyboard the labels follow what is printed on the keys.
-resolveToolKeyLabels().then((changed) => {
-  if (changed) labelToolButtons();
-});
 
 $("trail-picker").addEventListener("change", (event) =>
   selectEntry(Number(event.target.value)),
