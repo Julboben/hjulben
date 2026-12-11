@@ -1,13 +1,10 @@
 {
   "name": "Wet Feet",
   "finish": {
-    "x": 2480,
-    "y": 280
+    "x": 3965,
+    "y": 195
   },
-  "description": "Shallow fords. The water drags on the wheels and slows the bike, so carry speed in and keep the throttle on all the way across. Each ford is wider than the last. If you stop in the middle, just ride on out: shallow water won't hurt you.",
-  "lesson": "Shallow fords that drag on the bike and slow it down.",
-  "alsoNew": "Reeds, lilies.",
-  "world": "Lakeland",
+  "description": "Shallow fords, and what their drag does to a ride. Water never wipes you out here, so every miss costs time, not the run.\n\n1. Two lily ponds to meet the water: carry speed in, keep the gas on. Apples 1 and 2 float over them.\n2. The stepping stones: three grassy islands in a wide ford. Wade the dips, or hop from stone to stone and keep your speed. Apple 3 hangs high over the dip after the middle stone, out of reach from the water: pop off that stone, easiest with speed carried over the first one. Miss it, ride back out onto the meadow and try again.\n3. The millpond: a kicker on its near bank, the mill's stone wall on the far side, too tall to ride up out of the water. Apple 4 hangs high over the pond, where only a jump that clears it goes: build speed on the meadow and jump the pond onto the far bank. Too slow and you land in the pond: turn around, ride out up the near bank, turn again with room for a run-up and try again.\n4. Past the mill, down into the last ford and straight up the bank out of it to the flower on the knoll. Hit the ford fast and keep the gas on, or lean forward and grind up from the water.\n\nOrder: 1, 2, 3, 4. Expert line: hop all three stones without touching the water and carry that speed straight into the millpond kicker. Lessons: drag eats your run-up, so build speed on dry ground; a ford is a soft place to land short.",
   "start": {
     "x": 90,
     "y": null,
@@ -21,8 +18,8 @@
         "id": "ground-outer",
         "nodes": [
           {
-            "id": "ground-0",
-            "x": -1000,
+            "id": "ground-outer-0",
+            "x": -1800,
             "y": 100,
             "mode": "corner",
             "in": null,
@@ -30,7 +27,7 @@
             "edge": "straight"
           },
           {
-            "id": "ground-1",
+            "id": "ground-outer-1",
             "x": -420,
             "y": 100,
             "mode": "smooth",
@@ -45,7 +42,7 @@
             "edge": "curve"
           },
           {
-            "id": "ground-2",
+            "id": "ground-outer-2",
             "x": -300,
             "y": 300,
             "mode": "smooth",
@@ -60,7 +57,7 @@
             "edge": "curve"
           },
           {
-            "id": "ground-3",
+            "id": "ground-outer-3",
             "x": 300,
             "y": 300,
             "mode": "smooth",
@@ -75,7 +72,7 @@
             "edge": "curve"
           },
           {
-            "id": "ground-4",
+            "id": "ground-outer-4",
             "x": 520,
             "y": 300,
             "mode": "independent",
@@ -90,7 +87,7 @@
             "edge": "curve"
           },
           {
-            "id": "ground-5",
+            "id": "ground-outer-5",
             "x": 560,
             "y": 322,
             "mode": "independent",
@@ -99,19 +96,19 @@
               314.3
             ],
             "out": [
-              593.1141525402513,
-              330.11003594552034
+              593.1142,
+              330.11
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-6",
+            "id": "ground-outer-6",
             "x": 660,
             "y": 322,
             "mode": "independent",
             "in": [
-              623.1141525402513,
-              330.11003594552034
+              623.1142,
+              330.11
             ],
             "out": [
               674,
@@ -120,7 +117,7 @@
             "edge": "curve"
           },
           {
-            "id": "ground-7",
+            "id": "ground-outer-7",
             "x": 700,
             "y": 300,
             "mode": "independent",
@@ -135,7 +132,7 @@
             "edge": "curve"
           },
           {
-            "id": "ground-8",
+            "id": "ground-outer-8",
             "x": 1100,
             "y": 300,
             "mode": "independent",
@@ -150,7 +147,7 @@
             "edge": "curve"
           },
           {
-            "id": "ground-9",
+            "id": "ground-outer-9",
             "x": 1140,
             "y": 322,
             "mode": "independent",
@@ -165,7 +162,7 @@
             "edge": "curve"
           },
           {
-            "id": "ground-10",
+            "id": "ground-outer-10",
             "x": 1320,
             "y": 322,
             "mode": "independent",
@@ -180,7 +177,7 @@
             "edge": "curve"
           },
           {
-            "id": "ground-11",
+            "id": "ground-outer-11",
             "x": 1360,
             "y": 300,
             "mode": "independent",
@@ -189,128 +186,383 @@
               307.7
             ],
             "out": [
-              1514,
+              1440,
               300
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-12",
-            "x": 1800,
+            "id": "ground-outer-12",
+            "x": 1550,
             "y": 300,
-            "mode": "independent",
+            "mode": "smooth",
             "in": [
-              1646,
+              1490,
               300
             ],
             "out": [
-              1814,
-              307.7
+              1575,
+              300
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-13",
-            "x": 1840,
+            "id": "ground-outer-13",
+            "x": 1600,
             "y": 322,
-            "mode": "independent",
+            "mode": "smooth",
             "in": [
-              1826,
-              314.3
+              1575,
+              322
             ],
             "out": [
-              1938,
+              1610,
               322
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-14",
-            "x": 2120,
+            "id": "ground-outer-14",
+            "x": 1608,
             "y": 322,
-            "mode": "independent",
+            "mode": "smooth",
             "in": [
-              2022,
+              1600,
               322
             ],
             "out": [
-              2134,
-              314.3
+              1649.4,
+              322
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-15",
-            "x": 2160,
+            "id": "ground-outer-15",
+            "x": 1700,
+            "y": 290,
+            "mode": "smooth",
+            "in": [
+              1658.6,
+              290
+            ],
+            "out": [
+              1741.4,
+              290
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ground-outer-16",
+            "x": 1792,
+            "y": 322,
+            "mode": "smooth",
+            "in": [
+              1750.6,
+              322
+            ],
+            "out": [
+              1800,
+              322
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ground-outer-17",
+            "x": 1805,
+            "y": 322,
+            "mode": "smooth",
+            "in": [
+              1797,
+              322
+            ],
+            "out": [
+              1847.75,
+              322
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ground-outer-18",
+            "x": 1900,
+            "y": 287,
+            "mode": "smooth",
+            "in": [
+              1857.25,
+              287
+            ],
+            "out": [
+              1942.75,
+              287
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ground-outer-19",
+            "x": 1995,
+            "y": 322,
+            "mode": "smooth",
+            "in": [
+              1952.25,
+              322
+            ],
+            "out": [
+              2003,
+              322
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ground-outer-20",
+            "x": 2007,
+            "y": 322,
+            "mode": "smooth",
+            "in": [
+              1999,
+              322
+            ],
+            "out": [
+              2046.6,
+              322
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ground-outer-21",
+            "x": 2095,
+            "y": 292,
+            "mode": "smooth",
+            "in": [
+              2055.4,
+              292
+            ],
+            "out": [
+              2134.6,
+              292
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ground-outer-22",
+            "x": 2183,
+            "y": 322,
+            "mode": "smooth",
+            "in": [
+              2143.4,
+              322
+            ],
+            "out": [
+              2191,
+              322
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ground-outer-23",
+            "x": 2225,
+            "y": 322,
+            "mode": "smooth",
+            "in": [
+              2215,
+              322
+            ],
+            "out": [
+              2265,
+              322
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ground-outer-24",
+            "x": 2310,
             "y": 300,
+            "mode": "smooth",
+            "in": [
+              2270,
+              300
+            ],
+            "out": [
+              2345,
+              300
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ground-outer-25",
+            "x": 2780,
+            "y": 300,
+            "mode": "smooth",
+            "in": [
+              2720,
+              300
+            ],
+            "out": [
+              2870,
+              300
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ground-outer-26",
+            "x": 2960,
+            "y": 244,
             "mode": "independent",
             "in": [
-              2146,
-              307.7
+              2924,
+              257
             ],
             "out": [
-              2244,
-              300
+              3010,
+              244
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-16",
-            "x": 2400,
-            "y": 300,
+            "id": "ground-outer-27",
+            "x": 3135,
+            "y": 355,
             "mode": "smooth",
             "in": [
-              2320,
-              300
+              3075,
+              355
             ],
             "out": [
-              2453.3333,
-              300
+              3155,
+              355
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-17",
-            "x": 2560,
-            "y": 300,
-            "mode": "smooth",
-            "in": [
-              2506.6667,
-              300
-            ],
-            "out": [
-              2600,
-              300
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "ground-18",
-            "x": 2680,
-            "y": 110,
-            "mode": "smooth",
-            "in": [
-              2640,
-              110
-            ],
-            "out": [
-              2820,
-              110
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "ground-19",
-            "x": 3100,
-            "y": 110,
+            "id": "ground-outer-28",
+            "x": 3230,
+            "y": 355,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "ground-20",
-            "x": 3100,
+            "id": "ground-outer-29",
+            "x": 3230,
+            "y": 286,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ground-outer-30",
+            "x": 3280,
+            "y": 294,
+            "mode": "independent",
+            "in": null,
+            "out": [
+              3340,
+              308
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ground-outer-31",
+            "x": 3480,
+            "y": 322,
+            "mode": "smooth",
+            "in": [
+              3400,
+              322
+            ],
+            "out": [
+              3498,
+              330
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ground-outer-32",
+            "x": 3520,
+            "y": 355,
+            "mode": "smooth",
+            "in": [
+              3508,
+              355
+            ],
+            "out": [
+              3540,
+              355
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ground-outer-33",
+            "x": 3700,
+            "y": 355,
+            "mode": "smooth",
+            "in": [
+              3670,
+              355
+            ],
+            "out": [
+              3760,
+              355
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ground-outer-34",
+            "x": 3880,
+            "y": 235,
+            "mode": "smooth",
+            "in": [
+              3830,
+              235
+            ],
+            "out": [
+              3920,
+              235
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ground-outer-35",
+            "x": 4080,
+            "y": 235,
+            "mode": "smooth",
+            "in": [
+              4040,
+              235
+            ],
+            "out": [
+              4140,
+              235
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ground-outer-36",
+            "x": 4220,
+            "y": 20,
+            "mode": "smooth",
+            "in": [
+              4200,
+              60
+            ],
+            "out": [
+              4340,
+              20
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ground-outer-37",
+            "x": 5400,
+            "y": 20,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ground-outer-38",
+            "x": 5400,
             "y": 1200,
             "mode": "corner",
             "in": null,
@@ -318,13 +570,939 @@
             "edge": "straight"
           },
           {
-            "id": "ground-21",
-            "x": -1000,
+            "id": "ground-outer-39",
+            "x": -1800,
             "y": 1200,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "mill-wall",
+      "material": "stone",
+      "outer": {
+        "id": "mill-wall-outer",
+        "nodes": [
+          {
+            "id": "mill-wall-outer-0",
+            "x": 3218,
+            "y": 282,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-wall-outer-1",
+            "x": 3280,
+            "y": 290,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-wall-outer-2",
+            "x": 3280,
+            "y": 385,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-wall-outer-3",
+            "x": 3228,
+            "y": 377,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-wall-outer-4",
+            "x": 3228,
+            "y": 293,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-wall-outer-5",
+            "x": 3218,
+            "y": 293,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "mill-house",
+      "material": "stone",
+      "layer": "back",
+      "group": "Watermill",
+      "outer": {
+        "id": "mill-house-outer",
+        "nodes": [
+          {
+            "id": "mill-house-outer-0",
+            "x": 3276,
+            "y": 206,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-house-outer-1",
+            "x": 3452,
+            "y": 206,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-house-outer-2",
+            "x": 3452,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-house-outer-3",
+            "x": 3276,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [
+        {
+          "id": "mill-house-cave0",
+          "nodes": [
+            {
+              "id": "mill-house-cave0-3",
+              "x": 3300,
+              "y": 250,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "mill-house-cave0-2",
+              "x": 3325,
+              "y": 250,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "mill-house-cave0-1",
+              "x": 3325,
+              "y": 225,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "mill-house-cave0-0",
+              "x": 3300,
+              "y": 225,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            }
+          ]
+        },
+        {
+          "id": "mill-house-cave1",
+          "nodes": [
+            {
+              "id": "mill-house-cave1-3",
+              "x": 3395,
+              "y": 250,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "mill-house-cave1-2",
+              "x": 3420,
+              "y": 250,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "mill-house-cave1-1",
+              "x": 3420,
+              "y": 225,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "mill-house-cave1-0",
+              "x": 3395,
+              "y": 225,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            }
+          ]
+        },
+        {
+          "id": "mill-house-cave2",
+          "nodes": [
+            {
+              "id": "mill-house-cave2-3",
+              "x": 3395,
+              "y": 282,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "mill-house-cave2-2",
+              "x": 3420,
+              "y": 282,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "mill-house-cave2-1",
+              "x": 3420,
+              "y": 260,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "mill-house-cave2-0",
+              "x": 3395,
+              "y": 260,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mill-glass-0",
+      "material": "glass",
+      "layer": "back",
+      "group": "Watermill",
+      "outer": {
+        "id": "mill-glass-0-outer",
+        "nodes": [
+          {
+            "id": "mill-glass-0-outer-0",
+            "x": 3300,
+            "y": 225,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-glass-0-outer-1",
+            "x": 3325,
+            "y": 225,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-glass-0-outer-2",
+            "x": 3325,
+            "y": 250,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-glass-0-outer-3",
+            "x": 3300,
+            "y": 250,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "mill-glass-1",
+      "material": "glass",
+      "layer": "back",
+      "group": "Watermill",
+      "outer": {
+        "id": "mill-glass-1-outer",
+        "nodes": [
+          {
+            "id": "mill-glass-1-outer-0",
+            "x": 3395,
+            "y": 225,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-glass-1-outer-1",
+            "x": 3420,
+            "y": 225,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-glass-1-outer-2",
+            "x": 3420,
+            "y": 250,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-glass-1-outer-3",
+            "x": 3395,
+            "y": 250,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "mill-glass-2",
+      "material": "glass",
+      "layer": "back",
+      "group": "Watermill",
+      "outer": {
+        "id": "mill-glass-2-outer",
+        "nodes": [
+          {
+            "id": "mill-glass-2-outer-0",
+            "x": 3395,
+            "y": 260,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-glass-2-outer-1",
+            "x": 3420,
+            "y": 260,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-glass-2-outer-2",
+            "x": 3420,
+            "y": 282,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-glass-2-outer-3",
+            "x": 3395,
+            "y": 282,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "mill-door",
+      "material": "wood",
+      "layer": "back",
+      "group": "Watermill",
+      "outer": {
+        "id": "mill-door-outer",
+        "nodes": [
+          {
+            "id": "mill-door-outer-0",
+            "x": 3346.2493,
+            "y": 265,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-door-outer-1",
+            "x": 3371.2493,
+            "y": 265,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-door-outer-2",
+            "x": 3371.2493,
+            "y": 313,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-door-outer-3",
+            "x": 3346.2493,
+            "y": 313,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "mill-roof",
+      "material": "wood",
+      "layer": "back",
+      "group": "Watermill",
+      "outer": {
+        "id": "mill-roof-outer",
+        "nodes": [
+          {
+            "id": "mill-roof-outer-0",
+            "x": 3262,
+            "y": 214,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-roof-outer-1",
+            "x": 3326,
+            "y": 138,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-roof-outer-2",
+            "x": 3404,
+            "y": 138,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-roof-outer-3",
+            "x": 3466,
+            "y": 214,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "mill-chimney",
+      "material": "brick",
+      "layer": "back",
+      "group": "Watermill",
+      "outer": {
+        "id": "mill-chimney-outer",
+        "nodes": [
+          {
+            "id": "mill-chimney-outer-0",
+            "x": 3410,
+            "y": 118,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-chimney-outer-1",
+            "x": 3426,
+            "y": 118,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-chimney-outer-2",
+            "x": 3426,
+            "y": 160,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-chimney-outer-3",
+            "x": 3410,
+            "y": 160,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "mill-wheel",
+      "material": "wood",
+      "layer": "back",
+      "group": "Watermill",
+      "outer": {
+        "id": "mill-wheel-outer",
+        "nodes": [
+          {
+            "id": "mill-wheel-outer-0",
+            "x": 3246,
+            "y": 312,
+            "mode": "smooth",
+            "in": [
+              3246,
+              285.4896
+            ],
+            "out": [
+              3246,
+              338.5104
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "mill-wheel-outer-1",
+            "x": 3198,
+            "y": 360,
+            "mode": "smooth",
+            "in": [
+              3224.5104,
+              360
+            ],
+            "out": [
+              3171.4896,
+              360
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "mill-wheel-outer-2",
+            "x": 3150,
+            "y": 312,
+            "mode": "smooth",
+            "in": [
+              3150,
+              338.5104
+            ],
+            "out": [
+              3150,
+              285.4896
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "mill-wheel-outer-3",
+            "x": 3198,
+            "y": 264,
+            "mode": "smooth",
+            "in": [
+              3171.4896,
+              264
+            ],
+            "out": [
+              3224.5104,
+              264
+            ],
+            "edge": "curve"
+          }
+        ]
+      },
+      "inner": [
+        {
+          "id": "mill-wheel-cave0",
+          "nodes": [
+            {
+              "id": "mill-wheel-cave0-3",
+              "x": 3198,
+              "y": 274,
+              "mode": "smooth",
+              "in": [
+                3218.9874,
+                274
+              ],
+              "out": [
+                3177.0126,
+                274
+              ],
+              "edge": "curve"
+            },
+            {
+              "id": "mill-wheel-cave0-2",
+              "x": 3160,
+              "y": 312,
+              "mode": "smooth",
+              "in": [
+                3160,
+                291.0126
+              ],
+              "out": [
+                3160,
+                332.9874
+              ],
+              "edge": "curve"
+            },
+            {
+              "id": "mill-wheel-cave0-1",
+              "x": 3198,
+              "y": 350,
+              "mode": "smooth",
+              "in": [
+                3177.0126,
+                350
+              ],
+              "out": [
+                3218.9874,
+                350
+              ],
+              "edge": "curve"
+            },
+            {
+              "id": "mill-wheel-cave0-0",
+              "x": 3236,
+              "y": 312,
+              "mode": "smooth",
+              "in": [
+                3236,
+                332.9874
+              ],
+              "out": [
+                3236,
+                291.0126
+              ],
+              "edge": "curve"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mill-spoke-0",
+      "material": "wood",
+      "layer": "back",
+      "group": "Watermill",
+      "outer": {
+        "id": "mill-spoke-0-outer",
+        "nodes": [
+          {
+            "id": "mill-spoke-0-outer-0",
+            "x": 3158,
+            "y": 309.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-spoke-0-outer-1",
+            "x": 3238,
+            "y": 309.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-spoke-0-outer-2",
+            "x": 3238,
+            "y": 314.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-spoke-0-outer-3",
+            "x": 3158,
+            "y": 314.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "mill-spoke-1",
+      "material": "wood",
+      "layer": "back",
+      "group": "Watermill",
+      "outer": {
+        "id": "mill-spoke-1-outer",
+        "nodes": [
+          {
+            "id": "mill-spoke-1-outer-0",
+            "x": 3171.5,
+            "y": 281.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-spoke-1-outer-1",
+            "x": 3228.1,
+            "y": 338.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-spoke-1-outer-2",
+            "x": 3224.5,
+            "y": 342.1,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-spoke-1-outer-3",
+            "x": 3167.9,
+            "y": 285.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "mill-spoke-2",
+      "material": "wood",
+      "layer": "back",
+      "group": "Watermill",
+      "outer": {
+        "id": "mill-spoke-2-outer",
+        "nodes": [
+          {
+            "id": "mill-spoke-2-outer-0",
+            "x": 3200.5,
+            "y": 272,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-spoke-2-outer-1",
+            "x": 3200.5,
+            "y": 352,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-spoke-2-outer-2",
+            "x": 3195.5,
+            "y": 352,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-spoke-2-outer-3",
+            "x": 3195.5,
+            "y": 272,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "mill-spoke-3",
+      "material": "wood",
+      "layer": "back",
+      "group": "Watermill",
+      "outer": {
+        "id": "mill-spoke-3-outer",
+        "nodes": [
+          {
+            "id": "mill-spoke-3-outer-0",
+            "x": 3228.1,
+            "y": 285.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-spoke-3-outer-1",
+            "x": 3171.5,
+            "y": 342.1,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-spoke-3-outer-2",
+            "x": 3167.9,
+            "y": 338.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mill-spoke-3-outer-3",
+            "x": 3224.5,
+            "y": 281.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "mill-hub",
+      "material": "stone",
+      "layer": "back",
+      "group": "Watermill",
+      "outer": {
+        "id": "mill-hub-outer",
+        "nodes": [
+          {
+            "id": "mill-hub-outer-0",
+            "x": 3205,
+            "y": 312,
+            "mode": "smooth",
+            "in": [
+              3205,
+              308.1339
+            ],
+            "out": [
+              3205,
+              315.8661
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "mill-hub-outer-1",
+            "x": 3198,
+            "y": 319,
+            "mode": "smooth",
+            "in": [
+              3201.8661,
+              319
+            ],
+            "out": [
+              3194.1339,
+              319
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "mill-hub-outer-2",
+            "x": 3191,
+            "y": 312,
+            "mode": "smooth",
+            "in": [
+              3191,
+              315.8661
+            ],
+            "out": [
+              3191,
+              308.1339
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "mill-hub-outer-3",
+            "x": 3198,
+            "y": 305,
+            "mode": "smooth",
+            "in": [
+              3194.1339,
+              305
+            ],
+            "out": [
+              3201.8661,
+              305
+            ],
+            "edge": "curve"
           }
         ]
       },
@@ -341,8 +1519,12 @@
       "y": 270
     },
     {
-      "x": 1980,
-      "y": 270
+      "x": 2000,
+      "y": 222
+    },
+    {
+      "x": 3085,
+      "y": 182
     }
   ],
   "props": [
@@ -363,13 +1545,6 @@
       "y": null,
       "type": "flowers",
       "layer": "front"
-    },
-    {
-      "x": 160,
-      "y": null,
-      "type": "sign",
-      "layer": "front",
-      "text": "FORD →"
     },
     {
       "x": 380,
@@ -438,43 +1613,97 @@
       "layer": "back"
     },
     {
+      "x": 371.4372475708907,
+      "y": 299.2998936923042,
+      "type": "ivy",
+      "layer": "back"
+    },
+    {
+      "x": 333.0661388055803,
+      "y": 300.4850005166206,
+      "type": "grass",
+      "layer": "front"
+    },
+    {
+      "x": 1440,
+      "y": null,
+      "type": "flowers",
+      "layer": "front"
+    },
+    {
       "x": 1500,
       "y": null,
       "type": "fence",
       "layer": "back"
     },
     {
-      "x": 1650,
-      "y": null,
-      "type": "tree",
-      "layer": "back"
-    },
-    {
-      "x": 1790,
+      "x": 1538,
       "y": null,
       "type": "reeds",
       "layer": "front"
     },
     {
-      "x": 1900,
+      "x": 1585,
       "y": 302,
       "type": "lily",
       "layer": "back"
     },
     {
-      "x": 1990,
+      "x": 1660,
+      "y": null,
+      "type": "reeds",
+      "layer": "back"
+    },
+    {
+      "x": 1700,
+      "y": null,
+      "type": "rock",
+      "layer": "back"
+    },
+    {
+      "x": 1799,
       "y": 302,
       "type": "lily",
       "layer": "back"
     },
     {
-      "x": 2050,
+      "x": 1880,
+      "y": null,
+      "type": "reeds",
+      "layer": "front"
+    },
+    {
+      "x": 1912,
+      "y": null,
+      "type": "boulder",
+      "layer": "back"
+    },
+    {
+      "x": 2001,
       "y": 302,
       "type": "lily",
       "layer": "back"
     },
     {
-      "x": 2170,
+      "x": 2090,
+      "y": null,
+      "type": "rock",
+      "layer": "back"
+    },
+    {
+      "x": 2140,
+      "y": null,
+      "type": "reeds",
+      "layer": "back"
+    },
+    {
+      "x": 2200,
+      "y": 302,
+      "type": "lily",
+      "layer": "back"
+    },
+    {
+      "x": 2236,
       "y": null,
       "type": "reeds",
       "layer": "front"
@@ -486,46 +1715,155 @@
       "layer": "back"
     },
     {
-      "x": 2560,
+      "x": 2390,
       "y": null,
       "type": "tree",
       "layer": "back"
     },
     {
-      "x": 2850,
+      "x": 2470,
+      "y": null,
+      "type": "grass",
+      "layer": "front"
+    },
+    {
+      "x": 2540,
+      "y": null,
+      "type": "flowers",
+      "layer": "front"
+    },
+    {
+      "x": 2600,
       "y": null,
       "type": "tree",
       "layer": "back"
     },
     {
-      "x": 2980,
+      "x": 2780,
       "y": null,
       "type": "bush",
       "layer": "back"
     },
     {
-      "x": 371.4372475708907,
-      "y": 299.2998936923042,
-      "type": "ivy",
+      "x": 2860,
+      "y": null,
+      "type": "grass",
+      "layer": "front"
+    },
+    {
+      "x": 3070,
+      "y": null,
+      "type": "reeds",
+      "layer": "front"
+    },
+    {
+      "x": 3090,
+      "y": 322,
+      "type": "lily",
       "layer": "back"
     },
     {
-      "x": 1683.6918877000203,
-      "y": 299.93998602670626,
+      "x": 3140,
+      "y": 322,
+      "type": "lily",
+      "layer": "back"
+    },
+    {
+      "x": 3432,
+      "y": 118,
+      "type": "smoke",
+      "layer": "back"
+    },
+    {
+      "x": 3405,
+      "y": null,
+      "type": "bush",
+      "layer": "back"
+    },
+    {
+      "x": 3440,
+      "y": null,
+      "type": "flowers",
+      "layer": "front"
+    },
+    {
+      "x": 3478,
+      "y": null,
+      "type": "reeds",
+      "layer": "front"
+    },
+    {
+      "x": 3560,
+      "y": 322,
+      "type": "lily",
+      "layer": "back"
+    },
+    {
+      "x": 3640,
+      "y": 322,
+      "type": "lily",
+      "layer": "back"
+    },
+    {
+      "x": 3700,
+      "y": null,
+      "type": "reeds",
+      "layer": "back"
+    },
+    {
+      "x": 3760,
+      "y": null,
+      "type": "reeds",
+      "layer": "front"
+    },
+    {
+      "x": 3850,
+      "y": null,
       "type": "grass",
       "layer": "front"
     },
     {
-      "x": 2526.2773462476252,
-      "y": 296.87818487954513,
-      "type": "grass",
+      "x": 3905,
+      "y": null,
+      "type": "tree",
+      "layer": "back"
+    },
+    {
+      "x": 4030,
+      "y": null,
+      "type": "bush",
+      "layer": "back"
+    },
+    {
+      "x": 4060,
+      "y": null,
+      "type": "flowers",
       "layer": "front"
     },
     {
-      "x": 333.0661388055803,
-      "y": 300.4850005166206,
-      "type": "grass",
-      "layer": "front"
+      "x": 4300,
+      "y": null,
+      "type": "tree",
+      "layer": "back"
+    },
+    {
+      "x": 4420,
+      "y": null,
+      "type": "bush",
+      "layer": "back"
+    },
+    {
+      "x": 4560,
+      "y": null,
+      "type": "tree",
+      "layer": "back"
+    },
+    {
+      "x": 1834.7990699894772,
+      "y": 301.16508432686663,
+      "type": "duck",
+      "layer": "back",
+      "flip": true
     }
   ],
   "spikes": [],
@@ -543,10 +1881,22 @@
       "depth": 45.19591141747219
     },
     {
-      "x": 1800,
+      "x": 1540,
       "y": 302,
-      "width": 360,
+      "width": 780,
       "depth": 20
+    },
+    {
+      "x": 2960,
+      "y": 322,
+      "width": 280,
+      "depth": 33
+    },
+    {
+      "x": 3450,
+      "y": 322,
+      "width": 360,
+      "depth": 33
     }
   ],
   "weather": {
@@ -560,9 +1910,12 @@
     "windDirection": "left"
   },
   "timeOfDay": 7,
+  "lesson": "Shallow fords that drag on the bike and slow it down: carry speed through them, hop across them, and build your run-up on dry ground.",
+  "alsoNew": "Reeds, lilies, a watermill on its millpond.",
+  "world": "Lakeland",
   "medals": {
-    "gold": 11,
-    "silver": 14,
-    "bronze": 19
+    "gold": 15,
+    "silver": 19.5,
+    "bronze": 26
   }
 }
