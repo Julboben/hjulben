@@ -253,10 +253,14 @@ export function deleteBrowserTrail(key) {
 export const devServerWritable = devServerMark === DEV_SERVER_WRITABLE;
 
 async function devRequest(method, file, body) {
+  // The offline cache keeps the editor working after the dev server stops,
+  // and the request then fails with the browser's own, vaguer message.
   const response = await fetch(new URL(`../api/trails/${file}`, import.meta.url), {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined
+  }).catch(() => {
+    throw new Error('the dev server isn’t running. Start it with npm run dev and try again.');
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error || `Request failed with ${response.status}`);

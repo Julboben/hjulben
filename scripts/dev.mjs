@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { mkdir, readFile, stat, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { DEV_SERVER_HEADER, DEV_SERVER_READ_ONLY, DEV_SERVER_WRITABLE } from '../js/dev-server.js';
+import { DEV_SERVER_HEADER, DEV_SERVER_PING, DEV_SERVER_READ_ONLY, DEV_SERVER_WRITABLE } from '../js/dev-server.js';
 import { RIDE_VERSION, simulateRun } from '../js/ride.js';
 import { decodeInputs } from '../js/replay-codec.js';
 import { validRows } from '../netlify/lib/verify-run.mjs';
@@ -155,6 +155,9 @@ const server = http.createServer(async (request, response) => {
   try {
     const { pathname } = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
     const hostname = (request.headers.host || '').replace(/:\d+$/, '');
+    // Before the API's checks: a phone on the network asks too, and is told
+    // the server is running even though it may not write.
+    if (pathname === DEV_SERVER_PING) { response.writeHead(204, { 'Cache-Control': 'no-store', ...devServerHeader(hostname) }); return response.end(); }
     if (pathname.startsWith('/api/')) {
       if (!LOCAL_HOSTS.includes(hostname)) return sendJson(response, 403, { error: 'The trail API only accepts local requests.' });
       // A page on another site can't be allowed to write trail files or

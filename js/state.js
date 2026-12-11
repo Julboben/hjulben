@@ -3,6 +3,7 @@
 // ride and the state machine; the menu changes saves and preferences.
 import { trails, officialTrailEntries, bonusTrailEntries, customTrailEntries } from './trails.js';
 import { trailHash } from './trail-hash.js';
+import { isDevHost } from './dev-server.js';
 import { DEFAULT_LOOK, LOOK_ITEMS, RECORD_LOOK, lookItem, ownedLook, ownsWith, recordLook } from './cosmetics.js';
 import { lookUnlock, trailUnlock, unlockStatus } from './unlocks.js';
 import { achievement, hasAchievement, statProgressText } from './achievements.js';
@@ -152,12 +153,6 @@ export function currentTrailEntry() {
 export const debugMode = () =>
   isDevHost(globalThis.location?.hostname ?? '') &&
   new URLSearchParams(globalThis.location?.search ?? '').get('debug') === '1';
-
-/** This computer, or a private network address such as a phone testing over Wi-Fi. */
-const isDevHost = host =>
-  ['localhost', '127.0.0.1', '[::1]'].includes(host) ||
-  (/^\d+\.\d+\.\d+\.\d+$/.test(host) && /^(10|127)\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\./.test(host)) ||
-  host.endsWith('.local');
 
 /**
  * The furthest official trail a save has open, by its place in the career.

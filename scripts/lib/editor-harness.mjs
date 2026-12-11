@@ -237,6 +237,8 @@ export function installGlobals() {
     removeItem(key) { this.store.delete(key); },
   });
   set('navigator', { userAgent: 'node' });
+  // A public address, as players have, where the dev server badge is never made.
+  set('location', { hostname: 'example.com', href: 'https://example.com/editor.html', origin: 'https://example.com', search: '', hash: '' });
   // No device here: every media query is unmatched and never changes.
   set('matchMedia', () => ({ matches: false, addEventListener() {} }));
   set('ResizeObserver', class { observe() {} disconnect() {} unobserve() {} });
