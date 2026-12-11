@@ -2,6 +2,29 @@
 
 Player-facing release notes. The game shows them under **What's new**, and each GitHub Release uses its section.
 
+## 0.8.5 — 2026-12-11
+
+### New
+- Trails has Official, Bonus and Custom tabs, and the career is grouped by world, with how many trails you've finished and nisse you've found in each.
+- Ranked by records, each rider has a strip of gold marks for the trails they hold the record on. Point at one, or slide a finger along them, to see which trail it is, and pick it to open its leaderboard.
+- An idling engine puffs wisps of smoke from the exhaust, more often as you rev it.
+
+### Improved
+- The rider now rises off the seat in the air, sinks into heavy landings and slides back when braking.
+- The motocross helmet has a goggle strap around the back.
+- The Garage hides the colours when there's nothing to colour, such as No helmet, and says "Fixed colours" for gear that comes in one look. The Trailing slot is now called Behind.
+- Tapping a locked colour in the Garage says what unlocks it, as tapping a locked style does.
+- The finish is called the finish flower everywhere, and How to play says to lean forward on climbs.
+- Wet Feet is longer and harder: hop stepping stones across a wide ford, jump the millpond by the watermill, and climb straight out of the last ford to the flower.
+- In the editor, undo and redo name props as the prop list does ("added flowers", "added Coda"), warnings stay up longer, and "play test" is spelt "playtest" throughout.
+
+### Fixed
+- The full-face helmet is outlined at the front of its visor and chin bar too.
+- The game added to an iPhone's Home Screen fills the whole screen, without a dark band at the bottom.
+- The rider no longer flickers up and down on the bike when the suspension sits between two positions.
+- Proving Ground I's last pit board says T06.
+- In the editor, shortcuts follow your keyboard's layout: ⌘' shows the grid on a Danish keyboard, and keys typed with Option, such as [ and ], work too.
+
 ## 0.8.4 — 2026-12-07
 
 ### New
