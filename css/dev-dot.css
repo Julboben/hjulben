@@ -1,0 +1,39 @@
+/* The dev server dot (js/dev-dot.js), in the bottom right corner of the game
+   and of the editor's canvas on a developer's own machine. It is small
+   enough to sit in the same place on every screen without covering anything
+   that matters, in the menu and during a ride alike. */
+
+.dev-dot {
+    position: absolute;
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 1000;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    /* A ring in the frame's colour keeps it readable on the scene too. */
+    box-shadow: 0 0 0 2px var(--color-shell);
+
+    &[data-state="on"] {
+        background: var(--color-green);
+    }
+
+    &[data-state="read-only"] {
+        background: var(--color-text-muted);
+    }
+
+    &[data-state="off"] {
+        background: var(--color-accent);
+        animation: dev-dot-blink 1.2s steps(1) infinite;
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+        }
+    }
+}
+
+@keyframes dev-dot-blink {
+    50% {
+        opacity: 0.25;
+    }
+}

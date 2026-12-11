@@ -57,7 +57,7 @@ import {
   zoomAtCenter,
 } from "./view.js";
 import { bindZoomMenu } from "./zoom-menu.js";
-import { showDevBadge } from "../dev-badge.js";
+import { showDevDot } from "../dev-dot.js";
 
 editor.trailIndex = storedTrailIndex();
 
@@ -116,7 +116,7 @@ document
   );
 
 labelToolButtons();
-showDevBadge($("canvas-wrap"), "edits stay in this browser");
+showDevDot($("canvas-wrap"), "edits stay in this browser until you run npm run dev");
 
 $("trail-picker").addEventListener("change", (event) =>
   selectEntry(Number(event.target.value)),

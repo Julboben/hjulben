@@ -1,10 +1,12 @@
 // @ts-check
-// A badge in the corner of the game's menu and the editor, on a developer's
-// own machine or network, saying whether the dev server (npm run dev) is
-// running now. The offline cache serves the game just the same after the
-// server stops, and then trails can't be saved to their files, so the badge
-// asks the server itself every few seconds rather than trusting how the page
-// was loaded. Players never see it: it is never made on a public address.
+// A dot in the corner of the game and the editor, on a developer's own
+// machine or network, saying whether the dev server (npm run dev) is running
+// now: green when it is, grey when it is but this device may not save
+// through it, and blinking orange when it isn't. Hovering it says so in
+// words. The offline cache serves the game just the same after the server
+// stops, and then trails can't be saved to their files, so the dot asks the
+// server itself every few seconds rather than trusting how the page was
+// loaded. Players never see it: it is never made on a public address.
 import { DEV_SERVER_HEADER, DEV_SERVER_PING, DEV_SERVER_WRITABLE, isDevHost } from './dev-server.js';
 
 const PING_EVERY_MS = 5000;
@@ -12,16 +14,16 @@ const PING_EVERY_MS = 5000;
 /** @typedef {'on' | 'read-only' | 'off' | null} DevServerState */
 
 /**
- * Shows the badge in the corner of a container, and keeps it up to date
- * while the page is visible.
+ * Shows the dot in the corner of a container, and keeps it up to date while
+ * the page is visible.
  * @param {HTMLElement} container
  * @param {string} offNote What a stopped server means on this page.
  */
-export function showDevBadge(container, offNote) {
+export function showDevDot(container, offNote) {
   if (!isDevHost(window.location.hostname)) return;
-  const badge = document.createElement('div');
-  badge.className = 'dev-badge';
-  badge.setAttribute('role', 'status');
+  const dot = document.createElement('div');
+  dot.className = 'dev-dot';
+  dot.setAttribute('role', 'img');
   /** @type {DevServerState} */
   let state = null;
 
@@ -31,14 +33,16 @@ export function showDevBadge(container, offNote) {
     state = next;
     // Another server on this machine, such as one serving a build of the
     // site, answers without the header: there is no dev server to speak of.
-    if (!next) return badge.remove();
-    badge.dataset.state = next;
-    const dot = document.createElement('i');
-    const label = { on: 'Dev', 'read-only': 'Dev · read-only', off: 'Dev server off' }[next];
-    const note = document.createElement('small');
-    note.textContent = offNote;
-    badge.replaceChildren(dot, label, ...(next === 'off' ? [note] : []));
-    if (!badge.isConnected) container.append(badge);
+    if (!next) return dot.remove();
+    dot.dataset.state = next;
+    const text = {
+      on: 'Dev server running',
+      'read-only': 'Dev server running, but trails can only be saved on the computer running it',
+      off: `Dev server off: ${offNote}`,
+    }[next];
+    dot.title = text;
+    dot.setAttribute('aria-label', text);
+    if (!dot.isConnected) container.append(dot);
   };
 
   const ping = async () => {

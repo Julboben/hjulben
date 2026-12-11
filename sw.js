@@ -6,10 +6,10 @@
 // reload it can't skip (see update-prompt.js): files it loads after that come
 // from the new release, so it can't safely keep running the old one. Trail files and anything
 // else are network-first, and kept so the game also starts offline.
-const CACHE = 'hjulben-10247ff1';
+const CACHE = 'hjulben-87e08421';
 const CORE = [
   './',
-  './css/dev-badge.css',
+  './css/dev-dot.css',
   './css/editor.css',
   './css/game.css',
   './css/icons.css',
@@ -45,7 +45,7 @@ const CORE = [
   './js/debug-hud.js',
   './js/desert-props.js',
   './js/det-math.js',
-  './js/dev-badge.js',
+  './js/dev-dot.js',
   './js/dev-server.js',
   './js/drawing.js',
   './js/dungeon-props.js',
