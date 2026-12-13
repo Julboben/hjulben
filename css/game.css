@@ -377,6 +377,52 @@ canvas {
         color: var(--color-behind);
     }
 }
+/* Who the ghost is and their time, under the apple count while the rider
+   waits at the line, with the crown in gold for the world's best. It fades
+   as they set off, or a couple of seconds after a ghost that arrives
+   mid-run, so the HUD is back to its two pills. Its height is fixed, as the
+   crown is shorter than the ghost. */
+.apple-pill {
+    position: relative;
+}
+.ghost-label {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    max-width: 200px;
+    height: 20px;
+    padding: 0 7px 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 6px;
+    background: var(--color-hud-label);
+    color: var(--color-scene-text);
+    font-size: var(--text-sm);
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    & [data-icon] {
+        --px: 1.5px;
+        color: var(--color-hud-icon);
+    }
+    &[data-kind="world"] [data-icon] {
+        color: var(--color-medal-gold);
+    }
+    &.gone {
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity 0.5s ease-out,
+            visibility 0s 0.5s;
+    }
+}
+.ghost-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ghost-time {
+    color: var(--color-hud-text-soft);
+}
 /* What is playing back, just above the trail name. */
 .replay-label {
     position: absolute;
@@ -4793,6 +4839,7 @@ kbd {
 .pixel-ui {
     & .viewport,
     & .hud-pill,
+    & .ghost-label,
     & .toast,
     & .modal,
     & .control-area,

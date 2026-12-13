@@ -402,7 +402,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     input.setBindings(preferences.bindings);
     syncInteractKey();
     syncButtonShortcuts();
-    if (ghostMode() === 'off' && ghost?.kind !== 'rival') ghost = null;
+    if (ghostMode() === 'off' && ghost?.kind !== 'rival') { ghost = null; overlay.setGhost(null); }
     syncHeadlight();
   }
 
@@ -593,6 +593,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
       if (ghost && ghost.data.time <= world.time) return;
       // Steps the ghost would already have taken alongside the player.
       useGhost(trail, world, 'world', ride.started ? recorded.length - startStep : 0);
+      overlay.setGhost(ghostLabel(), ride.started);
     });
   }
 
@@ -606,6 +607,11 @@ export function startGame({ shared = null, challenge = null } = {}) {
     const lead = Math.min(data.startStep + catchUp, inputs.length);
     for (let index = 0; index < lead; index++) stepRide(ride, inputs[index]);
     ghost = { ride, inputs, index: lead, data, look, kind };
+  }
+
+  /** Which ghost rides along, who rode it and their time, for the HUD. */
+  function ghostLabel() {
+    return ghost && { kind: ghost.kind, name: ghost.data.name ?? null, time: ghost.data.time };
   }
 
   /** Whether the ghost is still on its way to the finish, with inputs left to play. */
@@ -643,6 +649,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     overlay.setDirection(ride.facing);
     overlay.setTrail(trail.name, marker, ride.apples.length, trail.medals);
     overlay.setReplay(replay?.name ?? null);
+    overlay.setGhost(ghostLabel());
     overlay.setTimer(0);
   }
 
@@ -1036,7 +1043,6 @@ export function startGame({ shared = null, challenge = null } = {}) {
     }
     rival = { key, name, data };
     startFresh();
-    overlay.toast('Racing ' + name + '’s ghost', 3000);
   }
 
   /**
@@ -1096,7 +1102,6 @@ export function startGame({ shared = null, challenge = null } = {}) {
     // the menu offers to resume it.
     session.rideSaveId = session.saveGame?.createdAt ?? null;
     startSelectedTrail(() => (official ? loadTrail(index) : loadBonusTrail(index)), official);
-    overlay.toast('Racing ' + name + '’s ghost', 3000);
   }
 
   /** The game's own address, which links to it start from. */
@@ -1556,6 +1561,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
           idleSmokeTimer = nextSmokeDelay(IDLE_SMOKE_INTERVAL);
         }
         if (kick !== null) kick = ride.started || kick + dt >= KICK_SECONDS ? null : kick + dt;
+        if (ride.started) overlay.setOff();
         // Idling, at the line or standing on the ground, the running engine
         // puffs wisps of smoke, more often as the rider revs it.
         const idling = state === 'running' && (kick === null || kick >= KICK_CATCHES) &&

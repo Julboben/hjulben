@@ -6,8 +6,9 @@
 // the trails' thumbnails, drawn ahead, the previews drawn in the game,
 // which wait until their screen opens, the flights between the backdrop and
 // the ride (Continue and Resume ride into it, and Escape out of a ride the
-// rider has set off on), the trail Continue leads to, the rewind a restart
-// plays (see test-rewind.mjs for its recorder), where the Garage keeps its
+// rider has set off on), the trail Continue leads to, the ghost's label
+// that waits there until the rider sets off, the rewind a restart plays
+// (see test-rewind.mjs for its recorder), where the Garage keeps its
 // buttons, the medal times on the trail cards, and riding a trail from its
 // board.
 //
@@ -173,11 +174,17 @@ check('phone: Back brings them back', phone.back === 'home' && phone.homeAgain, 
 
 // --- Continue: flying from the backdrop into the ride ------------------------
 // The rider has seen How to play, so Continue starts their next trail, the
-// one the backdrop shows.
+// one the backdrop shows. They have a best run there, which rides along as
+// their ghost.
 await evaluate(`(async () => {
-  const storage = await import('/js/storage.js');
+  const storage = await import('/js/storage.js'), state = await import('/js/state.js'), { RIDE_VERSION } = await import('/js/ride.js');
   storage.saveSeenHowTo();
+  storage.saveGhost(state.trailKey(state.currentTrailEntry()), { time: 42.5, splits: [], startStep: 0, seed: 1, inputs: [], physics: RIDE_VERSION });
 })()`);
+/** The ghost's label under the apple count, as shown. */
+const GHOST_LABEL = `
+  const label = document.getElementById('ghost-label');
+  const ghostLabel = { shown: !label.hidden && getComputedStyle(label).visibility === 'visible', text: label.textContent.replace(/\\s+/g, ' ').trim() };`;
 await load(1280, 800, 2);
 await evaluate(PAGE_HELPERS);
 // Picked while the page is still hidden as it loads, Continue takes the focus
@@ -190,6 +197,9 @@ const flight = await page(`
   for (let i = 0; i < 180 && !screen.hidden; i++) await t.frames(1);
   return { flying, landed: screen.hidden, riding: !game.classList.contains('menu-open'), arrived: 'arrived' in game.dataset };`);
 check('Continue flies from the backdrop into the ride', flight.flying && flight.landed && flight.riding && flight.arrived, JSON.stringify(flight));
+const waitingGhost = await page(`${GHOST_LABEL}
+  return { ...ghostLabel, said: document.getElementById('announcer').textContent };`);
+check('the ghost\'s label names it and its time before the rider sets off, and is read out', waitingGhost.shown && waitingGhost.text === 'You 0:42.5' && waitingGhost.said === 'Racing your best, 0:42.5.', JSON.stringify(waitingGhost));
 // Before the rider sets off there is nothing to resume: Escape flies out to
 // the menu with Continue and the trail moving behind it, and Escape again
 // flies back into the ride waiting there.
@@ -217,6 +227,12 @@ await page(`
   game.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp', key: 'ArrowUp', bubbles: true }));
   for (let i = 0; i < 120 && !session.ride.started; i++) await t.frames(1);
   window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowUp', key: 'ArrowUp' }));`);
+// The fade takes half a second, which a busy machine draws in fewer frames.
+const setOffGhost = await page(`
+  const fading = document.getElementById('ghost-label');
+  for (let i = 0; i < 120 && getComputedStyle(fading).visibility === 'visible'; i++) await t.frames(1);${GHOST_LABEL}
+  return ghostLabel;`);
+check('and fades once they set off', !setOffGhost.shown, JSON.stringify(setOffGhost));
 // Escape mid-ride opens the menu at once, usable, while the backdrop flies
 // out of the ride behind it, which holds still there.
 const reopened = await page(`
@@ -302,6 +318,9 @@ const rewound = await page(`${RIDE_AND_RESTART}
   for (let i = 0; i < 120 && 'rewinding' in game.dataset; i++) await t.frames(1);
   return { rewinding, seconds: (performance.now() - start) / 1000, back: !('rewinding' in game.dataset), elapsed: session.ride.elapsed, state: session.state };`);
 check('R rewinds a run to the start', rewound.rewinding && rewound.back && rewound.seconds > 0.35 && rewound.elapsed === 0 && rewound.state === 'running', JSON.stringify(rewound));
+const restartedGhost = await page(`${GHOST_LABEL}
+  return ghostLabel;`);
+check('and the ghost\'s label is back for the new run', restartedGhost.shown && restartedGhost.text === 'You 0:42.5', JSON.stringify(restartedGhost));
 // Losing the focus during a rewind skips to the new run, which waits paused.
 const blurred = await page(`${RIDE_AND_RESTART}
   await t.frames(3);

@@ -151,6 +151,8 @@
     --color-hud-border: #ffffff24;
     --color-hud-divider: light-dark(#0000001a, #ffffff1a);
     --color-hud-icon: #d8ebcb;
+    /* A quieter backing than the pills', for a label under them */
+    --color-hud-label: #17201e99;
     --color-hud-text-soft: #f4f2e9a6;
     --color-hud-button: #182321d9;
     --color-hud-button-phone: #101b1aee;

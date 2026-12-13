@@ -76,6 +76,9 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     toastUntil = 0,
     splitUntil = 0,
     achievementUntil = 0;
+  // When the ghost's label fades: Infinity while it waits for the rider to
+  // set off, 0 when nothing is due.
+  let ghostFadeAt = 0;
   /** @type {{ label: string, name: string, blurb: string, icon: string, opens: string }[]} cards waiting for their turn on screen */
   const achievementQueue = [];
 
@@ -103,6 +106,38 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     const label = $("replay-label");
     label.hidden = !name;
     label.textContent = name ? "Replay · " + name : "";
+  }
+
+  /**
+   * Names the ghost being raced under the apple count, or clears it for none:
+   * "You" for the player's own best, and the crown for the world's. The label
+   * stays until the rider sets off; one for a ghost that arrives when they
+   * already have stays a moment, then fades. It is read aloud once.
+   * @param {{ kind: "own" | "world" | "rival", name: string | null, time: number } | null} ghost
+   */
+  function setGhost(ghost, riding = false) {
+    const label = $("ghost-label");
+    label.hidden = !ghost;
+    label.classList.remove("gone");
+    ghostFadeAt = !ghost ? 0 : riding ? performance.now() + 2000 : Infinity;
+    if (!ghost) return;
+    const time = timeText(ghost.time);
+    label.dataset.kind = ghost.kind;
+    $("ghost-icon").dataset.icon = ghost.kind === "world" ? "crown" : "ghost";
+    $("ghost-name").textContent = ghost.kind === "own" ? "You" : riderName(ghost.name);
+    $("ghost-time").textContent = time;
+    announce(ghost.kind === "own" ? "Racing your best, " + time + "."
+      : (ghost.kind === "world" ? "Racing the world best, " : "Racing ") + riderName(ghost.name) + ", " + time + ".");
+  }
+
+  /** The rider has set off, so the ghost's label, if still waiting for that, fades. */
+  function setOff() {
+    if (ghostFadeAt === Infinity) fadeGhost();
+  }
+
+  function fadeGhost() {
+    ghostFadeAt = 0;
+    $("ghost-label").classList.add("gone");
   }
 
   function setApples(collected, total) {
@@ -244,6 +279,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   function tick(now) {
     if (toastUntil && now > toastUntil) clearToast();
     if (achievementUntil && now > achievementUntil) nextAchievement(now);
+    if (ghostFadeAt && now > ghostFadeAt) fadeGhost();
     if (splitUntil && now > splitUntil) {
       splitUntil = 0;
       syncTimerDetail();
@@ -701,6 +737,8 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   return {
     setTrail,
     setReplay,
+    setGhost,
+    setOff,
     setApples,
     setTimer,
     toast,
