@@ -2809,19 +2809,30 @@ button[aria-busy="true"]:disabled {
     }
 }
 
-/* At Christmas the title wears a nissehue tilted onto its H (see christmas.js).
-   It scales with the title, its pixels three fifths of the title's blocks,
-   and casts the title's shadow. */
+/* At Christmas the title wears a nissehue tilted onto its H, with lights
+   strung under its letters (see christmas.js). Both scale with the title:
+   the hat's pixels are three fifths of the title's blocks, the lights' two
+   fifths. The hat casts the title's shadow; the lights hang in the gap above
+   the version line, measured from the middle of the line, where the letters
+   sit whatever its height. */
 #menu-title {
     position: relative;
 }
+.menu-title-hat,
+.menu-title-lights {
+    position: absolute;
+    pointer-events: none;
+}
 .menu-title-hat {
     --px: calc(1em * 0.6 / 18.6667);
-    position: absolute;
     top: calc(var(--px) * -4);
     left: calc(var(--px) * -2);
     filter: drop-shadow(var(--shadow-pixel));
-    pointer-events: none;
+}
+.menu-title-lights {
+    --px: calc(1em * 0.4 / 18.6667);
+    top: calc(50% + var(--px) * 13.25);
+    left: calc(var(--px) * -3);
 }
 .menu-logo {
     --px: 4px;

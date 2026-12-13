@@ -126,7 +126,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
   let pendingSaveSlot = 0;
   $('app-version').textContent = 'v' + VERSION;
-  $('menu-title-hat').hidden = !isChristmas();
+  $('menu-title-hat').hidden = $('menu-title-lights').hidden = !isChristmas();
   let leaderboardTrail = 0;
   /** @type {import('../online-leaderboard.js').RankingSort} */
   let rankingSort = 'points';
