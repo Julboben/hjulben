@@ -2503,6 +2503,13 @@ button[aria-busy="true"]:disabled {
             font-size: calc(var(--font-display-step) * 1.5);
         }
     }
+    /* The title's fireworks would be specks at its smallest, and run off the
+       top of the screen. */
+    & .menu-title-fireworks {
+        @media (max-height: 500px) {
+            display: none;
+        }
+    }
     @media (max-width: 520px) {
         grid-template-columns: 96px 1fr;
         gap: 14px;
@@ -2549,7 +2556,8 @@ button[aria-busy="true"]:disabled {
                 font-size: calc(var(--font-display-step) * 1.5);
                 line-height: 1;
             }
-            & .app-version {
+            & .app-version,
+            & .menu-title-fireworks {
                 display: none;
             }
             /* Phones keep the wheel and give the width to the screen's title. */
@@ -2810,16 +2818,21 @@ button[aria-busy="true"]:disabled {
 }
 
 /* At Christmas the title wears a nissehue tilted onto its H, with lights
-   strung under its letters (see christmas.js). Both scale with the title:
-   the hat's pixels are three fifths of the title's blocks, the lights' two
-   fifths. The hat casts the title's shadow; the lights hang in the gap above
-   the version line, measured from the middle of the line, where the letters
-   sit whatever its height. */
+   strung under its letters, and over New Year fireworks burst over it (see
+   holidays.js). All scale with the title: the hat's pixels are three fifths
+   of the title's blocks, the lights' two fifths and the fireworks' half. The
+   hat casts the title's shadow; the lights hang in the gap above the version
+   line, measured from the middle of the line, where the letters sit whatever
+   its height. The fireworks go off behind the letters, so the title is
+   isolated to keep them in front of the menu's background, and reach three
+   blocks over the title's box, about as high as the hat. */
 #menu-title {
     position: relative;
+    isolation: isolate;
 }
 .menu-title-hat,
-.menu-title-lights {
+.menu-title-lights,
+.menu-title-fireworks {
     position: absolute;
     pointer-events: none;
 }
@@ -2833,6 +2846,12 @@ button[aria-busy="true"]:disabled {
     --px: calc(1em * 0.4 / 18.6667);
     top: calc(50% + var(--px) * 13.25);
     left: calc(var(--px) * -3);
+}
+.menu-title-fireworks {
+    --px: calc(1em * 0.5 / 18.6667);
+    z-index: -1;
+    top: calc(50% - var(--px) * 24.6667);
+    left: calc(var(--px) * -2);
 }
 .menu-logo {
     --px: 4px;

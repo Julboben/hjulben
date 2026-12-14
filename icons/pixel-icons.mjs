@@ -13,6 +13,73 @@
 // `mirror` flips another icon left to right; `rotate` turns it a quarter turn
 // clockwise `turns` times.
 
+// The frames of the title's New Year fireworks, worked out rather than drawn
+// by hand: four rockets go up from behind the letters one after another, each
+// bursting into streaks that sag and fade. Their pixels are half the title's
+// blocks, and row 0 is three blocks above the title's box. Each rocket takes
+// nine of the twenty frames, three rising and six bursting, and leaves on its
+// `start` frame, timed so the first frame, which reduced motion holds, shows
+// the gold burst full open and the blue one fading.
+function fireworksFrames() {
+  const width = 112, height = 32, frameCount = 20, size = 1.4, streaks = 12;
+  // Each colour's letters in the palette: main, light, dim.
+  const colours = { gold: 'yio', red: 'rae', blue: 'bcu', green: 'gjn' };
+  const rockets = [
+    { x: 26, y: 6, colour: 'gold', start: 15 },
+    { x: 72, y: 5, colour: 'red', start: 3 },
+    { x: 92, y: 7, colour: 'blue', start: 14 },
+    { x: 46, y: 5, colour: 'green', start: 8 },
+  ];
+  return Array.from({ length: frameCount }, (_, frame) => {
+    const rows = Array.from({ length: height }, () => Array(width).fill('.'));
+    const put = (x, y, pixel) => {
+      if (x >= 0 && x < width && y >= 0 && y < height) rows[y][x] = pixel;
+    };
+    const angle = i => (i / streaks) * Math.PI * 2 + Math.PI / streaks;
+    // Sparks in a ring, squashed a little, sunk `drop` rows; `skip` leaves
+    // out every skip-th one as they go out.
+    const ring = (cx, cy, r, count, pixel, drop = 0, skip = 0) => {
+      for (let i = 0; i < count; i++) {
+        if (skip && i % skip === 0) continue;
+        const a = (i / count) * Math.PI * 2 + Math.PI / count;
+        put(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r * 0.9) + drop, pixel);
+      }
+    };
+    // Streaks from r0 out to r1, the inner half in one colour and the outer
+    // in another, their tips sagging `drop` rows.
+    const rays = (cx, cy, r0, r1, inner, outer, drop) => {
+      for (let i = 0; i < streaks; i++) {
+        for (let r = r0; r <= r1; r += 0.7) {
+          const t = (r - r0) / (r1 - r0);
+          put(Math.round(cx + Math.cos(angle(i)) * r), Math.round(cy + Math.sin(angle(i)) * r * 0.9 + drop * t * t),
+            t < 0.5 ? inner : outer);
+        }
+      }
+    };
+    for (const { x, y, colour, start } of rockets) {
+      const [main, light, dim] = colours[colour];
+      const stage = (frame - start + frameCount) % frameCount;
+      if (stage <= 2) {
+        const sparkY = [27, 18, Math.max(y + 3, 6)][stage];
+        put(x, sparkY, light); put(x, sparkY + 1, main); put(x, sparkY + 2, dim); put(x, sparkY + 4, dim);
+      } else if (stage === 3) {
+        put(x, y, 'w'); ring(x, y, 1, 4, light);
+      } else if (stage === 4) {
+        put(x, y, 'w'); rays(x, y, 1, 3 * size, light, main, 0);
+      } else if (stage === 5) {
+        rays(x, y, 1.5 * size, 5 * size, light, main, 0); put(x, y, light);
+      } else if (stage === 6) {
+        rays(x, y, 3.5 * size, 6 * size, main, dim, 1);
+      } else if (stage === 7) {
+        ring(x, y, 6 * size, streaks, main, 2); ring(x, y, 4.5 * size, streaks, dim, 2, 2);
+      } else if (stage === 8) {
+        ring(x, y, 6.2 * size, streaks, dim, 4, 2);
+      }
+    }
+    return rows.map(row => row.join('')).join('\n');
+  });
+}
+
 export default {
   // --- Brand ----------------------------------------------------------------
   // The Hjulben logo: a knobby motocross wheel. Also generates the favicon and
@@ -196,6 +263,20 @@ export default {
         .BB..........RR...............YY.................GG...............BB...................................YY.................GG..........RR.
       `,
     ],
+  },
+
+  // The fireworks that burst over the title around New Year (see
+  // .menu-title-fireworks in css/game.css and fireworksFrames above).
+  'title-fireworks': {
+    palette: {
+      w: '#ffffff',
+      y: '#f2c14e', i: '#ffe28a', o: '#a07a22',
+      r: '#e0453a', a: '#ff8a6e', e: '#8a2a24',
+      b: '#4a9be6', c: '#9fd0ff', u: '#2a5a8a',
+      g: '#4fbf5a', j: '#a6e88f', n: '#2a6e2f',
+    },
+    frameTime: 110,
+    frames: fireworksFrames(),
   },
 
   // --- Loading ----------------------------------------------------------------

@@ -31,7 +31,7 @@ import { offerUpdate, putOffUpdate, reloadNow, setUpdatePrompt, updateForWorldBo
 import { createRenderer } from './render.js';
 import { createDebugHud } from './debug-hud.js';
 import { bikeExhaustPoint, riderPalette } from './drawing.js';
-import { isChristmas } from './christmas.js';
+import { isChristmas } from './holidays.js';
 import { RECORD_LOOK, gearCard, legacyRider, lookItem, lookOf, lookParts, newlyUnlockedItems } from './cosmetics.js';
 import { createOverlay } from './ui/overlay.js';
 import { createTurnUpright } from './ui/turn-upright.js';

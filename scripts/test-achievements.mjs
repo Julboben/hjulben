@@ -10,7 +10,7 @@ import {
 } from '../js/achievements.js';
 import { createRide } from '../js/ride.js';
 import { createLimWatcher } from '../js/easter-eggs.js';
-import { isChristmas } from '../js/christmas.js';
+import { isChristmas, isNewYear, titleHoliday } from '../js/holidays.js';
 import { TITLES, UNLOCKS, trailUnlock, lookUnlock, unlockStatus } from '../js/unlocks.js';
 import { lookItem } from '../js/cosmetics.js';
 import icons from '../icons/pixel-icons.mjs';
@@ -209,6 +209,16 @@ const trailIds = new Set(catalog.trails.map(entry => entry.id));
   assert.equal(isChristmas(new Date(2026, 11, 31, 23, 59)), true, 'over New Year');
   assert.equal(isChristmas(new Date(2027, 0, 6, 23, 59)), true, 'until the end of Epiphany');
   assert.equal(isChristmas(new Date(2027, 0, 7, 0, 0)), false, 'and over on 7 January');
+  // The fireworks days around New Year, inside Christmas time, dress the title in fireworks instead.
+  assert.equal(isNewYear(new Date(2026, 11, 26, 23, 59)), false, 'not yet on 26 December');
+  assert.equal(isNewYear(new Date(2026, 11, 27, 0, 0)), true, 'from 27 December');
+  assert.equal(isNewYear(new Date(2027, 0, 1, 23, 59)), true, "New Year's Day");
+  assert.equal(isNewYear(new Date(2027, 0, 2, 0, 0)), false, 'and over on 2 January');
+  assert.equal(titleHoliday(new Date(2026, 11, 24)), 'christmas');
+  assert.equal(titleHoliday(new Date(2026, 11, 27)), 'new-year', 'fireworks take over from the nissehue');
+  assert.equal(titleHoliday(new Date(2027, 0, 1)), 'new-year');
+  assert.equal(titleHoliday(new Date(2027, 0, 2)), 'christmas', 'and the nissehue is back until Epiphany');
+  assert.equal(titleHoliday(new Date(2027, 5, 1)), null);
   assert.deepEqual(finishAchievements({ ...run, previousBest: 30.0004 }), ['deja-vu'], 'matching to the millisecond');
   assert.deepEqual(finishAchievements({ ...run, time: 30.001, previousBest: 30 }), []);
   assert.deepEqual(finishAchievements({ ...run, time: 0.9, gold: null }), ['any-percent']);

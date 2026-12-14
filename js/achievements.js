@@ -41,7 +41,7 @@ import { WHEELBASE } from './config.js';
  *   attempts it took since the trail was opened, the best time on the trail
  *   before it and the world-best time (null if none), whether it is a
  *   custom trail, whether it came from someone's share link, and whether
- *   it was finished in Christmas time (see christmas.js)
+ *   it was finished in Christmas time (see holidays.js)
  * @typedef {{ type: 'air' | 'wheelie' | 'stoppie', time: number }} Feat
  *   a stretch in the air, on the back wheel only or on the front wheel only,
  *   in seconds
