@@ -2,6 +2,32 @@
 /** @type {{ version: string, date: string, changes: { type: 'new' | 'improved' | 'fixed', text: string }[] }[]} */
 export const RELEASES = [
   {
+    "version": "0.8.6",
+    "date": "2026-12-14",
+    "changes": [
+      {
+        "type": "heads-up",
+        "text": "The flannel shirt is now won by finishing Wildwood instead of Switchback."
+      },
+      {
+        "type": "new",
+        "text": "Wildwood is the new Woods finale: a long dawn ride across floating islands that tests everything the Woods teach."
+      },
+      {
+        "type": "new",
+        "text": "Before you set off, the HUD shows whose ghost you're racing and their time, with a crown for the world best. Screen readers read it out too."
+      },
+      {
+        "type": "new",
+        "text": "At Christmas, lights twinkle under the Hjulben title too."
+      },
+      {
+        "type": "improved",
+        "text": "Mirage's medals are easier to reach: gold is now 1:00, silver 1:18 and bronze 1:45."
+      }
+    ]
+  },
+  {
     "version": "0.8.5",
     "date": "2026-12-11",
     "changes": [
