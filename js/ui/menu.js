@@ -17,8 +17,8 @@ import { isSandbox } from '../local-store.js';
 import { loadTheme, onThemeChange, setTheme } from '../theme.js';
 import { NAME_HINT, disallowedNameChars } from '../rider-name.js';
 import { RIDE_VERSION } from '../ride.js';
-import { normalizeAuthor, normalizeTrail, validateTrail } from '../trail-schema.js';
-import { markMedal, medalItems } from './medals.js';
+import { MEDALS, normalizeAuthor, normalizeTrail, validateTrail } from '../trail-schema.js';
+import { markMedal, medalCoin, medalItems } from './medals.js';
 import { ACTION_LABELS, keyLabel } from '../input.js';
 import { showGamepadDiagram } from './gamepad-diagram.js';
 import { createMenuScene } from './menu-scene.js';
@@ -1758,6 +1758,18 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   function buildAchievements() {
     const progress = progressOf(session.saveGame);
     if (!progress) return;
+    // The medals won on the official trails, gold first, each trail counted once by its best.
+    $('medal-tally').replaceChildren(...MEDALS.map(medal => {
+      const item = document.createElement('li');
+      item.dataset.medal = medal;
+      item.classList.toggle('none', !progress.medals[medal]);
+      const count = document.createElement('strong');
+      count.textContent = String(progress.medals[medal]);
+      const name = document.createElement('small');
+      name.textContent = medal.toUpperCase();
+      item.append(medalCoin(medal), count, name);
+      return item;
+    }));
     $('achievements-summary').textContent = session.saveGame.name + ' has earned ' + earnedCount(progress)
       + ' of ' + ACHIEVEMENTS.length + ' achievements. Each rider earns their own.';
     const items = [];
@@ -1818,7 +1830,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     const bestLabel = document.createElement('span');
     bestLabel.className = 'trail-best';
     bestLabel.textContent = best === null ? '—' : runTimeText(best);
-    if (best !== null) markMedal(bestLabel, trail.medals, best);
+    if (best !== null) markMedal(bestLabel, trail.medals, best, { coin: true });
     if (trail.medals) copy.append(medalLadder(trail.medals, best));
     button.append(preview, numberLabel, copy, bestLabel);
     // Which trails hide a nisse is a secret: the badge only shows once this

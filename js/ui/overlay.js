@@ -1,8 +1,9 @@
 // @ts-check
 // In-game DOM: HUD pills, toast, pause screen and the results screen.
 import { $, timeText, runTimeText, deltaText, pointsText } from "../state.js";
-import { MEDALS, normalizeAuthor } from "../trail-schema.js";
+import { MEDALS, medalWon, normalizeAuthor } from "../trail-schema.js";
 import { markMedal, medalItems } from "./medals.js";
+import { createMedalSeal } from "./medal-seal.js";
 import { keyTextNodes, keyTextWords } from "./key-text.js";
 import { createRunSharing } from "./share-run.js";
 import { passedRider, runStory } from "../share-story.js";
@@ -63,6 +64,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   window.addEventListener("resize", () => { if (dialog.open) pinToGame(dialog); });
 
   const sharing = createRunSharing({ toast });
+  const seal = createMedalSeal(/** @type {HTMLCanvasElement} */ ($("medal-seal")));
   $("share-run").addEventListener("click", () => sharing.share($("share-run")));
 
   /** @type {{ gold: number, silver: number, bronze: number } | null} */
@@ -375,18 +377,19 @@ export function createOverlay({ onDismiss, onCard } = {}) {
         ? "BONUS TRAIL COMPLETED"
         : "CUSTOM TRAIL COMPLETED";
     $("overlay-title").textContent =
-      record && previousBest !== null ? "New Best!" : "Goal Reached!";
+      previousBest === null ? "First Finish!" : record ? "New Best!" : "Goal Reached!";
     const author = normalizeAuthor(result.author);
     $("results-credit").textContent = author ? "TRAIL BY " + author.toUpperCase() : "";
     $("results-credit").hidden = !author;
     $("results").hidden = false;
     $("results-time").textContent = runTimeText(time);
+    // How the run compares with the best before it. A first finish has
+    // nothing to compare with, and the title says so, so the time stands alone.
     const delta = $("results-delta");
-    delta.textContent =
-      previousBest === null ? "FIRST FINISH" : deltaText(time - previousBest);
+    delta.hidden = previousBest === null;
+    delta.textContent = previousBest === null ? "" : deltaText(time - previousBest);
     delta.className =
-      "results-delta " +
-      (previousBest === null ? "" : time <= previousBest ? "ahead" : "behind");
+      "results-delta " + (previousBest === null ? "" : time <= previousBest ? "ahead" : "behind");
     // The world board replaces this device's once the server has timed the run.
     if (result.worldPending) showLadderLoading();
     else showLadder(standing, "local");
@@ -396,6 +399,16 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     $("race-rival").hidden = true;
     // One ladder: the medal won is filled in, the others show their target times.
     $("results-medals").replaceChildren(...(medals ? medalItems(medals, time) : []));
+    // A medal the rider's best didn't have yet lands on the card's edge, and
+    // its rung fills in as it lands.
+    const won = medalWon(medals, time, previousBest);
+    if (won) {
+      const rung = /** @type {HTMLElement} */ ($("results-medals").querySelector(".won"));
+      rung.classList.remove("won");
+      seal.play(won, () => rung.classList.add("won"));
+    } else {
+      seal.hide();
+    }
     const next =
       medals && !medal
         ? "bronze"

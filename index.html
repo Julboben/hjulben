@@ -153,6 +153,12 @@
                     aria-labelledby="overlay-title"
                 >
                     <div class="modal">
+                        <canvas
+                            class="medal-seal"
+                            id="medal-seal"
+                            aria-hidden="true"
+                            hidden
+                        ></canvas>
                         <div class="modal-main">
                             <div class="modal-badge" id="overlay-badge">
                                 CRASHED
@@ -678,6 +684,11 @@
                                 </button>
                             </div>
                             <div class="menu-view-body">
+                                <ul
+                                    class="medal-tally"
+                                    id="medal-tally"
+                                    aria-label="Medals won on the official trails"
+                                ></ul>
                                 <p
                                     class="load-game-help"
                                     id="achievements-summary"

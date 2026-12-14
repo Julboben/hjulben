@@ -1039,6 +1039,18 @@ export function medalFor(medals, time) {
 }
 
 /**
+ * The medal `time` wins that the rider's best before it, `previousBest`, had
+ * not: their first medal on the trail or a better one. Null when the run won
+ * nothing new.
+ * @returns {'gold' | 'silver' | 'bronze' | null}
+ */
+export function medalWon(medals, time, previousBest) {
+  const medal = medalFor(medals, time);
+  const before = previousBest === null ? null : medalFor(medals, previousBest);
+  return medal && (before === null || MEDALS.indexOf(medal) < MEDALS.indexOf(before)) ? medal : null;
+}
+
+/**
  * Would the bike, standing where it starts, already be touching the finish
  * flower? Then the run would end before the rider could move.
  */

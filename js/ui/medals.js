@@ -1,9 +1,10 @@
 // @ts-check
 // Medals as every screen shows them: the pixel medal in its medal's colour,
-// with the medal's name for screen readers. game.css colours anything marked
-// with data-medal.
+// or the shaded coin of medal-art.js, with the medal's name for screen
+// readers. game.css colours anything marked with data-medal.
 import { timeText } from "../state.js";
 import { MEDALS, medalFor } from "../trail-schema.js";
+import { medalSprite } from "./medal-art.js";
 
 /** @typedef {{ gold: number, silver: number, bronze: number }} MedalTimes */
 
@@ -31,21 +32,37 @@ export function medalItems(medals, time) {
 }
 
 /**
+ * The shaded coin of `medal`, which game.css turns from its strip of frames.
+ * @param {string} medal
+ */
+export function medalCoin(medal) {
+  const coin = document.createElement("span");
+  coin.className = "medal-coin";
+  coin.dataset.medal = medal;
+  coin.setAttribute("aria-hidden", "true");
+  coin.style.setProperty("--medal-sprite", `url(${medalSprite(medal)})`);
+  return coin;
+}
+
+/**
  * Marks `element`, which shows a run's `time`, with the medal the time wins
- * on a trail with these `medals`: the medal after the time, and its name for
- * screen readers. A time that wins none is left as it is.
+ * on a trail with these `medals`: the medal after the time, the pixel one or
+ * with `coin` the shaded coin, and its name for screen readers. A time that
+ * wins none is left as it is.
  * @param {HTMLElement} element
  * @param {MedalTimes | null | undefined} medals
  * @param {number} time
+ * @param {{ coin?: boolean }} [options]
  */
-export function markMedal(element, medals, time) {
+export function markMedal(element, medals, time, { coin = false } = {}) {
   const medal = medals ? medalFor(medals, time) : null;
   if (!medal) return;
   element.dataset.medal = medal;
-  element.dataset.iconAfter = "medal";
   element.title = medal + " medal";
   const spoken = document.createElement("span");
   spoken.className = "sr-only";
   spoken.textContent = ", " + medal + " medal";
   element.append(spoken);
+  if (coin) element.append(medalCoin(medal));
+  else element.dataset.iconAfter = "medal";
 }

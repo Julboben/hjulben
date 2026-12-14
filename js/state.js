@@ -9,6 +9,7 @@ import { lookUnlock, trailUnlock, unlockStatus } from './unlocks.js';
 import { achievement, hasAchievement, statProgressText } from './achievements.js';
 import { GHOST_MODES, loadSeenGear, saveSeenGear } from './storage.js';
 import { isNight } from './time-of-day.js';
+import { medalFor } from './trail-schema.js';
 import { heldRecords, heldTitles } from './online-leaderboard.js';
 
 /** @typedef {import('./types.js').Ride} Ride */
@@ -189,15 +190,18 @@ export function progressOf(save) {
   if (!save) return null;
   const keys = Object.keys(save.bestTimes || {});
   const finished = trailId => keys.some(key => key.startsWith(trailId + '@'));
-  let trails = 0, golds = 0;
+  let trails = 0;
+  // The official trails by the best medal won on each; the golds open trails and items.
+  const medals = { gold: 0, silver: 0, bronze: 0 };
   const nightTrails = officialTrailEntries.filter(entry => isNight(entry.trail.timeOfDay));
   for (const entry of officialTrailEntries) {
     if (finished(entry.id)) trails++;
     const best = save.bestTimes?.[trailKey(entry)];
-    if (best && entry.trail.medals && best <= entry.trail.medals.gold) golds++;
+    const medal = best ? medalFor(entry.trail.medals, best) : null;
+    if (medal) medals[medal]++;
   }
   const career = {
-    trails, golds, officialTotal: officialTrailEntries.length,
+    trails, golds: medals.gold, medals, officialTotal: officialTrailEntries.length,
     bonusFinished: bonusTrailEntries.filter(entry => finished(entry.id)).length, bonusTotal: bonusTrailEntries.length,
     // The official trails with a nisse, and how many of those it was found on.
     nisseTotal: officialTrailEntries.filter(entry => entry.trail.nisse).length,

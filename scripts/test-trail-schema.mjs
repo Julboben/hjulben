@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { FALL_MARGIN, fallLine, terrainAt } from '../js/terrain.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
 import {
-  SPIKE_RADIUS, createBlankTrail, normalizeTrail, normalizeSpike, validateTrail, medalFor, normalizeMedals,
+  SPIKE_RADIUS, createBlankTrail, normalizeTrail, normalizeSpike, validateTrail, medalFor, medalWon, normalizeMedals,
   trailTerrainBlocks, trailBackWalls, AUTHOR_MAX_LENGTH, NAME_MAX_LENGTH, DESCRIPTION_MAX_LENGTH,
   PROP_WARNING_COUNT, APPLE_WARNING_COUNT, SPIKE_WARNING_COUNT, normalizeRotation, OVERVIEW_MAX_LENGTH
 } from '../js/trail-schema.js';
@@ -190,6 +190,13 @@ assert.equal(normalizeTrail({ ...createBlankTrail(), label: 'OLD TRAIL / 07' }).
   assert.equal(medalFor(medals, 14), 'bronze');
   assert.equal(medalFor(medals, 16), null);
   assert.equal(medalFor(undefined, 1), null);
+  // A medal is won when the best before it had none, or a worse one.
+  assert.equal(medalWon(medals, 14, null), 'bronze');
+  assert.equal(medalWon(medals, 9.5, 13), 'gold');
+  assert.equal(medalWon(medals, 9, 9.5), null);
+  assert.equal(medalWon(medals, 11, 9.5), null);
+  assert.equal(medalWon(medals, 16, null), null);
+  assert.equal(medalWon(null, 1, null), null);
   const trail = normalizeTrail({ ...createBlankTrail(), medals: { gold: 30, silver: 20, bronze: 40 } });
   assert.ok(errors(trail).some(text => text.includes('slower')));
 }

@@ -72,6 +72,21 @@
     --color-medal-gold-ink: #3d2c07;
     --color-medal-silver-ink: #27322f;
     --color-medal-bronze-ink: #2f1a0c;
+    /* The shading of the medal that lands on the results, darkest to
+       brightest round each medal's colour: its rim's shadow and its edge,
+       its engraving, its sheen and the glint that crosses it. */
+    --color-medal-gold-deep: #6b4a10;
+    --color-medal-gold-shade: #b8862a;
+    --color-medal-gold-light: #ffe79a;
+    --color-medal-gold-shine: #fffbe6;
+    --color-medal-silver-deep: #4c5856;
+    --color-medal-silver-shade: #8d9a98;
+    --color-medal-silver-light: #eef3f1;
+    --color-medal-silver-shine: #ffffff;
+    --color-medal-bronze-deep: #5a2f12;
+    --color-medal-bronze-shade: #a4602e;
+    --color-medal-bronze-light: #f3c08f;
+    --color-medal-bronze-shine: #fff1e0;
     /* Gamepad face buttons; A and Y use green and gold. A PlayStation pad's
        cross, circle and triangle take X's blue, B's red and A's green. */
     --color-pad-b: #e6866f;

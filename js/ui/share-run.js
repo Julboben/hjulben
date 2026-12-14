@@ -7,7 +7,8 @@
 import { $, runTimeText } from "../state.js";
 import { drawScene, parkedRide, replayedRide } from "../scene-preview.js";
 import { trailPreviewCentre } from "../trail-preview.js";
-import { medalFor } from "../trail-schema.js";
+import { MEDALS, medalFor } from "../trail-schema.js";
+import { MEDAL_RADIUS, drawMedal, medalShades } from "./medal-art.js";
 
 /** The card's size: what chat apps and Discord show whole. */
 export const CARD_WIDTH = 1200;
@@ -27,8 +28,10 @@ const TAG_LIFT = 38;
 const TAG_ROOM = 280;
 const TAG_STACK = 46;
 const MARGIN = 40;
-// The medal's 5 × 5 pixel disc, as the medal icon draws it.
-const MEDAL_ROWS = ["01110", "11111", "11111", "11111", "01110"];
+// The medal after the time: card pixels a medal pixel, and the diagonal its
+// glint is caught on, up by the top left of its rim.
+const MEDAL_CELL = 5;
+const MEDAL_GLINT = -9;
 
 /**
  * What the card shows.
@@ -73,9 +76,12 @@ function palette() {
     modal: colour("color-modal"), row: colour("color-row"), border: colour("color-border"),
     text: colour("color-text"), soft: colour("color-text-soft"), muted: colour("color-text-muted"),
     accent: colour("color-accent"), ahead: colour("color-ahead"), shadow: colour("color-shadow"),
-    gold: colour("color-medal-gold"), silver: colour("color-medal-silver"), bronze: colour("color-medal-bronze"),
     display: getComputedStyle(probe).getPropertyValue("--font-display").trim(),
     ui: getComputedStyle(probe).getPropertyValue("--font-ui").trim(),
+    medals: Object.fromEntries(MEDALS.map((medal) => {
+      probe.dataset.medal = medal;
+      return [medal, medalShades(probe)];
+    })),
   };
   probe.remove();
   return tokens;
@@ -195,12 +201,14 @@ export async function drawShareCard(card) {
   context.fillText(time, MARGIN, SCENE_HEIGHT + 190);
   const medal = medalFor(card.medals, card.time);
   if (medal) {
-    // Whole pixels, so the disc's cells meet without seams.
-    const cell = 8, x = Math.round(MARGIN + context.measureText(time).width + 22), y = SCENE_HEIGHT + 190 - 50;
-    context.fillStyle = look[medal];
-    MEDAL_ROWS.forEach((line, row) => [...line].forEach((on, column) => {
-      if (on === "1") context.fillRect(x + column * cell, y + row * cell, cell, cell);
-    }));
+    // Its middle level with the digits' middle, over a hard shadow of
+    // itself; whole pixels, so its cells meet without seams.
+    const x = Math.round(MARGIN + context.measureText(time).width + 22) + MEDAL_RADIUS * MEDAL_CELL;
+    const y = SCENE_HEIGHT + 190 - 30;
+    const shadow = look.shadow;
+    const silhouette = { deep: shadow, shade: shadow, base: shadow, light: shadow, shine: shadow };
+    drawMedal(context, silhouette, { x: x + MEDAL_CELL, y: y + MEDAL_CELL, cell: MEDAL_CELL });
+    drawMedal(context, look.medals[medal], { x, y, cell: MEDAL_CELL, glint: MEDAL_GLINT });
   }
   context.font = `900 20px ${look.ui}`;
   context.letterSpacing = "3px";

@@ -2,7 +2,7 @@
 // What a shared run brags about: the best story a finished run tells, picked
 // from what the results already know. No drawing here, so it can be checked
 // without a browser; js/ui/share-run.js draws it onto the card.
-import { MEDALS, medalFor } from './trail-schema.js';
+import { medalWon } from './trail-schema.js';
 
 /**
  * A rider on the card: the one the player beat or passed, their neighbour on
@@ -98,9 +98,8 @@ export function runStory({ time, previousBest, rider, medals, world, raced }) {
   if (raced && time < raced.time && raced.name !== rider) {
     return story('beat', `Beat ${raced.name || 'a rider'} by ${gap(time, raced.time)}`, true, [own, raced]);
   }
-  const medal = medalFor(medals, time);
-  const before = previousBest === null ? null : medalFor(medals, previousBest);
-  if (medal && (before === null || MEDALS.indexOf(medal) < MEDALS.indexOf(before))) {
+  const medal = medalWon(medals, time, previousBest);
+  if (medal) {
     return story('medal', medal[0].toUpperCase() + medal.slice(1) + ' medal!', true);
   }
   if (previousBest === null) return story('first', 'First finish');

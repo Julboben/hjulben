@@ -6,7 +6,7 @@
 // reload it can't skip (see update-prompt.js): files it loads after that come
 // from the new release, so it can't safely keep running the old one. Trail files and anything
 // else are network-first, and kept so the game also starts offline.
-const CACHE = 'hjulben-f52541d1';
+const CACHE = 'hjulben-ccbe559c';
 const CORE = [
   './',
   './css/dev-dot.css',
@@ -150,6 +150,8 @@ const CORE = [
   './js/ui/customizer.js',
   './js/ui/gamepad-diagram.js',
   './js/ui/key-text.js',
+  './js/ui/medal-art.js',
+  './js/ui/medal-seal.js',
   './js/ui/medals.js',
   './js/ui/menu-scene.js',
   './js/ui/menu.js',
