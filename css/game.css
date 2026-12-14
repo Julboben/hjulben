@@ -980,7 +980,7 @@ h2 {
    frame at a time (stepped through with icons.css's icon-frames). */
 .medal-coin {
     --coin-px: 1px;
-    --medal-frames: 32;
+    --medal-frames: 48;
     display: inline-block;
     flex: none;
     width: calc(15 * var(--coin-px));
@@ -4898,13 +4898,13 @@ button[aria-busy="true"]:disabled {
     & .medal-coin {
         --coin-px: 3px;
         filter: drop-shadow(var(--coin-px) var(--coin-px) 0 var(--color-shadow));
-        animation: icon-frames 7s steps(var(--medal-frames), jump-none) infinite;
+        animation: icon-frames 3s steps(var(--medal-frames), jump-none) infinite;
     }
     & li:nth-child(2) .medal-coin {
-        animation-delay: -2.3s;
+        animation-delay: -1s;
     }
     & li:nth-child(3) .medal-coin {
-        animation-delay: -4.6s;
+        animation-delay: -2s;
     }
     & strong {
         color: var(--medal-color);

@@ -10,7 +10,7 @@ const THICKNESS = 2.6;
 /** How many pixels across and down the medal is. */
 export const MEDAL_SIZE = 2 * MEDAL_RADIUS + 1;
 /** The frames of one turn in medalSprite's strip; game.css's .medal-coin steps through as many. */
-export const MEDAL_FRAMES = 32;
+export const MEDAL_FRAMES = 48;
 
 /** @typedef {"deep" | "shade" | "base" | "light" | "shine"} MedalTone */
 /** @typedef {Record<MedalTone, string>} MedalShades */
