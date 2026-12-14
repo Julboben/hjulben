@@ -13,7 +13,7 @@ Player-facing release notes. The game shows them under **What's new**, and each 
 - At Christmas, lights twinkle under the Hjulben title too.
 
 ### Improved
-- Mirage's medals are easier to reach: gold is now 1:01, silver 1:19 and bronze 1:47.
+- Mirage's medals are easier to reach: gold is now 1:00, silver 1:18 and bronze 1:45.
 
 ## 0.8.5 — 2026-12-11
 

@@ -23,7 +23,7 @@ export const RELEASES = [
       },
       {
         "type": "improved",
-        "text": "Mirage's medals are easier to reach: gold is now 1:01, silver 1:19 and bronze 1:47."
+        "text": "Mirage's medals are easier to reach: gold is now 1:00, silver 1:18 and bronze 1:45."
       }
     ]
   },
