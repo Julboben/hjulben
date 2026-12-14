@@ -1,9 +1,10 @@
 // @ts-check
 // In-game DOM: HUD pills, toast, pause screen and the results screen.
-import { $, timeText, runTimeText, deltaText, pointsText } from "../state.js";
+import { $, timeText, runTimeText, deltaText, pointsText, reducedMotion } from "../state.js";
 import { MEDALS, medalWon, normalizeAuthor } from "../trail-schema.js";
 import { markMedal, medalItems } from "./medals.js";
 import { createMedalSeal } from "./medal-seal.js";
+import { playAgain, sparkleBurst } from "./flourish.js";
 import { keyTextNodes, keyTextWords } from "./key-text.js";
 import { createRunSharing } from "./share-run.js";
 import { passedRider, runStory } from "../share-story.js";
@@ -74,6 +75,8 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   /** @type {string | null} */
   let trailMarker = null;
   let shownMedal = "";
+  // The next medal waiting to show while the one before turns over.
+  let medalTurn = 0;
   let lastTimer = "",
     toastUntil = 0,
     splitUntil = 0,
@@ -91,6 +94,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   function setTrail(name, marker, total, medals = null) {
     medalTimes = medals;
     shownMedal = "";
+    clearTimeout(medalTurn);
     trailName = name;
     trailMarker = /^C/.test(marker) ? null : marker;
     $("scene-label").textContent = name.toUpperCase();
@@ -146,6 +150,14 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     $("apple-count").textContent = collected + " / " + total;
   }
 
+  /** An apple just picked up: the count goes up and its apple hops, and the last one sparkles. */
+  function collectApple(collected, total) {
+    setApples(collected, total);
+    const apple = $("apple-icon");
+    playAgain(apple, "hop");
+    if (collected === total) sparkleBurst($("apple-pill"), apple, { cell: 2, spots: [[-7, -5, 0], [7, -6, 60], [-6, 6, 120], [8, 5, 40]] });
+  }
+
   function setTimer(seconds) {
     const text = timeText(seconds);
     if (text !== lastTimer) {
@@ -155,18 +167,32 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     setMedalTarget(seconds);
   }
 
+  /**
+   * As the clock passes a medal's time, the medal shown turns over, like
+   * the medals elsewhere, and comes up as the next one with its time.
+   */
   function setMedalTarget(seconds) {
     const medal = medalTimes ? MEDALS.find((name) => seconds <= medalTimes[name]) ?? "none" : "none";
     if (medal === shownMedal) return;
+    const target = $("medal-target");
+    const turning = MEDALS.includes(shownMedal) && medal !== "none" && !target.hidden && !reducedMotion;
     shownMedal = medal;
-    if (medal !== "none") {
-      const target = $("medal-target");
-      const time = timeText(medalTimes[medal]);
-      target.dataset.medal = medal;
-      target.textContent = time;
-      target.setAttribute("aria-label", medal + " medal time " + time);
-    }
+    clearTimeout(medalTurn);
+    target.classList.remove("turning");
+    if (turning) {
+      playAgain(target, "turning");
+      // Edge on, halfway through medal-target-turn in game.css.
+      medalTurn = setTimeout(() => showMedalTarget(medal), 120);
+    } else if (medal !== "none") showMedalTarget(medal);
     syncTimerDetail();
+  }
+
+  function showMedalTarget(medal) {
+    const target = $("medal-target");
+    const time = timeText(medalTimes[medal]);
+    target.dataset.medal = medal;
+    target.textContent = time;
+    target.setAttribute("aria-label", medal + " medal time " + time);
   }
 
   /**
@@ -247,13 +273,17 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     // Which menu view the card opens when tapped there: see game.js.
     popover.dataset.opens = earned.opens;
     $("achievement-popover-label").textContent = earned.label;
-    $("achievement-popover-icon").dataset.icon = earned.icon;
+    const icon = $("achievement-popover-icon");
+    icon.dataset.icon = earned.icon;
     $("achievement-popover-name").textContent = earned.name;
     $("achievement-popover-blurb").replaceChildren(...keyTextNodes(earned.blurb));
     // Shown again for each one, so it slides in again.
     if (popover.matches(":popover-open")) popover.hidePopover();
     placeAchievement();
     popover.showPopover();
+    // Its icon pops up as the card slides in, with a few sparkles.
+    playAgain(icon, "popping");
+    sparkleBurst(popover, icon, { cell: parseFloat(getComputedStyle(icon).getPropertyValue("--px")), spots: [[-7, -5, 180], [7, -6, 240], [-6, 6, 300], [8, 5, 210]] });
     achievementUntil = now + 4000;
     onCard?.(earned);
     announce((earned.opens === "garage" ? "New gear: " : "Achievement earned: ") + earned.name + ". " + keyTextWords(earned.blurb));
@@ -753,6 +783,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     setGhost,
     setOff,
     setApples,
+    collectApple,
     setTimer,
     toast,
     clearToast,

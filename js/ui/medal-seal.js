@@ -5,6 +5,7 @@
 // stays on the game's pixel grid however far it has turned.
 import { reducedMotion } from "../state.js";
 import { MEDAL_RADIUS, drawMedal, medalShades } from "./medal-art.js";
+import { SPARKLE_SIZES, drawSparkle } from "./flourish.js";
 
 // The canvas, in the medal's pixels: room round the medal for the sparkles
 // and above it for the drop. The medal comes to rest at REST_X, REST_Y;
@@ -41,18 +42,6 @@ export function createMedalSeal(canvas) {
   const context = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
   let frame = 0;
 
-  /** A four-pointed sparkle, `size` 0 (a dot) to 2. */
-  function sparkle(x, y, size, colour) {
-    context.fillStyle = colour;
-    context.fillRect(x, y, 1, 1);
-    for (let k = 1; k <= size; k++) {
-      context.fillRect(x - k, y, 1, 1);
-      context.fillRect(x + k, y, 1, 1);
-      context.fillRect(x, y - k, 1, 1);
-      context.fillRect(x, y + k, 1, 1);
-    }
-  }
-
   /** Everything as it stands `t` seconds in. @param {import("./medal-art.js").MedalShades} shades */
   function draw(shades, t) {
     context.clearRect(0, 0, WIDTH, HEIGHT);
@@ -68,7 +57,7 @@ export function createMedalSeal(canvas) {
     for (const [x, y, delay] of SPARKLES) {
       const age = t - SPARKLE_FROM - delay;
       if (age < 0 || age >= SPARKLE_FOR) continue;
-      sparkle(REST_X + x, REST_Y + y, [0, 1, 2, 1, 0][Math.floor((age / SPARKLE_FOR) * 5)], shades.shine);
+      drawSparkle(context, REST_X + x, REST_Y + y, SPARKLE_SIZES[Math.floor((age / SPARKLE_FOR) * SPARKLE_SIZES.length)], shades.shine);
     }
   }
 

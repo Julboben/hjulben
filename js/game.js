@@ -1355,7 +1355,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
       case 'apple': {
         effects.burst(event.apple.x, event.apple.y, '#ef8150');
         sounds.apple();
-        overlay.setApples(event.collected, event.total);
+        overlay.collectApple(event.collected, event.total);
         overlay.announce(event.collected + ' of ' + event.total + ' apples collected.');
         const ghostSplit = ghost?.data.splits?.[event.collected - 1];
         if (Number.isFinite(ghostSplit)) overlay.split(event.split - ghostSplit);

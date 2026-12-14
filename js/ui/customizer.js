@@ -14,6 +14,7 @@ import {
   normalizeLook, partName, randomLook, sameLook, shownItemsForSlot, starterLook
 } from '../cosmetics.js';
 import { lookUnlock } from '../unlocks.js';
+import { sparkleBurst } from './flourish.js';
 
 // What each view frames, in world units around the bike's axles.
 const SWATCH_VIEWS = {
@@ -196,6 +197,8 @@ export function createCustomizer(root, {
   let dark = false;
   // The parts shown since the customizer opened: their tabs lose the new-item dot.
   const visited = new Set();
+  // The new items ('slot:id') being shown for the first time, whose locks spring open.
+  let unlocking = new Set();
 
   root.classList.add('look-editor');
 
@@ -431,7 +434,7 @@ export function createCustomizer(root, {
       paintLook(swatch, shown, view);
       option.append(swatch, element('small', '', item.name));
       if (locked) option.append(icon('lock'));
-      else if (isNew(slot, item.id)) option.append(element('b', 'look-new', 'NEW'));
+      else if (isNew(slot, item.id)) markNew(option, slot + ':' + item.id, element('b', 'look-new', 'NEW'));
       // A locked style can't be worn, but tapping it says what unlocks it.
       option.addEventListener('click', () => {
         if (!locked) { set({ ...look, [slot]: item.id }); return; }
@@ -464,7 +467,7 @@ export function createCustomizer(root, {
       option.classList.toggle('locked', locked);
       option.append(chip(item));
       if (locked) option.append(icon('lock'));
-      else if (isNew(slot, item.id)) option.append(element('span', 'look-new'));
+      else if (isNew(slot, item.id)) markNew(option, slot + ':' + item.id, element('span', 'look-new'));
       // A locked colour can't be worn, but tapping it says what unlocks it, as a locked style does.
       option.addEventListener('click', () => {
         if (!locked) { set({ ...look, [slot]: item.id }); return; }
@@ -472,6 +475,27 @@ export function createCustomizer(root, {
       });
       return option;
     }));
+  }
+
+  /**
+   * Tags a new item with `tag`. The first time it is seen it still looks
+   * locked, until its lock springs open and hops off (lock-spring in
+   * game.css) and the item lights up, its tag sparkling.
+   */
+  function markNew(option, key, tag) {
+    if (!unlocking.has(key)) {
+      option.append(tag);
+      return;
+    }
+    const lock = icon('lock');
+    lock.classList.add('springing');
+    option.classList.add('unlocking');
+    option.append(lock);
+    lock.addEventListener('animationend', () => {
+      lock.replaceWith(tag);
+      option.classList.remove('unlocking');
+      sparkleBurst(option, tag, { cell: 2, spots: [[-8, -4, 0], [8, -5, 60], [7, 5, 120]] });
+    }, { once: true });
   }
 
   function render() {
@@ -485,6 +509,7 @@ export function createCustomizer(root, {
       visited.add(part.id);
       const seen = newItems(part);
       if (seen.length) onSeen(seen);
+      if (!still.matches) unlocking = new Set(seen);
     }
     renderPreview();
     const names = [['gender', look.gender], ['skin', look.skin]].map(([slot, id]) => lookItem(slot, id)?.name)
@@ -509,6 +534,7 @@ export function createCustomizer(root, {
       renderColors(extraColors, part.extraColor, { colorless: Boolean(extraItem?.colorless), empty: Boolean(extraItem?.empty) });
       root.insertBefore(colors.section, extras.section);
     } else root.insertBefore(colors.section, extraColors.section);
+    unlocking.clear();
     undo.disabled = !past.length;
     redo.disabled = !future.length;
     if (focused) keepFocus(focused);
