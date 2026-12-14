@@ -120,8 +120,15 @@ export const FLOCK = [
 // How far the flock reaches either side of its anchor, standing.
 export const FLOCK_HALF = 52;
 // The nearest bird goes up first, and each of the others a moment after the
-// one before it.
-const FLOCK_STAGGER = 0.07;
+// one before it, so the whole flock is up within about half a second.
+const FLOCK_STAGGER = 0.055;
+// A rider closing on the flock this fast, in world units a second, or faster
+// makes it climb as steeply as it does (see flockBird's `haste`).
+export const FLOCK_HASTE_SPEED = 600;
+// A sparrow's flight, in world units a second: it flutters up at `climb`,
+// easing over about `ease` seconds into a steady `cruise` climb, never down,
+// while it gathers speed from `start` to `speed` the way it is heading.
+const FLOCK_WINGS = { climb: 220, cruise: 110, ease: 0.4, start: 40, speed: 330, gather: 0.8 };
 
 /**
  * When sparrow `i` takes off, in seconds after the flock was startled by a
@@ -130,26 +137,41 @@ const FLOCK_STAGGER = 0.07;
  */
 export function flockTakeoff(i, dir) {
   const order = [...FLOCK.keys()].sort((a, b) => dir * (FLOCK[a].x - FLOCK[b].x));
-  return order.indexOf(i) * FLOCK_STAGGER + birdNoise(i, 3) * 0.12;
+  return order.indexOf(i) * FLOCK_STAGGER + birdNoise(i, 3) * 0.08;
 }
 
 /**
  * Where the flock's middle has flown `age` seconds after it was startled,
- * flying off `dir`, from its anchor: the path the culling follows.
+ * flying off `dir` in `haste` (see flockBird), from its anchor: the path the
+ * culling follows.
  */
-export const flockFlight = (age, dir) => flockPath(age, dir, 1);
+export const flockFlight = (age, dir, haste = 0) => flockPath(age, dir, 1, haste);
 
-function flockPath(age, dir, speed) {
-  // A steep flutter up first, then levelling out the way it is heading.
+/**
+ * How far any sparrow can be from the flock's middle (flockFlight) `age`
+ * seconds after it was startled: the flock spreads out as it flies.
+ */
+export const flockSpread = (age) => FLOCK_HALF + 80 * Math.max(0, age);
+
+// How far something has gone `age` seconds after setting off at `from` and
+// easing towards `to` over about `ease` seconds.
+const eased = (age, from, to, ease) => to * age + (from - to) * ease * (1 - Math.exp(-age / ease));
+
+function flockPath(age, dir, speed, haste) {
+  // A flutter up first, then on the way it is heading, still climbing a
+  // little. A sparrow can't outfly a fast bike, so in haste it goes up a
+  // little steeper and heads off a little less, and the bike passes under.
+  const wings = FLOCK_WINGS;
   return {
-    x: dir * speed * (60 * age + 70 * age * age),
-    y: -speed * (110 * age + 20 * age * age) + 22 * age * age,
+    x: dir * speed * (1 - 0.3 * haste) * eased(age, wings.start, wings.speed, wings.gather),
+    y: -speed * (1 + 0.25 * haste) * eased(age, wings.climb, wings.cruise, wings.ease),
   };
 }
 
 /**
  * Sparrow `i` of the flock, from the anchor, at `time` (0 holds still), or
- * `flight` seconds after the flock was startled to fly off `dir`:
+ * `flight` seconds after the flock was startled to fly off `dir`, in `haste`
+ * from 0 (a rider rolling up) to 1 (one closing at FLOCK_HASTE_SPEED or more):
  * `{ x, y, face, flying, up }` while it flies, its wings `up` or down, and
  * `{ x, face, flying: false, peck, hop }` while it stands, `hop` how far it
  * is off the ground.
@@ -159,8 +181,9 @@ export function flockBird(i, time, flight = null) {
   const age = flight ? flight.age - flockTakeoff(i, flight.dir) : -1;
   if (age > 0) {
     // Each flies a little faster or slower, and the flock spreads out.
-    const speed = 0.8 + birdNoise(i, 7) * 0.4;
-    const path = flockPath(age, flight.dir, speed);
+    const speed = 0.85 + birdNoise(i, 7) * 0.3;
+    const haste = flight.haste ?? 0;
+    const path = flockPath(age, flight.dir, speed, haste);
     return {
       x: snap(bird.x + path.x - 18 * age * ((i % 3) - 1)),
       y: snap(path.y + 3 * Math.sin(age * 12 + i)),

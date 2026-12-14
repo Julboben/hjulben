@@ -5,7 +5,7 @@ import { normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
 import { propSpan, propWallFit } from '../js/drawing.js';
 import {
-  FLOCK, GEESE_COUNT, GEESE_HEIGHT, GEESE_SPAN, flockBird, flockFlight, flockTakeoff, geeseFlight, geeseFormation,
+  FLOCK, GEESE_COUNT, GEESE_HEIGHT, GEESE_SPAN, flockBird, flockFlight, flockSpread, flockTakeoff, geeseFlight, geeseFormation,
 } from '../js/flock-props.js';
 
 // Flat ground at 320 from 0 to 3000.
@@ -67,7 +67,7 @@ const prop = (type, x, extra = {}) => ({ type, x, y: null, layer: 'back', ...ext
   assert.equal(FLOCK[right[0]].x, Math.min(...FLOCK.map((bird) => bird.x)), 'a rider on the left startles the leftmost first');
   const left = [...FLOCK.keys()].sort((a, b) => flockTakeoff(a, -1) - flockTakeoff(b, -1));
   assert.equal(FLOCK[left[0]].x, Math.max(...FLOCK.map((bird) => bird.x)), 'and one on the right the rightmost');
-  assert.ok(Math.max(...FLOCK.map((_, i) => flockTakeoff(i, 1))) < 1, 'all are up within a second');
+  assert.ok(Math.max(...FLOCK.map((_, i) => flockTakeoff(i, 1))) < 0.5, 'all are up within half a second');
   for (const dir of [1, -1]) {
     assert.equal(flockBird(0, 3, { age: 0, dir }).flying, false, 'not yet at the moment it was startled');
     for (let i = 0; i < FLOCK.length; i++) {
@@ -77,6 +77,41 @@ const prop = (type, x, extra = {}) => ({ type, x, y: null, layer: 'back', ...ext
     }
     const middle = flockFlight(2, dir);
     assert.ok(dir * middle.x > 100 && middle.y < -100, 'the culling follows the flock');
+  }
+  // Each bird is about a rider's helmet high, some 60 up, half a second
+  // after it goes up, and keeps climbing for as long as it is in the air:
+  // none comes back down to the rider.
+  for (let i = 0; i < FLOCK.length; i++) {
+    const bird = flockBird(i, 3, { age: flockTakeoff(i, 1) + 0.5, dir: 1 });
+    assert.ok(bird.y <= -56, `sparrow ${i} is up out of the way`);
+    for (const haste of [0, 1]) {
+      let last = 0;
+      for (let age = 1; age <= 12; age++) {
+        const { y } = flockBird(i, 3, { age, dir: 1, haste });
+        assert.ok(y < last, `sparrow ${i} is still climbing at ${age} s`);
+        last = y;
+      }
+    }
+  }
+}
+
+// A rider closing fast sends them up steeper and less far ahead, and the
+// culling follows them either way.
+{
+  for (let i = 0; i < FLOCK.length; i++) {
+    const calm = flockBird(i, 3, { age: 1.5, dir: 1 });
+    const hasty = flockBird(i, 3, { age: 1.5, dir: 1, haste: 1 });
+    assert.ok(hasty.y < calm.y && hasty.x - FLOCK[i].x < calm.x - FLOCK[i].x, `sparrow ${i} climbs instead of racing the bike`);
+  }
+  for (const haste of [0, 1]) {
+    for (const age of [0, 0.2, 0.5, 1, 2, 3, 4]) {
+      const middle = flockFlight(age, 1, haste);
+      for (let i = 0; i < FLOCK.length; i++) {
+        const bird = flockBird(i, 3, { age, dir: 1, haste });
+        const y = bird.flying ? bird.y : 0;
+        assert.ok(Math.abs(bird.x - middle.x) <= flockSpread(age) && Math.abs(y - middle.y) <= flockSpread(age), `within the culling reach at ${age} s`);
+      }
+    }
   }
 }
 

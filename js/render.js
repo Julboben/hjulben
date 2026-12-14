@@ -79,7 +79,7 @@ import {
   vulturePerch,
   vultureSwoop,
 } from "./desert-props.js";
-import { FLOCK_HALF, GEESE_ENTRY, GEESE_SPAN, flockFlight, geeseFlight } from "./flock-props.js";
+import { FLOCK_HALF, FLOCK_HASTE_SPEED, GEESE_ENTRY, GEESE_SPAN, flockFlight, flockSpread, geeseFlight } from "./flock-props.js";
 import { rainSlant, resolveWeather, snowDrift, windSign } from "./weather.js";
 import { CABLE_HALF, CABLE_TOP, HUT_CHIMNEY, HUT_WINDOW_CENTRE } from "./mountain-props.js";
 import { nearestInteraction } from "./interactions.js";
@@ -281,10 +281,12 @@ const PROP_REACH = {
 // rider comes within `x` and `y` of them; they are gone `flight` seconds later
 // (a squirrel as soon as it has hidden, a crab once it has buried itself), or,
 // for the birds and ducks, which fly on along FLIGHT_PATHS, once out of view.
-// Geese set off the same way, but fly in from the edge of the view.
+// Geese set off the same way, but fly in from the edge of the view. A flock
+// looks `lead` seconds ahead as well: a rider closing fast startles it that
+// much further out, so it is up before the bike gets there.
 const STARTLE = {
   bird: { x: 110, y: 140, flight: Infinity },
-  flock: { x: 130, y: 140, flight: Infinity },
+  flock: { x: 130, y: 140, flight: Infinity, lead: 0.5 },
   geese: { x: 260, y: 520, flight: Infinity },
   bats: { x: 160, y: 200, flight: 2.2 },
   duck: { x: 130, y: 140, flight: Infinity },
@@ -297,10 +299,13 @@ const STARTLE = {
 };
 // The paths startled birds and ducks fly off along (see flyingOff).
 const FLIGHT_PATHS = { bird: birdFlight, duck: duckFlight, flock: flockFlight, geese: geeseFlight };
+// The fastest a rider is taken to close on a flock, so a rewind or restart,
+// which moves the rider in one frame, doesn't startle flocks far away.
+const CLOSING_MAX = 900;
 // How far a flying bird, duck or flock reaches either side of where its path
-// is, for culling: a flock spreads out round its middle, and geese trail
-// behind their leader.
-const FLIGHT_REACH = { bird: 30, duck: 30, flock: FLOCK_HALF + 60, geese: GEESE_SPAN.back };
+// is, `age` seconds into its flight, for culling: a flock spreads out round
+// its middle as it flies, and geese trail behind their leader.
+const FLIGHT_REACH = { bird: () => 30, duck: () => 30, flock: (age) => flockSpread(age) + 30, geese: () => GEESE_SPAN.back };
 // Heat haze shimmers the scene behind it, so it stays out of the x-ray mask,
 // and it is left out with reduced motion and in the lighter graphics mode.
 const HAZE_PROPS = new Set(["heat-haze"]);
@@ -396,6 +401,10 @@ export function createRenderer(canvas, { still = false } = {}) {
   // Birds and bats that have taken off, with when and which way, for the
   // current ride.
   const flights = new Map();
+  // Where the rider was on the last frame that moved the scene, and how fast
+  // they were going since, for flocks to see them coming.
+  let lastFocus = null;
+  let focusSpeed = { x: 0, y: 0 };
   // Vultures swooping down to the crashed rider, by prop: where from and to,
   // and when they set off. `crashedAt` is when the ragdoll first appeared.
   const swoops = new Map();
@@ -672,6 +681,8 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (sceneRun === run) return;
     sceneRun = run;
     flights.clear();
+    lastFocus = null;
+    focusSpeed = { x: 0, y: 0 };
     corgis.clear();
     balls.clear();
     pushersBefore = new Map();
@@ -682,6 +693,11 @@ export function createRenderer(canvas, { still = false } = {}) {
   }
 
   function startleProps(ride, focus, now) {
+    if (lastFocus && now > lastFocus.now) {
+      const seconds = (now - lastFocus.now) / 1000;
+      focusSpeed = { x: (focus.x - lastFocus.x) / seconds, y: (focus.y - lastFocus.y) / seconds };
+    }
+    if (!lastFocus || now > lastFocus.now) lastFocus = { x: focus.x, y: focus.y, now };
     for (const prop of bucketProps().startled) {
       const reach = STARTLE[prop.type];
       const flight = flights.get(prop);
@@ -705,7 +721,8 @@ export function createRenderer(canvas, { still = false } = {}) {
       if (prop.type === "rabbit") ({ x, y, from } = rabbitPropAt(trail, prop, propScene.time));
       // So does a crab, which digs in there.
       if (prop.type === "crab") ({ x, y, from } = crabPropAt(trail, prop, propScene.time));
-      if (Math.abs(focus.x - x) >= reach.x || Math.abs(focus.y - y) >= reach.y) continue;
+      const closing = Math.min(CLOSING_MAX, Math.max(0, Math.sign(x - focus.x) * focusSpeed.x));
+      if (Math.abs(focus.x - x) >= reach.x + closing * (reach.lead ?? 0) || Math.abs(focus.y - y) >= reach.y) continue;
       if (prop.type === "geese") {
         // They fly towards the rider, from just outside the view ahead, so
         // the whole V crosses the screen. The leader's beak reaches 24 ahead.
@@ -713,7 +730,10 @@ export function createRenderer(canvas, { still = false } = {}) {
         const startX = dir < 0 ? cameraX + W + GEESE_ENTRY + 24 : cameraX - GEESE_ENTRY - 24;
         const flyY = y + propWallFit(trail, prop).centre;
         flights.set(prop, { start: now, dir, from: { x: startX - x, y: flyY - y }, x: startX, y: flyY });
-      } else flights.set(prop, { start: now, dir: x >= focus.x ? 1 : -1, from, x, y });
+      } else {
+        const haste = prop.type === "flock" ? Math.min(1, closing / FLOCK_HASTE_SPEED) : 0;
+        flights.set(prop, { start: now, dir: x >= focus.x ? 1 : -1, from, x, y, haste });
+      }
     }
   }
 
@@ -729,8 +749,8 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (!path || !flight || reducedMotion) return null;
     if (!flight.gone) {
       const age = (frameNow - flight.start) / 1000;
-      const at = path(age, flight.dir);
-      const reach = FLIGHT_REACH[prop.type];
+      const at = path(age, flight.dir, flight.haste);
+      const reach = FLIGHT_REACH[prop.type](age);
       const x = flight.x + at.x, y = flight.y + at.y;
       if (inView(x, reach, y, reach)) return { x, y };
       flight.gone = true;
@@ -1160,7 +1180,7 @@ export function createRenderer(canvas, { still = false } = {}) {
         // leaves its empty pad behind).
         if (reducedMotion && prop.type === "frog") scene = { ...propScene, flight: { age: Infinity, dir: flight.dir } };
         else if (reducedMotion || age > STARTLE[prop.type].flight) continue;
-        else scene = { ...propScene, flight: { age, dir: flight.dir, from: flight.from, knocked: flight.knocked } };
+        else scene = { ...propScene, flight: { age, dir: flight.dir, from: flight.from, knocked: flight.knocked, haste: flight.haste } };
       }
       art.drawProp(
         prop.type,
