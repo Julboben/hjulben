@@ -16,14 +16,19 @@ export const isChristmas = (date = new Date()) =>
 export const isNewYear = (date = new Date()) =>
   (date.getMonth() === 11 && date.getDate() >= 27) || (date.getMonth() === 0 && date.getDate() === 1);
 
+/** Whether `date` is Grundlovsdag, Denmark's Constitution Day: the fifth of June. */
+export const isConstitutionDay = (date = new Date()) => date.getMonth() === 5 && date.getDate() === 5;
+
 /**
  * What the title wears on `date`: fireworks over New Year, which falls inside
  * Christmas time and takes over from its nissehue and lights, the nissehue
- * and lights the rest of Christmas time, and nothing otherwise.
- * @returns {'new-year' | 'christmas' | null}
+ * and lights the rest of Christmas time, Dannebrog on Grundlovsdag, and
+ * nothing otherwise.
+ * @returns {'new-year' | 'christmas' | 'constitution-day' | null}
  */
 export function titleHoliday(date = new Date()) {
   if (isNewYear(date)) return 'new-year';
   if (isChristmas(date)) return 'christmas';
+  if (isConstitutionDay(date)) return 'constitution-day';
   return null;
 }

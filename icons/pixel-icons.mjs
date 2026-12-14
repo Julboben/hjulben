@@ -80,6 +80,30 @@ function fireworksFrames() {
   });
 }
 
+// Dannebrog flying from a white flagpole with a gold knob, for the title on
+// Grundlovsdag: the flag 14 by 10 (the cross 4, 2 and 8 across, 4, 2 and 4
+// down) off the pole's top, a wave running out along it over four frames that
+// grows towards the fly end, where the cloth turned away from us shows darker.
+function flagFrames() {
+  const width = 16, height = 17, flagWidth = 14, flagHeight = 10, frameCount = 4;
+  return Array.from({ length: frameCount }, (_, frame) => {
+    const rows = Array.from({ length: height }, () => Array(width).fill('.'));
+    rows[0][0] = 'i'; rows[0][1] = 'y'; rows[1][0] = 'y'; rows[1][1] = 'o';
+    for (let y = 2; y < height; y++) { rows[y][0] = 'p'; rows[y][1] = 'q'; }
+    for (let x = 0; x < flagWidth; x++) {
+      const t = x / (flagWidth - 1);
+      const phase = 2 * Math.PI * (t * 0.9 - frame / frameCount);
+      const lift = Math.round(Math.sin(phase) * 1.4 * t);
+      const away = Math.cos(phase) * t < -0.6;
+      for (let y = 0; y < flagHeight; y++) {
+        const cross = x === 4 || x === 5 || y === 4 || y === 5;
+        rows[2 + y + lift][2 + x] = cross ? (away ? 's' : 'w') : (away ? 'd' : 'r');
+      }
+    }
+    return rows.map(row => row.join('')).join('\n');
+  });
+}
+
 export default {
   // --- Brand ----------------------------------------------------------------
   // The Hjulben logo: a knobby motocross wheel. Also generates the favicon and
@@ -277,6 +301,18 @@ export default {
     },
     frameTime: 110,
     frames: fireworksFrames(),
+  },
+
+  // The flag the title flies on Grundlovsdag, its pole rising out of the H
+  // (see .menu-title-flag in css/game.css and flagFrames above).
+  'title-flag': {
+    palette: {
+      p: '#f4f1ea', q: '#a8a296',
+      y: '#f2c14e', i: '#ffe28a', o: '#a07a22',
+      r: '#c8102e', d: '#8a0a20', w: '#ffffff', s: '#d9d4cc',
+    },
+    frameTime: 170,
+    frames: flagFrames(),
   },
 
   // --- Loading ----------------------------------------------------------------

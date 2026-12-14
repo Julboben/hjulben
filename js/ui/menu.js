@@ -129,6 +129,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   const holiday = titleHoliday();
   $('menu-title-hat').hidden = $('menu-title-lights').hidden = holiday !== 'christmas';
   $('menu-title-fireworks').hidden = holiday !== 'new-year';
+  $('menu-title-flag').hidden = holiday !== 'constitution-day';
   let leaderboardTrail = 0;
   /** @type {import('../online-leaderboard.js').RankingSort} */
   let rankingSort = 'points';
