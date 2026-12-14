@@ -2,6 +2,19 @@
 
 Player-facing release notes. The game shows them under **What's new**, and each GitHub Release uses its section.
 
+## 0.8.6 — 2026-12-14
+
+### Heads up
+- The flannel shirt is now won by finishing Wildwood instead of Switchback.
+
+### New
+- Wildwood is the new Woods finale: a long dawn ride across floating islands that tests everything the Woods teach.
+- Before you set off, the HUD shows whose ghost you're racing and their time, with a crown for the world best. Screen readers read it out too.
+- At Christmas, lights twinkle under the Hjulben title too.
+
+### Improved
+- Mirage's medals are easier to reach: gold is now 1:01, silver 1:19 and bronze 1:47.
+
 ## 0.8.5 — 2026-12-11
 
 ### New
