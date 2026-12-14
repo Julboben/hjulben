@@ -336,7 +336,7 @@ const trailIds = new Set(catalog.trails.map(entry => entry.id));
   // King of the Castle: the beach ball on the top of Sandcastle's keep, by
   // the flag, counts; where it starts, in the gate hall, and on the roof
   // beside the keep, it doesn't.
-  const sandcastle = JSON.parse(readFileSync(new URL('../trails/official/37-sandcastle.json', import.meta.url), 'utf8'));
+  const sandcastle = JSON.parse(readFileSync(new URL('../trails/official/38-sandcastle.json', import.meta.url), 'utf8'));
   const { flower } = createRide(sandcastle);
   const onGround = (x, groundY) => ({ x, y: groundY - 10 });
   assert.ok(ballAtFlag(onGround(flower.x, -940), flower), 'a ball on the keep by the flag is there');

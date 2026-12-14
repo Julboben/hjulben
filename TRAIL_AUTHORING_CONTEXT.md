@@ -21,8 +21,8 @@ Create new trails as a single JSON file each, following the format below.
 3. `js/materials.js`: Valid terrain materials
 4. `trails/custom/README.md`: Where custom trail files go and how they are loaded
 5. `trails/official/01-the-orchard.json`: Example trail: easy
-6. `trails/official/16-kicker-canyon.json`: Example trail: medium
-7. `trails/official/38-long-way-up.json`: Example trail: advanced
+6. `trails/official/17-kicker-canyon.json`: Example trail: medium
+7. `trails/official/39-long-way-up.json`: Example trail: advanced
 8. `trails/bonus/01-the-bonny-tyler.json`: Example trail: hard
 
 ---
@@ -2582,7 +2582,7 @@ Example trail: easy.
 
 ---
 
-## `trails/official/16-kicker-canyon.json`
+## `trails/official/17-kicker-canyon.json`
 
 Example trail: medium.
 
@@ -4463,7 +4463,7 @@ Example trail: medium.
 
 ---
 
-## `trails/official/38-long-way-up.json`
+## `trails/official/39-long-way-up.json`
 
 Example trail: advanced.
 

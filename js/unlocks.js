@@ -24,7 +24,7 @@ export const UNLOCKS = Object.freeze({
   // A piece of gear for each chapter of the career, won by finishing its last
   // trail: the career opens them in order, so that is the whole chapter.
   'look:helmet:cap-back': { trail: 'official:windmill-hill' }, // Orchard
-  'look:helmet:bandana': { trail: 'official:switchback' }, // Forest
+  'look:helmet:bandana': { trail: 'official:switchback' }, // Forest, its flannel won on the finale
   'look:helmet:cowboy': { trail: 'official:mirage' }, // Desert
   'look:helmet:open-face': { trail: 'official:out-and-back' }, // Hills and coast
   'look:outfitColor:yellow': { trail: 'official:the-ring' }, // Mine: hi-vis
@@ -39,7 +39,7 @@ export const UNLOCKS = Object.freeze({
 
   // Outfits. Each chapter's last trail wins one to go with its headwear; the
   // rest are achievements, picked to suit the outfit.
-  'look:outfit:flannel': { trail: 'official:switchback' }, // Forest
+  'look:outfit:flannel': { trail: 'official:wildwood' }, // Forest: the finale, with Switchback's bandana
   'look:outfit:western': { trail: 'official:mirage' }, // Desert, with the cowboy hat
   'look:outfit:wetsuit': { trail: 'official:out-and-back' }, // Hills and coast
   'look:outfit:coveralls': { trail: 'official:the-ring' }, // Mine, with the hi-vis

@@ -68,27 +68,31 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
   > Drop in, then climb to the tree house the only way there is: back and forth across the hollow. Each ledge on the west wall is higher than the last, and the faces between them are too steep to climb from a standstill. Ride up the east ramp as high as you can, let the bike roll back, turn (Space) and drive down into the hollow; the speed carries you up and over the next lip. Lean forward on the faces so the wheelie doesn't flip you, and lean back when you ride down them again. Up top, ride the plank onto the tree house.
 
+- **15. Wildwood:** The Woods finale, a long trial through everything so far: sharp rollers, momentum and big air, braking off step-downs, a steep drop-in, steep faces, floating islands, and a turn-around throw up to an island you rode past. *Also new:* Dawn, islands of rock and earth floating among the pines with roots hanging under them, a log start deck and a sawmill at the finish. (gold 48 s, bot 46.6 s)
+
+  > WILDWOOD. The Woods finale: a dawn trial from the log start deck, up among the floating islands, to the sawmill. Long and hard. The one with the floating forest: islands of earth and rock hanging among the pines, and one you only reach by riding past it and coming back. APPLES, in order 1-7. 1) Rollers: two sharp crests and a flat-topped third. Apple 1 floats past the third: carry your speed over the top and it lifts you through. 2) The big hill: a dip and a long face. Carry the speed up and the crest throws you through apple 2, high over the landing. 3) Stump steps: two log step-downs. Apple 3 waits tight under the second, caught only by rolling off slowly: brake. 4) The chute: a 52 degree drop-in. Roll in slowly and lean back. 5) The faces: 48 and 56 degrees up to the ridge. Apple 4 at the lip of the second: lean forward or wheelie. 6) The islands: the ridge kicker throws you onto island A (apple 5), A's lip onto higher B, and B drops you onto lower C through apple 6. 7) The turn: off C and past island D, out of reach. Ride up the east ramp, roll back, turn (Space) and drive down: the hump at its foot throws you back west onto D, for apple 7 under the old oak. Or race the forest floor from the ridge, duck under C and its mound throws you on D. Turn again and roll off D's east end onto the downslope. FINISH: up the ramp, along the ridge, off the last log step and up the steep face to the sawmill, the flower floating at its door. The face needs the speed you bring off the step. EXPERT LINES: fly the chute from its lip; turn at the top of the east ramp for the cleanest throw to D. RECOVERY: overshoot apple 3 and you go down the chute: turn and ride back up it. Stall on a face and you roll back to the terrace. Miss an island and you land on the forest floor: ride back up to the ridge and take the kicker again. A short throw lands you in the valley: back up the ramp. A miss costs time, not the run. ENDS: the rock bank behind the start and the cliff behind the sawmill.
+
 ## The Desert
 
 *Sand, `desert` backdrop, bright noon with sun glare. Teaches air.*
 
-- **15. Dune Sea:** Distance control: hopping from crest to crest. Carry the right speed to land on the next dune, not in the hollow. *Also new:* Sun glare, cacti, a dune sea and a ship stranded in it. (gold 22 s, bot 23.6 s)
+- **16. Dune Sea:** Distance control: hopping from crest to crest. Carry the right speed to land on the next dune, not in the hollow. *Also new:* Sun glare, cacti, a dune sea and a ship stranded in it. (gold 22 s, bot 23.6 s)
 
   > A dune sea at noon, and the first trail where distance matters: hop from crest to crest. Real dunes have a long, gentle slope on the side the wind comes from, a sharp crest, and a steep slip face beyond, so every crest throws you forward onto a downhill landing. First the edge of the sand: stony flats and two single dunes to ride over, with an apple past the first crest. Then the doubles: two dunes close together. Carry speed from the first crest over the hollow onto the second dune's slip face; too slow and you land in the hollow, which only costs time. The apples float over the hollows, so a clean double takes them. The ripples: small waves of sand to skim or take crest to crest, with an apple low in a hollow. The stranded ship: a wooden ship listing in a hollow, half buried by the next dune. Its apple waits deep in the hollow by the wreck, so here the skill is the other way round: ease off and land short, or you fly over it. Last, the great dune: a long climb that needs the speed you bring, with the flower floating over its crest and a rock outcrop beyond. Every miss lands on sand: nothing here ends the run. Intended apple order 1 to 6.
 
-- **16. Kicker Canyon:** Kickers, ramps that throw you up, onto downhill landings. *Also new:* Boulders, crystals. (gold 14.5 s, bot 42.0 s)
+- **17. Kicker Canyon:** Kickers, ramps that throw you up, onto downhill landings. *Also new:* Boulders, crystals. (gold 14.5 s, bot 42.0 s)
 
   > Commit to the jumps. Build speed before each lip, stay calm in the air, and line both wheels up with the far-side slope.
 
-- **17. The Sandpits:** Pits with a floor, each a puzzle of its own: kick out of one, turn around in one, ease off for one. A miss costs time, not the run. *Also new:* Pebbles, the skull and car wreck props, a sandstone arch and late afternoon light. (gold 30 s, bot 50.1 s)
+- **18. The Sandpits:** Pits with a floor, each a puzzle of its own: kick out of one, turn around in one, ease off for one. A miss costs time, not the run. *Also new:* Pebbles, the skull and car wreck props, a sandstone arch and late afternoon light. (gold 30 s, bot 50.1 s)
 
   > Seven apples and six sand pits along a dry wash in the late afternoon. Every pit has a floor, and each asks something different. Pit 1 (150 wide) is the meeting: a low kicker clears it at any speed, with the apple floating over it. The kicker pit: ride down into it. Its apple floats at lip height, and only the kicker on its floor throws you up to it. The turn pit: its west rim is a kicker facing back the way you came, with the apple high over the lip, out of reach going east. Ride down and up the long east ramp, let the bike roll back, turn and drive west off the kicker, land on the slope behind it, then turn again and ride on. The twin pits ask for measured speed: at full gas you overshoot the short table between them onto the second kicker. Ease off and land on the table. The big pit under the sandstone arch is the opposite: full gas off the tallest kicker, and level the bike for the apple under the arch and the far lip, 270 units away. Then the terraces: a shelf, and a steep face into the dig. The apple waits at the foot of the face: roll down it slowly, leaning back, or you fly over it. Last, the dig: carry what speed you can across its floor and up the long climb to the mesa, where the flower floats over the crest. Intended apple order 1 to 7. Every miss lands on a floor with a way out; only a crash ends the run.
 
-- **18. Hoodoo Crossing:** The first open gaps, across a canyon: climbs, a jump up, sandstone hoodoos to hop between and a big drop. Falling in ends the run. *Also new:* Red sandstone under the sand, sandstone hoodoos, a broken rope bridge, and morning light. (gold 21 s, bot 25.1 s)
+- **19. Hoodoo Crossing:** The first open gaps, across a canyon: climbs, a jump up, sandstone hoodoos to hop between and a big drop. Falling in ends the run. *Also new:* Red sandstone under the sand, sandstone hoodoos, a broken rope bridge, and morning light. (gold 21 s, bot 25.1 s)
 
   > A canyon crossing in the morning, and the first open gaps: fall in and the run is over. Gap 1 (90) is the meeting: a long run, a low kicker and a lower landing, so speed is enough, with the apple floating over it. The first climb ends on a crest and a 90 gap. Then the double: a short table between a 90 gap and a 100 gap, with an apple over the table. Land on its downslope and take the second kicker from there. The jump up: the tallest kicker throws you across onto a ledge higher than the lip. Lean forward in the air, or you land nose-up. The second climb takes you to the canyon rim and the hoodoos: five sandstone pillars over a bottomless canyon, 90 apart, at different heights. Two of the hops are up, the fourth pillar is narrow, and the apples float over the tops. The big drop: off the last pillar, across 100, to a mesa far below. Keep the bike level all the way down. Then the shelves: two narrow ledges on the canyon wall, each lower than the last, with 100 gaps and no room to gather speed in between, and the last gap onto the finish mesa. A climb takes you to the flower, floating over the mesa's lip. Intended apple order 1 to 9.
 
-- **19. Mirage:** The desert finale: ride out from the castle to both sides and back, for apples spread over dunes, a pit, gaps and floating cradles, in any order. *Also new:* Heat haze, cradles of rock over the canyon, and an oasis out of reach. (gold 61 s, bot 92.4 s)
+- **20. Mirage:** The desert finale: ride out from the castle to both sides and back, for apples spread over dunes, a pit, gaps and floating cradles, in any order. *Also new:* Heat haze, cradles of rock over the canyon, and an oasis out of reach. (gold 61 s, bot 92.4 s)
 
   > The desert finale, an open map in the Elasto Mania way. You start in the middle, beside a small castle half buried in the sand, and the apples lie out on both sides: ride out to each end and back, in any order, and come home to the castle, where the flower floats at its door. West: down from the hub to a pit with a floor and an apple, ridden in and out from either side. Then a cradle, a floating bowl of rock over the canyon with a lip at each end, so it throws you across both ways; its apple waits in the bowl. Then the big west dune, with an apple high over its crest for a fast pass, and the cliff that closes the west, with an apple tucked in the cave under its overhang. East: dunes to hop going out and to roll coming back, with an apple over the middle one; a kicker each side of an open gap, with an apple high above it; a second cradle; and the big east dune, with an apple high over its crest. Past it lies the dead end under the eastern cliff, with the last apple. Up on the cliff top an oasis shimmers, palms over a pool, and nobody ever reaches it: a mirage. The gaps are open to the canyon floor far below: fall in and the run is over.
 
@@ -96,23 +100,23 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
 *Grass and dirt, `hills` and `mountains` backdrops, morning, rain. Teaches water, and turning around in the air.*
 
-- **20. Wet Feet:** Shallow fords that drag on the bike and slow it down: carry speed through them, hop across them, and build your run-up on dry ground. *Also new:* Reeds, lilies, a watermill on its millpond. (gold 15 s, bot 14.4 s)
+- **21. Wet Feet:** Shallow fords that drag on the bike and slow it down: carry speed through them, hop across them, and build your run-up on dry ground. *Also new:* Reeds, lilies, a watermill on its millpond. (gold 15 s, bot 14.4 s)
 
   > Shallow fords, and what their drag does to a ride. Water never wipes you out here, so every miss costs time, not the run. 1. Two lily ponds to meet the water: carry speed in, keep the gas on. Apples 1 and 2 float over them. 2. The stepping stones: three grassy islands in a wide ford. Wade the dips, or hop from stone to stone and keep your speed. Apple 3 hangs high over the dip after the middle stone, out of reach from the water: pop off that stone, easiest with speed carried over the first one. Miss it, ride back out onto the meadow and try again. 3. The millpond: a kicker on its near bank, the mill's stone wall on the far side, too tall to ride up out of the water. Apple 4 hangs high over the pond, where only a jump that clears it goes: build speed on the meadow and jump the pond onto the far bank. Too slow and you land in the pond: turn around, ride out up the near bank, turn again with room for a run-up and try again. 4. Past the mill, down into the last ford and straight up the bank out of it to the flower on the knoll. Hit the ford fast and keep the gas on, or lean forward and grind up from the water. Order: 1, 2, 3, 4. Expert line: hop all three stones without touching the water and carry that speed straight into the millpond kicker. Lessons: drag eats your run-up, so build speed on dry ground; a ford is a soft place to land short.
 
-- **21. Deep End:** Deep water wipes you out. The first pool has a dry way round, and the second must be cleared with a small hop. *Also new:* Ducks, fish, the floating rider after a crash. (gold 9 s, bot 7.6 s)
+- **22. Deep End:** Deep water wipes you out. The first pool has a dry way round, and the second must be cleared with a small hop. *Also new:* Ducks, fish, the floating rider after a crash. (gold 9 s, bot 7.6 s)
 
   > Deep water wipes you out. The first pool has a dry way round: ride up and over the stone arch, and whatever you do, stay out of the water under it. The second pool is narrow, but it has no way round: hit the little kicker with speed and hop it.
 
-- **22. Jetty Jump:** Jumping over wide deep water. *Also new:* Moderate rain, jetty and rowing boat props. (gold 12 s, bot 11.2 s)
+- **23. Jetty Jump:** Jumping over wide deep water. *Also new:* Moderate rain, jetty and rowing boat props. (gold 12 s, bot 11.2 s)
 
   > Wide, deep water and three jetties to launch from. The open water grows from 150 to 190 and then 230 units, and each far bank sits a little lower than the jetty. Build speed on the bank, stay on the throttle to the end of the planks, and keep the bike level in the air so you land on both wheels on the far bank. Coming up short means a swim.
 
-- **23. Boomerang:** Turning around in the air. Jump off a kicker, turn while airborne, and land facing back onto a ledge above where you took off. *Also new:* A frog on a lily pad. (gold 19.5 s, bot 21.9 s)
+- **24. Boomerang:** Turning around in the air. Jump off a kicker, turn while airborne, and land facing back onto a ledge above where you took off. *Also new:* A frog on a lily pad. (gold 19.5 s, bot 21.9 s)
 
   > Turning around in the air, four times, up a tower of ledges. Each kicker curls past vertical, so it throws you straight up and slightly back. Hold the gas all the way in, level the bike as it rises, press turn (Space) near the top and land facing back on the ledge above the run-up. The grass kicker lands you on the dirt ledge, the dirt kicker on the boardwalk, the boardwalk kicker on the stone ledge, and the stone kicker on the summit with the finish. Apples hang in three of the throws, so a full-speed run collects them on the way. A short throw drops you back onto the run-up below.
 
-- **24. Out and Back:** Ride out, collect, turn around, and finish behind where you started. Combines fords, deep water and turning around. *Also new:* Distant thunder. (gold 20 s, bot 23.6 s)
+- **25. Out and Back:** Ride out, collect, turn around, and finish behind where you started. Combines fords, deep water and turning around. *Also new:* Distant thunder. (gold 20 s, bot 23.6 s)
 
   > The Lakeland finale. Ride out through the ford, hop the deep pool off its lip and splash through the wide ford to the far end. Collect the apple high on the bank, turn around (Space) and ride all the way back: through the ford, over the pool from the other side and past the start to the finish behind it. Thunder rolls in the distance; keep moving.
 
@@ -120,23 +124,23 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
 *Rock, back walls, darkness. Teaches tight spaces.*
 
-- **25. Low Bridge:** Overhangs and low ceilings. Keep your head down and don't bounce. *Also new:* Hanging roots, stalactites. (gold 8 s, bot 9.3 s)
+- **26. Low Bridge:** Overhangs and low ceilings. Keep your head down and don't bounce. *Also new:* Hanging roots, stalactites. (gold 8 s, bot 9.3 s)
 
   > Into the hillside. The ceiling drops lower the further in you ride: a hanging overhang, a run of rollers under a low roof, a step down with the rock right above the landing, and a long crawl at the end. Keep your head down, don't wheelie, and don't bounce: ride smoothly and lean forward under the low parts. Hit the rock with your head and the run is over.
 
-- **26. Lantern Mine:** The first dark cave, closed off by a back wall. Ride by the headlight and lanterns. *Also new:* The headlight, minecarts, beams, drips. (gold 8 s, bot 6.4 s)
+- **27. Lantern Mine:** The first dark cave, closed off by a back wall. Ride by the headlight and lanterns. *Also new:* The headlight, minecarts, beams, drips. (gold 8 s, bot 6.4 s)
 
   > The first dark cave. Past the mine mouth the back wall shuts out the daylight, and you ride by your headlight and the lanterns. Take the ramp down, roll off the ledge, ride past the minecarts and climb into the lit chamber at the end. Slow down where it's dark: you can't see what's coming.
 
-- **27. Sinkhole:** Drop from the surface into a cave and climb out of a second exit. The trail has two levels. *Also new:* Bats, glowing mushrooms. (gold 11 s, bot 12.3 s)
+- **28. Sinkhole:** Drop from the surface into a cave and climb out of a second exit. The trail has two levels. *Also new:* Bats, glowing mushrooms. (gold 11 s, bot 12.3 s)
 
   > Two levels. Ride off the edge of the sinkhole and drop into the cave below: land rear wheel first on the slope and roll away under the roof. Ride through the dark past the bats and the glowing mushrooms, then climb the long ramp up through the second opening and back into daylight. The finish is on the surface.
 
-- **28. The Shaft:** Start at the bottom of a cave shaft and climb out by switchbacking between ledges on alternate sides, up to a finish that floats high above. *Also new:* A start below ground, a floating finish. (gold 22 s, bot 61.9 s)
+- **29. The Shaft:** Start at the bottom of a cave shaft and climb out by switchbacking between ledges on alternate sides, up to a finish that floats high above. *Also new:* A start below ground, a floating finish. (gold 22 s, bot 61.9 s)
 
   > You start at the bottom of a mine shaft, and the only way out is up. Kick off the little ramp onto the first ledge, turn around (Space) and jump to the ledge on the other side, a little higher each time. Seven ledges take you to the rim, which juts out over the shaft. Ride left along the top and fly off the last kicker: the finish floats in the air above it.
 
-- **29. The Ring:** The first loop. Combines ceilings, darkness and climbing. *Also new:* A large cavern lit by lanterns. (gold 17 s, bot 40.0 s)
+- **30. The Ring:** The first loop. Combines ceilings, darkness and climbing. *Also new:* A large cavern lit by lanterns. (gold 17 s, bot 40.0 s)
 
   > The Underground finale. Crawl through the dark, low tunnel with your head down, then drop down the steep slope into the great lantern-lit cavern. Carry that speed into the loop: hold the throttle, keep the wheels on the rock and ride all the way round to collect the apple at the top. Then climb the rock steps on the far side, leaning forward on each face, and ride out through the exit tunnel.
 
@@ -144,31 +148,31 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
 *Brick, `city` backdrop, any time from a sunny afternoon to night. Teaches hazards.*
 
-- **30. Kerbside:** Step-ups. Pop the front wheel up brick stairs and kerbs with near-vertical faces and crisp corners. *Also new:* Cones, barriers, graffiti. (gold 15 s, bot 45.1 s)
+- **31. Kerbside:** Step-ups. Pop the front wheel up brick stairs and kerbs with near-vertical faces and crisp corners. *Also new:* Cones, barriers, graffiti. (gold 15 s, bot 45.1 s)
 
   > Step-ups. Every kerb and stair has a vertical face, so you can't just roll up it: just before the face, lean back and give it a burst of throttle to pop the front wheel up, then lean forward as the rear wheel hits so it climbs over. The kerbs come first, then a flight of three 24 unit stairs, a drop back to the street, and finally four 30 unit stairs up to the plaza.
 
-- **31. Killer Street:** Spikes. First a still spike well off the route, then still spikes on the route with plenty of room. *Also new:* Dumpsters, pigeons. (gold 13 s, bot 12.8 s)
+- **32. Killer Street:** Spikes. First a still spike well off the route, then still spikes on the route with plenty of room. *Also new:* Dumpsters, pigeons. (gold 13 s, bot 12.8 s)
 
   > Spikes: touch one and the run is over. The first one hangs well above the street, out of your way, so take a look at it. Further on they sit on the route with plenty of room between them: pop the kerb, keep your speed steady, and hop or roll through the gaps. Don't rush.
 
-- **32. Spin Cycle:** Spinning spikes, and spikes hanging under ledges, so you must control how high you go. *Also new:* Scaffolding in front of the rider. (gold 15 s, bot 13.2 s)
+- **33. Spin Cycle:** Spinning spikes, and spikes hanging under ledges, so you must control how high you go. *Also new:* Scaffolding in front of the rider. (gold 15 s, bot 13.2 s)
 
   > Spinning spikes and spikes hanging under ledges: this time it's how high you go that matters. Under the ledges, stay low: no wheelies and no big hops. Pop the kerbs gently. Off the ramp, the spinning spikes hang above the landing, so jump long and flat, not high. Time your run past the spinners.
 
-- **33. Night Shift:** The first full night. Street lamps light the route, and apples can only be seen where light reaches them. *Also new:* Lit windows, crane lights. (gold 15 s, bot 27.2 s)
+- **34. Night Shift:** The first full night. Street lamps light the route, and apples can only be seen where light reaches them. *Also new:* Lit windows, crane lights. (gold 15 s, bot 27.2 s)
 
   > The first full night. The street lamps light the route, and between them your headlight is all you have. Apples can only be seen where light reaches them, so some are hiding in the dark between the lamps: ride slowly enough for your headlight to find them. Watch for the spike under the dark stretch after the ramp.
 
-- **34. Brake Point:** Braking under pressure. Brake before steep drops, lean back to resist stoppies, and accelerate cleanly out of bowls. (gold 18 s, bot 37.7 s)
+- **35. Brake Point:** Braking under pressure. Brake before steep drops, lean back to resist stoppies, and accelerate cleanly out of bowls. (gold 18 s, bot 37.7 s)
 
   > Speed alone will not solve this trail. Brake before steep drops, lean back to resist stoppies, and accelerate cleanly out of bowls.
 
-- **35. Rooftops:** Gaps between buildings, with spikes and night. *Also new:* Sponsor banners, the halfway flag. (gold 18 s, bot 20.4 s)
+- **36. Rooftops:** Gaps between buildings, with spikes and night. *Also new:* Sponsor banners, the halfway flag. (gold 18 s, bot 20.4 s)
 
   > The City finale, at night across the rooftops. Fly the gaps between buildings off the low parapets: 90, 100, 100 and 100 units across. Pop up the box on the third roof, mind the spikes and keep away from the spinner above the last gap: jump long, not high. The flag halfway along saves your progress.
 
-- **36. Copenhagen Rooftops:** The City, all at once: kerbs and steps, a scaffold to climb, hops and gaps across the roofs, and a glass roof that breaks under you. A long run where only the gaps between roofs end it. *Also new:* A sunny Copenhagen street drawn from terrain, the spire of Vor Frelsers Kirke and a glass courtyard roof. (gold 56 s, bot 60.8 s)
+- **37. Copenhagen Rooftops:** The City, all at once: kerbs and steps, a scaffold to climb, hops and gaps across the roofs, and a glass roof that breaks under you. A long run where only the gaps between roofs end it. *Also new:* A sunny Copenhagen street drawn from terrain, the spire of Vor Frelsers Kirke and a glass courtyard roof. (gold 56 s, bot 60.8 s)
 
   > The one where you climb a scaffold off a sunny Copenhagen street, ride the roofs past the spire of Vor Frelsers Kirke and break through a glass courtyard roof to get back down. Route: 1 Street: the kerbs of a side street, a cafe terrace with two steps up and a ramp down. 2 Scaffold: plank ramps up a house under renovation, a pallet of bricks to hop, a missing plank to jump, a long top lift for speed and a kicker to the first roof's gutter (come up short and you hang from it by the front wheel). 3 Roofs: two chimneys to hop, the slate kicker over the gap in front of the church tower, a dormer over a tall chimney, a second dormer up to a balcony, the steep slate above it, a gap down to a roof terrace, and a tall tiled roof to climb on momentum. 4 Courtyard: roll off its gutter onto the glass roof; it breaks and drops you on the loft, and galleries step down to the yard. 5 Out through the carriage arch and up three steps to the flower above the terrace. Apples in order: 1 under the cafe awning (pop the steps). 2 over the missing plank (jump, don't drop in). 3 on the tall chimney (launch off the dormer). 4 on the balcony (a short, precise hop: too long hits the wall, too short lands back on the roof). 5 high over the terrace pergola: ride up the tiled roof, roll back, turn and launch left off the hump (needs the turn; checked with --without turn). 6 in the courtyard under the loft: only reached from above, so turn back for it once down. Recovery: a fall off the scaffold lands on the street, ride up again. Missing the balcony or apple 5 costs time on the roof, not the run. Only the gaps between roofs end it. Look: the street is back walls with glass windows cut in, shops, awnings, balconies and flower boxes; the houses you ride are terrain facades; a second row and the spire rise behind.
 
@@ -176,7 +180,7 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
 *Sand and sea, `coast` backdrop, a sunny afternoon with beach toys and bunting. Brings the career together in one long climb before the mountains.*
 
-- **37. Sandcastle:** A long climb through a sandcastle that strings the career together: kicker jumps over holes, an air turn up a quarter pipe, a ledge hang, hops, steps and a momentum climb to the finish. Most misses drop you a floor and cost time rather than the run. *Also new:* The coast backdrop and palms, and the beach: crabs, bunting, pennants, shells pressed into the walls and a beach ball to push around. A castle drawn with terrain, open to the sky through its arches, with a portcullis, a flooded cistern and a keep on arches over the sea. (gold 92 s, bot 88.3 s)
+- **38. Sandcastle:** A long climb through a sandcastle that strings the career together: kicker jumps over holes, an air turn up a quarter pipe, a ledge hang, hops, steps and a momentum climb to the finish. Most misses drop you a floor and cost time rather than the run. *Also new:* The coast backdrop and palms, and the beach: crabs, bunting, pennants, shells pressed into the walls and a beach ball to push around. A castle drawn with terrain, open to the sky through its arches, with a portcullis, a flooded cistern and a keep on arches over the sea. (gold 92 s, bot 88.3 s)
 
   > The one with a whole sandcastle to climb, from the beach outside its gate to the flag on its keep, inside, outside and over the roof. 1 Beach: hop the dunes (apple 1 over the second), then kick off the bank over the moat to the gate (2); short, you land in the ford and ride back out. 2 Gate hall, east: hop the rubble heap (3), ride down into the flooded cistern (4). 3 Tower: ride up the quarter pipe, which throws you back onto the great hall's ledge (5), and turn, in the air or on the ledge. 4 Great hall, west: kick over the hole above the cistern (6) and the hole above the rubble; a miss drops you to the gate hall to ride round again. Climb the dais (7). 5 Bridge: kick up, hang from the bastion's lip and pull up (8), turn, roll down and kick across to the gallery balcony; short, you land on the bridge and try again. 6 Gallery, east: kick over two holes, holding speed for 9 high over the second. Hop the pillows (10) and climb the stairs, lifting the front at each step. 7 Ride up the keep (11 beside the flower, which isn't open yet). Roll back down for speed and the kicker on the landing throws you over the stairwell onto the roof (12); too slow, you fall onto the stairs. Ride the battlements west, kicking over the hole in the roof (13; a miss drops you onto the pillows), to the west tower (14). Turn, ride back and drop into the stairwell to climb the stairs again, or come fast off the last hump and fly it back to the landing. 8 Over the keep, brake down its curled side to the terrace on the arches (15 at the far end), turn, and use the whole terrace as a run-up: only real speed carries you up the curl to the flower. Experts: reach the first pillow at about 450 units/s and it throws you over the second onto the third. The stairwell jump needs about 400. A miss inside drops you a floor and costs time rather than the run.
 
@@ -184,29 +188,29 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
 *Snow and rock, `mountains` backdrop, worsening weather. The final tests.*
 
-- **38. Long Way Up:** Endurance. An 800+ unit climb where you must not lose momentum. *Also new:* Light snow (`snow` ≈ 0.3), cairns. (gold 20 s, bot 28.2 s)
+- **39. Long Way Up:** Endurance. An 800+ unit climb where you must not lose momentum. *Also new:* Light snow (`snow` ≈ 0.3), cairns. (gold 20 s, bot 28.2 s)
 
   > Link everything together across a long climb: preserve momentum, control wheelies, and recover your balance without losing speed.
 
-- **39. Whiteout:** Fog limits how far ahead you can see, so signs and props mark the route. *Also new:* Heavier snow, the ski lift. (gold 15 s, bot 41.4 s)
+- **40. Whiteout:** Fog limits how far ahead you can see, so signs and props mark the route. *Also new:* Heavier snow, the ski lift. (gold 15 s, bot 41.4 s)
 
   > The fog closes in and you can't see far ahead. Trust the markers: the ski lift pylons run along the route, cairns mark the safe line, and the signs warn of what's coming before you can see it. A drop, a gully, a kicker and a step-up are hidden in the white. Ride at a speed that lets you react.
 
-- **40. Big Air:** Big kickers and gaps of 120–160 units. Air flips are optional, for gold times. *Also new:* A clear high-altitude sky. (gold 10 s, bot 10.0 s)
+- **41. Big Air:** Big kickers and gaps of 120–160 units. Air flips are optional, for gold times. *Also new:* A clear high-altitude sky. (gold 10 s, bot 10.0 s)
 
   > Big kickers and big gaps: 120, 140 and 160 units across, under a clear sky high up the mountain. Roll down the start slope to build speed, keep the throttle on up every kicker and level the bike in the air to land on the downslope. Want gold? Throw an air flip off a kicker: lean hard and come round in time to land on both wheels.
 
-- **41. Thunderhead:** A night storm where lightning lights up the route between flashes. *Also new:* Lightning, heavy rain. (gold 11 s, bot 13.2 s)
+- **42. Thunderhead:** A night storm where lightning lights up the route between flashes. *Also new:* Lightning, heavy rain. (gold 11 s, bot 13.2 s)
 
   > A night storm on the ridge. It's pitch dark between the lightning flashes: each flash lights up the whole route for a moment, so watch what's ahead and remember it. Pop the rock step, hit the kicker over the 100 unit gap with speed, climb the ridge and roll off the ledge on the far side. The rain makes the rock slippery: go easy on the throttle on the climbs.
 
-- **42. Elastic Summit:** The final exam, with something from every world. *Also new:* The summit flag and a full storm. (gold 30 s, bot 34.9 s)
+- **43. Elastic Summit:** The final exam, with something from every world. *Also new:* The summit flag and a full storm. (gold 30 s, bot 34.9 s)
 
   > The final exam: rolling speed, precise braking, steep climbs, controlled airtime, and enough patience to finish in one piece.
 
 ## Not in a world yet
 
-- **43. High Hopes:** Steeper faces that lift the front and throw bigger air. Shift your weight early, then match the landing slope with small leans. (gold 18.5 s, bot 36.5 s)
+- **44. High Hopes:** Steeper faces that lift the front and throw bigger air. Shift your weight early, then match the landing slope with small leans. (gold 18.5 s, bot 36.5 s)
 
   > Steeper faces create wheelies and bigger airtime. Shift your weight early, then use small lean inputs to match the landing slope.
 

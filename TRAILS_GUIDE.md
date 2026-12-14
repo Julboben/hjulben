@@ -48,7 +48,7 @@ Every trail is closed off at both ends, so the rider can't ride out of it, and e
 Turning around (`Space`, `B` on a gamepad, **Flip** on touch) swaps which wheel drives the bike but keeps its speed. A bike rolling backwards down a slope can therefore turn and drive with that roll, and it can turn in mid-air too. That gives four steps to teach, spread over the career:
 
 1. **Turn to reach a point behind you (Windfall).** You start facing east, with the first apple floating high above a slope just ahead, out of reach from the ground. Ride under it, down into a bowl and partway up the long ramp beyond. Let go, and as the bike rolls back, turn and drive down. The speed carries you up a west-facing kicker that throws you up to the apple. Then the trail ends in a dead end at a stack of hay bales with the last apple. The flower hangs over a dip behind a kicker you passed on the way, so you turn once more and hop to it, which repeats the hop from Apple Valley.
-2. **Turn to climb (Switchback).** The Woods finale stacks several roll-back turns, zig-zagging up between ramps to a tree house.
+2. **Turn to climb (Switchback).** Several roll-back turns zig-zag up between ramps to a tree house. Wildwood, the Woods finale, turns it on an island: ride past one out of reach, up a ramp, roll back and turn, and the hump at the ramp's foot throws you back up onto it.
 3. **Turn in the air (Boomerang).** Jump off a kicker, turn at the top of the jump, and land facing the other way on a ledge behind and above the takeoff.
 4. **Put it all together.** Out and Back needs turns on the ground and in the air. The Shaft is a vertical climb made entirely of switchbacks. Elastic Summit needs a switchback under pressure.
 
@@ -72,7 +72,7 @@ What building Windfall showed, measured in the physics:
 | Braking | Hay Lane | Stoppie Slope | Brake Point |
 | Air control | Windmill Hills | Kicker Canyon | Big Air |
 | Climbing for height | Windmill Hill | High Orchard | Long Way Up |
-| Floating islands | Sky Ladder | Floating Fields | High Orchard |
+| Floating islands | Sky Ladder | Floating Fields | High Orchard, Wildwood |
 | Steep climbs | Windmill Hill | Kickback | Long Way Up |
 | Wheelies | Kickback | Switchback | The Shaft |
 | Drops and step-downs | Stump Drops | Switchback | Sinkhole |
