@@ -690,6 +690,8 @@ export function validateTrail(trail) {
         "dumpster",
         "lamp",
         "bird",
+        "flock",
+        "geese",
         "squirrel",
         "corgi",
         "rabbit",

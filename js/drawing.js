@@ -189,6 +189,7 @@ import {
   vultureOrbit,
   windmillAngle,
 } from "./desert-props.js";
+import { FLOCK, FLOCK_HALF, GEESE_HEIGHT, GEESE_SPAN, drawGoose, flockBird, geeseFlight, geeseFormation } from "./flock-props.js";
 import {
   CABLE_HALF,
   CABLE_TOP,
@@ -1498,7 +1499,7 @@ const CAVE_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "dungeon-bars", "m
 // that wander, fly or shimmer, and the ski lift, whose chair hangs plumb, and
 // moss, which lies along whatever surface it finds. Other wall props and
 // graffiti turn about their anchor.
-const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "heat-haze", "ski-lift", "smoke", "moss"]);
+const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "flock", "geese", "heat-haze", "ski-lift", "smoke", "moss"]);
 export const canRotate = (type) =>
   !CAVE_FITTED_PROPS.has(type) &&
   !WATER_PROPS.has(type) &&
@@ -1539,6 +1540,8 @@ export function propWallFit(trail, prop) {
   if (prop.type === "tumbleweed") return tumbleweedFit(trail, prop);
   // A vulture with no y of its own circles high over the ground.
   if (prop.type === "vulture") return { centre: Number.isFinite(prop.y) ? 0 : -VULTURE_HEIGHT };
+  // So do geese, along a line.
+  if (prop.type === "geese") return { centre: Number.isFinite(prop.y) ? 0 : -GEESE_HEIGHT };
   if (!WALL_PROPS.has(prop.type) && !CAVE_FITTED_PROPS.has(prop.type)) return null;
   const geometry = terrainGeometry(trail);
   const cached = wallFits.get(prop);
@@ -1991,6 +1994,10 @@ export function propSpan(type, fit) {
   if (type === "vulture") {
     const centre = fit?.centre ?? 0;
     return [Math.max(0, -centre) + VULTURE_ORBIT.y + 16, Math.max(0, centre + VULTURE_ORBIT.y + 12)];
+  }
+  if (type === "geese") {
+    const centre = fit?.centre ?? 0;
+    return [Math.max(0, -centre) + GEESE_SPAN.side, Math.max(0, centre + GEESE_SPAN.side)];
   }
   if (type === "beams") return [BEAM_REACH + 12, 4];
   if (type === "dungeon-bars") {
@@ -4802,6 +4809,9 @@ const PROP_EXTENTS = {
   crane: [-74, CRANE_LIGHTS[0][1] - 6, 176],
   scaffolding: [-54, -144, 54],
   bird: [-12, -20, 12],
+  flock: [-FLOCK_HALF, -20, FLOCK_HALF],
+  // Shown in the editor flying left, the way they cross a rider riding right.
+  geese: [-24, -GEESE_HEIGHT - GEESE_SPAN.side, GEESE_SPAN.back],
   squirrel: [-16, -32, 14],
   corgi: [CORGI_BOUNDS[0] - 2, CORGI_BOUNDS[1] - 4, CORGI_BOUNDS[2] + 2],
   rabbit: [RABBIT_BOUNDS[0] - 2, RABBIT_BOUNDS[1] - 4, RABBIT_BOUNDS[2] + 2],
@@ -4998,6 +5008,7 @@ function propBounds(type, angle, groundOffset, text, flip = false) {
   if (type === "driftwood") bottom = Math.max(bottom, DRIFTWOOD_BOUNDS[3]);
   if (type === "shipwreck") bottom = Math.max(bottom, SHIPWRECK_BOUNDS[3]);
   if (type === "vulture") bottom = Math.max(bottom, VULTURE_ORBIT.y + 12);
+  if (type === "geese") bottom = Math.max(bottom, GEESE_SPAN.side);
   if (PAINTED_PROPS.has(type)) bottom = Math.max(bottom, paintedBounds(type)[3]);
   if (CEILING_HANG[type]) bottom = Math.max(bottom, CEILING_HANG[type]);
   if (WATER_HANG[type]) bottom = Math.max(bottom, WATER_HANG[type]);
@@ -6742,6 +6753,44 @@ export function createGameArt(ctx) {
         const time = scene.time || 0;
         const peck = time > 0 && (time + propNoise(x, 1) * 7) % 3 < 0.3;
         drawBirdPerched(tools, peck);
+      }
+    } else if (type === "flock") {
+      // Sparrows peck about on the ground, each on the slope where it stands,
+      // and go up one by one, nearest the rider first, once startled.
+      const tools = { pixelRect };
+      for (let i = 0; i < FLOCK.length; i++) {
+        const bird = flockBird(i, scene.time || 0, scene.flight);
+        ctx.save();
+        if (bird.flying) {
+          ctx.translate(bird.x, bird.y);
+          ctx.scale(bird.face, 1);
+          drawBirdFlying(tools, bird.up);
+        } else {
+          ctx.translate(bird.x, Math.round(groundOffset(bird.x) / 2) * 2 - bird.hop);
+          ctx.scale(bird.face, 1);
+          drawBirdPerched(tools, bird.peck);
+        }
+        ctx.restore();
+      }
+    } else if (type === "geese") {
+      // In flight the V is drawn from where its leader set off (see
+      // render.js); otherwise, as in the editor, it hangs over its anchor,
+      // flying left.
+      const flight = scene.flight;
+      const dir = flight ? flight.dir : -1;
+      const age = flight ? flight.age : 0;
+      const at = flight ? geeseFlight(age, dir) : { x: 0, y: 0 };
+      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
+      const from = flight?.from ?? { x: 0, y: wall?.centre ?? 0 };
+      ctx.translate(snap(from.x + at.x), snap(from.y + at.y));
+      // The leader last, in front of the rest.
+      const birds = geeseFormation(age, dir);
+      for (let i = birds.length - 1; i >= 0; i--) {
+        ctx.save();
+        ctx.translate(birds[i].x, birds[i].y);
+        ctx.scale(dir, 1);
+        drawGoose({ pixelRect }, birds[i].frame);
+        ctx.restore();
       }
     } else if (type === "squirrel") {
       const tools = { pixelRect };
