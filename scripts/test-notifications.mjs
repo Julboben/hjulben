@@ -57,6 +57,20 @@ window.addEventListener(log.NOTIFICATIONS_EVENT, () => announced++);
   assert.equal(log.notificationsFor(freja)[0].key, 'a', 'and back at the top');
 }
 
+// --- The bell rings once for each piece of news ----------------------------------
+
+{
+  log.ringsFor(bo);
+  assert.equal(log.ringsFor(freja), true, 'unread news rings');
+  assert.equal(log.ringsFor(freja), false, 'but only once');
+  log.notify(entry('a', freja, 11));
+  assert.equal(log.ringsFor(bo), false, 'another rider\'s news doesn\'t ring');
+  assert.equal(log.ringsFor(freja), true, 'news again rings again');
+  log.notify(entry('a', freja, 12));
+  log.markRead(freja);
+  assert.equal(log.ringsFor(freja), false, 'nor does what has been read');
+}
+
 // --- A full log keeps the newest ------------------------------------------------
 
 {

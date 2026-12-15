@@ -7,6 +7,7 @@
 // of creating a rider (createIdentityPicker), and never changed here.
 import { trails } from '../trails.js';
 import { RADIUS } from '../config.js';
+import { ART_PIXEL } from '../drawing.js';
 import { drawFigure, posedRide } from '../scene-preview.js';
 import { CODA_AREA, CODA_HAPPY, LIGHT_SWITCH, drawGarage } from '../garage-backdrop.js';
 import {
@@ -45,6 +46,11 @@ const SWATCH_CLEAR = {
 // How often the big preview moves on, about ten frames a second, which
 // suits the pixel art and costs little.
 const FRAME_MS = 100;
+// The rider settling into something just put on: how far the suspension
+// drops the body below its rest, in world units (whole art pixels), a step
+// every SETTLE_MS.
+const SETTLE_DROPS = [1, 2, 1, -1].map(pixels => pixels * ART_PIXEL);
+const SETTLE_MS = 70;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 let pose = null;
@@ -82,17 +88,21 @@ function previewPlace(dx, dy) {
  * garage lights off, to show the bike's lights, `room` is what the
  * rider's career has put in the garage (see garageRoom in state.js), and
  * `time` brings it to life at that moment (see drawGarage), glimmering hair
- * and all; without one, or with reduced motion, it holds still.
+ * and all; without one, or with reduced motion, it holds still. `drop`
+ * sinks the body into the suspension that far, in world units, over wheels
+ * that stay where they are.
  * @param {HTMLCanvasElement} target
  * @param {any} look
  * @param {string} [view]
  * @param {{
  *   dark?: boolean, room?: import('../garage-backdrop.js').GarageRoom | null,
- *   time?: import('../garage-backdrop.js').GarageTime | null
+ *   time?: import('../garage-backdrop.js').GarageTime | null, drop?: number
  * }} [options]
  */
-export function drawLook(target, look, view = 'full', { dark = false, room = null, time = null } = {}) {
-  const { ride, x, y, backdrop } = posed();
+export function drawLook(target, look, view = 'full', { dark = false, room = null, time = null, drop = 0 } = {}) {
+  const { ride: rest, x, y, backdrop } = posed();
+  const sunk = wheel => ({ ...wheel, compression: wheel.compression + drop });
+  const ride = drop ? { ...rest, rear: sunk(rest.rear), front: sunk(rest.front) } : rest;
   const frame = SWATCH_VIEWS[view] ?? SWATCH_VIEWS.full;
   return drawFigure(target, {
     ride, look, backdrop: backdrop(room, time, dark), dark, glimmer: still.matches ? null : time?.seconds ?? null,
@@ -301,6 +311,7 @@ export function createCustomizer(root, {
     if (!from.length) return;
     to.push(look);
     look = from.pop();
+    changedAt = performance.now();
     render();
     onChange({ ...look });
   }
@@ -348,6 +359,7 @@ export function createCustomizer(root, {
     past.push(look);
     future = [];
     look = next;
+    changedAt = performance.now();
     render();
     onChange({ ...look });
   }
@@ -360,21 +372,26 @@ export function createCustomizer(root, {
   // The big preview is drawn live rather than from the cache, so the room
   // moves (see drawGarage): a frame every FRAME_MS while it is on screen.
   // With reduced motion it is drawn still, and once more as a pat wears off.
-  // `pettedAt` is when Coda was last petted.
-  let furnished = null, shownAt = 0, drawnAt = -Infinity, frameRequest = 0, pettedAt = null, settleTimer = 0;
+  // `pettedAt` is when Coda was last petted, and `changedAt` when the rider
+  // last put something on, which settles them into the suspension.
+  let furnished = null, shownAt = 0, drawnAt = -Infinity, frameRequest = 0, pettedAt = null, settleTimer = 0, changedAt = -Infinity, drawnDrop = 0;
+
+  /** How far the body sits below its rest at `stamp`, in world units. */
+  const dropAt = stamp => (still.matches ? 0 : SETTLE_DROPS[Math.max(0, Math.floor((stamp - changedAt) / SETTLE_MS))] ?? 0);
 
   function drawPreview(stamp) {
     drawnAt = stamp;
+    drawnDrop = dropAt(stamp);
     const petted = pettedAt === null || stamp - pettedAt > CODA_HAPPY * 1000 ? null : still.matches ? 0 : (stamp - pettedAt) / 1000;
     const seconds = still.matches ? 0 : (stamp - shownAt) / 1000;
-    drawLook(preview, worn(look), 'full', { dark, room: furnished, time: { seconds, petted } });
+    drawLook(preview, worn(look), 'full', { dark, room: furnished, time: { seconds, petted }, drop: drawnDrop });
   }
 
   function animate(stamp) {
     frameRequest = 0;
     // Hidden (another view, the creator's other step) or in a background tab: stop until shown again.
     if (document.hidden || !preview.checkVisibility()) return;
-    if (stamp - drawnAt >= FRAME_MS) drawPreview(stamp);
+    if (stamp - drawnAt >= FRAME_MS || dropAt(stamp) !== drawnDrop) drawPreview(stamp);
     frameRequest = requestAnimationFrame(animate);
   }
 

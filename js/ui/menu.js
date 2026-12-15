@@ -12,7 +12,7 @@ import { DEFAULT_LOOK, RECORD_LOOK, itemsForSlot, keepIdentity, lookKey, lookPar
 import { createCustomizer, createIdentityPicker, drawLook, genderBadge } from './customizer.js';
 import { ONLINE_LEADERBOARD_EVENT, ONLINE_RANKING_EVENT, ONLINE_STANDINGS_EVENT, WORLD_TOP_EVENT, boardStatus, cachedRanking, rankingStatus, refreshRanking, isOnlineBoardLoading, cachedOnlineBoard, isOnlineTrail, fetchRiderGhost, settledWorldGhost, refreshOnlineBoard, onlineBoardStanding, myStanding, refreshMyStandings, WORLD_RECORDS_EVENT, queuePendingRun, flushPendingRuns, dropPendingRuns } from '../online-leaderboard.js';
 import { registerRider, loginRider, deleteRider, accountErrorText, passkeysSupported, queueSaveSync, fetchCloudSave, fetchNotifications } from '../account.js';
-import { NOTIFICATIONS_EVENT, lastNoticeId, markRead, notificationsFor, notify, setLastNoticeId, unreadCount } from '../notifications.js';
+import { NOTIFICATIONS_EVENT, lastNoticeId, markRead, notificationsFor, notify, ringsFor, setLastNoticeId, unreadCount } from '../notifications.js';
 import { isSandbox } from '../local-store.js';
 import { loadTheme, onThemeChange, setTheme } from '../theme.js';
 import { NAME_HINT, disallowedNameChars } from '../rider-name.js';
@@ -1423,6 +1423,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('notification-bell').setAttribute('aria-label', count ? `Notifications, ${count} unread` : 'Notifications');
     $('notification-count').hidden = !count;
     $('notification-count').textContent = count > 9 ? '9+' : String(count);
+    // Something new rings it, once, when the rider can see it.
+    if (!$('notification-bell').hidden && ringsFor(riderId()) && !reducedMotion) playAgain($('notification-bell'), 'ringing');
   }
 
   function buildNotifications() {
@@ -1585,6 +1587,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
 
   $('notification-bell').addEventListener('click', openNotifications);
+  // Not left on, or it would ring again each time the bell is shown.
+  $('notification-bell').addEventListener('animationend', () => $('notification-bell').classList.remove('ringing'));
   $('notification-close').addEventListener('click', closeNotifications);
   // A click on the menu outside the panel lands on its backdrop, and closes it.
   panel.addEventListener('click', event => { if (event.target === panel) closeNotifications(); });

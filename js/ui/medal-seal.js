@@ -41,6 +41,8 @@ export function createMedalSeal(canvas) {
   canvas.height = HEIGHT;
   const context = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
   let frame = 0;
+  // When the medal has come to rest, by performance.now().
+  let restsAt = 0;
 
   /** Everything as it stands `t` seconds in. @param {import("./medal-art.js").MedalShades} shades */
   function draw(shades, t) {
@@ -74,10 +76,12 @@ export function createMedalSeal(canvas) {
     const shades = medalShades(canvas);
     if (reducedMotion) {
       draw(shades, DONE);
+      restsAt = 0;
       landed();
       return;
     }
     const start = performance.now();
+    restsAt = start + DONE * 1000;
     let down = false;
     const step = (/** @type {number} */ now) => {
       const t = Math.min((now - start) / 1000, DONE);
@@ -93,8 +97,12 @@ export function createMedalSeal(canvas) {
 
   function hide() {
     cancelAnimationFrame(frame);
+    restsAt = 0;
     canvas.hidden = true;
   }
 
-  return { play, hide };
+  /** How many ms until the medal is at rest, for what should wait its turn. */
+  const restsIn = () => Math.max(0, restsAt - performance.now());
+
+  return { play, hide, restsIn };
 }

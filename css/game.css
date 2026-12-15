@@ -1265,6 +1265,48 @@ h2 {
 .results-rows .passed {
     opacity: 0.75;
 }
+/* The rider's row climbs over the one the run passed (see climbLadder in
+   overlay.js), from --climb below its place, in whole pixels, and hops as it
+   gets there. The other drops into its own, and is tagged once it is down. */
+.results-rows.climbing {
+    & .mine {
+        position: relative;
+        z-index: 1;
+        animation: ladder-climb 0.71s step-end backwards;
+    }
+    & .passed {
+        --climb-way: -1;
+        opacity: 1;
+        animation: ladder-climb 0.71s step-end backwards;
+    }
+    & .results-row-passed,
+    & + .results-note #results-gap {
+        visibility: hidden;
+    }
+}
+@keyframes ladder-climb {
+    0% {
+        translate: 0 calc(var(--climb) * var(--climb-way, 1));
+    }
+    49.3% {
+        translate: 0 round(var(--climb) * var(--climb-way, 1) * 0.9, 1px);
+    }
+    57.75% {
+        translate: 0 round(var(--climb) * var(--climb-way, 1) * 0.7, 1px);
+    }
+    66.2% {
+        translate: 0 round(var(--climb) * var(--climb-way, 1) * 0.45, 1px);
+    }
+    74.65% {
+        translate: 0 round(var(--climb) * var(--climb-way, 1) * 0.2, 1px);
+    }
+    83.1% {
+        translate: 0 0;
+    }
+    91.55% {
+        translate: 0 min(0px, -2px * var(--climb-way, 1));
+    }
+}
 .results-row-passed {
     flex: none;
     color: var(--color-ahead);
@@ -4874,6 +4916,60 @@ button[aria-busy="true"]:disabled {
     @media (max-width: 760px) {
         top: calc(10px + env(safe-area-inset-top, 0px));
         right: calc(10px + env(safe-area-inset-right, 0px));
+    }
+}
+/* The bell's icon twice, one over the other: everything but its last row,
+   and that row, the clapper. Something new rings it: the bell is knocked a
+   pixel to each side, and the clapper swings two the other way. */
+.notification-bell > [data-icon] {
+    grid-area: 1 / 1;
+}
+.bell-body {
+    clip-path: inset(0 0 var(--px));
+}
+.bell-clapper {
+    clip-path: inset(calc(8 * var(--px)) 0 0);
+}
+.notification-bell.ringing {
+    /* Not before the start-up screen has gone. */
+    .game[data-booting] & > [data-icon] {
+        animation-play-state: paused;
+    }
+    & .bell-body {
+        animation: bell-body 0.3s 0.5s step-end 3;
+    }
+    & .bell-clapper {
+        animation: bell-clapper 0.3s 0.5s step-end 3;
+    }
+}
+@keyframes bell-body {
+    0% {
+        translate: calc(-1 * var(--px)) 0;
+    }
+    33.33%,
+    83.33% {
+        translate: 0 0;
+    }
+    50% {
+        translate: var(--px) 0;
+    }
+}
+@keyframes bell-clapper {
+    0% {
+        translate: var(--px) 0;
+    }
+    16.67% {
+        translate: calc(2 * var(--px)) 0;
+    }
+    33.33%,
+    83.33% {
+        translate: 0 0;
+    }
+    50% {
+        translate: calc(-1 * var(--px)) 0;
+    }
+    66.67% {
+        translate: calc(-2 * var(--px)) 0;
     }
 }
 .notification-count {

@@ -30,10 +30,11 @@ const MAX_ITEMS = 60;
  *   opens: NotificationTarget,
  *   at: number,
  *   read: boolean,
+ *   rung?: boolean,
  * }} Notification
  *   `key` names what the entry is about, so the same news is never listed
  *   twice; `playerId` is the rider it belongs to, or null for news for
- *   everyone on the device.
+ *   everyone on the device; `rung` once the bell has rung for it.
  */
 
 const announce = () => {
@@ -43,7 +44,7 @@ const announce = () => {
 /**
  * Adds an entry, unread and at the top. One with the same key is replaced,
  * so news that changes (a record taken again) shows only its latest.
- * @param {Omit<Notification, 'at' | 'read'> & { at?: number }} entry
+ * @param {Omit<Notification, 'at' | 'read' | 'rung'> & { at?: number }} entry
  */
 export function notify(entry) {
   const log = loadNotifications();
@@ -79,6 +80,19 @@ export function markRead(playerId, keys) {
   if (!log.items.some(item => !item.read && reads(item))) return;
   saveNotifications({ ...log, items: log.items.map(item => (!item.read && reads(item) ? { ...item, read: true } : item)) });
   announce();
+}
+
+/**
+ * Whether the bell should ring: a rider has unread entries it hasn't rung
+ * for. They count as rung from here on, so each rings it once.
+ * @param {string | null} playerId
+ */
+export function ringsFor(playerId) {
+  const log = loadNotifications();
+  const rings = item => (item.playerId === null || item.playerId === playerId) && !item.read && !item.rung;
+  if (!log.items.some(rings)) return false;
+  saveNotifications({ ...log, items: log.items.map(item => (rings(item) ? { ...item, rung: true } : item)) });
+  return true;
 }
 
 /** The id of the last notice this device took from the server for a rider, or 0. */

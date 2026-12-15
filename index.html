@@ -1782,7 +1782,17 @@
                     aria-haspopup="dialog"
                     hidden
                 >
-                    <span data-icon="bell" aria-hidden="true"></span>
+                    <!-- Twice, one over the other: the bell and its clapper, which ring apart. -->
+                    <span
+                        class="bell-body"
+                        data-icon="bell"
+                        aria-hidden="true"
+                    ></span>
+                    <span
+                        class="bell-clapper"
+                        data-icon="bell"
+                        aria-hidden="true"
+                    ></span>
                     <b
                         class="notification-count"
                         id="notification-count"

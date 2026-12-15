@@ -13,6 +13,12 @@ import { WORLD_TOP, rankingNews } from "../online-leaderboard.js";
 // The world rank counts up in at most this many steps, each this many seconds.
 const RANK_TICKS = 8;
 const RANK_TICK = 0.08;
+// The rider's row climbing past another (ladder-climb in game.css), in ms:
+// when it is half way, where the two swap ranks, when it is in place, and the
+// pause before the world rank takes its turn.
+const CLIMB_HALF = 470;
+const CLIMB_DONE = 710;
+const CLIMB_REST = 300;
 
 /**
  * @param {{ onDismiss?: () => void, onCard?: (card: { opens: string }) => void }} [hooks]
@@ -83,6 +89,8 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   let medalTurn = 0;
   // The next step of the world rank counting up (see showRanking).
   let rankTick = 0;
+  // The next step of the rider's row climbing the ladder (see climbLadder).
+  let climbStep = 0;
   let lastTimer = "",
     toastUntil = 0,
     splitUntil = 0,
@@ -411,6 +419,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   function showResults(result) {
     const { time, previousBest, standing, medals, medal } = result;
     resultsId++;
+    clearTimeout(climbStep);
     runMedals = medals ?? null;
     localStanding = standing;
     runTime = time;
@@ -673,6 +682,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
    */
   function showLadder(standing, scope) {
     $("results-ladder").hidden = !standing;
+    $("results-rows").classList.remove("climbing");
     if (!standing) return;
     const { ahead, behind, best } = standing;
     // At the board's precision: the server keeps whole milliseconds, so a new
@@ -692,11 +702,40 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   }
 
   /**
+   * The world's ladder for a run that passed a rider: the two rows start as
+   * they stood before it, and the rider's own climbs over the other's. The
+   * world rank waits its turn, so one thing moves at a time.
+   * @param {WorldStanding} standing
+   */
+  function climbLadder(standing) {
+    showLadder(standing, "world");
+    if (!standing.ranking) showRanking(null);
+    const rows = $("results-rows");
+    const own = /** @type {HTMLElement} */ (rows.querySelector(".mine"));
+    const passed = /** @type {HTMLElement} */ (rows.querySelector(".passed"));
+    const ranks = [own, passed].map((row) => /** @type {HTMLElement} */ (row.querySelector(".results-row-rank")));
+    const swapRanks = () => {
+      [ranks[0].textContent, ranks[1].textContent] = [ranks[1].textContent, ranks[0].textContent];
+    };
+    swapRanks();
+    rows.style.setProperty("--climb", passed.offsetTop - own.offsetTop + "px");
+    rows.classList.add("climbing");
+    climbStep = setTimeout(() => {
+      swapRanks();
+      climbStep = setTimeout(() => {
+        rows.classList.remove("climbing");
+        if (standing.ranking) climbStep = setTimeout(() => showRanking(standing.ranking ?? null), CLIMB_REST);
+      }, CLIMB_DONE - CLIMB_HALF);
+    }, CLIMB_HALF);
+  }
+
+  /**
    * Two rows in the shape of the ladder's hold its room while the server
    * times the run, so nothing jumps, and the note says what is going on.
    */
   function showLadderLoading() {
     $("results-ladder").hidden = false;
+    $("results-rows").classList.remove("climbing");
     const skeleton = (index) => {
       const item = document.createElement("li");
       item.className = "skeleton";
@@ -805,14 +844,19 @@ export function createOverlay({ onDismiss, onCard } = {}) {
    */
   function showWorldStanding(id, standing, race = null) {
     if (id !== resultsId) return false;
+    clearTimeout(climbStep);
     if (!standing) {
       showLadder(localStanding, "local");
       showRanking(null);
       return dialog.open;
     }
     worldStanding = standing;
-    showLadder(standing, "world");
-    showRanking(standing.ranking ?? null);
+    if (passedRider(standing, runTime, runBest) && !reducedMotion) {
+      climbStep = setTimeout(() => climbLadder(standing), seal.restsIn());
+    } else {
+      showLadder(standing, "world");
+      showRanking(standing.ranking ?? null);
+    }
     updateShare();
     $("race-rival-name").textContent = race ?? "";
     $("race-rival").hidden = !race;
