@@ -13,7 +13,12 @@ const ACTIVE_SLOT_KEY = 'hjulben-active-slot-v1';
 const LEADERBOARD_KEY = 'hjulben-leaderboard-v1';
 const SEEN_VERSION_KEY = 'hjulben-seen-version-v1';
 const SEEN_HOW_TO_KEY = 'hjulben-seen-how-to-v1';
-const SEEN_GEAR_KEY = 'hjulben-seen-gear-v1';
+// What each rider has been shown on this device, by kind (see loadSeen).
+const SEEN_KEYS = {
+  gear: 'hjulben-seen-gear-v1',
+  trails: 'hjulben-seen-trails-v1',
+  medals: 'hjulben-seen-medals-v1'
+};
 const NOTIFICATIONS_KEY = 'hjulben-notifications-v1';
 const CONTROLLER_KEY = 'hjulben-controller-v1';
 const SLOT_COUNT = 3;
@@ -171,23 +176,29 @@ export function saveControllerHeld(held) {
 }
 
 /**
- * The won rider items each rider has seen in the Garage on this device, by
- * player id, as 'slot:id' keys; null for a rider with no record yet. Kept
- * apart from the saves, as a NEW badge only matters on the device showing it.
- * @returns {string[] | null}
+ * What a rider has been shown on this device, by player id, or null for a
+ * rider with no record yet: the won rider items seen in the Garage ('gear',
+ * as 'slot:id' keys), the open trails seen in Trails ('trails', by catalog
+ * id), and the medal counts last seen on the achievements screen ('medals').
+ * Kept apart from the saves, as what was shown only matters on the device
+ * that showed it. state.js checks what comes back.
+ * @param {'gear' | 'trails' | 'medals'} kind
+ * @returns {unknown}
  */
-export function loadSeenGear(playerId) {
-  const seen = readJson(SEEN_GEAR_KEY, {})?.[playerId];
-  return Array.isArray(seen) ? seen.filter(key => typeof key === 'string') : null;
+export function loadSeen(kind, playerId) {
+  return readJson(SEEN_KEYS[kind], {})?.[playerId] ?? null;
 }
 
-/** @param {string[] | null} keys  null forgets the rider */
-export function saveSeenGear(playerId, keys) {
-  const stored = readJson(SEEN_GEAR_KEY, {});
+/**
+ * @param {'gear' | 'trails' | 'medals'} kind
+ * @param {unknown} value  null forgets the rider
+ */
+export function saveSeen(kind, playerId, value) {
+  const stored = readJson(SEEN_KEYS[kind], {});
   const next = { ...(stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {}) };
-  if (keys) next[playerId] = [...new Set(keys)];
-  else delete next[playerId];
-  writeJson(SEEN_GEAR_KEY, next);
+  if (value === null) delete next[playerId];
+  else next[playerId] = value;
+  writeJson(SEEN_KEYS[kind], next);
 }
 
 /**
@@ -454,7 +465,7 @@ export function deleteSave(slotIndex, trailCount) {
   const next = [...slots(trailCount)];
   const playerId = next[clamp(slotIndex, 0, SLOT_COUNT - 1)]?.playerId;
   if (playerId) {
-    saveSeenGear(playerId, null);
+    for (const kind of /** @type {const} */ (['gear', 'trails', 'medals'])) saveSeen(kind, playerId, null);
     const log = loadNotifications();
     delete log.after[playerId];
     saveNotifications({ items: log.items.filter(item => item.playerId !== playerId), after: log.after });

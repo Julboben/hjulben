@@ -620,6 +620,7 @@ canvas {
     }
 }
 .toast {
+    position: relative;
     max-width: 100%;
     padding: 8px 12px;
     border: 1px solid var(--color-toast-border);
@@ -640,6 +641,90 @@ canvas {
     @media (max-width: 760px) {
         overflow-wrap: anywhere;
         line-height: 1.35;
+    }
+}
+/* A toast's icon, after its message, arrives with its own flourish: the
+   nisse pops up a pixel size at a time and hops twice, and the finish flag
+   is hoisted into place a pixel at a time. */
+.toast-icon {
+    margin: -0.15em 0 0 0.6em;
+    &[data-icon="nisse"] {
+        animation: toast-nisse 0.99s 0.1s step-end backwards;
+    }
+    &[data-icon="flag"] {
+        animation: toast-flag 0.5s 0.15s step-end backwards;
+    }
+}
+@keyframes toast-nisse {
+    0% {
+        scale: 0.5;
+    }
+    7.07% {
+        scale: 1;
+    }
+    14.14% {
+        scale: 1.5;
+    }
+    21.21% {
+        scale: 1;
+    }
+    28.28% {
+        scale: 0.5;
+    }
+    35.35% {
+        scale: 1;
+    }
+    54.55%,
+    77.27% {
+        translate: 0 -2px;
+    }
+    59.09%,
+    81.82% {
+        translate: 0 -4px;
+    }
+    68.18%,
+    90.91% {
+        translate: 0 -2px;
+    }
+    72.73%,
+    95.45% {
+        translate: 0 0;
+    }
+}
+/* The icon's mask moved down shows only its top, then rises a step at a time. */
+@keyframes toast-flag {
+    0% {
+        mask-position: 0 16px;
+    }
+    9.09% {
+        mask-position: 0 14px;
+    }
+    18.18% {
+        mask-position: 0 12px;
+    }
+    27.27% {
+        mask-position: 0 10px;
+    }
+    36.36% {
+        mask-position: 0 8px;
+    }
+    45.45% {
+        mask-position: 0 6px;
+    }
+    54.55% {
+        mask-position: 0 4px;
+    }
+    63.64% {
+        mask-position: 0 2px;
+    }
+    72.73% {
+        mask-position: 0 0;
+    }
+    81.82% {
+        mask-position: 0 -2px;
+    }
+    90.91% {
+        mask-position: 0 0;
     }
 }
 /* An earned achievement's card, on the top layer (see overlay.js): in the
@@ -1263,6 +1348,14 @@ h2 {
         display: none;
     }
 }
+@keyframes rank-tick {
+    0% {
+        translate: 0 -2px;
+    }
+    50% {
+        translate: 0 0;
+    }
+}
 @keyframes trail-score-fill {
     from {
         --trail-now: var(--trail-was);
@@ -1277,6 +1370,10 @@ h2 {
         color: var(--color-text);
         font-size: var(--text-2xl);
         letter-spacing: 1px;
+        /* Counting up to a better rank, place by place (see overlay.js). */
+        &.ticking {
+            animation: rank-tick 0.08s step-end;
+        }
     }
     /* Its line's room is kept while it is empty as the server times the
        run, so the line doesn't grow when the move comes in. */
@@ -3525,6 +3622,45 @@ button[aria-busy="true"]:disabled {
         cursor: not-allowed;
         opacity: 0.42;
     }
+    /* A trail just opened, the first time Trails shows it (see menu.js):
+       locked a moment longer, its lock over the preview's top left corner
+       and clear of the dimming, then lighting up a step at a time. */
+    &.unlocking > :not([data-icon="lock"]) {
+        opacity: 0.42;
+    }
+    & > [data-icon="lock"] {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        --px: 3px;
+        color: var(--color-text);
+        filter: drop-shadow(var(--px) var(--px) 0 var(--color-shadow));
+    }
+    &.lighting {
+        animation: trail-card-light 0.18s step-end;
+    }
+}
+@keyframes tally-count {
+    0% {
+        translate: 0 -3px;
+    }
+    25% {
+        translate: 0 -6px;
+    }
+    50% {
+        translate: 0 -3px;
+    }
+    75% {
+        translate: 0 0;
+    }
+}
+@keyframes trail-card-light {
+    0% {
+        opacity: 0.6;
+    }
+    33.33% {
+        opacity: 0.8;
+    }
 }
 /* Over the preview's top right corner, on trails where this rider has found the nisse. */
 .trail-nisse {
@@ -4379,39 +4515,41 @@ button[aria-busy="true"]:disabled {
     top: 4px;
     right: 4px;
     --px: 1px;
-    &.springing {
-        animation: lock-spring 0.9s 0.4s step-end forwards;
-    }
 }
-/* The shackle springs up and the lock comes down open, waits a moment,
-   then hops off, fading a step at a time. */
+/* The lock on something just opened, the first time it is seen (see
+   springLock in flourish.js): the shackle springs up and the lock comes down
+   open, waits a moment, then hops off, fading a step at a time. It moves in
+   its own pixels, whatever their size. */
+[data-icon="lock"].springing {
+    animation: lock-spring 0.9s 0.4s step-end forwards;
+}
 @keyframes lock-spring {
     0% {
-        translate: 0 -1px;
+        translate: 0 calc(var(--px) * -1);
     }
     7.78% {
-        translate: 0 -2px;
+        translate: 0 calc(var(--px) * -2);
     }
     15.56% {
         --icon: var(--icon-unlock);
-        translate: 0 -1px;
+        translate: 0 calc(var(--px) * -1);
     }
     23.33% {
         translate: 0 0;
     }
     73.33% {
-        translate: 0 -2px;
+        translate: 0 calc(var(--px) * -2);
     }
     80% {
-        translate: 0 -4px;
+        translate: 0 calc(var(--px) * -4);
         opacity: 0.7;
     }
     86.67% {
-        translate: 0 -6px;
+        translate: 0 calc(var(--px) * -6);
         opacity: 0.4;
     }
     93.33% {
-        translate: 0 -7px;
+        translate: 0 calc(var(--px) * -7);
         opacity: 0.15;
     }
     100% {
@@ -5038,6 +5176,14 @@ button[aria-busy="true"]:disabled {
     }
     & li:nth-child(3) .medal-coin {
         animation-delay: -2s;
+    }
+    /* A count that has grown since the screen was last seen (see menu.js):
+       its medal turns over once, quickly, and the number steps up. */
+    & li .medal-coin.turning {
+        animation: icon-frames 0.42s steps(var(--medal-frames), jump-none);
+    }
+    & strong.counting {
+        animation: tally-count 0.2s step-end;
     }
     & strong {
         color: var(--medal-color);

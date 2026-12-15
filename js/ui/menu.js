@@ -19,6 +19,7 @@ import { NAME_HINT, disallowedNameChars } from '../rider-name.js';
 import { RIDE_VERSION } from '../ride.js';
 import { MEDALS, normalizeAuthor, normalizeTrail, validateTrail } from '../trail-schema.js';
 import { markMedal, medalCoin, medalItems } from './medals.js';
+import { playAgain, sparkleBurst, springLock } from './flourish.js';
 import { ACTION_LABELS, keyLabel } from '../input.js';
 import { showGamepadDiagram } from './gamepad-diagram.js';
 import { createMenuScene } from './menu-scene.js';
@@ -31,12 +32,18 @@ import { titleHoliday } from '../holidays.js';
 import {
   $, session, reducedMotion, DEFAULT_BINDINGS, DEFAULT_PREFERENCES, sanitizePreferences,
   leaderboardTrails, trailKey, nisseKey, trailMarker, timeText, runTimeText, pointsText, trailPoints, bonusUnlock, isRankedSource, lookOwner, riderLook, wornLook, lookItemHint, progressOf, unlockedOf,
-  lookItemProgress, unseenGear, markGearSeen, garageRoom, ghostMode
+  lookItemProgress, unseenGear, markGearSeen, unseenTrails, markTrailsSeen, medalsLastSeen, garageRoom, ghostMode
 } from '../state.js';
 
 // The world the Continue card shows around the rider, in world units, and
 // where the rider sits in it (see drawScene).
 const CARD_VIEW = { width: 120, height: 84, anchor: /** @type {[number, number]} */ ([0.5, 0.72]) };
+
+// A medal count that has grown starts counting up this many ms after the
+// achievements screen opens, once it has slid in, and changes this far into
+// its medal's quick turn (.turning in game.css), as the medal comes round.
+const TALLY_COUNT_DELAY = 450;
+const TALLY_TURN_HALF = 210;
 
 // Runs made without a savegame have no name.
 const runnerName = name => name || 'RIDER';
@@ -1755,19 +1762,41 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     return row;
   }
 
+  /**
+   * A medal count goes up: its medal turns over once, quickly, and as it
+   * comes round the number steps up to `now`, with a few sparkles.
+   */
+  function countMedals(item, coin, count, now) {
+    playAgain(coin, 'turning');
+    coin.addEventListener('animationend', () => coin.classList.remove('turning'), { once: true });
+    setTimeout(() => {
+      item.classList.remove('none');
+      count.textContent = String(now);
+      playAgain(count, 'counting');
+      sparkleBurst(item, coin, { cell: 3, spots: [[-8, -5, 0], [8, -6, 60], [7, 6, 120], [-8, 5, 90]] });
+    }, TALLY_TURN_HALF);
+  }
+
   function buildAchievements() {
     const progress = progressOf(session.saveGame);
     if (!progress) return;
-    // The medals won on the official trails, gold first, each trail counted once by its best.
+    // The medals won on the official trails, gold first, each trail counted
+    // once by its best. A count that has grown since the screen was last
+    // seen starts from where it was, then counts up as the screen comes in.
+    const before = medalsLastSeen(session.saveGame, progress.medals);
     $('medal-tally').replaceChildren(...MEDALS.map(medal => {
+      const now = progress.medals[medal];
+      const shown = reducedMotion ? now : Math.min(before[medal], now);
       const item = document.createElement('li');
       item.dataset.medal = medal;
-      item.classList.toggle('none', !progress.medals[medal]);
+      item.classList.toggle('none', !shown);
+      const coin = medalCoin(medal);
       const count = document.createElement('strong');
-      count.textContent = String(progress.medals[medal]);
+      count.textContent = String(shown);
       const name = document.createElement('small');
       name.textContent = medal.toUpperCase();
-      item.append(medalCoin(medal), count, name);
+      item.append(coin, count, name);
+      if (shown < now) setTimeout(() => countMedals(item, coin, count, now), TALLY_COUNT_DELAY);
       return item;
     }));
     $('achievements-summary').textContent = session.saveGame.name + ' has earned ' + earnedCount(progress)
@@ -1811,6 +1840,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     const { trail } = entry;
     const button = document.createElement('button');
     button.className = `trail-card${kind === 'official' ? '' : ` ${kind}-trail-card`}`;
+    button.dataset.trailId = entry.id;
     button.disabled = locked;
     // The career's next trail, where Trails opens.
     if (current) button.setAttribute('aria-current', 'true');
@@ -1885,6 +1915,24 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   function showTrails(tab = trailsTab) {
     buildTrailCards(tab);
     showView('trails');
+    openNewTrails();
+  }
+
+  /**
+   * The trails shown that the rider has opened since Trails last showed
+   * them: each is locked a moment longer, then its lock springs open and the
+   * card lights up, with a few sparkles.
+   */
+  function openNewTrails() {
+    const fresh = unseenTrails(session.saveGame);
+    const cards = [...$('menu-trail-grid').querySelectorAll('.trail-card')]
+      .filter(card => fresh.includes(/** @type {HTMLElement} */ (card).dataset.trailId));
+    for (const card of /** @type {HTMLElement[]} */ (cards)) springLock(card, () => {
+      playAgain(card, 'lighting');
+      sparkleBurst(card, /** @type {HTMLElement} */ (card.querySelector('.trail-preview')),
+        { cell: 3, spots: [[-9, -5, 0], [9, -6, 60], [8, 6, 120], [-8, 6, 90]] });
+    });
+    markTrailsSeen(session.saveGame, cards.map(card => /** @type {HTMLElement} */ (card).dataset.trailId));
   }
 
   /** Shows the trail cards of `tab`, or of the tab already shown. */
@@ -3020,8 +3068,10 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   document.querySelectorAll('[data-save-ghost]').forEach(button => button.addEventListener('click', () => setNewSaveGhost(button.dataset.saveGhost)));
   $('menu-trails').addEventListener('click', () => showTrails());
   $('import-trail').addEventListener('click', () => $('import-trail-file').click());
-  document.querySelectorAll('[data-trails-tab]').forEach(button => button.addEventListener('click', () =>
-    buildTrailCards(/** @type {TrailsTab} */ (button.dataset.trailsTab))));
+  document.querySelectorAll('[data-trails-tab]').forEach(button => button.addEventListener('click', () => {
+    buildTrailCards(/** @type {TrailsTab} */ (button.dataset.trailsTab));
+    openNewTrails();
+  }));
   $('import-trail-file').addEventListener('change', async event => {
     const file = event.target.files?.[0];
     event.target.value = '';

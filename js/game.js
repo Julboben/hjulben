@@ -1367,7 +1367,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
         effects.burst(event.x, event.y - 12, '#d63b2c', 14);
         sounds.nisse();
         haptics.play('cheer', { phonePattern: 30 });
-        overlay.toast('You found the nisse!', 3200, 'nisse');
+        overlay.toast('You found the nisse!', 3200, 'nisse', { sparkle: true });
         overlay.announce('You found the nisse.');
         findNisse();
         break;

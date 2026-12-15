@@ -33,6 +33,32 @@ export function playAgain(element, className) {
   element.classList.add(className);
 }
 
+/**
+ * Shows `item`, just opened, still locked a moment: a lock on it springs
+ * open and hops off (lock-spring in game.css), and `opened` runs once it has
+ * gone. While the lock is on, `item` has the class unlocking, for it to look
+ * locked. With reduced motion `opened` simply runs.
+ * @param {HTMLElement} item
+ * @param {() => void} opened
+ */
+export function springLock(item, opened) {
+  if (reducedMotion) {
+    opened();
+    return;
+  }
+  const lock = document.createElement("span");
+  lock.dataset.icon = "lock";
+  lock.className = "springing";
+  lock.setAttribute("aria-hidden", "true");
+  item.classList.add("unlocking");
+  item.append(lock);
+  lock.addEventListener("animationend", () => {
+    lock.remove();
+    item.classList.remove("unlocking");
+    opened();
+  }, { once: true });
+}
+
 // The burst's canvas, in its own pixels, and how long each sparkle lives.
 const BURST_SIZE = 25;
 const BURST_LIFE = 420;

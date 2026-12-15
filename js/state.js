@@ -7,7 +7,7 @@ import { isDevHost } from './dev-server.js';
 import { DEFAULT_LOOK, LOOK_ITEMS, RECORD_LOOK, lookItem, ownedLook, ownsWith, recordLook } from './cosmetics.js';
 import { lookUnlock, trailUnlock, unlockStatus } from './unlocks.js';
 import { achievement, hasAchievement, statProgressText } from './achievements.js';
-import { GHOST_MODES, loadSeenGear, saveSeenGear } from './storage.js';
+import { GHOST_MODES, loadSeen, saveSeen } from './storage.js';
 import { isNight } from './time-of-day.js';
 import { medalFor } from './trail-schema.js';
 import { heldRecords, heldTitles } from './online-leaderboard.js';
@@ -141,8 +141,10 @@ export function currentTrailEntry() {
 
 /**
  * @typedef {import('./unlocks.js').UnlockProgress & import('./achievements.js').CareerProgress & {
- *   stats: Record<string, number>
+ *   stats: Record<string, number>, medals: MedalCounts
  * }} Progress
+ * @typedef {{ gold: number, silver: number, bronze: number }} MedalCounts
+ *   the official trails won with each medal, each counted once by its best
  */
 
 /**
@@ -271,28 +273,72 @@ export function lookItemProgress(item, progress) {
   return parts.join(' · ');
 }
 
+/** The keys a rider has seen of `kind` (see loadSeen), or null with no record yet. */
+function seenKeys(kind, playerId) {
+  const seen = loadSeen(kind, playerId);
+  return Array.isArray(seen) ? seen.filter(key => typeof key === 'string') : null;
+}
+
+/** Adds `keys` to what a save's rider has seen of `kind`. */
+function markSeen(kind, save, keys) {
+  if (!save || !keys.length) return;
+  const seen = seenKeys(kind, save.playerId) ?? [];
+  if (keys.every(key => seen.includes(key))) return;
+  saveSeen(kind, save.playerId, [...new Set([...seen, ...keys])]);
+}
+
+/**
+ * Those of `keys` a save's rider has yet to see as `kind`. A rider with no
+ * record yet, such as one from before it was kept, has seen them all.
+ */
+function unseen(kind, save, keys) {
+  const seen = seenKeys(kind, save.playerId);
+  if (!seen) { saveSeen(kind, save.playerId, keys); return []; }
+  return keys.filter(key => !seen.includes(key));
+}
+
 /**
  * The won items (as 'slot:id' keys) a save's rider has yet to see in the
  * Garage on this device. Won by its real progress, so ?debug=1 opening every
- * item doesn't count them as seen. A rider with no record yet, such as one
- * from before the badges, has seen everything won so far.
+ * item doesn't count them as seen.
  */
 export function unseenGear(save) {
   if (!save) return [];
   const owns = ownsWith(progressOf(save));
-  const won = LOOK_ITEMS.filter(item => !item.hidden && lookUnlock(item.slot, item.id) && owns(item.slot, item.id))
-    .map(item => item.slot + ':' + item.id);
-  const seen = loadSeenGear(save.playerId);
-  if (!seen) { saveSeenGear(save.playerId, won); return []; }
-  return won.filter(key => !seen.includes(key));
+  return unseen('gear', save, LOOK_ITEMS.filter(item => !item.hidden && lookUnlock(item.slot, item.id) && owns(item.slot, item.id))
+    .map(item => item.slot + ':' + item.id));
 }
 
 /** Records the items (as 'slot:id' keys) as seen in the Garage. */
-export function markGearSeen(save, keys) {
-  if (!save || !keys.length) return;
-  const seen = loadSeenGear(save.playerId) ?? [];
-  if (keys.every(key => seen.includes(key))) return;
-  saveSeenGear(save.playerId, [...seen, ...keys]);
+export const markGearSeen = (save, keys) => markSeen('gear', save, keys);
+
+/**
+ * The official and bonus trails (by catalog id) open to a save that its
+ * rider has yet to see open in Trails on this device. None with ?debug=1,
+ * which opens every trail without the rider having opened them.
+ */
+export function unseenTrails(save) {
+  if (!save || debugMode()) return [];
+  const official = officialTrailEntries.slice(0, unlockedOf(save) + 1);
+  const bonus = bonusTrailEntries.filter(entry => bonusUnlock(entry, save).open);
+  return unseen('trails', save, [...official, ...bonus].map(entry => entry.id));
+}
+
+/** Records the trails (by catalog id) as seen open in Trails. */
+export const markTrailsSeen = (save, ids) => markSeen('trails', save, ids);
+
+/**
+ * The medal counts a save's rider last saw on the achievements screen on
+ * this device, given the ones it has now (see progressOf), which it records
+ * as seen. A rider with no record yet has seen the ones it has.
+ * @param {MedalCounts} now
+ * @returns {MedalCounts}
+ */
+export function medalsLastSeen(save, now) {
+  const seen = /** @type {Partial<MedalCounts> | null} */ (loadSeen('medals', save.playerId));
+  saveSeen('medals', save.playerId, now);
+  const before = medal => (Number.isInteger(seen?.[medal]) ? seen[medal] : now[medal]);
+  return { gold: before('gold'), silver: before('silver'), bronze: before('bronze') };
 }
 
 /**

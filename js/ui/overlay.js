@@ -10,6 +10,10 @@ import { createRunSharing } from "./share-run.js";
 import { passedRider, runStory } from "../share-story.js";
 import { WORLD_TOP, rankingNews } from "../online-leaderboard.js";
 
+// The world rank counts up in at most this many steps, each this many seconds.
+const RANK_TICKS = 8;
+const RANK_TICK = 0.08;
+
 /**
  * @param {{ onDismiss?: () => void, onCard?: (card: { opens: string }) => void }} [hooks]
  *   onDismiss: the results were closed by the browser (a second Escape, or a
@@ -77,6 +81,8 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   let shownMedal = "";
   // The next medal waiting to show while the one before turns over.
   let medalTurn = 0;
+  // The next step of the world rank counting up (see showRanking).
+  let rankTick = 0;
   let lastTimer = "",
     toastUntil = 0,
     splitUntil = 0,
@@ -206,25 +212,38 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     $("timer-detail").hidden = !splitting && shownMedal === "none";
   }
 
-  /**
-   * @param {import("./key-text.js").KeyText} message
-   * @param {string} [icon] a pixel icon shown after the message
-   */
   /** A toast that names keys, worked out again when the player picks up another device (see refreshToast). @type {(() => import("./key-text.js").KeyText) | null} */
   let toastText = null;
+  /** The pixel icon after the toast's message, or none. @type {HTMLElement | null} */
+  let toastIcon = null;
 
   /**
    * @param {import("./key-text.js").KeyText | (() => import("./key-text.js").KeyText)} message
    *   a function for one that names keys, so it can follow the device in use
+   * @param {number} [duration]
+   * @param {string} [icon] a pixel icon after the message, which arrives with
+   *   its own flourish (see .toast-icon in game.css)
+   * @param {{ sparkle?: boolean }} [options] sparkle: sparkles go off round the icon
    */
-  function toast(message, duration = 2600, icon) {
+  function toast(message, duration = 2600, icon, { sparkle = false } = {}) {
     toastText = typeof message === "function" ? message : null;
-    $("toast").replaceChildren(...keyTextNodes(typeof message === "function" ? message() : message));
-    if (icon) $("toast").dataset.iconAfter = icon;
-    else delete $("toast").dataset.iconAfter;
+    toastIcon = null;
+    if (icon) {
+      toastIcon = document.createElement("span");
+      toastIcon.className = "toast-icon";
+      toastIcon.dataset.icon = icon;
+      toastIcon.setAttribute("aria-hidden", "true");
+    }
+    fillToast(typeof message === "function" ? message() : message);
     toastUntil =
       duration === Infinity ? Infinity : performance.now() + duration;
     $("toast").classList.add("visible");
+    if (toastIcon && sparkle) sparkleBurst($("toast"), toastIcon, { cell: 2, spots: [[-8, -6, 250], [8, -7, 310], [-7, 6, 370], [9, 5, 280]] });
+  }
+
+  /** @param {import("./key-text.js").KeyText} text */
+  function fillToast(text) {
+    $("toast").replaceChildren(...keyTextNodes(text), ...(toastIcon ? [toastIcon] : []));
   }
 
   function clearToast() {
@@ -235,7 +254,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
 
   /** Names the keys of the device in use in a toast that is still up. */
   function refreshToast() {
-    if (toastText && $("toast").classList.contains("visible")) $("toast").replaceChildren(...keyTextNodes(toastText()));
+    if (toastText && $("toast").classList.contains("visible")) fillToast(toastText());
   }
 
   const popover = $("achievement-popover");
@@ -708,11 +727,13 @@ export function createOverlay({ onDismiss, onCard } = {}) {
    * @param {import("../online-leaderboard.js").RankingMove | "loading" | null} move
    */
   function showRanking(move) {
+    clearTimeout(rankTick);
     const line = $("results-ranking");
     line.hidden = !move;
     if (!move) return;
     const change = $("results-ranking-change");
     const bar = $("results-ranking-bar");
+    bar.style.animationDelay = "";
     if (move === "loading") {
       bar.hidden = true;
       line.classList.remove("top");
@@ -724,11 +745,6 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     }
     const { gained, rank, was, trailPoints, trailWas } = move;
     const news = rankingNews(move);
-    line.classList.toggle("top", rank <= WORLD_TOP);
-    $("results-ranking-title").textContent =
-      rank === 1 ? (news ? "WORLD NO. 1!" : "WORLD NO. 1")
-        : rank <= WORLD_TOP ? (news ? "WORLD TOP 10!" : "WORLD TOP 10")
-          : "WORLD RANKING";
     const gain = document.createElement("span");
     gain.className = "results-ranking-gain";
     gain.textContent = "+" + pointsText(gained) + (gained === 1 ? " POINT" : " POINTS");
@@ -738,10 +754,37 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     bar.hidden = false;
     bar.style.setProperty("--trail-was", (trailWas ?? 0) + "%");
     bar.style.setProperty("--trail-now", trailPoints + "%");
-    $("results-ranking-rank").textContent = "#" + rank;
     const places = was === null ? 0 : was - rank;
-    change.textContent = was === null ? "NEW" : places ? "▲ " + places + (places === 1 ? " PLACE" : " PLACES") : "SAME PLACE";
-    change.classList.toggle("held", !places && was !== null);
+    const moved = () => {
+      change.textContent = was === null ? "NEW" : places ? "▲ " + places + (places === 1 ? " PLACE" : " PLACES") : "SAME PLACE";
+      change.classList.toggle("held", !places && was !== null);
+    };
+    // A better rank counts up to it place by place, in at most RANK_TICKS
+    // steps, the line turning gold as it passes into the top 10; then the
+    // places gained show and the trail's bar fills.
+    const ticks = reducedMotion || places <= 0 ? [] : Array.from({ length: Math.min(places, RANK_TICKS) },
+      (_, step) => Math.round(was - (places * (step + 1)) / Math.min(places, RANK_TICKS)));
+    showRank(was !== null && ticks.length ? was : rank, news);
+    change.textContent = "";
+    if (!ticks.length) { moved(); return; }
+    bar.style.animationDelay = (ticks.length * RANK_TICK + 0.2) + "s";
+    const next = () => {
+      showRank(/** @type {number} */ (ticks.shift()), news);
+      playAgain($("results-ranking-rank"), "ticking");
+      rankTick = ticks.length ? setTimeout(next, RANK_TICK * 1000) : 0;
+      if (!ticks.length) moved();
+    };
+    rankTick = setTimeout(next, RANK_TICK * 1000);
+  }
+
+  /** The ranking line at `rank`: gold in the top ten, with its title. */
+  function showRank(rank, news) {
+    $("results-ranking").classList.toggle("top", rank <= WORLD_TOP);
+    $("results-ranking-title").textContent =
+      rank === 1 ? (news ? "WORLD NO. 1!" : "WORLD NO. 1")
+        : rank <= WORLD_TOP ? (news ? "WORLD TOP 10!" : "WORLD TOP 10")
+          : "WORLD RANKING";
+    $("results-ranking-rank").textContent = "#" + rank;
   }
 
   /** The ranking line read aloud. @param {import("../online-leaderboard.js").RankingMove} move */
