@@ -604,7 +604,7 @@ function drawObjects() {
     if (!isHidden("apple", index)) art.drawApple(apple.x, objectY(apple, 60));
   });
   if (editor.trail.nisse && !isHidden("nisse", 0)) drawNisse(tools, editor.trail.nisse.x, objectY(editor.trail.nisse, NISSE_GROUND_LIFT));
-  art.drawFlag(editor.trail.finish.x, finishY(), true, 0);
+  art.drawFlag(editor.trail.finish.x, finishY(), Infinity, 0);
   if (editor.selection?.kind === "finish") {
     // The petals the bike has to touch.
     const flower = finishFlower(editor.trail);

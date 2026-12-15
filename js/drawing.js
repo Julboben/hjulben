@@ -5104,13 +5104,29 @@ export function createGameArt(ctx) {
   // flower's edge stays whole at every angle. The light stays put, from the
   // upper right, while the petals turn under it. The petals repeat every
   // eighth of a turn, so that is all that needs drawing.
-  const FLOWER_REACH = 20;
+  const FLOWER_REACH = 22;
   const FLOWER_STEPS = 24;
   // Petal layers: distance out from the centre, half-length, half-width.
   const FLOWER_SHADE = [9.5, 6.5, 2.6];
   const FLOWER_FACE = [10, 5, 2];
-  function flowerFrame(locked, step) {
-    const key = `${locked ? "locked" : "open"}:${step}`;
+  // The last apple opens the flower: it draws its petals in, throws them out
+  // in colour, a little too far, and settles. Each step is how far out the
+  // petals are, 1 as they rest, and whether they have their colour yet.
+  const FLOWER_OPENING_STEP = 0.06;
+  const FLOWER_OPENING = [
+    [0.85, false],
+    [0.7, false],
+    [0.85, true],
+    [1.1, true],
+    [1.2, true],
+    [1.1, true],
+    [0.95, true],
+  ];
+  // The pollen thrown off as they open, from this step on: how far out it is.
+  const FLOWER_POLLEN_FROM = 3;
+  const FLOWER_POLLEN = [20, 26, 30, 34, 36, 38, 38];
+  function flowerFrame(locked, step, spread) {
+    const key = `${locked ? "locked" : "open"}:${step}:${spread}`;
     if (flowerSprites.has(key)) return flowerSprites.get(key);
     const cells = (FLOWER_REACH * 2) / ART_PIXEL;
     const turn = (step / FLOWER_STEPS) * (TAU / 8);
@@ -5118,6 +5134,9 @@ export function createGameArt(ctx) {
       const angle = turn + (i * TAU) / 8;
       return [Math.cos(angle), Math.sin(angle)];
     });
+    const wide = Math.min(1, 0.6 + 0.4 * spread);
+    const spreadOut = ([distance, along, across]) => [distance * spread, along * spread, across * wide];
+    const faces = spreadOut(FLOWER_FACE), shades = spreadOut(FLOWER_SHADE);
     const covers = ([distance, along, across], px, py) =>
       axes.some(([ux, uy]) => {
         const dx = px - ux * distance, dy = py - uy * distance;
@@ -5130,8 +5149,8 @@ export function createGameArt(ctx) {
       for (const [sx, sy] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
         const px = (column + sx) * ART_PIXEL - FLOWER_REACH;
         const py = (row + sy) * ART_PIXEL - FLOWER_REACH;
-        if (covers(FLOWER_FACE, px, py)) face++;
-        else if (covers(FLOWER_SHADE, px, py)) shade++;
+        if (covers(faces, px, py)) face++;
+        else if (covers(shades, px, py)) shade++;
       }
       return face >= 2 ? 2 : face + shade >= 2 ? 1 : 0;
     };
@@ -5173,26 +5192,31 @@ export function createGameArt(ctx) {
   ];
 
   // `seconds` is the scene's clock, so the flower stops when paused; 0 holds
-  // it still, as with reduced motion.
-  function drawFlag(x, y, unlocked, seconds) {
+  // it still, as with reduced motion. `opened` is how many seconds ago the
+  // flower began to open, Infinity for one that has long been open and null
+  // for one still locked.
+  function drawFlag(x, y, opened, seconds) {
     const cx = Math.round(x / ART_PIXEL) * ART_PIXEL;
     const cy = Math.round((y - FINISH_FLOWER_LIFT) / ART_PIXEL) * ART_PIXEL;
-    const c = FLOWER_COLORS[unlocked ? "open" : "locked"];
+    const openingStep = opened === null ? -1 : Math.floor(opened / FLOWER_OPENING_STEP);
+    const [spread, colored] = FLOWER_OPENING[openingStep] ?? [1, opened !== null];
+    const c = FLOWER_COLORS[colored ? "open" : "locked"];
 
-    if (unlocked) {
+    if (colored) {
       // A halo that breathes slowly, brighter towards the middle.
       const alpha = ctx.globalAlpha;
+      const grown = Math.min(1, spread);
       const breath = seconds ? 0.5 + 0.5 * Math.sin(seconds * 2.2) : 0.5;
       ctx.globalAlpha = alpha * 0.28;
-      drawPixelDisc(cx, cy, 26, c.halo, ART_PIXEL);
+      drawPixelDisc(cx, cy, 26 * grown, c.halo, ART_PIXEL);
       ctx.globalAlpha = alpha * (0.2 + 0.15 * breath);
-      drawPixelDisc(cx, cy, 20, c.halo, ART_PIXEL);
+      drawPixelDisc(cx, cy, 20 * grown, c.halo, ART_PIXEL);
       ctx.globalAlpha = alpha;
     }
 
-    const turn = (seconds * (unlocked ? 1.6 : 0.35)) % (TAU / 8);
+    const turn = (seconds * (colored ? 1.6 : 0.35)) % (TAU / 8);
     const step = Math.floor((turn / (TAU / 8)) * FLOWER_STEPS) % FLOWER_STEPS;
-    const frame = flowerFrame(!unlocked, step);
+    const frame = flowerFrame(!colored, step, spread);
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(
@@ -5211,8 +5235,21 @@ export function createGameArt(ctx) {
     pixelRect(cx, cy - 4, 4, 2, c.glint, 2);
     pixelRect(cx + 2, cy - 2, 2, 2, c.glint, 2);
 
+    const puff = openingStep - FLOWER_POLLEN_FROM;
+    if (puff in FLOWER_POLLEN) {
+      for (let i = 0; i < 8; i++) {
+        // Every other grain flies less far, and is gone sooner.
+        const short = i % 2 === 1;
+        if (short && puff > 4) continue;
+        const angle = ((i + 0.5) * TAU) / 8, far = FLOWER_POLLEN[puff] - (short ? 4 : 0);
+        const ux = Math.cos(angle), uy = Math.sin(angle);
+        pixelRect(cx + ux * far, cy + uy * far, 2, 2, puff < 4 ? c.glint : c.halo, 2);
+        if (puff < 2) pixelRect(cx + ux * (far - 2), cy + uy * (far - 2), 2, 2, c.core, 2);
+      }
+    }
+
     // Once open, sparkles twinkle in and out round it; none with reduced motion.
-    if (unlocked && seconds) {
+    if (openingStep >= FLOWER_OPENING.length && seconds) {
       for (const [angle, offset] of FLOWER_SPARKLES) {
         const phase = (seconds * 0.8 + offset) % 1;
         if (phase > 0.4) continue;

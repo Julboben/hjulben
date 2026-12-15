@@ -32,6 +32,7 @@ import {
   waterPropAt,
 } from "./drawing.js";
 import { fallLine, terrainAt, terrainCollisionsAt, groundShadowSamples, terrainGeometry, terrainRaycastAt } from "./terrain.js";
+import { FINISH_FLOWER_RADIUS } from "./finish.js";
 import { finishHeight } from "./trail-schema.js";
 import { submergedFraction, waterBodies, waterColumns } from "./water.js";
 import { WEATHER_COLUMN, weatherGroundAt } from "./weather-fall.js";
@@ -398,6 +399,11 @@ export function createRenderer(canvas, { still = false } = {}) {
   let frameNow = 0;
   // The run the scene below belongs to (see startScene).
   let sceneRun = null;
+  // How many seconds ago the finish flower began to open: null while locked,
+  // or not yet seen unlocked, and Infinity for one found open. Whether this
+  // run has shown it locked tells the two apart.
+  let flowerOpened = null;
+  let flowerLocked = false;
   // Birds and bats that have taken off, with when and which way, for the
   // current ride.
   const flights = new Map();
@@ -674,8 +680,8 @@ export function createRenderer(canvas, { still = false } = {}) {
   /**
    * Starts the scene afresh for `run`, a new ride, or carries it on: the
    * animals that have fled, Coda, the beach balls, the flags passed, the
-   * coins paid and the coconuts knocked down all belong to a run, which a
-   * rewind keeps while it draws earlier copies of the ride.
+   * coins paid, the coconuts knocked down and the finish flower all belong to
+   * a run, which a rewind keeps while it draws earlier copies of the ride.
    */
   function startScene(run) {
     if (sceneRun === run) return;
@@ -690,6 +696,8 @@ export function createRenderer(canvas, { still = false } = {}) {
     payments.clear();
     coconuts.clear();
     passFromX = null;
+    flowerOpened = null;
+    flowerLocked = false;
   }
 
   function startleProps(ride, focus, now) {
@@ -2160,6 +2168,22 @@ export function createRenderer(canvas, { still = false } = {}) {
     ctx.restore();
   }
 
+  /**
+   * Opens the finish flower once the last apple is taken. That is often far
+   * from the finish, so it waits until the whole flower is in view, or the
+   * rider is at it. A scene first drawn with every apple taken, such as a
+   * share card, finds it open, and with reduced motion it opens at once. It
+   * keeps real time, as the scene's own clock slows to a stop at the finish.
+   */
+  function stepFlower(ride, dt) {
+    if (ride.collected < ride.apples.length) {
+      flowerOpened = null;
+      flowerLocked = true;
+    } else if (flowerOpened !== null) flowerOpened += dt;
+    else if (!flowerLocked || reducedMotion) flowerOpened = Infinity;
+    else if (ride.status === "won" || inView(ride.flower.x, -FINISH_FLOWER_RADIUS, ride.flower.y)) flowerOpened = 0;
+  }
+
   // The flower turns by the scene clock rather than the ride's, so it moves
   // in the menu's scenes too, where the ride never starts, and settles with
   // the rest of the scene at the finish.
@@ -2167,7 +2191,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (!inView(trail.finish.x, 65)) return;
     const goalY = finishHeight(trail);
     if (inView(trail.finish.x, 65, goalY, 115))
-      gameArt.drawFlag(trail.finish.x, goalY, ride.collected === ride.apples.length, propScene.time);
+      gameArt.drawFlag(trail.finish.x, goalY, flowerOpened, propScene.time);
   }
 
   // The shine is only decoration, so it follows the scene clock and is left
@@ -2312,6 +2336,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     cameraX = Math.round(view.x * worldToDevice) / worldToDevice;
     cameraY = Math.round(view.y * worldToDevice) / worldToDevice;
     riderFocus = { x: focus.x, y: focus.y };
+    stepFlower(ride, paused ? 0 : dt);
     // Worked out once for everything this frame draws by the sun or in the fog.
     frameSun = sunLight({ width: W, cameraX, cameraY, weather: trail.weather, timeOfDay: trail.timeOfDay });
     const fog = fogAmount(trail.weather);
