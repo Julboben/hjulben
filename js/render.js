@@ -17,6 +17,7 @@ import {
   PAINTED_PROPS,
   graffitiSprite,
   graffitiTurnedBounds,
+  isPaintOnly,
   paintedBounds,
   paintedPropY,
   propAlignmentSlope,
@@ -96,6 +97,7 @@ import {
 import { RABBIT_FLEE, RABBIT_RANGE } from "./rabbit-props.js";
 import { BIRCH_TOP, DEER_FLEE, DEER_RANGE } from "./woods-props.js";
 import { BENT_TREE_BOUNDS, GOAT_FLEE, GOAT_RANGE } from "./alpine-props.js";
+import { RUBBLE_BOUNDS, WINCH_BOUNDS, WINCH_REACH } from "./mine-props.js";
 import { BALL_RADIUS, BUNTING, CRAB_FLEE, CRAB_RANGE, ballStart, ballStep, crabRunOver } from "./coast-props.js";
 import { crackLines, glassPane } from "./glass.js";
 
@@ -139,6 +141,10 @@ const SCENERY_SHADOWS = {
   "snow-pine-small": { width: 9, alpha: 0.15, thickness: 3, lift: 22 },
   "snow-rock": { width: 36, alpha: 0.15, thickness: 3, lift: 18 },
   "snow-crag": { width: 34, alpha: 0.15, thickness: 3, lift: 30 },
+  rubble: { width: 56, alpha: 0.15, thickness: 3, lift: 18 },
+  barrel: { width: 12, alpha: 0.15, thickness: 3, lift: 16 },
+  barrels: { width: 46, alpha: 0.15, thickness: 3, lift: 20 },
+  winch: { width: 34, alpha: 0.14, thickness: 3, lift: 40 },
   "bent-tree": { width: 12, alpha: 0.14, thickness: 3, lift: 30 },
   "piste-pole": { width: 4, alpha: 0.13, thickness: 3, lift: 26 },
   "snow-pine": { width: 16, alpha: 0.15, thickness: 3, lift: 38 },
@@ -223,6 +229,7 @@ const PROP_RISE = {
   "snow-pine": 192,
   "snow-pine-small": 94,
   "bent-tree": -BENT_TREE_BOUNDS[1] + 4,
+  winch: -WINCH_BOUNDS[1] + 4,
   hut: -HUT_CHIMNEY.y + 86,
   snowman: 80,
   "camera-tower": 154,
@@ -245,6 +252,8 @@ const PROP_HANG = {
   roots: 28,
   moss: 32,
   graffiti: 38,
+  // Set into the rock below the surface when it has no y of its own.
+  "gold-vein": 84,
   "tutorial-lean": 34,
   "tutorial-flip": 34,
   "tutorial-rotate": 34,
@@ -271,6 +280,9 @@ const PROP_REACH = {
   goat: GOAT_RANGE + 50,
   snowdrift: 84,
   "bent-tree": BENT_TREE_BOUNDS[2] + 4,
+  rubble: RUBBLE_BOUNDS[2] + 4,
+  "gold-vein": 84,
+  winch: WINCH_REACH,
   "fallen-log": 80,
   crab: CRAB_RANGE + 20,
   bunting: BUNTING.half + 10,
@@ -335,7 +347,7 @@ const HAZE_PROPS = new Set(["heat-haze"]);
 // Props that change once the rider rides past them (see watchHalfway).
 const PASS_PROPS = new Set(["halfway-flag", "mailbox"]);
 // Props that glow, and how far their light reaches either side, for culling.
-const GLOW_REACH = { lamp: 70, crane: 180, lantern: 100, torch: 100, fireplace: 100, tent: 60, mushrooms: 40, "glow-worms": 40, hut: 60, farmhouse: 100, "wind-turbine": 20, "camera-tower": 30, "halfway-flag": 30, watchtower: SEARCHLIGHT_BEAM.length + 20 };
+const GLOW_REACH = { lamp: 70, crane: 180, lantern: 100, torch: 100, fireplace: 100, tent: 60, mushrooms: 40, "glow-worms": 40, "mine-lamp": 100, hut: 60, farmhouse: 100, "wind-turbine": 20, "camera-tower": 30, "halfway-flag": 30, watchtower: SEARCHLIGHT_BEAM.length + 20 };
 // How far a hair strand may sink into a floor and still be lifted back onto it.
 const HAIR_GROUND_ALLOWANCE = 8;
 // Markers for missing apples out of view keep this far (world units) inside
@@ -569,7 +581,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       for (const prop of props) {
         if ((prop.type === "squirrel") !== squirrels) continue;
         const drawn = buckets.layers[prop.layer];
-        if (drawn && !PAINTED_PROPS.has(prop.type)) {
+        if (drawn && !isPaintOnly(prop.type)) {
           drawn.all.push(prop);
           (WATER_PROPS.has(prop.type) ? drawn.wet : drawn.dry).push(prop);
         }
@@ -1003,22 +1015,23 @@ export function createRenderer(canvas, { still = false } = {}) {
     }
   }
 
-  // Graffiti, painted onto the rock just after the terrain is drawn.
+  // Graffiti and gold veins, painted onto the rock just after the terrain is drawn.
   function drawWallPaint() {
     for (const prop of bucketProps().painted) {
-      if (!inView(prop.x, 70)) continue;
+      const [left, top, right, bottom] = propRotation(prop) ? graffitiTurnedBounds(prop.type) : paintedBounds(prop.type);
+      const reach = Math.max(-left, right);
+      if (!inView(prop.x, reach)) continue;
       const y = paintedPropY(trail, prop);
       if (y === null) continue;
-      const [, top, , bottom] = propRotation(prop) ? graffitiTurnedBounds(prop.type) : paintedBounds(prop.type);
-      if (!inView(prop.x, 70, y + bottom + 2, bottom - top + 2)) continue;
-      gameArt.drawWallPaint(trail, prop);
+      if (!inView(prop.x, reach, y + bottom + 2, bottom - top + 2)) continue;
+      gameArt.drawWallPaint(trail, prop, propScene.time);
     }
   }
 
   // The glowing parts of props, drawn over the lit scene: the lighting pass
   // casts their light. Street lamps, crane lights and house windows only once it
-  // is dark around them; lanterns, mushrooms and glow-worms always. Back-layer props sit
-  // behind the rider, the terrain and front props, so their glows are drawn
+  // is dark around them; lanterns, mine lamps, mushrooms and glow-worms always.
+  // Back-layer props sit behind the rider, the terrain and front props, so their glows are drawn
   // into a layer with those cut out of it first (see drawGlowsBehind).
   function drawPropGlows(ride, look, state, full) {
     const behind = [];

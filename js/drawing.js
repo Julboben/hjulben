@@ -1,9 +1,11 @@
 import {
+  backWallGeometry,
   terrainAt,
   terrainCollisionsAt,
   terrainGeometry,
   terrainSurfacesAt,
 } from "./terrain.js";
+import { terrainSolidAt } from "./terrain-runtime.js";
 import { terrainMaterials } from "./materials.js";
 import { lookParts, wetLookParts } from "./cosmetics.js";
 import {
@@ -485,6 +487,37 @@ import {
   spindrift,
 } from "./alpine-props.js";
 import {
+  BARRELS_BOUNDS,
+  BARREL_BOUNDS,
+  COLUMN_HALF,
+  COLUMN_HEIGHT,
+  COLUMN_REACH,
+  KIBBLE_BOUNDS,
+  MINE_LAMP_BOUNDS,
+  MINE_LAMP_HEIGHT,
+  RUBBLE_BOUNDS,
+  STALAGMITE_BOUNDS,
+  STALAGMITE_XS,
+  VEIN_BOUNDS,
+  WINCH_BOUNDS,
+  WINCH_REACH,
+  WINCH_ROPE,
+  drawBarrel,
+  drawBarrels,
+  drawGlint,
+  drawGoldVein,
+  drawKibble,
+  drawMineLamp,
+  drawMineLampBulb,
+  drawRockColumn,
+  drawRubble,
+  drawStalagmite,
+  drawWinch,
+  drawWinchRope,
+  stalagmiteKind,
+  veinGlints,
+} from "./mine-props.js";
+import {
   BALL_RADIUS,
   BUNTING,
   CRAB_HEIGHT,
@@ -537,6 +570,10 @@ const GROUND_ALIGNED_PROP_SPANS = {
   "log-pile": [-40, 40],
   "snow-rock": [-28, 28],
   "snow-crag": [-28, 28],
+  rubble: [-56, 60],
+  barrel: [-12, 12],
+  barrels: [-44, 48],
+  winch: [-48, 14],
   shipwreck: [-90, 90],
   "tyre-wall": [-44, 44],
   "hay-bales": [-34, 34],
@@ -1522,10 +1559,13 @@ export function sunShadowOffset({
 
 // Props that attach to a wall face or cliff edge rather than stand on the ground.
 export const WALL_PROPS = new Set(["vines", "roots", "moss", "ivy"]);
-// Graffiti is painted onto the rock itself rather than stood in front of it or
-// behind it, so it is drawn just after the terrain whatever its layer.
-export const PAINTED_PROPS = new Set(["graffiti", "tutorial-lean", "tutorial-lean-forward", "tutorial-flip", "tutorial-rotate", "tutorial-light", "tutorial-restart", "tutorial-ledge", "tutorial-gas", "tutorial-brake", "tally-marks"]);
-// The art of each painted prop: its local bounds and how to draw it.
+// Graffiti, tally marks and gold veins are on the rock itself rather than stood
+// in front of it or behind it, so they are drawn just after the terrain whatever their layer.
+export const PAINTED_PROPS = new Set(["graffiti", "tutorial-lean", "tutorial-lean-forward", "tutorial-flip", "tutorial-rotate", "tutorial-light", "tutorial-restart", "tutorial-ledge", "tutorial-gas", "tutorial-brake", "tally-marks", "gold-vein"]);
+/** Painted props that are only ever on the rock itself: a gold vein shows in a back wall too, as a back-layer prop. */
+export const isPaintOnly = (type) => PAINTED_PROPS.has(type) && type !== "gold-vein";
+// The art of each painted prop: its local bounds and how to draw it, given the
+// world x it is at.
 const PAINTED_ART = {
   graffiti: { bounds: GRAFFITI_BOUNDS, draw: drawGraffiti },
   "tutorial-lean": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialLean },
@@ -1538,6 +1578,7 @@ const PAINTED_ART = {
   "tutorial-light": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialLight },
   "tutorial-lean-forward": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialLeanForward },
   "tally-marks": { bounds: TALLY_BOUNDS, draw: drawTallyMarks },
+  "gold-vein": { bounds: VEIN_BOUNDS, draw: drawGoldVein },
 };
 /** A painted prop's local bounds, [left, top, right, bottom]. */
 export const paintedBounds = (type) => (PAINTED_ART[type] ?? PAINTED_ART.graffiti).bounds;
@@ -1562,9 +1603,10 @@ export const CEILING_PROPS = new Set([
   "gibbet",
 ]);
 // Cave props that fit themselves to the rock around them: support beams and
-// dungeon bars reach up to the roof, and a mine cart's rails run along the
-// floor to the walls.
-const CAVE_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "dungeon-bars", "minecart"]);
+// dungeon bars reach up to the roof, as a rock column does, a mine cart's rails
+// run along the floor to the walls, stalagmites and rubble take the colours of
+// the floor they are on, and a mine lamp finds its height on the wall.
+const CAVE_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "dungeon-bars", "minecart", "stalagmites", "rock-column", "rubble", "mine-lamp"]);
 // Props that fit themselves to the world or move through it keep their own
 // angle: ceiling, cave-fitted and water props, and the animals and effects
 // that wander, fly or shimmer, and the ski lift, whose chair hangs plumb, and
@@ -1614,6 +1656,7 @@ export function propWallFit(trail, prop) {
   // A vulture with no y of its own circles high over the ground.
   if (prop.type === "vulture") return { centre: Number.isFinite(prop.y) ? 0 : -VULTURE_HEIGHT };
   // So do geese, along a line.
+  if (prop.type === "gold-vein") return { paint: prop.layer === "front" ? null : wallVeinSprite(trail, prop) };
   if (prop.type === "geese") return { centre: Number.isFinite(prop.y) ? 0 : -GEESE_HEIGHT };
   if (!WALL_PROPS.has(prop.type) && !CAVE_FITTED_PROPS.has(prop.type)) return null;
   const geometry = terrainGeometry(trail);
@@ -1795,6 +1838,17 @@ function caveFit(trail, prop) {
       roofs.push(roof ? roof.ceiling - 8 : null);
     }
     return { roofs };
+  }
+  if (prop.type === "mine-lamp") return { body: explicit ? 0 : -MINE_LAMP_HEIGHT };
+  const colors = rockColors(terrainAt(trail, prop.x, y - 8).material);
+  if (prop.type === "stalagmites" || prop.type === "rubble") return { colors };
+  if (prop.type === "rock-column") {
+    const roofs = [];
+    for (let local = -COLUMN_HALF; local < COLUMN_HALF; local += 2) {
+      const roof = roofAbove(trail, prop.x + local + 1, y - 8, true, COLUMN_REACH);
+      roofs.push(roof ? roof.ceiling - 8 : null);
+    }
+    return { roofs, colors };
   }
   if (prop.type === "dungeon-bars") {
     // The roof over each bar, from just above the floor.
@@ -2098,6 +2152,8 @@ export function propSpan(type, fit) {
     return [Math.max(BARS.height + 8, ...roofs.map((roof) => -roof)) + 4, 4];
   }
   if (type === "minecart") return [52, 4];
+  if (type === "rock-column") return [COLUMN_REACH + 12, 8];
+  if (type === "mine-lamp") return [-MINE_LAMP_BOUNDS[1] - (fit?.body ?? 0), MINE_LAMP_BOUNDS[3]];
   if (!CEILING_PROPS.has(type)) return null;
   const ceiling = fit?.ceiling ?? 0;
   if (type === "lantern") {
@@ -2193,16 +2249,15 @@ export function paintedPropY(trail, prop) {
 }
 
 /**
- * The graffiti sprite for a prop, with every pixel that is not on solid rock
- * cleared, so the paint stays on the rock face. Cached per prop until it
- * moves or the terrain changes.
+ * A painted prop's sprite with every pixel `kept(x, y)` turns down cleared.
+ * Cached per prop in `cache` until it moves or `geometry`, the terrain it is
+ * tested against, changes.
  */
-export function graffitiSprite(trail, prop) {
+function clippedPaint(trail, prop, cache, geometry, kept) {
   const y = paintedPropY(trail, prop);
   if (y === null) return null;
-  const geometry = terrainGeometry(trail);
   const angle = propRotation(prop);
-  const cached = graffitiPaint.get(prop);
+  const cached = cache.get(prop);
   if (cached && cached.x === prop.x && cached.y === y && cached.angle === angle
     && cached.type === prop.type && cached.geometry === geometry)
     return cached.sprite;
@@ -2213,36 +2268,51 @@ export function graffitiSprite(trail, prop) {
   const rows = (bottom - top) / ART_PIXEL;
   const canvas = createCanvas(columns, rows);
   const context = canvas.getContext("2d");
-  if (angle) context.putImageData(turnedGraffiti(art, angle, columns, rows, left, top), 0, 0);
+  if (angle) context.putImageData(turnedGraffiti(art, prop.x, angle, columns, rows, left, top), 0, 0);
   else {
     context.setTransform(1 / ART_PIXEL, 0, 0, 1 / ART_PIXEL, -left / ART_PIXEL, -top / ART_PIXEL);
-    art.draw(createDrawingTools(context));
+    art.draw(createDrawingTools(context), prop.x);
     context.setTransform(1, 0, 0, 1, 0, 0);
   }
 
   const anchorX = Math.round(prop.x / ART_PIXEL) * ART_PIXEL;
   const anchorY = Math.round(y / ART_PIXEL) * ART_PIXEL;
-  const solid = (px, py) => terrainCollisionsAt(trail, px, py, 1).length > 0;
   const { data } = context.getImageData(0, 0, columns, rows);
-  const { top: inTop, side, bottom: inBottom } = GRAFFITI_INSET;
-  for (let row = 0; row < rows; row++) {
+  for (let row = 0; row < rows; row++)
     for (let column = 0; column < columns; column++) {
       if (!data[(row * columns + column) * 4 + 3]) continue;
-      const wx = anchorX + left + column * ART_PIXEL + 1;
-      const wy = anchorY + top + row * ART_PIXEL + 1;
-      if (
-        !solid(wx, wy) ||
-        !solid(wx, wy - inTop) ||
-        !solid(wx - side, wy) ||
-        !solid(wx + side, wy) ||
-        !solid(wx, wy + inBottom)
-      )
-        context.clearRect(column, row, 1, 1);
+      if (!kept(anchorX + left + column * ART_PIXEL + 1, anchorY + top + row * ART_PIXEL + 1)) context.clearRect(column, row, 1, 1);
     }
+  const sprite = { canvas, left: anchorX + left, top: anchorY + top, width: right - left, height: bottom - top, glints: [] };
+  if (prop.type === "gold-vein") {
+    // Where the gold left showing can catch the light.
+    const c = Math.cos(angle), n = Math.sin(angle);
+    sprite.glints = veinGlints(prop.x)
+      .map(([gx, gy]) => [gx * c - gy * n, gx * n + gy * c].map((value) => Math.round(value / ART_PIXEL) * ART_PIXEL))
+      .map(([gx, gy]) => [anchorX + gx, anchorY + gy])
+      .filter(([gx, gy]) => kept(gx + 1, gy + 1));
   }
-  const sprite = { canvas, left: anchorX + left, top: anchorY + top, width: right - left, height: bottom - top };
-  graffitiPaint.set(prop, { x: prop.x, y, angle, type: prop.type, geometry, sprite });
+  cache.set(prop, { x: prop.x, y, angle, type: prop.type, geometry, sprite });
   return sprite;
+}
+
+/**
+ * The sprite of a painted prop with only what is on solid rock left, so the
+ * paint stays on the rock face.
+ */
+export function graffitiSprite(trail, prop) {
+  const solid = (px, py) => terrainCollisionsAt(trail, px, py, 1).length > 0;
+  const { top, side, bottom } = GRAFFITI_INSET;
+  return clippedPaint(trail, prop, graffitiPaint, terrainGeometry(trail), (px, py) =>
+    solid(px, py) && solid(px, py - top) && solid(px - side, py) && solid(px + side, py) && solid(px, py + bottom));
+}
+
+const wallVeins = new WeakMap();
+
+/** The sprite of a gold vein with only what is in a back wall left, or null where the trail has none. */
+function wallVeinSprite(trail, prop) {
+  const backWalls = backWallGeometry(trail);
+  return backWalls && clippedPaint(trail, prop, wallVeins, backWalls, (px, py) => terrainSolidAt(backWalls, px, py));
 }
 
 /** A square around the anchor that holds a painted prop at any angle. */
@@ -2257,13 +2327,13 @@ export function graffitiTurnedBounds(type = "graffiti") {
  * canvas pixel, each taken from the nearest pixel of the upright art so the
  * paint stays crisp.
  */
-function turnedGraffiti(art, angle, columns, rows, left, top) {
+function turnedGraffiti(art, worldX, angle, columns, rows, left, top) {
   const [artLeft, artTop, artRight, artBottom] = art.bounds;
   const artColumns = (artRight - artLeft) / ART_PIXEL;
   const artRows = (artBottom - artTop) / ART_PIXEL;
   const upright = createCanvas(artColumns, artRows).getContext("2d");
   upright.setTransform(1 / ART_PIXEL, 0, 0, 1 / ART_PIXEL, -artLeft / ART_PIXEL, -artTop / ART_PIXEL);
-  art.draw(createDrawingTools(upright));
+  art.draw(createDrawingTools(upright), worldX);
   const source = upright.getImageData(0, 0, artColumns, artRows).data;
   const turned = upright.createImageData(columns, rows);
   const c = Math.cos(angle), s = Math.sin(angle);
@@ -5109,6 +5179,10 @@ const CANOPY_SPRITES = {
   "log-pile": { bounds: LOG_PILE_BOUNDS, draw: drawLogPile },
   "snow-rock": { bounds: SNOW_ROCK_BOUNDS, draw: drawSnowRock },
   "snow-crag": { bounds: SNOW_CRAG_BOUNDS, draw: drawSnowCrag },
+  barrel: { bounds: BARREL_BOUNDS, draw: drawBarrel },
+  barrels: { bounds: BARRELS_BOUNDS, draw: drawBarrels },
+  winch: { bounds: WINCH_BOUNDS, draw: drawWinch },
+  kibble: { bounds: KIBBLE_BOUNDS, draw: drawKibble },
   "bent-tree": { bounds: BENT_TREE_BOUNDS, draw: drawBentTree },
   shipwreck: { bounds: SHIPWRECK_BOUNDS, draw: drawShipwreck },
   "water-tower": { bounds: [-38, -178, 40, TOWER_BODY_BOTTOM], draw: drawWaterTower },
@@ -5241,6 +5315,33 @@ function hoofedSprite(type, pose) {
   return hoofedSprites.get(key);
 }
 
+const rockSprites = new Map();
+
+/** Cached art made of the rock it stands on, one sprite for each `key` in each set of `colors`. */
+function rockSprite(key, colors, bounds, draw) {
+  const id = `${key}:${colors.base}`;
+  if (!rockSprites.has(id)) rockSprites.set(id, paintSprite(bounds, (tools) => draw(tools, colors)));
+  return rockSprites.get(id);
+}
+
+const columnSprites = new WeakMap();
+
+/** A rock column's sprite, from the roof in its `fit` (see propWallFit) down to the ground, cached for as long as they stay put. */
+function columnSprite(fit, groundOffset, phase) {
+  if (columnSprites.has(fit)) return columnSprites.get(fit);
+  const found = fit.roofs.filter((roof) => roof !== null);
+  const level = found.length ? found.reduce((sum, roof) => sum + roof, 0) / found.length : -COLUMN_HEIGHT;
+  // At least a stub, however low the roof.
+  const roof = (x) => Math.min(-24, fit.roofs[Math.max(0, Math.min(fit.roofs.length - 1, Math.floor((x + COLUMN_HALF) / 2)))] ?? level);
+  const xs = fit.roofs.map((_, i) => i * 2 - COLUMN_HALF + 1);
+  const evenly = (value) => Math.ceil(value / ART_PIXEL) * ART_PIXEL;
+  const top = -evenly(Math.max(...xs.map((x) => -roof(x)))) - 8;
+  const bottom = evenly(Math.max(...xs.map(groundOffset))) + 8;
+  const sprite = paintSprite([-COLUMN_HALF, top, COLUMN_HALF, bottom], (tools) => drawRockColumn(tools, fit.colors, roof, groundOffset, phase));
+  columnSprites.set(fit, sprite);
+  return sprite;
+}
+
 // A sign reading "GO" (or a "start" prop) is drawn as the start pennant.
 const isStartSign = (type, text) =>
   type === "start" ||
@@ -5343,6 +5444,14 @@ const PROP_EXTENTS = {
   "log-pile": LOG_PILE_BOUNDS.slice(0, 3),
   "snow-rock": SNOW_ROCK_BOUNDS.slice(0, 3),
   "snow-crag": SNOW_CRAG_BOUNDS.slice(0, 3),
+  stalagmites: [-52, STALAGMITE_BOUNDS[1] - 4, 50],
+  "rock-column": [-COLUMN_HALF, -COLUMN_REACH - 12, COLUMN_HALF],
+  rubble: RUBBLE_BOUNDS.slice(0, 3),
+  "gold-vein": VEIN_BOUNDS.slice(0, 3),
+  "mine-lamp": [MINE_LAMP_BOUNDS[0], MINE_LAMP_BOUNDS[1] - MINE_LAMP_HEIGHT, MINE_LAMP_BOUNDS[2]],
+  barrel: BARREL_BOUNDS.slice(0, 3),
+  barrels: BARRELS_BOUNDS.slice(0, 3),
+  winch: [WINCH_BOUNDS[0], WINCH_BOUNDS[1], WINCH_REACH],
   // Room for the snow streaming off the crest, whichever way the wind blows.
   snowdrift: [-SNOWDRIFTS.snowdrift.width / 2, -SNOWDRIFTS.snowdrift.height - 12, SNOWDRIFTS.snowdrift.width / 2],
   "snowdrift-small": [-SNOWDRIFTS["snowdrift-small"].width / 2, -SNOWDRIFTS["snowdrift-small"].height - 10, SNOWDRIFTS["snowdrift-small"].width / 2],
@@ -5515,6 +5624,9 @@ function propBounds(type, angle, groundOffset, text, flip = false) {
   if (type === "snow-rock") bottom = Math.max(bottom, SNOW_ROCK_BOUNDS[3]);
   if (type === "snow-crag") bottom = Math.max(bottom, SNOW_CRAG_BOUNDS[3]);
   if (type === "shipwreck") bottom = Math.max(bottom, SHIPWRECK_BOUNDS[3]);
+  if (type === "rubble") bottom = Math.max(bottom, RUBBLE_BOUNDS[3]);
+  if (type === "winch") bottom = Math.max(bottom, WINCH_BOUNDS[3]);
+  if (type === "mine-lamp") bottom = Math.max(bottom, MINE_LAMP_BOUNDS[3]);
   if (type === "vulture") bottom = Math.max(bottom, VULTURE_ORBIT.y + 12);
   if (type === "geese") bottom = Math.max(bottom, GEESE_SPAN.side);
   if (PAINTED_PROPS.has(type)) bottom = Math.max(bottom, paintedBounds(type)[3]);
@@ -7394,7 +7506,7 @@ export function createGameArt(ctx) {
         const time = scene.time || 0;
         drawSquirrelSitting(tools, time > 0 && (time + propNoise(x, 2) * 9) % 5 < 1.2);
       }
-    } else if (type === "skull" || type === "car-wreck" || type === "driftwood" || type === "shipwreck" || type === "fallen-log" || type === "log-pile" || type === "snow-rock" || type === "snow-crag") {
+    } else if (type === "skull" || type === "car-wreck" || type === "driftwood" || type === "shipwreck" || type === "fallen-log" || type === "log-pile" || type === "snow-rock" || type === "snow-crag" || type === "barrel" || type === "barrels") {
       drawCanopy(type);
     } else if (type === "tumbleweed") {
       // Blown along downwind, turning the way it rolls.
@@ -7620,7 +7732,7 @@ export function createGameArt(ctx) {
       type === "pickaxe" ||
       type === "shovel" ||
       type === "bucket" ||
-      PAINTED_PROPS.has(type)
+      isPaintOnly(type)
     ) {
       drawCanopy(type);
     } else if (type === "course-tape") {
@@ -7885,6 +7997,38 @@ export function createGameArt(ctx) {
       ctx.translate(0, snapTo((rear + front) / 2) + RAIL_TOP);
       ctx.rotate(Math.atan2(front - rear, CART_WHEELS[1] - CART_WHEELS[0]));
       drawCanopy(type);
+    } else if (type === "stalagmites") {
+      // Each stands on the ground under it.
+      const kind = stalagmiteKind(x);
+      STALAGMITE_XS.forEach((local, index) => {
+        const ground = Math.round(groundOffset(local) / ART_PIXEL) * ART_PIXEL;
+        ctx.translate(local, ground);
+        drawSprite(rockSprite(`stalagmite:${kind}:${index}`, wall?.colors ?? rockColors(), STALAGMITE_BOUNDS, (tools, colors) => drawStalagmite(tools, index, kind, colors)));
+        ctx.translate(-local, -ground);
+      });
+    } else if (type === "rock-column") {
+      if (wall) drawSprite(columnSprite(wall, groundOffset, propNoise(x, 84)));
+    } else if (type === "rubble") {
+      drawSprite(rockSprite(type, wall?.colors ?? rockColors(), RUBBLE_BOUNDS, drawRubble));
+    } else if (type === "gold-vein") {
+      // What shows in a back wall; the rest is painted on the rock (see
+      // drawWallPaint). Its sprite is already turned, and placed in the world.
+      if (wall?.paint) {
+        ctx.rotate(-rotation);
+        ctx.translate(-Math.round(x / ART_PIXEL) * ART_PIXEL, -Math.round(y / ART_PIXEL) * ART_PIXEL);
+        drawPaint(wall.paint, scene.time || 0, x);
+      }
+    } else if (type === "mine-lamp") {
+      ctx.translate(0, wall?.body ?? 0);
+      drawMineLamp({ pixelRect });
+    } else if (type === "winch") {
+      // The bucket sways in the draught, and swings after a hard landing nearby.
+      const dir = mirrored ? -1 : 1;
+      const swing = hangingSwing(scene.time || 0, propWind(scene).wind, scene.landing, x + WINCH_ROPE.x * dir, y + WINCH_ROPE.y, propNoise(x, 85), 0.8);
+      const [endX, endY] = drawWinchRope({ pixelRect }, swing * dir);
+      drawCanopy(type);
+      ctx.translate(endX, endY);
+      drawCanopy("kibble");
     } else if (type === "beams") {
       const roofs = wall?.roofs || [];
       const roofAt = (local) => roofs[(local + BEAM_HALF) / 2] ?? null;
@@ -9074,12 +9218,19 @@ export function createGameArt(ctx) {
       );
   }
 
-  /** Paints a graffiti prop onto the rock, clipped to it. Draw after the terrain. */
-  function drawWallPaint(trail, prop) {
+  /**
+   * Paints a graffiti prop, or a gold vein, onto the rock, clipped to it. Draw
+   * after the terrain. `time` is in seconds; 0 leaves the gold without a glint.
+   */
+  function drawWallPaint(trail, prop, time = 0) {
     const sprite = graffitiSprite(trail, prop);
-    if (!sprite) return;
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(sprite.canvas, sprite.left, sprite.top, sprite.width, sprite.height);
+    if (sprite) drawPaint(sprite, time, prop.x);
+  }
+
+  /** A painted prop's clipped sprite (see clippedPaint), in world units. */
+  function drawPaint(sprite, time, x) {
+    drawSprite(sprite);
+    drawGlint({ pixelRect }, sprite.glints, time, propNoise(x, 86));
   }
 
   /**
@@ -9105,6 +9256,27 @@ export function createGameArt(ctx) {
     const strength = dark ? 1 : 0.5;
     // The wind and the last hard landing, for the glowing parts that move.
     const scene = { time, weather, landing };
+    if (type === "mine-lamp") {
+      const centreY = y + (fit?.body || 0);
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.globalCompositeOperation = "screen";
+      if (trail && prop && !emissive) {
+        const light = lanternLightSprite(trail, prop, x, centreY);
+        ctx.globalAlpha = strength;
+        ctx.drawImage(light.canvas, light.left, light.top, light.size, light.size);
+      }
+      ctx.translate(Math.round(x / 2) * 2, Math.round(centreY / 2) * 2);
+      if (!emissive) {
+        ctx.globalAlpha = 0.25 * strength;
+        drawPixelDisc(0, 2, 18, LANTERN_LIGHT.flame, 2);
+      }
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+      drawMineLampBulb({ pixelRect });
+      ctx.restore();
+      return;
+    }
     if (type === "lantern") {
       const centreY = y + (fit?.body || 0) + LANTERN_CENTRE;
       const { chain, swing } = lanternHang(fit, scene, x, y);

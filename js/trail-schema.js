@@ -215,6 +215,7 @@ export const FACING_PROPS = new Set([
   "ladder",
   "arrow-sign",
   "pickaxe",
+  "winch",
 ]);
 
 export const canFlip = (type) => FACING_PROPS.has(type);
@@ -722,6 +723,14 @@ export function validateTrail(trail) {
         "hanging-roots",
         "stalactites",
         "glow-worms",
+        "stalagmites",
+        "rock-column",
+        "rubble",
+        "gold-vein",
+        "mine-lamp",
+        "barrel",
+        "barrels",
+        "winch",
         "mushrooms",
         "minecart",
         "beams",

@@ -529,7 +529,7 @@ export function createLighting() {
     const lights = [];
     for (const prop of trail.props || []) {
       const { type } = prop;
-      if (!["lantern", "torch", "fireplace", "lamp", "mushrooms", "glow-worms", "crystal", "crane", "hut", "farmhouse", "wind-turbine", "tent", "watchtower"].includes(type)) continue;
+      if (!["lantern", "mine-lamp", "torch", "fireplace", "lamp", "mushrooms", "glow-worms", "crystal", "crane", "hut", "farmhouse", "wind-turbine", "tent", "watchtower"].includes(type)) continue;
       const ground = terrainAt(trail, prop.x);
       if (!ground.solid && !Number.isFinite(prop.y)) continue;
       const y = Number.isFinite(prop.y) ? prop.y : ground.y;
@@ -540,6 +540,10 @@ export function createLighting() {
         const fit = propWallFit(trail, prop);
         const cy = y + (fit?.body || 0) + LANTERN_CENTRE;
         lights.push({ kind: type, phase: prop.x, x: prop.x, y: cy, radius: 150, color: LANTERN, flare: LANTERN_FLARE });
+      } else if (type === "mine-lamp") {
+        // Electric, so it is steady, and a little wider than a lantern's.
+        const fit = propWallFit(trail, prop);
+        lights.push({ x: prop.x, y: y + (fit?.body || 0) + 4, radius: 165, color: LANTERN, flare: LANTERN_FLARE });
       } else if (type === "torch") {
         // Firelight, always; it flickers like a lantern.
         const flame = at(TORCH_FLAME.x, TORCH_FLAME.y - 6);

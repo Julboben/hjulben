@@ -1,6 +1,7 @@
 // Drawing the trail, selection handles and live previews onto the canvas.
 import {
   PAINTED_PROPS,
+  isPaintOnly,
   propAlignmentSlope,
   propGroundOffset,
   propRotation,
@@ -444,7 +445,7 @@ function drawTerrain() {
     terrainArt.draw(ctx, drawnTrail(), editor.cameraX, editor.cameraY, width / editor.zoom, height / editor.zoom);
     ctx.restore();
   }
-  // Graffiti is painted onto the rock, so it goes straight over the terrain.
+  // Graffiti and gold veins are painted onto the rock, so they go straight over the terrain.
   editor.trail.props.forEach((prop, index) => {
     if (PAINTED_PROPS.has(prop.type) && !isHidden("prop", index)) art.drawWallPaint(editor.trail, prop);
   });
@@ -513,7 +514,7 @@ function stillScene() {
 function drawProps(layer) {
   const scene = stillScene();
   for (const [index, prop] of editor.trail.props.entries()) {
-    if (prop.layer !== layer || PAINTED_PROPS.has(prop.type) || isHidden("prop", index)) continue;
+    if (prop.layer !== layer || isPaintOnly(prop.type) || isHidden("prop", index)) continue;
     art.drawProp(
       prop.type,
       prop.x,
@@ -530,11 +531,11 @@ function drawProps(layer) {
   }
 }
 
-const GLOWING_PROPS = new Set(["lamp", "crane", "lantern", "torch", "fireplace", "mushrooms", "glow-worms", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower"]);
+const GLOWING_PROPS = new Set(["lamp", "crane", "lantern", "mine-lamp", "torch", "fireplace", "mushrooms", "glow-worms", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower"]);
 
 /**
  * Street lamps, crane and wind-turbine lights, hut and farmhouse windows, tents and searchlights after dark;
- * lanterns, torches, mushrooms, glow-worms and a camera tower's tally light always.
+ * lanterns, mine lamps, torches, mushrooms, glow-worms and a camera tower's tally light always.
  */
 function drawPropGlows(dark) {
   for (const [index, prop] of editor.trail.props.entries()) {
