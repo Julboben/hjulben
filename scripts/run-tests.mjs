@@ -32,7 +32,7 @@ const FAST = [
     'terrain-schema', 'editor-terrain', 'editor-history', 'editor-gestures', 'editor-snap', 'editor-markup',
     'terrain', 'physics', 'flips', 'glass', 'trail-schema', 'weather', 'time-of-day',
     'trail-link', 'career', 'water', 'squirrel', 'rabbit', 'woods', 'corgi', 'interactions', 'desert', 'coast',
-    'mountain', 'alpine', 'mine', 'flock', 'event', 'prison', 'spiders', 'dungeon', 'countryside', 'apples', 'nisse',
+    'mountain', 'alpine', 'mine', 'street', 'cat', 'flock', 'event', 'prison', 'spiders', 'dungeon', 'countryside', 'apples', 'nisse',
     'prop-drawing', 'spikes', 'cosmetics', 'achievements', 'storage', 'pending-runs',
     'changelog', 'haptics', 'notifications', 'rewind', 'share',
   ].map(test),

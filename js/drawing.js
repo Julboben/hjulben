@@ -522,6 +522,39 @@ import {
   longStalactiteXs,
   veinGlints,
 } from "./mine-props.js";
+import { GRAFFITI_PIECES } from "./graffiti-props.js";
+import {
+  AERIAL_BOUNDS,
+  AIR_CONDITIONER_BOUNDS,
+  BUS_STOP_BOUNDS,
+  CAFE_BOUNDS,
+  CHIMNEYS,
+  CHIMNEY_DEPTH,
+  DISH_BOUNDS,
+  ROOF_FAN_BOUNDS,
+  TRAFFIC_BOUNDS,
+  VENT_PIPES_BOUNDS,
+  airConditionerFrame,
+  chimneyBounds,
+  drawAerial,
+  drawAerialFoot,
+  drawAirConditioner,
+  drawBusStop,
+  drawCafeTable,
+  drawChimney,
+  drawChimneyLead,
+  drawDish,
+  drawPoster,
+  drawRoofFan,
+  drawTrafficFoot,
+  drawTrafficLamps,
+  drawTrafficLight,
+  drawVentPipes,
+  parasolFrame,
+  roofFanFrame,
+  trafficLit,
+} from "./street-props.js";
+import { CAT_BOUNDS, CAT_HEIGHT, CAT_RANGE, CAT_STEP, CAT_STEP_UP, catFlee, catIdle, catPhase, drawCat } from "./cat-props.js";
 import {
   BALL_RADIUS,
   BUNTING,
@@ -568,6 +601,12 @@ const GROUND_ALIGNED_PROP_SPANS = {
   cone: [-8, 8],
   barrier: [-32, 32],
   dumpster: [-26, 26],
+  "roof-fan": [-10, 10],
+  "air-conditioner": [-20, 20],
+  "vent-pipes": [-18, 32],
+  "satellite-dish": [-8, 8],
+  "cafe-table": [-40, 40],
+  "bus-stop": [-84, 62],
   skull: [-14, 14],
   "car-wreck": [-48, 48],
   driftwood: [-30, 30],
@@ -1566,13 +1605,14 @@ export function sunShadowOffset({
 export const WALL_PROPS = new Set(["vines", "roots", "moss", "ivy"]);
 // Graffiti, tally marks and gold veins are on the rock itself rather than stood
 // in front of it or behind it, so they are drawn just after the terrain whatever their layer.
-export const PAINTED_PROPS = new Set(["graffiti", "tutorial-lean", "tutorial-lean-forward", "tutorial-flip", "tutorial-rotate", "tutorial-light", "tutorial-restart", "tutorial-ledge", "tutorial-gas", "tutorial-brake", "tally-marks", "gold-vein"]);
+export const PAINTED_PROPS = new Set(["graffiti", "tutorial-lean", "tutorial-lean-forward", "tutorial-flip", "tutorial-rotate", "tutorial-light", "tutorial-restart", "tutorial-ledge", "tutorial-gas", "tutorial-brake", "tally-marks", "gold-vein", ...Object.keys(GRAFFITI_PIECES)]);
 /** Painted props that are only ever on the rock itself: a gold vein shows in a back wall too, as a back-layer prop. */
 export const isPaintOnly = (type) => PAINTED_PROPS.has(type) && type !== "gold-vein";
 // The art of each painted prop: its local bounds and how to draw it, given the
 // world x it is at.
 const PAINTED_ART = {
   graffiti: { bounds: GRAFFITI_BOUNDS, draw: drawGraffiti },
+  ...GRAFFITI_PIECES,
   "tutorial-lean": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialLean },
   "tutorial-flip": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialFlip },
   "tutorial-rotate": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialRotate },
@@ -1618,7 +1658,7 @@ const CAVE_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "dungeon-bars", "m
 // that wander, fly or shimmer, and the ski lift, whose chair hangs plumb, and
 // moss, which lies along whatever surface it finds. Other wall props and
 // graffiti turn about their anchor.
-const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "deer", "goat", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "flock", "geese", "heat-haze", "ski-lift", "smoke", "moss"]);
+const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "cat", "deer", "goat", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "flock", "geese", "heat-haze", "ski-lift", "smoke", "moss"]);
 export const canRotate = (type) =>
   !CAVE_FITTED_PROPS.has(type) &&
   !WATER_PROPS.has(type) &&
@@ -1655,6 +1695,7 @@ export function propWallFit(trail, prop) {
   if (prop.type === "squirrel") return squirrelFit(trail, prop);
   if (prop.type === "corgi") return corgiFit(trail, prop);
   if (prop.type === "rabbit") return rabbitFit(trail, prop);
+  if (prop.type === "cat") return catFit(trail, prop);
   if (prop.type === "deer") return deerFit(trail, prop);
   if (prop.type === "goat") return goatFit(trail, prop);
   if (prop.type === "crab") return crabFit(trail, prop);
@@ -1990,6 +2031,8 @@ function walkFit(trail, prop, step, range, stepUp) {
 const corgiFit = (trail, prop) => walkFit(trail, prop, CORGI_STEP, CORGI_RANGE, CORGI_STEP_UP);
 /** The ground a rabbit can hop along (see rabbit-props.js). */
 const rabbitFit = (trail, prop) => walkFit(trail, prop, RABBIT_STEP, RABBIT_RANGE, RABBIT_STEP_UP);
+/** The ground a cat can walk along (see cat-props.js). */
+const catFit = (trail, prop) => walkFit(trail, prop, CAT_STEP, CAT_RANGE, CAT_STEP_UP);
 /** The ground a deer can bound along (see woods-props.js). */
 const deerFit = (trail, prop) => walkFit(trail, prop, DEER_STEP, DEER_RANGE, DEER_STEP_UP);
 /** The ground a goat can leap along (see alpine-props.js). */
@@ -2004,6 +2047,14 @@ export function rabbitPropAt(trail, prop, time) {
   const y = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
   const at = rabbitIdle(time, rabbitPhase(prop.x), fit, prop.flip ? -1 : 1);
   return { x: prop.x + at.dx, y: y + at.dy, from: at.dx };
+}
+
+/** Where a cat has strolled to at `time`, for startling it: as rabbitPropAt. */
+export function catPropAt(trail, prop, time) {
+  const fit = propWallFit(trail, prop);
+  const y = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
+  const { dx } = catIdle(time, catPhase(prop.x), fit, prop.flip ? -1 : 1);
+  return { x: prop.x + dx, y: y + corgiGround(fit, dx), from: dx };
 }
 
 /** The ground a crab can scuttle along (see coast-props.js). */
@@ -2131,6 +2182,10 @@ export function propSpan(type, fit) {
     // Room for it sat up, as tall as it gets, at the top of a bound.
     const top = RABBIT_HEIGHT + RABBIT_BOUND_HEIGHT + 4;
     return [Math.max(0, -Math.min(...ground)) + top, Math.max(0, ...ground) + 4];
+  }
+  if (type === "cat") {
+    const ground = [...(fit?.left ?? [0]), ...(fit?.right ?? [0])];
+    return [Math.max(0, -Math.min(...ground)) + CAT_HEIGHT + 4, Math.max(0, ...ground) + 4];
   }
   if (type === "deer" || type === "goat") {
     const ground = [...(fit?.left ?? [0]), ...(fit?.right ?? [0])];
@@ -5177,6 +5232,19 @@ const CANOPY_SPRITES = {
   crane: { bounds: [-72, CRANE_LIGHTS[0][1] - 4, 174, CRANE_BODY_BOTTOM], draw: drawCrane },
   scaffolding: { bounds: [-52, -142, 52, 0], draw: drawScaffoldDecks },
   graffiti: { bounds: GRAFFITI_BOUNDS, draw: drawGraffiti },
+  ...GRAFFITI_PIECES,
+  chimney: { bounds: chimneyBounds("chimney"), draw: (tools) => drawChimney(tools, "chimney") },
+  "chimney-small": { bounds: chimneyBounds("chimney-small"), draw: (tools) => drawChimney(tools, "chimney-small") },
+  // The roof fan and the air conditioner have a variant for each frame of
+  // their turn, the café table one for each of its parasol's flutter, from 1.
+  "roof-fan": { bounds: ROOF_FAN_BOUNDS, draw: drawRoofFan },
+  "air-conditioner": { bounds: AIR_CONDITIONER_BOUNDS, draw: drawAirConditioner },
+  "cafe-table": { bounds: CAFE_BOUNDS, draw: (tools, variant) => drawCafeTable(tools, variant ? variant - 1 : null) },
+  "vent-pipes": { bounds: VENT_PIPES_BOUNDS, draw: drawVentPipes },
+  aerial: { bounds: AERIAL_BOUNDS, draw: drawAerial },
+  "satellite-dish": { bounds: DISH_BOUNDS, draw: drawDish },
+  "traffic-light": { bounds: TRAFFIC_BOUNDS, draw: drawTrafficLight },
+  "bus-stop": { bounds: BUS_STOP_BOUNDS, draw: drawBusStop },
   minecart: { bounds: [-26, -38, 26, 0], draw: drawMinecart },
   pickaxe: { bounds: TOOL_BOUNDS.pickaxe, draw: (tools) => drawTool(tools, "pickaxe") },
   shovel: { bounds: TOOL_BOUNDS.shovel, draw: (tools) => drawTool(tools, "shovel") },
@@ -5268,7 +5336,7 @@ function paintSprite([left, top, right, bottom], draw) {
   };
 }
 
-/** A canopy's cached sprite; `variant` is how far a crown that bends is bent. */
+/** A canopy's cached sprite; `variant` is how far a crown that bends is bent, or which frame of its turn a fan is in. */
 function canopySprite(type, variant = 0) {
   const key = variant ? `${type}:${variant}` : type;
   if (canopySprites.has(key)) return canopySprites.get(key);
@@ -5419,6 +5487,18 @@ const PROP_EXTENTS = {
   goat: GOAT_BOUNDS.slice(0, 3),
   rabbit: [RABBIT_BOUNDS[0] - 2, RABBIT_BOUNDS[1] - 4, RABBIT_BOUNDS[2] + 2],
   graffiti: [GRAFFITI_BOUNDS[0], GRAFFITI_BOUNDS[1], GRAFFITI_BOUNDS[2]],
+  ...Object.fromEntries(Object.entries(GRAFFITI_PIECES).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
+  chimney: chimneyBounds("chimney").slice(0, 3),
+  "chimney-small": chimneyBounds("chimney-small").slice(0, 3),
+  "roof-fan": ROOF_FAN_BOUNDS.slice(0, 3),
+  "air-conditioner": AIR_CONDITIONER_BOUNDS.slice(0, 3),
+  "vent-pipes": VENT_PIPES_BOUNDS.slice(0, 3),
+  aerial: AERIAL_BOUNDS.slice(0, 3),
+  "satellite-dish": DISH_BOUNDS.slice(0, 3),
+  "cafe-table": CAFE_BOUNDS.slice(0, 3),
+  "traffic-light": TRAFFIC_BOUNDS.slice(0, 3),
+  "bus-stop": BUS_STOP_BOUNDS.slice(0, 3),
+  cat: CAT_BOUNDS.slice(0, 3),
   ivy: [-24, -IVY.max - 10, 24],
   "hanging-roots": [-16, -CEILING_REACH - 4, 16],
   stalactites: [-20, -CEILING_REACH - 4, 20],
@@ -5636,6 +5716,7 @@ function propBounds(type, angle, groundOffset, text, flip = false) {
   if (type === "snow-crag") bottom = Math.max(bottom, SNOW_CRAG_BOUNDS[3]);
   if (type === "shipwreck") bottom = Math.max(bottom, SHIPWRECK_BOUNDS[3]);
   if (type === "rubble") bottom = Math.max(bottom, RUBBLE_BOUNDS[3]);
+  if (CHIMNEYS[type]) bottom = Math.max(bottom, CHIMNEY_DEPTH);
   if (type === "winch") bottom = Math.max(bottom, WINCH_BOUNDS[3]);
   if (type === "mine-lamp") bottom = Math.max(bottom, MINE_LAMP_BOUNDS[3]);
   if (type === "vulture") bottom = Math.max(bottom, VULTURE_ORBIT.y + 12);
@@ -6887,6 +6968,22 @@ export function createGameArt(ctx) {
     drawSprite(canopySprite(type, variant));
   }
 
+  /** Draws a sprite cut off along the ground, in strips wherever the ground is level. */
+  function drawToGround(sprite, groundOffset) {
+    ctx.imageSmoothingEnabled = false;
+    const { canvas, left, top, width } = sprite;
+    const groundAt = (x) => Math.round(groundOffset(x + ART_PIXEL / 2) / ART_PIXEL) * ART_PIXEL;
+    for (let x = left; x < left + width; ) {
+      const ground = groundAt(x);
+      let end = x + ART_PIXEL;
+      while (end < left + width && groundAt(end) === ground) end += ART_PIXEL;
+      const height = Math.min(sprite.height, ground - top);
+      if (height > 0)
+        ctx.drawImage(canvas, (x - left) / ART_PIXEL, 0, (end - x) / ART_PIXEL, height / ART_PIXEL, x, top, end - x, height);
+      x = end;
+    }
+  }
+
   function drawSprite(sprite) {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(
@@ -7517,8 +7614,43 @@ export function createGameArt(ctx) {
         const time = scene.time || 0;
         drawSquirrelSitting(tools, time > 0 && (time + propNoise(x, 2) * 9) % 5 < 1.2);
       }
-    } else if (type === "skull" || type === "car-wreck" || type === "driftwood" || type === "shipwreck" || type === "fallen-log" || type === "log-pile" || type === "snow-rock" || type === "snow-crag" || type === "barrel" || type === "barrels") {
+    } else if (type === "skull" || type === "car-wreck" || type === "driftwood" || type === "shipwreck" || type === "fallen-log" || type === "log-pile" || type === "snow-rock" || type === "snow-crag" || type === "barrel" || type === "barrels" || type === "vent-pipes" || type === "satellite-dish" || type === "bus-stop") {
       drawCanopy(type);
+    } else if (CHIMNEYS[type]) {
+      drawToGround(canopySprite(type), groundOffset);
+      drawChimneyLead({ pixelRect }, type, groundOffset);
+    } else if (type === "roof-fan") {
+      drawCanopy(type, roofFanFrame(scene.time || 0, propWind(scene).wind, propNoise(x, 88)));
+    } else if (type === "air-conditioner") {
+      drawCanopy(type, airConditionerFrame(scene.time || 0, propNoise(x, 88)));
+    } else if (type === "cafe-table") {
+      const { wind, downwind } = propWind(scene);
+      const frame = parasolFrame(scene.time || 0, wind, downwind, propNoise(x, 88));
+      drawCanopy(type, frame === null ? 0 : frame + 1);
+    } else if (type === "aerial") {
+      drawAerialFoot({ pixelRect }, groundOffset);
+      drawCanopy(type);
+    } else if (type === "traffic-light") {
+      drawTrafficFoot({ pixelRect }, groundOffset);
+      drawCanopy(type);
+      drawTrafficLamps({ pixelRect }, trafficLit(scene.time || 0, propNoise(x, 89)));
+    } else if (type === "cat") {
+      // Strolls about, and runs off once startled, in world directions,
+      // whichever way it was placed facing.
+      if (mirrored) ctx.scale(-1, 1);
+      const flight = scene.flight;
+      const at = flight
+        ? catFlee(wall, flight.from ?? 0, flight.dir, flight.age)
+        : { ...catIdle(scene.time || 0, catPhase(x), wall, mirrored ? -1 : 1), alpha: 1, hidden: false };
+      if (at.hidden) {
+        ctx.restore();
+        return;
+      }
+      ctx.globalAlpha *= at.alpha;
+      const dx = Math.round(at.dx / ART_PIXEL) * ART_PIXEL;
+      ctx.translate(dx, 0);
+      ctx.scale(at.dir, 1);
+      drawCat({ pixelRect }, at.pose, (lx) => corgiGround(wall, dx + lx * at.dir));
     } else if (type === "tumbleweed") {
       // Blown along downwind, turning the way it rolls.
       const { wind, downwind } = propWind(scene, mirrored);
@@ -9430,6 +9562,8 @@ export function createGameArt(ctx) {
         pixelRect(bx - 4, by - 4, 8, 6, HALFWAY_LIGHT.glow, 2);
         pixelRect(bx - 2, by - 2, 4, 2, HALFWAY_LIGHT.core, 2);
       }
+    } else if (type === "traffic-light") {
+      drawTrafficLamps({ pixelRect }, trafficLit(time, propNoise(x, 89)));
     } else if (!dark) {
       // Lamps, crane lights, hut windows and searchlights stay off by day.
     } else if (type === "watchtower") {
@@ -9455,6 +9589,8 @@ export function createGameArt(ctx) {
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
       drawSearchlight({ pixelRect, pixelPath, drawPixelDisc }, angle, true);
+    } else if (type === "bus-stop") {
+      drawPoster({ pixelRect });
     } else if (type === "tent") {
       // The lantern inside lights up the doorway, and spills out onto the
       // ground in front of it.

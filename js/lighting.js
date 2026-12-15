@@ -28,6 +28,8 @@ import { isSeeThrough } from "./materials.js";
 import { waterColumns } from "./water.js";
 import { LANTERN_CENTRE } from "./cave-props.js";
 import { CRANE_LIGHTS, LAMP_HEAD } from "./city-props.js";
+import { POSTER_CENTRE, TRAFFIC_LAMPS, trafficLit } from "./street-props.js";
+import { desertNoise } from "./desert-props.js";
 import { HUT_WINDOW_CENTRE } from "./mountain-props.js";
 import { TURBINE, farmhouseLitWindows, farmhouseWindowCentre } from "./countryside-props.js";
 import { SEARCHLIGHT } from "./prison-props.js";
@@ -99,6 +101,8 @@ const LANTERN = [255, 196, 118],
   CRANE = [232, 117, 91],
   HEADLIGHT = [255, 244, 212],
   TAIL = [255, 60, 50];
+// What each lamp of a traffic light throws.
+const TRAFFIC = { red: CRANE, yellow: LAMP, green: [95, 192, 138] };
 
 // The glint on a lit lamp: a pixel cross on the art grid, as [arm length in
 // art pixels, brightness at the centre, body], filled out to a diamond `body`
@@ -529,7 +533,7 @@ export function createLighting() {
     const lights = [];
     for (const prop of trail.props || []) {
       const { type } = prop;
-      if (!["lantern", "mine-lamp", "torch", "fireplace", "lamp", "mushrooms", "glow-worms", "crystal", "crane", "hut", "farmhouse", "wind-turbine", "tent", "watchtower"].includes(type)) continue;
+      if (!["lantern", "mine-lamp", "traffic-light", "bus-stop", "torch", "fireplace", "lamp", "mushrooms", "glow-worms", "crystal", "crane", "hut", "farmhouse", "wind-turbine", "tent", "watchtower"].includes(type)) continue;
       const ground = terrainAt(trail, prop.x);
       if (!ground.solid && !Number.isFinite(prop.y)) continue;
       const y = Number.isFinite(prop.y) ? prop.y : ground.y;
@@ -544,6 +548,17 @@ export function createLighting() {
         // Electric, so it is steady, and a little wider than a lantern's.
         const fit = propWallFit(trail, prop);
         lights.push({ x: prop.x, y: y + (fit?.body || 0) + 4, radius: 165, color: LANTERN, flare: LANTERN_FLARE });
+      } else if (type === "traffic-light") {
+        // Each lamp throws its own colour while it is lit.
+        for (const [signal, [lx, ly]] of Object.entries(TRAFFIC_LAMPS)) {
+          const lamp = at(lx, ly);
+          lights.push({ kind: type, signal, phase: desertNoise(prop.x, 89), x: lamp.x, y: lamp.y, radius: 44, color: TRAFFIC[signal], strength: 0.8 });
+        }
+      } else if (type === "bus-stop") {
+        // The poster is lit from behind, after dark.
+        const poster = at(...POSTER_CENTRE);
+        if (!darkAt(entry, poster.x, poster.y)) continue;
+        lights.push({ x: poster.x, y: poster.y, radius: 90, color: LAMP, strength: 0.7 });
       } else if (type === "torch") {
         // Firelight, always; it flickers like a lantern.
         const flame = at(TORCH_FLAME.x, TORCH_FLAME.y - 6);
@@ -677,6 +692,7 @@ export function createLighting() {
     const base = item.strength ?? 1;
     if (item.kind === "lantern") return base * lanternFlicker(item.phase, time);
     if (item.kind === "mushrooms") return base * mushroomPulse(item.phase, time);
+    if (item.kind === "traffic-light") return trafficLit(time, item.phase).includes(item.signal) ? base : 0;
     if (item.kind === "crane") return craneLightOn(item.phase, time) ? base : 0;
     return base;
   }
