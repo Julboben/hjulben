@@ -604,11 +604,12 @@ export function createLighting() {
   // sprite: centred between the wheels, turned to the frame and mirrored by
   // `flip`, so they stay on the bike through flips, loops and 180s in the air.
   // The brake light works with the lights off, and glows brighter the harder
-  // it's held.
+  // it's held. A crash leaves them on: it throws the rider off, but doesn't
+  // break the bike.
   function bikeLights(ride, flip, look, lights, entry = null, on = headlights) {
     const brake = Math.max(0, Math.min(1, ride.brakePressure || 0));
     const braking = brake > 0.08;
-    if (ride.ragdoll || (!on && !braking)) return;
+    if (!on && !braking) return;
     const { rear, front } = ride;
     const mx = (rear.x + front.x) / 2,
       my = (rear.y + front.y) / 2;
