@@ -118,7 +118,11 @@
     },
     "official:the-ring": {
       "file": "thumbnails/official/the-ring-27ea636e.webp",
-      "from": "1e0a40d58c19f941187d9a97a9062691b7bb15a8ba1179ab5a18d101584e3e62"
+      "from": "c82f446176c582cf438f4506ee7121c53e875c9b6ad403c4f6943685da43d224"
+    },
+    "official:underground-spirals": {
+      "file": "thumbnails/official/underground-spirals-c2b46864.webp",
+      "from": "5174a98d60ae2823414c731f07c817fafb406743cea9730330ab16684663dcf9"
     },
     "official:kerbside": {
       "file": "thumbnails/official/kerbside-f6391607.webp",

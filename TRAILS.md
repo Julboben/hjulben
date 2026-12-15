@@ -142,37 +142,41 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
 - **30. The Ring:** The first loop. Combines ceilings, darkness and climbing. *Also new:* A large cavern lit by lanterns. (gold 17 s, bot 40.0 s)
 
-  > The Underground finale. Crawl through the dark, low tunnel with your head down, then drop down the steep slope into the great lantern-lit cavern. Carry that speed into the loop: hold the throttle, keep the wheels on the rock and ride all the way round to collect the apple at the top. Then climb the rock steps on the far side, leaning forward on each face, and ride out through the exit tunnel.
+  > Crawl through the dark, low tunnel with your head down, then drop down the steep slope into the great lantern-lit cavern. Carry that speed into the loop: hold the throttle, keep the wheels on the rock and ride all the way round to collect the apple at the top. Then climb the rock steps on the far side, leaning forward on each face, and ride out through the exit tunnel.
+
+- **31. Underground Spirals:** Spirals. Carry speed round a coil to its heart, then get out again: over the tip of the open ones, and by turning round under the shelf in the Ring and its mirror image. *Also new:* A cave system under a valley: limestone columns, rimstone terraces, an underground lake, glowing crystals and a car blocking the road out. (gold 77 s, bot 74.0 s)
+
+  > The Underground finale: a whole cave system of spirals, grown out of The Ring. You start in a valley at dusk, with a car parked across the road behind you, and ride into the mountain. Every chamber is a spiral of rock: hold the gas to ride up the wall, over the roof and down into its heart, where an apple waits. Then find the way out again. The first spiral is small and teaches the way in, and the hop over the tip that gets you out. The second is the old Ring itself, with its arm to jump onto and the shelf that curls back over its heart: you have to turn round under it, climb the far wall and ride out over the top. Then come a wide spiral, a mirrored one you leap onto, and the spiders' den, which is the Ring the other way round, with deep pools, rimstone terraces and a lake hall between them. At the bottom the great coil takes you straight in to the flower in its heart. Design brief: the one with the spirals. Speed carries you in and calm gets you out. It is a dark cave with the way through it lit: lanterns along the line, mushrooms on the lips and crystals in the deep. A jump that falls short over a pool ends the run; a missed spiral puts you back at its foot.
 
 ## The City
 
 *Brick, `city` backdrop, any time from a sunny afternoon to night. Teaches hazards.*
 
-- **31. Kerbside:** Step-ups. Pop the front wheel up brick stairs and kerbs with near-vertical faces and crisp corners. *Also new:* Cones, barriers, graffiti. (gold 15 s, bot 45.1 s)
+- **32. Kerbside:** Step-ups. Pop the front wheel up brick stairs and kerbs with near-vertical faces and crisp corners. *Also new:* Cones, barriers, graffiti. (gold 15 s, bot 45.1 s)
 
   > Step-ups. Every kerb and stair has a vertical face, so you can't just roll up it: just before the face, lean back and give it a burst of throttle to pop the front wheel up, then lean forward as the rear wheel hits so it climbs over. The kerbs come first, then a flight of three 24 unit stairs, a drop back to the street, and finally four 30 unit stairs up to the plaza.
 
-- **32. Killer Street:** Spikes. First a still spike well off the route, then still spikes on the route with plenty of room. *Also new:* Dumpsters, pigeons. (gold 13 s, bot 12.8 s)
+- **33. Killer Street:** Spikes. First a still spike well off the route, then still spikes on the route with plenty of room. *Also new:* Dumpsters, pigeons. (gold 13 s, bot 12.8 s)
 
   > Spikes: touch one and the run is over. The first one hangs well above the street, out of your way, so take a look at it. Further on they sit on the route with plenty of room between them: pop the kerb, keep your speed steady, and hop or roll through the gaps. Don't rush.
 
-- **33. Spin Cycle:** Spinning spikes, and spikes hanging under ledges, so you must control how high you go. *Also new:* Scaffolding in front of the rider. (gold 15 s, bot 13.2 s)
+- **34. Spin Cycle:** Spinning spikes, and spikes hanging under ledges, so you must control how high you go. *Also new:* Scaffolding in front of the rider. (gold 15 s, bot 13.2 s)
 
   > Spinning spikes and spikes hanging under ledges: this time it's how high you go that matters. Under the ledges, stay low: no wheelies and no big hops. Pop the kerbs gently. Off the ramp, the spinning spikes hang above the landing, so jump long and flat, not high. Time your run past the spinners.
 
-- **34. Night Shift:** The first full night. Street lamps light the route, and apples can only be seen where light reaches them. *Also new:* Lit windows, crane lights. (gold 15 s, bot 27.2 s)
+- **35. Night Shift:** The first full night. Street lamps light the route, and apples can only be seen where light reaches them. *Also new:* Lit windows, crane lights. (gold 15 s, bot 27.2 s)
 
   > The first full night. The street lamps light the route, and between them your headlight is all you have. Apples can only be seen where light reaches them, so some are hiding in the dark between the lamps: ride slowly enough for your headlight to find them. Watch for the spike under the dark stretch after the ramp.
 
-- **35. Brake Point:** Braking under pressure. Brake before steep drops, lean back to resist stoppies, and accelerate cleanly out of bowls. (gold 18 s, bot 37.7 s)
+- **36. Brake Point:** Braking under pressure. Brake before steep drops, lean back to resist stoppies, and accelerate cleanly out of bowls. (gold 18 s, bot 37.7 s)
 
   > Speed alone will not solve this trail. Brake before steep drops, lean back to resist stoppies, and accelerate cleanly out of bowls.
 
-- **36. Rooftops:** Gaps between buildings, with spikes and night. *Also new:* Sponsor banners, the halfway flag. (gold 18 s, bot 20.4 s)
+- **37. Rooftops:** Gaps between buildings, with spikes and night. *Also new:* Sponsor banners, the halfway flag. (gold 18 s, bot 20.4 s)
 
   > The City finale, at night across the rooftops. Fly the gaps between buildings off the low parapets: 90, 100, 100 and 100 units across. Pop up the box on the third roof, mind the spikes and keep away from the spinner above the last gap: jump long, not high. The flag halfway along saves your progress.
 
-- **37. Copenhagen Rooftops:** The City, all at once: kerbs and steps, a scaffold to climb, hops and gaps across the roofs, and a glass roof that breaks under you. A long run where only the gaps between roofs end it. *Also new:* A sunny Copenhagen street drawn from terrain, the spire of Vor Frelsers Kirke and a glass courtyard roof. (gold 56 s, bot 60.8 s)
+- **38. Copenhagen Rooftops:** The City, all at once: kerbs and steps, a scaffold to climb, hops and gaps across the roofs, and a glass roof that breaks under you. A long run where only the gaps between roofs end it. *Also new:* A sunny Copenhagen street drawn from terrain, the spire of Vor Frelsers Kirke and a glass courtyard roof. (gold 56 s, bot 60.8 s)
 
   > The one where you climb a scaffold off a sunny Copenhagen street, ride the roofs past the spire of Vor Frelsers Kirke and break through a glass courtyard roof to get back down. Route: 1 Street: the kerbs of a side street, a cafe terrace with two steps up and a ramp down. 2 Scaffold: plank ramps up a house under renovation, a pallet of bricks to hop, a missing plank to jump, a long top lift for speed and a kicker to the first roof's gutter (come up short and you hang from it by the front wheel). 3 Roofs: two chimneys to hop, the slate kicker over the gap in front of the church tower, a dormer over a tall chimney, a second dormer up to a balcony, the steep slate above it, a gap down to a roof terrace, and a tall tiled roof to climb on momentum. 4 Courtyard: roll off its gutter onto the glass roof; it breaks and drops you on the loft, and galleries step down to the yard. 5 Out through the carriage arch and up three steps to the flower above the terrace. Apples in order: 1 under the cafe awning (pop the steps). 2 over the missing plank (jump, don't drop in). 3 on the tall chimney (launch off the dormer). 4 on the balcony (a short, precise hop: too long hits the wall, too short lands back on the roof). 5 high over the terrace pergola: ride up the tiled roof, roll back, turn and launch left off the hump (needs the turn; checked with --without turn). 6 in the courtyard under the loft: only reached from above, so turn back for it once down. Recovery: a fall off the scaffold lands on the street, ride up again. Missing the balcony or apple 5 costs time on the roof, not the run. Only the gaps between roofs end it. Look: the street is back walls with glass windows cut in, shops, awnings, balconies and flower boxes; the houses you ride are terrain facades; a second row and the spire rise behind.
 
@@ -180,7 +184,7 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
 *Sand and sea, `coast` backdrop, a sunny afternoon with beach toys and bunting. Brings the career together in one long climb before the mountains.*
 
-- **38. Sandcastle:** A long climb through a sandcastle that strings the career together: kicker jumps over holes, an air turn up a quarter pipe, a ledge hang, hops, steps and a momentum climb to the finish. Most misses drop you a floor and cost time rather than the run. *Also new:* The coast backdrop and palms, and the beach: crabs, bunting, pennants, shells pressed into the walls and a beach ball to push around. A castle drawn with terrain, open to the sky through its arches, with a portcullis, a flooded cistern and a keep on arches over the sea. (gold 92 s, bot 88.3 s)
+- **39. Sandcastle:** A long climb through a sandcastle that strings the career together: kicker jumps over holes, an air turn up a quarter pipe, a ledge hang, hops, steps and a momentum climb to the finish. Most misses drop you a floor and cost time rather than the run. *Also new:* The coast backdrop and palms, and the beach: crabs, bunting, pennants, shells pressed into the walls and a beach ball to push around. A castle drawn with terrain, open to the sky through its arches, with a portcullis, a flooded cistern and a keep on arches over the sea. (gold 92 s, bot 88.3 s)
 
   > The one with a whole sandcastle to climb, from the beach outside its gate to the flag on its keep, inside, outside and over the roof. 1 Beach: hop the dunes (apple 1 over the second), then kick off the bank over the moat to the gate (2); short, you land in the ford and ride back out. 2 Gate hall, east: hop the rubble heap (3), ride down into the flooded cistern (4). 3 Tower: ride up the quarter pipe, which throws you back onto the great hall's ledge (5), and turn, in the air or on the ledge. 4 Great hall, west: kick over the hole above the cistern (6) and the hole above the rubble; a miss drops you to the gate hall to ride round again. Climb the dais (7). 5 Bridge: kick up, hang from the bastion's lip and pull up (8), turn, roll down and kick across to the gallery balcony; short, you land on the bridge and try again. 6 Gallery, east: kick over two holes, holding speed for 9 high over the second. Hop the pillows (10) and climb the stairs, lifting the front at each step. 7 Ride up the keep (11 beside the flower, which isn't open yet). Roll back down for speed and the kicker on the landing throws you over the stairwell onto the roof (12); too slow, you fall onto the stairs. Ride the battlements west, kicking over the hole in the roof (13; a miss drops you onto the pillows), to the west tower (14). Turn, ride back and drop into the stairwell to climb the stairs again, or come fast off the last hump and fly it back to the landing. 8 Over the keep, brake down its curled side to the terrace on the arches (15 at the far end), turn, and use the whole terrace as a run-up: only real speed carries you up the curl to the flower. Experts: reach the first pillow at about 450 units/s and it throws you over the second onto the third. The stairwell jump needs about 400. A miss inside drops you a floor and costs time rather than the run.
 
@@ -188,29 +192,29 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
 *Snow and rock, `mountains` backdrop, worsening weather. The final tests.*
 
-- **39. Long Way Up:** Endurance. An 800+ unit climb where you must not lose momentum. *Also new:* Light snow (`snow` ≈ 0.3), cairns. (gold 20 s, bot 28.2 s)
+- **40. Long Way Up:** Endurance. An 800+ unit climb where you must not lose momentum. *Also new:* Light snow (`snow` ≈ 0.3), cairns. (gold 20 s, bot 28.2 s)
 
   > Link everything together across a long climb: preserve momentum, control wheelies, and recover your balance without losing speed.
 
-- **40. Whiteout:** Fog limits how far ahead you can see, so signs and props mark the route. *Also new:* Heavier snow, the ski lift. (gold 15 s, bot 41.4 s)
+- **41. Whiteout:** Fog limits how far ahead you can see, so signs and props mark the route. *Also new:* Heavier snow, the ski lift. (gold 15 s, bot 41.4 s)
 
   > The fog closes in and you can't see far ahead. Trust the markers: the ski lift pylons run along the route, cairns mark the safe line, and the signs warn of what's coming before you can see it. A drop, a gully, a kicker and a step-up are hidden in the white. Ride at a speed that lets you react.
 
-- **41. Big Air:** Big kickers and gaps of 120–160 units. Air flips are optional, for gold times. *Also new:* A clear high-altitude sky. (gold 10 s, bot 10.0 s)
+- **42. Big Air:** Big kickers and gaps of 120–160 units. Air flips are optional, for gold times. *Also new:* A clear high-altitude sky. (gold 10 s, bot 10.0 s)
 
   > Big kickers and big gaps: 120, 140 and 160 units across, under a clear sky high up the mountain. Roll down the start slope to build speed, keep the throttle on up every kicker and level the bike in the air to land on the downslope. Want gold? Throw an air flip off a kicker: lean hard and come round in time to land on both wheels.
 
-- **42. Thunderhead:** A night storm where lightning lights up the route between flashes. *Also new:* Lightning, heavy rain. (gold 11 s, bot 13.2 s)
+- **43. Thunderhead:** A night storm where lightning lights up the route between flashes. *Also new:* Lightning, heavy rain. (gold 11 s, bot 13.2 s)
 
   > A night storm on the ridge. It's pitch dark between the lightning flashes: each flash lights up the whole route for a moment, so watch what's ahead and remember it. Pop the rock step, hit the kicker over the 100 unit gap with speed, climb the ridge and roll off the ledge on the far side. The rain makes the rock slippery: go easy on the throttle on the climbs.
 
-- **43. Elastic Summit:** The final exam, with something from every world. *Also new:* The summit flag and a full storm. (gold 30 s, bot 34.9 s)
+- **44. Elastic Summit:** The final exam, with something from every world. *Also new:* The summit flag and a full storm. (gold 30 s, bot 34.9 s)
 
   > The final exam: rolling speed, precise braking, steep climbs, controlled airtime, and enough patience to finish in one piece.
 
 ## Not in a world yet
 
-- **44. High Hopes:** Steeper faces that lift the front and throw bigger air. Shift your weight early, then match the landing slope with small leans. (gold 18.5 s, bot 36.5 s)
+- **45. High Hopes:** Steeper faces that lift the front and throw bigger air. Shift your weight early, then match the landing slope with small leans. (gold 18.5 s, bot 36.5 s)
 
   > Steeper faces create wheelies and bigger airtime. Shift your weight early, then use small lean inputs to match the landing slope.
 

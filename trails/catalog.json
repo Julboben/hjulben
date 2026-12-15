@@ -242,9 +242,17 @@
       "thumbnail": "thumbnails/official/the-ring-27ea636e.webp"
     },
     {
+      "id": "official:underground-spirals",
+      "source": "official",
+      "file": "official/31-underground-spirals.json",
+      "name": "Underground Spirals",
+      "hash": "2efa2329",
+      "thumbnail": "thumbnails/official/underground-spirals-c2b46864.webp"
+    },
+    {
       "id": "official:kerbside",
       "source": "official",
-      "file": "official/31-kerbside.json",
+      "file": "official/32-kerbside.json",
       "name": "Kerbside",
       "hash": "9cedf3d7",
       "thumbnail": "thumbnails/official/kerbside-f6391607.webp"
@@ -252,7 +260,7 @@
     {
       "id": "official:killer-street",
       "source": "official",
-      "file": "official/32-killer-street.json",
+      "file": "official/33-killer-street.json",
       "name": "Killer Street",
       "hash": "e74d621a",
       "thumbnail": "thumbnails/official/killer-street-9fcac2e8.webp"
@@ -260,7 +268,7 @@
     {
       "id": "official:spin-cycle",
       "source": "official",
-      "file": "official/33-spin-cycle.json",
+      "file": "official/34-spin-cycle.json",
       "name": "Spin Cycle",
       "hash": "6a077227",
       "thumbnail": "thumbnails/official/spin-cycle-a7d20001.webp"
@@ -268,7 +276,7 @@
     {
       "id": "official:night-shift",
       "source": "official",
-      "file": "official/34-night-shift.json",
+      "file": "official/35-night-shift.json",
       "name": "Night Shift",
       "hash": "27793f91",
       "thumbnail": "thumbnails/official/night-shift-573c3939.webp"
@@ -276,7 +284,7 @@
     {
       "id": "official:brake-point",
       "source": "official",
-      "file": "official/35-brake-point.json",
+      "file": "official/36-brake-point.json",
       "name": "Brake Point",
       "hash": "d9625596",
       "thumbnail": "thumbnails/official/brake-point-a2fbee14.webp"
@@ -284,7 +292,7 @@
     {
       "id": "official:rooftops",
       "source": "official",
-      "file": "official/36-rooftops.json",
+      "file": "official/37-rooftops.json",
       "name": "Rooftops",
       "hash": "bf8f3d48",
       "thumbnail": "thumbnails/official/rooftops-77aaebfe.webp"
@@ -292,7 +300,7 @@
     {
       "id": "official:copenhagen-rooftops",
       "source": "official",
-      "file": "official/37-copenhagen-rooftops.json",
+      "file": "official/38-copenhagen-rooftops.json",
       "name": "Copenhagen Rooftops",
       "hash": "6d31b5bc",
       "thumbnail": "thumbnails/official/copenhagen-rooftops-d763bff0.webp"
@@ -300,7 +308,7 @@
     {
       "id": "official:sandcastle",
       "source": "official",
-      "file": "official/38-sandcastle.json",
+      "file": "official/39-sandcastle.json",
       "name": "Sandcastle",
       "hash": "12328836",
       "thumbnail": "thumbnails/official/sandcastle-3e626f8d.webp"
@@ -308,7 +316,7 @@
     {
       "id": "official:long-way-up",
       "source": "official",
-      "file": "official/39-long-way-up.json",
+      "file": "official/40-long-way-up.json",
       "name": "Long Way Up",
       "hash": "a6b83910",
       "thumbnail": "thumbnails/official/long-way-up-d7c8c128.webp"
@@ -316,7 +324,7 @@
     {
       "id": "official:whiteout",
       "source": "official",
-      "file": "official/40-whiteout.json",
+      "file": "official/41-whiteout.json",
       "name": "Whiteout",
       "hash": "b43ed23e",
       "thumbnail": "thumbnails/official/whiteout-e502930a.webp"
@@ -324,7 +332,7 @@
     {
       "id": "official:big-air",
       "source": "official",
-      "file": "official/41-big-air.json",
+      "file": "official/42-big-air.json",
       "name": "Big Air",
       "hash": "ee49f218",
       "thumbnail": "thumbnails/official/big-air-e59a8d6f.webp"
@@ -332,7 +340,7 @@
     {
       "id": "official:thunderhead",
       "source": "official",
-      "file": "official/42-thunderhead.json",
+      "file": "official/43-thunderhead.json",
       "name": "Thunderhead",
       "hash": "eea1a079",
       "thumbnail": "thumbnails/official/thunderhead-7af1777b.webp"
@@ -340,7 +348,7 @@
     {
       "id": "official:elastic-summit",
       "source": "official",
-      "file": "official/43-elastic-summit.json",
+      "file": "official/44-elastic-summit.json",
       "name": "Elastic Summit",
       "hash": "d9115d18",
       "thumbnail": "thumbnails/official/elastic-summit-1595e397.webp"
@@ -348,7 +356,7 @@
     {
       "id": "official:high-hopes",
       "source": "official",
-      "file": "official/48-high-hopes.json",
+      "file": "official/49-high-hopes.json",
       "name": "High Hopes",
       "hash": "06fd4406",
       "thumbnail": "thumbnails/official/high-hopes-a4aca200.webp"

@@ -27,7 +27,7 @@ export const UNLOCKS = Object.freeze({
   'look:helmet:bandana': { trail: 'official:switchback' }, // Forest, its flannel won on the finale
   'look:helmet:cowboy': { trail: 'official:mirage' }, // Desert
   'look:helmet:open-face': { trail: 'official:out-and-back' }, // Hills and coast
-  'look:outfitColor:yellow': { trail: 'official:the-ring' }, // Mine: hi-vis
+  'look:outfitColor:yellow': { trail: 'official:the-ring' }, // Mine: hi-vis, its coveralls won on the finale
   'look:bike:scrambler': { trail: 'official:rooftops' }, // City
   'look:helmet:beanie': { trail: 'official:long-way-up' }, // The first snow
 
@@ -42,7 +42,7 @@ export const UNLOCKS = Object.freeze({
   'look:outfit:flannel': { trail: 'official:wildwood' }, // Forest: the finale, with Switchback's bandana
   'look:outfit:western': { trail: 'official:mirage' }, // Desert, with the cowboy hat
   'look:outfit:wetsuit': { trail: 'official:out-and-back' }, // Hills and coast
-  'look:outfit:coveralls': { trail: 'official:the-ring' }, // Mine, with the hi-vis
+  'look:outfit:coveralls': { trail: 'official:underground-spirals' }, // Mine: the finale, with The Ring's hi-vis
   'look:outfit:leathers': { trail: 'official:rooftops' }, // City
   'look:outfit:puffer': { trail: 'official:long-way-up' }, // The first snow, with the beanie
   'look:outfit:hoodie': { achievement: 'first-steps' },

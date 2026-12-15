@@ -85,7 +85,7 @@ What building Windfall showed, measured in the physics:
 | Low ceilings | Low Bridge | Sinkhole | Spin Cycle |
 | Step-ups | Kerbside | Rooftops | Elastic Summit |
 | Darkness | Lantern Mine | Sinkhole | Night Shift, Thunderhead |
-| Loops | The Ring | Elastic Summit | — |
+| Loops | The Ring | Underground Spirals | Elastic Summit |
 | Spikes | Killer Street | Spin Cycle | Rooftops |
 | Fog | Whiteout | Elastic Summit | — |
 
