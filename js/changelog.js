@@ -2,6 +2,64 @@
 /** @type {{ version: string, date: string, changes: { type: 'new' | 'improved' | 'fixed', text: string }[] }[]} */
 export const RELEASES = [
   {
+    "version": "0.8.7",
+    "date": "2026-12-15",
+    "changes": [
+      {
+        "type": "new",
+        "text": "Medals got a makeover: a medal you win or improve on lands on the results with a spin, and medals are now shaded coins on the share card and the trail cards, where they turn over when you pick a card. The medal after the clock turns over to the next one as you pass a medal time, and Achievements now counts your gold, silver and bronze, with the counts ticking up when they grow."
+      },
+      {
+        "type": "new",
+        "text": "Lots of small celebratory touches: the apple hops as you pick it up, the finish flag is hoisted when you take the last apple, and the finish flower springs open in colour as soon as you can see it."
+      },
+      {
+        "type": "new",
+        "text": "Pass a rider on a trail's world board and you see your row climb over theirs on the results. A better world rank counts up place by place."
+      },
+      {
+        "type": "new",
+        "text": "Locks now spring open the first time you see a newly opened trail in Trails or a new item in the Garage, and an achievement's icon pops up with a few sparkles."
+      },
+      {
+        "type": "new",
+        "text": "The bike settles on its suspension when you try something on in the Garage."
+      },
+      {
+        "type": "new",
+        "text": "The bell on the home screen rings when there is something new."
+      },
+      {
+        "type": "new",
+        "text": "Finding the nisse makes him pop up and hop in his message."
+      },
+      {
+        "type": "new",
+        "text": "On Grundlovsdag, 5 June, Dannebrog flies from the H of the Hjulben title."
+      },
+      {
+        "type": "new",
+        "text": "From 27 December to New Year's Day, fireworks burst over the Hjulben title in place of the nissehue."
+      },
+      {
+        "type": "new",
+        "text": "In the editor, there are two new bird props: a flock of sparrows that bursts up as you ride in, and a V of geese that flies over once you come near."
+      },
+      {
+        "type": "improved",
+        "text": "A first finish now says so in the results' title, with the time centred under it."
+      },
+      {
+        "type": "improved",
+        "text": "Deep End is longer and bigger: drop off a diving board onto floating islands, climb them to a high board and dive onto an islet in the middle of the lake."
+      },
+      {
+        "type": "improved",
+        "text": "Sparrows peck in the grass on Windmill Hills, and geese fly over it."
+      }
+    ]
+  },
+  {
     "version": "0.8.6",
     "date": "2026-12-14",
     "changes": [
