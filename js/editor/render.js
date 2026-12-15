@@ -530,11 +530,11 @@ function drawProps(layer) {
   }
 }
 
-const GLOWING_PROPS = new Set(["lamp", "crane", "lantern", "torch", "fireplace", "mushrooms", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower"]);
+const GLOWING_PROPS = new Set(["lamp", "crane", "lantern", "torch", "fireplace", "mushrooms", "glow-worms", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower"]);
 
 /**
  * Street lamps, crane and wind-turbine lights, hut and farmhouse windows, tents and searchlights after dark;
- * lanterns, torches, mushrooms and a camera tower's tally light always.
+ * lanterns, torches, mushrooms, glow-worms and a camera tower's tally light always.
  */
 function drawPropGlows(dark) {
   for (const [index, prop] of editor.trail.props.entries()) {

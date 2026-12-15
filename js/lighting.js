@@ -94,6 +94,7 @@ const HEADLIGHT_SPREAD = 0.36,
   HEADLIGHT_TILT = 0.1;
 const LANTERN = [255, 196, 118],
   GLOW = [90, 210, 196],
+  CRYSTAL = [120, 190, 255],
   LAMP = [255, 222, 160],
   CRANE = [232, 117, 91],
   HEADLIGHT = [255, 244, 212],
@@ -528,7 +529,7 @@ export function createLighting() {
     const lights = [];
     for (const prop of trail.props || []) {
       const { type } = prop;
-      if (!["lantern", "torch", "fireplace", "lamp", "mushrooms", "crane", "hut", "farmhouse", "wind-turbine", "tent", "watchtower"].includes(type)) continue;
+      if (!["lantern", "torch", "fireplace", "lamp", "mushrooms", "glow-worms", "crystal", "crane", "hut", "farmhouse", "wind-turbine", "tent", "watchtower"].includes(type)) continue;
       const ground = terrainAt(trail, prop.x);
       if (!ground.solid && !Number.isFinite(prop.y)) continue;
       const y = Number.isFinite(prop.y) ? prop.y : ground.y;
@@ -546,6 +547,14 @@ export function createLighting() {
       } else if (type === "mushrooms") {
         const glow = at(0, -6);
         lights.push({ kind: type, phase: prop.x, x: glow.x, y: glow.y, radius: 64, color: GLOW, strength: 0.8 });
+      } else if (type === "glow-worms") {
+        // Faint, from the middle of the colony: it shows the roof and little else.
+        const fit = propWallFit(trail, prop);
+        lights.push({ x: prop.x, y: y + (fit?.ceiling || 0) + 4, radius: 84, color: GLOW, strength: 0.75 });
+      } else if (type === "crystal") {
+        // Unlike the mushrooms' pulse, a crystal's light is steady.
+        const glow = at(0, -16);
+        lights.push({ x: glow.x, y: glow.y, radius: 105, color: CRYSTAL, strength: 0.85 });
       } else if (type === "lamp") {
         const { x: hx, y: hy } = at(LAMP_HEAD.x, LAMP_HEAD.y);
         if (!darkAt(entry, hx, hy)) continue;

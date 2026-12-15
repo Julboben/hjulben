@@ -24,6 +24,7 @@ const anyContext = () => new Proxy({
 globalThis.OffscreenCanvas = class { constructor(width, height) { Object.assign(this, { width, height }); } getContext() { return anyContext(); } };
 
 const { createGameArt, propWallFit } = await import('../js/drawing.js');
+const { GLOW_WORM_XS } = await import('../js/cave-props.js');
 
 const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
 const list = html.slice(html.indexOf('id="selection-prop-type"'));
@@ -62,3 +63,16 @@ for (const type of types) {
 }
 assert.deepEqual(failures, [], `every prop draws:\n${failures.join('\n')}`);
 console.log(`Prop drawing tests passed (${types.length} types).`);
+
+// Glow-worms sit on the roof right above each of them: they follow a slope,
+// and leave out the part past the roof's end.
+{
+  const ceiling = (points) => propWallFit(normalizeTrail({
+    ...trail, terrainBlocks: [rectangle(0, 320, 3000, 620, 'stone', 'ground'), { id: 'roof', material: 'stone', outer: { nodes: points.map(([x, y]) => ({ x, y })) }, inner: [] }],
+  }), { type: 'glow-worms', x: 600, y: 200 });
+  const sloped = ceiling([[300, 0], [900, 0], [900, 180], [300, 120]]);
+  assert.ok(Math.abs(sloped.ceiling + 50) < 2, `the roof is found above the anchor (${sloped.ceiling})`);
+  assert.ok(sloped.roofs.every((roof, index) => roof !== null && Math.abs(roof - (GLOW_WORM_XS[index] + 1) * 0.1) < 2), `worms follow the slope (${sloped.roofs})`);
+  const ending = ceiling([[300, 0], [607, 0], [607, 150], [300, 150]]);
+  assert.ok(ending.roofs.every((roof, index) => (roof === null) === (GLOW_WORM_XS[index] + 1 > 7)), `no worms past the end of the roof (${ending.roofs})`);
+}

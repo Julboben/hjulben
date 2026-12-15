@@ -81,6 +81,10 @@ import {
   drawStalactites,
   drawTool,
   mushroomCaps,
+  drawGlowWormLights,
+  drawGlowWormSilk,
+  GLOW_WORM_XS,
+  WORM_SILK,
   WATER,
 } from "./cave-props.js";
 import {
@@ -1544,6 +1548,7 @@ export const TEXT_PROPS = new Set(["sign", "banner", "pit-board", "stall"]);
 export const CEILING_PROPS = new Set([
   "hanging-roots",
   "stalactites",
+  "glow-worms",
   "drip",
   "lantern",
   "bats",
@@ -1715,6 +1720,8 @@ export function mossSurface(solidAt, x, y) {
 
 // How far above its anchor a ceiling prop looks for the roof.
 export const CEILING_REACH = 160;
+// How far the roof over a colony of glow-worms may rise or fall from its middle.
+const WORM_STEP = 36;
 // A lantern placed with no y hangs this far below the roof of the first cave.
 const LANTERN_DROP = 44;
 // How tall support beams may get, and how far a mine cart's rails may run
@@ -1767,6 +1774,15 @@ function caveFit(trail, prop) {
       colors: rockColors(roof?.material),
       body: 0,
     };
+    // Glow-worms follow the roof, each on the rock right above it: offsets from
+    // the middle's, or null where the roof ends or steps away. With no roof
+    // found they hang level from the anchor.
+    if (prop.type === "glow-worms")
+      fit.roofs = GLOW_WORM_XS.map((local) => {
+        if (!roof) return 0;
+        const over = roofAbove(trail, prop.x + local + 1, y + roof.ceiling + WORM_STEP, true, WORM_STEP * 2);
+        return over && over.ceiling <= 0 ? over.ceiling + WORM_STEP : null;
+      });
     // A lantern with no y hangs a little below the roof of the cave under it.
     if (prop.type === "lantern" && roof && roof.ceiling > 0)
       fit.body = roof.ceiling + Math.min(LANTERN_DROP, Math.max(24, (roof.drop ?? 0) - 24));
@@ -2091,6 +2107,7 @@ export function propSpan(type, fit) {
   const below = {
     "hanging-roots": 72,
     stalactites: 36,
+    "glow-worms": WORM_STEP + WORM_SILK + 12,
     drip: (fit?.drop ?? 200) + 8,
     bats: 120,
     // Icicles, and the meltwater dripping off them to the floor.
@@ -2103,7 +2120,8 @@ export function propSpan(type, fit) {
     "hanging-chains": CHAINS_HANG + 4,
     gibbet: GIBBET_HANG + 12,
   }[type];
-  return [Math.max(0, -ceiling) + (type === "bats" ? 120 : 4), Math.max(0, ceiling + below)];
+  const above = type === "bats" ? 120 : type === "glow-worms" ? WORM_STEP + 4 : 4;
+  return [Math.max(0, -ceiling) + above, Math.max(0, ceiling + below)];
 }
 
 // How far a lantern's light reaches across the rock, in bands of brightness.
@@ -5294,6 +5312,7 @@ const PROP_EXTENTS = {
   ivy: [-24, -IVY.max - 10, 24],
   "hanging-roots": [-16, -CEILING_REACH - 4, 16],
   stalactites: [-20, -CEILING_REACH - 4, 20],
+  "glow-worms": [-32, -CEILING_REACH - WORM_STEP - 4, 34],
   drip: [-10, -CEILING_REACH - 4, 10],
   // Room for it swinging on its chain.
   lantern: [-24, -CEILING_REACH - 4, 24],
@@ -5426,6 +5445,7 @@ const PROP_EXTENTS = {
 const CEILING_HANG = {
   "hanging-roots": 72,
   stalactites: 36,
+  "glow-worms": WORM_STEP + WORM_SILK + 8,
   drip: 260,
   lantern: 4,
   bats: 20,
@@ -7804,6 +7824,7 @@ export function createGameArt(ctx) {
         const room = Number.isFinite(fit.drop) ? fit.drop : Infinity;
         if (type === "hanging-roots") drawHangingRoots(tools, Math.min(64, room - 14), noise);
         else if (type === "stalactites") drawStalactites(tools, fit.colors, Math.min(32, room - 24), noise);
+        else if (type === "glow-worms") drawGlowWormSilk(tools, wall?.roofs ?? GLOW_WORM_XS.map(() => 0), room - 24, noise);
         else if (type === "drip") drawDrip(tools, fit.colors, fit.drop, scene.time || 0, noise(4));
         else if (type === "icicles") {
           // Meltwater drips off the longest icicle, just like a cave drip.
@@ -9064,10 +9085,10 @@ export function createGameArt(ctx) {
   /**
    * Prop lights, drawn over the time-of-day grade so they stay bright: a street
    * lamp and the pool it throws on the ground, a crane's warning lights, a
-   * lantern and the cave wall around it, and glowing mushrooms. Lamps and cranes
-   * only light up after dark; lanterns and mushrooms always glow, more brightly
-   * once `dark`. `time` is in seconds; 0 keeps the lights steady. `trail`,
-   * `prop` and `fit` (from propWallFit) are needed for a lantern. With
+   * lantern and the cave wall around it, and glowing mushrooms and glow-worms.
+   * Lamps and cranes only light up after dark; lanterns, mushrooms and
+   * glow-worms always glow, more brightly once `dark`. `time` is in seconds; 0 keeps the lights steady. `trail`,
+   * `prop` and `fit` (from propWallFit) are needed for a lantern and glow-worms. With
    * `emissive`, only the glowing parts are drawn (glass, spots, spores and
    * bulbs), for when the lighting pass casts the light itself.
    */
@@ -9179,6 +9200,17 @@ export function createGameArt(ctx) {
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
       drawMushroomSpots({ pixelRect }, groundOffset);
+    } else if (type === "glow-worms") {
+      const roofs = fit?.roofs ?? GLOW_WORM_XS.map(() => 0);
+      ctx.translate(0, Math.round((fit?.ceiling ?? 0) / 2) * 2);
+      if (!emissive) {
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = 0.12 * strength;
+        drawPixelDisc(0, 8, 30, WATER.base, 2);
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 1;
+      }
+      drawGlowWormLights({ pixelRect }, roofs, time, (n) => propNoise(x, n));
     } else if (type === "camera-tower") {
       // The tally light, blinking while the camera rolls.
       if (cameraTallyOn(time)) {

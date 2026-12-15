@@ -8,7 +8,7 @@ import { drawGrid } from "./corgi-props.js";
 // Wrought iron, from the rubber greys.
 const IRON = { dark: "#3a403d", base: "#4a524d", light: "#5b645e" };
 const WOOD = { dark: "#4d3f2f", base: "#66543f", plank: "#806244", light: "#856d4f", tip: "#aa8a60" };
-// Seep water and the glow of cave mushrooms, from the crystal colours.
+// Seep water and the glow of cave mushrooms and glow-worms, from the crystal colours.
 export const WATER = { dark: "#3f6f78", base: "#568f98", light: "#83d1ce", bright: "#d9ffff" };
 const STEM = { shade: "#aeb5a7", base: "#f4e9d1" };
 const BAT = { dark: "#3a403d", base: "#4d3f2f", light: "#66543f" };
@@ -76,6 +76,58 @@ export function drawStalactites({ pixelRect }, colors, room, noise) {
     if (!longest || length > longest.length) longest = { cx, length };
   });
   pixelRect(longest.cx, longest.length, 2, 2, WATER.light, 2);
+}
+
+// A colony of glow-worms, scattered like stars over the ceiling where it
+// curves away into the cave: how far along the roof each sits, how far below
+// its edge, how long its silk hangs (a share of WORM_SILK, 0 for those too far
+// in for it to show) and whether it is one of the big, bright ones.
+const GLOW_WORMS = [
+  [-30, 6, 0, false], [-26, 0, 0.5, false], [-22, 12, 0, false], [-18, 2, 0.9, true], [-16, 20, 0, false],
+  [-10, 8, 0, false], [-8, 0, 0.35, false], [-4, 14, 0, true], [2, 4, 0.7, false], [4, 26, 0, false],
+  [8, 0, 0, false], [10, 10, 0, false], [16, 2, 1, true], [18, 18, 0, false], [22, 6, 0, false], [28, 0, 0.6, false],
+];
+/** Where the glow-worms sit along the roof, in world units from the prop's middle. */
+export const GLOW_WORM_XS = GLOW_WORMS.map(([x]) => x);
+/** The longest a glow-worm's silk can hang. */
+export const WORM_SILK = 24;
+
+// Every colony scatters a little differently, and drops a worm here and there.
+const placeWorms = (roofs, noise) =>
+  GLOW_WORMS.flatMap(([x, down, silk, big], index) => {
+    const roof = roofs[index];
+    if (roof === null || noise(index) < 0.15) return [];
+    return [{ index, x, y: snap(roof + down * (0.6 + noise(index + 10) * 0.6)) + 2, silk, big }];
+  });
+
+/**
+ * The silk the glow-worms let down to snare midges: thin, dim and beaded with
+ * droplets that catch a little light, at most `room` long. `roofs` is the roof
+ * over each of GLOW_WORM_XS, as an offset from y = 0, or null where there is
+ * none to sit on. `noise(n)` is a fixed 0…1 value per prop.
+ */
+export function drawGlowWormSilk({ pixelRect }, roofs, room, noise) {
+  for (const { index, x, y, silk } of placeWorms(roofs, noise)) {
+    const length = snap(Math.min(room, WORM_SILK * silk * (0.7 + noise(index + 20) * 0.3)));
+    for (let py = 2; py < length; py += 2)
+      pixelRect(x, y + py, 2, 2, (py / 2 + index) % 4 === 0 ? WATER.base : IRON.base, 2);
+  }
+}
+
+/**
+ * The glow-worms themselves, drawn in the glow pass. Each dims and brightens
+ * slowly in its own time; at `time` 0 they all shine. `roofs` and `noise` are
+ * as for drawGlowWormSilk.
+ */
+export function drawGlowWormLights({ pixelRect }, roofs, time, noise) {
+  for (const { index, x, y, big } of placeWorms(roofs, noise)) {
+    const dim = time > 0 && Math.sin(time * (0.5 + noise(index + 30) * 0.5) + noise(index + 40) * 6) < -0.6;
+    if (big && !dim) {
+      pixelRect(x - 2, y, 6, 2, WATER.base, 2);
+      pixelRect(x, y - 2, 2, 6, WATER.base, 2);
+    }
+    pixelRect(x, y, 2, 2, big ? WATER.bright : dim ? WATER.base : WATER.light, 2);
+  }
 }
 
 /**

@@ -721,6 +721,7 @@ export function validateTrail(trail) {
         "scaffolding",
         "hanging-roots",
         "stalactites",
+        "glow-worms",
         "mushrooms",
         "minecart",
         "beams",
