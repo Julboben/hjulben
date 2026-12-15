@@ -42,7 +42,14 @@ export function loadTrailArgument(name) {
  */
 export const replayFile = entry => entry.id.slice(entry.id.indexOf(':') + 1) + '.json';
 
-/** Where scripts/playtest.mjs saves its run of a trail, and scripts/render-trail.mjs reads it. */
-export const playtestRunPath = (id, variant = '') => root + '.playtest/' + id.replace(/[^\w.-]+/g, '_') + variant + '.json';
+/**
+ * Where scripts/playtest.mjs saves its run of a trail, and
+ * scripts/render-trail.mjs reads it: named by the trail's id or file name,
+ * without its folder or number, so a trail moved to another place keeps its
+ * run. A custom trail shares it with a shipped one of the same name, which
+ * only costs a new search: a saved run is ridden again before it is used.
+ */
+export const playtestRunPath = (id, variant = '') =>
+  root + '.playtest/' + id.replace(/^\w+:/, '').replace(/^\d+-/, '').replace(/[^\w.-]+/g, '_') + variant + '.json';
 
 export const repoRoot = root;

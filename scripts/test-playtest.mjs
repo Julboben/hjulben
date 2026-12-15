@@ -46,6 +46,10 @@ const trail = {
 };
 writeFileSync(file, JSON.stringify(trail));
 
+// A trail keeps its saved run when it gets another number, or is named by its id instead of its file.
+assert.equal(playtestRunPath('12-kickback'), playtestRunPath('11-kickback'));
+assert.equal(playtestRunPath('official:kickback'), playtestRunPath('11-kickback'));
+
 try {
   // --check validates and surveys without solving.
   const check = run('playtest.mjs', '--check');
