@@ -25,6 +25,7 @@ import { createInput, HOLD_ACTIONS, keyLabel, shortcutName } from './input.js';
 import { createRewindRecorder, FLOURISH_SECONDS, REWIND_SECONDS, SHORTEST_REWIND, rewindStep } from './rewind.js';
 import { createHaptics } from './haptics.js';
 import { createCamera } from './camera.js';
+import { frameAxles } from './wreck.js';
 import { createEffects } from './effects.js';
 import { createFireworks } from './fireworks.js';
 import { offerUpdate, putOffUpdate, reloadNow, setUpdatePrompt, updateForWorldBoard, updatePromptOpen } from './update-prompt.js';
@@ -226,7 +227,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
   const shownLook = () => replay?.look ?? wornLook(session.look);
   /** Where the bike's exhaust smokes: null on a bike without one, or with it under water. */
   const smokingExhaust = ride => {
-    const exhaust = bikeExhaustPoint({ rear: ride.rear, front: ride.front, facing: ride.facing, look: shownLook() });
+    const exhaust = bikeExhaustPoint({ ...frameAxles(ride), facing: ride.facing, look: shownLook() });
     return exhaust && !waterAt(ride.water, exhaust.x, exhaust.y) ? exhaust : null;
   };
   /** The ride as the renderer draws it: the rider, the ghost and their looks, and the effects around them. */
@@ -1347,6 +1348,19 @@ export function startGame({ shared = null, challenge = null } = {}) {
         }, Infinity);
         break;
       }
+      case 'scrape':
+        effects.sparks(event, reducedMotion ? 2 : Math.round(Math.min(10, event.speed / 45)));
+        break;
+      case 'breakoff': {
+        const wheel = event.part === 'wheel';
+        effects.sparks(event, reducedMotion ? 4 : wheel ? 18 : 8);
+        sounds.breakoff(event.part, event.speed);
+        haptics.play('jolt', { phonePattern: 25 });
+        if (!wheel) break;
+        if (session.preferences.shake === 'on') camera.kick(5);
+        overlay.announce('A wheel came off.');
+        break;
+      }
       case 'helmet':
         effects.burst(event.x, event.y, riderPalette(shownLook()).helmet, 8);
         sounds.helmet(event.speed);
@@ -1429,6 +1443,8 @@ export function startGame({ shared = null, challenge = null } = {}) {
 
     effects.terrainSpray(ride, speed, stepInput.braking);
     effects.waterWake(ride, speed);
+    // A pedalled bike has no engine to smoke.
+    if (ride.wreck.diedAt !== null && !reducedMotion && smokingExhaust(ride)) effects.engineSmoke(ride);
     effects.brakeMarks(ride, speed, stepInput.braking);
     effects.layTracks(ride);
     effects.wheelGrime(ride, stepInput.braking);

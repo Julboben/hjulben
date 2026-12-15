@@ -16,10 +16,11 @@ const check = (label, condition, detail = '') => {
 const { trail } = loadCatalogTrails('official').find(entry => entry.id === 'official:the-orchard');
 const SEED = 7;
 
-/** Where everything that moves is: the wheels, the bike and the thrown rider. */
+/** Where everything that moves is: the wheels, the bike, the thrown rider and what has broken off. */
 const pose = ride => JSON.stringify([
   ride.rear.x, ride.rear.y, ride.front.x, ride.front.y, ride.facing, ride.collected, ride.status,
   ride.ragdoll && Object.values(ride.ragdoll.points).map(point => [point.x, point.y]),
+  ride.wreck,
 ]);
 
 /**

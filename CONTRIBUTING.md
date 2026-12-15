@@ -38,6 +38,7 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── ride.js         # DOM-free ride simulation: rider probes, spikes, apples, goal, crash
 │   ├── rewind.js       # Keeps a run to rewind on restart, and its speed
 │   ├── ragdoll.js      # Jointed post-crash rider ragdoll
+│   ├── wreck.js        # What a hard crash breaks off the bike, up to its wheels
 │   ├── det-math.js     # Deterministic sin/cos/atan2/exp/log, identical in every JS engine
 │   ├── render.js       # Canvas rendering of the world, bike, ghost, and effects
 │   ├── lighting.js     # Light map: baked ambient light plus moving lights, multiplied over the scene

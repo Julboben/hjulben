@@ -34,7 +34,7 @@ const FAST = [
     'trail-link', 'career', 'water', 'squirrel', 'rabbit', 'woods', 'corgi', 'interactions', 'desert', 'coast',
     'mountain', 'alpine', 'mine', 'street', 'cat', 'flock', 'event', 'prison', 'spiders', 'dungeon', 'countryside', 'apples', 'nisse',
     'prop-drawing', 'spikes', 'cosmetics', 'achievements', 'storage', 'pending-runs',
-    'changelog', 'haptics', 'notifications', 'rewind', 'share',
+    'changelog', 'haptics', 'notifications', 'rewind', 'share', 'wreck',
   ].map(test),
   check('icons', 'generate-icons.mjs'),
   { name: 'tokens', command: node('check-tokens.mjs') },

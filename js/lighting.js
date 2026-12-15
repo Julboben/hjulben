@@ -35,6 +35,7 @@ import { TURBINE, farmhouseLitWindows, farmhouseWindowCentre } from "./countrysi
 import { SEARCHLIGHT } from "./prison-props.js";
 import { TORCH_FLAME } from "./dungeon-props.js";
 import { FIRE, TENT_DOOR_CENTRE } from "./forest-props.js";
+import { frameAxles, lightsLevel } from "./wreck.js";
 
 // Per look of the day (the keyframes of time-of-day.js): the light open sky
 // gives, the light deep in a cave, how far sky light soaks down through rock
@@ -632,13 +633,15 @@ export function createLighting() {
   // sprite: centred between the wheels, turned to the frame and mirrored by
   // `flip`, so they stay on the bike through flips, loops and 180s in the air.
   // The brake light works with the lights off, and glows brighter the harder
-  // it's held. A crash leaves them on: it throws the rider off, but doesn't
-  // break the bike.
-  function bikeLights(ride, flip, look, lights, entry = null, on = headlights) {
+  // it's held. A crash leaves them on, unless the bike loses a wheel or
+  // drowns: then they die with the engine (see wreck.js).
+  function bikeLights(ride, flip, look, lights, { entry = null, on = headlights, still = false } = {}) {
+    const level = lightsLevel(ride, still);
+    if (level <= 0) return;
     const brake = Math.max(0, Math.min(1, ride.brakePressure || 0));
     const braking = brake > 0.08;
     if (!on && !braking) return;
-    const { rear, front } = ride;
+    const { rear, front } = frameAxles(ride);
     const mx = (rear.x + front.x) / 2,
       my = (rear.y + front.y) / 2;
     const angle = Math.atan2(front.y - rear.y, front.x - rear.x);
@@ -654,7 +657,7 @@ export function createLighting() {
       ...tailAt,
       radius: braking ? 24 + 22 * brake : 22,
       color: TAIL,
-      strength: tail * turn,
+      strength: tail * turn * level,
       // A hard-held brake still shows a little red by day.
       glow: Math.max(gloom(entry, tailAt.x, tailAt.y), braking ? 0.5 * brake : 0),
       flare: brake > 0.6 ? BRAKE_FLARE : TAIL_FLARE,
@@ -668,7 +671,7 @@ export function createLighting() {
       ...head,
       radius: 230,
       color: HEADLIGHT,
-      strength: turn,
+      strength: turn * level,
       angle: Math.atan2(sin * facing, cos * facing) + HEADLIGHT_TILT * facing,
       spread: HEADLIGHT_SPREAD,
       flare: HEADLIGHT_FLARE,
@@ -886,7 +889,7 @@ export function createLighting() {
     return Math.min(1, Math.sqrt(entry.glare * 2)) * (1 - sun.clouded);
   }
 
-  function shadeScene(ctx, entry, { ride, look = null, flash = 0, time = 0, flip = 1, lights: extra = [] }, left, top) {
+  function shadeScene(ctx, entry, { ride, look = null, flash = 0, time = 0, flip = 1, lights: extra = [], still = false }, left, top) {
     const { field } = entry;
 
     context.globalCompositeOperation = "source-over";
@@ -902,9 +905,10 @@ export function createLighting() {
       context.globalAlpha = 1;
     }
 
-    // `extra`: passing lights, like fireworks bursting over the trail.
-    const lights = [...entry.props, ...extra];
-    bikeLights(ride, flip, look, lights, entry);
+    // `extra`: passing lights, like fireworks bursting over the trail. One
+    // marked `faint`, like a spark's, only shows in the dark, as the bike's do.
+    const lights = [...entry.props, ...extra.map((light) => (light.faint ? { ...light, glow: gloom(entry, light.x, light.y) } : light))];
+    bikeLights(ride, flip, look, lights, { entry, still });
     return composeLights(ctx, lights, { left, top, field, cover: entry.cover, time });
   }
 
@@ -922,7 +926,7 @@ export function createLighting() {
     context.fillStyle = room;
     context.fillRect(0, 0, cols, rows);
     const lights = [];
-    bikeLights(ride, flip, look, lights, null, true);
+    bikeLights(ride, flip, look, lights, { on: true });
     return composeLights(ctx, lights, { left, top, field: null, time: 0 });
   }
 

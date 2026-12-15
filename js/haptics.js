@@ -26,7 +26,7 @@ const KINDS = {
     phone: Math.round(10 + strength * 30),
     pad: [{ duration: 70 + strength * 70, strong: 0.25 + strength * 0.75, weak: 0.1 + strength * 0.2 }]
   }),
-  // A sharp hit: glass shattering, the helmet coming off.
+  // A sharp hit: glass shattering, the helmet or a part of the bike coming off.
   jolt: () => ({ phone: 30, pad: [{ duration: 90, strong: 0.7, weak: 0.9 }] }),
   // Coming off the bike: a hard hit, then a heavy rumble as the rider tumbles.
   crash: () => ({

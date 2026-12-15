@@ -3912,6 +3912,11 @@ const ELASTO_TAIL = [
   "          wwwww    ",
 ];
 
+// The same without its muffler: the fender's underside and the cut pipe.
+const ELASTO_TAIL_BARE = ELASTO_TAIL.map((row, index) =>
+  index === 4 ? "       KDDWWWWW    " : index === 5 ? "        ssWKKKW    " : row,
+);
+
 const ELASTO_TANK = [
   "  LLLLLLG   ",
   " LGGGGGGGG  ",
@@ -4034,6 +4039,29 @@ const SCRAMBLER_ENGINE = [
   "kcckyyyccK",
   " kkkkkkkk ",
 ];
+
+// What comes off each bike at either end in a hard crash (see wreck.js), as it
+// looks flying: the fender or mudguard over the front wheel, and the muffler,
+// or on the Pocket Classic the rear mudguard. The lamp's art is BIKE_LAMPS'.
+const BIKE_TRIM = {
+  elasto: {
+    frontTrim: [" LLLLL  ", "GGGGG   ", "    GGGG"],
+    rearTrim: ["KSSSS  ", "KssssSS"],
+    metal: { K: ELASTO_COLORS.black, S: ELASTO_COLORS.silver, s: ELASTO_COLORS.silverDark },
+  },
+  classic: {
+    frontTrim: ["  WWWW  ", "WW    WW"],
+    rearTrim: ["   WWWWW   ", " WW     WWW", "WW         "],
+    metal: { W: CLASSIC_COLORS.chrome },
+  },
+  scrambler: {
+    frontTrim: [" LLLL   ", "GGGGGG  ", "      GG"],
+    rearTrim: SCRAMBLER_MUFFLER,
+    metal: { K: SCRAMBLER_COLORS.black, W: SCRAMBLER_COLORS.chrome, S: SCRAMBLER_COLORS.steel, s: SCRAMBLER_COLORS.steelDark },
+  },
+};
+// The scratch sprite a part is drawn in, in art pixels across.
+const BIKE_PART_SIZE = 24;
 
 /**
  * How far a startled bird has flown from its perch `age` seconds after
@@ -8331,6 +8359,7 @@ export function createGameArt(ctx) {
   // axle at (half, 0). Parts joined to an axle use `path`; parts on the sprung
   // body use `bodyPoint`, `bodyRect`, and `bodyPath` so they pitch and drop.
   function drawClassicFrame({
+    lost,
     paint,
     path,
     spring,
@@ -8367,26 +8396,10 @@ export function createGameArt(ctx) {
     bodyRows(-27, -20, CLASSIC_RACK, colors);
 
     // Chrome mudguards over both wheels.
-    bodyPath(
-      [
-        [-15, -16],
-        [-24, -18],
-        [-33, -16],
-        [-37, -11],
-      ],
-      c.chrome,
-      1,
-    );
     const axle = WHEELBASE / 2;
-    bodyPath(
-      [
-        [axle - 7, -16],
-        [axle + 1, -17],
-        [axle + 7, -14],
-      ],
-      c.chrome,
-      1,
-    );
+    const mudguard = (points) => bodyPath(points, c.chrome, 1);
+    if (!lost.rearTrim) mudguard([[-15, -16], [-24, -18], [-33, -16], [-37, -11]]);
+    if (!lost.frontTrim) mudguard([[axle - 7, -16], [axle + 1, -17], [axle + 7, -14]]);
 
     // The diamond frame: stays to the rear axle, then the seat, top and down
     // tubes, each lit along its top and shaded under.
@@ -8432,6 +8445,7 @@ export function createGameArt(ctx) {
   }
 
   function drawScramblerFrame({
+    lost,
     paint,
     path,
     spring,
@@ -8509,7 +8523,7 @@ export function createGameArt(ctx) {
       c.steelDark,
       1,
     );
-    bodyRows(-29, -12, SCRAMBLER_MUFFLER, colors);
+    if (!lost.rearTrim) bodyRows(-29, -12, SCRAMBLER_MUFFLER, colors);
     bodyRows(-27, -24, SCRAMBLER_BODY, colors);
 
     // Fork: a steel leg lit along its front, inside the coil spring.
@@ -8526,6 +8540,7 @@ export function createGameArt(ctx) {
       2,
     );
     // Short front fender over the resting front wheel, like the Elasto's.
+    if (lost.frontTrim) return;
     const axle = WHEELBASE / 2;
     bodyPath(
       [
@@ -8547,6 +8562,7 @@ export function createGameArt(ctx) {
   }
 
   function drawElastoFrame({
+    lost,
     paint,
     path,
     spring,
@@ -8606,7 +8622,7 @@ export function createGameArt(ctx) {
       1,
     );
     spring(shockBase[0], shockBase[1], shockTop[0], shockTop[1], c.orange);
-    bodyRows(-40, -28, ELASTO_TAIL, colors);
+    bodyRows(-40, -28, lost.rearTrim ? ELASTO_TAIL_BARE : ELASTO_TAIL, colors);
     bodyRows(-4, -26, ELASTO_TANK, colors);
 
     path([[half, 0], forkTop], c.silverDark, 2);
@@ -8632,6 +8648,7 @@ export function createGameArt(ctx) {
     // Front fender, bolted to the lower triple clamp: it rides on the sprung
     // body, where it sits over the resting front wheel, so the tire rises
     // toward it as the fork compresses instead of carrying it along.
+    if (lost.frontTrim) return;
     const axle = WHEELBASE / 2;
     bodyPath(
       [
@@ -8658,8 +8675,47 @@ export function createGameArt(ctx) {
     scrambler: { wheel: drawScramblerWheel, frame: drawScramblerFrame },
   };
 
+  let partSprite = null;
+
+  /** A part broken off the bike (see wreck.js), turned as it lies or flies. */
+  function drawBikePart({ kind, x, y, spin, facing }, look) {
+    const modelId = bikeModel(look);
+    const trim = BIKE_TRIM[modelId];
+    const rows = kind === "lamp" ? BIKE_LAMPS[modelId].head.rows : trim[kind];
+    const size = BIKE_PART_SIZE;
+    if (!partSprite) {
+      const canvas = createCanvas(size, size);
+      const context = canvas.getContext("2d");
+      partSprite = { canvas, context, tools: createDrawingTools(context) };
+    }
+    const { canvas, context, tools } = partSprite;
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, size, size);
+    context.setTransform(1 / ART_PIXEL, 0, 0, 1 / ART_PIXEL, size / 2, size / 2);
+    const width = Math.max(...rows.map((row) => row.length));
+    drawPixelRows(
+      tools.pixelRect,
+      -Math.round(width / 2) * 2,
+      -Math.round(rows.length / 2) * 2,
+      rows,
+      { ...lampColors(lookParts(look).bikeColors), ...trim.metal },
+    );
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    translateToDevice(x, y);
+    // In steps, so its few pixels don't crawl as it turns.
+    const step = TAU / 16;
+    ctx.rotate(Math.round(spin / step) * step);
+    ctx.scale(facing, 1);
+    const reach = (size / 2) * ART_PIXEL;
+    ctx.drawImage(canvas, -reach, -reach, reach * 2, reach * 2);
+    ctx.restore();
+  }
+
   // `glimmer` is the moment, in seconds, of a glimmering cut (see
-  // drawBareHead), or null to hold it still.
+  // drawBareHead), or null to hold it still. `rear` and `front` are the
+  // frame's axles; `wheels` are where the wheels are, if they have come off
+  // it, and `lost` says what has (see wreck.js).
   function drawBike({
     rear,
     front,
@@ -8682,14 +8738,16 @@ export function createGameArt(ctx) {
     foot = null,
     wet = null,
     glimmer = null,
+    wheels = { rear, front },
+    lost = {},
   }) {
     const parts = wetLookParts(lookParts(look), wet);
     const modelId = bikeModel(look, bike);
     const model = BIKES[modelId];
     tyre = squish?.rear.level ? squish.rear : null;
-    model.wheel(rear, dirt?.rear);
+    model.wheel(wheels.rear, dirt?.rear);
     tyre = squish?.front.level ? squish.front : null;
-    model.wheel(front, dirt?.front);
+    model.wheel(wheels.front, dirt?.front);
     tyre = null;
     const sprite = bikeCanvas();
     const { context, size } = sprite;
@@ -8811,6 +8869,7 @@ export function createGameArt(ctx) {
     }
     model.frame({
       crank: foot?.crank ?? 0,
+      lost,
       paint: parts.bikeColors,
       path,
       spring,
@@ -8822,7 +8881,7 @@ export function createGameArt(ctx) {
     });
     const lamps = BIKE_LAMPS[modelId];
     const lampPaint = lampColors(parts.bikeColors, { lights, brakePressure });
-    bodyRows(lamps.head.x, lamps.head.y, lamps.head.rows, lampPaint);
+    if (!lost.lamp) bodyRows(lamps.head.x, lamps.head.y, lamps.head.rows, lampPaint);
     bodyRows(lamps.tail.x, lamps.tail.y, lamps.tail.rows, lampPaint);
 
     if (seated) {
@@ -9722,6 +9781,7 @@ export function createGameArt(ctx) {
     drawApple,
     drawFlag,
     drawBike,
+    drawBikePart,
     drawRagdoll,
     drawProp,
     drawWallPaint,

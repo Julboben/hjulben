@@ -13,6 +13,7 @@ import { RIDER_HAND, RIDER_HEAD, RIDER_PEG, riderKnee, riderMotion } from './bik
 import { riderBodyFrame } from './rider-hair.js';
 import { rainSlant, resolveWeather, windSign } from './weather.js';
 import { weatherGroundAt } from './weather-fall.js';
+import { frameAxles, frameMiddle } from './wreck.js';
 
 const MAX_PARTICLES = 400;
 const MAX_BUBBLES = 160;
@@ -63,6 +64,11 @@ function removeExpired(list, limit) {
   list.length = kept;
 }
 
+const SPARK_COLORS = ['#fff6cf', '#ffd257', '#ff9a3d'];
+// How long a wrecked engine smokes, and the seconds between its puffs.
+const ENGINE_SMOKE_SECONDS = 5;
+const ENGINE_SMOKE_INTERVAL = .12;
+
 export function createEffects() {
   /** @type {any[]} */ const particles = [];
   /** @type {any[]} */ const skidMarks = [];
@@ -70,7 +76,7 @@ export function createEffects() {
   /** Where each wheel's track was last laid, or null off soft ground. */
   const trackFrom = { rear: /** @type {number | null} */ (null), front: /** @type {number | null} */ (null) };
   const weather = { time: 0, nextLightning: Infinity, flash: 0, x: .5, distance: .5 };
-  let trail = null, sprayAccumulator = 0, skidAccumulator = 0, wakeAccumulator = 0;
+  let trail = null, sprayAccumulator = 0, skidAccumulator = 0, wakeAccumulator = 0, smokeAccumulator = 0;
   /** Clumps stuck to each tyre, at angles fixed to the tyre so they turn with it. */
   const wheelDirt = { rear: /** @type {any[]} */ ([]), front: /** @type {any[]} */ ([]) };
   const dirtAccumulator = { rear: 0, front: 0 };
@@ -84,9 +90,9 @@ export function createEffects() {
   const rain = { strength: 0, drift: 0 };
   /** The water's drawn surface, which the bike, the rider and splashes stir up. */
   const water = createWaterSurface();
-  /** Bubbles rising in the water, and the deep water the ride has in it. @type {any[]} */
+  /** Bubbles rising in the water, the water the trail has, and which of it is deep. @type {any[]} */
   const bubbles = [];
-  let deepBodies = [];
+  let allBodies = [], deepBodies = [];
   /**
    * How hard the rider and the bike went into deep water and how long ago,
    * and when the bike next burps, or null while they haven't; and whether a
@@ -97,13 +103,14 @@ export function createEffects() {
 
   function reset(nextTrail) {
     trail = nextTrail;
-    water.reset(waterBodies(trail), terrainGeometry(trail));
-    deepBodies = waterBodies(trail).filter(body => deepWater(body.depth));
+    allBodies = waterBodies(trail);
+    water.reset(allBodies, terrainGeometry(trail));
+    deepBodies = allBodies.filter(body => deepWater(body.depth));
     bubbles.length = 0;
     dunks.rider = null; dunks.bike = null; dunks.helmet = false;
     particles.length = 0; skidMarks.length = 0; tyreTracks.length = 0;
     trackFrom.rear = null; trackFrom.front = null;
-    sprayAccumulator = 0; skidAccumulator = 0; wakeAccumulator = 0;
+    sprayAccumulator = 0; skidAccumulator = 0; wakeAccumulator = 0; smokeAccumulator = 0;
     wheelDirt.rear.length = 0; wheelDirt.front.length = 0;
     dirtAccumulator.rear = 0; dirtAccumulator.front = 0;
     for (const squish of [tyreSquish.rear, tyreSquish.front]) { squish.level = 0; squish.hold = 0; }
@@ -179,6 +186,37 @@ export function createEffects() {
         alpha: revving ? .72 : .6,
       });
     }
+  }
+
+  /** Sparks off the bike's metal where it is hit: thin, bright and gone at once. Under water there are none. */
+  function sparks({ x, y, speed }, count) {
+    if (waterAt(allBodies, x, y)) return;
+    for (let i = 0; i < count; i++) {
+      const angle = -Math.PI * Math.random();
+      const pace = (60 + Math.random() * 170) * clamp(speed / 350, .6, 1.5);
+      const life = .16 + Math.random() * .3;
+      particles.push({
+        x, y, vx: Math.cos(angle) * pace, vy: Math.sin(angle) * pace,
+        life, max: life, size: 2, color: SPARK_COLORS[i % SPARK_COLORS.length], spark: true,
+      });
+    }
+  }
+
+  /** Steps the smoke that rises off a wrecked bike's engine for a few seconds, unless it lies in water. */
+  function engineSmoke(ride) {
+    if ((ride.steps - ride.wreck.diedAt) * STEP > ENGINE_SMOKE_SECONDS) return;
+    smokeAccumulator += STEP;
+    if (smokeAccumulator < ENGINE_SMOKE_INTERVAL) return;
+    smokeAccumulator = 0;
+    const { x, y } = frameMiddle(ride);
+    if (waterAt(allBodies, x, y)) return;
+    const life = 1 + Math.random() * .5;
+    particles.push({
+      x: x + (Math.random() - .5) * 8, y: y - 4,
+      vx: 5 + Math.random() * 8, vy: -24 - Math.random() * 12,
+      life, max: life, color: EXHAUST_COLORS[Math.floor(Math.random() * EXHAUST_COLORS.length)],
+      size: 4, grow: 8, drag: .5, gravity: -10, alpha: .38,
+    });
   }
 
   /**
@@ -396,10 +434,13 @@ export function createEffects() {
       }
     }
     if (bike && bike.age < BUBBLE_GURGLE) {
-      bike.age += STEP;
-      const x = (ride.rear.x + ride.front.x) / 2, y = (ride.rear.y + ride.front.y) / 2;
+      // From the frame, wherever its wheels have gone, and only once it is in
+      // the water itself: a wheel or a part may have gone in ahead of it.
+      const { rear, front } = frameAxles(ride);
+      const x = (rear.x + front.x) / 2, y = (rear.y + front.y) / 2;
       const body = waterAt(deepBodies, x, y);
       if (!body) return;
+      bike.age += STEP;
       if (bike.age < BUBBLE_RUSH * 1.5 && Math.random() < BIKE_RUSH * bike.power * STEP)
         addBubble(body, x + (Math.random() - .5) * 24, y + (Math.random() - .5) * 8, bike.power);
       // Air escaping from the tank and the tyres: big burps at first, then
@@ -668,7 +709,7 @@ export function createEffects() {
     removeExpired(tyreTracks, MAX_TYRE_TRACKS);
   }
 
-  return { particles, skidMarks, tyreTracks, wheelDirt, tyreSquish, riderWet, weather, water, bubbles, reset, burst, dustPuff, exhaustPuff, exhaustWisp, crashDebris, brakeMarks, layTracks, terrainSpray, splash, shatter, crack, waterWake, wheelGrime, squishTyres, riderWetness, stepWeather, carryWeather, rewindTo, update, prune };
+  return { particles, skidMarks, tyreTracks, wheelDirt, tyreSquish, riderWet, weather, water, bubbles, reset, burst, dustPuff, exhaustPuff, exhaustWisp, sparks, engineSmoke, crashDebris, brakeMarks, layTracks, terrainSpray, splash, shatter, crack, waterWake, wheelGrime, squishTyres, riderWetness, stepWeather, carryWeather, rewindTo, update, prune };
 }
 
 const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });

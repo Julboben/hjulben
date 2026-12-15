@@ -32,6 +32,9 @@ export const WATER_WIPEOUT_DEPTH = 40;
 // the water, more the faster it goes, so a rider dropping in hits it with a
 // slap. Spin is how fast water brakes a wheel's rotation.
 export const BIKE_WATER = { buoyancy: 0.35, drag: 1.1, quadratic: 0.0035, spin: 1.6 };
+// A wheel that has come off floats on the air in its tyre, a little over half
+// of it under water.
+export const LOOSE_WHEEL_WATER = { buoyancy: 1.8, drag: 1.4, quadratic: 0.0035, spin: 1.6 };
 // A person is only a little lighter than water, so a rider who falls in goes
 // well under and takes a couple of seconds to come back up. What lifts them
 // is the air in their chest and helmet, so those float and the legs hang

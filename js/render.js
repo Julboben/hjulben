@@ -58,6 +58,7 @@ import {
 import { lookParts, wetLookParts } from "./cosmetics.js";
 import { reducedMotion } from "./state.js";
 import { createLighting } from "./lighting.js";
+import { frameAxles, lightsLevel } from "./wreck.js";
 import { CRANE_LIGHTS, LAMP_HEAD } from "./city-props.js";
 import { CAMERA_TALLY, HALFWAY_BEACON, HALFWAY_REACH } from "./event-props.js";
 import { SEARCHLIGHT, SEARCHLIGHT_BEAM } from "./prison-props.js";
@@ -212,6 +213,7 @@ const CRANK_LEVEL_RATE = 8;
 const GHOST_HAIR_REACH = 56;
 // Where a front prop hides the rider, the hidden part shows as a silhouette.
 const XRAY_COLOR = "#fff3be";
+const SPARK_LIGHT = [255, 196, 110];
 const XRAY_ALPHA = 0.25;
 // World units around the bike and rider that the x-ray layer covers.
 const XRAY_REACH = 70;
@@ -1168,6 +1170,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     drawProps("front", full, glowMask.art, area);
     if (hair) hair.draw(glowMask.tools.pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look));
     glowMask.art.drawBike(bikeDrawing(ride, look, flipVisual, state));
+    for (const part of ride.wreck.parts) glowMask.art.drawBikePart(part, look);
     if (ride.ragdoll) glowMask.art.drawRagdoll(ride.ragdoll, look, riderWet, riderGlimmer());
     const context = glowLayer.context;
     context.setTransform(1, 0, 0, 1, 0, 0);
@@ -1294,7 +1297,9 @@ export function createRenderer(canvas, { still = false } = {}) {
   // Redraws the bike and rider into a scratch layer, keeps only the pixels a
   // front prop covers, and lays them over the scene as a flat silhouette.
   function drawXray(ride, look, state, full) {
-    const points = [ride.rear, ride.front];
+    // Round the frame: a wheel that has come off may be rolling far away.
+    const { rear, front } = frameAxles(ride);
+    const points = [rear, front];
     if (ride.ragdoll) points.push(...ride.ragdoll.list);
     if (ride.ragdoll?.helmet) points.push(ride.ragdoll.helmet);
     const area = {
@@ -1562,8 +1567,16 @@ export function createRenderer(canvas, { still = false } = {}) {
     return { brakePressure: ride.brakePressure, airborne: riderFlexAirborne(flex), flex: flex.level };
   }
 
+  /** The light sparks throw on what is round them, as one. */
+  function sparkLights(particles) {
+    const sparks = particles.filter((particle) => particle.spark && particle.life > 0);
+    if (!sparks.length) return [];
+    const mean = (key) => sparks.reduce((sum, spark) => sum + spark[key], 0) / sparks.length;
+    return [{ x: mean("x"), y: mean("y"), radius: 90, color: SPARK_LIGHT, strength: Math.min(0.9, sparks.length / 12), faint: true }];
+  }
+
   function bikeGeometry(ride) {
-    const { rear, front } = ride;
+    const { rear, front } = frameAxles(ride);
     return {
       mx: (rear.x + front.x) / 2,
       my: (rear.y + front.y) / 2,
@@ -1610,6 +1623,11 @@ export function createRenderer(canvas, { still = false } = {}) {
     gameArt.drawBike(bikeDrawing(ride, look, flip, state, geometry));
   }
 
+  /** What of the bike is where, for drawBike: the frame's axles, the wheels, and what has come off it. */
+  function wreckDrawn(ride) {
+    return { ...frameAxles(ride), wheels: { rear: ride.rear, front: ride.front }, lost: ride.wreck.lost };
+  }
+
   function bikeDrawing(
     ride,
     look,
@@ -1618,13 +1636,12 @@ export function createRenderer(canvas, { still = false } = {}) {
     geometry = bikeGeometry(ride),
   ) {
     return {
-      rear: ride.rear,
-      front: ride.front,
+      ...wreckDrawn(ride),
       ...geometry,
       flipVisual: flip,
       facing: ride.facing,
       ...riderMotionDrawn(ride),
-      lights: headlights,
+      lights: headlights && lightsLevel(ride, reducedMotion) > 0.3,
       state,
       leanVisual: ride.leanVisual,
       look,
@@ -1688,9 +1705,9 @@ export function createRenderer(canvas, { still = false } = {}) {
       return;
     if (ghostHair) drawGhostHair(currentHairRoot(ghost, false, ghost.facing, look), look, opacity);
     ctx.globalAlpha = opacity;
+    for (const part of ghost.wreck.parts) gameArt.drawBikePart(part, look);
     gameArt.drawBike({
-      rear: ghost.rear,
-      front: ghost.front,
+      ...wreckDrawn(ghost),
       ...bikeGeometry(ghost),
       flipVisual: ghost.facing,
       facing: ghost.facing,
@@ -2373,7 +2390,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     // The water's surface rolls on and settles with the scene, and holds
     // still with reduced motion.
     effects.water.step(reducedMotion ? 0 : animationDt, propScene.weather);
-    const settleWaves = floatOnWaves([ride.ragdoll, ghost?.ragdoll], effects.water);
+    const settleWaves = floatOnWaves([ride, ghost], effects.water);
     startScene(run);
     startleProps(ride, focus, now);
     watchCrash(ride, focus, now);
@@ -2453,6 +2470,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     hair = updateHair(hair, ride, look, ride.status === "won" ? 0 : animationDt);
     if (hair) hair.draw(pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look));
     drawBike(ride, look, flipVisual, ride.ragdoll ? "ragdoll" : state);
+    for (const part of ride.wreck.parts) gameArt.drawBikePart(part, look);
     if (debug) drawPhysicsOverlay(ride.vehicle, ride);
     if (ride.ragdoll) gameArt.drawRagdoll(ride.ragdoll, look, riderWet, riderGlimmer());
     // Water props in front are drawn before the water, so what is under the
@@ -2479,7 +2497,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       flip: flipVisual,
       sun: frameSun,
       still: reducedMotion,
-      lights: fireworks?.lights(),
+      lights: [...(fireworks?.lights() ?? []), ...sparkLights(effects.particles)],
     });
     drawPropGlows(ride, look, ride.ragdoll ? "ragdoll" : state, full);
     // Thrown off the bike, the rider can't interact, so there's no key to show.
@@ -2493,12 +2511,12 @@ export function createRenderer(canvas, { still = false } = {}) {
   }
 
   /**
-   * Lifts and drops thrown riders, and a helmet knocked off, floating in
-   * water with its drawn waves, which the simulation's flat surface doesn't
+   * Lifts and drops thrown riders, and a helmet or a wheel that has come off,
+   * floating in water with its drawn waves, which the simulation's flat surface doesn't
    * have: moves their points for this frame's drawing, and returns what puts
    * them back exactly, as the ride must replay as it was simulated.
    */
-  function floatOnWaves(ragdolls, surface) {
+  function floatOnWaves(rides, surface) {
     const moved = [];
     const lift = (points, by) => {
       if (!by) return;
@@ -2507,8 +2525,10 @@ export function createRenderer(canvas, { still = false } = {}) {
         point.y += by;
       }
     };
-    for (const ragdoll of ragdolls) {
-      if (!ragdoll) continue;
+    for (const ride of rides) {
+      if (!ride?.ragdoll) continue;
+      const { ragdoll, vehicle } = ride;
+      for (const wheel of vehicle.looseWheels) lift([wheel], surface.carry(wheel.x, wheel.y));
       const head = ragdoll.points.head;
       lift(ragdoll.list, surface.carry(head.x, head.y));
       const helmet = ragdoll.helmet;

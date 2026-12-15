@@ -1,0 +1,178 @@
+// What a crash does to the bike (js/wreck.js): nothing breaks while the rider
+// is on it or from a soft fall, how hard the bike is hit decides what does,
+// and a wheel that comes off rolls on by itself.
+//
+//   node scripts/test-wreck.mjs
+import assert from 'node:assert/strict';
+import { RADIUS, STEP } from '../js/config.js';
+import { createRide, stepRide } from '../js/ride.js';
+import { terrainCollisionsAt } from '../js/terrain.js';
+import { frameAxles, lightsLevel } from '../js/wreck.js';
+import { blockTrail, rectangle } from './lib/terrain-fixtures.mjs';
+
+const flat = (extra = {}) => blockTrail([rectangle(-3000, 320, 3000, 620)], { finish: { x: 2900, y: null }, ...extra });
+const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+/** Steps `ride` until it crashes, then `after` steps more; returns every event with its step. */
+function rideOn(ride, input, after = 0, limit = 2400) {
+  const events = [];
+  const step = now => { for (const event of stepRide(ride, now)) events.push({ ...event, step: ride.steps }); };
+  while (ride.status === 'running' && ride.steps < limit) step(input(ride));
+  for (let index = 0; index < after; index++) step({});
+  return events;
+}
+
+// A hard landing the rider rides away from costs nothing.
+{
+  const ride = createRide(flat({ start: { x: 0, y: -60, facing: 1 } }));
+  const events = rideOn(ride, () => ({}), 0, 600);
+  assert.ok(Math.max(...events.filter(event => event.type === 'land').map(event => event.impact)) > 300, 'the landing is hard');
+  assert.equal(ride.status, 'running');
+  assert.deepEqual(ride.wreck.lost, {}, 'nothing breaks while the rider is on the bike');
+  assert.deepEqual(ride.wreck.damage, { rear: 0, front: 0 });
+}
+
+// Tipping over backward at walking pace leaves the bike whole and its lights on.
+{
+  const ride = createRide(flat());
+  rideOn(ride, ({ steps }) => ({ accelerating: steps < 300, leanInput: -1 }), 600);
+  assert.equal(ride.status, 'crashed');
+  assert.deepEqual(ride.wreck.lost, {}, 'a soft fall breaks nothing');
+  assert.equal(lightsLevel(ride), 1, 'and leaves the lights on');
+}
+
+// What hits the rider doesn't hurt the bike: a beam takes the rider by the
+// head at full speed.
+{
+  const ride = createRide(blockTrail([rectangle(0, 320, 3000, 620), rectangle(1200, 100, 1400, 270)], { finish: { x: 2900, y: null } }));
+  rideOn(ride, () => ({ accelerating: true }));
+  assert.equal(ride.crashCause, 'head');
+  assert.deepEqual(ride.wreck.damage, { rear: 0, front: 0 }, 'a hit on the head leaves the bike whole');
+}
+
+// A spike hurts the bike at the end that runs into it, and only there; one
+// that catches just the rider doesn't.
+{
+  for (const facing of [1, -1]) {
+    const ride = createRide(flat({ start: { x: 0, y: null, facing }, spikes: [{ x: facing * 1500, y: 305, radius: 18, spin: 0 }] }));
+    const events = rideOn(ride, () => ({ facing, accelerating: true }));
+    const [ahead, behind] = facing > 0 ? ['front', 'rear'] : ['rear', 'front'];
+    assert.equal(ride.crashCause, 'spike');
+    assert.ok(ride.wreck.lost[ahead], `facing ${facing}: the leading wheel comes off`);
+    assert.ok(!ride.wreck.lost[behind], `facing ${facing}: the other stays on`);
+    assert.deepEqual(events.filter(event => event.type === 'breakoff').map(event => event.part), ['frontTrim', 'wheel', 'lamp']);
+  }
+  const ride = createRide(flat({ spikes: [{ x: 1500, y: 268, radius: 10, spin: 0 }] }));
+  rideOn(ride, () => ({ accelerating: true }));
+  assert.equal(ride.crashCause, 'spike');
+  assert.deepEqual(ride.wreck.damage, { rear: 0, front: 0 }, 'a spike in the rider leaves the bike whole');
+}
+
+// A wheel that comes off rolls away from the frame and stays on the ground,
+// the frame comes to rest without it, and the trim lies still.
+{
+  const run = () => {
+    const ride = createRide(flat({ spikes: [{ x: 1500, y: 305, radius: 18, spin: 0 }] }));
+    rideOn(ride, () => ({ accelerating: true }));
+    const joints = ride.vehicle.constraints.length;
+    const lights = [lightsLevel(ride), lightsLevel(ride, true)];
+    for (let step = 0; step < 1500; step++) {
+      stepRide(ride, {});
+      const points = [...ride.vehicle.bikePoints, ...ride.wreck.parts];
+      assert.ok(points.every(point => Number.isFinite(point.x + point.y)), 'everything stays finite');
+    }
+    return { ride, joints, lights };
+  };
+  const { ride, joints, lights } = run();
+  const { front, vehicle, wreck } = ride;
+  assert.equal(joints, 8, 'nothing joins the loose wheel to the frame');
+  const axles = frameAxles(ride);
+  assert.ok(distance(front, axles.front) > 100, 'the wheel rolls away from where it sat');
+  assert.ok(terrainCollisionsAt(ride.trail, front.x, front.y, RADIUS).every(contact => contact.penetration < 1), 'and stays on the ground');
+  assert.ok(vehicle.chassisPoints.every(point => Math.hypot(point.x - point.ox, point.y - point.oy) / STEP < 20), 'the frame comes to rest');
+  for (const part of wreck.parts) {
+    assert.equal(part.x, part.px, `the ${part.kind} comes to rest`);
+    assert.ok(terrainCollisionsAt(ride.trail, part.x, part.y, part.radius).every(contact => contact.penetration < 1), `the ${part.kind} rests on the ground`);
+  }
+  assert.ok(lights[0] > 0, 'the lights flicker before they go out');
+  assert.equal(lights[1], 0, 'but just go out with reduced motion');
+  assert.equal(lightsLevel(ride), 0, 'and stay out');
+  assert.deepEqual(run().ride.wreck, wreck, 'the same crash breaks the bike the same way');
+}
+
+// What comes off over water splashes in and sinks slowly to the bottom, where
+// it lies still.
+{
+  const ride = createRide(flat({ spikes: [{ x: 1500, y: 305, radius: 18, spin: 0 }] }));
+  rideOn(ride, () => ({ accelerating: true }));
+  assert.ok(ride.wreck.parts.length, 'the spike breaks something off');
+  // Moves the parts over a lake of their own, high above the ground.
+  ride.water = [{ x: -3000, y: -400, width: 6000, depth: 720 }];
+  for (const part of ride.wreck.parts) {
+    const { x, y } = part;
+    part.y = part.py = -500;
+    part.ox = x;
+    part.oy = -500 - Math.abs(y - part.oy);
+  }
+  let splashed = false;
+  const fastest = new Map();
+  for (let step = 0; step < 3600; step++) {
+    if (stepRide(ride, {}).some(event => event.type === 'splash' && !event.rider)) splashed = true;
+    for (const part of ride.wreck.parts)
+      if (part.y > -200) fastest.set(part, Math.max(fastest.get(part) ?? 0, (part.y - part.oy) / STEP));
+  }
+  assert.ok(splashed, 'the parts splash in');
+  for (const part of ride.wreck.parts) {
+    assert.ok(fastest.get(part) < 100, `the ${part.kind} sinks slowly`);
+    assert.equal(part.y, part.py, `the ${part.kind} comes to rest on the bottom`);
+  }
+}
+
+// A whole bike lying under water keeps its lights for a moment, then drowns.
+{
+  const ride = createRide(flat());
+  rideOn(ride, ({ steps }) => ({ accelerating: steps < 300, leanInput: -1 }), 600);
+  ride.water = [{ x: -3000, y: 100, width: 6000, depth: 220 }];
+  const wait = seconds => { for (let step = 0; step < seconds / STEP; step++) stepRide(ride, {}); };
+  wait(1.5);
+  assert.equal(lightsLevel(ride), 1, 'the lights shine on under water at first');
+  wait(2);
+  assert.equal(lightsLevel(ride), 0, 'and then go out');
+  assert.deepEqual(ride.wreck.lost, {}, 'with nothing broken');
+}
+
+// One on its back in a puddle doesn't.
+{
+  const ride = createRide(flat());
+  rideOn(ride, ({ steps }) => ({ accelerating: steps < 300, leanInput: -1 }), 600);
+  ride.water = [{ x: -3000, y: 308, width: 6000, depth: 12 }];
+  for (let step = 0; step < 600; step++) stepRide(ride, {});
+  assert.equal(lightsLevel(ride), 1, 'a puddle leaves the lights on');
+}
+
+// A loose wheel floats up, while the bike it came off stays on the bottom.
+{
+  const ride = createRide(flat({ spikes: [{ x: 1500, y: 305, radius: 18, spin: 0 }] }));
+  rideOn(ride, () => ({ accelerating: true }));
+  ride.water = [{ x: -3000, y: 100, width: 6000, depth: 220 }];
+  for (let step = 0; step < 1200; step++) stepRide(ride, {});
+  assert.ok(!ride.wreck.lost.rear);
+  assert.ok(Math.abs(ride.front.y - 100) < RADIUS, 'the wheel floats at the surface');
+  assert.ok(ride.rear.y > 280, 'the bike stays down');
+}
+
+// The frame is drawn by its wheels until one comes off, and then by itself in
+// the same place, so it doesn't jump.
+{
+  const ride = createRide(flat());
+  for (let step = 0; step < 240; step++) stepRide(ride, {});
+  const { rear, front } = ride;
+  assert.deepEqual(Object.values(frameAxles(ride)), [rear, front]);
+  const bare = frameAxles({ ...ride, wreck: { ...ride.wreck, lost: { rear: true, front: true } } });
+  for (const [axle, wheel] of [[bare.rear, rear], [bare.front, front]]) {
+    assert.ok(Math.abs(axle.x - wheel.x) < 6, 'the axle is under its mount');
+    assert.ok(Math.abs(axle.y - wheel.y - wheel.compression) < 2, 'at the height the resting spring holds it');
+  }
+}
+
+console.log('Wreck tests passed.');

@@ -93,7 +93,35 @@
  * @property {object[][]} frameLinks point pairs joined by the suspension and frame
  * @property {boolean} [framePassThrough] crashed frame ignores terrain while straddling a ledge
  * @property {object[]} bikePoints
+ * @property {number} restLength how far below its mount an axle sits with the spring at rest
+ * @property {{ x: number, y: number, speed: number } | null} frameHit the hardest hit the crashed frame took this step
+ * @property {Wheel[]} looseWheels wheels that have come off in the crash
  * @property {{ rev: number, clutchTorque?: number }} engine revs in rear-wheel terms, and the torque the clutch passed last step
+ *
+ * A part broken off the bike. `frontTrim`, `rearTrim` and `lamp` are what
+ * each bike model has there: a fender, a muffler, a number plate.
+ * @typedef {object} BikePart
+ * @property {'frontTrim' | 'rearTrim' | 'lamp'} kind
+ * @property {number} facing which way the bike faced when it came off
+ * @property {number} x
+ * @property {number} y
+ * @property {number} px
+ * @property {number} py
+ * @property {number} ox
+ * @property {number} oy
+ * @property {number} radius
+ * @property {number} spin
+ * @property {number} angularVelocity
+ * @property {boolean} grounded
+ * @property {number} still steps it has been lying all but still
+ *
+ * @typedef {object} Wreck
+ * @property {{ rear: number, front: number }} damage what each end has taken so far
+ * @property {Partial<Record<'rear' | 'front' | BikePart['kind'], boolean>>} lost
+ * @property {BikePart[]} parts
+ * @property {{ end: 'rear' | 'front', speed: number, step: number }[]} recent the last hard hits while riding
+ * @property {number} underWater how many steps the crashed bike has been under water
+ * @property {number | null} diedAt the step the engine and the lights died at
  *
  * @typedef {object} RideInput
  * @property {number} [facing] 1 or -1; omitted keeps the current facing
@@ -109,6 +137,8 @@
  *   | { type: 'crash', cause: 'spike' | 'head' | 'fall' | 'water', x: number, y: number }
  *   | { type: 'splash', x: number, y: number, speed: number, rider: boolean }
  *   | { type: 'helmet', x: number, y: number, speed: number }
+ *   | { type: 'scrape', x: number, y: number, speed: number }
+ *   | { type: 'breakoff', part: 'wheel' | BikePart['kind'], x: number, y: number, speed: number }
  *   | { type: 'apple', apple: object, collected: number, total: number, split: number }
  *   | { type: 'nisse', x: number, y: number }
  *   | ({ type: 'shatter', blockId: string } & GlassBreak)
@@ -140,6 +170,7 @@
  * @property {number} leanControl
  * @property {number} leanVisual -1 back … 1 forward, relative to facing
  * @property {any} ragdoll
+ * @property {Wreck} wreck what the crash has done to the bike
  * @property {number[]} splits timer value at each apple pickup
  * @property {number} seed
  * @property {boolean} [helmet]  false for a rider without one; only changes the crash

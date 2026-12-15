@@ -293,9 +293,25 @@ export function createVehicle(rear, front) {
     reactionAccelerations: new Float64Array(bikePoints.length * 2),
     traction: { options: {} },
     engine: { rev: ENGINE.idle },
+    restLength: SUSPENSION_REST_LENGTH,
+    frameHit: null,
+    looseWheels: [],
   };
   fitSuspension(vehicle, 1);
   return vehicle;
+}
+
+/**
+ * Lets a wheel of the crashed bike go: nothing joins it to the frame any more,
+ * and it rolls on by itself (see wreck.js).
+ */
+export function loosenWheel(vehicle, wheel) {
+  const { spring, topOut, slider, limit } = vehicle.suspension.find((leg) => leg.wheel === wheel);
+  const joints = [spring, topOut, slider, limit];
+  vehicle.constraints = vehicle.constraints.filter((constraint) => !joints.includes(constraint));
+  vehicle.dampedConstraints = vehicle.constraints;
+  vehicle.frameLinks = vehicle.frameLinks.filter(([from]) => from !== wheel);
+  vehicle.looseWheels.push(wheel);
 }
 
 function integratePoint(point, accelerationX = 0, accelerationY = GRAVITY) {
@@ -766,7 +782,7 @@ function blendProbe({ points, weights }, xKey, yKey) {
   return { x, y };
 }
 
-function resolveFrameProbeContact(probe, contact, bounce, friction) {
+function resolveFrameProbeContact(vehicle, probe, contact, bounce, friction) {
   const { x, y } = blendProbe(probe, "x", "y");
   const old = blendProbe(probe, "ox", "oy");
   const { nx, ny } = contact;
@@ -779,6 +795,7 @@ function resolveFrameProbeContact(probe, contact, bounce, friction) {
   let dvx = 0,
     dvy = 0;
   const normal = vx * nx + vy * ny;
+  noteFrameHit(vehicle, x, y, -normal / STEP);
   if (normal < 0) {
     dvx -= nx * normal * (1 + bounce);
     dvy -= ny * normal * (1 + bounce);
@@ -808,7 +825,7 @@ function probeBreaksGlass(trail, probe, contact) {
   return shatterGlass(trail, contact, to.x - from.x, to.y - from.y);
 }
 
-function collideFrameProbe(trail, probe, sweep, { bounce, friction }) {
+function collideFrameProbe(vehicle, trail, probe, sweep, { bounce, friction }) {
   if (sweep) {
     const from = blendProbe(probe, "ox", "oy");
     const to = blendProbe(probe, "x", "y");
@@ -823,7 +840,7 @@ function collideFrameProbe(trail, probe, sweep, { bounce, friction }) {
       );
     let swept = sweepProbe();
     while (swept && probeBreaksGlass(trail, probe, swept)) swept = sweepProbe();
-    if (swept) resolveFrameProbeContact(probe, swept, bounce, friction);
+    if (swept) resolveFrameProbeContact(vehicle, probe, swept, bounce, friction);
   }
   const { x, y } = blendProbe(probe, "x", "y");
   for (const contact of terrainCollisionsAt(
@@ -833,16 +850,28 @@ function collideFrameProbe(trail, probe, sweep, { bounce, friction }) {
     CRASHED_FRAME_PROBE_RADIUS,
   ))
     if (!probeBreaksGlass(trail, probe, contact))
-      resolveFrameProbeContact(probe, contact, bounce, friction);
+      resolveFrameProbeContact(vehicle, probe, contact, bounce, friction);
+}
+
+// Keeps the hardest hit the frame takes in a step, as a wheel's `impactSpeed`
+// does for the wheels.
+function noteFrameHit(vehicle, x, y, speed) {
+  if (speed > (vehicle.frameHit?.speed ?? 0)) vehicle.frameHit = { x, y, speed };
 }
 
 function collideCrashedChassis(vehicle, trail, sweep) {
   if (vehicle.framePassThrough) return;
   const { rearMount, frontMount } = vehicle.chassis;
-  for (const point of [rearMount, frontMount])
+  for (const point of [rearMount, frontMount]) {
+    const vx = point.x - point.ox,
+      vy = point.y - point.oy;
     collideFreePoint(trail, point, sweep, CRASHED_CHASSIS_CONTACT);
+    // The speed the surface took, less what its bounce gave back.
+    const change = hypot(point.x - point.ox - vx, point.y - point.oy - vy);
+    noteFrameHit(vehicle, point.x, point.y, change / (1 + CRASHED_CHASSIS_CONTACT.bounce) / STEP);
+  }
   for (const probe of vehicle.crashedFrameProbes)
-    collideFrameProbe(trail, probe, sweep, CRASHED_CHASSIS_CONTACT);
+    collideFrameProbe(vehicle, trail, probe, sweep, CRASHED_CHASSIS_CONTACT);
 }
 
 // The crashed bike as the thrown rider feels it: both wheels, plus capsules
@@ -1067,6 +1096,8 @@ export function stepVehicle(vehicle, trail, controls, hooks = {}) {
   const grounded = rear.grounded || front.grounded;
   rear.impactSpeed = 0;
   front.impactSpeed = 0;
+  vehicle.frameHit = null;
+  const wrecked = vehicle.looseWheels.length > 0;
   const midpointX = (rear.x + front.x) / 2;
   const midpointY = Math.min(rear.y, front.y) - RADIUS;
   const slope = terrainAt(trail, midpointX, midpointY).slope;
@@ -1080,13 +1111,17 @@ export function stepVehicle(vehicle, trail, controls, hooks = {}) {
     clamp(-slope * facing, 0, 1) *
     Math.max(clamp(speed / XPBD_UPHILL_FORWARD_LEAN_SPEED, 0, 1), throttle);
   const drivenWheel = facing > 0 ? rear : front;
-  const { clutchTorque, crankTorque } = runEngine(
-    vehicle.engine,
-    throttle,
-    facing * drivenWheel.angularVelocity,
-    braking,
-    crashed,
-  );
+  // A bike that has lost a wheel is no longer one body, so nothing turns it as
+  // one: its engine is dead, and the rider's last lean is gone with them.
+  const { clutchTorque, crankTorque } = wrecked
+    ? { clutchTorque: 0, crankTorque: 0 }
+    : runEngine(
+        vehicle.engine,
+        throttle,
+        facing * drivenWheel.angularVelocity,
+        braking,
+        crashed,
+      );
   // Torques here are in rear-wheel terms: the angular acceleration they give
   // the wheel alone.
   const angularDrive = facing * clutchTorque;
@@ -1136,10 +1171,12 @@ export function stepVehicle(vehicle, trail, controls, hooks = {}) {
     -airLeanLimit,
     airLeanLimit,
   );
-  const riderAngularAcceleration = grounded
-    ? groundLean *
-      riderSpinTorqueScale(groundLean, bikeSpin, XPBD_RIDER_MAX_GROUND_SPIN)
-    : airLean;
+  const riderAngularAcceleration = wrecked
+    ? 0
+    : grounded
+      ? groundLean *
+        riderSpinTorqueScale(groundLean, bikeSpin, XPBD_RIDER_MAX_GROUND_SPIN)
+      : airLean;
   // The engine pushes against the tire's grip on the ground, and that pushes
   // the front up. In the air the wheel's own spin turns the bike instead; see
   // the airborne wheels below.
@@ -1255,8 +1292,9 @@ export function stepVehicle(vehicle, trail, controls, hooks = {}) {
       addSpin(bikePoints, -drift / momentOfInertia(bikePoints));
   }
   if (
-    (!wasRearGrounded && rear.grounded) ||
-    (!wasFrontGrounded && front.grounded)
+    !wrecked &&
+    ((!wasRearGrounded && rear.grounded) ||
+      (!wasFrontGrounded && front.grounded))
   )
     absorbTouchdownSpin(bikePoints, bikeInertia);
 
@@ -1338,11 +1376,13 @@ export function stepVehicle(vehicle, trail, controls, hooks = {}) {
   // rake, which the slider's `along` holds. Negative while the spring is
   // stretched, so the drawn body lifts away from a wheel it hangs from.
   for (const { wheel, spring, slider } of vehicle.suspension)
-    wheel.compression = clamp(
-      legTravel(spring) * slider.along,
-      -SUSPENSION_TRAVEL,
-      SUSPENSION_TRAVEL,
-    );
+    wheel.compression = vehicle.looseWheels.includes(wheel)
+      ? 0
+      : clamp(
+          legTravel(spring) * slider.along,
+          -SUSPENSION_TRAVEL,
+          SUSPENSION_TRAVEL,
+        );
   hooks.iteration?.(-1);
   return dynamics;
 }

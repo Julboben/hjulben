@@ -893,6 +893,22 @@ export function createAudio(getSnapshot) {
       playTone(330, .09, 'triangle', .05 + strength * .04, 0, 210);
       playTone(520, .06, 'square', .02, .015, 380);
     },
+    /** A part of the bike breaking off: a clatter for trim, and a ringing clang for a wheel, louder the harder the hit. */
+    breakoff(part, speed) {
+      const strength = clamp((speed - 130) / 400, 0, 1);
+      if (part !== 'wheel') {
+        playNoise(.04, .04 + strength * .03, 3600);
+        playTone(1240, .07, 'square', .016 + strength * .01, 0, 980);
+        playTone(1660, .05, 'triangle', .03, .05, 1380);
+        return;
+      }
+      playNoise(.09, .09 + strength * .06, 1500);
+      playTone(150, .16, 'triangle', .1 + strength * .05, 0, 70);
+      // Steel rings in notes that don't belong together.
+      [523, 787, 1171].forEach((note, index) => {
+        playTone(note, .38 - index * .09, 'triangle', (.05 + strength * .03) / (index + 1), .005, note * .985);
+      });
+    },
     /**
      * Thunder. The sound lags the flash by the strike's distance. A close
      * strike tears with a run of sharp snaps and a heavy bang; every strike

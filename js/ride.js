@@ -30,6 +30,7 @@ import { playerTouchesApple } from "./apple.js";
 import { NISSE_GROUND_LIFT, playerTouchesNisse } from "./nisse.js";
 import { playerTouch } from "./player-shape.js";
 import { spikeShape } from "./spike.js";
+import { createWreck, rememberHits, startWreck, stepWreck } from "./wreck.js";
 import { createRagdoll, ragdollCenter, stepRagdoll } from "./ragdoll.js";
 import { riderMotion } from "./bike-lamps.js";
 import { atan2, cos, exp, hypot, sin } from "./det-math.js";
@@ -37,6 +38,7 @@ import { copyRideTerrain, rideTerrain, shatterGlass } from "./glass.js";
 import {
   BIKE_WATER,
   CHASSIS_WATER_RADIUS,
+  LOOSE_WHEEL_WATER,
   SPLASH_SPEED,
   WATER_WIPEOUT_DEPTH,
   applyWater,
@@ -185,6 +187,7 @@ export function createRide(trail, { seed = 1, start = trail.start, helmet = true
     leanVisual: 0,
     ragdoll: null,
     crashCause: null,
+    wreck: createWreck(),
     airRotation: 0,
     airTurnMilestone: 0,
     previousAirAngle: 0,
@@ -400,6 +403,7 @@ function crash(ride, cause, x, y, events) {
   ride.ragdoll = ragdoll;
 
   events.push({ type: "crash", cause, x, y });
+  startWreck(ride, x, y, events);
 }
 
 function bikeMidpoint(ride) {
@@ -577,7 +581,7 @@ function advanceRide(ride, input, hooks, events) {
         point,
         point === rear || point === front ? RADIUS : CHASSIS_WATER_RADIUS,
         ride.water,
-        BIKE_WATER,
+        ride.vehicle.looseWheels.includes(point) ? LOOSE_WHEEL_WATER : BIKE_WATER,
       );
   stepVehicle(
     ride.vehicle,
@@ -617,11 +621,15 @@ function advanceRide(ride, input, hooks, events) {
   if (!running) {
     const knock = stepRagdoll(ride.ragdoll, trail, ride.water, ride.vehicle);
     if (knock) events.push({ type: "helmet", ...knock });
-    if (ride.water.length)
+    stepWreck(ride, events);
+    if (ride.water.length) {
       splash(ride, ragdollPoints(ride.ragdoll), true, events);
+      splash(ride, ride.wreck.parts, false, events);
+    }
     return events;
   }
 
+  rememberHits(ride);
   const riderContacts = riderCollisionPoints(ride);
   const { head } = riderContacts;
   const { x: mx, y: my } = bikeMidpoint(ride);
@@ -750,6 +758,7 @@ function ragdollPoints(ragdoll) {
 export function ridePoints(ride) {
   const points = ride.vehicle.bikePoints.slice();
   if (ride.ragdoll) points.push(...ragdollPoints(ride.ragdoll));
+  points.push(...ride.wreck.parts);
   return points;
 }
 
