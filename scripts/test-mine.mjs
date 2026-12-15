@@ -1,5 +1,5 @@
 // Mine props: their art stays on the art grid and within the bounds it is
-// cached or culled in, stalagmites and columns meet the ground and the roof, a
+// cached or culled in, stalagmites, stalactites and columns meet the ground and the roof, a
 // gold vein only shows in rock, and what moves is still at time 0.
 import assert from 'node:assert/strict';
 import { canFlip, normalizeTrail, validateTrail } from '../js/trail-schema.js';
@@ -11,6 +11,7 @@ import {
   COLUMN_HALF,
   COLUMN_REACH,
   KIBBLE_BOUNDS,
+  LONG_STALACTITE_BOUNDS,
   MINE_LAMP_BOUNDS,
   MINE_LAMP_HEIGHT,
   RUBBLE_BOUNDS,
@@ -25,13 +26,16 @@ import {
   drawGlint,
   drawGoldVein,
   drawKibble,
+  drawLongStalactite,
   drawMineLamp,
   drawRockColumn,
   drawRubble,
   drawStalagmite,
   drawWinch,
   drawWinchRope,
-  stalagmiteKind,
+  dripstoneKind,
+  longStalactiteLength,
+  longStalactiteXs,
   veinGlints,
   veinKind,
 } from '../js/mine-props.js';
@@ -77,13 +81,25 @@ staysWithin('barrels', drawBarrels, BARRELS_BOUNDS);
 staysWithin('winch', drawWinch, WINCH_BOUNDS);
 staysWithin('kibble', drawKibble, KIBBLE_BOUNDS);
 staysWithin('mine lamp', drawMineLamp, MINE_LAMP_BOUNDS);
-for (const [kind] of oneOfEach(stalagmiteKind))
+for (const [kind] of oneOfEach(dripstoneKind))
   STALAGMITE_XS.forEach((_, index) => staysWithin(`stalagmite ${index} of ${kind}`, (tools) => drawStalagmite(tools, index, kind, ROCK), STALAGMITE_BOUNDS));
+// Long stalactites run from inside the roof to their full length, and shorten under a low one.
+for (const [kind] of oneOfEach(dripstoneKind))
+  longStalactiteXs(kind).forEach((_, index) => {
+    const full = longStalactiteLength(index, kind, Infinity);
+    for (const length of new Set([full, longStalactiteLength(index, kind, 20), longStalactiteLength(index, kind, -50)])) {
+      assert.ok(length >= 8 && length <= full);
+      const name = `long stalactite ${index} of ${kind}, ${length} long`, draw = (tools) => drawLongStalactite(tools, index, kind, length, ROCK);
+      staysWithin(name, draw, LONG_STALACTITE_BOUNDS);
+      const list = rects(name, draw);
+      assert.ok(Math.min(...list.map(([, y]) => y)) < 0 && Math.max(...list.map(([, , , y]) => y)) >= length, `${name} hangs from the roof to its tip`);
+    }
+  });
 for (const [kind, x] of oneOfEach(veinKind)) {
   staysWithin(`vein ${kind}`, (tools) => drawGoldVein(tools, x), VEIN_BOUNDS);
   assert.ok(veinGlints(x).length > 0);
 }
-assert.ok(oneOfEach(stalagmiteKind).length > 1 && oneOfEach(veinKind).length > 1, 'they vary by where they stand');
+assert.ok(oneOfEach(dripstoneKind).length > 1 && oneOfEach(veinKind).length > 1, 'they vary by where they stand');
 
 // A column reaches a sloping roof and floor, whatever the height between them.
 for (const height of [40, 150, COLUMN_REACH]) {
@@ -108,6 +124,16 @@ for (const height of [40, 150, COLUMN_REACH]) {
     const on = prop(type, 1200, { y: 320 });
     assert.deepEqual(propWallFit(trail([on]), on).colors, fit.colors);
   }
+}
+
+// Long stalactites follow the roof over each of them, and take its colours.
+{
+  const hanging = prop('long-stalactites', 1200, { y: 200 }), edge = prop('long-stalactites', 1395, { y: 200 });
+  const fit = propWallFit(trail([hanging]), hanging);
+  assert.ok(Math.abs(fit.ceiling + 80) <= 2 && fit.roofs.every((roof) => Math.abs(roof) <= 2), `the roof is level (${fit.roofs})`);
+  assert.deepEqual(propWallFit(trail([edge]), edge).roofs.map((roof) => roof === null), longStalactiteXs(dripstoneKind(1395)).map((x) => x + 1 > 5), 'none hang past its end');
+  const below = prop('stalagmites', 1200, { y: 320 });
+  assert.notDeepEqual(fit.colors, propWallFit(trail([below]), below).colors, 'brick, not the stone of the ground');
 }
 
 // A mine lamp hangs where it is put, or above the ground.
@@ -153,7 +179,7 @@ assert.deepEqual(paintedBounds('gold-vein'), VEIN_BOUNDS);
 
 // They are known prop types. Only the winch faces a way.
 {
-  const types = ['stalagmites', 'rock-column', 'rubble', 'gold-vein', 'mine-lamp', 'barrel', 'barrels', 'winch'];
+  const types = ['stalagmites', 'long-stalactites', 'rock-column', 'rubble', 'gold-vein', 'mine-lamp', 'barrel', 'barrels', 'winch'];
   const warnings = validateTrail(trail(types.map((type, i) => prop(type, 300 + i * 80)))).filter((m) => m.type === 'warning');
   assert.ok(!warnings.some((m) => /unknown type/.test(m.text)), warnings.map((m) => m.text).join('\n'));
   assert.deepEqual(types.filter(canFlip), ['winch']);

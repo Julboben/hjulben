@@ -1,12 +1,12 @@
 // @ts-check
-// What grows in a cave and what miners leave in one: stalagmites, a rock
-// column, a fall of rubble, a vein of gold, electric mine lamps, barrels and a
-// winch. The lantern, the support beams, the mine cart and what hangs from the
-// roof are in cave-props.js.
+// What grows in a cave and what miners leave in one: stalagmites, long
+// stalactites, a rock column, a fall of rubble, a vein of gold, electric mine
+// lamps, barrels and a winch. The lantern, the support beams, the mine cart and
+// what else hangs from the roof are in cave-props.js.
 //
 // Like every prop they sit on the 2-unit art grid, have no outlines, and are
 // lit from the right: shaded on the left and underneath. The rock they are made
-// of is whatever they stand on, so those take its `colors` (`dark`, `base` and
+// of is whatever they stand on or hang from, so those take its `colors` (`dark`, `base` and
 // `light`, see rockColors in drawing.js), where each is cached as a sprite. The
 // winch's bucket, the lamp and the glints on the gold are drawn live.
 //
@@ -36,7 +36,7 @@ function mix(a, b, t) {
 /** A rock's colours with a deeper shade and a brighter highlight either end. */
 const rockShades = (colors) => ({ ...colors, deep: mix(colors.dark, "#000000", 0.28), tip: mix(colors.light, CREAM.light, 0.35) });
 
-// --------------------------------------------------- stalagmites and columns
+// -------------------------------------- stalagmites, stalactites and columns
 
 /**
  * A cone of flowstone `height` tall on `base`, `half` wide at its foot, where it
@@ -69,9 +69,9 @@ const STALAGMITES = [[6, 34, 11], [-10, 60, 14], [24, 22, 10], [-28, 20, 9], [12
 const TALLEST = 1;
 /** Where each stalagmite stands, so each can be seated on the ground under it. */
 export const STALAGMITE_XS = STALAGMITES.map(([x]) => x);
-/** How many different clusters there are, picked by where the prop stands. */
-const STALAGMITE_KINDS = 3;
-export const stalagmiteKind = (x) => Math.floor(desertNoise(x, 80) * STALAGMITE_KINDS);
+/** How many different clusters of stalagmites or long stalactites there are, picked by where the prop is. */
+const DRIPSTONE_KINDS = 3;
+export const dripstoneKind = (x) => Math.floor(desertNoise(x, 80) * DRIPSTONE_KINDS);
 /** The bounds of each stalagmite's sprite, from the ground under it. */
 export const STALAGMITE_BOUNDS = [-22, -72, 24, 4];
 
@@ -82,6 +82,52 @@ export function drawStalagmite(tools, index, kind, colors) {
   const height = snap(tall * (0.85 + desertNoise(kind * 10 + index, 81) * 0.3));
   const tip = drawCone(sheet, 0, 2, height, half, rockShades(colors), index + 1 + kind * 5);
   if (index === TALLEST) sheet.put(tip, -height, WATER.light);
+  sheet.flush(tools);
+}
+
+// Back to front: where each long stalactite hangs, how long it is and how wide at the roof.
+const LONG_STALACTITES = [[26, 30, 9], [-30, 26, 9], [10, 46, 10], [-10, 66, 13], [-20, 18, 8], [18, 14, 8]];
+const LONGEST = 3;
+/** The furthest a long stalactite reaches below its roof, with the drop on its tip. */
+export const LONG_STALACTITE_REACH = 80;
+/** The bounds of each long stalactite's sprite, from the roof over it. */
+export const LONG_STALACTITE_BOUNDS = [-18, -4, 18, LONG_STALACTITE_REACH];
+
+/** Where each stalactite of a cluster of `kind` hangs: every other kind is the other way round. */
+export const longStalactiteXs = (kind) => LONG_STALACTITES.map(([x]) => (kind % 2 ? -x : x));
+
+/** How long stalactite `index` of a cluster of `kind` is, with `room` below the roof for it. */
+export const longStalactiteLength = (index, kind, room) =>
+  snap(clamp(LONG_STALACTITES[index][1] * (0.8 + desertNoise(kind * 10 + index, 81) * 0.35), 8, Math.max(8, room)));
+
+/**
+ * Stalactite `index` of a cluster of `kind`, `length` long, hanging from y = 0.
+ * Like a stalagmite it is laid down in layers, but it is slimmer and runs out to
+ * a thin tip. The longest has a drop of water on it.
+ */
+export function drawLongStalactite(tools, index, kind, length, colors) {
+  const sheet = cellSheet();
+  const rock = rockShades(colors);
+  const half = LONG_STALACTITES[index][2];
+  const seed = index + 1 + kind * 5;
+  // It starts a little way up in the roof, so no gap shows under a slope.
+  for (let y = LONG_STALACTITE_BOUNDS[1]; y < length; y += 2) {
+    const t = Math.max(0, y / length);
+    const flare = t < 0.16 ? (0.16 - t) * 26 : 0;
+    const lump = desertNoise(Math.floor((y + 4) / 12) + seed, 2) * 1.4;
+    const cells = Math.max(1, Math.round((half * 0.86 * (1 - t) ** 1.25 + 1 + flare + lump * (1 - t)) / 2));
+    const layered = t > 0.1 && t < 0.86 && cells > 1;
+    for (let k = 0; k < cells * 2; k++) {
+      const across = (k + 0.5) / cells - 1;
+      const shade = across + Math.sin(y * 0.16 + seed) * 0.14;
+      let color = shade < -0.55 ? rock.deep : shade < 0 ? rock.dark : shade < 0.6 ? rock.base : rock.light;
+      const layer = (y + 4 + Math.round((1 - across * across) * 6) + seed * 5) % 20;
+      if (layered && layer < 2) color = across < -0.3 ? rock.dark : across > 0.3 ? rock.tip : rock.light;
+      else if (layered && layer < 4) color = across < 0.1 ? rock.deep : rock.dark;
+      sheet.put((k - cells) * 2, y, color);
+    }
+  }
+  if (index === LONGEST) sheet.put(0, length, WATER.light);
   sheet.flush(tools);
 }
 

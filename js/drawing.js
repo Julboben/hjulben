@@ -493,6 +493,8 @@ import {
   COLUMN_HEIGHT,
   COLUMN_REACH,
   KIBBLE_BOUNDS,
+  LONG_STALACTITE_BOUNDS,
+  LONG_STALACTITE_REACH,
   MINE_LAMP_BOUNDS,
   MINE_LAMP_HEIGHT,
   RUBBLE_BOUNDS,
@@ -502,11 +504,13 @@ import {
   WINCH_BOUNDS,
   WINCH_REACH,
   WINCH_ROPE,
+  dripstoneKind,
   drawBarrel,
   drawBarrels,
   drawGlint,
   drawGoldVein,
   drawKibble,
+  drawLongStalactite,
   drawMineLamp,
   drawMineLampBulb,
   drawRockColumn,
@@ -514,7 +518,8 @@ import {
   drawStalagmite,
   drawWinch,
   drawWinchRope,
-  stalagmiteKind,
+  longStalactiteLength,
+  longStalactiteXs,
   veinGlints,
 } from "./mine-props.js";
 import {
@@ -1589,6 +1594,7 @@ export const TEXT_PROPS = new Set(["sign", "banner", "pit-board", "stall"]);
 export const CEILING_PROPS = new Set([
   "hanging-roots",
   "stalactites",
+  "long-stalactites",
   "glow-worms",
   "drip",
   "lantern",
@@ -1763,8 +1769,9 @@ export function mossSurface(solidAt, x, y) {
 
 // How far above its anchor a ceiling prop looks for the roof.
 export const CEILING_REACH = 160;
-// How far the roof over a colony of glow-worms may rise or fall from its middle.
-const WORM_STEP = 36;
+// How far the roof over a colony of glow-worms or a cluster of long stalactites
+// may rise or fall from its middle.
+const ROOF_STEP = 36;
 // A lantern placed with no y hangs this far below the roof of the first cave.
 const LANTERN_DROP = 44;
 // How tall support beams may get, and how far a mine cart's rails may run
@@ -1817,14 +1824,15 @@ function caveFit(trail, prop) {
       colors: rockColors(roof?.material),
       body: 0,
     };
-    // Glow-worms follow the roof, each on the rock right above it: offsets from
-    // the middle's, or null where the roof ends or steps away. With no roof
-    // found they hang level from the anchor.
-    if (prop.type === "glow-worms")
-      fit.roofs = GLOW_WORM_XS.map((local) => {
+    // Glow-worms and long stalactites follow the roof, each on the rock right
+    // above it: offsets from the middle's, or null where the roof ends or steps
+    // away. With no roof found they hang level from the anchor.
+    const along = prop.type === "glow-worms" ? GLOW_WORM_XS : prop.type === "long-stalactites" ? longStalactiteXs(dripstoneKind(prop.x)) : null;
+    if (along)
+      fit.roofs = along.map((local) => {
         if (!roof) return 0;
-        const over = roofAbove(trail, prop.x + local + 1, y + roof.ceiling + WORM_STEP, true, WORM_STEP * 2);
-        return over && over.ceiling <= 0 ? over.ceiling + WORM_STEP : null;
+        const over = roofAbove(trail, prop.x + local + 1, y + roof.ceiling + ROOF_STEP, true, ROOF_STEP * 2);
+        return over && over.ceiling <= 0 ? over.ceiling + ROOF_STEP : null;
       });
     // A lantern with no y hangs a little below the roof of the cave under it.
     if (prop.type === "lantern" && roof && roof.ceiling > 0)
@@ -2163,7 +2171,8 @@ export function propSpan(type, fit) {
   const below = {
     "hanging-roots": 72,
     stalactites: 36,
-    "glow-worms": WORM_STEP + WORM_SILK + 12,
+    "long-stalactites": ROOF_STEP + LONG_STALACTITE_REACH,
+    "glow-worms": ROOF_STEP + WORM_SILK + 12,
     drip: (fit?.drop ?? 200) + 8,
     bats: 120,
     // Icicles, and the meltwater dripping off them to the floor.
@@ -2176,7 +2185,7 @@ export function propSpan(type, fit) {
     "hanging-chains": CHAINS_HANG + 4,
     gibbet: GIBBET_HANG + 12,
   }[type];
-  const above = type === "bats" ? 120 : type === "glow-worms" ? WORM_STEP + 4 : 4;
+  const above = type === "bats" ? 120 : type === "glow-worms" || type === "long-stalactites" ? ROOF_STEP + 4 : 4;
   return [Math.max(0, -ceiling) + above, Math.max(0, ceiling + below)];
 }
 
@@ -5413,7 +5422,8 @@ const PROP_EXTENTS = {
   ivy: [-24, -IVY.max - 10, 24],
   "hanging-roots": [-16, -CEILING_REACH - 4, 16],
   stalactites: [-20, -CEILING_REACH - 4, 20],
-  "glow-worms": [-32, -CEILING_REACH - WORM_STEP - 4, 34],
+  "long-stalactites": [-48, -CEILING_REACH - ROOF_STEP - 4, 48],
+  "glow-worms": [-32, -CEILING_REACH - ROOF_STEP - 4, 34],
   drip: [-10, -CEILING_REACH - 4, 10],
   // Room for it swinging on its chain.
   lantern: [-24, -CEILING_REACH - 4, 24],
@@ -5554,7 +5564,8 @@ const PROP_EXTENTS = {
 const CEILING_HANG = {
   "hanging-roots": 72,
   stalactites: 36,
-  "glow-worms": WORM_STEP + WORM_SILK + 8,
+  "long-stalactites": ROOF_STEP + LONG_STALACTITE_REACH,
+  "glow-worms": ROOF_STEP + WORM_SILK + 8,
   drip: 260,
   lantern: 4,
   bats: 20,
@@ -7936,7 +7947,18 @@ export function createGameArt(ctx) {
         const room = Number.isFinite(fit.drop) ? fit.drop : Infinity;
         if (type === "hanging-roots") drawHangingRoots(tools, Math.min(64, room - 14), noise);
         else if (type === "stalactites") drawStalactites(tools, fit.colors, Math.min(32, room - 24), noise);
-        else if (type === "glow-worms") drawGlowWormSilk(tools, wall?.roofs ?? GLOW_WORM_XS.map(() => 0), room - 24, noise);
+        else if (type === "long-stalactites") {
+          const kind = dripstoneKind(x);
+          longStalactiteXs(kind).forEach((local, index) => {
+            const above = wall ? wall.roofs[index] : 0;
+            if (above === null) return;
+            const hang = Math.round(above / ART_PIXEL) * ART_PIXEL;
+            const length = longStalactiteLength(index, kind, room - 24 - hang);
+            ctx.translate(local, hang);
+            drawSprite(rockSprite(`${type}:${kind}:${index}:${length}`, fit.colors, LONG_STALACTITE_BOUNDS, (tools, colors) => drawLongStalactite(tools, index, kind, length, colors)));
+            ctx.translate(-local, -hang);
+          });
+        } else if (type === "glow-worms") drawGlowWormSilk(tools, wall?.roofs ?? GLOW_WORM_XS.map(() => 0), room - 24, noise);
         else if (type === "drip") drawDrip(tools, fit.colors, fit.drop, scene.time || 0, noise(4));
         else if (type === "icicles") {
           // Meltwater drips off the longest icicle, just like a cave drip.
@@ -7999,7 +8021,7 @@ export function createGameArt(ctx) {
       drawCanopy(type);
     } else if (type === "stalagmites") {
       // Each stands on the ground under it.
-      const kind = stalagmiteKind(x);
+      const kind = dripstoneKind(x);
       STALAGMITE_XS.forEach((local, index) => {
         const ground = Math.round(groundOffset(local) / ART_PIXEL) * ART_PIXEL;
         ctx.translate(local, ground);
