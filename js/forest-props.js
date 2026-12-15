@@ -34,6 +34,12 @@ export const PINE_TIERS = [
   { top: -164, bottom: -104, halfWidth: 24 },
   { top: -182, bottom: -138, halfWidth: 14 },
 ];
+// The small pine's, shared with the small snowy pine.
+export const SMALL_PINE_TIERS = [
+  { top: -56, bottom: -14, halfWidth: 22 },
+  { top: -72, bottom: -40, halfWidth: 16 },
+  { top: -86, bottom: -60, halfWidth: 10 },
+];
 
 // How far a squirrel looks for a tree, and how far it traces the ground either
 // side, in world units; the ground is traced every SQUIRREL_STEP units.

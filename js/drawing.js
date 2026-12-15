@@ -118,6 +118,7 @@ import {
   SQUIRREL_STEP_UP,
   SQUIRREL_LENGTH,
   PINE_TIERS,
+  SMALL_PINE_TIERS,
   squirrelDash,
   drawSquirrelSitting,
   drawSquirrelRunning,
@@ -217,6 +218,8 @@ import {
   drawPineDrift,
   drawPineSnow,
   drawPineSnowCap,
+  drawSmallPineDrift,
+  drawSmallPineSnowCap,
   drawPylon,
   drawPylonFooting,
   drawSnowman,
@@ -451,6 +454,33 @@ import {
   toadstoolKind,
 } from "./woods-props.js";
 import {
+  BENT_TREE_BOUNDS,
+  GOAT_BOUNDS,
+  GOAT_HEIGHT,
+  GOAT_LEAP_HEIGHT,
+  GOAT_RANGE,
+  GOAT_STEP,
+  GOAT_STEP_UP,
+  PISTE_POLE_BOUNDS,
+  SNOWDRIFTS,
+  SNOW_CRAG_BOUNDS,
+  SNOW_ROCK_BOUNDS,
+  drawBentTree,
+  drawBentTreeFoot,
+  drawGoat,
+  drawGoatLegs,
+  drawPistePole,
+  drawSnowCrag,
+  drawSnowRock,
+  drawSnowdrift,
+  goatFlee,
+  goatPhase,
+  goatPose,
+  goatStance,
+  snowdriftCrest,
+  spindrift,
+} from "./alpine-props.js";
+import {
   BALL_RADIUS,
   BUNTING,
   CRAB_HEIGHT,
@@ -501,6 +531,8 @@ const GROUND_ALIGNED_PROP_SPANS = {
   driftwood: [-30, 30],
   "fallen-log": [-48, 48],
   "log-pile": [-40, 40],
+  "snow-rock": [-28, 28],
+  "snow-crag": [-28, 28],
   shipwreck: [-90, 90],
   "tyre-wall": [-44, 44],
   "hay-bales": [-34, 34],
@@ -1533,7 +1565,7 @@ const CAVE_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "dungeon-bars", "m
 // that wander, fly or shimmer, and the ski lift, whose chair hangs plumb, and
 // moss, which lies along whatever surface it finds. Other wall props and
 // graffiti turn about their anchor.
-const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "deer", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "flock", "geese", "heat-haze", "ski-lift", "smoke", "moss"]);
+const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "deer", "goat", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "flock", "geese", "heat-haze", "ski-lift", "smoke", "moss"]);
 export const canRotate = (type) =>
   !CAVE_FITTED_PROPS.has(type) &&
   !WATER_PROPS.has(type) &&
@@ -1571,6 +1603,7 @@ export function propWallFit(trail, prop) {
   if (prop.type === "corgi") return corgiFit(trail, prop);
   if (prop.type === "rabbit") return rabbitFit(trail, prop);
   if (prop.type === "deer") return deerFit(trail, prop);
+  if (prop.type === "goat") return goatFit(trail, prop);
   if (prop.type === "crab") return crabFit(trail, prop);
   if (prop.type === "tumbleweed") return tumbleweedFit(trail, prop);
   // A vulture with no y of its own circles high over the ground.
@@ -1881,6 +1914,8 @@ const corgiFit = (trail, prop) => walkFit(trail, prop, CORGI_STEP, CORGI_RANGE, 
 const rabbitFit = (trail, prop) => walkFit(trail, prop, RABBIT_STEP, RABBIT_RANGE, RABBIT_STEP_UP);
 /** The ground a deer can bound along (see woods-props.js). */
 const deerFit = (trail, prop) => walkFit(trail, prop, DEER_STEP, DEER_RANGE, DEER_STEP_UP);
+/** The ground a goat can leap along (see alpine-props.js). */
+const goatFit = (trail, prop) => walkFit(trail, prop, GOAT_STEP, GOAT_RANGE, GOAT_STEP_UP);
 
 /**
  * Where a rabbit has hopped to at `time`, for startling it: its world `x` and
@@ -1909,7 +1944,7 @@ export function crabPropAt(trail, prop, time) {
 
 // Trees a squirrel hides in, with how far above the base the leaves start to
 // cover the trunk; it climbs on until it is out of sight above that line.
-export const SQUIRREL_TREES = { tree: -90, pine: -28, "snow-pine": -28, birch: -104, sapling: -46, "pine-small": -16 };
+export const SQUIRREL_TREES = { tree: -90, pine: -28, "snow-pine": -28, birch: -104, sapling: -46, "pine-small": -16, "snow-pine-small": -16 };
 const squirrelFits = new WeakMap();
 
 /**
@@ -2019,9 +2054,9 @@ export function propSpan(type, fit) {
     const top = RABBIT_HEIGHT + RABBIT_BOUND_HEIGHT + 4;
     return [Math.max(0, -Math.min(...ground)) + top, Math.max(0, ...ground) + 4];
   }
-  if (type === "deer") {
+  if (type === "deer" || type === "goat") {
     const ground = [...(fit?.left ?? [0]), ...(fit?.right ?? [0])];
-    const top = DEER_HEIGHT + DEER_BOUND_HEIGHT + 4;
+    const top = (type === "deer" ? DEER_HEIGHT + DEER_BOUND_HEIGHT : GOAT_HEIGHT + GOAT_LEAP_HEIGHT) + 4;
     return [Math.max(0, -Math.min(...ground)) + top, Math.max(0, ...ground) + 4];
   }
   if (type === "crab") {
@@ -4518,20 +4553,26 @@ function drawSnowPineCanopy(tools, sway = 0) {
   drawPineSnowCap(movedTools(tools, shift(-185)));
 }
 
-function drawSmallPineCanopy(tools, sway = 0) {
-  const { pixelRect } = tools;
-  // Upper trunk, hidden behind the boughs.
+// The small pine's upper trunk, hidden behind the boughs.
+function drawSmallPineTrunk({ pixelRect }) {
   pixelRect(-4, -60, 4, SMALL_PINE_CANOPY_BOTTOM + 60, "#66543f", 2);
   pixelRect(0, -60, 2, SMALL_PINE_CANOPY_BOTTOM + 60, "#856d4f", 2);
   pixelRect(2, -60, 2, SMALL_PINE_CANOPY_BOTTOM + 60, "#aa8a60", 2);
-  drawBentTiers(tools, [
-    { top: -56, bottom: -14, halfWidth: 22 },
-    { top: -72, bottom: -40, halfWidth: 16 },
-    { top: -86, bottom: -60, halfWidth: 10 },
-  ], sway, SMALL_PINE_CANOPY_BOTTOM, -88);
+}
+
+function drawSmallPineCanopy(tools, sway = 0) {
+  drawSmallPineTrunk(tools);
+  drawBentTiers(tools, SMALL_PINE_TIERS, sway, SMALL_PINE_CANOPY_BOTTOM, -88);
   // Highlight on the leader.
   const { shift } = bentTools(tools, sway, SMALL_PINE_CANOPY_BOTTOM, -88);
-  pixelRect(shift(-82), -84, 2, 4, "#618b66", 2);
+  tools.pixelRect(shift(-82), -84, 2, 4, "#618b66", 2);
+}
+
+function drawSmallSnowPineCanopy(tools, sway = 0) {
+  drawSmallPineTrunk(tools);
+  drawBentTiers(tools, SMALL_PINE_TIERS, sway, SMALL_PINE_CANOPY_BOTTOM, -90, drawPineSnow);
+  const { shift } = bentTools(tools, sway, SMALL_PINE_CANOPY_BOTTOM, -90);
+  drawSmallPineSnowCap(movedTools(tools, shift(-88)));
 }
 
 function drawSmallCactusBody(tools) {
@@ -5011,6 +5052,10 @@ const CANOPY_SPRITES = {
     bounds: [-28, -88, 28, SMALL_PINE_CANOPY_BOTTOM],
     draw: drawSmallPineCanopy,
   },
+  "snow-pine-small": {
+    bounds: [-30, -90, 30, SMALL_PINE_CANOPY_BOTTOM],
+    draw: drawSmallSnowPineCanopy,
+  },
   "cactus-small": {
     bounds: [-8, -56, 8, SMALL_CACTUS_BOTTOM],
     draw: drawSmallCactusBody,
@@ -5044,6 +5089,9 @@ const CANOPY_SPRITES = {
   driftwood: { bounds: DRIFTWOOD_BOUNDS, draw: drawDriftwood },
   "fallen-log": { bounds: FALLEN_LOG_BOUNDS, draw: drawFallenLog },
   "log-pile": { bounds: LOG_PILE_BOUNDS, draw: drawLogPile },
+  "snow-rock": { bounds: SNOW_ROCK_BOUNDS, draw: drawSnowRock },
+  "snow-crag": { bounds: SNOW_CRAG_BOUNDS, draw: drawSnowCrag },
+  "bent-tree": { bounds: BENT_TREE_BOUNDS, draw: drawBentTree },
   shipwreck: { bounds: SHIPWRECK_BOUNDS, draw: drawShipwreck },
   "water-tower": { bounds: [-38, -178, 40, TOWER_BODY_BOTTOM], draw: drawWaterTower },
   windmill: { bounds: [-62, -172, 24, WINDMILL_BODY_BOTTOM], draw: drawWindmillTower },
@@ -5159,12 +5207,20 @@ function frondSprite(index, size, lean) {
   return sprite;
 }
 
-const deerSprites = new Map();
+// The deer and the goat: standing, their legs are drawn live, down to the
+// ground. See woods-props.js and alpine-props.js.
+const HOOFED_PROPS = {
+  deer: { bounds: DEER_BOUNDS, draw: drawDeer, legs: drawDeerLegs, stance: deerStance, pose: deerPose, phase: deerPhase, flee: deerFlee },
+  goat: { bounds: GOAT_BOUNDS, draw: drawGoat, legs: drawGoatLegs, stance: goatStance, pose: goatPose, phase: goatPhase, flee: goatFlee },
+};
+const hoofedSprites = new Map();
 
-/** The cached sprite of a deer in `pose` (see drawDeer). */
-function deerSprite(pose) {
-  if (!deerSprites.has(pose)) deerSprites.set(pose, paintSprite(DEER_BOUNDS, (tools) => drawDeer(tools, pose)));
-  return deerSprites.get(pose);
+/** The cached sprite of a deer or goat in `pose`. */
+function hoofedSprite(type, pose) {
+  const key = `${type}:${pose}`;
+  const { bounds, draw } = HOOFED_PROPS[type];
+  if (!hoofedSprites.has(key)) hoofedSprites.set(key, paintSprite(bounds, (tools) => draw(tools, pose)));
+  return hoofedSprites.get(key);
 }
 
 // A sign reading "GO" (or a "start" prop) is drawn as the start pennant.
@@ -5201,6 +5257,7 @@ const PROP_EXTENTS = {
   "palm-small": PALM_BOUNDS["palm-small"],
   sapling: [-32, -78, 32],
   "pine-small": [-28, -90, 28],
+  "snow-pine-small": [-30, -92, 30],
   pebbles: [-14, -12, 14],
   crystal: [-16, -42, 16],
   // The pennant flies downwind, either way.
@@ -5231,6 +5288,7 @@ const PROP_EXTENTS = {
   squirrel: [-16, -32, 14],
   corgi: [CORGI_BOUNDS[0] - 2, CORGI_BOUNDS[1] - 4, CORGI_BOUNDS[2] + 2],
   deer: DEER_BOUNDS.slice(0, 3),
+  goat: GOAT_BOUNDS.slice(0, 3),
   rabbit: [RABBIT_BOUNDS[0] - 2, RABBIT_BOUNDS[1] - 4, RABBIT_BOUNDS[2] + 2],
   graffiti: [GRAFFITI_BOUNDS[0], GRAFFITI_BOUNDS[1], GRAFFITI_BOUNDS[2]],
   ivy: [-24, -IVY.max - 10, 24],
@@ -5264,6 +5322,13 @@ const PROP_EXTENTS = {
   driftwood: [DRIFTWOOD_BOUNDS[0], DRIFTWOOD_BOUNDS[1], DRIFTWOOD_BOUNDS[2]],
   "fallen-log": FALLEN_LOG_BOUNDS.slice(0, 3),
   "log-pile": LOG_PILE_BOUNDS.slice(0, 3),
+  "snow-rock": SNOW_ROCK_BOUNDS.slice(0, 3),
+  "snow-crag": SNOW_CRAG_BOUNDS.slice(0, 3),
+  // Room for the snow streaming off the crest, whichever way the wind blows.
+  snowdrift: [-SNOWDRIFTS.snowdrift.width / 2, -SNOWDRIFTS.snowdrift.height - 12, SNOWDRIFTS.snowdrift.width / 2],
+  "snowdrift-small": [-SNOWDRIFTS["snowdrift-small"].width / 2, -SNOWDRIFTS["snowdrift-small"].height - 10, SNOWDRIFTS["snowdrift-small"].width / 2],
+  "bent-tree": [-28, BENT_TREE_BOUNDS[1], BENT_TREE_BOUNDS[2]],
+  "piste-pole": PISTE_POLE_BOUNDS,
   // It scuttles and is bowled about either side of its anchor.
   crab: [-CRAB_RANGE - 14, -CRAB_HEIGHT * 3, CRAB_RANGE + 14],
   // The flags swing out a little past the poles in a gale.
@@ -5427,6 +5492,8 @@ function propBounds(type, angle, groundOffset, text, flip = false) {
   if (type === "driftwood") bottom = Math.max(bottom, DRIFTWOOD_BOUNDS[3]);
   if (type === "fallen-log") bottom = Math.max(bottom, FALLEN_LOG_BOUNDS[3]);
   if (type === "log-pile") bottom = Math.max(bottom, LOG_PILE_BOUNDS[3]);
+  if (type === "snow-rock") bottom = Math.max(bottom, SNOW_ROCK_BOUNDS[3]);
+  if (type === "snow-crag") bottom = Math.max(bottom, SNOW_CRAG_BOUNDS[3]);
   if (type === "shipwreck") bottom = Math.max(bottom, SHIPWRECK_BOUNDS[3]);
   if (type === "vulture") bottom = Math.max(bottom, VULTURE_ORBIT.y + 12);
   if (type === "geese") bottom = Math.max(bottom, GEESE_SPAN.side);
@@ -6896,7 +6963,7 @@ export function createGameArt(ctx) {
       });
     } else if (type === "toadstools") {
       drawToadstools({ pixelRect }, toadstoolKind(x), groundOffset);
-    } else if (type === "sapling" || type === "pine-small") {
+    } else if (type === "sapling" || type === "pine-small" || type === "snow-pine-small") {
       // Young trees: cached crown bent by the wind, thin trunk whose base
       // follows the slope.
       drawSwayingCanopy(type, windSwayOf(scene, x));
@@ -6907,6 +6974,7 @@ export function createGameArt(ctx) {
       rectDownTo(-4, trunkTop, 4, "#66543f", 2, groundOffset);
       rectDownTo(0, trunkTop, 2, "#856d4f", 2, groundOffset);
       rectDownTo(2, trunkTop, 2, "#aa8a60", 2, groundOffset);
+      if (type === "snow-pine-small") drawSmallPineDrift({ pixelRect }, groundOffset);
     } else if (type === "cactus-small") {
       drawCanopy(type);
       // Lower stem continues the same ribs down to the ground.
@@ -7306,7 +7374,7 @@ export function createGameArt(ctx) {
         const time = scene.time || 0;
         drawSquirrelSitting(tools, time > 0 && (time + propNoise(x, 2) * 9) % 5 < 1.2);
       }
-    } else if (type === "skull" || type === "car-wreck" || type === "driftwood" || type === "shipwreck" || type === "fallen-log" || type === "log-pile") {
+    } else if (type === "skull" || type === "car-wreck" || type === "driftwood" || type === "shipwreck" || type === "fallen-log" || type === "log-pile" || type === "snow-rock" || type === "snow-crag") {
       drawCanopy(type);
     } else if (type === "tumbleweed") {
       // Blown along downwind, turning the way it rolls.
@@ -7344,40 +7412,57 @@ export function createGameArt(ctx) {
       ctx.translate(snap(hop.dx), snap(hop.dy));
       ctx.scale(hop.dir, 1);
       drawRabbit({ pixelRect }, hop.pose, wall?.material === "snow");
-    } else if (type === "deer") {
-      // Grazes where it was placed and looks up at a rider nearby; startled,
-      // it bounds off in world directions, whichever way it was facing.
+    } else if (type === "deer" || type === "goat") {
+      // Stands where it was placed and looks at a rider nearby; startled, it
+      // bounds off in world directions, whichever way it was facing.
       if (mirrored) ctx.scale(-1, 1);
       const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
+      const animal = HOOFED_PROPS[type];
       const flight = scene.flight;
+      const facing = mirrored ? -1 : 1;
       const known = Number.isFinite(scene.riderX) && Number.isFinite(scene.riderY);
-      const deer = flight
-        ? deerFlee(wall, flight.dir, flight.age)
+      const at = flight
+        ? animal.flee(wall, flight.dir, flight.age)
         : {
-            dx: 0, dy: 0, dir: mirrored ? -1 : 1, alpha: 1, hidden: false,
-            pose: deerPose(scene.time || 0, deerPhase(x), known ? scene.riderX - x : null, known ? scene.riderY - y : null),
+            dx: 0, dy: 0, dir: facing, alpha: 1, hidden: false,
+            pose: animal.pose(scene.time || 0, animal.phase(x), known ? (scene.riderX - x) * facing : null, known ? scene.riderY - y : null),
           };
-      if (deer.hidden) {
+      if (at.hidden) {
         ctx.restore();
         return;
       }
-      ctx.globalAlpha *= deer.alpha;
-      const sprite = deerSprite(deer.pose);
-      ctx.translate(snap(deer.dx), 0);
-      ctx.scale(deer.dir, 1);
-      if (deer.pose === "gather" || deer.pose === "bound") {
-        ctx.translate(0, snap(deer.dy));
+      ctx.globalAlpha *= at.alpha;
+      const sprite = hoofedSprite(type, at.pose);
+      ctx.translate(snap(at.dx), 0);
+      ctx.scale(at.dir, 1);
+      if (at.pose === "gather" || at.pose === "bound") {
+        ctx.translate(0, snap(at.dy));
         drawSprite(sprite);
       } else {
         // Standing, each hoof is on the ground under it.
-        const groundAt = (lx) => corgiGround(wall, deer.dx + lx * deer.dir);
-        const stance = deerStance(groundAt);
-        drawDeerLegs({ pixelRect }, groundAt, stance, true);
+        const groundAt = (lx) => corgiGround(wall, at.dx + lx * at.dir);
+        const stance = animal.stance(groundAt);
+        animal.legs({ pixelRect }, groundAt, stance, true);
         ctx.translate(0, stance);
         drawSprite(sprite);
         ctx.translate(0, -stance);
-        drawDeerLegs({ pixelRect }, groundAt, stance, false);
+        animal.legs({ pixelRect }, groundAt, stance, false);
       }
+    } else if (type === "snowdrift" || type === "snowdrift-small") {
+      // It lies the way the wind blows, with snow streaming off its crest.
+      const { wind, downwind } = propWind(scene);
+      ctx.scale(downwind, 1);
+      const along = (localX) => groundOffset(localX * downwind);
+      drawSnowdrift({ pixelRect }, type, along);
+      const crest = snowdriftCrest(type);
+      const top = Math.round(along(crest) / ART_PIXEL) * ART_PIXEL - SNOWDRIFTS[type].height;
+      for (const streak of spindrift(type, scene.time || 0, wind, propNoise(x, 74)))
+        pixelRect(Math.round(crest / ART_PIXEL) * ART_PIXEL + streak.x, top + streak.y, streak.length, 2, SNOW.light, 2);
+    } else if (type === "bent-tree") {
+      drawCanopy(type);
+      drawBentTreeFoot({ pixelRect }, groundOffset);
+    } else if (type === "piste-pole") {
+      drawPistePole({ pixelRect }, groundOffset);
     } else if (type === "crab") {
       // Scuttles about; startled, it digs in, unless a wheel bowls it over
       // first (scene.flight.knocked), when it tumbles onto its back.

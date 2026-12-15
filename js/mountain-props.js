@@ -49,7 +49,7 @@ function downTo(pixelRect, x, top, width, color, groundOffset) {
 }
 
 /** A low drift of snow heaped against something, seated on the ground. */
-function drift(pixelRect, left, width, height, groundOffset) {
+export function drift(pixelRect, left, width, height, groundOffset) {
   for (let column = 0; column < width; column += 2) {
     const t = (column + 1) / width;
     // Rounded mound, a little steeper on the right.
@@ -406,7 +406,7 @@ export function drawPineSnow({ pixelRect }, { top, bottom, halfWidth }) {
   pixelRect(tipHalf - 2, tip, 4, 2, SNOW.light, 2);
 }
 
-/** A snowcap on the leader. */
+/** A snowcap on the big pine's leader. */
 export function drawPineSnowCap({ pixelRect }) {
   pixelRect(-2, -186, 4, 2, SNOW.base, 2);
   pixelRect(0, -186, 2, 2, SNOW.light, 2);
@@ -414,10 +414,23 @@ export function drawPineSnowCap({ pixelRect }) {
   pixelRect(-4, -184, 2, 2, SNOW.shade, 2);
 }
 
-/** The drift around the pine's trunk, seated on the ground. */
+/** A snowcap on the small pine's leader. */
+export function drawSmallPineSnowCap({ pixelRect }) {
+  pixelRect(-2, -90, 4, 4, SNOW.base, 2);
+  pixelRect(0, -90, 2, 2, SNOW.light, 2);
+  pixelRect(-4, -88, 2, 2, SNOW.shade, 2);
+}
+
+/** The drift around the big pine's trunk, seated on the ground. */
 export function drawPineDrift({ pixelRect }, groundOffset) {
   drift(pixelRect, -22, 16, 6, groundOffset);
   drift(pixelRect, 4, 20, 8, groundOffset);
+}
+
+/** The drift around the small pine's trunk. */
+export function drawSmallPineDrift({ pixelRect }, groundOffset) {
+  drift(pixelRect, -16, 12, 6, groundOffset);
+  drift(pixelRect, 2, 16, 6, groundOffset);
 }
 
 // How close to a pine a hard landing must be to knock its snow down, across

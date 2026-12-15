@@ -95,6 +95,7 @@ import {
 } from "./corgi-props.js";
 import { RABBIT_FLEE, RABBIT_RANGE } from "./rabbit-props.js";
 import { BIRCH_TOP, DEER_FLEE, DEER_RANGE } from "./woods-props.js";
+import { BENT_TREE_BOUNDS, GOAT_FLEE, GOAT_RANGE } from "./alpine-props.js";
 import { BALL_RADIUS, BUNTING, CRAB_FLEE, CRAB_RANGE, ballStart, ballStep, crabRunOver } from "./coast-props.js";
 import { crackLines, glassPane } from "./glass.js";
 
@@ -135,6 +136,11 @@ const SCENERY_SHADOWS = {
   windmill: { width: 24, alpha: 0.14, thickness: 3, lift: 60 },
   cairn: { width: 14, alpha: 0.13, thickness: 3, lift: 14 },
   "ski-lift": { width: 14, alpha: 0.14, thickness: 3, lift: 60 },
+  "snow-pine-small": { width: 9, alpha: 0.15, thickness: 3, lift: 22 },
+  "snow-rock": { width: 36, alpha: 0.15, thickness: 3, lift: 18 },
+  "snow-crag": { width: 34, alpha: 0.15, thickness: 3, lift: 30 },
+  "bent-tree": { width: 12, alpha: 0.14, thickness: 3, lift: 30 },
+  "piste-pole": { width: 4, alpha: 0.13, thickness: 3, lift: 26 },
   "snow-pine": { width: 16, alpha: 0.15, thickness: 3, lift: 38 },
   hut: { width: 48, alpha: 0.15, thickness: 3, lift: 30 },
   snowman: { width: 16, alpha: 0.13, thickness: 3, lift: 20 },
@@ -215,6 +221,8 @@ const PROP_RISE = {
   cairn: 46,
   "ski-lift": -CABLE_TOP + 4,
   "snow-pine": 192,
+  "snow-pine-small": 94,
+  "bent-tree": -BENT_TREE_BOUNDS[1] + 4,
   hut: -HUT_CHIMNEY.y + 86,
   snowman: 80,
   "camera-tower": 154,
@@ -260,6 +268,9 @@ const PROP_REACH = {
   corgi: CORGI_RANGE + 40,
   rabbit: RABBIT_RANGE + 40,
   deer: DEER_RANGE + 60,
+  goat: GOAT_RANGE + 50,
+  snowdrift: 84,
+  "bent-tree": BENT_TREE_BOUNDS[2] + 4,
   "fallen-log": 80,
   crab: CRAB_RANGE + 20,
   bunting: BUNTING.half + 10,
@@ -286,10 +297,11 @@ const PROP_REACH = {
   "wind-turbine": TURBINE.blade + 8,
 };
 // Perched birds, flocks and ducks take off, roosting bats scatter, fish dart
-// off, rabbits and deer bound away, crabs dig in and squirrels run for a tree when the
-// rider comes within `x` and `y` of them; they are gone `flight` seconds later
-// (a squirrel as soon as it has hidden, a crab once it has buried itself), or,
-// for the birds and ducks, which fly on along FLIGHT_PATHS, once out of view.
+// off, rabbits, deer and goats bound away, crabs dig in and squirrels run for
+// a tree when the rider comes within `x` and `y` of them; they are gone
+// `flight` seconds later (a squirrel as soon as it has hidden, a crab once it
+// has buried itself), or, for the birds and ducks, which fly on along
+// FLIGHT_PATHS, once out of view.
 // Geese set off the same way, but fly in from the edge of the view. A flock
 // looks `lead` seconds ahead as well: a rider closing fast startles it that
 // much further out, so it is up before the bike gets there.
@@ -305,6 +317,7 @@ const STARTLE = {
   squirrel: { x: 140, y: 120, flight: SQUIRREL_HIDE_MAX },
   rabbit: { x: 130, y: 110, flight: RABBIT_FLEE },
   deer: { x: 190, y: 150, flight: DEER_FLEE },
+  goat: { x: 170, y: 150, flight: GOAT_FLEE },
   crab: { x: 70, y: 50, flight: CRAB_FLEE },
 };
 // The paths startled birds and ducks fly off along (see flyingOff).
@@ -682,7 +695,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     }
   }
 
-  // Perched birds, ducks, roosting bats, fish, rabbits, deer and squirrels take off,
+  // Perched birds, ducks, roosting bats, fish, rabbits, deer, goats and squirrels take off,
   // away from the rider (a squirrel to its tree), once the rider comes close,
   // and crabs dig in, unless a wheel gets to one first and bowls it over.
   // Purely visual: nothing here feeds back into the simulation.

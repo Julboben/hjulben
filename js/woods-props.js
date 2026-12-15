@@ -15,6 +15,7 @@
 // render.js startles it like the other animals (see STARTLE there). Decoration
 // only: nothing here touches the simulation, and all of it is still at time 0.
 
+import { cellSheet } from "./cell-sheet.js";
 import { CORGI_STEP, corgiGround, corgiReach } from "./corgi-props.js";
 import { desertNoise } from "./desert-props.js";
 import { hopAt } from "./rabbit-props.js";
@@ -24,53 +25,6 @@ const MOSS = { dark: "#477158", base: "#58784d", light: "#729257", tip: "#86a56a
 
 const snap = (value) => Math.round(value / 2) * 2;
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
-
-/**
- * A sheet of 2-unit cells to paint shapes onto, each over the last, before
- * `flush` draws what is left showing. For art drawn once into a sprite.
- */
-function cellSheet() {
-  /** @type {Map<number, Map<number, string>>} */
-  const rows = new Map();
-  const put = (x, y, color) => {
-    const row = snap(y);
-    if (!rows.has(row)) rows.set(row, new Map());
-    rows.get(row)?.set(snap(x), color);
-  };
-  return {
-    put,
-    /** Fills a polygon; `color` is a colour, or picks one from a cell's middle. */
-    poly(points, color) {
-      const xs = points.map(([x]) => x);
-      const ys = points.map(([, y]) => y);
-      for (let y = snap(Math.min(...ys)) - 2; y <= Math.max(...ys); y += 2)
-        for (let x = snap(Math.min(...xs)) - 2; x <= Math.max(...xs); x += 2) {
-          const cx = x + 1;
-          const cy = y + 1;
-          let inside = false;
-          points.forEach(([ax, ay], i) => {
-            const [bx, by] = points[(i || points.length) - 1];
-            if (ay > cy !== by > cy && cx < ((bx - ax) * (cy - ay)) / (by - ay) + ax) inside = !inside;
-          });
-          if (inside) put(x, y, typeof color === "function" ? color(cx, cy) : color);
-        }
-    },
-    /** A line through `points`, `width` wide to the right of them. */
-    line(points, color, width = 2) {
-      for (let i = 1; i < points.length; i++) {
-        const [ax, ay] = points[i - 1];
-        const [bx, by] = points[i];
-        const steps = Math.max(1, Math.ceil(Math.max(Math.abs(bx - ax), Math.abs(by - ay)) / 2));
-        for (let k = 0; k <= steps; k++)
-          for (let across = 0; across < width; across += 2)
-            put(ax + ((bx - ax) * k) / steps + across, ay + ((by - ay) * k) / steps, color);
-      }
-    },
-    flush({ pixelRect }) {
-      for (const [y, row] of rows) for (const [x, color] of row) pixelRect(x, y, 2, 2, color, 2);
-    },
-  };
-}
 
 // --------------------------------------------------------------------- birch
 
@@ -420,15 +374,12 @@ const DEER_SPELL = 9;
 const DEER_LOOK = 2.6;
 // How long its head takes halfway up or down.
 const DEER_NOD = 0.14;
-// Startled, it freezes for a moment, then bounds off.
-const DEER_FREEZE = 0.12;
-/** A fleeing bound: how far it goes, how long it takes and how high it rises. */
+/** A fleeing bound: how far it goes and how high it rises. */
 export const DEER_BOUND = 100;
-const DEER_BOUND_TIME = 0.4;
 export const DEER_BOUND_HEIGHT = 26;
-/** Seconds after it is startled until it is gone; it fades out over the last part. */
+/** Seconds after it is startled until it is gone. */
 export const DEER_FLEE = 1.8;
-const DEER_FADE = 0.7;
+const DEER_FLIGHT = { freeze: 0.12, length: DEER_BOUND, time: 0.4, height: DEER_BOUND_HEIGHT, gone: DEER_FLEE, fade: 0.7 };
 
 /**
  * The pose of a deer nobody has startled at `time`: "graze", "alert" with its
@@ -449,26 +400,32 @@ export function deerPose(time, phase, riderDx = null, riderDy = null) {
 }
 
 /**
- * Where a deer startled `age` seconds ago is: bounding along the ground traced
- * in `fit`, in `dir` (away from the rider), until a wall or a drop stops it.
- * Returns its offset `dx`, its height `dy` (relative to the anchor), the way it
- * faces (`dir`), its `pose` ("gather" as it takes off and lands, "bound" in the
- * air), how opaque it is (`alpha`) and whether it has gone (`hidden`).
+ * Where an animal startled `age` seconds ago is: bounding along the ground
+ * traced in `fit`, in `dir` (away from the rider), until a wall or a drop stops
+ * it. The goat leaps away like this too (see alpine-props.js). Its `flight` is
+ * how long it `freeze`s first, each bound's `length`, `time` and `height`, when
+ * it is `gone` and how long it takes to `fade`. Returns its offset `dx`, its
+ * height `dy` (relative to the anchor), the way it faces (`dir`), its `pose`
+ * ("gather" as it takes off and lands, "bound" in the air), how opaque it is
+ * (`alpha`) and whether it has gone (`hidden`).
  */
-export function deerFlee(fit, dir, age) {
+export function boundAway(fit, dir, age, flight) {
   const reach = corgiReach(fit);
   const room = dir < 0 ? -reach.min : reach.max;
-  const bounds = Math.max(0, age - DEER_FREEZE) / DEER_BOUND_TIME;
+  const bounds = Math.max(0, age - flight.freeze) / flight.time;
   const count = Math.floor(bounds);
-  const from = dir * Math.min(room, count * DEER_BOUND);
-  const to = dir * Math.min(room, (count + 1) * DEER_BOUND);
-  const alpha = clamp((DEER_FLEE - age) / DEER_FADE, 0, 1);
-  const hidden = age >= DEER_FLEE;
+  const from = dir * Math.min(room, count * flight.length);
+  const to = dir * Math.min(room, (count + 1) * flight.length);
+  const alpha = clamp((flight.gone - age) / flight.fade, 0, 1);
+  const hidden = age >= flight.gone;
   // Frozen still, or cornered, it stands with its head up.
-  if (age < DEER_FREEZE || from === to) return { dx: from, dy: corgiGround(fit, from), dir, pose: "alert", alpha, hidden };
-  const hop = hopAt(fit, from, to, bounds - count, DEER_BOUND_HEIGHT);
+  if (age < flight.freeze || from === to) return { dx: from, dy: corgiGround(fit, from), dir, pose: "alert", alpha, hidden };
+  const hop = hopAt(fit, from, to, bounds - count, flight.height);
   return { dx: hop.dx, dy: hop.dy, dir, pose: hop.pose === "stretch" ? "bound" : "gather", alpha, hidden };
 }
+
+/** Where a deer startled `age` seconds ago is: see boundAway. */
+export const deerFlee = (fit, dir, age) => boundAway(fit, dir, age, DEER_FLIGHT);
 
 const DEER = {
   deep: "#5f3d28", dark: "#7d5033", base: "#a56c43", light: "#c48a58", tip: "#dba671",
@@ -591,11 +548,11 @@ export function drawDeer(tools, pose) {
 export const deerStance = (groundAt) => snap((groundAt(-18) + groundAt(12)) / 2);
 
 /**
- * A standing deer's `far` or near legs, from its body, moved by `stance` (see
- * deerStance), down to the ground under each hoof.
+ * A standing animal's `far` or near `legs` in the colours of its `coat`, from
+ * its body, moved by `stance`, down to the ground under each hoof.
  */
-export function drawDeerLegs({ pixelRect }, groundAt, stance, far) {
-  for (const leg of STANDING_LEGS) {
+export function drawStandingLegs({ pixelRect }, legs, coat, groundAt, stance, far) {
+  for (const leg of legs) {
     if (leg.far !== far) continue;
     const [hipX, hipY] = leg.hip;
     const [hockX, hockY] = leg.hock;
@@ -606,11 +563,14 @@ export function drawDeerLegs({ pixelRect }, groundAt, stance, far) {
       const t = thigh ? (y - stance - hipY) / (hockY - hipY) : (y - stance - hockY) / (ground - stance - hockY);
       const x = snap(thigh ? hipX + (hockX - hipX) * t : hockX + (leg.hoof - hockX) * t);
       const width = thigh ? 6 : 4;
-      if (y >= ground - 2) pixelRect(x, y, 4, 2, DEER.hoof, 2);
+      if (y >= ground - 2) pixelRect(x, y, 4, 2, coat.hoof, 2);
       else {
-        pixelRect(x, y, width, 2, far ? DEER.deep : DEER.dark, 2);
-        if (!far) pixelRect(x + 2, y, width - 2, 2, DEER.base, 2);
+        pixelRect(x, y, width, 2, far ? coat.deep : coat.dark, 2);
+        if (!far) pixelRect(x + 2, y, width - 2, 2, coat.base, 2);
       }
     }
   }
 }
+
+/** A standing deer's `far` or near legs, its body moved by `stance` (see deerStance). */
+export const drawDeerLegs = (tools, groundAt, stance, far) => drawStandingLegs(tools, STANDING_LEGS, DEER, groundAt, stance, far);
