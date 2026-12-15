@@ -2,7 +2,7 @@
 // at any time of day, and ground stays bright by day but darkens with depth
 // at night.
 import assert from 'node:assert/strict';
-import { rectangle, blockTrail } from './lib/terrain-fixtures.mjs';
+import { polygonBlock, rectangle, blockTrail } from './lib/terrain-fixtures.mjs';
 
 const { NOON_LIGHT, bakeLightField, bakeSunShafts, daylightField, lightFieldAt, lightFieldBlend, lightReach } = await import('../js/light-field.js');
 const { backWallShade } = await import('../js/terrain-render.js');
@@ -216,6 +216,25 @@ check('light stops at the ground', Math.abs(lightReach(noon, 200, 250, 0, 1, 200
 check('light through open air goes its full length', lightReach(noon, 200, 250, 0, -1, 200, 12) === 200);
 check('light is blocked by a wall', lightReach(noon, 900, 260, 1, 0, 300, 12) < 120, lightReach(noon, 900, 260, 1, 0, 300, 12));
 check('a light just inside rock still shines out', lightReach(noon, 200, 306, 0, -1, 100, 12) === 100);
+
+// On a slope, light and shadow follow the terrain rather than the field's
+// texels, however coarse they are: the same depth of rock hides as much light
+// all along it, and light from straight above stops at its surface.
+{
+  const surface = (x) => 300 + x * 0.22;
+  const slope = blockTrail([polygonBlock([[0, surface(0)], [1000, surface(1000)], [1000, 900], [0, 900]], 'stone', 'slope')]);
+  for (const unit of [4, 8]) {
+    const field = bakeLightField(slope, NIGHT, unit);
+    const covers = [], misses = [];
+    for (let x = 200; x <= 800; x += 3) {
+      covers.push(lightFieldBlend({ ...field, light: field.cover }, x, surface(x) + 4));
+      misses.push(Math.abs(lightReach(field, x, 250, 0, 1, 400, 0) - (surface(x) - 250)));
+    }
+    const spread = Math.max(...covers) - Math.min(...covers);
+    check(`rock hides light evenly along a slope (${unit})`, spread < 0.2, spread);
+    check(`light stops at a slope's surface (${unit})`, Math.max(...misses) < 1, Math.max(...misses));
+  }
+}
 
 // A huge trail is baked coarser rather than with ever more texels.
 const wide = bakeLightField(blockTrail([rectangle(0, 300, 60000, 3000, 'grass', 'wide')]), NIGHT);

@@ -30,8 +30,14 @@ const MARGIN = { side: 64, above: 16, below: 160 };
 // Rock this close to air takes the air's light; deeper, the soaked sky light.
 const LIP = 10;
 const ROCK_BLEND = 16;
-// How deep into rock a moving light still reaches.
+// How deep into rock a moving light still reaches, and how much of that is
+// used up at the surface itself.
 const SKIN = 10;
+const SKIN_START = 2;
+// How much of a texel is rock is kept as a whole number from 0 up to this, and
+// the terrain's edge runs where it is half.
+const FULL_ROCK = 254;
+const HALF_ROCK = FULL_ROCK / 2;
 // Enclosed air smaller than this (world units²) is lit like the rock around
 // it, so window cut-outs and small hollows don't read as caves.
 const POCKET_AREA = 24_000;
@@ -76,8 +82,9 @@ function scratchArray(name, Type, length, fill) {
  * Bakes the light field for a trail. `soak` is how far sky light reaches down
  * through rock and `reach` how far it fades in sideways through air, both in
  * world units; `open` is the share of the sky air must see to be fully lit. Returns null for a trail without terrain blocks, else
- * { x, y, unit, width, height, light, cover }: `light` is 0…1 per texel, and
- * `cover` 0…1 is how much rock hides a moving light there.
+ * { x, y, unit, width, height, light, cover, rock }: `light` is 0…1 per texel,
+ * `cover` 0…1 is how much rock hides a moving light there, and `rock` is how
+ * much of the texel is rock, 0…FULL_ROCK.
  * @param {any} trail
  * @param {{ soak: number, reach: number, open?: number }} options
  */
@@ -95,7 +102,10 @@ export function bakeLightField(trail, { soak, reach, open = 0.35 }, unit = LIGHT
   }
   const size = width * height;
   const solid = scratchArray("solid", Uint8Array, size, 0);
-  // The terrain as it is, before gaps and pockets are filled, for shadows.
+  // How much of each texel is rock, before gaps and pockets are filled. It
+  // places the terrain's edge within a texel: told only which texels are rock,
+  // light and shadow along a slope would go in steps, plain to see on a coarse
+  // field.
   const rock = new Uint8Array(size);
   const dist = scratchArray("a", Float32Array, size, Infinity);
   const tops = scratchArray("tops", Float64Array, width, Infinity);
@@ -110,8 +120,7 @@ export function bakeLightField(trail, { soak, reach, open = 0.35 }, unit = LIGHT
     const surfaces = terrainSurfacesAt(trail, x + (c + 0.5) * unit);
     for (let s = 0; s < surfaces.length; s++) {
       if (!surfaces[s].entering) continue;
-      // Glass from top to bottom lets the light through, as if it were air.
-      if (isSeeThrough(surfaces[s].material) && isSeeThrough(surfaces[s + 1]?.material)) continue;
+      if (letsLightThrough(surfaces, s)) continue;
       const from = surfaces[s].y,
         to = s + 1 < surfaces.length ? surfaces[s + 1].y : Infinity;
       if (tops[c] === Infinity) tops[c] = from;
@@ -120,7 +129,7 @@ export function bakeLightField(trail, { soak, reach, open = 0.35 }, unit = LIGHT
       for (let r = r0; r <= r1; r++) solid[r * width + c] = 1;
     }
     for (let r = floorRow; r < height; r++) solid[r * width + c] = 1;
-    for (let r = 0, i = c; r < height; r++, i += width) rock[i] = solid[i];
+    measureRock(rock, trail, floorRow, x, y, unit, width, height, c);
     fillThinGaps(solid, width, height, c, Math.floor(THIN_GAP / unit));
     // Air above the column's topmost rock is open to the sky.
     const open = Math.min(height, Math.ceil((tops[c] - y) / unit - 0.5));
@@ -176,8 +185,9 @@ export function bakeLightField(trail, { soak, reach, open = 0.35 }, unit = LIGHT
     if (solid[i]) continue;
     const lit = Math.max(1 - smooth(dist[i] * sideFade), smooth(bounce[i]));
     light[i] = nearLight[i] = soaked[i] = lit;
-    near[i] = 0;
+    near[i] = Math.min(0, rock[i] / FULL_ROCK - 0.5);
   }
+  placeEdges(near, nearLight, rock, solid, light, width);
 
   // Rock: the nearest air's light, and the sky light soaking in through rock.
   const fade = unit / soak,
@@ -233,12 +243,52 @@ export function bakeLightField(trail, { soak, reach, open = 0.35 }, unit = LIGHT
   const cover = new Float32Array(size);
   for (let i = 0; i < size; i++) {
     if (!solid[i]) continue;
-    const depth = near[i] * unit;
+    const depth = near[i] * unit + SKIN_START;
     const edge = nearLight[i];
     light[i] = Math.max(0, Math.min(1, edge + (deep[i] - edge) * smooth((depth - LIP) / ROCK_BLEND)));
     cover[i] = near[i] === Infinity ? 1 : smooth(depth / SKIN);
   }
   return { x, y, unit, width, height, light, cover, rock };
+}
+
+// Whether the body entered at `surfaces[s]` is glass from top to bottom, which
+// light passes through as if it were air.
+const letsLightThrough = (surfaces, s) => isSeeThrough(surfaces[s].material) && isSeeThrough(surfaces[s + 1]?.material);
+
+// Measures how much of each texel in column `c` is rock, down two lines through
+// the column so that a steep face counts too. From `floorRow` down it all is.
+function measureRock(rock, trail, floorRow, x, y, unit, width, height, c) {
+  for (const across of [0.25, 0.75]) {
+    const surfaces = terrainSurfacesAt(trail, x + (c + across) * unit);
+    for (let s = 0; s < surfaces.length; s++) {
+      if (!surfaces[s].entering || letsLightThrough(surfaces, s)) continue;
+      const from = Math.max(0, (surfaces[s].y - y) / unit),
+        to = s + 1 < surfaces.length ? Math.min(height, (surfaces[s + 1].y - y) / unit) : height;
+      for (let r = Math.floor(from); r < to; r++) {
+        const inside = Math.min(to, r + 1) - Math.max(from, r);
+        rock[r * width + c] = Math.min(FULL_ROCK, rock[r * width + c] + Math.round(inside * HALF_ROCK));
+      }
+    }
+  }
+  for (let r = floorRow; r < height; r++) rock[r * width + c] = FULL_ROCK;
+}
+
+// Starts the rock texels the terrain's edge runs through at their own depth
+// below it, in texels, with the light of the air beside them.
+function placeEdges(near, nearLight, rock, solid, light, width) {
+  const size = near.length;
+  for (let i = 0; i < size; i++) {
+    if (!solid[i] || !rock[i] || rock[i] >= FULL_ROCK) continue;
+    const c = i % width;
+    let beside = -1;
+    if (c > 0 && !solid[i - 1]) beside = light[i - 1];
+    if (c < width - 1 && !solid[i + 1]) beside = Math.max(beside, light[i + 1]);
+    if (i >= width && !solid[i - width]) beside = Math.max(beside, light[i - width]);
+    if (i + width < size && !solid[i + width]) beside = Math.max(beside, light[i + width]);
+    if (beside < 0) continue;
+    near[i] = Math.max(0, rock[i] / FULL_ROCK - 0.5);
+    nearLight[i] = beside;
+  }
 }
 
 // The share of the sky (0…1) each air texel sees, over SKY_RAYS. Each ray is
@@ -397,7 +447,6 @@ function fillSmallPockets(solid, dist, width, limit) {
   }
 }
 
-/** The baked light (0…1) at a world point; open sky outside the field. */
 // A light at its source stays lit while buried in rock this deep, so lamps
 // set into a wall still shine out of it.
 const BURIED = 16;
@@ -409,20 +458,42 @@ const BURIED = 16;
  */
 export function lightReach(field, x, y, dx, dy, max, skin) {
   if (!field) return max;
-  const { rock, unit, width, height } = field;
-  const step = unit / 2;
-  let inAir = false;
+  const step = field.unit / 2;
+  let inAir = false,
+    before = 0;
   for (let d = 0; d < max; d += step) {
-    const c = Math.floor((x + dx * d - field.x) / unit),
-      r = Math.floor((y + dy * d - field.y) / unit);
-    const solid = c >= 0 && c < width && r >= 0 && rock[Math.min(r, height - 1) * width + c];
-    if (!solid) inAir = true;
-    else if (inAir) return Math.min(max, d + skin);
+    const rock = rockBlend(field, x + dx * d, y + dy * d);
+    if (rock < HALF_ROCK) inAir = true;
+    // The edge lies between this step and the last.
+    else if (inAir) return Math.min(max, d - (step * (rock - HALF_ROCK)) / (rock - before) + skin);
     else if (d > BURIED) return 0;
+    before = rock;
   }
   return max;
 }
 
+// How much rock there is at a world point, blended between the four texels
+// around it. Past the field's sides and top is open sky, and below it rock.
+function rockBlend({ x, y, unit, width, height, rock }, wx, wy) {
+  const fx = (wx - x) / unit - 0.5,
+    fy = (wy - y) / unit - 0.5;
+  const c = Math.floor(fx),
+    r = Math.floor(fy);
+  if (c < -1 || c >= width || r < -1) return 0;
+  const tx = fx - c,
+    ty = fy - r;
+  const row = (at) => {
+    if (at < 0) return 0;
+    const i = Math.min(at, height - 1) * width + c;
+    const left = c >= 0 ? rock[i] : 0,
+      right = c + 1 < width ? rock[i + 1] : 0;
+    return left + (right - left) * tx;
+  };
+  const top = row(r);
+  return top + (row(r + 1) - top) * ty;
+}
+
+/** The baked light (0…1) at a world point; open sky outside the field. */
 export function lightFieldAt(field, wx, wy) {
   if (!field) return 1;
   const c = Math.floor((wx - field.x) / field.unit),
@@ -497,6 +568,7 @@ const SHAFT_SPREAD = 48,
 export function bakeSunShafts(field, slant) {
   const { width, height, rock, unit } = field;
   const size = width * height;
+  const isRock = (i) => rock[i] >= HALF_ROCK;
   // Direct sun, swept row by row from the top: air is lit as much as the air
   // up the slant from it, blended between the two texels there, so a beam's
   // edges soften as it goes. Beyond the right edge is open sky.
@@ -510,14 +582,14 @@ export function bakeSunShafts(field, slant) {
       far = a + 1 < width ? sun[i - width + step + 1] : 1;
     return near + (far - near) * frac;
   };
-  for (let c = 0; c < width; c++) sun[c] = rock[c] ? 0 : 1;
+  for (let c = 0; c < width; c++) sun[c] = isRock(c) ? 0 : 1;
   for (let r = 1; r < height; r++)
-    for (let c = 0, i = r * width; c < width; c++, i++) sun[i] = rock[i] ? 0 : above(i, c);
+    for (let c = 0, i = r * width; c < width; c++, i++) sun[i] = isRock(i) ? 0 : above(i, c);
   // The share of the air nearby that is in the sun's shade.
   const air = scratchArray("b", Float32Array, size, 0),
     shade = scratchArray("c", Float32Array, size, 0);
   for (let i = 0; i < size; i++) {
-    air[i] = rock[i] ? 0 : 1;
+    air[i] = isRock(i) ? 0 : 1;
     shade[i] = air[i] * (1 - sun[i]);
   }
   const spread = Math.max(1, Math.round(SHAFT_SPREAD / unit));
@@ -529,7 +601,7 @@ export function bakeSunShafts(field, slant) {
   let any = false;
   for (let r = 0; r < height; r++)
     for (let c = 0, i = r * width; c < width; c++, i++) {
-      if (rock[i] || sun[i] <= 0 || air[i] <= 0) continue;
+      if (isRock(i) || sun[i] <= 0 || air[i] <= 0) continue;
       const shaded = smooth((shade[i] / air[i] - SHAFT_SHADE) / SHAFT_SHADE_RANGE);
       if (shaded <= 0) continue;
       const up = Math.round(c + slant);
