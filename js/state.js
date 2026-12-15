@@ -192,14 +192,17 @@ export function progressOf(save) {
   if (!save) return null;
   const keys = Object.keys(save.bestTimes || {});
   const finished = trailId => keys.some(key => key.startsWith(trailId + '@'));
+  const bestMedal = entry => {
+    const best = save.bestTimes?.[trailKey(entry)];
+    return best ? medalFor(entry.trail.medals, best) : null;
+  };
   let trails = 0;
   // The official trails by the best medal won on each; the golds open trails and items.
   const medals = { gold: 0, silver: 0, bronze: 0 };
   const nightTrails = officialTrailEntries.filter(entry => isNight(entry.trail.timeOfDay));
   for (const entry of officialTrailEntries) {
     if (finished(entry.id)) trails++;
-    const best = save.bestTimes?.[trailKey(entry)];
-    const medal = best ? medalFor(entry.trail.medals, best) : null;
+    const medal = bestMedal(entry);
     if (medal) medals[medal]++;
   }
   const career = {
@@ -211,6 +214,8 @@ export function progressOf(save) {
     // The official trails at night, and how many of those it has finished.
     nightTotal: nightTrails.length,
     nightFinished: nightTrails.filter(entry => finished(entry.id)).length,
+    // Gold medals on the official trails with snow.
+    snowGolds: officialTrailEntries.filter(entry => (entry.trail.weather?.snow ?? 0) > 0 && bestMedal(entry) === 'gold').length,
   };
   const achievements = { ...save.achievements };
   const stats = { ...save.stats };

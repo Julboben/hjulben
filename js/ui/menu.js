@@ -8,7 +8,7 @@ import {
   readLeaderboard, LEADERBOARD_SIZE, loadPreferences, savePreferences, cleanRiderName,
   restoreOnlineSave, linkSave, readGhost, saveLook, saveGhostMode, adoptGhostSetting, loadSeenVersion, saveSeenVersion, loadSeenHowTo, saveSeenHowTo, applyCloudSave, clearSaveToken, hasNisse
 } from '../storage.js';
-import { DEFAULT_LOOK, RECORD_LOOK, itemsForSlot, keepIdentity, lookKey, lookParts, ownedLook, randomLook, sameLook, starterLook } from '../cosmetics.js';
+import { DEFAULT_LOOK, RECORD_LOOK, itemsForSlot, keepIdentity, lookKey, lookParts, newlyUnlockedItems, ownedLook, randomLook, sameLook, starterLook } from '../cosmetics.js';
 import { createCustomizer, createIdentityPicker, drawLook, genderBadge } from './customizer.js';
 import { ONLINE_LEADERBOARD_EVENT, ONLINE_RANKING_EVENT, ONLINE_STANDINGS_EVENT, WORLD_TOP_EVENT, boardStatus, cachedRanking, rankingStatus, refreshRanking, isOnlineBoardLoading, cachedOnlineBoard, isOnlineTrail, fetchRiderGhost, settledWorldGhost, refreshOnlineBoard, onlineBoardStanding, myStanding, refreshMyStandings, WORLD_RECORDS_EVENT, queuePendingRun, flushPendingRuns, dropPendingRuns } from '../online-leaderboard.js';
 import { registerRider, loginRider, deleteRider, accountErrorText, passkeysSupported, queueSaveSync, fetchCloudSave, fetchNotifications } from '../account.js';
@@ -121,7 +121,7 @@ export function loadStoredState() {
  *   onPreferences: () => void
  * }} hooks
  */
-export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartCustom, onClose, onBack, leftRide, riderOnScreen, onPreferences, onWatchReplay, onRiderChange }) {
+export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartCustom, onClose, onBack, leftRide, riderOnScreen, onPreferences, onWatchReplay, onRiderChange, onPetCoda }) {
   /**
    * The best time shown on a trail's card or in the trail picker: the world's
    * if the board has been fetched, else this device's. Asks for the world
@@ -472,7 +472,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     onSeen: keys => markGearSeen(session.saveGame, keys),
     worn: look => wornLook(look),
     room: () => garageRoom(session.saveGame),
-    onPet: () => sounds.woof()
+    onPet: calm => { sounds.woof(); if (calm) petCoda(); }
   });
   garage.actions.append($('save-look'));
 
@@ -584,6 +584,14 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (sameLook(next, draft)) garage.refresh();
     else garage.setLook(next);
     syncGarage();
+  }
+
+  /** Coda petted in the Garage, which counts as on the trail: gear it wins is there to try on at once. */
+  function petCoda() {
+    const before = garageProgress;
+    onPetCoda();
+    garageProgress = progressOf(session.saveGame);
+    if (newlyUnlockedItems(before, garageProgress).length) regearGarage(session.look);
   }
 
   /** True while the Garage shows a look that differs from the saved one. */

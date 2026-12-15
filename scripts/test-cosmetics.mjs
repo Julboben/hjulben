@@ -12,7 +12,7 @@ import { hasHairTail, hasTrailArt, hairRoot } from '../js/rider-hair.js';
 import { lookUnlock } from '../js/unlocks.js';
 import { readFileSync } from 'node:fs';
 import {
-  BIKE_MODELS, createGameArt, drawBareHead, drawHelmetShell, drawMxHelmet, hasBeardArt, hasFaceWearArt, hasOutfitStyle, isHeadwear,
+  BIKE_MODELS, createGameArt, drawBareHead, drawHelmetShell, drawMxHelmet, hasBeardArt, hasFaceWearArt, hasOutfitStyle, isFullHelmet, isHeadwear,
 } from '../js/drawing.js';
 import { BIKE_LAMPS, RIDER_PEG, RIDER_SHIN, RIDER_THIGH, riderSeatedPose } from '../js/bike-lamps.js';
 import { RIDER_FLEX, RIDER_UPPER_FLEX, createRiderFlex, riderFlex, stepRiderFlex } from '../js/rider-flex.js';
@@ -88,7 +88,7 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   assert.equal(bare.trousers, blue.jacket, 'the briefs are the trousers, in the outfit colour');
   // Every helmet has art: a shell, or headwear drawn over the bare head, which shows under it.
   for (const item of LOOK_ITEMS.filter(item => item.slot === 'helmet' && !item.bare)) {
-    assert.ok(['classic', 'mx'].includes(item.shape) || isHeadwear(item.shape), `helmet ${item.id} has art`);
+    assert.ok(isFullHelmet(item.shape) !== isHeadwear(item.shape), `helmet ${item.id} has art`);
     assert.equal(Boolean(item.showsHead), isHeadwear(item.shape), `helmet ${item.id} shows the head only if it is headwear`);
   }
   // Every bike model has a headlight and tail light for the lights to shine from.
@@ -229,6 +229,11 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   assert.ok(ownsWith(progress(0, ['official:mirage']))('helmet', 'cowboy'));
   assert.ok(ownsWith(progress(0, ['official:rooftops']))('bike', 'scrambler'));
 
+  // Outfits with headwear of their own win both at once.
+  for (const [outfit, helmet] of [['guard', 'bearskin'], ['astronaut', 'space'], ['knight', 'knight'], ['pirate', 'tricorn'],
+    ['raincoat', 'souwester'], ['beekeeper', 'beekeeper'], ['skeleton', 'skull'], ['corgi', 'corgi-hood']])
+    assert.deepEqual(lookUnlock('outfit', outfit), lookUnlock('helmet', helmet), `the ${outfit} outfit comes with its headwear`);
+
   // What a step of progress won, for the game's New Gear card.
   const won = newlyUnlockedItems(progress(0), progress(0, ['official:mirage'], ['career-rider']));
   assert.deepEqual(won.map(item => `${item.slot}:${item.id}`).sort(), ['bike:classic', 'faceWear:bandana', 'helmet:bike', 'helmet:cowboy', 'outfit:western']);
@@ -311,6 +316,7 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   assert.equal(extraHiddenBy({ ...scarf, outfit: 'superhero' }, 'trail')?.id, 'superhero');
   assert.equal(lookParts({ ...scarf, outfit: 'superhero' }).accessory?.shape, 'cape', 'the outfit\'s cape wins');
   assert.equal(lookParts({ ...look, faceWear: 'none', trail: 'none' }).faceWear, null);
+  assert.equal(lookParts({ ...scarf, outfit: 'corgi' }).accessory?.shape, 'corgi-tail', 'and so does its tail');
   assert.equal(lookParts({ ...look, faceWear: 'none', trail: 'none' }).accessory, null);
   for (const item of itemsForSlot('faceWear')) {
     if (item.id !== 'none') assert.ok(hasFaceWearArt(item.shape), `${item.id} has face art`);

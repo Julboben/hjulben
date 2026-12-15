@@ -101,9 +101,9 @@ const helmetColor = (id, name, [helmet, helmetLight, helmetShade], stripe, visor
 // fills or overrides the outfit colour's keys, `match` copies one key from
 // another once they are merged (trousers the colour of the jacket, say) or
 // from the rider's skin, and `accessory` adds a piece that trails behind
-// the rider (a cape) in the outfit colour's panel. `rubber` lists the keys
-// that are rubber, which a soaking leaves shiny rather than dark (see
-// wetLookParts).
+// the rider (a cape, a tail) in the outfit's panel colour. `rubber` lists the
+// keys that are rubber, or steel, which a soaking leaves shiny rather than
+// dark (see wetLookParts).
 const outfit = (id, name, shape, blurb, colors, extra = {}) =>
   ({ id, slot: 'outfit', name, shape, blurb, colors, ...extra });
 
@@ -113,8 +113,8 @@ const outfitColor = (id, name, [jacket, jacketLight, jacketShade], panel, lean) 
 
 // Extras. Face wear is drawn over the bare head by drawFaceWear in
 // drawing.js, so a full-face helmet hides it; a trail streams behind the
-// rider (ACCESSORIES in rider-hair.js), and an outfit's own cape wins
-// over it. Each `shape` is drawn in its own colour slot.
+// rider (ACCESSORIES in rider-hair.js), and an outfit's own cape or tail
+// wins over it. Each `shape` is drawn in its own colour slot.
 const faceWear = (id, name, blurb, extra = {}) => ({ id, slot: 'faceWear', name, blurb, shape: id, ...extra });
 const trail = (id, name, blurb, extra = {}) => ({ id, slot: 'trail', name, blurb, shape: id, ...extra });
 
@@ -195,6 +195,28 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
   {
     id: 'viking', slot: 'helmet', name: 'Viking', shape: 'viking', showsHead: true, colorless: true,
     blurb: 'Steel and horn. Raid every trail.'
+  },
+  // Hats and helmets that come with an outfit, but go with any other too.
+  {
+    id: 'bearskin', slot: 'helmet', name: 'Bearskin', shape: 'bearskin', showsHead: true, colorless: true,
+    blurb: 'Eyes front. No smiling.'
+  },
+  { id: 'space', slot: 'helmet', name: 'Space helmet', shape: 'space', colorless: true, blurb: 'Gold visor. The view is worth it.' },
+  { id: 'knight', slot: 'helmet', name: 'Great helm', shape: 'knight', blurb: 'A plume on top, a slit to steer by.' },
+  {
+    id: 'beekeeper', slot: 'helmet', name: 'Bee veil', shape: 'beekeeper', showsHead: true, colorless: true,
+    blurb: 'Keeps the bees out and the flies too.'
+  },
+  { id: 'souwester', slot: 'helmet', name: 'Sou’wester', shape: 'souwester', showsHead: true, blurb: 'Sends the rain down your back, not your neck.' },
+  { id: 'skull', slot: 'helmet', name: 'Skull', shape: 'skull', colorless: true, blurb: 'What was under the helmet all along.' },
+  {
+    id: 'corgi-hood', slot: 'helmet', name: 'Corgi hood', shape: 'corgi-hood', showsHead: true, colorless: true,
+    blurb: 'All ears.'
+  },
+  // Secret, like the eye patch it is won with.
+  {
+    id: 'tricorn', slot: 'helmet', name: 'Tricorn', shape: 'tricorn', showsHead: true, colorless: true, secret: true,
+    blurb: 'Three corners, no mirrors.'
   },
   // A paper cone over the bare head, for riders caught asking for cheats. Secret:
   // the Garage only lists it once it is won.
@@ -278,6 +300,43 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
       trousers: '#5d6450', trousersLight: '#7a826a', wrap: '#8a6a48', belt: '#3a2a1e', buckle: '#b5bcae',
       gloves: '#5a4029', boots: '#6b4a32', sole: '#3a2a1e' },
     { colorless: true }),
+  outfit('guard', 'Royal guard', 'guard', 'Scarlet tunic, white crossbelts. On duty.',
+    { jacket: '#c9332e', jacketLight: '#e8604c', jacketShade: '#8f2320', panel: '#e0b040', belts: '#fff8e7', brass: '#e0b040',
+      trousers: '#6f9cc9', trousersLight: '#fff8e7', gloves: '#fff8e7', boots: '#1d2023', sole: '#4a5056' },
+    { colorless: true }),
+  outfit('astronaut', 'Astronaut', 'astronaut', 'Life support on the back, for the really big jumps.',
+    { jacket: '#e8e5d9', jacketLight: '#fff8e7', jacketShade: '#b5bcae', panel: '#9aa39a', pack: '#8d979a', packLight: '#c2cacb',
+      band: '#d64a3a', patch: '#3f6fc0', trousers: '#e8e5d9', trousersLight: '#fff8e7', gloves: '#8d979a', boots: '#e8e5d9', sole: '#5d6468' },
+    { colorless: true }),
+  outfit('knight', 'Knight', 'knight', 'A tabard over plate. Mind the moat.',
+    { steel: '#a9b3b6', steelLight: '#e1e7e6', steelShade: '#6f7b80', gold: '#f2cf3c', belt: '#5a4029',
+      trousers: '#98a3a7', trousersLight: '#dbe2e1', gloves: '#7f8b90', boots: '#98a3a7', sole: '#5d686c' },
+    { rubber: ['steel', 'steelLight', 'steelShade', 'trousers', 'trousersLight', 'gloves', 'glovesLight', 'boots', 'bootsLight', 'sole'] }),
+  outfit('pirate', 'Pirate', 'pirate', 'Long coat, striped shirt, somebody else’s gold.',
+    { panel: '#e0b040', shirt: '#fff8e7', stripe: '#33475e', sash: '#e0b040',
+      trousers: '#3b3a44', trousersLight: '#5c5a68', gloves: '#6b4128', boots: '#5a3a26', sole: '#2e1d14' },
+    { secret: true }),
+  outfit('stunt', 'Stunt star', 'stunt', 'White leathers, stars and a cape. The crowd goes wild.',
+    { jacket: '#f4f0e2', jacketLight: '#fffdf2', jacketShade: '#bcc0b4', panel: '#2f56a8', piping: '#d63b2c', star: '#fffdf2', buckle: '#e0b040',
+      trousers: '#f4f0e2', trousersLight: '#d63b2c', gloves: '#f4f0e2', boots: '#f4f0e2', sole: '#2f56a8' },
+    { colorless: true, accessory: 'cape' }),
+  outfit('raincoat', 'Raincoat', 'raincoat', 'Oilskin and wellies. Let it pour.',
+    { trousers: '#33475e', trousersLight: '#54708c', gloves: '#304a42', boots: '#2f5d4a', sole: '#1f3f32' },
+    { rubber: ['jacket', 'jacketLight', 'jacketShade', 'panel', 'boots', 'bootsLight', 'sole'] }),
+  outfit('beekeeper', 'Beekeeper', 'beekeeper', 'Zipped up tight. The apples need the bees.',
+    { jacket: '#f0e6c8', jacketLight: '#fffbea', jacketShade: '#c4b48a', panel: '#c4b48a', zip: '#8a7a52', belt: '#e8a33a',
+      trousers: '#f0e6c8', trousersLight: '#fffbea', gloves: '#c98a3a', boots: '#3f6b3a', sole: '#2c4a29' },
+    { colorless: true, rubber: ['boots', 'bootsLight', 'sole'] }),
+  outfit('skeleton', 'Skeleton', 'skeleton', 'Every bone back where it belongs. Nearly.',
+    { jacket: '#23282b', jacketLight: '#3a4246', jacketShade: '#1a1e20', panel: '#f0ead6',
+      trousers: '#23282b', trousersLight: '#f0ead6', gloves: '#f0ead6', boots: '#23282b', sole: '#f0ead6' },
+    { colorless: true }),
+  outfit('corgi', 'Corgi onesie', 'corgi', 'Coda approves.',
+    { jacket: '#d9783a', jacketLight: '#f2a066', jacketShade: '#9c4f24', panel: '#d9783a', belly: '#fff8e7', bellyShade: '#d9d2bc',
+      trousers: '#d9783a', trousersLight: '#f2a066', gloves: '#fff8e7', boots: '#fff8e7', sole: '#d9a08a' },
+    { colorless: true, accessory: 'corgi-tail' }),
+  outfit('sweater', 'Nordic sweater', 'sweater', 'Knitted by somebody’s grandmother. Itches a bit.',
+    { trousers: '#3f5d80', trousersLight: '#6587ad', gloves: '#6b4a32', boots: '#6b4a32', sole: '#3a2a1e' }),
   // Bare skin in the rider's own colour, with briefs in the outfit colour.
   outfit('underwear', 'Underwear', 'underwear', 'Nothing between you and the wind.', {},
     { match: { trousers: 'jacket', trousersLight: 'jacketLight', briefsShade: 'jacketShade',
@@ -502,8 +561,8 @@ export const isColorless = (look, part) => Boolean(lookItem(part.style, look?.[p
 
 /**
  * The item that hides `look`'s extra in `slot`, or null when it shows: a
- * helmet over the face hides face wear, and an outfit's own cape trails
- * instead of a trail.
+ * helmet over the face hides face wear, and an outfit's own cape or tail
+ * trails instead of a trail.
  * @returns {LookItem | null}
  */
 export function extraHiddenBy(look, slot) {

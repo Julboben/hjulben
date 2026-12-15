@@ -185,15 +185,16 @@ function radio(className, checked, label) {
  *   isNew?: (slot: string, id: string) => boolean,
  *   onSeen?: (keys: string[]) => void,
  *   room?: () => import('../garage-backdrop.js').GarageRoom | null,
- *   onPet?: () => void,
+ *   onPet?: (calm: boolean) => void,
  *   worn?: (look: any) => any
  * }} hooks  `owns` says which items the rider may wear; locked items are
  *   shown but cannot be picked, with `hint` saying what unlocks them.
  *   `isNew` marks items just won with a NEW tag, and their part's tab with a
  *   dot until it is opened; `onSeen` gets the new items ('slot:id') of each
  *   part as it is shown. `room` furnishes the garage in the big preview,
- *   and `onPet` hears Coda being petted there, to woof. `worn` is a look
- *   as the rider is drawn in it (see wornLook in state.js).
+ *   and `onPet` hears Coda being petted there, to woof, and whether he had
+ *   calmed down since the last time. `worn` is a look as the rider is drawn
+ *   in it (see wornLook in state.js).
  */
 export function createCustomizer(root, {
   paint, previewKey, onChange = () => {}, owns = isDefaultItem, hint = () => '', isNew = () => false, onSeen = () => {},
@@ -402,8 +403,9 @@ export function createCustomizer(root, {
   }
 
   coda.addEventListener('click', () => {
-    pettedAt = performance.now();
-    onPet();
+    const now = performance.now(), calm = pettedAt === null || now - pettedAt > CODA_HAPPY * 1000;
+    pettedAt = now;
+    onPet(calm);
     drawPreview(pettedAt);
     if (still.matches) {
       clearTimeout(settleTimer);

@@ -2274,7 +2274,7 @@ export function drawMxHelmet(rect, colors) {
 // under it: pixel rows as in drawPixelRows, facing right, with their top
 // left in art pixels from the head's centre. H / L / S are the helmet colour
 // (base, light, shade), s its stripe and V / v its visor; the other keys are
-// HEADWEAR_COLORS.
+// HEADWEAR_COLORS, or the hat's own `colors`.
 const HEADWEAR = {
   // A paper cone, its brim over the top of the hair.
   dunce: {
@@ -2407,6 +2407,93 @@ const HEADWEAR = {
       "    OgwwwgO",
     ],
   },
+  // A bearskin, its brass chin chain under the lip.
+  bearskin: {
+    x: -4,
+    y: -11,
+    colors: { B: "#1d2023", b: "#3f474a", Y: "#e0b040" },
+    rows: [
+      "  OOOOO  ",
+      " ObbBBBO ",
+      "ObbBBBBBO",
+      "ObBBbBBBO",
+      "ObBBBBbBO",
+      "OBBbBBBBO",
+      "ObBBBBBBO",
+      "OBBBbBBBO",
+      "OBBBBBBBO",
+      " OOOOOOO ",
+      "   Y",
+      "    Y",
+      "     Y",
+    ],
+  },
+  // A straw hat with a net hung from its brim, held clear of the face.
+  beekeeper: {
+    x: -6,
+    y: -7,
+    colors: { W: "#fff0c4", w: "#e2c98c", g: "#b89a5c", Y: "#e8a33a", v: "#7d8c7c" },
+    rows: [
+      "    OOOOO   ",
+      "   OWWWwwO  ",
+      "   OYYYYYO  ",
+      " OOWWWWwwOO ",
+      "OggggggggggO",
+      " Ov v     vO",
+      " O v      vO",
+      " Ov v     vO",
+      " O v v v v O",
+      "  OOOOOOOOO ",
+    ],
+  },
+  // A tricorn edged in gold, with a skull on the front.
+  tricorn: {
+    x: -6,
+    y: -7,
+    colors: { B: "#2c3034", b: "#4a5056", Y: "#e0b040" },
+    rows: [
+      "    OOOO    ",
+      "  OObBBBOO  ",
+      "OObbBBBBBBOO",
+      "OYbBBWBWBBYO",
+      "OBYYBBWBYYBO",
+      " OOOYYYYOOO ",
+    ],
+  },
+  // A sou'wester, its brim long down the neck.
+  souwester: {
+    x: -6,
+    y: -6,
+    rows: [
+      "    OOOO   ",
+      "   OLLHHO  ",
+      "  OLLHHHHO ",
+      " OLHSSSSSSOO",
+      "OLHHOOOOOHHO",
+      "OHSO     OO",
+      "OOO        ",
+    ],
+  },
+  // The hood of the corgi onesie: big ears, and his own eye, white blaze and
+  // nose for a peak.
+  "corgi-hood": {
+    x: -5,
+    y: -9,
+    colors: { F: "#d9783a", f: "#f2a066", D: "#9c4f24", P: "#f7b0a0" },
+    rows: [
+      " OO    OO   ",
+      "OfFO  OfFO  ",
+      "OFPFOOFPFO  ",
+      "OfFFFFFWFO  ",
+      "OfFFFFKWWOO ",
+      "OFFFFFFWWWKO",
+      "OFFFOOOOOOO ",
+      "OFFO",
+      "OFFO",
+      "ODFO",
+      " OO",
+    ],
+  },
   // A riveted steel helmet with a horn either side.
   viking: {
     x: -6,
@@ -2420,6 +2507,61 @@ const HEADWEAR = {
       "  OOmMMMnO  ",
       "  OMMKMKMnO ",
       "  OnnnnnnnO ",
+    ],
+  },
+};
+
+// Helmets that cover the whole head, in pixel rows with the same placing and
+// keys as HEADWEAR.
+const FULL_HELMETS = {
+  // A round white shell with a gold visor.
+  space: {
+    x: -5,
+    y: -6,
+    colors: { Y: "#e8a33a", y: "#ffe39a", G: "#b4701f" },
+    rows: [
+      "   OOOOO   ",
+      " OOWWWWwOO ",
+      " OWWWOOOOO ",
+      "OWWWOYyyYGO",
+      "ORRwOYyYYGO",
+      "OWwwOYYYGGO",
+      "OwwwOGGGGOO",
+      " OwwgOOOOO ",
+      " OOgggggO  ",
+      "   OOOOO   ",
+    ],
+  },
+  // A great helm with a dark sight and breaths, its plume in the helmet colour.
+  knight: {
+    x: -7,
+    y: -8,
+    rows: [
+      "  OOOO     ",
+      " OLHHHO    ",
+      "OLHHHHOOO  ",
+      "OHHSOmMMMO ",
+      "OHSOmMMMMMO",
+      "OSO OmOOOOOO",
+      "OO  OmMMMMMO",
+      "    OmMOMOMO",
+      "    OnMMMMnO",
+      "     OOOOOO ",
+    ],
+  },
+  // A bare skull.
+  skull: {
+    x: -4,
+    y: -5,
+    rows: [
+      "  OOOOO  ",
+      " OWWWWWO ",
+      "OWWWWWWWO",
+      "OWWWKKWKO",
+      "OwWWKKWKO",
+      "OgwWWWKWO",
+      " OOwKWKWO",
+      "   OOOOO ",
     ],
   },
 };
@@ -2445,17 +2587,19 @@ const HEADWEAR_COLORS = {
 };
 
 // Hair that still shows whole under headwear, or only as much as shows
-// under headwear that comes down over the back of the head (HAIR_CUTS); the
-// rest is tucked under it, or spills out below it (HAIR_SPILLS).
+// under headwear that comes down over the back of the head (HAIR_CUTS, null
+// for none); the rest is tucked under it, or spills out below it (HAIR_SPILLS).
 const HAIR_UNDER_HEADWEAR = new Set(["afro", "mullet"]);
-const HAIR_CUTS = { "open-face": { mullet: "mullet-tail" } };
+const HAIR_CUTS = { "open-face": { mullet: "mullet-tail" }, "corgi-hood": { afro: null, mullet: null } };
 
 /** Whether a helmet shape is headwear worn over the bare head (see HEADWEAR). */
 export const isHeadwear = (shape) => Object.hasOwn(HEADWEAR, shape);
 
-/** Headwear on its own, centred on (0, 0) like the helmets; draw it over drawBareHead. */
-function drawHeadwear(rect, shape, colors) {
-  const wear = HEADWEAR[shape];
+/** Whether a helmet shape covers the whole head (see FULL_HELMETS; the motocross and full-face ones have their own art). */
+export const isFullHelmet = (shape) => shape === "mx" || shape === "classic" || Object.hasOwn(FULL_HELMETS, shape);
+
+/** A hat or helmet of HEADWEAR or FULL_HELMETS on its own, centred on (0, 0). */
+function drawHeadwear(rect, wear, colors) {
   drawPixelRows(rect, wear.x * 2, wear.y * 2, wear.rows, {
     ...HEADWEAR_COLORS,
     H: colors.helmet,
@@ -2464,6 +2608,7 @@ function drawHeadwear(rect, shape, colors) {
     s: colors.stripe,
     V: colors.visor,
     v: colors.visorLight,
+    ...wear.colors,
   });
 }
 
@@ -2478,22 +2623,21 @@ function drawRiderHead(rect, parts, colors, { bare = !parts.helmet, loose = fals
   if (bare) {
     drawBareHead(rect, colors, parts.hair, parts.face, glimmer);
     drawFaceWear(rect, parts.faceWear);
-  } else if (shape === "mx") {
-    if (!loose) drawHairSpill(rect, colors, parts.hair, glimmer);
-    drawMxHelmet(rect, colors);
-    drawHelmetBeads(rect, parts.wet?.head);
   } else if (isHeadwear(shape)) {
     if (!loose) {
       const { extra } = parts.hair;
-      const shown = HAIR_CUTS[shape]?.[extra] ?? (HAIR_UNDER_HEADWEAR.has(extra) ? extra : HAIR_SPILLS[extra]);
+      const cut = HAIR_CUTS[shape]?.[extra];
+      const shown = cut !== undefined ? cut : HAIR_UNDER_HEADWEAR.has(extra) ? extra : HAIR_SPILLS[extra];
       const hair = extra && shown !== extra ? { ...parts.hair, extra: shown ?? null } : parts.hair;
       drawBareHead(rect, colors, hair, parts.face, glimmer);
       drawFaceWear(rect, parts.faceWear);
     }
-    drawHeadwear(rect, shape, colors);
+    drawHeadwear(rect, HEADWEAR[shape], colors);
   } else {
     if (!loose) drawHairSpill(rect, colors, parts.hair, glimmer);
-    drawHelmetShell(rect, colors);
+    if (shape === "mx") drawMxHelmet(rect, colors);
+    else if (FULL_HELMETS[shape]) drawHeadwear(rect, FULL_HELMETS[shape], colors);
+    else drawHelmetShell(rect, colors);
     drawHelmetBeads(rect, parts.wet?.head);
   }
 }
@@ -2902,7 +3046,8 @@ const RIDER_TORSO = [
 // How each outfit (its `shape` in js/cosmetics.js) is drawn, on the bike
 // and thrown off it. Every key is optional and falls back to the street
 // jacket's (OUTFIT_STYLES.jacket):
-//   torso, torsoY  the torso's pixel rows (as RIDER_TORSO) and their top
+//   torso, torsoX, torsoY  the torso's pixel rows (as RIDER_TORSO), their left
+//                  edge and their top
 //   keys           more pixel keys for the rows, each a palette key
 //   sleeve         'rolled' (bare forearm, cuff at the elbow), 'long' (cuff
 //                  at the wrist) or 'short' (cuff halfway down the upper arm)
@@ -2919,9 +3064,12 @@ const RIDER_TORSO = [
 //   bootStrap      whether tall boots have a strap across, in the sole colour
 //   bootRim        the palette key of a snow boot's rim
 //   hem            the ragdoll's hem colour; bands { color, at } across its torso
+//   pack           the palette key of the pack on the ragdoll's back (on the
+//                  bike it is part of the torso's rows), or null for none
 const OUTFIT_STYLES = {
   jacket: {
     torso: RIDER_TORSO,
+    torsoX: -16,
     torsoY: -38,
     keys: {},
     sleeve: "rolled",
@@ -2938,6 +3086,7 @@ const OUTFIT_STYLES = {
     bootStrap: false,
     hem: "panel",
     bands: null,
+    pack: null,
   },
   // A hood bunched up behind the neck, a front pocket and a ribbed hem.
   hoodie: {
@@ -3230,6 +3379,198 @@ const OUTFIT_STYLES = {
     bootRim: "panel",
     hem: "jacketShade",
     bands: { color: "belt", at: [0.3] },
+  },
+  // A scarlet tunic under white crossbelts, with a white stripe down the leg.
+  guard: {
+    torso: [
+      "    OYYYYO ",
+      "   OWjjjWdO",
+      "   OjWJWJdO",
+      "  OjjJWJJdO",
+      " OjjWJWdO  ",
+      " OWWWWYO   ",
+      " OJJJJO    ",
+    ],
+    keys: { W: "belts", Y: "brass" },
+    sleeve: "long",
+    cuff: "belts",
+    knee: "none",
+    hem: "jacket",
+    bands: { color: "belts", at: [0.3] },
+  },
+  // A puffy white suit with its life support on the back and a patch on the chest.
+  astronaut: {
+    torso: [
+      " OOOOOPPPPPO ",
+      " OgGGOjjjjJdO",
+      " OgGGOjjJRJdO",
+      "OgGGOjjJBBBdO",
+      "OgGOjjJJJdO  ",
+      "OOOOPPPPPO   ",
+      "   OJJJJO    ",
+    ],
+    torsoX: -20,
+    keys: { G: "pack", g: "packLight", R: "band", B: "patch" },
+    sleeve: "long",
+    armBands: { color: "band", at: [0.3] },
+    legBands: { color: "band", at: [0.3] },
+    knee: "none",
+    boots: "snow",
+    bootRim: "panel",
+    bands: { color: "panel", at: [0.3] },
+    pack: "pack",
+  },
+  // A tabard with a gold cross over plate armour, belted, its skirt over the hip.
+  knight: {
+    torso: [
+      "    OmMMMO ",
+      "   OjjjjJMO",
+      "   OjYJJJdO",
+      "  OjYYYJJdO",
+      " OjjYJJdO  ",
+      " OBBBBYO   ",
+      "OjjJJJdO   ",
+      "OjJJJJdO   ",
+      "OYYYYYYO   ",
+    ],
+    keys: { M: "steel", m: "steelLight", Y: "gold", B: "belt" },
+    sleeve: "long",
+    sleeveColor: "steel",
+    armLight: "steelLight",
+    cuff: "steelShade",
+    armBands: { color: "steelShade", at: [0.5] },
+    boots: "tall",
+    bootStrap: true,
+    hem: "gold",
+    bands: { color: "belt", at: [0.3] },
+  },
+  // A pale zipped one-piece with a honey-coloured belt.
+  beekeeper: {
+    torso: [
+      "    OddddO ",
+      "   OjjjjJdO",
+      "   OjjJJZdO",
+      "  OjjJJJZdO",
+      " OjjJJZdO  ",
+      " OYYYYYO   ",
+      " OJJJJdO   ",
+    ],
+    keys: { Z: "zip", Y: "belt" },
+    sleeve: "long",
+    cuff: "gloves",
+    knee: "none",
+    boots: "welly",
+    hem: "jacketShade",
+    bands: { color: "belt", at: [0.3] },
+  },
+  // A long coat with gold trim, open over a striped shirt, and a sash.
+  pirate: {
+    torso: [
+      "    OPPPPO ",
+      "   OjjjJWWO",
+      "   OjjJPKKO",
+      "  OjjJJPWWO",
+      " OjjJJPKO  ",
+      "OjJRRRRO   ",
+      "OJJJddO    ",
+    ],
+    keys: { W: "shirt", K: "stripe", R: "sash" },
+    sleeve: "long",
+    knee: "none",
+    boots: "welly",
+    hem: "jacketShade",
+    bands: { color: "sash", at: [0.3] },
+  },
+  // A long oilskin with a row of poppers, out over the seat.
+  raincoat: {
+    torso: [
+      "    OddddO ",
+      "   OjjjjJPO",
+      "   OjjJJJdO",
+      "  OjjJJJPdO",
+      " OjjJJJdO  ",
+      "OjjJJJPdO  ",
+      "OJJJJJddO  ",
+      "OddddddO   ",
+    ],
+    sleeve: "long",
+    cuff: "jacketShade",
+    knee: "none",
+    boots: "welly",
+    hem: "jacketShade",
+  },
+  // Ribs, spine and limb bones on black.
+  skeleton: {
+    torso: [
+      "    OJPPJO ",
+      "   OJJJJPJO",
+      "   OPPPPPJO",
+      "  OJJJJJPJO",
+      " OPPPPPJO  ",
+      " OJJJPJO   ",
+      " OPPPPO    ",
+    ],
+    sleeve: "long",
+    armLight: "panel",
+    cuff: null,
+    armBands: { color: "jacket", at: [0.5] },
+    boots: "trainer",
+    hem: "jacket",
+    bands: { color: "panel", at: [0.4, 0.75] },
+  },
+  // Ginger fleece with a white front and white paws.
+  corgi: {
+    torso: [
+      "    OWWWWO ",
+      "   OjjjJWWO",
+      "   OjjJJWWO",
+      "  OjjJJWWwO",
+      " OjjJJWwO  ",
+      " OJJJWwO   ",
+      " OddddO    ",
+    ],
+    keys: { W: "belly", w: "bellyShade" },
+    sleeve: "long",
+    cuff: "belly",
+    knee: "none",
+    boots: "trainer",
+    hem: "jacketShade",
+  },
+  // A knitted yoke and a patterned hem, over jeans.
+  sweater: {
+    torso: [
+      "    OPPPPO ",
+      "   OPjPjPdO",
+      "   OjPjPJPO",
+      "  OPPPPPPPO",
+      " OjjJJddO  ",
+      " OPjPJPO   ",
+      " OddddO    ",
+    ],
+    sleeve: "long",
+    armBands: { color: "panel", at: [0.3] },
+    knee: "none",
+    bands: { color: "panel", at: [0.5, 0.75] },
+  },
+  // White leathers with a starred sash edged in red, and red piping.
+  stunt: {
+    torso: [
+      "   OOPPPPO ",
+      "   OjjjPWPO",
+      "   OjjRPPRO",
+      "  OjRPWPRdO",
+      " OjRPPRdO  ",
+      " OPYYYPO   ",
+      " OJJJJO    ",
+    ],
+    keys: { W: "star", R: "piping", Y: "buckle" },
+    sleeve: "long",
+    armLight: "piping",
+    knee: "none",
+    boots: "tall",
+    bootStrap: true,
+    hem: "jacket",
+    bands: { color: "piping", at: [0.5] },
   },
   // Bare skin (the outfit's jacket, gloves and boots are the skin's colours)
   // and briefs, the trousers' colour. The body is shaded a step darker than
@@ -8080,7 +8421,7 @@ export function createGameArt(ctx) {
       const torsoKeys = { O: outline, J: colors.jacket, j: colors.jacketLight, d: colors.jacketShade, P: colors.panel };
       for (const [key, color] of Object.entries(style.keys)) torsoKeys[key] = colors[color];
       const torsoTop = style.torsoY + seated.torsoDY;
-      bodyRows(-16 + seated.torsoDX, torsoTop, style.torso, torsoKeys);
+      bodyRows(style.torsoX + seated.torsoDX, torsoTop, style.torso, torsoKeys);
       // A scarf worn as an accessory wraps the neck above the collar; its
       // loose end trails from there.
       if (parts.accessory?.wrap) {
@@ -8346,6 +8687,14 @@ export function createGameArt(ctx) {
       1,
       2,
     );
+
+    // A pack, strapped high on the back behind the jacket.
+    if (style.pack) {
+      const worn = [between(p.hip, p.shoulder, 0.35), between(p.hip, p.shoulder, 0.95)]
+        .map(([x, y]) => [x - facingVector[0] * 8, y - facingVector[1] * 8]);
+      pixelPath(worn, outline, 5, 2);
+      pixelPath(worn, colors[style.pack], 3, 2);
+    }
 
     // JACKET
     pixelPath([point(p.hip), point(p.shoulder)], outline, 5, 2);

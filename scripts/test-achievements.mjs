@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   ACHIEVEMENTS, ACHIEVEMENT_GROUPS, achievement, statGains, eventAchievements, finishAchievements,
-  interactAchievements, eggAchievements, editorAchievements, editorProgress, bikeBroken, hasAchievement, newlyEarned, cleanAchievements, cleanStats, mergeAchievements, mergeStats, aheadOf,
+  interactAchievements, interactGains, eggAchievements, editorAchievements, editorProgress, bikeBroken, hasAchievement, newlyEarned, cleanAchievements, cleanStats, mergeAchievements, mergeStats, aheadOf,
   createFeatTracker, statProgressText, finishGains, ballAtFlag
 } from '../js/achievements.js';
 import { createRide } from '../js/ride.js';
@@ -124,6 +124,8 @@ const trailIds = new Set(catalog.trails.map(entry => entry.id));
   assert.deepEqual(eventAchievements({ type: 'helmet' }), ['bonk']);
   assert.deepEqual(interactAchievements('corgi'), ['pet-coda']);
   assert.deepEqual(interactAchievements('sign'), []);
+  assert.deepEqual(interactGains('corgi'), { pets: 1 }, 'every pet counts');
+  assert.deepEqual(interactGains('sign'), {});
   assert.deepEqual(eventAchievements({ type: 'crash', cause: 'fall' }), ['into-the-void']);
   assert.deepEqual(eventAchievements({ type: 'goalLocked', missing: 2 }), ['not-so-fast']);
   assert.deepEqual(eventAchievements({ type: 'start', wait: 59.9 }), []);
@@ -264,6 +266,8 @@ const trailIds = new Set(catalog.trails.map(entry => entry.id));
   assert.ok(!hasAchievement('night-owl', {}, {}, { ...career, nightFinished: 3, nightTotal: 4 }));
   assert.ok(hasAchievement('night-owl', {}, {}, { ...career, nightFinished: 4, nightTotal: 4 }));
   assert.ok(!hasAchievement('night-owl', {}, {}, career), 'no night trails is not every night trail');
+  assert.ok(!hasAchievement('cold-snap', {}, {}, { ...career, snowGolds: 0 }));
+  assert.ok(hasAchievement('cold-snap', {}, {}, { ...career, snowGolds: 1 }));
   assert.ok(hasAchievement('natural-talent', {}, { 'first-rides': 5 }, career));
   assert.ok(hasAchievement('nerves-of-steel', {}, { bareheaded: 10 }, career));
   assert.ok(!hasAchievement('career-rider', {}, {}, { ...career, trails: 8 }));

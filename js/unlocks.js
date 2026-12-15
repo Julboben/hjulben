@@ -55,7 +55,27 @@ export const UNLOCKS = Object.freeze({
   'look:outfit:nisse': { achievement: 'nisse-hunter' },
   'look:outfit:viking': { achievement: 'gold-rush' }, // With the Viking helmet
   'look:outfit:prisoner': { achievement: 'never-give-up' }, // Secret: doing time
+  'look:outfit:stunt': { achievement: 'frequent-flyer' },
+  'look:outfit:sweater': { achievement: 'cold-snap' },
   'look:outfit:underwear': { soon: true },
+
+  // Outfits with headwear of their own, won together.
+  'look:outfit:guard': { trail: 'official:copenhagen-rooftops' },
+  'look:helmet:bearskin': { trail: 'official:copenhagen-rooftops' },
+  'look:outfit:raincoat': { trail: 'official:thunderhead' }, // The career's worst weather
+  'look:helmet:souwester': { trail: 'official:thunderhead' },
+  'look:outfit:astronaut': { achievement: 'satellite' },
+  'look:helmet:space': { achievement: 'satellite' },
+  'look:outfit:knight': { achievement: 'king-of-the-castle' },
+  'look:helmet:knight': { achievement: 'king-of-the-castle' },
+  'look:outfit:beekeeper': { achievement: 'orchard-keeper' },
+  'look:helmet:beekeeper': { achievement: 'orchard-keeper' },
+  'look:outfit:skeleton': { achievement: 'bag-of-bones' },
+  'look:helmet:skull': { achievement: 'bag-of-bones' },
+  'look:outfit:corgi': { achievement: 'best-friends' },
+  'look:helmet:corgi-hood': { achievement: 'best-friends' },
+  'look:outfit:pirate': { achievement: 'here-be-kraken' }, // Secret, with the eye patch
+  'look:helmet:tricorn': { achievement: 'here-be-kraken' },
 
   'look:hair:big-curls': { trail: 'bonus:the-bonny-tyler' },
   'look:helmet:dunce': { achievement: 'i-saw-that' },

@@ -90,6 +90,13 @@ assert.equal(gearProgress('outfit', 'tuxedo', finished(0, 1, 2)), '2 / 10', 'a g
 markGearSeen(won, ['outfit:hoodie']);
 assert.deepEqual(unseenGear(won), [], 'and stops being new once seen');
 
+// Cold Snap: gold on an official trail with snow.
+const snowGolds = (entry, seconds) => progressOf(rider({ bestTimes: { [trailKey(entry)]: seconds } })).snowGolds;
+const whiteout = officialTrailEntries.find(entry => entry.id === 'official:whiteout');
+assert.equal(snowGolds(whiteout, whiteout.trail.medals.gold), 1, 'gold in the snow counts');
+assert.equal(snowGolds(whiteout, whiteout.trail.medals.gold + 1), 0, 'silver does not');
+assert.equal(snowGolds(officialTrailEntries[0], 1), 0, 'nor does gold in the sun');
+
 // The Garage fills up with the career: a cup per gold achievement, Coda once petted.
 const { garageRoom } = await import('../js/state.js');
 assert.equal(garageRoom(null), null, 'without a rider the garage stays bare');

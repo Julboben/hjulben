@@ -28,7 +28,7 @@ import { WHEELBASE } from './config.js';
  *   trails: number, golds: number, officialTotal: number,
  *   bonusFinished: number, bonusTotal: number,
  *   nisseFound?: number, nisseTotal?: number,
- *   nightFinished?: number, nightTotal?: number
+ *   nightFinished?: number, nightTotal?: number, snowGolds?: number
  * }} CareerProgress
  * @typedef {{
  *   flips: number, time: number, medal: string | null, gold: number | null,
@@ -125,6 +125,10 @@ export const ACHIEVEMENTS = /** @type {readonly Achievement[]} */ (Object.freeze
     blurb: 'Finish every official night trail.',
     career: p => everyTrail(p.nightFinished ?? 0, p.nightTotal ?? 0),
     tally: p => [p.nightFinished ?? 0, p.nightTotal ?? 0]
+  },
+  {
+    id: 'cold-snap', group: 'career', name: 'Cold Snap', icon: 'icicles',
+    blurb: 'Win gold on an official trail with snow.', career: p => (p.snowGolds ?? 0) >= 1
   },
   {
     id: 'nisse-hunter', group: 'career', name: 'Nisse Hunter', icon: 'nisse',
@@ -303,6 +307,14 @@ export const ACHIEVEMENTS = /** @type {readonly Achievement[]} */ (Object.freeze
     blurb: 'Crash 500 times.', stat: 'crashes', goal: 500
   },
   {
+    id: 'bag-of-bones', group: 'lifetime', name: 'Bag of Bones', icon: 'skull',
+    blurb: 'Crash 1,000 times.', stat: 'crashes', goal: 1000
+  },
+  {
+    id: 'best-friends', group: 'lifetime', name: 'Best Friends', icon: 'heart',
+    blurb: 'Pet Coda 25 times, on the trail or in the Garage.', stat: 'pets', goal: 25
+  },
+  {
     id: 'orchard-keeper', group: 'lifetime', name: 'Orchard Keeper', icon: 'basket',
     blurb: 'Collect 2,500 apples.', stat: 'apples', goal: 2500
   },
@@ -471,6 +483,9 @@ export const finishAchievements = run => ACHIEVEMENTS.filter(a => a.finish?.(run
 
 /** The ids using a prop of `type` earns. */
 export const interactAchievements = type => ACHIEVEMENTS.filter(a => a.interact === type).map(a => a.id);
+
+/** What using a prop of `type` adds to the lifetime stats: Coda, petted on the trail or in the Garage, counts each time. */
+export const interactGains = type => (type === 'corgi' ? { pets: 1 } : {});
 
 /** The ids the easter egg `name` earns. */
 export const eggAchievements = name => ACHIEVEMENTS.filter(a => a.egg === name).map(a => a.id);

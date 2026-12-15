@@ -17,7 +17,7 @@ import {
   saveProgress as persistProgress, savePreferences, clearSaveToken, renewSaveToken, recordAchievements, recordNisse,
   pruneStaleTrailData, STORAGE_FAILED_EVENT
 } from './storage.js';
-import { ballAtFlag, bikeBroken, createFeatTracker, editorProgress, eggAchievements, eventAchievements, finishAchievements, finishGains, interactAchievements, newlyEarned, statGains } from './achievements.js';
+import { ballAtFlag, bikeBroken, createFeatTracker, editorProgress, eggAchievements, eventAchievements, finishAchievements, finishGains, interactAchievements, interactGains, newlyEarned, statGains } from './achievements.js';
 import { createLimWatcher, installConsoleCheats } from './easter-eggs.js';
 import { submitOnlineRun, fetchWorldGhost, fetchRiderGhost, refreshOnlineBoard, cachedOnlineBoard, queuePendingRun, dropPendingRun, flushPendingRuns, useBoardViewer } from './online-leaderboard.js';
 import { queueSaveSync, SIGNED_OUT_EVENT, SESSION_RENEWED_EVENT } from './account.js';
@@ -119,6 +119,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     riderOnScreen: () => renderer.riderOnScreen(),
     onWatchReplay: watchReplay,
     onPreferences: applyPreferences,
+    onPetCoda: () => earn(interactAchievements('corgi'), interactGains('corgi')),
     // Editor achievements wait for a rider, so a new or newly picked one gets
     // them, and a rider just logged in sends the runs that waited for them.
     onRiderChange: () => { claimEditorFeats(); flushPendingRuns(tokenFor); }
@@ -419,7 +420,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     if (!result) return;
     if (result.sound) sounds[result.sound]?.();
     if (result.announce) overlay.announce(result.announce);
-    if (result.type) earn(interactAchievements(result.type));
+    if (result.type) earn(interactAchievements(result.type), interactGains(result.type));
   }
 
   /** Achievements from an easter egg (see easter-eggs.js). */
