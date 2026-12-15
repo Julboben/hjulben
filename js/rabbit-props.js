@@ -80,9 +80,10 @@ export function rabbitSpot(spell, phase, reach) {
  * Partway through one hop from offset `a` to `b`, `f` 0…1 of the way, rising
  * `height` at the top of the arc: its offset `dx`, its feet's height `dy`
  * (relative to the anchor, up is negative), the way it faces and its `pose`,
- * crouched to take off and land, stretched out in the air.
+ * crouched to take off and land, stretched out in the air. The deer bounds the
+ * same way (see woods-props.js).
  */
-function hopAt(fit, a, b, f, height) {
+export function hopAt(fit, a, b, f, height) {
   const dx = a + (b - a) * f;
   const from = corgiGround(fit, a);
   const to = corgiGround(fit, b);

@@ -94,6 +94,7 @@ import {
   corgiStep,
 } from "./corgi-props.js";
 import { RABBIT_FLEE, RABBIT_RANGE } from "./rabbit-props.js";
+import { BIRCH_TOP, DEER_FLEE, DEER_RANGE } from "./woods-props.js";
 import { BALL_RADIUS, BUNTING, CRAB_FLEE, CRAB_RANGE, ballStart, ballStep, crabRunOver } from "./coast-props.js";
 import { crackLines, glassPane } from "./glass.js";
 
@@ -107,6 +108,8 @@ const GLASS_CRACK_COLOR = "#f6fffde6";
 const SCENERY_SHADOWS = {
   tree: { width: 16, alpha: 0.15, thickness: 3, lift: 36 },
   pine: { width: 14, alpha: 0.15, thickness: 3, lift: 38 },
+  birch: { width: 10, alpha: 0.15, thickness: 3, lift: 34 },
+  toadstools: { width: 16, alpha: 0.13, thickness: 3, lift: 8 },
   crystal: { width: 10, alpha: 0.14, thickness: 3, lift: 28 },
   boulder: { width: 24, alpha: 0.15, thickness: 3, lift: 24 },
   cactus: { width: 12, alpha: 0.15, thickness: 3, lift: 22 },
@@ -125,6 +128,8 @@ const SCENERY_SHADOWS = {
   skull: { width: 12, alpha: 0.13, thickness: 3, lift: 6 },
   "car-wreck": { width: 54, alpha: 0.15, thickness: 3, lift: 16 },
   driftwood: { width: 28, alpha: 0.13, thickness: 3, lift: 6 },
+  "fallen-log": { width: 48, alpha: 0.14, thickness: 3, lift: 10 },
+  "log-pile": { width: 40, alpha: 0.15, thickness: 3, lift: 20 },
   shipwreck: { width: 96, alpha: 0.15, thickness: 3, lift: 30 },
   "water-tower": { width: 36, alpha: 0.15, thickness: 3, lift: 70 },
   windmill: { width: 24, alpha: 0.14, thickness: 3, lift: 60 },
@@ -190,6 +195,7 @@ const XRAY_REACH = 70;
 const PROP_RISE = {
   tree: 186,
   pine: 188,
+  birch: -BIRCH_TOP + 4,
   sapling: 80,
   "pine-small": 92,
   "cactus-small": 60,
@@ -253,6 +259,8 @@ const PROP_REACH = {
   squirrel: SQUIRREL_RANGE + 40,
   corgi: CORGI_RANGE + 40,
   rabbit: RABBIT_RANGE + 40,
+  deer: DEER_RANGE + 60,
+  "fallen-log": 80,
   crab: CRAB_RANGE + 20,
   bunting: BUNTING.half + 10,
   shipwreck: 120,
@@ -278,7 +286,7 @@ const PROP_REACH = {
   "wind-turbine": TURBINE.blade + 8,
 };
 // Perched birds, flocks and ducks take off, roosting bats scatter, fish dart
-// off, rabbits bound away, crabs dig in and squirrels run for a tree when the
+// off, rabbits and deer bound away, crabs dig in and squirrels run for a tree when the
 // rider comes within `x` and `y` of them; they are gone `flight` seconds later
 // (a squirrel as soon as it has hidden, a crab once it has buried itself), or,
 // for the birds and ducks, which fly on along FLIGHT_PATHS, once out of view.
@@ -296,6 +304,7 @@ const STARTLE = {
   fish: { x: 90, y: 70, flight: FISH_DART },
   squirrel: { x: 140, y: 120, flight: SQUIRREL_HIDE_MAX },
   rabbit: { x: 130, y: 110, flight: RABBIT_FLEE },
+  deer: { x: 190, y: 150, flight: DEER_FLEE },
   crab: { x: 70, y: 50, flight: CRAB_FLEE },
 };
 // The paths startled birds and ducks fly off along (see flyingOff).
@@ -673,7 +682,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     }
   }
 
-  // Perched birds, ducks, roosting bats, fish, rabbits and squirrels take off,
+  // Perched birds, ducks, roosting bats, fish, rabbits, deer and squirrels take off,
   // away from the rider (a squirrel to its tree), once the rider comes close,
   // and crabs dig in, unless a wheel gets to one first and bowls it over.
   // Purely visual: nothing here feeds back into the simulation.
