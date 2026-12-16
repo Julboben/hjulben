@@ -9,8 +9,8 @@
   },
   "scripts": {
     "trails": "node scripts/generate-trail-catalog.mjs",
-    "sw": "node scripts/generate-sw-core.mjs",
-    "sw:check": "node scripts/generate-sw-core.mjs --check",
+    "release:files": "node scripts/generate-release-files.mjs",
+    "release:files:check": "node scripts/generate-release-files.mjs --check",
     "release:notes": "node scripts/release.mjs prepare minor --dry-run",
     "icons": "node scripts/generate-icons.mjs",
     "icons:check": "node scripts/generate-icons.mjs --check",

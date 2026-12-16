@@ -1,4 +1,4 @@
-// Generated from CHANGELOG.md by scripts/generate-sw-core.mjs; do not edit.
+// Generated from CHANGELOG.md by scripts/generate-release-files.mjs; do not edit.
 /** @type {{ version: string, date: string, changes: { type: 'new' | 'improved' | 'fixed', text: string }[] }[]} */
 export const RELEASES = [
   {

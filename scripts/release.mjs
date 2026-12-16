@@ -2,8 +2,8 @@
 //
 //   node scripts/release.mjs prepare <patch|minor|major> [--dry-run]
 //       Bumps the version, writes release notes for everything since the last
-//       v* tag into CHANGELOG.md, and regenerates js/version.js, js/changelog.js
-//       and sw.js. --dry-run only prints the notes.
+//       v* tag into CHANGELOG.md, and regenerates js/version.js and
+//       js/changelog.js. --dry-run only prints the notes.
 //   node scripts/release.mjs notes [version]
 //       Prints a release's notes from CHANGELOG.md.
 //   node scripts/release.mjs slack [version]
@@ -232,7 +232,7 @@ async function prepare(kind, dryRun) {
   if (errors.length) fail(errors.join('\n'));
   writeChangelog(changelog);
   setPackageVersion(version);
-  execFileSync(process.execPath, [join(repoRoot, 'scripts', 'generate-sw-core.mjs')], { stdio: 'inherit' });
+  execFileSync(process.execPath, [join(repoRoot, 'scripts', 'generate-release-files.mjs')], { stdio: 'inherit' });
   output('version', version);
   output('ai', String(ai));
 }

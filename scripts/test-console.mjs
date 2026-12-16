@@ -6,9 +6,8 @@
 // by the page or its service worker. In production the console should hold
 // only the easter-egg hints.
 //
-// The pages load from a hostname that is not local, so the service worker
-// behaves as in production (sw.js keeps localhost network-first), and a
-// return visit is checked to come from its cache.
+// The pages load from a hostname that is not local, as in production, and a
+// return visit is checked to come from the service worker's cache.
 //
 //   node scripts/test-console.mjs
 //
@@ -137,9 +136,9 @@ const controlled = await evaluateWithin(`navigator.serviceWorker.ready
   .then(() => true)`, BOOT_TIMEOUT_MS).catch(() => false);
 if (!controlled) problems.push(`${PAGES[0]}: the service worker did not install`);
 await open(PAGES[0], `${PAGES[0]} (cached)`);
-// Production serves the game's own files from the cache; any that still
+// Production serves the game's own files and trails from the cache; any that still
 // reach the server mean the return visit tested the network instead.
-const uncached = served.filter(pathname => pathname.startsWith('/js/') || pathname.startsWith('/css/'));
+const uncached = served.filter(pathname => /^\/(js|css|trails)\//.test(pathname));
 if (uncached.length) {
   const more = uncached.length > 3 ? ` and ${uncached.length - 3} more` : '';
   problems.push(`${PAGES[0]} (cached): fetched from the server, not the cache: ${uncached.slice(0, 3).join(', ')}${more}`);

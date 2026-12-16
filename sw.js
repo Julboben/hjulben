@@ -1,194 +1,20 @@
-// Service worker. The game's own files (CORE) are served from the cache this
-// worker filled when it installed: CACHE changes with their content, so every
-// release installs a fresh copy of all of them and a page never mixes files
-// from two releases. A new worker takes over the open pages as soon as it has
-// installed (skipWaiting + claim). A page already running then asks for a
-// reload it can't skip (see update-prompt.js): files it loads after that come
-// from the new release, so it can't safely keep running the old one. Trail files and anything
-// else are network-first, and kept so the game also starts offline.
-const CACHE = 'hjulben-a664e695';
-const CORE = [
-  './',
-  './css/dev-dot.css',
-  './css/editor.css',
-  './css/game.css',
-  './css/icons.css',
-  './css/loader.css',
-  './css/tokens.css',
-  './editor.html',
-  './fonts/Jersey10-Regular.woff2',
-  './icons/apple-touch-icon.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-192.png',
-  './icons/icon-maskable-512.png',
-  './icons/icon-maskable.svg',
-  './icons/icon.svg',
-  './index.html',
-  './js/account.js',
-  './js/achievements.js',
-  './js/alpine-props.js',
-  './js/apple.js',
-  './js/audio.js',
-  './js/beach-props.js',
-  './js/bike-lamps.js',
-  './js/bird-props.js',
-  './js/camera.js',
-  './js/cat-props.js',
-  './js/cave-light-props.js',
-  './js/cave-props.js',
-  './js/cell-sheet.js',
-  './js/challenge-link.js',
-  './js/changelog.js',
-  './js/city-props.js',
-  './js/clouds.js',
-  './js/coast-props.js',
-  './js/config.js',
-  './js/corgi-props.js',
-  './js/cosmetics.js',
-  './js/countryside-props.js',
-  './js/debug-hud.js',
-  './js/desert-props.js',
-  './js/det-math.js',
-  './js/dev-dot.js',
-  './js/dev-server.js',
-  './js/drawing.js',
-  './js/dry-props.js',
-  './js/dungeon-props.js',
-  './js/easter-eggs.js',
-  './js/editor/arrange.js',
-  './js/editor/autosave.js',
-  './js/editor/blocks.js',
-  './js/editor/clipboard.js',
-  './js/editor/describe-step.js',
-  './js/editor/dom.js',
-  './js/editor/draft-store.js',
-  './js/editor/drafts.js',
-  './js/editor/groups.js',
-  './js/editor/history.js',
-  './js/editor/hit-test.js',
-  './js/editor/input.js',
-  './js/editor/inspector.js',
-  './js/editor/keys.js',
-  './js/editor/locks.js',
-  './js/editor/magnet.js',
-  './js/editor/main.js',
-  './js/editor/menu.js',
-  './js/editor/minimap.js',
-  './js/editor/objects.js',
-  './js/editor/picker.js',
-  './js/editor/playtest.js',
-  './js/editor/preview.js',
-  './js/editor/quick-pick.js',
-  './js/editor/render.js',
-  './js/editor/rotate.js',
-  './js/editor/scale.js',
-  './js/editor/segmented.js',
-  './js/editor/selection.js',
-  './js/editor/snap.js',
-  './js/editor/state.js',
-  './js/editor/status.js',
-  './js/editor/thumbnails.js',
-  './js/editor/toolbar.js',
-  './js/editor/tools.js',
-  './js/editor/trails.js',
-  './js/editor/view.js',
-  './js/editor/water.js',
-  './js/editor/windsock.js',
-  './js/editor/zoom-menu.js',
-  './js/effects.js',
-  './js/event-props.js',
-  './js/farm-animal-props.js',
-  './js/finish.js',
-  './js/fire.js',
-  './js/fireworks.js',
-  './js/flock-props.js',
-  './js/forest-props.js',
-  './js/fps-meter.js',
-  './js/game.js',
-  './js/garage-backdrop.js',
-  './js/glass.js',
-  './js/graffiti-props.js',
-  './js/haptics.js',
-  './js/holidays.js',
-  './js/input.js',
-  './js/interactions.js',
-  './js/lake-props.js',
-  './js/light-field.js',
-  './js/lighting.js',
-  './js/local-store.js',
-  './js/main.js',
-  './js/materials.js',
-  './js/mine-props.js',
-  './js/mountain-props.js',
-  './js/music.js',
-  './js/nisse.js',
-  './js/notifications.js',
-  './js/online-leaderboard.js',
-  './js/physics-debug.js',
-  './js/physics.js',
-  './js/player-shape.js',
-  './js/prison-props.js',
-  './js/rabbit-props.js',
-  './js/ragdoll.js',
-  './js/render.js',
-  './js/replay-codec.js',
-  './js/rewind.js',
-  './js/ride.js',
-  './js/rider-flex.js',
-  './js/rider-hair.js',
-  './js/rider-name.js',
-  './js/scene-preview.js',
-  './js/share-story.js',
-  './js/shore-plants.js',
-  './js/spider-props.js',
-  './js/spike.js',
-  './js/state.js',
-  './js/storage.js',
-  './js/street-props.js',
-  './js/terrain-geometry.js',
-  './js/terrain-render.js',
-  './js/terrain-runtime.js',
-  './js/terrain-worker.js',
-  './js/terrain.js',
-  './js/text-store.js',
-  './js/theme.js',
-  './js/time-of-day.js',
-  './js/trail-hash.js',
-  './js/trail-link.js',
-  './js/trail-preview.js',
-  './js/trail-schema.js',
-  './js/trails.js',
-  './js/types.js',
-  './js/ui/customizer.js',
-  './js/ui/flourish.js',
-  './js/ui/gamepad-diagram.js',
-  './js/ui/key-text.js',
-  './js/ui/medal-art.js',
-  './js/ui/medal-seal.js',
-  './js/ui/medals.js',
-  './js/ui/menu-scene.js',
-  './js/ui/menu.js',
-  './js/ui/overlay.js',
-  './js/ui/pad-names.js',
-  './js/ui/share-run.js',
-  './js/ui/turn-upright.js',
-  './js/unlocks.js',
-  './js/update-prompt.js',
-  './js/vehicle-physics.js',
-  './js/version.js',
-  './js/water-props.js',
-  './js/water.js',
-  './js/weather-fall.js',
-  './js/weather.js',
-  './js/woods-props.js',
-  './js/wreck.js',
-  './manifest.webmanifest',
-];
+// Service worker. Everything the game loads (CORE: its code, its trails and
+// their thumbnails) is served from the cache this worker filled when it
+// installed: CACHE changes with their content, so every release installs a
+// fresh copy of all of them and a page never mixes files from two releases,
+// such as a new trail with code that doesn't know its materials. A new worker
+// takes over the open pages as soon as it has installed (skipWaiting + claim).
+// A page already running then asks for a reload it can't skip (see
+// update-prompt.js): files it loads after that come from the new release, so
+// it can't safely keep running the old one.
+//
+// CACHE and CORE are filled in when the site is built (scripts/build-site.mjs),
+// so the repo holds no list to keep up to date. Served from the repo itself,
+// as by the dev server, CORE is empty and every file comes network-first: an
+// edit shows on the next reload.
+const CACHE = 'hjulben-dev';
+const CORE = [];
 
-// The dev server (npm run dev) stays network-first for everything, so an edit
-// shows on the next reload without regenerating the cache name.
-const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(self.location.hostname);
 const CORE_PATHS = new Set(CORE.map(file => new URL(file, self.location.href).pathname));
 // Past the browser's HTTP cache, so a release is precached as deployed.
 const fresh = file => new Request(file, { cache: 'reload' });
@@ -196,30 +22,14 @@ const fresh = file => new Request(file, { cache: 'reload' });
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // One file at a time: addAll is all-or-nothing, so a single 404 would
-    // leave the whole app uncached. A file that fails is logged, not fatal.
+    // All or nothing: with a file missing, the game would fetch it later from
+    // whichever release is live by then. A failed install leaves the old
+    // release running whole, and the browser tries again at its next check.
     const results = await Promise.allSettled(CORE.map(file => cache.add(fresh(file))));
-    const failed = results
-      .map((result, index) => (result.status === 'rejected' ? CORE[index] : null))
-      .filter(Boolean);
-    if (failed.length) console.warn('[sw] could not precache:', failed);
-    try {
-      // The catalog is kept too: without it the game can't find the trail
-      // files, so a fresh install could not start offline.
-      const response = await fetch(fresh('./trails/catalog.json'));
-      if (!response.ok) throw new Error('catalog.json ' + response.status);
-      await cache.put('./trails/catalog.json', response.clone());
-      const catalog = await response.json();
-      // Thumbnails too, so the Trails screen shows them all offline.
-      await Promise.allSettled(
-        catalog.trails.flatMap(entry => [entry.file, entry.thumbnail])
-          .filter(Boolean)
-          .map(file => cache.add(fresh('./trails/' + file))),
-      );
-      // Custom trails only exist on the dev server, where everything is
-      // network-first anyway (see LOCAL), so they are not kept.
-    } catch (error) {
-      console.warn('[sw] could not precache the trail catalog:', error);
+    const failed = CORE.filter((_, index) => results[index].status === 'rejected');
+    if (failed.length) {
+      await caches.delete(CACHE);
+      throw new Error('[sw] could not precache: ' + failed.join(', '));
     }
     await self.skipWaiting();
   })());
@@ -235,7 +45,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.includes('/api/')) return;
-  if (!LOCAL && CORE_PATHS.has(url.pathname)) {
+  if (CORE_PATHS.has(url.pathname)) {
     event.respondWith(cacheFirst(event));
     return;
   }
@@ -244,12 +54,8 @@ self.addEventListener('fetch', event => {
 
 async function cacheFirst(event) {
   const cache = await caches.open(CACHE);
-  const cached = await cache.match(event.request, { ignoreSearch: true });
-  if (cached) return cached;
-  // Missed at install (offline, or a failed file): fetch it now and keep it.
-  const response = await fetch(event.request);
-  if (response.ok) event.waitUntil(cache.put(event.request, response.clone()));
-  return response;
+  // Only a cache cleared by hand lacks a file.
+  return await cache.match(event.request, { ignoreSearch: true }) ?? fetch(event.request);
 }
 
 // How long a network-first request may wait for the network: the short wait

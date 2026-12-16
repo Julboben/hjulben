@@ -10,6 +10,8 @@
 // Imported first by each page's main module, so it is listening before the
 // trails load: a release that takes over during that wait is not missed.
 
+import { VERSION } from './version.js';
+
 /** How often a page that stays open looks for a new release. */
 const CHECK_EVERY = 60 * 60 * 1000;
 
@@ -36,16 +38,13 @@ const laterNote = document.getElementById('update-later-note');
 const embedded = window.parent !== window;
 
 if ('serviceWorker' in navigator && window.isSecureContext && !embedded) {
-  // A worker taking over a page that already had one means a new release.
-  // The first install claims the page too, but there is nothing to reload for.
-  const hadController = Boolean(navigator.serviceWorker.controller);
-  // On the dev server (npm run dev) the worker fetches every file from the
-  // network first (see LOCAL in sw.js), so a reload always runs the latest
-  // code and nothing goes stale. Every change there regenerates sw.js, which
-  // would otherwise ask for a reload each time.
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController || ready || local) return;
+  navigator.serviceWorker.addEventListener('controllerchange', async () => {
+    if (ready) return;
+    // The first install, and one after a hard refresh, take over a page that
+    // already runs their release, with nothing to reload for. So the worker's
+    // release is read from its copy of version.js.
+    const source = await fetch(new URL('./version.js', import.meta.url)).then(response => response.text(), () => '');
+    if (ready || !source || source.includes(JSON.stringify(VERSION))) return;
     ready = true;
     offerUpdate();
   });
