@@ -6021,7 +6021,7 @@ Example trail: advanced.
     {
       "x": 1336.5591784850658,
       "y": 298.3848408760706,
-      "type": "pine-small",
+      "type": "snow-pine-small",
       "layer": "back"
     },
     {
@@ -6065,6 +6065,25 @@ Example trail: advanced.
       "x": 4145.197937707391,
       "y": -701.8272116663264,
       "type": "snow-pine",
+      "layer": "back"
+    },
+    {
+      "x": -18,
+      "y": null,
+      "type": "snowdrift-small",
+      "layer": "back"
+    },
+    {
+      "x": 2836,
+      "y": null,
+      "type": "bent-tree",
+      "layer": "back",
+      "flip": true
+    },
+    {
+      "x": 3872,
+      "y": null,
+      "type": "snowdrift-small",
       "layer": "back"
     }
   ],

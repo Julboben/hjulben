@@ -8396,15 +8396,15 @@
       "layer": "back"
     },
     {
-      "x": -11.612410693724684,
-      "y": 0,
-      "type": "palm-small",
+      "x": -32,
+      "y": null,
+      "type": "bathing-hut-blue",
       "layer": "back"
     },
     {
-      "x": 100,
+      "x": 186,
       "y": null,
-      "type": "grass",
+      "type": "lyme-grass",
       "layer": "back"
     },
     {
@@ -8420,9 +8420,9 @@
       "layer": "front"
     },
     {
-      "x": 460,
+      "x": 494,
       "y": null,
-      "type": "grass",
+      "type": "lyme-grass",
       "layer": "back"
     },
     {
@@ -8440,7 +8440,7 @@
     {
       "x": 930,
       "y": 0,
-      "type": "grass",
+      "type": "lyme-grass",
       "layer": "back"
     },
     {
@@ -8494,8 +8494,8 @@
     {
       "x": 525,
       "y": -540,
-      "type": "bird",
-      "layer": "front",
+      "type": "gull",
+      "layer": "back",
       "flip": true
     },
     {
@@ -8505,10 +8505,10 @@
       "layer": "back"
     },
     {
-      "x": 1800,
-      "y": -724,
-      "type": "bird",
-      "layer": "front"
+      "x": 1884,
+      "y": -735,
+      "type": "gull",
+      "layer": "back"
     },
     {
       "x": 5108.083984375,
@@ -8772,6 +8772,12 @@
       "x": 2540,
       "y": -30,
       "type": "beach-ball",
+      "layer": "back"
+    },
+    {
+      "x": 48,
+      "y": null,
+      "type": "bathing-hut",
       "layer": "back"
     }
   ],
