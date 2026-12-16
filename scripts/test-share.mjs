@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { passedRider, runStory } from '../js/share-story.js';
+import { CARD_WIDTH, SCENE, SCENE_HEIGHT, TAG_HEIGHT, WIDE_SCENE, frameFinish, tagCorner, tagSpots } from '../js/share-framing.js';
 import { challengeFromHash, challengeUrl } from '../js/challenge-link.js';
 
 // The story a shared run tells, best first, from what the results know.
@@ -66,6 +67,37 @@ const sofie = { name: 'Sofie', time: 10.12, rank: 3 };
   assert.deepEqual(runStory(run).rows, []);
   const rows = runStory({ ...run, previousBest: 9.9, world: world(2, 9.7, mads, null) }).rows;
   assert.deepEqual(rows.map(row => [row.name, row.rank]), [['Mads', 1], ['Tester', 2]]);
+}
+
+// The picture shows the player at the finish, and the rival beside them or a
+// tag saying which way they are, wherever the rival was.
+{
+  const own = { x: 2539, y: 1616 };
+  const frame = (dx, dy) => frameFinish(own, 1, { x: own.x + dx, y: own.y + dy }, 600);
+  assert.equal(frame(60, 0).view, SCENE);
+  assert.equal(frame(-80, -40).view, SCENE, 'riders on a slope stay close up');
+  assert.equal(frame(600, 0).view, WIDE_SCENE);
+  assert.equal(frame(-120, -120).view, WIDE_SCENE, 'zoomed out for a rider higher up too');
+  assert.equal(frame(-120, -120).beyond, null);
+  assert.equal(frame(-200, 120).beyond, 'left', 'a rider the name would hide is not in view');
+  // Underground Spirals' record: the rival was still up the shaft over the finish.
+  assert.equal(frame(30, -293).beyond, 'above');
+  assert.equal(frame(30, 293).beyond, 'below');
+  assert.equal(frame(-1500, 293).beyond, 'left');
+  assert.equal(frame(1500, -293).beyond, 'right');
+
+  const overlap = (a, b) => a.left < b.left + b.width && b.left < a.left + a.width && a.top < b.top + TAG_HEIGHT && b.top < a.top + TAG_HEIGHT;
+  for (const facing of [1, -1]) for (const nameEnd of [300, 940]) for (let dx = -1200; dx <= 1200; dx += 30) for (let dy = -400; dy <= 400; dy += 10) {
+    const rival = { x: own.x + dx, y: own.y + dy }, where = `rival at ${dx}, ${dy}, facing ${facing}, name to ${nameEnd}`;
+    const framed = frameFinish(own, facing, rival, nameEnd), spots = tagSpots(framed, own, rival);
+    const tags = [{ spot: spots.own, width: 94 }, { spot: spots.rival, width: 480 }]
+      .map(({ spot, width }) => ({ ...tagCorner(spot, width, nameEnd), width }));
+    for (const { left, top, width } of tags) {
+      assert.ok(left >= 0 && left + width <= CARD_WIDTH && top >= 0 && top + TAG_HEIGHT <= SCENE_HEIGHT, `a tag leaves the scene: ${where}`);
+    }
+    assert.ok(!overlap(tags[0], tags[1]), `the tags overlap: ${where}`);
+    if (framed.beyond === 'below') assert.ok(tags[1].left >= nameEnd || tags[1].top < SCENE_HEIGHT / 2, `a tag covers the trail's name: ${where}`);
+  }
 }
 
 // A challenge link names the trail and the rider, and reads back the same.

@@ -6,27 +6,13 @@
 // copy the picture alone, without the link.
 import { $, runTimeText } from "../state.js";
 import { drawScene, parkedRide, replayedRide } from "../scene-preview.js";
+import { CARD_HEIGHT, CARD_WIDTH, SCENE, SCENE_ANCHOR, SCENE_HEIGHT, TAG_HEIGHT, frameFinish, tagCorner, tagSpots } from "../share-framing.js";
 import { trailPreviewCentre } from "../trail-preview.js";
 import { MEDALS, medalFor } from "../trail-schema.js";
 import { MEDAL_RADIUS, drawMedal, medalShades } from "./medal-art.js";
 
-/** The card's size: what chat apps and Discord show whole. */
-export const CARD_WIDTH = 1200;
-export const CARD_HEIGHT = 630;
-// The trail's scene across the top: a view of the trail in world units, at
-// two device pixels per art pixel, as its thumbnail is drawn.
-const SCENE = { width: CARD_WIDTH / 2, height: 150, scale: 2 };
-const SCENE_HEIGHT = SCENE.height * SCENE.scale;
-// Zoomed out to show a rider beaten by a long way: twice the trail at half the detail.
-const WIDE_SCENE = { width: CARD_WIDTH, height: CARD_WIDTH / 4, scale: 1 };
 // How long the card waits for the beaten rider's run before showing the rider alone.
 const RIVAL_WAIT = 3000;
-// How far above a bike's axles its name tag points, in world units; how
-// close two riders' tags may come, in card pixels, before one goes above the
-// other, and by how much.
-const TAG_LIFT = 38;
-const TAG_ROOM = 280;
-const TAG_STACK = 46;
 const MARGIN = 40;
 // The medal after the time: card pixels a medal pixel, and the diagonal its
 // glint is caught on, up by the top left of its rim.
@@ -114,10 +100,18 @@ export async function drawShareCard(card) {
   context.fillStyle = look.modal;
   context.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
 
+  // The trail's name, measured first: the scene keeps the riders clear of it.
+  const markerFont = `84px ${look.display}`, nameFont = `64px ${look.display}`;
+  context.font = markerFont;
+  const nameStart = MARGIN + (card.marker ? context.measureText(card.marker).width + 20 : 0);
+  context.font = nameFont;
+  const name = fitText(context, card.name.toUpperCase(), CARD_WIDTH - MARGIN - nameStart - 220);
+  const nameEnd = nameStart + context.measureText(name).width;
+
   // The moment the run finished, or else the trail's scene, framed as its
   // thumbnail is, under an accent line.
   const scene = document.createElement("canvas");
-  const tags = card.finish && await drawFinish(scene, card);
+  const tags = card.finish && await drawFinish(scene, card, nameEnd);
   if (!tags) drawScene(scene, { trail: card.trail, ride: parkedRide(card.trail), focus: trailPreviewCentre(card.trail), ...SCENE, anchor: [0.5, 0.5] });
   context.imageSmoothingEnabled = false;
   context.drawImage(scene, 0, 0, CARD_WIDTH, SCENE_HEIGHT);
@@ -134,22 +128,20 @@ export async function drawShareCard(card) {
   };
   context.textBaseline = "alphabetic";
   shadowed(() => {
-    let x = MARGIN;
     if (card.marker) {
-      context.font = `84px ${look.display}`;
+      context.font = markerFont;
       context.fillStyle = look.accent;
-      context.fillText(card.marker, x, SCENE_HEIGHT - 26);
-      x += context.measureText(card.marker).width + 20;
+      context.fillText(card.marker, MARGIN, SCENE_HEIGHT - 26);
     }
-    context.font = `64px ${look.display}`;
+    context.font = nameFont;
     context.fillStyle = "#fff";
-    context.fillText(fitText(context, card.name.toUpperCase(), CARD_WIDTH - MARGIN - x - 220), x, SCENE_HEIGHT - 26);
+    context.fillText(name, nameStart, SCENE_HEIGHT - 26);
     context.textAlign = "right";
     context.font = `44px ${look.display}`;
     context.fillText("HJULBEN", CARD_WIDTH - 28, 58);
   });
   context.textAlign = "left";
-  for (const tag of tags ?? []) drawTag(context, look, tag);
+  for (const tag of tags ?? []) drawTag(context, look, tag, nameEnd);
 
   // The riders compared, on the right, as the results' ladder draws them.
   const { rows } = card.story;
@@ -227,9 +219,8 @@ export async function drawShareCard(card) {
 }
 
 /**
- * A name tag over a rider in the scene, in card pixels; `edge` points off
- * the card's left (-1) or right (1) edge to a rider out of view.
- * @typedef {{ x: number, y: number, text: string, own: boolean, edge?: -1 | 1 }} Tag
+ * A name tag over a rider in the scene, or pointing to one out of view.
+ * @typedef {{ spot: import("../share-framing.js").Spot, text: string, own: boolean }} Tag
  */
 
 /** The midpoint of a ride's axles. */
@@ -237,14 +228,15 @@ const middle = (/** @type {any} */ ride) => ({ x: (ride.rear.x + ride.front.x) /
 
 /**
  * Draws the moment the run crossed the finish onto `scene`, with the rider it
- * beat where they were then: both in view, zoomed out if need be, or else the
- * rider alone and a tag at the edge saying how far behind the other was.
+ * beat where they were then: both in view, or else the rider alone and a tag
+ * saying how far behind the other was, and which way.
  * Null, drawing nothing, when the run doesn't replay to the finish.
  * @param {HTMLCanvasElement} scene
  * @param {Card} card
+ * @param {number} nameEnd where the trail's name ends on the card
  * @returns {Promise<Tag[] | null>}
  */
-async function drawFinish(scene, card) {
+async function drawFinish(scene, card, nameEnd) {
   const { trail } = card;
   const finish = /** @type {Finish} */ (card.finish);
   const own = replayedRide(trail, finish.run, finish.look);
@@ -252,51 +244,41 @@ async function drawFinish(scene, card) {
   const rival = finish.rival && await Promise.race([finish.rival, new Promise(resolve => setTimeout(resolve, RIVAL_WAIT, null))]);
   // Where the rival was when the player crossed the line: as long under way.
   const theirs = rival ? { ride: replayedRide(trail, rival.run, rival.look, own.steps).ride, look: rival.look } : null;
-  const at = middle(own.ride), them = theirs ? middle(theirs.ride) : at;
-  const gap = Math.abs(at.x - them.x);
-  // Zoomed out only when that brings the rival into view.
-  const view = gap < SCENE.width * 0.7 || gap > WIDE_SCENE.width * 0.8 ? SCENE : WIDE_SCENE;
-  const together = gap < view.width * 0.8;
-  const focus = together ? { x: (at.x + them.x) / 2, y: (at.y + them.y) / 2 } : { x: at.x - own.ride.facing * view.width * 0.15, y: at.y };
-  const camera = drawScene(scene, { trail, ride: own.ride, look: finish.look, rival: theirs, focus, ...view, anchor: [0.5, 0.6] });
-  const toCard = camera.worldToDevice * (CARD_WIDTH / scene.width);
-  const point = (/** @type {{ x: number, y: number }} */ p) => ({ x: (p.x - camera.x) * toCard, y: (p.y - TAG_LIFT - camera.y) * toCard });
+  const at = middle(own.ride), them = theirs && middle(theirs.ride);
+  const frame = frameFinish(at, own.ride.facing, them, nameEnd);
+  drawScene(scene, { trail, ride: own.ride, look: finish.look, rival: theirs, focus: frame.focus, ...frame.view, anchor: SCENE_ANCHOR });
+  const spots = tagSpots(frame, at, them);
   /** @type {Tag[]} */
-  const tags = [{ ...point(at), text: (finish.rider || "You").toUpperCase(), own: true }];
-  if (rival) {
+  const tags = [{ spot: spots.own, text: (finish.rider || "You").toUpperCase(), own: true }];
+  if (rival && spots.rival) {
     const name = (rival.name || "Rider").toUpperCase(), behind = (rival.time - card.time).toFixed(3) + "s";
-    const where = point(them);
-    // Riders close together would hide each other's tags: the rival's goes above.
-    if (Math.abs(where.x - tags[0].x) < TAG_ROOM) where.y = Math.min(where.y, tags[0].y) - TAG_STACK;
-    tags.unshift(together
-      ? { ...where, text: `${name} · +${behind}`, own: false }
-      : { x: 0, y: point(at).y, text: `${name} · ${behind} BEHIND`, own: false, edge: them.x < at.x ? -1 : 1 });
+    tags.unshift({ spot: spots.rival, text: frame.beyond ? `${name} · ${behind} BEHIND` : `${name} · +${behind}`, own: false });
   }
   return tags;
 }
 
 /**
  * A name tag: a dark box underlined in the player's accent or a muted grey,
- * pointing down at its rider, or with an arrow to the card's edge.
+ * pointing down at its rider, or with an arrow to where they are out of view.
  * @param {CanvasRenderingContext2D} context
  * @param {ReturnType<typeof palette>} look
  * @param {Tag} tag
+ * @param {number} nameEnd where the trail's name ends, which the tag stays clear of
  */
-function drawTag(context, look, { x, y, text, own, edge }) {
+function drawTag(context, look, { spot, text, own }, nameEnd) {
   context.save();
   context.font = `900 20px ${look.ui}`;
   context.letterSpacing = "2px";
   context.textAlign = "left";
   context.textBaseline = "middle";
-  const label = edge === -1 ? "← " + text : edge === 1 ? text + " →" : text;
-  const width = Math.round(context.measureText(label).width + 24), height = 34, inset = 16;
-  const left = edge === -1 ? inset : edge === 1 ? CARD_WIDTH - inset - width
-    : Math.max(inset, Math.min(CARD_WIDTH - inset - width, Math.round(x - width / 2)));
-  const top = Math.round(y - height - 10);
+  const { x, side } = spot;
+  const label = side === "left" ? "← " + text : side ? `${text} ${{ right: "→", above: "↑", below: "↓" }[side]}` : text;
+  const width = Math.round(context.measureText(label).width + 24), height = TAG_HEIGHT;
+  const { left, top } = tagCorner(spot, width, nameEnd);
   context.fillStyle = look.shadow;
   context.globalAlpha = 0.9;
   context.fillRect(left, top, width, height);
-  if (!edge) {
+  if (!side) {
     context.beginPath();
     context.moveTo(x - 8, top + height);
     context.lineTo(x + 8, top + height);
