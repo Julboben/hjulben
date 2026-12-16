@@ -531,7 +531,7 @@ function drawProps(layer) {
   }
 }
 
-const GLOWING_PROPS = new Set(["lamp", "traffic-light", "bus-stop", "crane", "lantern", "mine-lamp", "torch", "fireplace", "mushrooms", "glow-worms", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower"]);
+const GLOWING_PROPS = new Set(["lamp", "traffic-light", "bus-stop", "buoy", "buoy-green", "crane", "lantern", "mine-lamp", "torch", "fireplace", "mushrooms", "glow-worms", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower"]);
 
 /**
  * Street lamps, bus stops, crane and wind-turbine lights, hut and farmhouse windows, tents and searchlights after dark;

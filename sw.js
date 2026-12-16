@@ -6,7 +6,7 @@
 // reload it can't skip (see update-prompt.js): files it loads after that come
 // from the new release, so it can't safely keep running the old one. Trail files and anything
 // else are network-first, and kept so the game also starts offline.
-const CACHE = 'hjulben-0d163bb5';
+const CACHE = 'hjulben-69a98094';
 const CORE = [
   './',
   './css/dev-dot.css',
@@ -30,7 +30,9 @@ const CORE = [
   './js/alpine-props.js',
   './js/apple.js',
   './js/audio.js',
+  './js/beach-props.js',
   './js/bike-lamps.js',
+  './js/bird-props.js',
   './js/camera.js',
   './js/cat-props.js',
   './js/cave-props.js',
@@ -50,6 +52,7 @@ const CORE = [
   './js/dev-dot.js',
   './js/dev-server.js',
   './js/drawing.js',
+  './js/dry-props.js',
   './js/dungeon-props.js',
   './js/easter-eggs.js',
   './js/editor/arrange.js',
@@ -94,6 +97,7 @@ const CORE = [
   './js/editor/zoom-menu.js',
   './js/effects.js',
   './js/event-props.js',
+  './js/farm-animal-props.js',
   './js/finish.js',
   './js/fire.js',
   './js/fireworks.js',
@@ -108,6 +112,7 @@ const CORE = [
   './js/holidays.js',
   './js/input.js',
   './js/interactions.js',
+  './js/lake-props.js',
   './js/light-field.js',
   './js/lighting.js',
   './js/local-store.js',
@@ -134,6 +139,7 @@ const CORE = [
   './js/rider-name.js',
   './js/scene-preview.js',
   './js/share-story.js',
+  './js/shore-plants.js',
   './js/spider-props.js',
   './js/spike.js',
   './js/state.js',

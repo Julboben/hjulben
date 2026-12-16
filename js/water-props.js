@@ -9,9 +9,9 @@
 /** @typedef {import('./types.js').Water} Water */
 
 /** Props that live in water. */
-export const WATER_PROPS = new Set(["lily", "duck", "fish", "seaweed", "reeds", "frog", "boat", "bubbles", "dragonfly"]);
+export const WATER_PROPS = new Set(["lily", "duck", "fish", "seaweed", "reeds", "frog", "boat", "mooring-posts", "buoy", "buoy-green", "bubbles", "dragonfly"]);
 // Props that float on the surface, or hover over it (dragonflies).
-export const SURFACE_PROPS = new Set(["lily", "duck", "frog", "boat", "dragonfly"]);
+export const SURFACE_PROPS = new Set(["lily", "duck", "frog", "boat", "mooring-posts", "buoy", "buoy-green", "dragonfly"]);
 // How far above its anchor a floating prop looks for the surface, and how far
 // below it, so a click just above the water still lands on it.
 export const SURFACE_REACH = 160;

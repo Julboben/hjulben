@@ -98,6 +98,12 @@ import {
 } from "./corgi-props.js";
 import { RABBIT_FLEE, RABBIT_RANGE } from "./rabbit-props.js";
 import { CAT_FLEE, CAT_RANGE } from "./cat-props.js";
+import { BATHING_HUT_BOUNDS, BATHING_HUT_DEPTH, BUOY_LAMP, LOBSTER_POTS_BOUNDS, PARASOL_BOUNDS } from "./beach-props.js";
+import { BIRD_BOUNDS, birdPhase, heronFlight, pigeonIdle } from "./bird-props.js";
+import { AGAVE_BOUNDS, DEAD_TREE_BOUNDS, LIZARD_FLEE, LIZARD_RANGE, PRICKLY_PEAR_BOUNDS, ROOT_DEPTH } from "./dry-props.js";
+import { FARM_BOUNDS, FARM_RANGE, SHEEP_FLEE } from "./farm-animal-props.js";
+import { ROD_FLOAT_X, UPTURNED_BOAT_BOUNDS } from "./lake-props.js";
+import { BULRUSH_BOUNDS, LYME_GRASS_BOUNDS } from "./shore-plants.js";
 import { AERIAL_BOUNDS, BUS_STOP_BOUNDS, CAFE_BOUNDS, CHIMNEY_DEPTH, POSTER_CENTRE, TRAFFIC_BOUNDS, TRAFFIC_LAMPS } from "./street-props.js";
 import { BIRCH_TOP, DEER_FLEE, DEER_RANGE } from "./woods-props.js";
 import { BENT_TREE_BOUNDS, GOAT_FLEE, GOAT_RANGE } from "./alpine-props.js";
@@ -158,6 +164,22 @@ const SCENERY_SHADOWS = {
   barrel: { width: 12, alpha: 0.15, thickness: 3, lift: 16 },
   barrels: { width: 46, alpha: 0.15, thickness: 3, lift: 20 },
   winch: { width: 34, alpha: 0.14, thickness: 3, lift: 40 },
+  cow: { width: 36, alpha: 0.15, thickness: 3, lift: 22 },
+  "cow-black": { width: 36, alpha: 0.15, thickness: 3, lift: 22 },
+  "upturned-boat": { width: 52, alpha: 0.15, thickness: 3, lift: 22 },
+  "bathing-hut": { width: 34, alpha: 0.15, thickness: 3, lift: 40 },
+  "bathing-hut-blue": { width: 34, alpha: 0.15, thickness: 3, lift: 40 },
+  "bathing-hut-yellow": { width: 34, alpha: 0.15, thickness: 3, lift: 40 },
+  parasol: { width: 40, alpha: 0.15, thickness: 3, lift: 70 },
+  "parasol-blue": { width: 40, alpha: 0.15, thickness: 3, lift: 70 },
+  "parasol-yellow": { width: 40, alpha: 0.15, thickness: 3, lift: 70 },
+  "lobster-pots": { width: 56, alpha: 0.15, thickness: 3, lift: 18 },
+  scrub: { width: 30, alpha: 0.15, thickness: 3, lift: 16 },
+  "scrub-dry": { width: 28, alpha: 0.15, thickness: 3, lift: 16 },
+  "dead-tree": { width: 14, alpha: 0.15, thickness: 3, lift: 40 },
+  agave: { width: 30, alpha: 0.15, thickness: 3, lift: 16 },
+  "agave-bloom": { width: 30, alpha: 0.15, thickness: 3, lift: 20 },
+  "prickly-pear": { width: 26, alpha: 0.15, thickness: 3, lift: 34 },
   "bent-tree": { width: 12, alpha: 0.14, thickness: 3, lift: 30 },
   "piste-pole": { width: 4, alpha: 0.13, thickness: 3, lift: 26 },
   "snow-pine": { width: 16, alpha: 0.15, thickness: 3, lift: 38 },
@@ -244,6 +266,19 @@ const PROP_RISE = {
   "snow-pine-small": 94,
   "bent-tree": -BENT_TREE_BOUNDS[1] + 4,
   winch: -WINCH_BOUNDS[1] + 4,
+  heron: -BIRD_BOUNDS.heron[1] + 4,
+  bulrushes: -BULRUSH_BOUNDS.bulrushes[1],
+  "bulrushes-small": -BULRUSH_BOUNDS["bulrushes-small"][1],
+  "lyme-grass": -LYME_GRASS_BOUNDS[1],
+  "bathing-hut": -BATHING_HUT_BOUNDS[1] + 4,
+  "bathing-hut-blue": -BATHING_HUT_BOUNDS[1] + 4,
+  "bathing-hut-yellow": -BATHING_HUT_BOUNDS[1] + 4,
+  parasol: -PARASOL_BOUNDS[1] + 12,
+  "parasol-blue": -PARASOL_BOUNDS[1] + 12,
+  "parasol-yellow": -PARASOL_BOUNDS[1] + 12,
+  "dead-tree": -DEAD_TREE_BOUNDS[1] + 4,
+  "agave-bloom": -AGAVE_BOUNDS["agave-bloom"][1] + 4,
+  "prickly-pear": -PRICKLY_PEAR_BOUNDS[1] + 4,
   aerial: -AERIAL_BOUNDS[1] + 4,
   "traffic-light": -TRAFFIC_BOUNDS[1] + 4,
   "bus-stop": -BUS_STOP_BOUNDS[1] + 4,
@@ -272,6 +307,22 @@ const PROP_HANG = {
   graffiti: 38,
   chimney: CHIMNEY_DEPTH,
   "chimney-small": CHIMNEY_DEPTH,
+  "bathing-hut": BATHING_HUT_DEPTH,
+  "bathing-hut-blue": BATHING_HUT_DEPTH,
+  "bathing-hut-yellow": BATHING_HUT_DEPTH,
+  // Planted on either side of a slope, or laid out down it.
+  parasol: 48,
+  "parasol-blue": 48,
+  "parasol-yellow": 48,
+  bulrushes: 40,
+  "bulrushes-small": 20,
+  "lyme-grass": 30,
+  cow: 40,
+  "cow-black": 40,
+  "dead-tree": ROOT_DEPTH,
+  agave: ROOT_DEPTH,
+  "agave-bloom": ROOT_DEPTH,
+  "prickly-pear": ROOT_DEPTH,
   // Set into the rock below the surface when it has no y of its own.
   "gold-vein": 84,
   "tutorial-lean": 34,
@@ -305,6 +356,19 @@ const PROP_REACH = {
   rubble: RUBBLE_BOUNDS[2] + 4,
   "gold-vein": 84,
   winch: WINCH_REACH,
+  cow: FARM_BOUNDS.cow[2] + 4,
+  "cow-black": FARM_BOUNDS["cow-black"][2] + 4,
+  sheep: FARM_RANGE + 50,
+  lamb: FARM_RANGE + 30,
+  lizard: LIZARD_RANGE + 44,
+  bulrushes: BULRUSH_BOUNDS.bulrushes[2],
+  "lyme-grass": LYME_GRASS_BOUNDS[2],
+  "fishing-rod": ROD_FLOAT_X + 8,
+  "upturned-boat": UPTURNED_BOAT_BOUNDS[2] + 4,
+  "lobster-pots": LOBSTER_POTS_BOUNDS[2] + 4,
+  parasol: -PARASOL_BOUNDS[0] + 4,
+  "parasol-blue": -PARASOL_BOUNDS[0] + 4,
+  "parasol-yellow": -PARASOL_BOUNDS[0] + 4,
   "fallen-log": 80,
   crab: CRAB_RANGE + 20,
   bunting: BUNTING.half + 10,
@@ -331,7 +395,7 @@ const PROP_REACH = {
   "wind-turbine": TURBINE.blade + 8,
 };
 // Perched birds, flocks and ducks take off, roosting bats scatter, fish dart
-// off, rabbits, deer and goats bound away, cats run off, crabs dig in and squirrels run for
+// off, rabbits, deer and goats bound away, cats, sheep and lizards run off, crabs dig in and squirrels run for
 // a tree when the rider comes within `x` and `y` of them; they are gone
 // `flight` seconds later (a squirrel as soon as it has hidden, a crab once it
 // has buried itself), or, for the birds and ducks, which fly on along
@@ -341,6 +405,13 @@ const PROP_REACH = {
 // much further out, so it is up before the bike gets there.
 const STARTLE = {
   bird: { x: 110, y: 140, flight: Infinity },
+  pigeon: { x: 100, y: 130, flight: Infinity },
+  gull: { x: 130, y: 140, flight: Infinity },
+  crow: { x: 140, y: 140, flight: Infinity },
+  heron: { x: 190, y: 160, flight: Infinity },
+  sheep: { x: 150, y: 130, flight: SHEEP_FLEE },
+  lamb: { x: 170, y: 130, flight: SHEEP_FLEE },
+  lizard: { x: 90, y: 80, flight: LIZARD_FLEE },
   flock: { x: 130, y: 140, flight: Infinity, lead: 0.5 },
   geese: { x: 260, y: 520, flight: Infinity },
   bats: { x: 160, y: 200, flight: 2.2 },
@@ -356,21 +427,21 @@ const STARTLE = {
   crab: { x: 70, y: 50, flight: CRAB_FLEE },
 };
 // The paths startled birds and ducks fly off along (see flyingOff).
-const FLIGHT_PATHS = { bird: birdFlight, duck: duckFlight, flock: flockFlight, geese: geeseFlight };
+const FLIGHT_PATHS = { bird: birdFlight, pigeon: birdFlight, gull: birdFlight, crow: birdFlight, heron: heronFlight, duck: duckFlight, flock: flockFlight, geese: geeseFlight };
 // The fastest a rider is taken to close on a flock, so a rewind or restart,
 // which moves the rider in one frame, doesn't startle flocks far away.
 const CLOSING_MAX = 900;
 // How far a flying bird, duck or flock reaches either side of where its path
 // is, `age` seconds into its flight, for culling: a flock spreads out round
 // its middle as it flies, and geese trail behind their leader.
-const FLIGHT_REACH = { bird: () => 30, duck: () => 30, flock: (age) => flockSpread(age) + 30, geese: () => GEESE_SPAN.back };
+const FLIGHT_REACH = { bird: () => 30, pigeon: () => 50, gull: () => 56, crow: () => 50, heron: () => 64, duck: () => 30, flock: (age) => flockSpread(age) + 30, geese: () => GEESE_SPAN.back };
 // Heat haze shimmers the scene behind it, so it stays out of the x-ray mask,
 // and it is left out with reduced motion and in the lighter graphics mode.
 const HAZE_PROPS = new Set(["heat-haze"]);
 // Props that change once the rider rides past them (see watchHalfway).
 const PASS_PROPS = new Set(["halfway-flag", "mailbox"]);
 // Props that glow, and how far their light reaches either side, for culling.
-const GLOW_REACH = { lamp: 70, crane: 180, lantern: 100, torch: 100, fireplace: 100, tent: 60, mushrooms: 40, "traffic-light": 40, "bus-stop": 100, "glow-worms": 40, "mine-lamp": 100, hut: 60, farmhouse: 100, "wind-turbine": 20, "camera-tower": 30, "halfway-flag": 30, watchtower: SEARCHLIGHT_BEAM.length + 20 };
+const GLOW_REACH = { lamp: 70, buoy: 60, "buoy-green": 60, crane: 180, lantern: 100, torch: 100, fireplace: 100, tent: 60, mushrooms: 40, "traffic-light": 40, "bus-stop": 100, "glow-worms": 40, "mine-lamp": 100, hut: 60, farmhouse: 100, "wind-turbine": 20, "camera-tower": 30, "halfway-flag": 30, watchtower: SEARCHLIGHT_BEAM.length + 20 };
 // How far a hair strand may sink into a floor and still be lifted back onto it.
 const HAIR_GROUND_ALLOWANCE = 8;
 // Markers for missing apples out of view keep this far (world units) inside
@@ -730,7 +801,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     }
   }
 
-  // Perched birds, ducks, roosting bats, fish, rabbits, cats, deer, goats and squirrels take off,
+  // Perched birds, ducks, roosting bats, fish, rabbits, cats, sheep, lizards, deer, goats and squirrels take off,
   // away from the rider (a squirrel to its tree), once the rider comes close,
   // and crabs dig in, unless a wheel gets to one first and bowls it over.
   // Purely visual: nothing here feeds back into the simulation.
@@ -784,6 +855,11 @@ export function createRenderer(canvas, { still = false } = {}) {
       }
       // A rabbit or a cat is off from wherever it has got to.
       if (prop.type === "rabbit") ({ x, y, from } = rabbitPropAt(trail, prop, propScene.time));
+      // A pigeon flies up from where it has strutted to.
+      if (prop.type === "pigeon") {
+        from = pigeonIdle(propScene.time, birdPhase(prop.x)).dx * (prop.flip ? -1 : 1);
+        x += from;
+      }
       if (prop.type === "cat") ({ x, y, from } = catPropAt(trail, prop, propScene.time));
       // So does a crab, which digs in there.
       if (prop.type === "crab") ({ x, y, from } = crabPropAt(trail, prop, propScene.time));
@@ -1053,7 +1129,7 @@ export function createRenderer(canvas, { still = false } = {}) {
   }
 
   // The glowing parts of props, drawn over the lit scene: the lighting pass
-  // casts their light. Street lamps, bus stops, crane lights and house windows only once it
+  // casts their light. Street lamps, bus stops, buoys, crane lights and house windows only once it
   // is dark around them; lanterns, mine lamps, traffic lights, mushrooms and
   // glow-worms always.
   // Back-layer props sit behind the rider, the terrain and front props, so their glows are drawn
@@ -1076,6 +1152,8 @@ export function createRenderer(canvas, { still = false } = {}) {
               ? TRAFFIC_LAMPS.yellow
               : prop.type === "bus-stop"
                 ? POSTER_CENTRE
+                : prop.type === "buoy" || prop.type === "buoy-green"
+                ? [0, BUOY_LAMP]
                 : prop.type === "hut"
               ? HUT_WINDOW_CENTRE
               : prop.type === "camera-tower"
@@ -1097,7 +1175,7 @@ export function createRenderer(canvas, { still = false } = {}) {
                               : [0, -10];
       const head = propPoint(prop, y, hx, hy);
       const dark = lighting.isDark(trail, head.x, head.y);
-      if (!dark && (prop.type === "lamp" || prop.type === "bus-stop" || prop.type === "crane" || prop.type === "hut" || prop.type === "farmhouse" || prop.type === "wind-turbine" || prop.type === "tent" || prop.type === "watchtower")) continue;
+      if (!dark && (prop.type === "lamp" || prop.type === "bus-stop" || prop.type === "buoy" || prop.type === "buoy-green" || prop.type === "crane" || prop.type === "hut" || prop.type === "farmhouse" || prop.type === "wind-turbine" || prop.type === "tent" || prop.type === "watchtower")) continue;
       const lit = passes.has(prop);
       if (prop.type === "halfway-flag" && !lit) continue;
       const fit = propWallFit(trail, prop);
@@ -1111,7 +1189,7 @@ export function createRenderer(canvas, { still = false } = {}) {
         propGroundOffset(trail, prop),
         prop.flip,
         propScene.time,
-        { dark, trail, prop, fit, emissive: true, rotation, lit, rider: { x: propScene.riderX, y: propScene.riderY }, weather: propScene.weather, landing: propScene.landing },
+        { dark, trail, prop, fit, emissive: true, rotation, lit, rider: { x: propScene.riderX, y: propScene.riderY }, weather: propScene.weather, landing: propScene.landing, water: propScene.water },
       ];
       if (prop.layer === "front") gameArt.drawPropGlow(...glow);
       else

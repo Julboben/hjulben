@@ -28,6 +28,7 @@ import { isSeeThrough } from "./materials.js";
 import { waterColumns } from "./water.js";
 import { LANTERN_CENTRE } from "./cave-props.js";
 import { CRANE_LIGHTS, LAMP_HEAD } from "./city-props.js";
+import { BUOY_LAMP, buoyLit } from "./beach-props.js";
 import { POSTER_CENTRE, TRAFFIC_LAMPS, trafficLit } from "./street-props.js";
 import { desertNoise } from "./desert-props.js";
 import { HUT_WINDOW_CENTRE } from "./mountain-props.js";
@@ -535,7 +536,7 @@ export function createLighting() {
     const lights = [];
     for (const prop of trail.props || []) {
       const { type } = prop;
-      if (!["lantern", "mine-lamp", "traffic-light", "bus-stop", "torch", "fireplace", "lamp", "mushrooms", "glow-worms", "crystal", "crane", "hut", "farmhouse", "wind-turbine", "tent", "watchtower"].includes(type)) continue;
+      if (!["lantern", "mine-lamp", "traffic-light", "bus-stop", "buoy", "buoy-green", "torch", "fireplace", "lamp", "mushrooms", "glow-worms", "crystal", "crane", "hut", "farmhouse", "wind-turbine", "tent", "watchtower"].includes(type)) continue;
       const ground = terrainAt(trail, prop.x);
       if (!ground.solid && !Number.isFinite(prop.y)) continue;
       const y = Number.isFinite(prop.y) ? prop.y : ground.y;
@@ -561,6 +562,12 @@ export function createLighting() {
         const poster = at(...POSTER_CENTRE);
         if (!darkAt(entry, poster.x, poster.y)) continue;
         lights.push({ x: poster.x, y: poster.y, radius: 90, color: LAMP, strength: 0.7 });
+      } else if (type === "buoy" || type === "buoy-green") {
+        // A flash of its own colour now and then, after dark.
+        const surface = propWallFit(trail, prop)?.surface ?? 0;
+        const lamp = { x: prop.x, y: y + surface + BUOY_LAMP };
+        if (!darkAt(entry, lamp.x, lamp.y)) continue;
+        lights.push({ kind: "buoy", phase: desertNoise(prop.x, 96), x: lamp.x, y: lamp.y, radius: 70, color: type === "buoy" ? CRANE : TRAFFIC.green, strength: 0.8 });
       } else if (type === "torch") {
         // Firelight, always; it flickers like a lantern.
         const flame = at(TORCH_FLAME.x, TORCH_FLAME.y - 6);
@@ -697,6 +704,7 @@ export function createLighting() {
     if (item.kind === "lantern") return base * lanternFlicker(item.phase, time);
     if (item.kind === "mushrooms") return base * mushroomPulse(item.phase, time);
     if (item.kind === "traffic-light") return trafficLit(time, item.phase).includes(item.signal) ? base : 0;
+    if (item.kind === "buoy") return buoyLit(time, item.phase) ? base : 0;
     if (item.kind === "crane") return craneLightOn(item.phase, time) ? base : 0;
     return base;
   }

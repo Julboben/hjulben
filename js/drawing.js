@@ -554,6 +554,80 @@ import {
   roofFanFrame,
   trafficLit,
 } from "./street-props.js";
+import { BIRD_BOUNDS, birdPhase, crowPose, drawCrow, drawGull, drawHeron, drawPigeon, gullPose, heronFlight, heronPose, pigeonIdle, wingbeat } from "./bird-props.js";
+import {
+  FARM_ANIMALS,
+  FARM_BOUNDS,
+  FARM_RANGE,
+  FARM_STEP,
+  FARM_STEP_UP,
+  drawCow,
+  drawFarmLegs,
+  drawLamb,
+  drawSheep,
+  farmPhase,
+  farmPose,
+  farmStance,
+  isLevel,
+  lambSkip,
+  sheepFlee,
+  tailSwings,
+} from "./farm-animal-props.js";
+import { BULRUSHES, BULRUSH_BOUNDS, LYME_GRASS_BOUNDS, drawBulrushes, drawLymeGrass } from "./shore-plants.js";
+import {
+  FISHING_BOUNDS,
+  FISHING_PARTS,
+  MOORING_BOUNDS,
+  MOORING_DEPTH,
+  MOORING_POSTS,
+  ROD_FLOAT_X,
+  ROD_REACH,
+  ROD_TIP,
+  UPTURNED_BOAT_BOUNDS,
+  drawFishingLine,
+  drawFishingPart,
+  drawMooringPosts,
+  drawUpturnedBoat,
+  floatDip,
+} from "./lake-props.js";
+import {
+  BATHING_HUTS,
+  BATHING_HUT_BOUNDS,
+  BATHING_HUT_DEPTH,
+  BUOYS,
+  BUOY_BOUNDS,
+  LOBSTER_POTS_BOUNDS,
+  PARASOLS,
+  PARASOL_BOUNDS,
+  PARASOL_FOOT,
+  buoyLit,
+  buoyTilt,
+  drawBathingHut,
+  drawBuoy,
+  drawBuoyLamp,
+  drawLobsterPots,
+  drawParasol,
+  drawTowel,
+} from "./beach-props.js";
+import {
+  AGAVE_BOUNDS,
+  DEAD_TREE_BOUNDS,
+  LIZARD_BOUNDS,
+  LIZARD_RANGE,
+  LIZARD_STEP_UP,
+  PRICKLY_PEAR_BOUNDS,
+  ROOT_DEPTH,
+  SCRUBS,
+  SCRUB_BOUNDS,
+  drawAgave,
+  drawDeadTree,
+  drawLizard,
+  drawPricklyPear,
+  drawScrub,
+  lizardFlee,
+  lizardPhase,
+  lizardPose,
+} from "./dry-props.js";
 import { CAT_BOUNDS, CAT_HEIGHT, CAT_RANGE, CAT_STEP, CAT_STEP_UP, catFlee, catIdle, catPhase, drawCat } from "./cat-props.js";
 import {
   BALL_RADIUS,
@@ -615,6 +689,10 @@ const GROUND_ALIGNED_PROP_SPANS = {
   "snow-rock": [-28, 28],
   "snow-crag": [-28, 28],
   rubble: [-56, 60],
+  scrub: [-24, 24],
+  "scrub-dry": [-24, 24],
+  "upturned-boat": [-35, 33],
+  "lobster-pots": [-48, 66],
   barrel: [-12, 12],
   barrels: [-44, 48],
   winch: [-48, 14],
@@ -1655,10 +1733,10 @@ export const CEILING_PROPS = new Set([
 const CAVE_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "dungeon-bars", "minecart", "stalagmites", "rock-column", "rubble", "mine-lamp"]);
 // Props that fit themselves to the world or move through it keep their own
 // angle: ceiling, cave-fitted and water props, and the animals and effects
-// that wander, fly or shimmer, and the ski lift, whose chair hangs plumb, and
-// moss, which lies along whatever surface it finds. Other wall props and
+// that wander, fly or shimmer, and the ski lift, whose chair hangs plumb, the
+// fishing rod, whose line does, and moss, which lies along whatever surface it finds. Other wall props and
 // graffiti turn about their anchor.
-const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "cat", "deer", "goat", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "flock", "geese", "heat-haze", "ski-lift", "smoke", "moss"]);
+const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "cat", "deer", "goat", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "gull", "pigeon", "crow", "heron", "flock", "geese", ...FARM_ANIMALS, "lizard", "fishing-rod", "heat-haze", "ski-lift", "smoke", "moss"]);
 export const canRotate = (type) =>
   !CAVE_FITTED_PROPS.has(type) &&
   !WATER_PROPS.has(type) &&
@@ -1699,6 +1777,9 @@ export function propWallFit(trail, prop) {
   if (prop.type === "deer") return deerFit(trail, prop);
   if (prop.type === "goat") return goatFit(trail, prop);
   if (prop.type === "crab") return crabFit(trail, prop);
+  if (prop.type === "sheep" || prop.type === "lamb") return sheepFit(trail, prop);
+  if (prop.type === "lizard") return lizardFit(trail, prop);
+  if (prop.type === "fishing-rod") return fishingFit(trail, prop);
   if (prop.type === "tumbleweed") return tumbleweedFit(trail, prop);
   // A vulture with no y of its own circles high over the ground.
   if (prop.type === "vulture") return { centre: Number.isFinite(prop.y) ? 0 : -VULTURE_HEIGHT };
@@ -1954,6 +2035,15 @@ function fitInWater(trail, prop, bodies) {
   const explicit = Number.isFinite(prop.y);
   const y = explicit ? prop.y : terrainAt(trail, prop.x).y;
   const body = waterPropBody(bodies, prop.type, prop.x, y);
+  if (prop.type === "mooring-posts") {
+    // How deep the water is at each post.
+    const depths = MOORING_POSTS.xs.map((local) => {
+      if (!body) return 0;
+      const bed = terrainAt(trail, prop.x + local + MOORING_POSTS.width / 2, body.y);
+      return Math.min(MOORING_DEPTH, bed.solid ? Math.max(0, bed.y - body.y) : body.depth);
+    });
+    return { surface: body ? body.y - y : null, depths };
+  }
   if (SURFACE_PROPS.has(prop.type)) return { surface: body ? body.y - y : null };
   if (prop.type === "fish") {
     if (!body) return { swim: 0, left: 0, right: 0 };
@@ -2035,6 +2125,25 @@ const rabbitFit = (trail, prop) => walkFit(trail, prop, RABBIT_STEP, RABBIT_RANG
 const catFit = (trail, prop) => walkFit(trail, prop, CAT_STEP, CAT_RANGE, CAT_STEP_UP);
 /** The ground a deer can bound along (see woods-props.js). */
 const deerFit = (trail, prop) => walkFit(trail, prop, DEER_STEP, DEER_RANGE, DEER_STEP_UP);
+/** The ground a sheep or a lamb can trot along (see farm-animal-props.js). */
+const sheepFit = (trail, prop) => walkFit(trail, prop, FARM_STEP, FARM_RANGE, FARM_STEP_UP);
+/** The ground a lizard can dart along (see dry-props.js). */
+const lizardFit = (trail, prop) => walkFit(trail, prop, FARM_STEP, LIZARD_RANGE, LIZARD_STEP_UP);
+
+/**
+ * The water a fishing rod's float lies on, as the offset of its `surface` from
+ * the prop's anchor, or null with no open water under the tip of the rod.
+ */
+function fishingFit(trail, prop) {
+  const y = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
+  const x = prop.x + (prop.flip ? -1 : 1) * (ROD_FLOAT_X + 1);
+  const under = terrainAt(trail, x, y + ROD_TIP.y);
+  const top = under.solid ? under.y : Infinity;
+  const body = waterBodies(trail).find((water) =>
+    x >= water.x && x <= water.x + water.width && water.y > y + ROD_TIP.y / 2 && water.y < y + ROD_REACH && water.y < top);
+  return { surface: body ? body.y - y : null };
+}
+
 /** The ground a goat can leap along (see alpine-props.js). */
 const goatFit = (trail, prop) => walkFit(trail, prop, GOAT_STEP, GOAT_RANGE, GOAT_STEP_UP);
 
@@ -2153,8 +2262,9 @@ export function propSpan(type, fit) {
   if (SURFACE_PROPS.has(type)) {
     const surface = fit?.surface ?? 0;
     // A duck flies off, a frog leaps and dragonflies hover over the water.
-    const above = { duck: 120, frog: 44, boat: 30, dragonfly: DRAGONFLY_RANGE.high + 12 }[type] ?? 12;
-    return [Math.max(0, -surface) + above, Math.max(0, surface) + 6];
+    const above = { duck: 120, frog: 44, boat: 30, "mooring-posts": -MOORING_BOUNDS[1] + 4, buoy: -BUOY_BOUNDS[1] + 12, "buoy-green": -BUOY_BOUNDS[1] + 12, dragonfly: DRAGONFLY_RANGE.high + 12 }[type] ?? 12;
+    const below = type === "mooring-posts" ? Math.max(...(fit?.depths ?? [0])) + 8 : BUOYS[type] ? BUOY_BOUNDS[3] + 8 : 6;
+    return [Math.max(0, -surface) + above, Math.max(0, surface) + below];
   }
   if (type === "bubbles") {
     const bed = fit?.bed ?? 0;
@@ -2192,6 +2302,12 @@ export function propSpan(type, fit) {
     const top = (type === "deer" ? DEER_HEIGHT + DEER_BOUND_HEIGHT : GOAT_HEIGHT + GOAT_LEAP_HEIGHT) + 4;
     return [Math.max(0, -Math.min(...ground)) + top, Math.max(0, ...ground) + 4];
   }
+  if (type === "sheep" || type === "lamb" || type === "lizard") {
+    const ground = [...(fit?.left ?? [0]), ...(fit?.right ?? [0])];
+    const top = type === "lizard" ? -LIZARD_BOUNDS[1] : -FARM_BOUNDS[type][1] + 12;
+    return [Math.max(0, -Math.min(...ground)) + top, Math.max(0, ...ground) + 4];
+  }
+  if (type === "fishing-rod") return [-FISHING_BOUNDS.rod[1] + 4, Math.max(0, fit?.surface ?? 0) + 12];
   if (type === "crab") {
     const ground = [...(fit?.left ?? [0]), ...(fit?.right ?? [0])];
     // Room for it tumbling through the air, bowled over.
@@ -5199,6 +5315,10 @@ export function riderGaze(scene, x, y, mirrored = false, eye = { x: 0, y: 0 }) {
   return { x: side, y: steep ? Math.sign(dy) : 0 };
 }
 
+/** Sprites for several `types` of prop drawn by one function, `draw(tools, type, variant)`. */
+const spritesFor = (types, boundsOf, draw) =>
+  Object.fromEntries(types.map((type) => [type, { bounds: boundsOf(type), draw: (tools, variant = 0) => draw(tools, type, variant) }]));
+
 /** The canopy sprite of a palm's trunk (an entry in PALMS), from the heart of its crown down. */
 function palmTrunkSprite(palm) {
   return {
@@ -5273,6 +5393,21 @@ const CANOPY_SPRITES = {
   "satellite-dish": { bounds: DISH_BOUNDS, draw: drawDish },
   "traffic-light": { bounds: TRAFFIC_BOUNDS, draw: drawTrafficLight },
   "bus-stop": { bounds: BUS_STOP_BOUNDS, draw: drawBusStop },
+  "mooring-posts": { bounds: MOORING_BOUNDS, draw: drawMooringPosts },
+  "fishing-rod": { bounds: FISHING_BOUNDS.rod, draw: (tools) => drawFishingPart(tools, "rod") },
+  "fishing-stool": { bounds: FISHING_BOUNDS.stool, draw: (tools) => drawFishingPart(tools, "stool") },
+  "fishing-bucket": { bounds: FISHING_BOUNDS.bucket, draw: (tools) => drawFishingPart(tools, "bucket") },
+  "upturned-boat": { bounds: UPTURNED_BOAT_BOUNDS, draw: drawUpturnedBoat },
+  "lobster-pots": { bounds: LOBSTER_POTS_BOUNDS, draw: drawLobsterPots },
+  "dead-tree": { bounds: DEAD_TREE_BOUNDS, draw: drawDeadTree },
+  "prickly-pear": { bounds: PRICKLY_PEAR_BOUNDS, draw: drawPricklyPear },
+  ...spritesFor(Object.keys(BATHING_HUTS), () => BATHING_HUT_BOUNDS, drawBathingHut),
+  // A parasol has a variant for each frame of its hem's flutter, from 1, and a
+  // buoy one for each step it leans.
+  ...spritesFor(Object.keys(PARASOLS), () => PARASOL_BOUNDS, (tools, type, variant) => drawParasol(tools, type, variant ? variant - 1 : null)),
+  ...spritesFor(Object.keys(BUOYS), () => BUOY_BOUNDS, drawBuoy),
+  ...spritesFor(SCRUBS, () => SCRUB_BOUNDS, drawScrub),
+  ...spritesFor(Object.keys(AGAVE_BOUNDS), (type) => AGAVE_BOUNDS[type], drawAgave),
   minecart: { bounds: [-26, -38, 26, 0], draw: drawMinecart },
   pickaxe: { bounds: TOOL_BOUNDS.pickaxe, draw: (tools) => drawTool(tools, "pickaxe") },
   shovel: { bounds: TOOL_BOUNDS.shovel, draw: (tools) => drawTool(tools, "shovel") },
@@ -5410,14 +5545,34 @@ const HOOFED_PROPS = {
   deer: { bounds: DEER_BOUNDS, draw: drawDeer, legs: drawDeerLegs, stance: deerStance, pose: deerPose, phase: deerPhase, flee: deerFlee },
   goat: { bounds: GOAT_BOUNDS, draw: drawGoat, legs: drawGoatLegs, stance: goatStance, pose: goatPose, phase: goatPhase, flee: goatFlee },
 };
-const hoofedSprites = new Map();
 
-/** The cached sprite of a deer or goat in `pose`. */
-function hoofedSprite(type, pose) {
+// The birds that stand about and fly off: what each does on the ground, and
+// the way it flies (see bird-props.js).
+const BIRDS = {
+  gull: { bounds: BIRD_BOUNDS.gull, draw: drawGull, pose: gullPose, flight: birdFlight },
+  pigeon: { bounds: BIRD_BOUNDS.pigeon, draw: drawPigeon, pose: null, flight: birdFlight },
+  crow: { bounds: BIRD_BOUNDS.crow, draw: drawCrow, pose: crowPose, flight: birdFlight },
+  heron: { bounds: BIRD_BOUNDS.heron, draw: drawHeron, pose: heronPose, flight: heronFlight },
+};
+
+// The animals drawn from a sprite for each pose.
+const POSED_PROPS = {
+  ...HOOFED_PROPS,
+  ...BIRDS,
+  cow: { bounds: FARM_BOUNDS.cow, draw: (tools, pose) => drawCow(tools, "cow", pose) },
+  "cow-black": { bounds: FARM_BOUNDS["cow-black"], draw: (tools, pose) => drawCow(tools, "cow-black", pose) },
+  sheep: { bounds: FARM_BOUNDS.sheep, draw: drawSheep },
+  lamb: { bounds: FARM_BOUNDS.lamb, draw: drawLamb },
+  lizard: { bounds: LIZARD_BOUNDS, draw: drawLizard },
+};
+const posedSprites = new Map();
+
+/** The cached sprite of one of POSED_PROPS in `pose`. */
+function posedSprite(type, pose) {
   const key = `${type}:${pose}`;
-  const { bounds, draw } = HOOFED_PROPS[type];
-  if (!hoofedSprites.has(key)) hoofedSprites.set(key, paintSprite(bounds, (tools) => draw(tools, pose)));
-  return hoofedSprites.get(key);
+  const { bounds, draw } = POSED_PROPS[type];
+  if (!posedSprites.has(key)) posedSprites.set(key, paintSprite(bounds, (tools) => draw(tools, pose)));
+  return posedSprites.get(key);
 }
 
 const rockSprites = new Map();
@@ -5527,6 +5682,21 @@ const PROP_EXTENTS = {
   "traffic-light": TRAFFIC_BOUNDS.slice(0, 3),
   "bus-stop": BUS_STOP_BOUNDS.slice(0, 3),
   cat: CAT_BOUNDS.slice(0, 3),
+  ...Object.fromEntries(Object.entries({ ...BIRD_BOUNDS, ...FARM_BOUNDS, ...AGAVE_BOUNDS }).map(([type, bounds]) => [type, bounds.slice(0, 3)])),
+  ...BULRUSH_BOUNDS,
+  "lyme-grass": LYME_GRASS_BOUNDS,
+  "mooring-posts": [MOORING_BOUNDS[0], MOORING_BOUNDS[1] - SURFACE_REACH, MOORING_BOUNDS[2]],
+  "fishing-rod": [FISHING_BOUNDS.stool[0], FISHING_BOUNDS.rod[1], ROD_FLOAT_X + 6],
+  "upturned-boat": UPTURNED_BOAT_BOUNDS.slice(0, 3),
+  "lobster-pots": LOBSTER_POTS_BOUNDS.slice(0, 3),
+  ...Object.fromEntries(Object.keys(BATHING_HUTS).map((type) => [type, BATHING_HUT_BOUNDS.slice(0, 3)])),
+  // Room for the towel, laid out past the canopy.
+  ...Object.fromEntries(Object.keys(PARASOLS).map((type) => [type, [PARASOL_BOUNDS[0], PARASOL_BOUNDS[1] - 8, 64]])),
+  ...Object.fromEntries(Object.keys(BUOYS).map((type) => [type, [BUOY_BOUNDS[0], BUOY_BOUNDS[1] - SURFACE_REACH, BUOY_BOUNDS[2]]])),
+  ...Object.fromEntries(SCRUBS.map((type) => [type, SCRUB_BOUNDS.slice(0, 3)])),
+  "dead-tree": DEAD_TREE_BOUNDS.slice(0, 3),
+  "prickly-pear": PRICKLY_PEAR_BOUNDS.slice(0, 3),
+  lizard: LIZARD_BOUNDS.slice(0, 3),
   ivy: [-24, -IVY.max - 10, 24],
   "hanging-roots": [-16, -CEILING_REACH - 4, 16],
   stalactites: [-20, -CEILING_REACH - 4, 20],
@@ -5690,7 +5860,7 @@ const CEILING_HANG = {
 // the surface, to its depth or down to the bed.
 // The rings a frog's splash leaves on the water.
 const WATER_RING = "#d9ffff";
-const WATER_HANG = { lily: 32, duck: 32, fish: SURFACE_REACH, seaweed: 200, reeds: 200, frog: 32, boat: 32, dragonfly: 32, bubbles: 200 };
+const WATER_HANG = { lily: 32, duck: 32, fish: SURFACE_REACH, seaweed: 200, reeds: 200, frog: 32, boat: 32, "mooring-posts": MOORING_DEPTH, buoy: 48, "buoy-green": 48, dragonfly: 32, bubbles: 200 };
 
 function propBounds(type, angle, groundOffset, text, flip = false) {
   let [left, top, right] = PROP_EXTENTS[type] || [-64, -190, 64];
@@ -5745,6 +5915,9 @@ function propBounds(type, angle, groundOffset, text, flip = false) {
   if (type === "shipwreck") bottom = Math.max(bottom, SHIPWRECK_BOUNDS[3]);
   if (type === "rubble") bottom = Math.max(bottom, RUBBLE_BOUNDS[3]);
   if (CHIMNEYS[type]) bottom = Math.max(bottom, CHIMNEY_DEPTH);
+  if (BATHING_HUTS[type]) bottom = Math.max(bottom, BATHING_HUT_DEPTH);
+  if (AGAVE_BOUNDS[type] || type === "dead-tree" || type === "prickly-pear") bottom = Math.max(bottom, ROOT_DEPTH);
+  if (type === "fishing-rod") bottom = Math.max(bottom, ROD_REACH + 8);
   if (type === "winch") bottom = Math.max(bottom, WINCH_BOUNDS[3]);
   if (type === "mine-lamp") bottom = Math.max(bottom, MINE_LAMP_BOUNDS[3]);
   if (type === "vulture") bottom = Math.max(bottom, VULTURE_ORBIT.y + 12);
@@ -6797,6 +6970,18 @@ export function createGameArt(ctx) {
         drawBoat({ pixelRect, pixelPath });
         return;
       }
+      if (type === "mooring-posts") {
+        // Driven into the bed, so they stay put as the water moves.
+        const depths = fit?.depths ?? [0, 0];
+        drawToGround(canopySprite(type), (local) => (local < 0 ? depths[0] : depths[1]) + 8);
+        return;
+      }
+      if (BUOYS[type]) {
+        const { wind } = propWind(scene);
+        ctx.translate(0, snap(wave(0)));
+        drawCanopy(type, buoyTilt(time, wind, propNoise(x, 96)));
+        return;
+      }
       if (type === "dragonfly") {
         // A pair hovering and darting over the water, on warm days only:
         // never in rain, snow or a gale.
@@ -7570,6 +7755,125 @@ export function createGameArt(ctx) {
         const peck = time > 0 && (time + propNoise(x, 1) * 7) % 3 < 0.3;
         drawBirdPerched(tools, peck);
       }
+    } else if (BIRDS[type]) {
+      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
+      const bird = BIRDS[type];
+      const flight = scene.flight;
+      if (flight) {
+        const dir = flight.dir * (mirrored ? -1 : 1);
+        const at = bird.flight(flight.age, dir);
+        // A pigeon flies up from where it had strutted to.
+        const from = (flight.from ?? 0) * (mirrored ? -1 : 1);
+        ctx.translate(snap(from + at.x), snap(at.y));
+        ctx.scale(dir, 1);
+        drawSprite(posedSprite(type, wingbeat(type, flight.age)));
+      } else if (type === "pigeon") {
+        const at = pigeonIdle(scene.time || 0, birdPhase(x));
+        ctx.translate(at.dx, snap(groundOffset(at.dx) - groundOffset(0)));
+        ctx.scale(at.dir, 1);
+        drawSprite(posedSprite(type, at.pose));
+      } else drawSprite(posedSprite(type, bird.pose(scene.time || 0, birdPhase(x))));
+    } else if (FARM_ANIMALS.includes(type)) {
+      // Grazes where it was placed and watches a rider nearby. A sheep or a
+      // lamb, startled, trots off in world directions, whichever way it faced.
+      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
+      const flight = scene.flight;
+      const time = scene.time || 0;
+      const phase = farmPhase(x);
+      const at = flight ? sheepFlee(wall, flight.dir, flight.age) : null;
+      if (at?.hidden) {
+        ctx.restore();
+        return;
+      }
+      let groundAt = groundOffset;
+      if (at) {
+        if (mirrored) ctx.scale(-1, 1);
+        ctx.globalAlpha *= at.alpha;
+        const dx = snap(at.dx);
+        ctx.translate(dx, 0);
+        ctx.scale(at.dir, 1);
+        groundAt = (local) => corgiGround(wall, dx + local * at.dir);
+      }
+      if (at && at.pose !== "up") {
+        ctx.translate(0, snap(groundAt(0)));
+        drawSprite(posedSprite(type, at.pose));
+      } else {
+        const known = Number.isFinite(scene.riderX) && Number.isFinite(scene.riderY);
+        let pose = at || type === "lamb" ? "up" : farmPose(time, phase, isLevel(groundAt), known ? scene.riderX - x : null, known ? scene.riderY - y : null);
+        const lying = pose === "lie";
+        if ((type === "cow" || type === "cow-black") && tailSwings(time, phase)) pose += "-swing";
+        const sprite = posedSprite(type, pose);
+        if (lying) {
+          ctx.translate(0, snap(groundAt(0)));
+          drawSprite(sprite);
+        } else {
+          // Standing, each hoof is on the ground under it, but a skipping lamb's.
+          if (type === "lamb" && !at) ctx.translate(0, -lambSkip(time, phase));
+          const stance = farmStance(type, groundAt);
+          drawFarmLegs({ pixelRect }, type, groundAt, stance, true);
+          ctx.translate(0, stance);
+          drawSprite(sprite);
+          ctx.translate(0, -stance);
+          drawFarmLegs({ pixelRect }, type, groundAt, stance, false);
+        }
+      }
+    } else if (type === "lizard") {
+      // Basks where it was placed; startled, it darts off in world directions.
+      const flight = scene.flight;
+      const at = flight
+        ? lizardFlee(wall, flight.dir, flight.age)
+        : { dx: 0, dir: mirrored ? -1 : 1, pose: lizardPose(scene.time || 0, lizardPhase(x)), alpha: 1, hidden: false };
+      if (at.hidden) {
+        ctx.restore();
+        return;
+      }
+      if (mirrored) ctx.scale(-1, 1);
+      ctx.globalAlpha *= at.alpha;
+      const dx = Math.round(at.dx / ART_PIXEL) * ART_PIXEL;
+      // It lies along the ground under it, its belly close to it.
+      const behind = corgiGround(wall, dx - 12);
+      const ahead = corgiGround(wall, dx + 12);
+      ctx.translate(dx, Math.round((behind + ahead) / 2 / ART_PIXEL) * ART_PIXEL);
+      ctx.rotate(Math.atan2(ahead - behind, 24));
+      ctx.scale(at.dir, 1);
+      drawSprite(posedSprite(type, at.pose));
+    } else if (BULRUSHES.includes(type) || type === "lyme-grass") {
+      // Bent by the wind and out of the rider's way, as grass is.
+      const side = mirrored ? -1 : 1;
+      const known = Number.isFinite(scene.riderX) && Number.isFinite(scene.riderY);
+      const phase = propNoise(x, 97);
+      const { wind, downwind } = propWind(scene, mirrored);
+      const leanAt = (local) => grassLean(
+        scene.time || 0, wind, downwind, phase, local,
+        known ? (scene.riderX - x) * side - local : null,
+        known ? scene.riderY - (y + groundOffset(local)) : null,
+      );
+      if (type === "lyme-grass") drawLymeGrass({ pixelRect }, x, groundOffset, leanAt);
+      else drawBulrushes({ pixelRect }, type, groundOffset, leanAt);
+    } else if (type === "fishing-rod") {
+      // Each part stands on the ground under it, and the line falls from the
+      // tip of the rod to the water, where the float rides the ripples.
+      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
+      const time = scene.time || 0;
+      for (const { part, x: local } of FISHING_PARTS) {
+        ctx.save();
+        ctx.translate(0, snap(groundOffset(local)));
+        drawCanopy(part === "rod" ? type : `fishing-${part}`);
+        ctx.restore();
+      }
+      const level = wall?.surface ?? null;
+      const ripple = level === null || !scene.water ? 0 : scene.water.offset(x + (mirrored ? -ROD_FLOAT_X : ROD_FLOAT_X), y + level);
+      drawFishingLine({ pixelRect }, ROD_TIP.y + snap(groundOffset(22)), level === null ? null : level + ripple + floatDip(time, propNoise(x, 98)));
+    } else if (BATHING_HUTS[type] || AGAVE_BOUNDS[type] || type === "dead-tree" || type === "prickly-pear") {
+      drawToGround(canopySprite(type), (local) => groundOffset(local) + ART_PIXEL);
+    } else if (PARASOLS[type]) {
+      const { wind, downwind } = propWind(scene);
+      const frame = parasolFrame(scene.time || 0, wind, downwind, propNoise(x, 99));
+      const foot = Math.round(groundOffset(PARASOL_FOOT) / ART_PIXEL) * ART_PIXEL;
+      ctx.translate(0, foot);
+      drawCanopy(type, frame === null ? 0 : frame + 1);
+      ctx.translate(0, -foot);
+      drawTowel({ pixelRect }, groundOffset);
     } else if (type === "flock") {
       // Sparrows peck about on the ground, each on the slope where it stands,
       // and go up one by one, nearest the rider first, once startled.
@@ -7642,7 +7946,7 @@ export function createGameArt(ctx) {
         const time = scene.time || 0;
         drawSquirrelSitting(tools, time > 0 && (time + propNoise(x, 2) * 9) % 5 < 1.2);
       }
-    } else if (type === "skull" || type === "car-wreck" || type === "driftwood" || type === "shipwreck" || type === "fallen-log" || type === "log-pile" || type === "snow-rock" || type === "snow-crag" || type === "barrel" || type === "barrels" || type === "vent-pipes" || type === "satellite-dish" || type === "bus-stop") {
+    } else if (type === "skull" || type === "car-wreck" || type === "driftwood" || type === "shipwreck" || type === "fallen-log" || type === "log-pile" || type === "snow-rock" || type === "snow-crag" || type === "barrel" || type === "barrels" || type === "vent-pipes" || type === "satellite-dish" || type === "bus-stop" || type === "upturned-boat" || type === "lobster-pots" || SCRUBS.includes(type)) {
       drawCanopy(type);
     } else if (CHIMNEYS[type]) {
       drawToGround(canopySprite(type), groundOffset);
@@ -7735,7 +8039,7 @@ export function createGameArt(ctx) {
         return;
       }
       ctx.globalAlpha *= at.alpha;
-      const sprite = hoofedSprite(type, at.pose);
+      const sprite = posedSprite(type, at.pose);
       ctx.translate(snap(at.dx), 0);
       ctx.scale(at.dir, 1);
       if (at.pose === "gather" || at.pose === "bound") {
@@ -9463,7 +9767,7 @@ export function createGameArt(ctx) {
     groundOffset = () => 0,
     flip = false,
     time = 0,
-    { dark = true, trail = null, prop = null, fit = null, emissive = false, rotation = 0, lit = false, rider = null, weather = NO_SCENE.weather, landing = null } = {},
+    { dark = true, trail = null, prop = null, fit = null, emissive = false, rotation = 0, lit = false, rider = null, weather = NO_SCENE.weather, landing = null, water = null } = {},
   ) {
     const dir = flip ? -1 : 1;
     const strength = dark ? 1 : 0.5;
@@ -9648,6 +9952,15 @@ export function createGameArt(ctx) {
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
       drawSearchlight({ pixelRect, pixelPath, drawPixelDisc }, angle, true);
+    } else if (BUOYS[type]) {
+      // It rides the swell and leans with the buoy.
+      const phase = propNoise(x, 96);
+      if (buoyLit(time, phase)) {
+        const surface = fit?.surface ?? 0;
+        const lift = Number.isFinite(fit?.surface) && water ? water.offset(x, y + surface) : 0;
+        ctx.translate(0, Math.round((surface + lift) / ART_PIXEL) * ART_PIXEL);
+        drawBuoyLamp({ pixelRect }, type, buoyTilt(time, weather.wind, phase));
+      }
     } else if (type === "bus-stop") {
       drawPoster({ pixelRect });
     } else if (type === "tent") {
