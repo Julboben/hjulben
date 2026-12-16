@@ -20,6 +20,7 @@ import { RIDE_VERSION } from '../ride.js';
 import { MEDALS, normalizeAuthor, normalizeTrail, validateTrail } from '../trail-schema.js';
 import { markMedal, medalCoin, medalItems } from './medals.js';
 import { playAgain, sparkleBurst, springLock } from './flourish.js';
+import { rollLogoIn } from './logo-roll.js';
 import { ACTION_LABELS, keyLabel } from '../input.js';
 import { showGamepadDiagram } from './gamepad-diagram.js';
 import { createMenuScene } from './menu-scene.js';
@@ -1139,11 +1140,32 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   const selectedControl = () => $('menu-screen').querySelector('.menu-selected');
 
+  /** Marks `control`, or nothing, as the selection. */
+  function markSelected(control) {
+    const before = selectedControl();
+    if (control === before) return;
+    before?.classList.remove('menu-selected');
+    control?.classList.add('menu-selected');
+    if (control === $('menu-continue')) hopArrow();
+  }
+
+  /** Continue's arrow hops forward, but not behind the start-up screen. */
+  function hopArrow() {
+    if (!('booting' in $('game').dataset)) playAgain($('menu-continue'), 'hopping');
+  }
+
+  /** The logo's wheel rolls in as the game opens on home, and Continue's arrow hops as it stops. */
+  function rollIn() {
+    if (!isOpen() || !onHome()) return;
+    rollLogoIn($('menu-logo'), $('menu-screen'), () => {
+      if (selectedControl() === $('menu-continue')) hopArrow();
+    });
+  }
+
   /** Picks `control`, scrolling it into view unless `scroll` is false, as for the mouse pointing at it. */
   function selectControl(control, { scroll = true } = {}) {
-    document.querySelectorAll('.menu-selected').forEach(item => item.classList.remove('menu-selected'));
+    markSelected(control);
     if (!control) return;
-    control.classList.add('menu-selected');
     control.focus({ preventScroll: !scroll });
   }
 
@@ -3023,13 +3045,14 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   $('menu-screen').addEventListener('focusin', event => {
     const control = event.target.closest('button, input');
     if (!control?.closest('.menu-view, .menu-confirm, .notification-panel, .notification-bell')) return;
-    document.querySelectorAll('.menu-selected').forEach(item => item.classList.remove('menu-selected'));
-    control.classList.add('menu-selected');
+    markSelected(control);
   });
   $('menu-screen').addEventListener('pointerover', event => {
     const button = event.target.closest('button');
     if (event.pointerType === 'mouse' && button && !button.contains(event.relatedTarget)) {
       if (button.closest('.menu-view, .menu-confirm, .notification-panel, .notification-bell')) selectControl(button, { scroll: false });
+      // It is often picked already, so pointing at it counts too.
+      if (button === $('menu-continue')) hopArrow();
       sounds.menuMove();
     }
   });
@@ -3192,5 +3215,5 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (!onHome()) { goBack(); return true; }
     return false;
   };
-  return { open, close, isOpen, showsTrail, flyInto, syncHowTo, showTrails, showTrailsStatus, updateDashboard, drawBackground, syncSettings, handlePad, focusSelected, showView, askConfirm, showCredits, rideBehind, back, refreshCloudSave, refreshNotifications, markRideStarted };
+  return { open, close, isOpen, showsTrail, flyInto, syncHowTo, showTrails, showTrailsStatus, updateDashboard, drawBackground, syncSettings, handlePad, focusSelected, rollIn, showView, askConfirm, showCredits, rideBehind, back, refreshCloudSave, refreshNotifications, markRideStarted };
 }

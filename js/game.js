@@ -1817,5 +1817,6 @@ export function startGame({ shared = null, challenge = null } = {}) {
   requestAnimationFrame(() => requestAnimationFrame(() => {
     game.removeAttribute('data-booting');
     menu.focusSelected();
+    menu.rollIn();
   }));
 }

@@ -2978,6 +2978,11 @@ button[aria-busy="true"]:disabled {
         & .menu-logo {
             --px: 3px;
         }
+        /* The wheel rolls in from beyond the column's edge, where the
+           scrolling would clip it. */
+        &:has(.menu-logo.rolling) {
+            overflow: visible;
+        }
     }
     .menu-screen:not([data-view="home"]) .menu-hero {
         cursor: pointer;
@@ -3160,12 +3165,27 @@ button[aria-busy="true"]:disabled {
 }
 .menu-logo {
     --px: 4px;
+    position: relative;
+    display: grid;
     @media (max-width: 520px) {
         --px: 3px;
     }
     @media (max-height: 500px) {
         --px: 1.5px;
     }
+}
+/* Rolling in, the script alone turns the wheel and moves the dirt: the icons'
+   own loops would spin the wheel on once it stands. */
+.menu-logo.rolling > [data-icon] {
+    animation: none;
+}
+/* The dirt the wheel throws up as it brakes (see js/ui/logo-roll.js), shown
+   by its animation alone. */
+.menu-logo-dust {
+    position: absolute;
+    top: calc(23 * var(--px));
+    left: calc(-6 * var(--px));
+    visibility: hidden;
 }
 .menu-action.continue-save {
     min-height: 92px;
@@ -3232,6 +3252,22 @@ button[aria-busy="true"]:disabled {
 .continue-arrow {
     --px: 3px;
     color: var(--color-green);
+    /* It hops forward as Continue is picked. */
+    .continue-save.hopping & {
+        animation: arrow-hop 0.28s step-end;
+    }
+}
+@keyframes arrow-hop {
+    0%,
+    60% {
+        translate: var(--px) 0;
+    }
+    25% {
+        translate: calc(2 * var(--px)) 0;
+    }
+    85% {
+        translate: 0 0;
+    }
 }
 .save-label {
     color: var(--color-text-muted);

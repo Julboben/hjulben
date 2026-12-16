@@ -9,8 +9,8 @@
 // rider has set off on), the trail Continue leads to, the ghost's label
 // that waits there until the rider sets off, the rewind a restart plays
 // (see test-rewind.mjs for its recorder), where the Garage keeps its
-// buttons, the medal times on the trail cards, and riding a trail from its
-// board.
+// buttons, the medal times on the trail cards, riding a trail from its
+// board, and the logo's wheel rolling in.
 //
 //   node scripts/test-menu.mjs
 //
@@ -95,6 +95,30 @@ await evaluate(`(async () => {
 await load(1280, 800, 2);
 await evaluate(PAGE_HELPERS);
 check('wide: the column layout', await page(`return getComputedStyle(document.getElementById('menu-screen')).getPropertyValue('--menu-layout').trim() === 'column'`));
+// The logo's wheel rolls in from the left edge as the game opens (see
+// js/ui/logo-roll.js), and Continue's arrow hops once it stands.
+const rolled = await page(`
+  const logo = document.getElementById('menu-logo'), wheel = logo.firstElementChild, screen = document.getElementById('menu-screen');
+  const arrow = document.getElementById('menu-continue');
+  const still = () => wheel.dataset.icon === 'logo' && logo.children.length === 1 && !logo.classList.contains('rolling');
+  for (let i = 0; i < 300 && !still(); i++) await t.frames(1);
+  const opened = still() && arrow.classList.contains('hopping'), spot = wheel.getBoundingClientRect().left;
+  const { rollLogoIn } = await import('/js/ui/logo-roll.js');
+  let stopped = false;
+  rollLogoIn(logo, screen, () => { stopped = true; });
+  const from = wheel.getBoundingClientRect().right - screen.getBoundingClientRect().left;
+  // Once its roll is over, the wheel must not turn on while the dirt settles.
+  const roll = wheel.getAnimations().find(animation => !(animation instanceof CSSAnimation));
+  const turns = new Set();
+  for (let i = 0; i < 300 && !stopped; i++) {
+    await t.frames(1);
+    if (roll.playState === 'finished') turns.add(getComputedStyle(wheel).backgroundPositionX);
+  }
+  return { opened, from, stopped, still: still(), turns: [...turns], back: wheel.getBoundingClientRect().left === spot };`);
+check('wide: the logo\'s wheel rolls in as the game opens', rolled.opened, JSON.stringify(rolled));
+check('wide: from beyond the edge to its spot', rolled.from <= 0 && rolled.stopped && rolled.still && rolled.back, JSON.stringify(rolled));
+// The turning icon's first frame, or the logo itself, centred.
+check('wide: and stands still once it is there', rolled.turns.every(turn => turn === '0px' || turn === '50%'), JSON.stringify(rolled.turns));
 // Before any screen opens: their previews wait.
 check('wide: no preview of a closed screen paints on home', await page(`
   await t.frames(240);
