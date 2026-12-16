@@ -592,6 +592,54 @@
       "y": 380.7671875,
       "type": "tutorial-light",
       "layer": "front"
+    },
+    {
+      "x": -85,
+      "y": null,
+      "type": "log-pile",
+      "layer": "back"
+    },
+    {
+      "x": 286,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 908,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 1452,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 1556,
+      "y": null,
+      "type": "toadstools",
+      "layer": "back"
+    },
+    {
+      "x": 1906,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 2246,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 2656,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
     }
   ],
   "spikes": [],

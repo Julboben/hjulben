@@ -1609,5 +1609,9 @@
     "silver": 21,
     "bronze": 28
   },
-  "backdrop": "forest"
+  "backdrop": "forest",
+  "preview": {
+    "x": 913,
+    "y": 250
+  }
 }

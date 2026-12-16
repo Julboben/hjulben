@@ -79,7 +79,7 @@
       "file": "official/10-splinter-ridge.json",
       "name": "Splinter Ridge",
       "hash": "34bd411a",
-      "thumbnail": "thumbnails/official/splinter-ridge-48fc4b67.webp"
+      "thumbnail": "thumbnails/official/splinter-ridge-b730a643.webp"
     },
     {
       "id": "official:kickback",
@@ -87,7 +87,7 @@
       "file": "official/11-kickback.json",
       "name": "Kickback",
       "hash": "e8c48fa3",
-      "thumbnail": "thumbnails/official/kickback-4c2eac4a.webp"
+      "thumbnail": "thumbnails/official/kickback-15f69029.webp"
     },
     {
       "id": "official:stoppie-slope",
@@ -95,7 +95,7 @@
       "file": "official/12-stoppie-slope.json",
       "name": "Stoppie Slope",
       "hash": "61f70ace",
-      "thumbnail": "thumbnails/official/stoppie-slope-b0f499d2.webp"
+      "thumbnail": "thumbnails/official/stoppie-slope-edc9c2d6.webp"
     },
     {
       "id": "official:stump-drops",

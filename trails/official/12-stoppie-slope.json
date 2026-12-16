@@ -567,6 +567,60 @@
       "y": null,
       "type": "pine-small",
       "layer": "back"
+    },
+    {
+      "x": 172,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 752,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 1022,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 1346,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 1904,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 2002,
+      "y": null,
+      "type": "toadstools",
+      "layer": "back"
+    },
+    {
+      "x": 2124,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 2420,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 2842,
+      "y": null,
+      "type": "fallen-log",
+      "layer": "back"
     }
   ],
   "spikes": [],
