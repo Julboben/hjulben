@@ -51,7 +51,10 @@ export function mirrorSelection(horizontal) {
     if (!object) continue;
     if (item.type === "water") {
       // Water is kept by its top-left corner, so the far side lands there.
-      if (horizontal) object.x = across(object.x + object.width, px);
+      if (horizontal) {
+        object.x = across(object.x + object.width, px);
+        if (object.spill) object.spill = { ...object.spill, position: 100 - object.spill.position };
+      }
       else object.y = across(object.y + object.depth, py);
       continue;
     }

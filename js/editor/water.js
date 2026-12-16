@@ -1,6 +1,7 @@
 // Water bodies in the editor: drawing them with the Water tool, and where
 // their handle sits. A body is grabbed and moved by the middle of its surface.
-import { WATER_SIZE, WATER_WIPEOUT_DEPTH, deepWater } from "../water.js";
+import { WATER_SIZE, WATER_WIPEOUT_DEPTH, deepWater, normalizeWater } from "../water.js";
+import { FALL_MIN_DROP, poolEnd } from "../waterfall.js";
 import { editor, waters } from "./state.js";
 
 /** Screen pixels a Water drag must cover to draw a body rather than count as a click. */
@@ -46,9 +47,37 @@ export function commitWater(shape) {
   return body;
 }
 
+/**
+ * Set how wide (`width`, 0 for not at all) the water pours over the body's
+ * front, or where (`position`, 0 at the left end to 100 at the right).
+ */
+export function setWaterSpill(body, key, value) {
+  const { spill } = normalizeWater({ ...body, spill: { ...body.spill, [key]: value } });
+  if (spill) body.spill = { width: tidy(spill.width), position: tidy(spill.position) };
+  else delete body.spill;
+}
+
 /** What a body of this depth does to a rider, for the inspector. */
 export function waterDepthHint(depth) {
   return deepWater(depth)
     ? `Deep (over ${WATER_WIPEOUT_DEPTH}): wipes the rider out.`
     : `Shallow (up to ${WATER_WIPEOUT_DEPTH}): the bike rides through, slowed.`;
+}
+
+const END_HINTS = {
+  pours: ({ drop }) => `pours over, falls ${Math.round(drop)}.`,
+  bank: () => "held in by terrain.",
+  water: () => "joins more water.",
+  short: ({ drop }) => `open, but the drop is too small (${Math.round(drop)} of ${FALL_MIN_DROP}).`,
+  nowhere: () => "open, but nothing below to land on.",
+  kept: () => "open, but kept from pouring over.",
+};
+
+/**
+ * What the water does at an end of a body (`side` -1 left, 1 right) and why,
+ * for the inspector. `bodies` are the trail's, normalized.
+ */
+export function waterEndHint(compiled, bodies, body, side) {
+  const end = poolEnd(compiled, bodies, body, side);
+  return `${side < 0 ? "Left" : "Right"} end: ${END_HINTS[end.state](end)}`;
 }

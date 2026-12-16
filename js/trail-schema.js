@@ -10,6 +10,7 @@ import {
 } from "./drawing.js";
 import { RADIUS, WHEELBASE } from "./config.js";
 import { WATER_SIZE, normalizeWater, waterAt, waterBodies, waterColumns } from "./water.js";
+import { waterfalls } from "./waterfall.js";
 import { WATER_PROPS, SURFACE_PROPS, waterPropBody } from "./water-props.js";
 import { STALL_SIGN_LINE, STALL_SIGN_LINES, stallSignLines } from "./countryside-props.js";
 import { BANNER_MAX } from "./event-props.js";
@@ -985,6 +986,8 @@ export function validateTrail(trail) {
       warning(`${name} covers the start position.`, target);
     if (compiled && !waterColumns(compiled, body).length)
       warning(`${name} is completely inside terrain, so it has no effect.`, target);
+    else if (compiled && body.spill && !waterfalls(compiled, waterBodies(trail)).some((fall) => fall.kind === "front" && fall.top === body.y && fall.left >= body.x - 2 && fall.right <= body.x + body.width + 2))
+      warning(`${name} spills over its front, but there is no ground or water below for it to land on.`, target);
   }
   if (trail.medals !== undefined) {
     const times = MEDALS.map((name) => Number(trail.medals?.[name]));

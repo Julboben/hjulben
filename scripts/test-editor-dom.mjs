@@ -365,6 +365,9 @@ const reported = (report, label) => {
   check('clicking open water selects the body', report.clickSelects === true);
   check('changing the depth keeps the surface', report.deepened?.depth === 120 && report.deepened?.y === 250, `(${JSON.stringify(report.deepened)})`);
   check('the hint says deep water wipes the rider out', /wipes the rider out/.test(report.deepHint || ''), `("${report.deepHint}")`);
+  check('the inspector says what each end does', /^Left end: ./.test(report.endHints?.[0] || '') && /^Right end: ./.test(report.endHints?.[1] || ''), `(${JSON.stringify(report.endHints)})`);
+  check('a checkbox keeps the water from pouring over its ends', report.poursAtFirst === true && report.heldIn === true && report.heldAfter === false);
+  check('the front width makes a waterfall there, the slider moves it, and 0 stops it', report.front?.position === 80 && report.front?.width === 60 && report.frontAfter === false, `(${JSON.stringify(report.front)})`);
   check('Delete removes the body and undo brings it back', report.afterDelete === 1 && report.afterUndo === 2, `(${report.afterDelete}, ${report.afterUndo})`);
   check('water editing raises no errors', report.errors.length === 0);
   check('a shortcut works after a tool button is clicked', report.toolAfterButton === 'cut', `(${report.toolAfterButton})`);

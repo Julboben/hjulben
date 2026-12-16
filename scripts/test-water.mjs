@@ -6,6 +6,7 @@ import { bikeSpeed, createRide, simulateRun, stepRide } from '../js/ride.js';
 import { createBlankTrail, normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { trailHash } from '../js/trail-hash.js';
 import { WATER_SIZE, WATER_WIPEOUT_DEPTH, createWaterSurface, deepWater, normalizeWater, waterAt, wheelImmersion, windWaves } from '../js/water.js';
+import { drawWaterfall, drawWaterfallFoot, inWaterfall, poolEnd, waterfallDistance, waterfalls } from '../js/waterfall.js';
 import { resolveWeather } from '../js/weather.js';
 import { terrainGeometry } from '../js/terrain.js';
 import { polygonBlock, rectangle } from './lib/terrain-fixtures.mjs';
@@ -236,6 +237,95 @@ const errors = trail => validateTrail(trail).filter(message => message.type === 
   assert.ok(Math.abs(surface.carry(x, 372)) < Math.abs(surface.offset(x, 360)), 'under it, less');
   assert.equal(surface.carry(x, 400), 0, 'and deep down not at all');
   assert.equal(surface.carry(500, 360), 0, 'nor off the water');
+}
+
+// A pool pours over an end nothing holds in, onto the ground or the water
+// below, and stays put where a bank, more water or too small a drop stops it.
+{
+  const fallsOf = trail => { const normal = normalizeTrail(trail); return waterfalls(terrainGeometry(normal), normal.water); };
+  // A trough 100 up, with a bank at its left end and none at its right.
+  const trough = (water, more = []) => flatTrail({
+    terrainBlocks: [rectangle(0, 320, 3000, 620, 'stone', 'ground'), rectangle(600, 220, 800, 240, 'stone', 'trough'), rectangle(590, 200, 600, 240, 'stone', 'bank'), ...more],
+    water,
+  });
+  const pool = { x: 600, y: 206, width: 200, depth: 14 };
+  const [fall, ...rest] = fallsOf(trough([pool]));
+  assert.equal(rest.length, 0, 'the bank holds its end in');
+  assert.equal(fall.kind, 'end');
+  assert.equal(fall.side, 1);
+  assert.ok(Math.abs(fall.bottom - 320) <= 2, 'it falls to the ground');
+  assert.equal(fall.landings[0].pool, false);
+  assert.ok(inWaterfall([fall], 804, 212) && !inWaterfall([fall], 780, 280) && !inWaterfall([fall], 900, 280), 'only what is under the sheet is in it');
+  assert.equal(waterfallDistance([fall], (fall.left + fall.right) / 2, 260), 0);
+  assert.equal(waterfallDistance([], 0, 0), Infinity);
+
+  assert.deepEqual(fallsOf(trough([pool], [rectangle(800, 200, 810, 240, 'stone', 'wall')])), [], 'a bank at both ends');
+  assert.deepEqual(fallsOf(pitTrail([{ x: 560, y: 360, width: 480, depth: 80 }])), [], 'a pond in a pit');
+  assert.deepEqual(fallsOf(flatTrail({ water: [{ x: 400, y: 310, width: 300, depth: 10 }] })), [], 'too small a drop');
+  assert.deepEqual(fallsOf({ ...trough([pool]), terrainBlocks: [rectangle(600, 220, 800, 240, 'stone', 'trough'), rectangle(590, 200, 600, 240, 'stone', 'bank')] }), [], 'nowhere to land');
+  const below = fallsOf(trough([pool, { x: 780, y: 290, width: 200, depth: 30 }])).find(one => one.top === 206);
+  assert.equal(below.bottom, 290, 'it lands on the water below');
+  assert.equal(below.landings[0].pool, true);
+  assert.equal(fallsOf(trough([{ ...pool, width: 100 }, { ...pool, x: 700, width: 100 }])).length, 1, 'pools side by side are one');
+
+  // Each end says what it does, for the editor.
+  const endsOf = trail => {
+    const normal = normalizeTrail(trail), compiled = terrainGeometry(normal);
+    return [-1, 1].map(side => poolEnd(compiled, normal.water, normal.water[0], side).state);
+  };
+  assert.deepEqual(endsOf(trough([pool])), ['bank', 'pours']);
+  assert.deepEqual(endsOf(trough([{ ...pool, width: 100 }, { ...pool, x: 700, width: 100 }])), ['bank', 'water']);
+  assert.deepEqual(endsOf(flatTrail({ water: [{ x: 400, y: 310, width: 300, depth: 10 }] })), ['short', 'short']);
+  assert.deepEqual(endsOf(flatTrail({ water: [{ x: 400, y: 318, width: 300, depth: 10 }] })), ['bank', 'bank'], 'a shore');
+  assert.deepEqual(endsOf({ ...trough([pool]), terrainBlocks: [rectangle(600, 220, 800, 240, 'stone', 'trough')] }), ['nowhere', 'nowhere']);
+  assert.deepEqual(endsOf(trough([{ ...pool, holdEnds: true }])), ['bank', 'kept']);
+  assert.deepEqual(fallsOf(trough([{ ...pool, holdEnds: true }])), [], 'told to stay in, it does');
+
+  // Down the front, past what holds the pool.
+  const front = fallsOf(trough([{ ...pool, spill: { width: 60, position: 50 } }])).find(one => one.kind === 'front');
+  assert.deepEqual([front.left, front.right, front.top, front.bottom], [670, 730, 206, 320]);
+  assert.ok(inWaterfall([front], 700, 300) && !inWaterfall([front], 660, 300));
+
+  // It is drawn within the view, and no wider than it is.
+  const drawn = [];
+  const ctx = /** @type {any} */ ({ save() {}, restore() {}, fillRect: (...rect) => drawn.push(rect) });
+  for (const one of [fall, front]) for (const time of [0, 12.3]) {
+    drawn.length = 0;
+    drawWaterfall(ctx, one, time, 230, 300);
+    assert.ok(drawn.length > 0);
+    assert.ok(drawn.every(([x, , width]) => x >= one.left - 2 && x + width <= one.right + 2), 'inside the fall');
+    assert.ok(drawn.slice(0, -1).every(([, y, , height]) => y >= 228 && y + height <= 302), 'inside the view');
+    drawWaterfallFoot(ctx, one, time);
+    assert.ok(drawn.flat().every(Number.isFinite));
+  }
+}
+
+// What spills over the front is kept inside the pool, and is only drawn: it
+// changes neither the hash nor the ride. With nowhere to land, it warns.
+{
+  assert.deepEqual(normalizeWater({ x: 0, y: 0, width: 100, depth: 20, spill: { width: 160, position: 180 } }).spill, { width: 100, position: 100 });
+  assert.equal(normalizeWater({ x: 0, y: 0, width: 100, depth: 20, spill: { width: 60 } }).spill?.position, 50, 'in the middle by default');
+  assert.equal('spill' in normalizeWater({ x: 0, y: 0, width: 100, depth: 20, spill: { width: 0, position: 10 } }), false);
+  const body = { x: 600, y: 360, width: 400, depth: 80 };
+  const still = pitTrail([body]);
+  assert.equal(trailHash({ ...still, water: [{ ...body, spill: { width: 60, position: 10 }, holdEnds: true }] }), trailHash(still));
+  const warned = warnings(pitTrail([{ ...body, spill: { width: 60, position: 10 } }]));
+  assert.ok(warned.some(text => text.includes('spills over its front')));
+  assert.ok(!warnings(pitTrail([body])).some(text => text.includes('spills over its front')));
+}
+
+// Falling water soaks the rider and throws spray off them.
+{
+  const trail = normalizeTrail(flatTrail({
+    start: { x: 120, y: 306, facing: 1 },
+    terrainBlocks: [rectangle(0, 320, 3000, 620, 'stone', 'ground'), rectangle(0, 180, 300, 200, 'stone', 'trough')],
+    water: [{ x: 0, y: 170, width: 300, depth: 10, spill: { width: 200, position: 40 } }],
+  }));
+  const ride = createRide(trail), effects = createEffects();
+  effects.reset(trail);
+  for (let step = 0; step < 1 / STEP; step++) effects.riderWetness(ride);
+  assert.equal(effects.riderWet.head, 1, 'soaked through');
+  assert.ok(effects.particles.length > 0, 'and splashing');
 }
 
 // Riding through water stirs up its surface.

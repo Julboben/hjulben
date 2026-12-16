@@ -5,7 +5,8 @@ import { trails, officialTrailEntries, bonusTrailEntries, customTrailEntries, re
 import { createAudio, skidAmount } from './audio.js';
 import { createPhysicsDebugger } from './physics-debug.js';
 import { createFpsMeter } from './fps-meter.js';
-import { terrainAt, terrainCollisionsAt } from './terrain.js';
+import { terrainAt, terrainCollisionsAt, terrainGeometry } from './terrain.js';
+import { waterfallDistance, waterfalls } from './waterfall.js';
 import { createRide, stepRide, bikeSpeed, interpolateRide, RIDE_VERSION } from './ride.js';
 import { encodeInputs, decodeInputs } from './replay-codec.js';
 import { medalFor, normalizeTrail } from './trail-schema.js';
@@ -93,6 +94,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
       state: session.state, rear: ride?.rear, front: ride?.front, facing: ride?.facing, engine: ride?.vehicle.engine, gas: gasHeld && session.state === 'running', started: ride?.started ?? false,
       ignition: kick === null ? 'on' : kick < KICK_CATCHES ? 'off' : 'kicked',
       brakePressure: ride?.brakePressure ?? 0, weather: session.trail?.weather, trail: session.trail,
+      fallsAway: ride?.water.length ? waterfallDistance(waterfalls(terrainGeometry(ride.trail), ride.water), ride.rear.x, ride.rear.y) : Infinity,
       // A replay sounds like the bike it was ridden on.
       bike: ride ? lookParts(shownLook()).bike : undefined,
     };

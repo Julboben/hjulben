@@ -17,6 +17,7 @@ export const WATER_SIZE = {
   minDepth: 8,
   width: 240,
   depth: 32,
+  minSpill: 8,
 };
 
 /**
@@ -73,7 +74,8 @@ export const SPLASH_SPEED = 90;
 
 /**
  * Normalize a water body. Missing or invalid sizes get the defaults, and sizes
- * below the minimum are raised to it.
+ * below the minimum are raised to it. A `spill` is no wider than the body, in
+ * the middle unless it says where, and one with no width is dropped; `holdEnds` is only kept when it is on.
  * @returns {Water}
  */
 export function normalizeWater(body) {
@@ -81,12 +83,20 @@ export function normalizeWater(body) {
     const number = Number(value);
     return Number.isFinite(number) && number > 0 ? Math.max(min, number) : fallback;
   };
-  return {
+  /** @type {Water} */
+  const water = {
     x: Number.isFinite(Number(body?.x)) ? Number(body.x) : 0,
     y: Number.isFinite(Number(body?.y)) ? Number(body.y) : 0,
     width: size(body?.width, WATER_SIZE.minWidth, WATER_SIZE.width),
     depth: size(body?.depth, WATER_SIZE.minDepth, WATER_SIZE.depth),
   };
+  if (Number(body?.spill?.width) > 0) {
+    const width = clamp(Number(body.spill.width), WATER_SIZE.minSpill, water.width);
+    const position = Number(body.spill.position ?? 50);
+    water.spill = { width, position: Number.isFinite(position) ? clamp(position, 0, 100) : 50 };
+  }
+  if (body?.holdEnds === true) water.holdEnds = true;
+  return water;
 }
 
 /** A trail's water bodies, normalized. */

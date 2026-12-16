@@ -372,6 +372,27 @@ if (kind === 'water') {
   depth.dispatch('change');
   out.deepened = water()[1];
   out.deepHint = document.getElementById('selection-water-hint').textContent;
+  out.endHints = ['left', 'right'].map(side => document.getElementById(`selection-water-${side}-end`).textContent);
+  // The checkbox keeps the water in, and the front's width makes a waterfall there.
+  const pours = document.getElementById('selection-water-pours');
+  out.poursAtFirst = pours.checked;
+  pours.checked = false;
+  pours.dispatch('change');
+  out.heldIn = water()[1].holdEnds;
+  pours.checked = true;
+  pours.dispatch('change');
+  out.heldAfter = 'holdEnds' in water()[1];
+  const front = document.getElementById('selection-water-spill-width');
+  front.value = '60';
+  front.dispatch('change');
+  const position = document.getElementById('selection-water-spill-position');
+  position.value = '80';
+  position.dispatch('input');
+  position.dispatch('change');
+  out.front = water()[1].spill;
+  front.value = '0';
+  front.dispatch('change');
+  out.frontAfter = 'spill' in water()[1];
   key('Delete');
   out.afterDelete = water().length;
   document.getElementById('undo').click();

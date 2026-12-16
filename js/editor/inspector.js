@@ -19,6 +19,8 @@ import { store } from "../local-store.js";
 import { WEATHER_LEVELS, WEATHER_PRESETS, resolveWeather } from "../weather.js";
 import { startWindsock } from "./windsock.js";
 import { HOURS, TIME_MARKS, clockTime, hourName, isNight, normalizeHour } from "../time-of-day.js";
+import { terrainGeometry } from "../terrain.js";
+import { waterBodies } from "../water.js";
 import {
   blocks,
   boundariesOf,
@@ -76,7 +78,7 @@ import {
 } from "./selection.js";
 import { editor, waters } from "./state.js";
 import { rememberToolSetting } from "./tools.js";
-import { moveWaterTo, waterDepthHint, waterHandle, waterSize } from "./water.js";
+import { moveWaterTo, setWaterSpill, waterDepthHint, waterEndHint, waterHandle, waterSize } from "./water.js";
 import { NISSE_GROUND_LIFT } from "../nisse.js";
 import { stopEditingPreview, syncPreviewControls } from "./preview.js";
 import { setMinimapIssues } from "./minimap.js";
@@ -383,12 +385,21 @@ export function syncInspector({ live = false } = {}) {
     editor.selection?.kind === "water" ? waters()[editor.selection.index] : null;
   $("selection-water-width-row").hidden = !selectedWater;
   $("selection-water-depth-row").hidden = !selectedWater;
+  $("selection-water-falls").hidden = !selectedWater;
   $("selection-water-hint").hidden = !selectedWater;
   $("selection-nisse-hint").hidden = editor.selection?.kind !== "nisse";
   if (selectedWater) {
     $("selection-water-width").value = Math.round(selectedWater.width);
     $("selection-water-depth").value = Math.round(selectedWater.depth);
+    $("selection-water-spill-width").value = Math.round(selectedWater.spill?.width ?? 0);
+    $("selection-water-spill-position-row").hidden = !selectedWater.spill;
+    $("selection-water-spill-position").value = String(selectedWater.spill?.position ?? 50);
+    showSpillPosition();
     $("selection-water-hint").textContent = waterDepthHint(selectedWater.depth);
+    $("selection-water-pours").checked = !selectedWater.holdEnds;
+    const bodies = waterBodies(editor.trail), compiled = terrainGeometry(editor.trail);
+    for (const [id, side] of [["left", -1], ["right", 1]])
+      $(`selection-water-${id}-end`).textContent = waterEndHint(compiled, bodies, bodies[editor.selection.index], side);
   }
   // Delete on an edge removes the point it starts from, which the button
   // couldn't say plainly, so an edge offers Split Edge instead; the key still works.
@@ -759,6 +770,13 @@ export function renameTrail(name) {
   syncInspector();
   render();
   return true;
+}
+
+/** Say where along the pool the waterfall in front is, as its slider stands. */
+function showSpillPosition() {
+  const position = Math.round(Number($("selection-water-spill-position").value));
+  $("selection-water-spill-position-value").textContent =
+    { 0: "Left", 50: "Middle", 100: "Right" }[position] ?? `${position}%`;
 }
 
 /**
@@ -1152,6 +1170,33 @@ export function bindInspector() {
       syncInspector();
       render();
     });
+
+  $("selection-water-pours").addEventListener("change", (event) => {
+    const body =
+      editor.selection?.kind === "water" ? waters()[editor.selection.index] : null;
+    if (!body) return;
+    pushHistory();
+    if (event.target.checked) delete body.holdEnds;
+    else body.holdEnds = true;
+    syncInspector();
+    render();
+  });
+
+  $("selection-water-spill-width").addEventListener("change", (event) => {
+    const body =
+      editor.selection?.kind === "water" ? waters()[editor.selection.index] : null;
+    if (!body) return;
+    pushHistory();
+    setWaterSpill(body, "width", event.target.value);
+    syncInspector();
+    render();
+  });
+
+  bindTrailSlider("selection-water-spill-position", (value) => {
+    const body =
+      editor.selection?.kind === "water" ? waters()[editor.selection.index] : null;
+    if (body?.spill) setWaterSpill(body, "position", value);
+  }, showSpillPosition);
 
   $("delete-selection").addEventListener("click", deleteSelection);
 }

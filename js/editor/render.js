@@ -19,7 +19,8 @@ import { terrainColumnSpans } from "../terrain-runtime.js";
 import { edgeCurve, regionBounds } from "../terrain-geometry.js";
 import { finishFlower, finishHeight, surfaceBelow } from "../trail-schema.js";
 import { terrainMaterials } from "../trails.js";
-import { normalizeWater, waterColumns } from "../water.js";
+import { normalizeWater, waterBodies, waterColumns } from "../water.js";
+import { drawWaterfall, drawWaterfallFoot, waterfalls } from "../waterfall.js";
 import { resolveWeather } from "../weather.js";
 import {
   blockSelected,
@@ -579,7 +580,8 @@ function drawSpikes() {
 
 /**
  * Water as the game draws it, with its rectangle outlined so the parts
- * hidden in terrain still show where the body reaches.
+ * hidden in terrain still show where the body reaches, and the waterfalls it
+ * makes held still.
  */
 function drawWater() {
   const list = waters();
@@ -600,6 +602,11 @@ function drawWater() {
     ctx.strokeRect(body.x, body.y, body.width, body.depth);
     ctx.setLineDash([]);
   });
+  const shown = waterBodies(editor.trail).filter((_, index) => !isHidden("water", index));
+  for (const fall of waterfalls(compiled, shown)) {
+    drawWaterfall(ctx, fall, 0);
+    drawWaterfallFoot(ctx, fall, 0);
+  }
 }
 
 function drawObjects() {

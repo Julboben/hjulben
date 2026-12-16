@@ -37,6 +37,7 @@ import { fallLine, terrainAt, terrainCollisionsAt, groundShadowSamples, terrainG
 import { FINISH_FLOWER_RADIUS } from "./finish.js";
 import { finishHeight } from "./trail-schema.js";
 import { submergedFraction, waterBodies, waterColumns } from "./water.js";
+import { drawWaterfall, drawWaterfallFoot, waterfalls } from "./waterfall.js";
 import { WEATHER_COLUMN, weatherGroundAt } from "./weather-fall.js";
 import { createTerrainRenderer } from "./terrain-render.js";
 import { rideFocus, riderCollisionPoints } from "./ride.js";
@@ -2401,6 +2402,18 @@ export function createRenderer(canvas, { still = false } = {}) {
     }
   }
 
+  // The waterfalls in view, with room for the spray around them. They follow
+  // the ride's own terrain, so breaking the glass that holds a pool in lets it out.
+  function fallsInView(ride) {
+    const room = 60;
+    return waterfalls(terrainGeometry(ride.trail), ride.water).filter(({ left, right, top, bottom }) =>
+      left - room < cameraX + W && right + room > cameraX && top < cameraY + H && bottom + room > cameraY);
+  }
+
+  function drawFalls(falls, kind) {
+    for (const fall of falls) if (fall.kind === kind) drawWaterfall(ctx, fall, propScene.time, cameraY - 2, cameraY + H + 2);
+  }
+
   /**
    * @param {{
    *   ride: any, ghost: any, camera: any, effects: any, state: string,
@@ -2535,6 +2548,10 @@ export function createRenderer(canvas, { still = false } = {}) {
     lighting.drawGlass(ctx, glassView, "back");
     drawProps("back", full);
     terrainRenderer.draw(ctx, ride.trail, cameraX, cameraY, W, H, propScene.time, propScene.weather);
+    // Down the front of what holds the pool, but behind the rider, so a wide
+    // curtain never hides them.
+    const falls = fallsInView(ride);
+    drawFalls(falls, "front");
     drawGlassCracks(ride.trail);
     lighting.drawGlass(ctx, glassView, "terrain");
     drawWallPaint();
@@ -2558,6 +2575,8 @@ export function createRenderer(canvas, { still = false } = {}) {
     // surface looks wet.
     drawProps("front", full, gameArt, null, true);
     drawWater(ride, effects.water);
+    drawFalls(falls, "end");
+    for (const fall of falls) drawWaterfallFoot(ctx, fall, propScene.time);
     // Over the water's tint, not under it: the air in a bubble catches the light.
     drawBubbles({ pixelRect }, effects.bubbles);
     drawProps("front", full, gameArt, null, false);
