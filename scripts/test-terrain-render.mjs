@@ -252,7 +252,8 @@ const drawCalls = (renderer, trail, x, y, w, h) => {
 // with the replies.
 const workers = [];
 globalThis.Worker = class {
-  constructor() { this.thread = chunkPainterThread(); this.inbox = []; workers.push(this); }
+  constructor() { this.thread = chunkPainterThread(); this.inbox = []; this.terminated = false; workers.push(this); }
+  terminate() { this.terminated = true; }
   postMessage(message) { this.inbox.push(structuredClone(message)); }
   /** Handles every message posted so far, and posts back the replies. */
   run() {
@@ -298,6 +299,25 @@ globalThis.Worker = class {
   worker.run();
   const reply = worker.thread({ version: update.version, key: '', column: 1, row: 0 });
   check('and the worker paints the terrain without it', [...reply.image.pixels.data].join() === [...rasterizeTerrainChunk(terrainGeometry(ride), 512, 0, 256, 256).data].join());
+}
+
+// A worker that runs another release, or that can't load, is left out, and
+// the page paints the chunks itself.
+for (const [what, fail] of [
+  ['from another release', (worker, reply) => worker.onmessage({ data: { ...reply, release: 'another' } })],
+  ['that cannot load', worker => worker.onerror()],
+]) {
+  const trail = normalizeTrail(blockTrail([rectangle(0, 300, 3000, 800)]));
+  const renderer = createTerrainRenderer({ worker: true });
+  const worker = workers.at(-1);
+  const frame = x => drawCalls(renderer, trail, x, 0, 900, 600);
+  frame(0);
+  const [reply] = worker.inbox.splice(0).map(message => worker.thread(message)).filter(Boolean);
+  fail(worker, reply);
+  check(`a worker ${what} is stopped`, worker.terminated);
+  // Some of the chunks around the view are empty sky, which paints nothing.
+  const ahead = Array.from({ length: 12 }, () => frame(0)).flat();
+  check('and the page paints ahead itself', ahead.includes('putImageData') && !worker.inbox.length);
 }
 
 // Props must survive a trail that has no ground line at all.

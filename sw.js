@@ -1,12 +1,13 @@
-// Service worker. The game's own files (CORE) are served from the cache this
-// worker filled when it installed: CACHE changes with their content, so every
-// release installs a fresh copy of all of them and a page never mixes files
-// from two releases. A new worker takes over the open pages as soon as it has
-// installed (skipWaiting + claim). A page already running then asks for a
-// reload it can't skip (see update-prompt.js): files it loads after that come
-// from the new release, so it can't safely keep running the old one. Trail files and anything
-// else are network-first, and kept so the game also starts offline.
-const CACHE = 'hjulben-a664e695';
+// Service worker. Everything the game loads (CORE: its code, its trails and
+// their thumbnails) is served from the cache this worker filled when it
+// installed: CACHE changes with their content, so every release installs a
+// fresh copy of all of them and a page never mixes files from two releases,
+// such as a new trail with code that doesn't know its materials. A new worker
+// takes over the open pages as soon as it has installed (skipWaiting + claim).
+// A page already running then asks for a reload it can't skip (see
+// update-prompt.js): files it loads after that come from the new release, so
+// it can't safely keep running the old one.
+const CACHE = 'hjulben-2bc56885';
 const CORE = [
   './',
   './css/dev-dot.css',
@@ -184,6 +185,105 @@ const CORE = [
   './js/woods-props.js',
   './js/wreck.js',
   './manifest.webmanifest',
+  './trails/catalog.json',
+  './trails/official/01-the-orchard.json',
+  './trails/thumbnails/official/the-orchard-35ce4f1e.webp',
+  './trails/official/02-apple-valley.json',
+  './trails/thumbnails/official/apple-valley-afa13e1e.webp',
+  './trails/official/03-windfall.json',
+  './trails/thumbnails/official/windfall-458c3c35.webp',
+  './trails/official/04-hay-lane.json',
+  './trails/thumbnails/official/hay-lane-0c9361c5.webp',
+  './trails/official/05-windmill-hills.json',
+  './trails/thumbnails/official/windmill-hills-e1e0d0d5.webp',
+  './trails/official/06-sky-ladder.json',
+  './trails/thumbnails/official/sky-ladder-465d5ce0.webp',
+  './trails/official/07-windmill-hill.json',
+  './trails/thumbnails/official/windmill-hill-22e4661a.webp',
+  './trails/official/08-floating-fields.json',
+  './trails/thumbnails/official/floating-fields-6bf06a82.webp',
+  './trails/official/09-high-orchard.json',
+  './trails/thumbnails/official/high-orchard-3ec555bd.webp',
+  './trails/official/10-splinter-ridge.json',
+  './trails/thumbnails/official/splinter-ridge-b730a643.webp',
+  './trails/official/11-kickback.json',
+  './trails/thumbnails/official/kickback-15f69029.webp',
+  './trails/official/12-stoppie-slope.json',
+  './trails/thumbnails/official/stoppie-slope-edc9c2d6.webp',
+  './trails/official/13-stump-drops.json',
+  './trails/thumbnails/official/stump-drops-22e945ca.webp',
+  './trails/official/14-switchback.json',
+  './trails/thumbnails/official/switchback-c0487067.webp',
+  './trails/official/15-wildwood.json',
+  './trails/thumbnails/official/wildwood-ecc771cd.webp',
+  './trails/official/16-dune-sea.json',
+  './trails/thumbnails/official/dune-sea-1659dc2f.webp',
+  './trails/official/17-kicker-canyon.json',
+  './trails/thumbnails/official/kicker-canyon-6c536658.webp',
+  './trails/official/18-the-sandpits.json',
+  './trails/thumbnails/official/the-sandpits-02b1fe22.webp',
+  './trails/official/19-hoodoo-crossing.json',
+  './trails/thumbnails/official/hoodoo-crossing-a3bcb680.webp',
+  './trails/official/20-mirage.json',
+  './trails/thumbnails/official/mirage-3b29fc6f.webp',
+  './trails/official/21-wet-feet.json',
+  './trails/thumbnails/official/wet-feet-04aae6ac.webp',
+  './trails/official/22-deep-end.json',
+  './trails/thumbnails/official/deep-end-864683cb.webp',
+  './trails/official/23-jetty-jump.json',
+  './trails/thumbnails/official/jetty-jump-1d79b992.webp',
+  './trails/official/24-boomerang.json',
+  './trails/thumbnails/official/boomerang-43039b3c.webp',
+  './trails/official/25-out-and-back.json',
+  './trails/thumbnails/official/out-and-back-0e3e7e34.webp',
+  './trails/official/26-low-bridge.json',
+  './trails/thumbnails/official/low-bridge-034917c3.webp',
+  './trails/official/27-lantern-mine.json',
+  './trails/thumbnails/official/lantern-mine-ddd23da8.webp',
+  './trails/official/28-sinkhole.json',
+  './trails/thumbnails/official/sinkhole-f6672175.webp',
+  './trails/official/29-the-shaft.json',
+  './trails/thumbnails/official/the-shaft-1ba8e26c.webp',
+  './trails/official/30-the-ring.json',
+  './trails/thumbnails/official/the-ring-27ea636e.webp',
+  './trails/official/31-underground-spirals.json',
+  './trails/thumbnails/official/underground-spirals-c0076511.webp',
+  './trails/official/32-kerbside.json',
+  './trails/thumbnails/official/kerbside-ff9d1ec4.webp',
+  './trails/official/33-killer-street.json',
+  './trails/thumbnails/official/killer-street-32cff853.webp',
+  './trails/official/34-spin-cycle.json',
+  './trails/thumbnails/official/spin-cycle-928691f6.webp',
+  './trails/official/35-night-shift.json',
+  './trails/thumbnails/official/night-shift-371e2d15.webp',
+  './trails/official/36-brake-point.json',
+  './trails/thumbnails/official/brake-point-a5936882.webp',
+  './trails/official/37-rooftops.json',
+  './trails/thumbnails/official/rooftops-a3fd0a8a.webp',
+  './trails/official/38-copenhagen-rooftops.json',
+  './trails/thumbnails/official/copenhagen-rooftops-f82eae36.webp',
+  './trails/official/39-sandcastle.json',
+  './trails/thumbnails/official/sandcastle-a34940f1.webp',
+  './trails/official/40-long-way-up.json',
+  './trails/thumbnails/official/long-way-up-8f33d851.webp',
+  './trails/official/41-whiteout.json',
+  './trails/thumbnails/official/whiteout-7914b318.webp',
+  './trails/official/42-big-air.json',
+  './trails/thumbnails/official/big-air-50dd5ed9.webp',
+  './trails/official/43-thunderhead.json',
+  './trails/thumbnails/official/thunderhead-1bc33c3c.webp',
+  './trails/official/44-elastic-summit.json',
+  './trails/thumbnails/official/elastic-summit-2ad11ed7.webp',
+  './trails/official/49-high-hopes.json',
+  './trails/thumbnails/official/high-hopes-3b283fa6.webp',
+  './trails/bonus/01-the-bonny-tyler.json',
+  './trails/thumbnails/bonus/the-bonny-tyler-64cc0802.webp',
+  './trails/bonus/02-the-mining-cave.json',
+  './trails/thumbnails/bonus/the-mining-cave-7f8326e5.webp',
+  './trails/bonus/03-proving-ground-i.json',
+  './trails/thumbnails/bonus/proving-ground-i-e8e720d5.webp',
+  './trails/bonus/04-world-1-1.json',
+  './trails/thumbnails/bonus/world-1-1-156a364b.webp',
 ];
 
 // The dev server (npm run dev) stays network-first for everything, so an edit
@@ -196,30 +296,14 @@ const fresh = file => new Request(file, { cache: 'reload' });
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // One file at a time: addAll is all-or-nothing, so a single 404 would
-    // leave the whole app uncached. A file that fails is logged, not fatal.
+    // All or nothing: with a file missing, the game would fetch it later from
+    // whichever release is live by then. A failed install leaves the old
+    // release running whole, and the browser tries again at its next check.
     const results = await Promise.allSettled(CORE.map(file => cache.add(fresh(file))));
-    const failed = results
-      .map((result, index) => (result.status === 'rejected' ? CORE[index] : null))
-      .filter(Boolean);
-    if (failed.length) console.warn('[sw] could not precache:', failed);
-    try {
-      // The catalog is kept too: without it the game can't find the trail
-      // files, so a fresh install could not start offline.
-      const response = await fetch(fresh('./trails/catalog.json'));
-      if (!response.ok) throw new Error('catalog.json ' + response.status);
-      await cache.put('./trails/catalog.json', response.clone());
-      const catalog = await response.json();
-      // Thumbnails too, so the Trails screen shows them all offline.
-      await Promise.allSettled(
-        catalog.trails.flatMap(entry => [entry.file, entry.thumbnail])
-          .filter(Boolean)
-          .map(file => cache.add(fresh('./trails/' + file))),
-      );
-      // Custom trails only exist on the dev server, where everything is
-      // network-first anyway (see LOCAL), so they are not kept.
-    } catch (error) {
-      console.warn('[sw] could not precache the trail catalog:', error);
+    const failed = CORE.filter((_, index) => results[index].status === 'rejected');
+    if (failed.length) {
+      await caches.delete(CACHE);
+      throw new Error('[sw] could not precache: ' + failed.join(', '));
     }
     await self.skipWaiting();
   })());
@@ -244,12 +328,8 @@ self.addEventListener('fetch', event => {
 
 async function cacheFirst(event) {
   const cache = await caches.open(CACHE);
-  const cached = await cache.match(event.request, { ignoreSearch: true });
-  if (cached) return cached;
-  // Missed at install (offline, or a failed file): fetch it now and keep it.
-  const response = await fetch(event.request);
-  if (response.ok) event.waitUntil(cache.put(event.request, response.clone()));
-  return response;
+  // Only a cache cleared by hand lacks a file.
+  return await cache.match(event.request, { ignoreSearch: true }) ?? fetch(event.request);
 }
 
 // How long a network-first request may wait for the network: the short wait

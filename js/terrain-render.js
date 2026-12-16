@@ -16,6 +16,7 @@ import {
   terrainColumnSpans,
   terrainBodyAt,
 } from "./terrain-runtime.js";
+import { VERSION } from "./version.js";
 
 // Static terrain is rasterised once into square world-space chunks and then
 // blitted. Chunk corners sit on the art-pixel grid, so a snapped camera maps
@@ -985,7 +986,8 @@ function blockImage(geometry, originX, originY, columns, rows, backWalls, daylig
  * message, which returns the reply to post back, if any. The worker compiles
  * the terrain from the blocks it is sent, as the game does, and compiles it
  * again without the panes broken so far; that is exactly the terrain that
- * breaking them in place gives (see removeTerrainBodies).
+ * breaking them in place gives (see removeTerrainBodies). Each reply names the
+ * worker's release, for the page to check (see createChunkPainter).
  */
 export function chunkPainterThread() {
   let blocks = [],
@@ -1006,7 +1008,7 @@ export function chunkPainterThread() {
     if (message.version !== version) return null;
     const { key, column, row } = message;
     const canvas = blockImage(geometry, column * CHUNK_SIZE, row * CHUNK_SIZE, CHUNK_PIXELS, CHUNK_PIXELS, backWalls, daylight);
-    return { version, key, image: canvas?.transferToImageBitmap() ?? null };
+    return { release: VERSION, version, key, image: canvas?.transferToImageBitmap() ?? null };
   };
 }
 
@@ -1016,6 +1018,12 @@ export function chunkPainterThread() {
  * trail to paint and the daylight back walls are shaded by, `paint` asks for
  * a chunk while fewer than PAINTS_IN_FLIGHT are being painted, and `take`
  * hands over the chunks painted since.
+ *
+ * The worker can run another release than the page: Safari fetches what a
+ * worker imports past the service worker, and a hard refresh skips the service
+ * worker for the page but not for its workers. Its chunks could then look
+ * different from the page's own, so the painter is `lost` at the first one,
+ * as it is when the worker can't load, and paints nothing more.
  */
 function createChunkPainter(backWalls) {
   const worker = new Worker(new URL("./terrain-worker.js", import.meta.url), { type: "module" });
@@ -1023,13 +1031,24 @@ function createChunkPainter(backWalls) {
     source = null,
     sentDaylight = undefined;
   const painting = new Set();
-  let painted = [];
+  let painted = [],
+    lost = false;
+  const lose = () => {
+    lost = true;
+    worker.terminate();
+  };
+  worker.onerror = lose;
   worker.onmessage = ({ data }) => {
+    if (data.release !== VERSION) {
+      data.image?.close();
+      return lose();
+    }
     if (data.version !== version) return data.image?.close();
     painting.delete(data.key);
     painted.push(data);
   };
   return {
+    lost: () => lost,
     /** A trail, or a ride's copy of one with panes broken, and its daylight. */
     setTerrain(trail, daylight) {
       version++;
@@ -1067,14 +1086,14 @@ function createChunkPainter(backWalls) {
  * back-layer blocks instead, shaded by the daylight on them and without the
  * start sign. With `still`, for scenes drawn once, it draws exactly the view
  * instead. With `worker`, the chunks around the view are painted ahead on a
- * worker thread; without, one at a time on frames that have every chunk in
- * view ready. After an edit, back walls follow the daylight a moment later,
- * and `redraw` is called then, for a caller that draws only when something
- * changes.
+ * worker thread; without, or once the worker is lost, one at a time on frames
+ * that have every chunk in view ready. After an edit, back walls follow the
+ * daylight a moment later, and `redraw` is called then, for a caller that
+ * draws only when something changes.
  */
 export function createTerrainRenderer({ backWalls = false, still = false, worker = false, redraw = null } = {}) {
   const geometryOf = backWalls ? backWallGeometry : terrainGeometry;
-  const painter = worker ? createChunkPainter(backWalls) : null;
+  let painter = worker ? createChunkPainter(backWalls) : null;
   let currentTrail = null;
   let currentGeometry = null;
   let chunks = new Map();
@@ -1163,6 +1182,7 @@ export function createTerrainRenderer({ backWalls = false, still = false, worker
       if (chunks.has(key)) image?.close();
       else remember(key, image);
     }
+    if (painter?.lost()) painter = null;
     const firstColumn = Math.floor(viewX / CHUNK_SIZE),
       lastColumn = Math.floor((viewX + width) / CHUNK_SIZE);
     const firstRow = Math.floor(viewY / CHUNK_SIZE),

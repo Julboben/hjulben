@@ -8,7 +8,7 @@
     "@simplewebauthn/server": "^13.3.3"
   },
   "scripts": {
-    "trails": "node scripts/generate-trail-catalog.mjs",
+    "trails": "node scripts/generate-trail-catalog.mjs && node scripts/generate-sw-core.mjs",
     "sw": "node scripts/generate-sw-core.mjs",
     "sw:check": "node scripts/generate-sw-core.mjs --check",
     "release:notes": "node scripts/release.mjs prepare minor --dry-run",

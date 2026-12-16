@@ -1,7 +1,8 @@
 // Regenerates the CACHE name and CORE list in sw.js from the files the game
-// and editor can load, so the precache can't drift out of sync by hand. Also
-// writes js/version.js from package.json, so the menu shows the right version,
-// and js/changelog.js from CHANGELOG.md for the What's new screen.
+// and editor can load, the shipped trails and their thumbnails included, so
+// the precache can't drift out of sync by hand. Also writes js/version.js from
+// package.json, so the menu shows the right version, and js/changelog.js from
+// CHANGELOG.md for the What's new screen.
 //
 //   node scripts/generate-sw-core.mjs          rewrite sw.js if needed
 //   node scripts/generate-sw-core.mjs --check  fail if sw.js is out of date (CI)
@@ -9,7 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { readChangelog, plainText } from './lib/changelog.mjs';
-import { pageFiles } from './lib/site-files.mjs';
+import { precacheFiles } from './lib/site-files.mjs';
 
 const check = process.argv.includes('--check');
 const root = join(import.meta.dirname, '..');
@@ -53,12 +54,12 @@ generate('js/changelog.js', 'CHANGELOG.md', [
   '',
 ].join('\n'), `updated, ${releases.length} releases`);
 
-const files = ['./', ...pageFiles().map(file => './' + file)];
+const files = ['./', ...precacheFiles().map(file => './' + file)];
 
 // A new cache name whenever the list or any file's content changes, so clients
 // drop the old precache. Line endings are normalised so every OS gets the same hash.
 const hash = createHash('sha256').update(files.join('\n'));
-const binary = /\.(png|woff2)$/;
+const binary = /\.(png|webp|woff2)$/;
 for (const file of files.slice(1)) {
   const data = readFileSync(join(root, file.slice(2)));
   hash.update('\n');
