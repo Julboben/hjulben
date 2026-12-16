@@ -24,6 +24,7 @@ const SKID_VOICES = {
   brick: { band: 850, q: .7, level: .5, squeal: .6, squealAt: 1100 },
   stone: { band: 1500, q: 1.5, level: .6, squeal: .35, squealAt: 1600 },
   wood: { band: 320, q: 1.4, level: .7, squeal: .3, squealAt: 700 },
+  copper: { band: 1800, q: 1.8, level: .45, squeal: .9, squealAt: 1700 },
   glass: { band: 2600, q: 2, level: .3, squeal: 1, squealAt: 2100 },
 };
 
@@ -68,6 +69,7 @@ const ROLL_VOICES = {
   brick: { band: 380, q: .8, level: .75 },
   stone: { band: 650, q: 1, level: .65 },
   wood: { band: 260, q: 1.6, level: .85 },
+  copper: { band: 300, q: 2, level: .75 },
   glass: { band: 1900, q: 2, level: .3 },
 };
 /** Ground speed, in px/s, at which the rolling is at its loudest. */

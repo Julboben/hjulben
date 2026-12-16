@@ -42,6 +42,9 @@ const STONE_GROWTH = 3;
 // row's butt joints shifted by its own amount, like boards on a wall or deck.
 const PLANK_HEIGHT = 9;
 const PLANK_LENGTH = 34;
+// Sheet metal has an upright folded seam every this many art pixels, as on a
+// copper roof.
+const SEAM_SPACING = 12;
 // Back walls are drawn as their material in shade, so they read as rock set
 // back behind the riding surface. Where no daylight reaches, as in a cave,
 // the shade is dark and a little cool, BACK_WALL_SHADE; where it does, the
@@ -184,6 +187,12 @@ function materialColors(name) {
             grain: mixColor(fill, dark, 0.6),
             knot: mixColor(dark, edge, 0.5),
           }
+        : null,
+    // Sheets of one tone, with a dark seam between them that catches the light
+    // along its right side.
+    sheet:
+      material.pattern === "sheet"
+        ? { seam: compositeColor(material.detail, material.fill), glint: mixColor(fill, light, 0.65) }
         : null,
     vegetation: material.vegetation ? opaque(material.vegetation) : null,
     // Wall faces toward the sun (air on the right) and away from it.
@@ -411,6 +420,12 @@ export function rasterizeTerrainChunk(
         } else if (colors.wood) {
           color = woodShade(column0 + column, row0 + row, colors.wood);
           if (color !== colors.fill) what = 2;
+        } else if (colors.sheet) {
+          const across = (((column0 + column) % SEAM_SPACING) + SEAM_SPACING) % SEAM_SPACING;
+          if (across < 2) {
+            color = across === 0 ? colors.sheet.seam : colors.sheet.glint;
+            what = 2;
+          }
         } else {
           // Strata repeat all the way down; the first four are as before.
           const depth = y - span.top;
@@ -704,7 +719,7 @@ function drawPebbles(
         const colors = materialColors(
           (terrainBodyAt(compiled, px, cy) || span.topBody).material,
         );
-        if (colors.glass || colors.stone || colors.wood) continue;
+        if (colors.glass || colors.stone || colors.wood || colors.sheet) continue;
         for (
           let column = Math.floor((px - rx) / pixel) - column0;
           column <= Math.ceil((px + rx) / pixel) - column0;

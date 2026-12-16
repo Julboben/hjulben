@@ -62,6 +62,12 @@ export const terrainMaterials = {
     spray: ['#7c5434','#a87a4b','#d2ad7c'],
     roost: HARD_ROOST
   },
+  copper: {
+    fill: '#4f9a7c', layers: ['#7cc2a0', '#36735f'], detail: '#2b5d4ecc', pattern: 'sheet',
+    edge: '#234a40', surface: '#93d1b0', vegetation: null,
+    spray: ['#36735f','#4f9a7c','#93d1b0'],
+    roost: HARD_ROOST
+  },
   glass: {
     fill: '#9fcfd3', layers: ['#c4e6e6', '#82b6bd'], detail: '#ffffff99', pattern: 'glass',
     edge: '#4f8790', surface: '#d9f1ee', vegetation: null,

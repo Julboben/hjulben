@@ -165,6 +165,26 @@ const pixelAt = (raster, left, top, x, y) => {
   check('wood matches across chunk edges', joined.every((value, index) => value === whole.data[index]));
 }
 
+// 3d. Copper is drawn as sheets: a seam with a glint beside it, upright all the
+// way down, and it continues across chunk edges.
+{
+  const compiled = terrainGeometry(normalizeTrail(blockTrail([rectangle(0, 300, 800, 700, 'copper')])));
+  const whole = rasterizeTerrainChunk(compiled, 256, 320, 128, 128);
+  const copper = terrainMaterials.copper;
+  const seam = compositeColor(copper.detail, copper.fill).join(',');
+  const colorAt = (column, row) => whole.data.slice((row * 128 + column) * 4, (row * 128 + column) * 4 + 3).join(',');
+  const seams = Array.from({ length: 128 }, (_, column) => column).filter(column => colorAt(column, 60) === seam);
+  check('copper has seams', seams.length >= 9, `(${seams.length})`);
+  check('copper seams run upright', seams.every(column => colorAt(column, 60) === seam && colorAt(column, 110) === seam));
+  const left = rasterizeTerrainChunk(compiled, 256, 320, 64, 128);
+  const right = rasterizeTerrainChunk(compiled, 384, 320, 64, 128);
+  const matches = (half, from) => half.data.every((value, index) => {
+    const pixel = index >> 2;
+    return value === whole.data[((pixel >> 6) * 128 + from + (pixel & 63)) * 4 + (index & 3)];
+  });
+  check('copper matches across chunk edges', matches(left, 0) && matches(right, 64));
+}
+
 // 4. Where two blocks overlap, the later block's material shows.
 {
   const compiled = terrainGeometry(normalizeTrail(blockTrail([

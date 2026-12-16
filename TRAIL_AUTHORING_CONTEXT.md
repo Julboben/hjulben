@@ -244,6 +244,7 @@ Each block sets its own material with its `material` property. Available presets
 | `snow`   | Pale surface and cool subsurface         |
 | `brick`  | Brick pattern with a green rideable edge |
 | `wood`   | Staggered wooden planks with grain and knots |
+| `copper` | Weathered green sheet metal with upright seams, for roofs and pipes |
 | `glass`  | See-through panes that let light in; can break |
 
 Material definitions live in `terrainMaterials` at the top of `js/materials.js`. Each preset controls fill, internal layers or pattern, edge colors, vegetation, and the wheel spray: its colors and how much the wheels throw up (`roost`), plenty on sand and snow, hardly any on hard ground, and on sand and snow the `tracks` the tyres press into the surface. It only changes how the ground looks; grip is the same on every material.
@@ -1773,6 +1774,12 @@ export const terrainMaterials = {
     fill: '#9a6a40', layers: ['#b4824f', '#78502f'], detail: '#3e261699', pattern: 'wood',
     edge: '#4a2f1d', surface: '#c39360', vegetation: null,
     spray: ['#7c5434','#a87a4b','#d2ad7c'],
+    roost: HARD_ROOST
+  },
+  copper: {
+    fill: '#4f9a7c', layers: ['#7cc2a0', '#36735f'], detail: '#2b5d4ecc', pattern: 'sheet',
+    edge: '#234a40', surface: '#93d1b0', vegetation: null,
+    spray: ['#36735f','#4f9a7c','#93d1b0'],
     roost: HARD_ROOST
   },
   glass: {
