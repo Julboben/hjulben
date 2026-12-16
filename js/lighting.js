@@ -36,6 +36,7 @@ import { HUT_WINDOW_CENTRE } from "./mountain-props.js";
 import { TURBINE, farmhouseLitWindows, farmhouseWindowCentre } from "./countryside-props.js";
 import { SEARCHLIGHT } from "./prison-props.js";
 import { TORCH_FLAME } from "./dungeon-props.js";
+import { WALL_TORCH } from "./garden-props.js";
 import { FIRE, TENT_DOOR_CENTRE } from "./forest-props.js";
 import { frameAxles, lightsLevel } from "./wreck.js";
 
@@ -577,7 +578,7 @@ export function createLighting() {
     const lights = [];
     for (const prop of trail.props || []) {
       const { type } = prop;
-      if (!["lantern", "mine-lamp", "traffic-light", "bus-stop", "buoy", "buoy-green", "torch", "fireplace", "lamp", "mushrooms", "glow-worms", "crystal", "amber-crystal", "goblins-gold", "light-shaft", "crane", "hut", "farmhouse", "wind-turbine", "tent", "watchtower"].includes(type)) continue;
+      if (!["lantern", "mine-lamp", "traffic-light", "bus-stop", "buoy", "buoy-green", "torch", "wall-torch", "fireplace", "lamp", "mushrooms", "glow-worms", "crystal", "amber-crystal", "goblins-gold", "light-shaft", "crane", "hut", "farmhouse", "wind-turbine", "tent", "watchtower"].includes(type)) continue;
       const ground = terrainAt(trail, prop.x);
       if (!ground.solid && !Number.isFinite(prop.y)) continue;
       const y = Number.isFinite(prop.y) ? prop.y : ground.y;
@@ -609,9 +610,10 @@ export function createLighting() {
         const lamp = { x: prop.x, y: y + surface + BUOY_LAMP };
         if (!darkAt(entry, lamp.x, lamp.y)) continue;
         lights.push({ kind: "buoy", phase: desertNoise(prop.x, 96), x: lamp.x, y: lamp.y, radius: 70, color: type === "buoy" ? CRANE : TRAFFIC.green, strength: 0.8 });
-      } else if (type === "torch") {
+      } else if (type === "torch" || type === "wall-torch") {
         // Firelight, always; it flickers like a lantern.
-        const flame = at(TORCH_FLAME.x, TORCH_FLAME.y - 6);
+        const burnsAt = type === "torch" ? TORCH_FLAME.y : (propWallFit(trail, prop)?.body ?? 0) + WALL_TORCH.flame;
+        const flame = at(0, burnsAt - 6);
         lights.push({ kind: "lantern", phase: prop.x, x: flame.x, y: flame.y, radius: 160, color: LANTERN, flare: LANTERN_FLARE });
       } else if (type === "mushrooms") {
         const glow = at(0, -6);

@@ -1,5 +1,6 @@
 // Drawing the trail, selection handles and live previews onto the canvas.
 import {
+  OVERHANGING_PROPS,
   PAINTED_PROPS,
   isPaintOnly,
   propAlignmentSlope,
@@ -451,6 +452,7 @@ function drawTerrain() {
   editor.trail.props.forEach((prop, index) => {
     if (PAINTED_PROPS.has(prop.type) && !isHidden("prop", index)) art.drawWallPaint(editor.trail, prop);
   });
+  drawProps("overhang");
   drawBlocks();
   drawPendingShape(editor.pendingShape);
 }
@@ -516,7 +518,7 @@ function stillScene() {
 function drawProps(layer) {
   const scene = stillScene();
   for (const [index, prop] of editor.trail.props.entries()) {
-    if (prop.layer !== layer || isPaintOnly(prop.type) || isHidden("prop", index)) continue;
+    if ((OVERHANGING_PROPS.has(prop.type) ? "overhang" : prop.layer) !== layer || isPaintOnly(prop.type) || isHidden("prop", index)) continue;
     art.drawProp(
       prop.type,
       prop.x,
@@ -533,7 +535,7 @@ function drawProps(layer) {
   }
 }
 
-const GLOWING_PROPS = new Set(["lamp", "traffic-light", "bus-stop", "buoy", "buoy-green", "crane", "lantern", "mine-lamp", "torch", "fireplace", "mushrooms", "glow-worms", "goblins-gold", "light-shaft", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower"]);
+const GLOWING_PROPS = new Set(["lamp", "traffic-light", "bus-stop", "buoy", "buoy-green", "crane", "lantern", "mine-lamp", "torch", "wall-torch", "fireplace", "mushrooms", "glow-worms", "goblins-gold", "light-shaft", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower"]);
 
 /**
  * Street lamps, bus stops, crane and wind-turbine lights, hut and farmhouse windows, tents and searchlights after dark;

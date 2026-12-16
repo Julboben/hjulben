@@ -14,6 +14,7 @@ import {
   createGameArt,
   fogAmount,
   fogColor,
+  OVERHANGING_PROPS,
   PAINTED_PROPS,
   graffitiSprite,
   graffitiTurnedBounds,
@@ -106,6 +107,7 @@ import { FARM_BOUNDS, FARM_RANGE, SHEEP_FLEE } from "./farm-animal-props.js";
 import { ROD_FLOAT_X, UPTURNED_BOAT_BOUNDS } from "./lake-props.js";
 import { BULRUSH_BOUNDS, LYME_GRASS_BOUNDS } from "./shore-plants.js";
 import { AERIAL_BOUNDS, BUS_STOP_BOUNDS, CAFE_BOUNDS, CHIMNEY_DEPTH, POSTER_CENTRE, TRAFFIC_BOUNDS, TRAFFIC_LAMPS } from "./street-props.js";
+import { CYPRESSES, HANGING_FLOWERS, HANGING_FLOWERS_BOUNDS, WALL_TORCH } from "./garden-props.js";
 import { BIRCH_TOP, DEER_FLEE, DEER_RANGE } from "./woods-props.js";
 import { BENT_TREE_BOUNDS, GOAT_FLEE, GOAT_RANGE } from "./alpine-props.js";
 import { RUBBLE_BOUNDS, WINCH_BOUNDS, WINCH_REACH } from "./mine-props.js";
@@ -124,6 +126,9 @@ const SCENERY_SHADOWS = {
   tree: { width: 16, alpha: 0.15, thickness: 3, lift: 36 },
   pine: { width: 14, alpha: 0.15, thickness: 3, lift: 38 },
   birch: { width: 10, alpha: 0.15, thickness: 3, lift: 34 },
+  cypress: { width: 12, alpha: 0.15, thickness: 3, lift: 34 },
+  "cypress-small": { width: 10, alpha: 0.15, thickness: 3, lift: 26 },
+  column: { width: 14, alpha: 0.15, thickness: 3, lift: 40 },
   toadstools: { width: 16, alpha: 0.13, thickness: 3, lift: 8 },
   crystal: { width: 10, alpha: 0.14, thickness: 3, lift: 28 },
   boulder: { width: 24, alpha: 0.15, thickness: 3, lift: 24 },
@@ -246,6 +251,7 @@ const PROP_RISE = {
   tree: 186,
   pine: 188,
   birch: -BIRCH_TOP + 4,
+  cypress: CYPRESSES.cypress + 4,
   sapling: 80,
   "pine-small": 92,
   "cactus-small": 60,
@@ -341,6 +347,7 @@ const PROP_HANG = {
 };
 // How far each prop's art reaches either side of its anchor, for culling.
 const PROP_REACH = {
+  ...Object.fromEntries(Object.keys(HANGING_FLOWERS).map((type) => [type, HANGING_FLOWERS_BOUNDS[2]])),
   "goblins-gold": GOLD_REACH,
   crane: 180,
   minecart: 150,
@@ -445,7 +452,7 @@ const HAZE_PROPS = new Set(["heat-haze"]);
 // Props that change once the rider rides past them (see watchHalfway).
 const PASS_PROPS = new Set(["halfway-flag", "mailbox"]);
 // Props that glow, and how far their light reaches either side, for culling.
-const GLOW_REACH = { lamp: 70, buoy: 60, "buoy-green": 60, crane: 180, lantern: 100, torch: 100, fireplace: 100, tent: 60, mushrooms: 40, "traffic-light": 40, "bus-stop": 100, "glow-worms": 40, "goblins-gold": GOLD_REACH, "light-shaft": -shaftSpan(SHAFT_REACH)[0], "mine-lamp": 100, hut: 60, farmhouse: 100, "wind-turbine": 20, "camera-tower": 30, "halfway-flag": 30, watchtower: SEARCHLIGHT_BEAM.length + 20 };
+const GLOW_REACH = { lamp: 70, buoy: 60, "buoy-green": 60, crane: 180, lantern: 100, torch: 100, "wall-torch": 100, fireplace: 100, tent: 60, mushrooms: 40, "traffic-light": 40, "bus-stop": 100, "glow-worms": 40, "goblins-gold": GOLD_REACH, "light-shaft": -shaftSpan(SHAFT_REACH)[0], "mine-lamp": 100, hut: 60, farmhouse: 100, "wind-turbine": 20, "camera-tower": 30, "halfway-flag": 30, watchtower: SEARCHLIGHT_BEAM.length + 20 };
 // How far a hair strand may sink into a floor and still be lifted back onto it.
 const HAIR_GROUND_ALLOWANCE = 8;
 // Markers for missing apples out of view keep this far (world units) inside
@@ -662,8 +669,9 @@ export function createRenderer(canvas, { still = false } = {}) {
     buckets = {
       props,
       // Drawn props by layer, and by whether they are water props; squirrels
-      // come last, so one climbs up the front of its tree's trunk.
-      layers: { back: layer(), front: layer() },
+      // come last, so one climbs up the front of its tree's trunk. What hangs
+      // over an edge is a layer of its own, between the terrain and the rider.
+      layers: { back: layer(), front: layer(), overhang: layer() },
       shadowed: [],
       startled: [],
       corgis: [],
@@ -678,7 +686,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     for (const squirrels of [false, true])
       for (const prop of props) {
         if ((prop.type === "squirrel") !== squirrels) continue;
-        const drawn = buckets.layers[prop.layer];
+        const drawn = buckets.layers[OVERHANGING_PROPS.has(prop.type) ? "overhang" : prop.layer];
         if (drawn && !isPaintOnly(prop.type)) {
           drawn.all.push(prop);
           (WATER_PROPS.has(prop.type) ? drawn.wet : drawn.dry).push(prop);
@@ -1168,6 +1176,8 @@ export function createRenderer(canvas, { still = false } = {}) {
                     ? [SEARCHLIGHT.x, SEARCHLIGHT.y]
                     : prop.type === "torch"
                       ? [TORCH_FLAME.x, TORCH_FLAME.y]
+                      : prop.type === "wall-torch"
+                        ? [0, (propWallFit(trail, prop)?.body ?? 0) + WALL_TORCH.flame]
                       : prop.type === "tent"
                         ? TENT_DOOR_CENTRE
                         : prop.type === "fireplace"
@@ -2555,6 +2565,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     drawGlassCracks(ride.trail);
     lighting.drawGlass(ctx, glassView, "terrain");
     drawWallPaint();
+    drawProps("overhang", full);
     drawTyreTracks(effects.tyreTracks);
     drawSkidMarks(effects.skidMarks);
     drawSceneryShadows(ride, now, full);

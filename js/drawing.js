@@ -540,6 +540,28 @@ import {
 } from "./cave-light-props.js";
 import { GRAFFITI_PIECES } from "./graffiti-props.js";
 import {
+  CYPRESSES,
+  CYPRESS_BODY_BOTTOM,
+  FLOWERS_HALF,
+  FLOWERS_HANG,
+  FLOWERS_SLOPE,
+  FLOWERS_SWAY_MAX,
+  HANGING_FLOWERS,
+  HANGING_FLOWERS_BOUNDS,
+  PILLAR,
+  PILLAR_SIDES,
+  ROSETTE_BOUNDS,
+  WALL_TORCH,
+  WALL_TORCH_BOUNDS,
+  cypressBounds,
+  drawColumn,
+  drawCypressCrown,
+  drawCypressFoot,
+  drawHangingFlowers,
+  drawRosette,
+  drawWallTorch,
+} from "./garden-props.js";
+import {
   AERIAL_BOUNDS,
   AIR_CONDITIONER_BOUNDS,
   BUS_STOP_BOUNDS,
@@ -1699,9 +1721,11 @@ export function sunShadowOffset({
 export const WALL_PROPS = new Set(["vines", "roots", "moss", "goblins-gold", "ivy"]);
 // Graffiti, tally marks and gold veins are on the rock itself rather than stood
 // in front of it or behind it, so they are drawn just after the terrain whatever their layer.
-export const PAINTED_PROPS = new Set(["graffiti", "tutorial-lean", "tutorial-lean-forward", "tutorial-flip", "tutorial-rotate", "tutorial-light", "tutorial-restart", "tutorial-ledge", "tutorial-gas", "tutorial-brake", "tally-marks", "gold-vein", ...Object.keys(GRAFFITI_PIECES)]);
-/** Painted props that are only ever on the rock itself: a gold vein shows in a back wall too, as a back-layer prop. */
-export const isPaintOnly = (type) => PAINTED_PROPS.has(type) && type !== "gold-vein";
+export const PAINTED_PROPS = new Set(["graffiti", "tutorial-lean", "tutorial-lean-forward", "tutorial-flip", "tutorial-rotate", "tutorial-light", "tutorial-restart", "tutorial-ledge", "tutorial-gas", "tutorial-brake", "tally-marks", "gold-vein", "rosette", ...Object.keys(GRAFFITI_PIECES)]);
+/** Painted props that are only ever on the rock itself: a gold vein and a rosette can be on a back wall, as back-layer props. */
+export const isPaintOnly = (type) => PAINTED_PROPS.has(type) && type !== "gold-vein" && type !== "rosette";
+/** Props that hang in front of the terrain but behind the rider, whatever their layer, so they never hide the bike. */
+export const OVERHANGING_PROPS = new Set(Object.keys(HANGING_FLOWERS));
 // The art of each painted prop: its local bounds and how to draw it, given the
 // world x it is at.
 const PAINTED_ART = {
@@ -1718,6 +1742,7 @@ const PAINTED_ART = {
   "tutorial-lean-forward": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialLeanForward },
   "tally-marks": { bounds: TALLY_BOUNDS, draw: drawTallyMarks },
   "gold-vein": { bounds: VEIN_BOUNDS, draw: drawGoldVein },
+  rosette: { bounds: ROSETTE_BOUNDS, draw: drawRosette },
 };
 /** A painted prop's local bounds, [left, top, right, bottom]. */
 export const paintedBounds = (type) => (PAINTED_ART[type] ?? PAINTED_ART.graffiti).bounds;
@@ -1743,19 +1768,20 @@ export const CEILING_PROPS = new Set([
   "hanging-chains",
   "gibbet",
 ]);
-// Cave props that fit themselves to the rock around them: support beams and
-// dungeon bars reach up to the roof, as a rock column does, a mine cart's rails
+// Props that fit themselves to the rock around them: support beams and dungeon
+// bars reach up to the roof, as both kinds of column do, a mine cart's rails
 // run along the floor to the walls, stalagmites and rubble take the colours of
-// the floor they are on, and a mine lamp finds its height on the wall.
-const CAVE_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "dungeon-bars", "minecart", "stalagmites", "rock-column", "rubble", "mine-lamp"]);
+// the floor they are on, a mine lamp and a wall torch find their height on the
+// wall, and hanging flowers follow the edge they hang over.
+const ROCK_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "dungeon-bars", "minecart", "stalagmites", "rock-column", "column", "rubble", "mine-lamp", "wall-torch", ...OVERHANGING_PROPS]);
 // Props that fit themselves to the world or move through it keep their own
-// angle: ceiling, cave-fitted and water props, and the animals and effects
+// angle: ceiling, rock-fitted and water props, and the animals and effects
 // that wander, fly or shimmer, and the ski lift, whose chair hangs plumb, the
 // fishing rod, whose line does, and moss and goblin's gold, which lie along whatever surface they find. Other wall props and
 // graffiti turn about their anchor.
 const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "cat", "deer", "goat", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "gull", "pigeon", "crow", "heron", "flock", "geese", ...FARM_ANIMALS, "lizard", "fishing-rod", "heat-haze", "ski-lift", "smoke", "moss", "goblins-gold"]);
 export const canRotate = (type) =>
-  !CAVE_FITTED_PROPS.has(type) &&
+  !ROCK_FITTED_PROPS.has(type) &&
   !WATER_PROPS.has(type) &&
   !UNROTATABLE_PROPS.has(type);
 /** A prop's hand-set rotation in radians, clockwise; 0 where it can't turn. */
@@ -1801,15 +1827,16 @@ export function propWallFit(trail, prop) {
   // A vulture with no y of its own circles high over the ground.
   if (prop.type === "vulture") return { centre: Number.isFinite(prop.y) ? 0 : -VULTURE_HEIGHT };
   // So do geese, along a line.
-  if (prop.type === "gold-vein") return { paint: prop.layer === "front" ? null : wallVeinSprite(trail, prop) };
+  if (prop.type === "gold-vein") return { paint: prop.layer === "front" ? null : backWallPaint(trail, prop) };
+  if (prop.type === "rosette") return { paint: onBackWall(trail, prop) ? backWallPaint(trail, prop) : null };
   if (prop.type === "geese") return { centre: Number.isFinite(prop.y) ? 0 : -GEESE_HEIGHT };
-  if (!WALL_PROPS.has(prop.type) && !CAVE_FITTED_PROPS.has(prop.type)) return null;
+  if (!WALL_PROPS.has(prop.type) && !ROCK_FITTED_PROPS.has(prop.type)) return null;
   const geometry = terrainGeometry(trail);
   const cached = wallFits.get(prop);
   if (cached && cached.x === prop.x && cached.y === prop.y
     && cached.type === prop.type && cached.geometry === geometry) return cached.fit;
-  if (CAVE_FITTED_PROPS.has(prop.type)) {
-    const fit = caveFit(trail, prop);
+  if (ROCK_FITTED_PROPS.has(prop.type)) {
+    const fit = rockFit(trail, prop);
     wallFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, geometry, fit });
     return fit;
   }
@@ -1955,7 +1982,24 @@ function roofAbove(trail, x, y, explicit, reach = CEILING_REACH) {
   };
 }
 
-function caveFit(trail, prop) {
+/**
+ * The edge hanging flowers at (x, y) hang over, one entry for every art pixel
+ * either side of x: `edges`, its height there relative to y, or null past its
+ * end, and `rooms`, how far it is from the edge down to the next ground. Off
+ * the terrain, as on a ledge in a back wall, the edge is level.
+ */
+function edgeFit(trail, x, y) {
+  const edges = [], rooms = [];
+  for (let local = -FLOWERS_HALF - 4; local <= FLOWERS_HALF + 4; local += ART_PIXEL) {
+    const tops = terrainSurfacesAt(trail, x + local + 1).filter((surface) => surface.entering).map((surface) => surface.y - y);
+    const edge = tops.filter((top) => Math.abs(top) <= FLOWERS_SLOPE).sort((a, b) => Math.abs(a) - Math.abs(b))[0] ?? null;
+    edges.push(edge);
+    rooms.push(Math.min(Infinity, ...tops.filter((top) => top > (edge ?? 0))) - (edge ?? 0));
+  }
+  return { edges: edges.every((edge) => edge === null) ? edges.map(() => 0) : edges, rooms };
+}
+
+function rockFit(trail, prop) {
   const explicit = Number.isFinite(prop.y);
   const y = explicit ? prop.y : terrainAt(trail, prop.x).y;
   if (CEILING_PROPS.has(prop.type)) {
@@ -1996,6 +2040,7 @@ function caveFit(trail, prop) {
     return { roofs };
   }
   if (prop.type === "mine-lamp") return { body: explicit ? 0 : -MINE_LAMP_HEIGHT };
+  if (prop.type === "wall-torch") return { body: explicit ? 0 : -WALL_TORCH.height };
   const colors = rockColors(terrainAt(trail, prop.x, y - 8).material);
   if (prop.type === "stalagmites" || prop.type === "rubble") return { colors };
   if (prop.type === "rock-column") {
@@ -2006,6 +2051,15 @@ function caveFit(trail, prop) {
     }
     return { roofs, colors };
   }
+  if (prop.type === "column") {
+    const roofs = [];
+    for (let local = PILLAR_SIDES[0]; local < PILLAR_SIDES[1]; local += 2) {
+      const roof = roofAbove(trail, prop.x + local + 1, y - 8, true, PILLAR.reach);
+      roofs.push(roof ? roof.ceiling - 8 : null);
+    }
+    return { roofs };
+  }
+  if (OVERHANGING_PROPS.has(prop.type)) return edgeFit(trail, prop.x, y);
   if (prop.type === "dungeon-bars") {
     // The roof over each bar, from just above the floor.
     const roofs = BAR_XS.map((local) => {
@@ -2358,6 +2412,9 @@ export function propSpan(type, fit) {
   }
   if (type === "minecart") return [52, 4];
   if (type === "rock-column") return [COLUMN_REACH + 12, 8];
+  if (type === "column") return [PILLAR.reach + 12, 8];
+  if (OVERHANGING_PROPS.has(type)) return [-HANGING_FLOWERS_BOUNDS[1], HANGING_FLOWERS_BOUNDS[3]];
+  if (type === "wall-torch") return [36 - WALL_TORCH.flame - (fit?.body ?? 0), WALL_TORCH_BOUNDS[3]];
   if (type === "mine-lamp") return [-MINE_LAMP_BOUNDS[1] - (fit?.body ?? 0), MINE_LAMP_BOUNDS[3]];
   if (!CEILING_PROPS.has(type)) return null;
   const ceiling = fit?.ceiling ?? 0;
@@ -2508,18 +2565,30 @@ function clippedPaint(trail, prop, cache, geometry, kept) {
  * paint stays on the rock face.
  */
 export function graffitiSprite(trail, prop) {
+  if (prop.type === "rosette" && onBackWall(trail, prop)) return null;
   const solid = (px, py) => terrainCollisionsAt(trail, px, py, 1).length > 0;
   const { top, side, bottom } = GRAFFITI_INSET;
   return clippedPaint(trail, prop, graffitiPaint, terrainGeometry(trail), (px, py) =>
     solid(px, py) && solid(px, py - top) && solid(px - side, py) && solid(px + side, py) && solid(px, py + bottom));
 }
 
-const wallVeins = new WeakMap();
+const wallPaint = new WeakMap();
 
-/** The sprite of a gold vein with only what is in a back wall left, or null where the trail has none. */
-function wallVeinSprite(trail, prop) {
+/** The sprite of a painted prop with only what is on a back wall left, or null where the trail has none. */
+function backWallPaint(trail, prop) {
   const backWalls = backWallGeometry(trail);
-  return backWalls && clippedPaint(trail, prop, wallVeins, backWalls, (px, py) => terrainSolidAt(backWalls, px, py));
+  return backWalls && clippedPaint(trail, prop, wallPaint, backWalls, (px, py) => terrainSolidAt(backWalls, px, py));
+}
+
+/**
+ * Whether a rosette is on a back wall rather than on the rock: in the back
+ * layer, with its middle on one. It is only ever on one of them, so a row
+ * along a wall goes on behind whatever stands in front of it.
+ */
+function onBackWall(trail, prop) {
+  const backWalls = prop.layer === "front" ? null : backWallGeometry(trail);
+  const y = paintedPropY(trail, prop);
+  return Boolean(backWalls) && y !== null && terrainSolidAt(backWalls, prop.x, y);
 }
 
 /** A square around the anchor that holds a painted prop at any angle. */
@@ -5363,6 +5432,10 @@ const CANOPY_SPRITES = {
     bounds: BIRCH_BOUNDS,
     draw: (tools, sway = 0) => drawBirchCrown(tools, bentTools(tools, sway, BIRCH_BODY_BOTTOM, BIRCH_TOP)),
   },
+  ...Object.fromEntries(Object.entries(CYPRESSES).map(([type, height]) => [type, {
+    bounds: cypressBounds(height),
+    draw: (tools, sway = 0) => drawCypressCrown(bentTools(tools, sway, CYPRESS_BODY_BOTTOM, -height), height),
+  }])),
   bush: {
     bounds: [-36, -44, 36, 0],
     draw: drawBushCanopy,
@@ -5483,6 +5556,7 @@ const CANOPY_SPRITES = {
   "jail-cell": { bounds: [-42, -86, 42, 0], draw: drawCellBack },
   "ball-and-chain": { bounds: [-22, -14, 20, 0], draw: drawBallAndChain },
   "escape-tunnel": { bounds: [-28, -26, 28, 0], draw: drawTunnelMound },
+  "wall-torch": { bounds: WALL_TORCH_BOUNDS, draw: drawWallTorch },
   torch: { bounds: [-12, TORCH_FLAME.y - 2, 12, TORCH_BODY_BOTTOM], draw: drawTorchStand },
   skeleton: { bounds: [-22, -26, 30, 0], draw: drawSkeletonBody },
   tent: { bounds: [-TENT.half - 4, TENT.apex - 6, TENT.half + 4, 0], draw: drawTent },
@@ -5638,6 +5712,38 @@ function columnSprite(fit, groundOffset, phase) {
   return sprite;
 }
 
+/** A sandstone column's sprite, from the roof in its `fit` (see propWallFit) down to the ground, cached for as long as they stay put. */
+function pillarSprite(fit, groundOffset, x) {
+  if (columnSprites.has(fit)) return columnSprites.get(fit);
+  const found = fit.roofs.filter((roof) => roof !== null);
+  const top = Math.min(-PILLAR.least, found.length ? Math.round(Math.max(...found) / ART_PIXEL) * ART_PIXEL : -PILLAR.alone);
+  const roofAt = (local) => fit.roofs[Math.floor((local - PILLAR_SIDES[0]) / ART_PIXEL)] ?? top;
+  const grounds = fit.roofs.map((_, i) => groundOffset(PILLAR_SIDES[0] + i * ART_PIXEL + 1));
+  const evenly = (value) => Math.ceil(value / ART_PIXEL) * ART_PIXEL;
+  const bounds = [PILLAR_SIDES[0], -evenly(-Math.min(top, ...found)) - 4, PILLAR_SIDES[1], Math.max(0, evenly(Math.max(...grounds))) + 4];
+  const sprite = paintSprite(bounds, (tools) => drawColumn(tools, top, roofAt, groundOffset, x));
+  columnSprites.set(fit, sprite);
+  return sprite;
+}
+
+const flowerSprites = new WeakMap();
+
+/**
+ * The sprite of hanging flowers along the edge in their `fit` (see
+ * propWallFit) with the tips of their strands blown `sway` art pixels, one
+ * cached for each for as long as the edge stays put.
+ */
+function flowersSprite(type, fit, x, sway) {
+  if (!flowerSprites.has(fit)) flowerSprites.set(fit, new Map());
+  const sprites = flowerSprites.get(fit);
+  if (!sprites.has(sway)) {
+    const at = (values) => (local) => values[Math.round((local + FLOWERS_HALF + 4) / ART_PIXEL)] ?? null;
+    const edgeAt = at(fit.edges), roomAt = at(fit.rooms);
+    sprites.set(sway, paintSprite(HANGING_FLOWERS_BOUNDS, (tools) => drawHangingFlowers(tools, type, x, edgeAt, (local) => roomAt(local) ?? 0, sway)));
+  }
+  return sprites.get(sway);
+}
+
 const goldSprites = new WeakMap();
 
 /** Goblin's gold along the surface in its `fit` (see propWallFit), cached for as long as it stays put. */
@@ -5664,6 +5770,10 @@ const PROP_EXTENTS = {
   tree: [-300, -184, 300],
   pine: [-52, -186, 52],
   birch: BIRCH_BOUNDS.slice(0, 3),
+  ...Object.fromEntries(Object.entries(CYPRESSES).map(([type, height]) => [type, cypressBounds(height).slice(0, 3)])),
+  ...Object.fromEntries(Object.keys(HANGING_FLOWERS).map((type) => [type, HANGING_FLOWERS_BOUNDS.slice(0, 3)])),
+  column: [PILLAR_SIDES[0], -PILLAR.reach - 12, PILLAR_SIDES[1]],
+  rosette: ROSETTE_BOUNDS.slice(0, 3),
   // Room for the fronds bent over by the wind or the rider.
   fern: [-66, -56, 66],
   toadstools: TOADSTOOLS_BOUNDS,
@@ -5865,6 +5975,7 @@ const PROP_EXTENTS = {
   gibbet: [-40, -CEILING_REACH - 4, 40],
   // Room for the sparks rising off the flame.
   torch: [-12, TORCH_FLAME.y - 36, 12],
+  "wall-torch": [-12, WALL_TORCH.flame - WALL_TORCH.height - 36, 12],
   skeleton: [-24, -38, 32],
   // Guy ropes out to the pegs either side.
   tent: [-TENT.peg - 4, TENT.apex - 6, TENT.peg + 4],
@@ -5969,6 +6080,8 @@ function propBounds(type, angle, groundOffset, text, flip = false) {
   if (AGAVE_BOUNDS[type] || type === "dead-tree" || type === "prickly-pear") bottom = Math.max(bottom, ROOT_DEPTH);
   if (type === "fishing-rod") bottom = Math.max(bottom, ROD_REACH + 8);
   if (type === "winch") bottom = Math.max(bottom, WINCH_BOUNDS[3]);
+  if (OVERHANGING_PROPS.has(type)) bottom = Math.max(bottom, HANGING_FLOWERS_BOUNDS[3]);
+  if (type === "wall-torch") bottom = Math.max(bottom, WALL_TORCH_BOUNDS[3]);
   if (type === "mine-lamp") bottom = Math.max(bottom, MINE_LAMP_BOUNDS[3]);
   if (type === "vulture") bottom = Math.max(bottom, VULTURE_ORBIT.y + 12);
   if (type === "geese") bottom = Math.max(bottom, GEESE_SPAN.side);
@@ -7448,6 +7561,18 @@ export function createGameArt(ctx) {
     } else if (type === "birch") {
       drawSwayingCanopy(type, windSwayOf(scene, x));
       drawBirchFoot({ pixelRect }, groundOffset);
+    } else if (CYPRESSES[type]) {
+      // Stiffer than a broad crown: it bends half as far.
+      drawCypressFoot({ pixelRect }, groundOffset);
+      drawSwayingCanopy(type, windSwayOf(scene, x, 0.5));
+    } else if (OVERHANGING_PROPS.has(type)) {
+      // Swaying in the wind and swinging after a hard landing nearby, like vines.
+      if (wall) {
+        const { wind, downwind } = propWind(scene);
+        const swing = downwind * wind * 0.12 + hangingSwing(scene.time || 0, wind, scene.landing, x, y, propNoise(x, 59));
+        const sway = Math.round((Math.sin(swing) * FLOWERS_HANG) / ART_PIXEL);
+        drawSprite(flowersSprite(type, wall, x, Math.max(-FLOWERS_SWAY_MAX, Math.min(FLOWERS_SWAY_MAX, sway))));
+      }
     } else if (type === "fern") {
       // Its fronds sway like the grass, if stiffer, and part as the rider
       // brushes through.
@@ -8554,10 +8679,12 @@ export function createGameArt(ctx) {
       });
     } else if (type === "rock-column") {
       if (wall) drawSprite(columnSprite(wall, groundOffset, propNoise(x, 84)));
+    } else if (type === "column") {
+      if (wall) drawSprite(pillarSprite(wall, groundOffset, x));
     } else if (type === "rubble") {
       drawSprite(rockSprite(type, wall?.colors ?? rockColors(), RUBBLE_BOUNDS, drawRubble));
-    } else if (type === "gold-vein") {
-      // What shows in a back wall; the rest is painted on the rock (see
+    } else if (type === "gold-vein" || type === "rosette") {
+      // What shows on a back wall; the rest is painted on the rock (see
       // drawWallPaint). Its sprite is already turned, and placed in the world.
       if (wall?.paint) {
         ctx.rotate(-rotation);
@@ -8658,6 +8785,10 @@ export function createGameArt(ctx) {
     } else if (type === "dungeon-bars") {
       const bars = barLayout(wall?.roofs ?? BAR_XS.map(() => null), groundOffset, propNoise(x, 30) < 0.3);
       drawDungeonBars({ pixelRect }, bars, (n) => propNoise(x, 31 + n));
+    } else if (type === "wall-torch") {
+      // The bracket; its flame is drawn with the glowing parts.
+      ctx.translate(0, wall?.body ?? 0);
+      drawCanopy(type);
     } else if (type === "torch") {
       // The stand; its flame is drawn with the glowing parts.
       drawCanopy(type);
@@ -9887,12 +10018,13 @@ export function createGameArt(ctx) {
       ctx.restore();
       return;
     }
-    if (type === "torch" || type === "fireplace") {
+    if (type === "torch" || type === "wall-torch" || type === "fireplace") {
       // Firelight on the rock round it, flickering like a lantern's, and the
       // flames themselves, always burning.
       const flicker = lanternFlicker(x, time);
       const angle = rotation && canRotate(type) ? rotation : 0;
-      const rise = type === "torch" ? TORCH_FLAME.y - 6 : FIRE.y - 10;
+      const burnsAt = type === "torch" ? TORCH_FLAME.y : type === "wall-torch" ? (fit?.body ?? 0) + WALL_TORCH.flame : FIRE.y;
+      const rise = burnsAt - (type === "fireplace" ? 10 : 6);
       const flame = { x: x - Math.sin(angle) * rise, y: y + Math.cos(angle) * rise };
       const big = type === "fireplace" ? 1.3 : 1;
       ctx.save();
@@ -9914,13 +10046,12 @@ export function createGameArt(ctx) {
       ctx.translate(Math.round(x / 2) * 2, Math.round(y / 2) * 2);
       if (angle) ctx.rotate(angle);
       const phase = propNoise(x, 32);
-      if (type === "torch") {
-        ctx.translate(TORCH_FLAME.x, TORCH_FLAME.y);
+      ctx.translate(0, burnsAt);
+      if (type !== "fireplace") {
         drawFire({ pixelRect }, fireFrame(TORCH_TONGUES, time, phase), time, phase, { sparks: 2, rise: 22 });
       } else {
         // Out in the open, the wind bends the flames and carries the sparks.
         const weather = resolveWeather(trail?.weather);
-        ctx.translate(0, FIRE.y);
         drawFire({ pixelRect }, fireFrame(FIRE_TONGUES, time, phase), time, phase, {
           sparks: 3, rise: 36, wind: weather.wind, downwind: windSign(weather),
         });
