@@ -2,7 +2,7 @@
   "name": "World 1-1",
   "finish": {
     "x": 5780,
-    "y": 225
+    "y": 250
   },
   "description": "The one where you headbutt a block and fall down a pipe.\nROUTE: bump under the glass ? block -> grass hill, jump to the top of pipe 1 -> pipe to pipe across the pond -> bank -> staircase A, off its lip onto the low row, up its wedge to the high row -> last row -> turn back under the high row -> staircase B, straight down pipe 4 -> cave -> out of pipe 5 -> staircase C -> jump to the flower on the flagpole, with the castle closing the end.\nAPPLES (in order): 1 in the glass ? block: at 340+ units/s the head breaks it, slower the front wheel does. 2 over the gap between pipes 2 and 3: shows the jump. 3 on the high row. 4 under the high row: turn back for it, head below the bricks. 5 in the cave, west of where you land: turn around.\nRECOVERY: short of pipe 1 you land by the hill and can ride back over it. Between the pipes the pond ends the run. Fall off the rows and the slope behind staircase A takes you back up for another go. Too fast into pipe 4 hits its far wall. Miss the flower and the slope behind staircase C takes you back.\nLOOK: grass over bricks, with a mound, a pyramid or a giant mushroom per screen and open sky between. The mounds, the pyramid, the giant mushrooms, the single ? blocks high up and the cave's pillars are back walls, so they never touch the bike. DETAILS: step edges are bevelled by 14 to 22, since square steps stop the bike. Bricks are 32 thick or more, since the bike can straddle a thinner slab. Pipe 4 is 160 wide and the fall about 350.",
   "start": {
@@ -179,7 +179,7 @@
           {
             "id": "np",
             "x": -1900,
-            "y": 270,
+            "y": 295,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -318,7 +318,7 @@
           {
             "id": "n13",
             "x": -1900,
-            "y": 274,
+            "y": 300,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -6316,93 +6316,6 @@
       "inner": []
     },
     {
-      "id": "pole",
-      "material": "concrete",
-      "layer": "back",
-      "group": "Flagpole",
-      "outer": {
-        "id": "bit",
-        "nodes": [
-          {
-            "id": "niu",
-            "x": 5777,
-            "y": 216,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "niv",
-            "x": 5783,
-            "y": 216,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "niw",
-            "x": 5783,
-            "y": 296,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "nix",
-            "x": 5777,
-            "y": 296,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "pole-flag",
-      "material": "brick",
-      "layer": "back",
-      "group": "Flagpole",
-      "outer": {
-        "id": "biy",
-        "nodes": [
-          {
-            "id": "niz",
-            "x": 5777,
-            "y": 222,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "nj0",
-            "x": 5777,
-            "y": 246,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "nj1",
-            "x": 5747,
-            "y": 234,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
       "id": "bg-sky-0-q0",
       "material": "sand",
       "layer": "back",
@@ -7180,7 +7093,7 @@
         "nodes": [
           {
             "id": "nlb",
-            "x": 150,
+            "x": 194,
             "y": 306,
             "mode": "corner",
             "in": null,
@@ -7189,67 +7102,67 @@
           },
           {
             "id": "nlc",
-            "x": 154,
+            "x": 198,
             "y": 201,
             "mode": "smooth",
             "in": [
-              152,
+              196,
               270
             ],
             "out": [
-              154,
+              198,
               167.85
             ],
             "edge": "curve"
           },
           {
             "id": "nld",
-            "x": 201,
+            "x": 245,
             "y": 150,
             "mode": "smooth",
             "in": [
-              172.95,
+              216.95,
               150
             ],
             "out": [
-              226.5,
+              270.5,
               150
             ],
             "edge": "curve"
           },
           {
             "id": "nle",
-            "x": 269,
+            "x": 313,
             "y": 150,
             "mode": "smooth",
             "in": [
-              243.5,
+              287.5,
               150
             ],
             "out": [
-              297.05,
+              341.05,
               150
             ],
             "edge": "curve"
           },
           {
             "id": "nlf",
-            "x": 316,
+            "x": 360,
             "y": 201,
             "mode": "smooth",
             "in": [
-              316,
+              360,
               167.85
             ],
             "out": [
-              318,
+              362,
               270
             ],
             "edge": "curve"
           },
           {
             "id": "nlg",
-            "x": 320,
+            "x": 364,
             "y": 306,
             "mode": "corner",
             "in": null,
@@ -7270,7 +7183,7 @@
         "nodes": [
           {
             "id": "nli",
-            "x": 20,
+            "x": -400,
             "y": 306,
             "mode": "corner",
             "in": null,
@@ -7279,67 +7192,67 @@
           },
           {
             "id": "nlj",
-            "x": 24,
+            "x": -396,
             "y": 262,
             "mode": "smooth",
             "in": [
-              22,
+              -398,
               281
             ],
             "out": [
-              24,
+              -396,
               224.95
             ],
             "edge": "curve"
           },
           {
             "id": "nlk",
-            "x": 77,
+            "x": -343,
             "y": 205,
             "mode": "smooth",
             "in": [
-              45.65,
+              -374.35,
               205
             ],
             "out": [
-              105.5,
+              -314.5,
               205
             ],
             "edge": "curve"
           },
           {
             "id": "nll",
-            "x": 153,
+            "x": -267,
             "y": 205,
             "mode": "smooth",
             "in": [
-              124.5,
+              -295.5,
               205
             ],
             "out": [
-              184.35,
+              -235.65,
               205
             ],
             "edge": "curve"
           },
           {
             "id": "nlm",
-            "x": 206,
+            "x": -214,
             "y": 262,
             "mode": "smooth",
             "in": [
-              206,
+              -214,
               224.95
             ],
             "out": [
-              208,
+              -212,
               281
             ],
             "edge": "curve"
           },
           {
             "id": "nln",
-            "x": 210,
+            "x": -210,
             "y": 306,
             "mode": "corner",
             "in": null,
@@ -7360,7 +7273,7 @@
         "nodes": [
           {
             "id": "nlp",
-            "x": 275,
+            "x": 382.0951,
             "y": 306,
             "mode": "corner",
             "in": null,
@@ -7369,247 +7282,67 @@
           },
           {
             "id": "nlq",
-            "x": 279,
+            "x": 386.0951,
             "y": 271,
             "mode": "smooth",
             "in": [
-              277,
+              384.0951,
               287.6
             ],
             "out": [
-              279,
+              386.0951,
               249.55
             ],
             "edge": "curve"
           },
           {
             "id": "nlr",
-            "x": 308,
+            "x": 415.0951,
             "y": 238,
             "mode": "smooth",
             "in": [
-              289.85,
+              396.9451,
               238
             ],
             "out": [
-              324.5,
+              431.5951,
               238
             ],
             "edge": "curve"
           },
           {
             "id": "nls",
-            "x": 352,
+            "x": 459.0951,
             "y": 238,
             "mode": "smooth",
             "in": [
-              335.5,
+              442.5951,
               238
             ],
             "out": [
-              370.15,
+              477.2451,
               238
             ],
             "edge": "curve"
           },
           {
             "id": "nlt",
-            "x": 381,
+            "x": 488.0951,
             "y": 271,
             "mode": "smooth",
             "in": [
-              381,
+              488.0951,
               249.55
             ],
             "out": [
-              383,
+              490.0951,
               287.6
             ],
             "edge": "curve"
           },
           {
             "id": "nlu",
-            "x": 385,
-            "y": 306,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "bg-hill-5",
-      "material": "grass",
-      "layer": "back",
-      "group": "Hills",
-      "outer": {
-        "id": "blv",
-        "nodes": [
-          {
-            "id": "nlw",
-            "x": 880,
-            "y": 306,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "nlx",
-            "x": 884,
-            "y": 215,
-            "mode": "smooth",
-            "in": [
-              882,
-              274
-            ],
-            "out": [
-              884,
-              185.75
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "nly",
-            "x": 925,
-            "y": 170,
-            "mode": "smooth",
-            "in": [
-              900.25,
-              170
-            ],
-            "out": [
-              947.5,
-              170
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "nlz",
-            "x": 985,
-            "y": 170,
-            "mode": "smooth",
-            "in": [
-              962.5,
-              170
-            ],
-            "out": [
-              1009.75,
-              170
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "nm0",
-            "x": 1026,
-            "y": 215,
-            "mode": "smooth",
-            "in": [
-              1026,
-              185.75
-            ],
-            "out": [
-              1028,
-              274
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "nm1",
-            "x": 1030,
-            "y": 306,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "bg-hill-6",
-      "material": "grass",
-      "layer": "back",
-      "group": "Hills",
-      "outer": {
-        "id": "bm2",
-        "nodes": [
-          {
-            "id": "nm3",
-            "x": 980,
-            "y": 306,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "nm4",
-            "x": 984,
-            "y": 257,
-            "mode": "smooth",
-            "in": [
-              982,
-              286
-            ],
-            "out": [
-              984,
-              239.45
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "nm5",
-            "x": 1007,
-            "y": 230,
-            "mode": "smooth",
-            "in": [
-              992.15,
-              230
-            ],
-            "out": [
-              1020.5,
-              230
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "nm6",
-            "x": 1043,
-            "y": 230,
-            "mode": "smooth",
-            "in": [
-              1029.5,
-              230
-            ],
-            "out": [
-              1057.85,
-              230
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "nm7",
-            "x": 1066,
-            "y": 257,
-            "mode": "smooth",
-            "in": [
-              1066,
-              239.45
-            ],
-            "out": [
-              1068,
-              286
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "nm8",
-            "x": 1070,
+            "x": 492.0951,
             "y": 306,
             "mode": "corner",
             "in": null,
@@ -7700,96 +7433,6 @@
           {
             "id": "nmf",
             "x": 2345,
-            "y": 306,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "bg-hill-8",
-      "material": "grass",
-      "layer": "back",
-      "group": "Hills",
-      "outer": {
-        "id": "bmg",
-        "nodes": [
-          {
-            "id": "nmh",
-            "x": 3225,
-            "y": 306,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "nmi",
-            "x": 3229,
-            "y": 261,
-            "mode": "smooth",
-            "in": [
-              3227,
-              283.2
-            ],
-            "out": [
-              3229,
-              231.75
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "nmj",
-            "x": 3270,
-            "y": 216,
-            "mode": "smooth",
-            "in": [
-              3245.25,
-              216
-            ],
-            "out": [
-              3292.5,
-              216
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "nmk",
-            "x": 3330,
-            "y": 216,
-            "mode": "smooth",
-            "in": [
-              3307.5,
-              216
-            ],
-            "out": [
-              3354.75,
-              216
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "nml",
-            "x": 3371,
-            "y": 261,
-            "mode": "smooth",
-            "in": [
-              3371,
-              231.75
-            ],
-            "out": [
-              3373,
-              283.2
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "nmm",
-            "x": 3375,
             "y": 306,
             "mode": "corner",
             "in": null,
@@ -11050,19 +10693,19 @@
   ],
   "props": [
     {
-      "x": 250,
+      "x": 198,
       "y": 300,
       "type": "bush",
       "layer": "back"
     },
     {
-      "x": 282,
+      "x": -442.5104798978898,
       "y": 300,
       "type": "bush",
       "layer": "back"
     },
     {
-      "x": 314,
+      "x": 364,
       "y": 300,
       "type": "bush",
       "layer": "back"
@@ -11074,13 +10717,7 @@
       "layer": "back"
     },
     {
-      "x": 1090,
-      "y": 300,
-      "type": "bush",
-      "layer": "back"
-    },
-    {
-      "x": 1122,
+      "x": 1150,
       "y": 300,
       "type": "bush",
       "layer": "back"
@@ -11092,31 +10729,19 @@
       "layer": "back"
     },
     {
-      "x": 2222,
-      "y": 300,
-      "type": "bush",
-      "layer": "back"
-    },
-    {
       "x": 3010,
       "y": 300,
       "type": "bush",
       "layer": "back"
     },
     {
-      "x": 3345,
+      "x": 3300,
       "y": 300,
       "type": "bush",
       "layer": "back"
     },
     {
-      "x": 3377,
-      "y": 300,
-      "type": "bush",
-      "layer": "back"
-    },
-    {
-      "x": 3409,
+      "x": 3550,
       "y": 300,
       "type": "bush",
       "layer": "back"
@@ -11128,31 +10753,13 @@
       "layer": "back"
     },
     {
-      "x": 4342,
-      "y": null,
-      "type": "bush",
-      "layer": "back"
-    },
-    {
-      "x": 5060,
-      "y": null,
-      "type": "bush",
-      "layer": "back"
-    },
-    {
-      "x": 5092,
-      "y": null,
+      "x": 5115,
+      "y": 300,
       "type": "bush",
       "layer": "back"
     },
     {
       "x": 5870,
-      "y": null,
-      "type": "bush",
-      "layer": "back"
-    },
-    {
-      "x": 5902,
       "y": null,
       "type": "bush",
       "layer": "back"
@@ -11212,14 +10819,14 @@
       "layer": "back"
     },
     {
-      "x": 1672,
-      "y": null,
+      "x": 1510.4618274427403,
+      "y": 300,
       "type": "reeds",
       "layer": "back"
     },
     {
-      "x": 2108,
-      "y": null,
+      "x": 2129.5469124715573,
+      "y": 300,
       "type": "reeds",
       "layer": "back"
     },
@@ -11264,6 +10871,12 @@
       "y": 450,
       "type": "lantern",
       "layer": "back"
+    },
+    {
+      "x": 5780,
+      "y": 294,
+      "type": "flagpole",
+      "layer": "back"
     }
   ],
   "spikes": [],
@@ -11294,7 +10907,7 @@
   "lesson": "Controlling a fall. The way underground is a straight pipe: roll in gently, then lean back in the air to land on both wheels.",
   "alsoNew": "Tall pipes standing in a pond, rows of bricks and ? blocks, brick staircases, a brick underground and a castle.",
   "preview": {
-    "x": 1850,
-    "y": 250
+    "x": 3498,
+    "y": 126
   }
 }
