@@ -39,6 +39,12 @@ const STONE_WIDTH = 15;
 const STONE_HEIGHT = 10;
 const STONE_FLATTEN = 1.4;
 const STONE_GROWTH = 3;
+// Cut blocks and glazed tiles are laid in level courses, each shifted half a
+// block from the one below; their sizes are in art pixels.
+const COURSES = {
+  blocks: { width: 26, height: 12 },
+  tiles: { width: 12, height: 6 },
+};
 // Wood is laid as horizontal planks this many art pixels tall and long, each
 // row's butt joints shifted by its own amount, like boards on a wall or deck.
 const PLANK_HEIGHT = 9;
@@ -176,6 +182,17 @@ function materialColors(name) {
             bottom: dark,
           }
         : null,
+    // Each block or tile gets one of four tones close to each other, a lit top
+    // and a shaded bottom.
+    courses: COURSES[material.pattern]
+      ? {
+          ...COURSES[material.pattern],
+          mortar: compositeColor(material.detail, material.fill),
+          faces: [fill, mixColor(fill, light, 0.22), mixColor(fill, dark, 0.2), mixColor(fill, light, 0.1)],
+          top: mixColor(fill, light, 0.55),
+          bottom: mixColor(fill, dark, 0.45),
+        }
+      : null,
     // Each plank gets one of three tones, a lit top, a shaded bottom, and
     // darker grain and knots.
     wood:
@@ -418,6 +435,9 @@ export function rasterizeTerrainChunk(
         } else if (colors.stone) {
           color = stoneShade(stoneCell, column0 + column, row0 + row, colors.stone);
           if (color !== colors.fill) what = 2;
+        } else if (colors.courses) {
+          color = courseShade(column0 + column, row0 + row, colors.courses);
+          if (color !== colors.fill) what = 2;
         } else if (colors.wood) {
           color = woodShade(column0 + column, row0 + row, colors.wood);
           if (color !== colors.fill) what = 2;
@@ -606,6 +626,22 @@ function stoneShade(cellAt, column, row, stone) {
 }
 
 /**
+ * The colour of a pixel of cut blocks or tiles at world art pixel (`column`,
+ * `row`): mortar between them, a lit row under it and a shaded one over the
+ * mortar below, and between them the block's own tone.
+ */
+function courseShade(column, row, courses) {
+  const course = Math.floor(row / courses.height);
+  const within = row - course * courses.height;
+  const along = column - (course & 1) * (courses.width / 2);
+  const block = Math.floor(along / courses.width);
+  if (within === 0 || along === block * courses.width) return courses.mortar;
+  if (within === 1) return courses.top;
+  if (within === courses.height - 1) return courses.bottom;
+  return courses.faces[Math.floor(hash2(block, course) * courses.faces.length)];
+}
+
+/**
  * The colour of a wood-pattern pixel at world art pixel (`column`, `row`): a
  * dark seam between planks and at their butt joints, a lit row under the seam
  * above and a shaded one over the seam below, and between them the plank's own
@@ -642,7 +678,7 @@ function woodShade(column, row, wood) {
  */
 function wallShade(colors, reach, lit, faceColumn, y, pixel) {
   const worldRow = Math.floor(y / pixel);
-  if (!colors.brick && !colors.glass && !colors.stone && !colors.wood) {
+  if (!colors.brick && !colors.glass && !colors.stone && !colors.courses && !colors.wood) {
     const course = Math.floor(worldRow / LEDGE_ROWS);
     const group = Math.floor(faceColumn / 3) * 2 + (lit ? 1 : 0);
     if (hash2(course, group) > LEDGE_CHANCE) {
@@ -720,7 +756,7 @@ function drawPebbles(
         const colors = materialColors(
           (terrainBodyAt(compiled, px, cy) || span.topBody).material,
         );
-        if (colors.glass || colors.stone || colors.wood || colors.sheet) continue;
+        if (colors.glass || colors.stone || colors.courses || colors.wood || colors.sheet) continue;
         for (
           let column = Math.floor((px - rx) / pixel) - column0;
           column <= Math.ceil((px + rx) / pixel) - column0;

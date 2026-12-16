@@ -207,8 +207,10 @@ Each block sets its own material with its `material` property. Available presets
 | `sand`   | Pale warm sand, bare by default          |
 | `concrete` | Grey, hard terrain                     |
 | `stone`  | Cobbled stone wall with a pale capstone edge |
+| `sandstone` | Large cut blocks of warm sandstone, for temples and terraces |
 | `snow`   | Pale surface and cool subsurface         |
 | `brick`  | Brick pattern with a green rideable edge |
+| `glazed` | Small glossy blue tiles with a gold edge, for gates and palaces |
 | `wood`   | Staggered wooden planks with grain and knots |
 | `copper` | Weathered green sheet metal with upright seams, for roofs and pipes |
 | `glass`  | See-through panes that let light in; can break |
