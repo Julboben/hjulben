@@ -989,13 +989,13 @@ h2 {
 /* A button that stands on a shadow sinks into it as it is pressed (see
    js/ui/press.js), leaving a pixel of it. */
 .pressed:is(
-    .icon-button, .primary, .menu-action, .save-slot,
+    .icon-button, .primary, .menu-action, .save-slot, .trail-card,
     .leaderboard-trail-copy, .leaderboard-step
 ) {
     --shadow-pixel: 1px 1px 0 var(--color-shadow);
     translate: 2px 2px;
 }
-.pressed:is(.secondary, .leaderboard-pick) {
+.pressed:is(.secondary, .menu-back, .leaderboard-pick) {
     --shadow-pixel-small: 1px 1px 0 var(--color-shadow);
     translate: 1px 1px;
 }
@@ -3632,8 +3632,13 @@ button[aria-busy="true"]:disabled {
     border: 1px solid var(--color-border);
     background: var(--color-surface);
     color: var(--color-text);
+    box-shadow: var(--shadow-pixel-small);
     font-size: var(--text-sm);
     font-weight: var(--weight-heavy);
+    /* Flat while there is nothing to press it for, such as to undo. */
+    &:disabled {
+        box-shadow: none;
+    }
 }
 .trail-grid {
     display: grid;
@@ -3705,10 +3710,15 @@ button[aria-busy="true"]:disabled {
     border: 1px solid var(--color-border);
     background: var(--color-surface);
     color: var(--color-text);
+    box-shadow: var(--shadow-pixel);
     text-align: left;
     &:disabled {
         cursor: not-allowed;
         opacity: 0.42;
+    }
+    /* A locked trail lies flat. */
+    &:is(:disabled, .unlocking) {
+        box-shadow: none;
     }
     /* A trail just opened, the first time Trails shows it (see menu.js):
        locked a moment longer, its lock over the preview's top left corner

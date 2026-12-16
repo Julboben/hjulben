@@ -5,6 +5,9 @@
 
 // The least time a press shows, in milliseconds.
 const SHORTEST_PRESS = 90;
+// How long a touch rests on a button before it shows as a press, in
+// milliseconds: one that starts a scroll has usually moved on by then.
+const TOUCH_WAIT = 60;
 
 /** When each button was pressed, and the timer that lets it up. @type {WeakMap<Element, { at: number, timer: number }>} */
 const presses = new WeakMap();
@@ -29,19 +32,25 @@ const buttonOf = event => (event.target instanceof Element ? event.target.closes
 
 /** Shows presses on every button of the page, whatever presses them. */
 export function showPresses() {
-  /** The button under each pointer that is down. @type {Map<number, Element>} */
+  /** The button under each pointer that is down, and the timer of a touch that still waits. @type {Map<number, { button: Element, waiting: number }>} */
   const held = new Map();
   document.addEventListener('pointerdown', event => {
     const button = buttonOf(event);
     if (!button || event.button !== 0) return;
-    held.set(event.pointerId, button);
-    press(button);
+    const hold = { button, waiting: 0 };
+    held.set(event.pointerId, hold);
+    if (event.pointerType !== 'touch') { press(button); return; }
+    hold.waiting = window.setTimeout(() => { hold.waiting = 0; press(button); }, TOUCH_WAIT);
   });
   /** @param {PointerEvent} event */
   const release = event => {
-    const button = held.get(event.pointerId);
+    const hold = held.get(event.pointerId);
+    if (!hold) return;
     held.delete(event.pointerId);
-    if (button) letUp(button);
+    clearTimeout(hold.waiting);
+    // A tap over before the wait still shows; a scroll, which cancels, doesn't.
+    if (hold.waiting && event.type === 'pointerup') press(hold.button);
+    letUp(hold.button);
   };
   document.addEventListener('pointerup', release);
   document.addEventListener('pointercancel', release);

@@ -408,7 +408,12 @@ check('wide: the screens start on what they show, past those buttons', !wideScre
 const touches = await page(`
   t.click('menu-garage'); await t.frames(3);
   const random = document.querySelector('#menu-look-view .look-random'), width = random.offsetWidth;
+  // What can be pressed is raised, and what can't lies flat.
+  const raised = element => getComputedStyle(element).boxShadow !== 'none';
+  const undo = document.querySelector('#menu-look-view .look-history');
+  const undoFlat = undo.disabled && !raised(undo);
   random.click();
+  const buttonsRaised = undoFlat && raised(random) && raised(undo);
   const rolls = random.dataset.iconBefore === 'dice-roll', steady = random.offsetWidth === width;
   for (let i = 0; i < 120 && random.dataset.iconBefore !== 'dice'; i++) await t.frames(1);
   const option = document.querySelector('#garage-look .look-option.locked');
@@ -427,8 +432,21 @@ const touches = await page(`
   trails.click();
   const byKey = sunk();
   trails.click(); await t.frames(2);
-  return { rolls, steady, landed: random.dataset.iconBefore === 'dice', rattles, pressed, lingers, up, byKey };`);
-check('wide: Random rolls its die, locks rattle and buttons sink', Object.values(touches).every(Boolean), JSON.stringify(touches));
+  for (let i = 0; i < 60 && sunk(); i++) await t.frames(1);
+  // A finger that starts a scroll doesn't press; a tap does, however quick.
+  const touch = type => trails.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, pointerId: 2, pointerType: 'touch' }));
+  touch('pointerdown'); touch('pointercancel');
+  await new Promise(resolve => setTimeout(resolve, 100));
+  const scrolls = !sunk();
+  touch('pointerdown'); touch('pointerup');
+  const taps = sunk();
+  for (let i = 0; i < 60 && sunk(); i++) await t.frames(1);
+  t.click('menu-trails'); await t.frames(2);
+  const cards = [...document.querySelectorAll('#menu-trail-grid .trail-card')];
+  const cardsRaised = cards.some(card => card.disabled) && cards.every(card => raised(card) === !card.disabled);
+  t.click('menu-trails'); await t.frames(2);
+  return { scrolls, taps, cardsRaised, buttonsRaised, rolls, steady, landed: random.dataset.iconBefore === 'dice', rattles, pressed, lingers, up, byKey };`);
+check('wide: Random rolls its die, locks rattle and buttons stand on their shadows and sink into them', Object.values(touches).every(Boolean), JSON.stringify(touches));
 // Changelog, in the column beside the Garage, asks first about an unsaved look.
 const guarded = await page(`
   t.click('menu-garage'); await t.frames(3);
