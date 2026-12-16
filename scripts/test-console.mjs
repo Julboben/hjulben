@@ -6,9 +6,8 @@
 // by the page or its service worker. In production the console should hold
 // only the easter-egg hints.
 //
-// The pages load from a hostname that is not local, so the service worker
-// behaves as in production (sw.js keeps localhost network-first), and a
-// return visit is checked to come from its cache.
+// The pages load from a hostname that is not local, as in production, and a
+// return visit is checked to come from the service worker's cache.
 //
 //   node scripts/test-console.mjs
 //

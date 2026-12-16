@@ -1,8 +1,9 @@
-// The files the live site serves, shared by the service worker's precache list
-// (scripts/generate-sw-core.mjs), the deploy (scripts/build-site.mjs) and the
-// console test, so the site can't publish less than the game loads, nor the
-// docs, scripts and tests beside it.
-import { cpSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+// The files the live site serves, for the deploy (scripts/build-site.mjs) and
+// the console test. The service worker's precache list is written from the
+// same files, so it can't name one the site lacks, and the docs, scripts and
+// tests beside them stay off the web.
+import { createHash } from 'node:crypto';
+import { cpSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { repoRoot } from './trails.mjs';
 
@@ -36,16 +37,42 @@ function pageFiles() {
 }
 
 /** Every file a release of the game loads: the pages' files, and the shipped trails, their thumbnails and catalog. */
-export function precacheFiles() {
+function precacheFiles() {
   const catalog = JSON.parse(readFileSync(join(repoRoot, 'trails/catalog.json'), 'utf8'));
   const trails = catalog.trails.flatMap(entry => [entry.file, entry.thumbnail].filter(Boolean).map(file => `trails/${file}`));
   return [...pageFiles(), 'trails/catalog.json', ...trails];
 }
 
-/** Writes every file the site serves into `out`, the precached ones and the service worker and host files, replacing whatever was there, and returns how many files it holds. */
+/**
+ * sw.js with its cache name and precache list filled in. The name is a hash of
+ * the list, every file on it and sw.js itself, so each release that changes
+ * any of them gets a cache of its own.
+ */
+function filledServiceWorker(files) {
+  const source = readFileSync(join(repoRoot, 'sw.js'), 'utf8');
+  const hash = createHash('sha256').update(files.join('\n')).update(source);
+  for (const file of files) hash.update('\n').update(readFileSync(join(repoRoot, file)));
+  const core = ['./', ...files.map(file => `./${file}`)].map(file => `  '${file}',\n`).join('');
+  const filled = {
+    "const CACHE = 'hjulben-dev';": `const CACHE = 'hjulben-${hash.digest('hex').slice(0, 8)}';`,
+    'const CORE = [];': `const CORE = [\n${core}];`,
+  };
+  return Object.entries(filled).reduce((text, [empty, full]) => {
+    if (!text.includes(empty)) throw new Error(`sw.js: could not find "${empty}" to fill in.`);
+    return text.replace(empty, full);
+  }, source);
+}
+
+/**
+ * Writes every file the site serves into `out`, replacing whatever was there:
+ * those the game loads, the service worker that precaches them, and the host's
+ * files. Returns how many files it holds.
+ */
 export function buildSite(out) {
   rmSync(out, { recursive: true, force: true });
-  const files = [...precacheFiles(), ...SITE_ONLY];
+  const precached = precacheFiles();
+  const files = [...precached, ...SITE_ONLY];
   for (const file of files) cpSync(join(repoRoot, file), join(out, file));
+  writeFileSync(join(out, 'sw.js'), filledServiceWorker(precached));
   return files.length;
 }

@@ -186,4 +186,4 @@ For each new prop type, follow the desert commit (`9dd7708`) and the mountain pr
   - `scripts/test-<theme>.mjs`, added to `npm test`
   - `scripts/test-terrain.mjs` if a prop can't rotate
 - Generated files
-  - run `npm run sw` and `npm run context`
+  - run `npm run context`

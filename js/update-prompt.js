@@ -38,13 +38,8 @@ const laterNote = document.getElementById('update-later-note');
 const embedded = window.parent !== window;
 
 if ('serviceWorker' in navigator && window.isSecureContext && !embedded) {
-  // On the dev server (npm run dev) the worker fetches every file from the
-  // network first (see LOCAL in sw.js), so a reload always runs the latest
-  // code and nothing goes stale. Every change there regenerates sw.js, which
-  // would otherwise ask for a reload each time.
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
   navigator.serviceWorker.addEventListener('controllerchange', async () => {
-    if (ready || local) return;
+    if (ready) return;
     // The first install, and one after a hard refresh, take over a page that
     // already runs their release, with nothing to reload for. So the worker's
     // release is read from its copy of version.js.
