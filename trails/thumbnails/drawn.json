@@ -191,6 +191,10 @@
     "bonus:proving-ground-i": {
       "file": "thumbnails/bonus/proving-ground-i-e8e720d5.webp",
       "from": "46cf777baf1a8bceb9eae5c3051f05d8664c6ce627c52c901ba2125352ad56c2"
+    },
+    "bonus:world-1-1": {
+      "file": "thumbnails/bonus/world-1-1-94f59c7c.webp",
+      "from": "fb4f3c8beb2a64cec7d3b42ec8d36913d65bb99717b7f0c9ae2c1e3ee718ab60"
     }
   }
 }

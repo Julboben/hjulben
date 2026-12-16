@@ -384,6 +384,14 @@
       "name": "Proving Ground I",
       "hash": "0a72ac23",
       "thumbnail": "thumbnails/bonus/proving-ground-i-e8e720d5.webp"
+    },
+    {
+      "id": "bonus:world-1-1",
+      "source": "bonus",
+      "file": "bonus/04-world-1-1.json",
+      "name": "World 1-1",
+      "hash": "167099aa",
+      "thumbnail": "thumbnails/bonus/world-1-1-94f59c7c.webp"
     }
   ]
 }
