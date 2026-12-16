@@ -16,7 +16,7 @@ const selectValue =
  * Show `select` as buttons if it has at most MAX_SEGMENTS options. Hidden
  * options, such as a "Mixed" placeholder, get no button: while one is chosen,
  * no button is lit. A select marked `data-dropdown`, a list of content that
- * may grow, such as the materials, or one already shown as a picker stays as
+ * may grow, such as the backdrops, or one already shown as a picker stays as
  * it is.
  */
 export function segmentSelect(select) {

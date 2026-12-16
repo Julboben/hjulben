@@ -38,8 +38,8 @@ function matches(item, query) {
     .every((word) => haystack.includes(word));
 }
 
-function thumbnailImage(thumbnail, value) {
-  const src = thumbnail?.(value);
+function thumbnailImage(thumbnail, value, tile = false) {
+  const src = thumbnail?.(value, tile);
   const image = document.createElement(src ? "img" : "span");
   image.className = "picker-thumb";
   image.setAttribute("aria-hidden", "true");
@@ -151,7 +151,7 @@ function renderResults() {
     option.setAttribute("role", "option");
     option.setAttribute("aria-selected", String(item.value === session.current));
     if (item.icon) option.append(iconImage(item.icon));
-    else if (session.thumbnail) option.append(thumbnailImage(session.thumbnail, item.value));
+    else if (session.thumbnail) option.append(thumbnailImage(session.thumbnail, item.value, session.grid));
     if (item.marker) option.append(markerLabel(item.marker));
     const label = document.createElement("span");
     label.textContent = item.text;
@@ -291,8 +291,11 @@ function open(
   const search = /** @type {HTMLInputElement} */ ($("picker-search"));
   search.value = "";
   search.placeholder = `Search ${session.items.length} ${title.toLowerCase()}s`;
+  dialog.style.height = "";
   dialog.showModal();
   render();
+  // As tall as the whole list needs, and no shorter while a search narrows it.
+  dialog.style.height = `${dialog.offsetHeight}px`;
   search.focus();
 }
 
@@ -307,7 +310,8 @@ export const openPicker = open;
 
 /**
  * Show `select` as a button that opens the searchable picker. `title` names
- * one option ("Prop"); `thumbnail(value)` may return an image URL for each.
+ * one option ("Prop"); `thumbnail(value, tile)` may return an image URL for
+ * each, with `tile` set when it fills a tile rather than sits beside the name.
  * `placeholder` labels the button when no option is chosen.
  */
 export function pickerSelect(select, { title, thumbnail = null, placeholder = "" }) {

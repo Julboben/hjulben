@@ -121,6 +121,8 @@ button:hover, .back-game:hover { background: var(--color-surface-hover); }
 .tool-menu-heading { padding: 4px 10px 6px; color: var(--color-text-muted); font-size: var(--text-xs); font-weight: var(--weight-heavy); letter-spacing: 1.5px; text-transform: uppercase; }
 .tool-menu button span.tool-menu-check { width: 18px; flex: none; }
 .tool-menu .tool-menu-check [data-icon] { margin: 0; color: var(--color-accent-text); }
+/* A picture is wider than the column: it overhangs evenly, so the labels stay in line. */
+.tool-menu .tool-menu-check img { width: 24px; height: 24px; margin-inline: -3px; display: block; image-rendering: pixelated; }
 .tool-menu-rule { height: 1px; margin: 4px 6px; background: var(--color-border); }
 .tool-hint { margin: 0 0 10px; color: var(--color-text-soft); font-size: var(--text-xs); line-height: 1.5; }
 .side-panel label { margin-bottom: 10px; display: grid; gap: 5px; color: var(--color-text-muted); font-size: var(--text-xs); font-weight: var(--weight-heavy); letter-spacing: .5px; }
@@ -403,7 +405,7 @@ html[data-sandbox] body::after {
 .picker-thumb { display: block; object-fit: contain; image-rendering: pixelated; }
 .picker-dialog { width: min(720px, calc(100vw - 32px)); }
 .picker-dialog:not(.picker-grid) { width: min(480px, calc(100vw - 32px)); }
-.picker-dialog[open] { height: min(640px, calc(100vh - 48px)); display: flex; flex-direction: column; }
+.picker-dialog[open] { max-height: min(640px, calc(100vh - 48px)); display: flex; flex-direction: column; }
 .picker-search { width: 100%; font-size: var(--text-md); }
 .picker-groups { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 4px; }
 .picker-group { min-height: 24px; padding: 0 8px; display: inline-flex; align-items: center; gap: 6px; box-shadow: none; font-size: var(--text-xs); letter-spacing: .5px; text-transform: uppercase; }
@@ -411,7 +413,7 @@ html[data-sandbox] body::after {
 .picker-group.active { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
 .picker-group.active small { color: var(--color-accent-ink); }
 .picker-group.empty:not(.active) { opacity: .45; }
-.picker-results { flex: 1; min-height: 0; margin: 12px 0 8px; overflow: auto; }
+.picker-results { flex: 1 1 auto; min-height: 0; margin: 12px 0 8px; overflow: auto; }
 .picker-section { margin-bottom: 12px; }
 .picker-section h3 { margin: 0 0 6px; color: var(--color-text-muted); font-size: var(--text-xs); letter-spacing: 1.5px; text-transform: uppercase; }
 .picker-items { display: grid; gap: 3px; }

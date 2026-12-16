@@ -26,7 +26,7 @@ import { bindPlaytest, playtestOpen } from "./playtest.js";
 import { GAME_ART_KEY, render } from "./render.js";
 import { editor } from "./state.js";
 import { refuse, refuseEdit, showStatus } from "./status.js";
-import { propThumbnail } from "./thumbnails.js";
+import { materialThumbnail, propThumbnail } from "./thumbnails.js";
 import { segmentSelects } from "./segmented.js";
 import { editingPreview, resetPreview, startEditingPreview, stopEditingPreview } from "./preview.js";
 import { bindToolbar } from "./toolbar.js";
@@ -97,11 +97,12 @@ for (const name of Object.keys(terrainMaterials)) {
   $("selection-material").append(option);
 }
 
-// Short dropdowns are shown as button rows; this must run after the
-// material dropdowns above are filled.
+// Short dropdowns are shown as button rows.
 segmentSelects(document);
 
 pickerSelect($("trail-picker"), { title: "Trail" });
+
+pickerSelect($("selection-material"), { title: "Material", thumbnail: materialThumbnail });
 
 pickerSelect($("selection-prop-type"), {
   title: "Prop",

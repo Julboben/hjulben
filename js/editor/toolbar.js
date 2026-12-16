@@ -8,7 +8,7 @@ import { terrainMaterials } from "../trails.js";
 import { $ } from "./dom.js";
 import { openPicker } from "./picker.js";
 import { render } from "./render.js";
-import { propThumbnail } from "./thumbnails.js";
+import { materialThumbnail, propThumbnail } from "./thumbnails.js";
 import {
   FACING_OPTIONS,
   MARKER_TOOLS,
@@ -38,8 +38,8 @@ function choose(tool, key, value) {
   render();
 }
 
-/** A menu item: a check, then its icon, if any, the label and the tool's key. */
-export function menuItem(text, { checked = null, icon = null, key = "", onChoose }) {
+/** A menu item: a check or a picture, then its icon, if any, the label and the tool's key. */
+export function menuItem(text, { checked = null, image = null, icon = null, key = "", onChoose }) {
   const item = document.createElement("button");
   item.type = "button";
   item.setAttribute("role", checked === null ? "menuitem" : "menuitemradio");
@@ -51,6 +51,11 @@ export function menuItem(text, { checked = null, icon = null, key = "", onChoose
     const tick = document.createElement("span");
     tick.dataset.icon = "check";
     mark.append(tick);
+  } else if (image) {
+    const picture = document.createElement("img");
+    picture.src = image;
+    picture.alt = "";
+    mark.append(picture);
   }
   item.append(mark);
   if (icon) {
@@ -93,6 +98,7 @@ function toolMenu(tool) {
   if (tool === "block")
     entries.push(
       menuItem(`Material: ${materialLabel(toolSettings.block.material)}…`, {
+        image: materialThumbnail(toolSettings.block.material),
         onChoose: chooseMaterial,
       }),
     );
@@ -145,6 +151,7 @@ function chooseMaterial() {
   const options = Object.keys(terrainMaterials).map((name) => [name, materialLabel(name)]);
   openPicker(optionsSelect(options, toolSettings.block.material), {
     title: "Material",
+    thumbnail: materialThumbnail,
     onChoose: (material) => choose("block", "material", material),
   });
 }

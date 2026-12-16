@@ -9,7 +9,7 @@ import { editingPreview, startEditingPreview, stopEditingPreview } from "./previ
 import { render } from "./render.js";
 import { syncInspector } from "./inspector.js";
 import { toggleGameArt, toggleGrid } from "./view.js";
-import { propThumbnail } from "./thumbnails.js";
+import { materialThumbnail, propThumbnail } from "./thumbnails.js";
 import {
   TOOL_INFO,
   TOOL_KEY_LABELS,
@@ -51,7 +51,7 @@ function quickPickSelect() {
     group(
       "Blocks",
       Object.keys(terrainMaterials).map((name) =>
-        option(`material:${name}`, `${materialLabel(name)} block`, { icon: "block" }),
+        option(`material:${name}`, `${materialLabel(name)} block`),
       ),
     ),
     // Each prop group keeps its own heading; "prop" in the value lets a
@@ -121,7 +121,11 @@ export function openQuickPick() {
   openPicker(quickPickSelect(), {
     title: "item",
     heading: "QUICK PICK",
-    thumbnail: (value) => (value.startsWith("prop:") ? propThumbnail(value.slice(5)) : null),
+    thumbnail: (value) => {
+      const [kind, name] = value.split(":");
+      if (kind === "prop") return propThumbnail(name);
+      return kind === "material" ? materialThumbnail(name) : null;
+    },
     grid: false,
     // The headings already sort the results; two dozen filter buttons would crowd them.
     filters: false,
