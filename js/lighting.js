@@ -93,10 +93,23 @@ const BEAM_FEATHER = 0.75,
 // this much from a white noon; in brighter light they glow less, and in full
 // daylight not at all, their glint alone showing they are on.
 const BIKE_GLOW_DARK = 0.45;
-// The headlight's beam: half its width in radians, and how far it is tipped
-// down toward the road ahead, as a real one is aimed.
-const HEADLIGHT_SPREAD = 0.36,
-  HEADLIGHT_TILT = 0.1;
+// The headlight's beam: half its width in radians, how far it is tipped down
+// toward the road ahead, as a real one is aimed, and its reach in world units.
+// A real one reaches several times further, which would leave nothing dark.
+const HEADLIGHT_SPREAD = 0.33,
+  HEADLIGHT_TILT = 0.1,
+  HEADLIGHT_REACH = 340;
+// What the headlight lights throws some of it back, so a bike facing a wall is
+// not left in the dark: a soft light where the beam lands, full right up
+// against it and fading fast further off, so that the road ahead throws back
+// little. It is BOUNCE_OFF world units in front of where the beam lands, so its
+// own light falls on that too.
+const BOUNCE_RADIUS = 110,
+  BOUNCE_OFF = 12;
+// The rays that find where it lands, as fractions of the beam's half-width.
+// The middle counts most. Together they keep the light from jumping when one of
+// them slips past an edge.
+const BOUNCE_RAYS = [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75];
 const LANTERN = [255, 196, 118],
   GLOW = [90, 210, 196],
   CRYSTAL = [120, 190, 255],
@@ -358,6 +371,31 @@ const warmed = (color, warmth) => {
   const warm = hexRgb(RAY_WARM);
   return color.map((value, index) => Math.round(value + (warm[index] - value) * warmth));
 };
+
+/**
+ * The light thrown back by what a headlight at (x, y) shining along `angle`
+ * lands on: where it is and how strong, 0…1, or null when the beam lands on
+ * nothing within its reach.
+ */
+export function headlightBounce(field, x, y, angle) {
+  let total = 0,
+    landed = 0,
+    bx = 0,
+    by = 0;
+  for (const across of BOUNCE_RAYS) {
+    const dx = Math.cos(angle + across * HEADLIGHT_SPREAD),
+      dy = Math.sin(angle + across * HEADLIGHT_SPREAD);
+    const weight = 1 - Math.abs(across);
+    total += weight;
+    const reach = lightReach(field, x, y, dx, dy, HEADLIGHT_REACH, 0);
+    const light = weight * (1 - reach / HEADLIGHT_REACH) ** 2;
+    const out = Math.max(0, reach - BOUNCE_OFF);
+    landed += light;
+    bx += light * (x + dx * out);
+    by += light * (y + dy * out);
+  }
+  return landed > 0 ? { x: bx / landed, y: by / landed, strength: landed / total } : null;
+}
 
 export function createLighting() {
   let canvas = null,
@@ -694,17 +732,20 @@ export function createLighting() {
     // In daylight the beam doesn't show; only its glint is drawn.
     const glow = gloom(entry, head.x, head.y);
     const glintOnly = glow <= 0;
+    const beam = Math.atan2(sin * facing, cos * facing) + HEADLIGHT_TILT * facing;
     lights.push({
       ...head,
-      radius: 230,
+      radius: HEADLIGHT_REACH,
       color: HEADLIGHT,
       strength: turn * level,
-      angle: Math.atan2(sin * facing, cos * facing) + HEADLIGHT_TILT * facing,
+      angle: beam,
       spread: HEADLIGHT_SPREAD,
       flare: HEADLIGHT_FLARE,
       glow,
       glintOnly,
     });
+    const bounce = entry?.field && !glintOnly ? headlightBounce(entry.field, head.x, head.y, beam) : null;
+    if (bounce) lights.push({ ...bounce, radius: BOUNCE_RADIUS, color: HEADLIGHT, strength: bounce.strength * turn * level, glow });
   }
 
   // How much the bike's lights glow at (x, y), 0…1 (see BIKE_GLOW_DARK): by

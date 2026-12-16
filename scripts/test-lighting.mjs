@@ -6,7 +6,7 @@ import { polygonBlock, rectangle, blockTrail } from './lib/terrain-fixtures.mjs'
 
 const { NOON_LIGHT, bakeLightField, bakeSunShafts, daylightField, lightFieldAt, lightFieldBlend, lightReach } = await import('../js/light-field.js');
 const { backWallShade } = await import('../js/terrain-render.js');
-const { adaptToGlare, sunVisible } = await import('../js/lighting.js');
+const { adaptToGlare, headlightBounce, sunVisible } = await import('../js/lighting.js');
 const { glareStrength, sunRays } = await import('../js/drawing.js');
 
 let failures = 0;
@@ -114,6 +114,20 @@ check('rain puts the glare out', sky(12, { sun: 1, clouds: 0.15, rain: 1 }) === 
 check('the moon never glares', [21, 22, 0, 3, 4].every((hour) => sky(hour, { sun: 1, clouds: 0 }) === 0));
 const clear = (hour) => sky(hour, { sun: 1, clouds: 0 });
 check('the glare fades in after dawn and out by dusk', clear(5) === 0 && clear(6) < clear(7) && clear(7) <= clear(12) && clear(19) < clear(12) && clear(20) === 0);
+
+// What the headlight lights throws light back: the more the nearer it is, from
+// just in front of it, and steadily as the bike rides up to it. The wall of the
+// cave is at x 980; flat ground lights up little, and open air not at all.
+{
+  const wall = [40, 120, 240].map((off) => headlightBounce(night, 980 - off, 250, 0));
+  check('a wall throws the headlight back, less from further off', wall[0].strength > 0.6 && wall[0].strength > wall[1].strength && wall[1].strength > wall[2].strength, wall.map((b) => b.strength.toFixed(2)).join(' '));
+  check('from in front of the wall', wall.every((b) => b.x < 980 && b.x > 860 && b.y > 200 && b.y < 300), wall.map((b) => b.x.toFixed(0)).join(' '));
+  check('the road ahead throws back little', headlightBounce(night, 200, 262, 0.1).strength < 0.35, headlightBounce(night, 200, 262, 0.1).strength.toFixed(2));
+  check('open air throws back none', headlightBounce(night, 200, 100, -0.8) === null);
+  let most = 0;
+  for (let x = 620; x < 960; x += 4) most = Math.max(most, Math.abs(headlightBounce(night, x + 4, 250, 0).strength - headlightBounce(night, x, 250, 0).strength));
+  check('it grows steadily', most < 0.06, most.toFixed(3));
+}
 
 // Sunbeams show best with a low sun and in light haze, and thick fog, storms
 // and the moon put them out.
