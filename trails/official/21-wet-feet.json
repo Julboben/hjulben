@@ -1864,6 +1864,13 @@
       "type": "duck",
       "layer": "back",
       "flip": true
+    },
+    {
+      "x": 1336,
+      "y": null,
+      "type": "heron",
+      "layer": "back",
+      "flip": true
     }
   ],
   "spikes": [],
