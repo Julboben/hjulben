@@ -909,6 +909,16 @@ export function createAudio(getSnapshot) {
         playTone(note, .38 - index * .09, 'triangle', (.05 + strength * .03) / (index + 1), .005, note * .985);
       });
     },
+    /** The soft, hollow thud of a loose wheel's tyre, louder the harder it lands and the nearer (0…1) it is. */
+    wheelBounce(speed, nearness) {
+      const strength = clamp((speed - 40) / 360, 0, 1);
+      const volume = (.25 + strength * .75) * nearness;
+      if (volume < .02) return;
+      playNoise(.05 + strength * .03, .05 * volume, 520);
+      playTone(128 + strength * 22, .12 + strength * .08, 'triangle', .13 * volume, 0, 72);
+      // The air in the tyre rings a little above it.
+      playTone(236, .07, 'sine', .04 * volume, .004, 190);
+    },
     /**
      * Thunder. The sound lags the flash by the strike's distance. A close
      * strike tears with a run of sharp snaps and a heavy bang; every strike

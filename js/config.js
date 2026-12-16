@@ -181,6 +181,11 @@ export const XPBD_BRAKE_TORQUE = 720;
 export const XPBD_COAST_RESISTANCE_LOW_SPEED = 372;
 export const XPBD_COAST_RESISTANCE_HIGH_SPEED = 64;
 export const XPBD_COAST_SPEED_REFERENCE = 140;
+// A wheel that has come off has no engine or rider to slow it: it rolls down
+// all but the gentlest slopes, and to a stop on the flat.
+export const LOOSE_WHEEL_RESISTANCE = 15;
+// The share of its speed into the ground its tyre gives back.
+export const LOOSE_WHEEL_BOUNCE = .55;
 export const XPBD_CONTACT_RESTITUTION_SCALE = .03;
 export const CONTACT_GROUNDED_NORMAL = -.35;
 export const CONTACT_RESTITUTION_SPEED = 35;

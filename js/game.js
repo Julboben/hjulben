@@ -1361,6 +1361,14 @@ export function startGame({ shared = null, challenge = null } = {}) {
         overlay.announce('A wheel came off.');
         break;
       }
+      case 'wheelBounce': {
+        if (landingSoundCooldown > 0) break;
+        landingSoundCooldown = .12;
+        // Heard from where the rider lies, as it bounces away.
+        const { head } = ride.ragdoll.points;
+        sounds.wheelBounce(event.speed, clamp(1 - Math.hypot(event.x - head.x, event.y - head.y) / 1000, 0, 1));
+        break;
+      }
       case 'helmet':
         effects.burst(event.x, event.y, riderPalette(shownLook()).helmet, 8);
         sounds.helmet(event.speed);

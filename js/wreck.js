@@ -23,13 +23,11 @@ import { applyWater, waterAt } from "./water.js";
 
 // Speeds into the surface, in units/s. A hit up to HIT_FLOOR does nothing, and
 // what is over it adds up. Chosen from recorded runs gone wrong at random
-// moments: about one crash in six costs only trim, and one in eight a wheel,
-// so losing one stays a treat.
+// moments: about one crash in five costs only trim, and one in fifteen a wheel,
+// so losing one stays a treat, and losing both a rare one.
 const HIT_FLOOR = 130;
 const TRIM_STRENGTH = 100;
-const WHEEL_STRENGTH = 230;
-// With one wheel gone the other end takes the rest of the tumble.
-const LAST_WHEEL_STRENGTH = 130;
+const WHEEL_STRENGTH = 300;
 // The frame takes the edge off a hit before it reaches the nearest end.
 const FRAME_SHARE = 0.75;
 // The bike often lands just before the rider's head does, so the hits of the
@@ -37,6 +35,9 @@ const FRAME_SHARE = 0.75;
 const RECENT_STEPS = Math.round(0.1 / STEP);
 // How softly the frame may touch the ground without a spark.
 const SCRAPE_SPEED = 90;
+// How softly a loose wheel may touch the ground without a thud: about where
+// its tyre stops bouncing.
+const THUD_SPEED = 40;
 
 // Where each part sits on the bike, in units ahead of its middle and above its
 // axles, how it is thrown off, ahead and up in units/s, and how fast it turns.
@@ -105,14 +106,18 @@ export function startWreck(ride, x, y, events) {
 
 /**
  * One step of the crashed bike, after its physics: breaks off what this step's
- * hits were too much for, and moves the parts lying about.
+ * hits were too much for, tells where a loose wheel bounces, and moves the
+ * parts lying about.
  * @param {Ride} ride
  * @param {RideEvent[]} events
  */
 export function stepWreck(ride, events) {
   const { wreck, vehicle, trail } = ride;
-  for (const end of /** @type {const} */ (["rear", "front"]))
-    if (!wreck.lost[end]) hit(ride, end, ride[end].impactSpeed, events);
+  for (const end of /** @type {const} */ (["rear", "front"])) {
+    const { x, y, impactSpeed: speed } = ride[end];
+    if (!wreck.lost[end]) hit(ride, end, speed, events);
+    else if (speed > THUD_SPEED) events.push({ type: "wheelBounce", x, y, speed });
+  }
   const { frameHit } = vehicle;
   if (frameHit) {
     const { x, y, speed } = frameHit;
@@ -138,8 +143,7 @@ function hit(ride, end, speed, events) {
   const leading = (end === "front") === ride.facing > 0;
   const trim = leading ? "frontTrim" : "rearTrim";
   if (damage[end] > TRIM_STRENGTH && !lost[trim]) breakPart(ride, trim, speed, events);
-  const strength = lost.rear || lost.front ? LAST_WHEEL_STRENGTH : WHEEL_STRENGTH;
-  if (damage[end] <= strength || lost[end]) return;
+  if (damage[end] <= WHEEL_STRENGTH || lost[end]) return;
   breakWheel(ride, end, speed, events);
   // The lamp sits on the fork, and goes with it.
   if (leading) breakPart(ride, "lamp", speed, events);

@@ -81,6 +81,7 @@
  * @property {number} [groundLoad] normal impulse (px/s) the ground gave the wheel this step; tire grip is friction on it
  * @property {number} [pinLoad] part of groundLoad that only answers the push holding a lone grounded wheel under rider lean; it gives no grip
  * @property {number} impactSpeed
+ * @property {number} [bounce] the share of its speed the ground gives back once the wheel has come off
  *
  * @typedef {object} Vehicle
  * @property {Wheel} rear
@@ -138,6 +139,7 @@
  *   | { type: 'splash', x: number, y: number, speed: number, rider: boolean }
  *   | { type: 'helmet', x: number, y: number, speed: number }
  *   | { type: 'scrape', x: number, y: number, speed: number }
+ *   | { type: 'wheelBounce', x: number, y: number, speed: number }
  *   | { type: 'breakoff', part: 'wheel' | BikePart['kind'], x: number, y: number, speed: number }
  *   | { type: 'apple', apple: object, collected: number, total: number, split: number }
  *   | { type: 'nisse', x: number, y: number }

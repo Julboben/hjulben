@@ -7,8 +7,9 @@ import assert from 'node:assert/strict';
 import { RADIUS, STEP } from '../js/config.js';
 import { createRide, stepRide } from '../js/ride.js';
 import { terrainCollisionsAt } from '../js/terrain.js';
+import { loosenWheel } from '../js/vehicle-physics.js';
 import { frameAxles, lightsLevel } from '../js/wreck.js';
-import { blockTrail, rectangle } from './lib/terrain-fixtures.mjs';
+import { blockTrail, polygonBlock, rectangle } from './lib/terrain-fixtures.mjs';
 
 const flat = (extra = {}) => blockTrail([rectangle(-3000, 320, 3000, 620)], { finish: { x: 2900, y: null }, ...extra });
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -159,6 +160,55 @@ function rideOn(ride, input, after = 0, limit = 2400) {
   assert.ok(!ride.wreck.lost.rear);
   assert.ok(Math.abs(ride.front.y - 100) < RADIUS, 'the wheel floats at the surface');
   assert.ok(ride.rear.y > 280, 'the bike stays down');
+}
+
+// A loose wheel left standing on a slope rolls down it, and one on the flat
+// rolls to a stop.
+{
+  const height = x => 320 + x * Math.tan(10 * Math.PI / 180);
+  const slope = polygonBlock([[-4000, height(-4000)], [6000, height(6000)], [6000, height(6000) + 400], [-4000, height(-4000) + 400]]);
+  for (const [trail, speed] of [[blockTrail([slope], { start: { x: 0, y: null, facing: 1 }, finish: { x: 5900, y: null } }), 0], [flat(), 60]]) {
+    const ride = createRide(trail);
+    rideOn(ride, ({ steps }) => ({ accelerating: steps < 300, leanInput: -1 }));
+    assert.equal(ride.status, 'crashed');
+    const { front: wheel, vehicle, wreck } = ride;
+    wreck.lost.front = true;
+    loosenWheel(vehicle, wheel);
+    // Clear of the bike and the rider.
+    wheel.x = 2000;
+    wheel.y = (speed ? 320 : height(2000)) - RADIUS * 1.02;
+    wheel.ox = wheel.x - speed * STEP;
+    wheel.oy = wheel.y;
+    for (let step = 0; step < 720; step++) stepRide(ride, {});
+    const pace = Math.hypot(wheel.x - wheel.ox, wheel.y - wheel.oy) / STEP;
+    if (speed) assert.ok(wheel.x > 2050 && pace < 1, 'the wheel rolls to a stop on the flat');
+    else assert.ok(wheel.x > 2200 && pace > 100, 'the wheel rolls down the slope, faster and faster');
+  }
+}
+
+// A loose wheel dropped on the flat bounces, lower each time, and settles.
+{
+  const ride = createRide(flat());
+  rideOn(ride, ({ steps }) => ({ accelerating: steps < 300, leanInput: -1 }));
+  const { front: wheel, vehicle, wreck } = ride;
+  wreck.lost.front = true;
+  loosenWheel(vehicle, wheel);
+  wheel.x = wheel.ox = 2000;
+  wheel.y = wheel.oy = 320 - RADIUS - 150;
+  const peaks = [], thuds = [];
+  let before = 150, rising = false;
+  for (let step = 0; step < 600; step++) {
+    for (const event of stepRide(ride, {})) if (event.type === 'wheelBounce') thuds.push(event.speed);
+    const height = 320 - RADIUS - wheel.y;
+    if (rising && height < before && before > 1) peaks.push(before);
+    rising = height > before;
+    before = height;
+  }
+  assert.ok(peaks.length >= 2 && peaks[0] > 30 && peaks[0] < 75, 'the wheel bounces, to well below where it fell from');
+  assert.ok(peaks.every((peak, index) => !index || peak < peaks[index - 1] / 2), 'lower each time');
+  assert.ok(thuds.length >= 2 && thuds.length <= 5, 'it thuds once a bounce, and not as it rolls');
+  assert.ok(thuds.every((speed, index) => !index || speed < thuds[index - 1]), 'softer each time');
+  assert.ok(Math.abs(wheel.y - wheel.oy) / STEP < 1 && Math.abs(before) < 1, 'and settles on the ground');
 }
 
 // The frame is drawn by its wheels until one comes off, and then by itself in

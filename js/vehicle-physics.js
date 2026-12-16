@@ -45,6 +45,8 @@ import {
   XPBD_UPHILL_FORWARD_LEAN_FULL_TILT,
   XPBD_UPHILL_FORWARD_LEAN_SPEED,
   XPBD_BRAKE_TORQUE,
+  LOOSE_WHEEL_BOUNCE,
+  LOOSE_WHEEL_RESISTANCE,
   XPBD_COAST_RESISTANCE_LOW_SPEED,
   XPBD_COAST_RESISTANCE_HIGH_SPEED,
   XPBD_COAST_SPEED_REFERENCE,
@@ -303,7 +305,7 @@ export function createVehicle(rear, front) {
 
 /**
  * Lets a wheel of the crashed bike go: nothing joins it to the frame any more,
- * and it rolls on by itself (see wreck.js).
+ * and it rolls and bounces on by itself (see wreck.js).
  */
 export function loosenWheel(vehicle, wheel) {
   const { spring, topOut, slider, limit } = vehicle.suspension.find((leg) => leg.wheel === wheel);
@@ -312,6 +314,7 @@ export function loosenWheel(vehicle, wheel) {
   vehicle.dampedConstraints = vehicle.constraints;
   vehicle.frameLinks = vehicle.frameLinks.filter(([from]) => from !== wheel);
   vehicle.looseWheels.push(wheel);
+  wheel.bounce = LOOSE_WHEEL_BOUNCE;
 }
 
 function integratePoint(point, accelerationX = 0, accelerationY = GRAVITY) {
@@ -391,6 +394,7 @@ function applyWheelTraction(point, name, drive, state, hooks) {
     brakePressure,
     coasting,
     throttle,
+    looseWheels,
     options,
   } = state;
   const impactSpeed = Math.max(
@@ -410,12 +414,13 @@ function applyWheelTraction(point, name, drive, state, hooks) {
   const tx = -point.contact.ny,
     ty = point.contact.nx;
   const contactSpeed = pointVx * tx + pointVy * ty;
-  const coastResistance =
-    lerp(
-      XPBD_COAST_RESISTANCE_LOW_SPEED,
-      XPBD_COAST_RESISTANCE_HIGH_SPEED,
-      clamp(Math.abs(contactSpeed) / XPBD_COAST_SPEED_REFERENCE, 0, 1),
-    ) * (contactSpeed * point.contact.slope < 0 ? 0.18 : 1);
+  const coastResistance = looseWheels.includes(point)
+    ? LOOSE_WHEEL_RESISTANCE
+    : lerp(
+        XPBD_COAST_RESISTANCE_LOW_SPEED,
+        XPBD_COAST_RESISTANCE_HIGH_SPEED,
+        clamp(Math.abs(contactSpeed) / XPBD_COAST_SPEED_REFERENCE, 0, 1),
+      ) * (contactSpeed * point.contact.slope < 0 ? 0.18 : 1);
   options.dt = STEP;
   options.radius = RADIUS;
   options.restitution = restitution;
@@ -602,8 +607,9 @@ function resolveContact(point, contact, wheelName, hooks) {
     point.impactSpeed = Math.max(point.impactSpeed || 0, impactSpeed);
     const restitution =
       impactSpeed > CONTACT_RESTITUTION_SPEED
-        ? clamp(0.08 + impactSpeed / 1200, 0.08, 0.22) *
-          XPBD_CONTACT_RESTITUTION_SCALE
+        ? (point.bounce ??
+          clamp(0.08 + impactSpeed / 1200, 0.08, 0.22) *
+            XPBD_CONTACT_RESTITUTION_SCALE)
         : 0;
     vx -= nx * intoSurface * (1 + restitution);
     vy -= ny * intoSurface * (1 + restitution);
@@ -1305,6 +1311,7 @@ export function stepVehicle(vehicle, trail, controls, hooks = {}) {
   traction.brakePressure = brakePressure;
   traction.coasting = coasting;
   traction.throttle = throttle;
+  traction.looseWheels = vehicle.looseWheels;
   traction.brakeSpin = 0;
   for (const [point, name] of solverWheels) {
     if (!point.contact) {
