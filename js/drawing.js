@@ -3,6 +3,7 @@ import {
   terrainAt,
   terrainCollisionsAt,
   terrainGeometry,
+  terrainRaycastAt,
   terrainSurfacesAt,
 } from "./terrain.js";
 import { terrainSolidAt } from "./terrain-runtime.js";
@@ -522,6 +523,21 @@ import {
   longStalactiteXs,
   veinGlints,
 } from "./mine-props.js";
+import {
+  AMBER_EXTENTS,
+  AMBER_SHARD_BOUNDS,
+  GOLD_REACH,
+  SHAFT_REACH,
+  SHAFT_SLANT,
+  amberKind,
+  amberShardXs,
+  drawAmberShard,
+  drawGoblinsGold,
+  drawGoldGlints,
+  drawLightShaft,
+  goldSurface,
+  shaftSpan,
+} from "./cave-light-props.js";
 import { GRAFFITI_PIECES } from "./graffiti-props.js";
 import {
   AERIAL_BOUNDS,
@@ -1680,7 +1696,7 @@ export function sunShadowOffset({
 }
 
 // Props that attach to a wall face or cliff edge rather than stand on the ground.
-export const WALL_PROPS = new Set(["vines", "roots", "moss", "ivy"]);
+export const WALL_PROPS = new Set(["vines", "roots", "moss", "goblins-gold", "ivy"]);
 // Graffiti, tally marks and gold veins are on the rock itself rather than stood
 // in front of it or behind it, so they are drawn just after the terrain whatever their layer.
 export const PAINTED_PROPS = new Set(["graffiti", "tutorial-lean", "tutorial-lean-forward", "tutorial-flip", "tutorial-rotate", "tutorial-light", "tutorial-restart", "tutorial-ledge", "tutorial-gas", "tutorial-brake", "tally-marks", "gold-vein", ...Object.keys(GRAFFITI_PIECES)]);
@@ -1714,6 +1730,7 @@ export const CEILING_PROPS = new Set([
   "stalactites",
   "long-stalactites",
   "glow-worms",
+  "light-shaft",
   "drip",
   "lantern",
   "bats",
@@ -1734,9 +1751,9 @@ const CAVE_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "dungeon-bars", "m
 // Props that fit themselves to the world or move through it keep their own
 // angle: ceiling, cave-fitted and water props, and the animals and effects
 // that wander, fly or shimmer, and the ski lift, whose chair hangs plumb, the
-// fishing rod, whose line does, and moss, which lies along whatever surface it finds. Other wall props and
+// fishing rod, whose line does, and moss and goblin's gold, which lie along whatever surface they find. Other wall props and
 // graffiti turn about their anchor.
-const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "cat", "deer", "goat", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "gull", "pigeon", "crow", "heron", "flock", "geese", ...FARM_ANIMALS, "lizard", "fishing-rod", "heat-haze", "ski-lift", "smoke", "moss"]);
+const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "cat", "deer", "goat", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "gull", "pigeon", "crow", "heron", "flock", "geese", ...FARM_ANIMALS, "lizard", "fishing-rod", "heat-haze", "ski-lift", "smoke", "moss", "goblins-gold"]);
 export const canRotate = (type) =>
   !CAVE_FITTED_PROPS.has(type) &&
   !WATER_PROPS.has(type) &&
@@ -1847,12 +1864,15 @@ export function propWallFit(trail, prop) {
   // Moss lies along the surface whichever way it faces: a wall, a slope, a
   // top or the underside of an overhang.
   if (prop.type === "moss") Object.assign(fit, mossSurface(solidAt, prop.x, y));
+  // Goblin's gold follows the surface round its bends.
+  if (prop.type === "goblins-gold")
+    fit.surface = goldSurface((dx, dy) => solidAt(prop.x + dx, y + dy), mossSurface(solidAt, prop.x, y));
   wallFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, geometry, fit });
   return fit;
 }
 
 /**
- * Which way the surface near (x, y) faces and where it is, for moss:
+ * Which way the surface near (x, y) faces and where it is, for moss and goblin's gold:
  * `normal`, a unit vector from the rock out into the air, found from which
  * points of a ring around the anchor are open air, trying wider rings until
  * one has both rock and air; and `at`, the point on the surface along that
@@ -1956,6 +1976,12 @@ function caveFit(trail, prop) {
         const over = roofAbove(trail, prop.x + local + 1, y + roof.ceiling + ROOF_STEP, true, ROOF_STEP * 2);
         return over && over.ceiling <= 0 ? over.ceiling + ROOF_STEP : null;
       });
+    // A light shaft slants, so it is followed down to whatever it lands on.
+    if (prop.type === "light-shaft") {
+      const top = y + (fit.ceiling ?? 0) + 2;
+      const floor = terrainRaycastAt(trail, prop.x, top, prop.x + SHAFT_SLANT * SHAFT_REACH, top + SHAFT_REACH);
+      fit.drop = floor ? floor.y - top : SHAFT_REACH;
+    }
     // A lantern with no y hangs a little below the roof of the cave under it.
     if (prop.type === "lantern" && roof && roof.ceiling > 0)
       fit.body = roof.ceiling + Math.min(LANTERN_DROP, Math.max(24, (roof.drop ?? 0) - 24));
@@ -2344,6 +2370,7 @@ export function propSpan(type, fit) {
     stalactites: 36,
     "long-stalactites": ROOF_STEP + LONG_STALACTITE_REACH,
     "glow-worms": ROOF_STEP + WORM_SILK + 12,
+    "light-shaft": (fit?.drop ?? SHAFT_REACH) + 4,
     drip: (fit?.drop ?? 200) + 8,
     bats: 120,
     // Icicles, and the meltwater dripping off them to the floor.
@@ -5584,6 +5611,15 @@ function rockSprite(key, colors, bounds, draw) {
   return rockSprites.get(id);
 }
 
+const amberSprites = new Map();
+
+/** The cached sprite of one shard of a cluster of amber crystals. */
+function amberSprite(kind, index) {
+  const key = `${kind}:${index}`;
+  if (!amberSprites.has(key)) amberSprites.set(key, paintSprite(AMBER_SHARD_BOUNDS, (tools) => drawAmberShard(tools, kind, index)));
+  return amberSprites.get(key);
+}
+
 const columnSprites = new WeakMap();
 
 /** A rock column's sprite, from the roof in its `fit` (see propWallFit) down to the ground, cached for as long as they stay put. */
@@ -5599,6 +5635,16 @@ function columnSprite(fit, groundOffset, phase) {
   const bottom = evenly(Math.max(...xs.map(groundOffset))) + 8;
   const sprite = paintSprite([-COLUMN_HALF, top, COLUMN_HALF, bottom], (tools) => drawRockColumn(tools, fit.colors, roof, groundOffset, phase));
   columnSprites.set(fit, sprite);
+  return sprite;
+}
+
+const goldSprites = new WeakMap();
+
+/** Goblin's gold along the surface in its `fit` (see propWallFit), cached for as long as it stays put. */
+function goldSprite(fit, seed) {
+  if (goldSprites.has(fit)) return goldSprites.get(fit);
+  const sprite = paintSprite([-GOLD_REACH, -GOLD_REACH, GOLD_REACH, GOLD_REACH], (tools) => drawGoblinsGold(tools, fit.surface, seed));
+  goldSprites.set(fit, sprite);
   return sprite;
 }
 
@@ -5639,6 +5685,7 @@ const PROP_EXTENTS = {
   "snow-pine-small": [-30, -92, 30],
   pebbles: [-14, -12, 14],
   crystal: [-16, -42, 16],
+  "amber-crystal": AMBER_EXTENTS,
   // The pennant flies downwind, either way.
   start: [-48, -102, 48],
   // Room for the strands swinging from the lip.
@@ -5646,6 +5693,7 @@ const PROP_EXTENTS = {
   roots: [-32, -16, 32],
   // Moss lies along whatever surface it finds, so any way round.
   moss: [-32, -32, 32],
+  "goblins-gold": [-GOLD_REACH, -GOLD_REACH, GOLD_REACH],
   crates: [-50, -72, 50],
   apple: [-6, -12, 6],
   ladder: [-28, -100, 26],
@@ -5702,6 +5750,7 @@ const PROP_EXTENTS = {
   stalactites: [-20, -CEILING_REACH - 4, 20],
   "long-stalactites": [-48, -CEILING_REACH - ROOF_STEP - 4, 48],
   "glow-worms": [-32, -CEILING_REACH - ROOF_STEP - 4, 34],
+  "light-shaft": [shaftSpan(SHAFT_REACH)[0], -CEILING_REACH - 4, shaftSpan(SHAFT_REACH)[1]],
   drip: [-10, -CEILING_REACH - 4, 10],
   // Room for it swinging on its chain.
   lantern: [-24, -CEILING_REACH - 4, 24],
@@ -5844,6 +5893,7 @@ const CEILING_HANG = {
   stalactites: 36,
   "long-stalactites": ROOF_STEP + LONG_STALACTITE_REACH,
   "glow-worms": ROOF_STEP + WORM_SILK + 8,
+  "light-shaft": SHAFT_REACH,
   drip: 260,
   lantern: 4,
   bats: 20,
@@ -5923,11 +5973,12 @@ function propBounds(type, angle, groundOffset, text, flip = false) {
   if (type === "vulture") bottom = Math.max(bottom, VULTURE_ORBIT.y + 12);
   if (type === "geese") bottom = Math.max(bottom, GEESE_SPAN.side);
   if (PAINTED_PROPS.has(type)) bottom = Math.max(bottom, paintedBounds(type)[3]);
+  if (type === "amber-crystal") bottom = Math.max(bottom, AMBER_SHARD_BOUNDS[3]);
   if (CEILING_HANG[type]) bottom = Math.max(bottom, CEILING_HANG[type]);
   if (WATER_HANG[type]) bottom = Math.max(bottom, WATER_HANG[type]);
   // Wall props reach below their anchor, so faded ones need a taller box.
   if (WALL_PROPS.has(type))
-    bottom = Math.max(bottom, type === "vines" ? VINE_MAX + 8 : 28);
+    bottom = Math.max(bottom, type === "vines" ? VINE_MAX + 8 : type === "goblins-gold" ? GOLD_REACH : 28);
   if (angle) {
     const reach = Math.max(-left, -top, right, bottom);
     [left, top, right, bottom] = [-reach, -reach, reach, reach];
@@ -7624,6 +7675,15 @@ export function createGameArt(ctx) {
           drawCoconut({ pixelRect }, nut.x, nut.y, nut.turn);
         });
       }
+    } else if (type === "amber-crystal") {
+      // Each shard grows from the ground under it.
+      const kind = amberKind(x);
+      amberShardXs(kind).forEach((local, index) => {
+        const ground = Math.round(groundOffset(local) / ART_PIXEL) * ART_PIXEL;
+        ctx.translate(local, ground);
+        drawSprite(amberSprite(kind, index));
+        ctx.translate(-local, -ground);
+      });
     } else if (type === "crystal") {
       // Solid shards painted in horizontal bands.
       // Ground clipping keeps their bases seated on uneven terrain.
@@ -8612,6 +8672,8 @@ export function createGameArt(ctx) {
       // downwind.
       const { wind, downwind } = propWind(scene, mirrored);
       drawStartPennant(ctx, 0, 0, groundOffset, scene.time || 0, wind, downwind);
+    } else if (type === "goblins-gold") {
+      if (wall) drawSprite(goldSprite(wall, x));
     } else if (WALL_PROPS.has(type)) {
       if (type === "moss") ctx.translate(Math.round((wall?.at?.[0] ?? 0) / 2) * 2, Math.round((wall?.at?.[1] ?? 0) / 2) * 2);
       else if (type !== "vines") ctx.translate(wall?.face || 0, 0);
@@ -9753,10 +9815,12 @@ export function createGameArt(ctx) {
   /**
    * Prop lights, drawn over the time-of-day grade so they stay bright: a street
    * lamp and the pool it throws on the ground, a crane's warning lights, a
-   * lantern and the cave wall around it, and glowing mushrooms and glow-worms.
+   * lantern and the cave wall around it, and glowing mushrooms and glow-worms,
+   * and the glints of goblin's gold and a shaft of daylight.
    * Lamps and cranes only light up after dark; lanterns, mushrooms and
    * glow-worms always glow, more brightly once `dark`. `time` is in seconds; 0 keeps the lights steady. `trail`,
-   * `prop` and `fit` (from propWallFit) are needed for a lantern and glow-worms. With
+   * `prop` and `fit` (from propWallFit) are needed for a lantern, glow-worms, goblin's gold and a light shaft, and
+   * `sky`, the light outside (see ambientFor in lighting.js), for a light shaft. With
    * `emissive`, only the glowing parts are drawn (glass, spots, spores and
    * bulbs), for when the lighting pass casts the light itself.
    */
@@ -9767,7 +9831,7 @@ export function createGameArt(ctx) {
     groundOffset = () => 0,
     flip = false,
     time = 0,
-    { dark = true, trail = null, prop = null, fit = null, emissive = false, rotation = 0, lit = false, rider = null, weather = NO_SCENE.weather, landing = null, water = null } = {},
+    { dark = true, trail = null, prop = null, fit = null, emissive = false, rotation = 0, lit = false, rider = null, weather = NO_SCENE.weather, landing = null, water = null, sky = [255, 255, 255] } = {},
   ) {
     const dir = flip ? -1 : 1;
     const strength = dark ? 1 : 0.5;
@@ -9900,6 +9964,11 @@ export function createGameArt(ctx) {
         ctx.globalAlpha = 1;
       }
       drawGlowWormLights({ pixelRect }, roofs, time, (n) => propNoise(x, n));
+    } else if (type === "goblins-gold") {
+      if (fit) drawGoldGlints({ pixelRect }, fit.surface, x, time);
+    } else if (type === "light-shaft") {
+      ctx.translate(0, Math.round((fit?.ceiling ?? 0) / 2) * 2);
+      drawLightShaft(ctx, { pixelRect }, fit?.drop ?? SHAFT_REACH, sky, x, time);
     } else if (type === "camera-tower") {
       // The tally light, blinking while the camera rolls.
       if (cameraTallyOn(time)) {

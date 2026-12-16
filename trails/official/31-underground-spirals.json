@@ -4,7 +4,7 @@
     "x": 2560,
     "y": 1597
   },
-  "description": "The Underground finale: a whole cave system of spirals, grown out of The Ring. You start in a valley at dusk, with a car parked across the road behind you, and ride into the mountain. Every chamber is a spiral of rock: hold the gas to ride up the wall, over the roof and down into its heart, where an apple waits. Then find the way out again.\n\nThe first spiral is small and teaches the way in, and the hop over the tip that gets you out. The second is the old Ring itself, with its arm to jump onto and the shelf that curls back over its heart: you have to turn round under it, climb the far wall and ride out over the top. Then come a wide spiral, a mirrored one you leap onto, and the spiders' den, which is the Ring the other way round, with deep pools, rimstone terraces and a lake hall between them. At the bottom the great coil takes you straight in to the flower in its heart.\n\nDesign brief: the one with the spirals. Speed carries you in and calm gets you out. It is a dark cave with the way through it lit: lanterns along the line, mushrooms on the lips and crystals in the deep. A jump that falls short over a pool ends the run; a missed spiral puts you back at its foot.",
+  "description": "The Underground finale: a whole cave system of spirals, grown out of The Ring. You start in a valley at dusk, with a car parked across the road behind you, and ride into the mountain. Every chamber is a spiral of rock: hold the gas to ride up the wall, over the roof and down into its heart, where an apple waits. Then find the way out again.\n\nThe first spiral is small and teaches the way in, and the hop over the tip that gets you out. The second is the old Ring itself, with its arm to jump onto and the shelf that curls back over its heart: you have to turn round under it, climb the far wall and ride out over the top. Then come a wide spiral, a mirrored one you leap onto, and the spiders' den, which is the Ring the other way round, with deep pools, rimstone terraces and a lake hall between them. At the bottom the great coil takes you straight in to the flower in its heart.\n\nDesign brief: the one with the spirals. Speed carries you in and calm gets you out. It is a dark cave with the way through it lit: daylight through two cracks in the roof, then amber and goblin's gold along the line, mushrooms on the lips and blue crystals in the deep. The only lanterns are where people have been: by the way in and at the old gold diggings. A jump that falls short over a pool ends the run; a missed spiral puts you back at its foot.",
   "start": {
     "x": 120,
     "y": 288,
@@ -11081,12 +11081,6 @@
       "layer": "back"
     },
     {
-      "x": 1600,
-      "y": 228,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
       "x": 1500,
       "y": 163.11491638389492,
       "type": "hanging-roots",
@@ -11114,12 +11108,6 @@
       "x": 1400,
       "y": 701,
       "type": "mushrooms",
-      "layer": "back"
-    },
-    {
-      "x": 1640,
-      "y": 647,
-      "type": "lantern",
       "layer": "back"
     },
     {
@@ -11195,21 +11183,9 @@
       "layer": "back"
     },
     {
-      "x": 2062,
-      "y": 677,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
       "x": 2690,
       "y": 713,
       "type": "mushrooms",
-      "layer": "back"
-    },
-    {
-      "x": 2672,
-      "y": 574,
-      "type": "lantern",
       "layer": "back"
     },
     {
@@ -11228,12 +11204,6 @@
       "x": 2600,
       "y": 477,
       "type": "bats",
-      "layer": "back"
-    },
-    {
-      "x": 2376,
-      "y": 736,
-      "type": "lantern",
       "layer": "back"
     },
     {
@@ -11270,12 +11240,6 @@
       "x": 3030,
       "y": 989,
       "type": "mushrooms",
-      "layer": "back"
-    },
-    {
-      "x": 2972,
-      "y": 887,
-      "type": "lantern",
       "layer": "back"
     },
     {
@@ -11333,21 +11297,9 @@
       "layer": "back"
     },
     {
-      "x": 3560,
-      "y": 1077,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
       "x": 3600,
       "y": 1196,
       "type": "crystal",
-      "layer": "back"
-    },
-    {
-      "x": 3440,
-      "y": 1004,
-      "type": "lantern",
       "layer": "back"
     },
     {
@@ -11366,12 +11318,6 @@
       "x": 3774,
       "y": 1059,
       "type": "crystal",
-      "layer": "back"
-    },
-    {
-      "x": 3734,
-      "y": 889,
-      "type": "lantern",
       "layer": "back"
     },
     {
@@ -11405,12 +11351,6 @@
       "layer": "back"
     },
     {
-      "x": 2770,
-      "y": 1136,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
       "x": 2740,
       "y": 1088,
       "type": "drip",
@@ -11441,12 +11381,6 @@
       "layer": "back"
     },
     {
-      "x": 2190,
-      "y": 916,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
       "x": 1940,
       "y": 895,
       "type": "bats",
@@ -11462,12 +11396,6 @@
       "x": 1520,
       "y": 1088,
       "type": "mushrooms",
-      "layer": "back"
-    },
-    {
-      "x": 1492,
-      "y": 943,
-      "type": "lantern",
       "layer": "back"
     },
     {
@@ -11507,12 +11435,6 @@
       "layer": "back"
     },
     {
-      "x": 1530,
-      "y": 1274,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
       "x": 1590,
       "y": 1347,
       "type": "rock",
@@ -11534,12 +11456,6 @@
       "x": 1268,
       "y": 1287,
       "type": "spider",
-      "layer": "back"
-    },
-    {
-      "x": 1400,
-      "y": 1285,
-      "type": "lantern",
       "layer": "back"
     },
     {
@@ -11603,12 +11519,6 @@
       "layer": "back"
     },
     {
-      "x": 1170,
-      "y": 1409,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
       "x": 1010,
       "y": 1650,
       "type": "pebbles",
@@ -11639,21 +11549,9 @@
       "layer": "back"
     },
     {
-      "x": 1632,
-      "y": 1501,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
       "x": 1770,
       "y": 1762,
       "type": "boat",
-      "layer": "back"
-    },
-    {
-      "x": 1886,
-      "y": 1594,
-      "type": "lantern",
       "layer": "back"
     },
     {
@@ -11685,12 +11583,6 @@
       "x": 1940,
       "y": 1744,
       "type": "crystal",
-      "layer": "back"
-    },
-    {
-      "x": 2110,
-      "y": 1623,
-      "type": "lantern",
       "layer": "back"
     },
     {
@@ -11766,12 +11658,6 @@
       "layer": "back"
     },
     {
-      "x": 2584,
-      "y": 1459,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
       "x": 2480,
       "y": 1344,
       "type": "stalactites",
@@ -11799,126 +11685,6 @@
       "x": 2500,
       "y": 1770,
       "type": "mushrooms",
-      "layer": "back"
-    },
-    {
-      "x": 2631,
-      "y": 640,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 1006,
-      "y": 1304,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 1672,
-      "y": 407,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 3841,
-      "y": 1063,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 2882,
-      "y": 605,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 1444,
-      "y": 402,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 2732,
-      "y": 774,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 1413,
-      "y": 1096,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 893,
-      "y": 1562,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 1213,
-      "y": 557,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 1917,
-      "y": 1187,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 2221,
-      "y": 702,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 790,
-      "y": 1312,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 2777,
-      "y": 1497,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 2562,
-      "y": 770,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 2994,
-      "y": 1134,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 2563,
-      "y": 1086,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 1755,
-      "y": 279,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 2632,
-      "y": 1675,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 1640,
-      "y": 1640,
-      "type": "lantern",
       "layer": "back"
     },
     {
@@ -12017,6 +11783,407 @@
       "type": "ivy",
       "layer": "front",
       "rotation": 9.6
+    },
+    {
+      "x": 1482,
+      "y": 499,
+      "type": "amber-crystal",
+      "layer": "back"
+    },
+    {
+      "x": 1764,
+      "y": 260,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": -105
+    },
+    {
+      "x": 1646,
+      "y": 702,
+      "type": "amber-crystal",
+      "layer": "back"
+    },
+    {
+      "x": 2052,
+      "y": 728,
+      "type": "amber-crystal",
+      "layer": "back"
+    },
+    {
+      "x": 2233,
+      "y": 659,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": -165
+    },
+    {
+      "x": 2374,
+      "y": 806,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": 15
+    },
+    {
+      "x": 2605,
+      "y": 469,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": 165
+    },
+    {
+      "x": 2608,
+      "y": 703,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": 15
+    },
+    {
+      "x": 2951,
+      "y": 860,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": -165
+    },
+    {
+      "x": 2559,
+      "y": 1054,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": -172.5
+    },
+    {
+      "x": 2763,
+      "y": 1208,
+      "type": "amber-crystal",
+      "layer": "back"
+    },
+    {
+      "x": 3041,
+      "y": 1209,
+      "type": "amber-crystal",
+      "layer": "back"
+    },
+    {
+      "x": 3474,
+      "y": 994,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": -150
+    },
+    {
+      "x": 3827,
+      "y": 1156,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": -37.5
+    },
+    {
+      "x": 3791,
+      "y": 795,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": -165
+    },
+    {
+      "x": 1441,
+      "y": 865,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": 165
+    },
+    {
+      "x": 1473,
+      "y": 1080,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": 15
+    },
+    {
+      "x": 2205,
+      "y": 876,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": -157.5
+    },
+    {
+      "x": 1887,
+      "y": 1285,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": -37.5
+    },
+    {
+      "x": 716,
+      "y": 1331,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": 120
+    },
+    {
+      "x": 1510,
+      "y": 1362,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": -22.5
+    },
+    {
+      "x": 1638,
+      "y": 1719,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": -15
+    },
+    {
+      "x": 1886,
+      "y": 1741,
+      "type": "amber-crystal",
+      "layer": "back"
+    },
+    {
+      "x": 1904,
+      "y": 1461,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": -165
+    },
+    {
+      "x": 2515,
+      "y": 1323,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": 157.5
+    },
+    {
+      "x": 2770,
+      "y": 1437,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": -112.5
+    },
+    {
+      "x": 880,
+      "y": 1646,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": 7.5
+    },
+    {
+      "x": 2895,
+      "y": 674,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": -82.5
+    },
+    {
+      "x": 1217,
+      "y": 1309,
+      "type": "amber-crystal",
+      "layer": "back",
+      "rotation": 142.5
+    },
+    {
+      "x": 1689,
+      "y": 462,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 1690,
+      "y": 161,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 1300,
+      "y": 682,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 1500,
+      "y": 587,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 2110,
+      "y": 647,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 2560,
+      "y": 732,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 2779,
+      "y": 840,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 2740,
+      "y": 468,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 2700,
+      "y": 710,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 2900,
+      "y": 1210,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 2680,
+      "y": 1067,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 3570,
+      "y": 1042,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 3923,
+      "y": 960,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 3680,
+      "y": 798,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 1335,
+      "y": 1000,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 1540,
+      "y": 871,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 1940,
+      "y": 887,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 2039,
+      "y": 1115,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 1010,
+      "y": 1262,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 900,
+      "y": 1356,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 1400,
+      "y": 1247,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 1330,
+      "y": 1460,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 727,
+      "y": 1540,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 2110,
+      "y": 1589,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 2787,
+      "y": 1560,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 2650,
+      "y": 1323,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 2600,
+      "y": 1763,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 1250,
+      "y": 536,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 1469,
+      "y": 300,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 1431,
+      "y": 1169,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 1132,
+      "y": 1431,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 2690,
+      "y": 865,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 1150,
+      "y": 400,
+      "type": "light-shaft",
+      "layer": "back"
+    },
+    {
+      "x": 1650,
+      "y": 220,
+      "type": "light-shaft",
+      "layer": "back"
     }
   ],
   "spikes": [],
@@ -12052,7 +12219,7 @@
   },
   "timeOfDay": 20,
   "lesson": "Spirals. Carry speed round a coil to its heart, then get out again: over the tip of the open ones, and by turning round under the shelf in the Ring and its mirror image.",
-  "alsoNew": "A cave system under a valley: limestone columns, rimstone terraces, an underground lake, glowing crystals and a car blocking the road out.",
+  "alsoNew": "A cave system under a valley: limestone columns, rimstone terraces, an underground lake, glowing crystals, goblin's gold, shafts of daylight and a car blocking the road out.",
   "world": "Underground",
   "preview": {
     "x": 2660,

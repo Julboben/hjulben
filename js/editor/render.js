@@ -13,6 +13,7 @@ import { NISSE_GROUND_LIFT, drawNisse } from "../nisse.js";
 import { SPIKE_TIP } from "../spike.js";
 import { store } from "../local-store.js";
 import { fallLine, invalidateTerrain, terrainGeometry, updateTerrain } from "../terrain.js";
+import { ambientFor } from "../lighting.js";
 import { createTerrainRenderer } from "../terrain-render.js";
 import { terrainColumnSpans } from "../terrain-runtime.js";
 import { edgeCurve, regionBounds } from "../terrain-geometry.js";
@@ -531,11 +532,12 @@ function drawProps(layer) {
   }
 }
 
-const GLOWING_PROPS = new Set(["lamp", "traffic-light", "bus-stop", "buoy", "buoy-green", "crane", "lantern", "mine-lamp", "torch", "fireplace", "mushrooms", "glow-worms", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower"]);
+const GLOWING_PROPS = new Set(["lamp", "traffic-light", "bus-stop", "buoy", "buoy-green", "crane", "lantern", "mine-lamp", "torch", "fireplace", "mushrooms", "glow-worms", "goblins-gold", "light-shaft", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower"]);
 
 /**
  * Street lamps, bus stops, crane and wind-turbine lights, hut and farmhouse windows, tents and searchlights after dark;
- * lanterns, mine lamps, traffic lights, torches, mushrooms, glow-worms and a camera tower's tally light always.
+ * lanterns, mine lamps, traffic lights, torches, mushrooms, glow-worms, goblin's gold,
+ * light shafts and a camera tower's tally light always.
  */
 function drawPropGlows(dark) {
   for (const [index, prop] of editor.trail.props.entries()) {
@@ -554,6 +556,7 @@ function drawPropGlows(dark) {
         fit: propWallFit(editor.trail, prop),
         rotation: propRotation(prop),
         weather: stillScene().weather,
+        sky: ambientFor(editor.trail).sky,
       },
     );
   }

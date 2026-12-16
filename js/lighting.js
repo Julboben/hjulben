@@ -27,6 +27,7 @@ import { terrainBodySpans, terrainSolidAt } from "./terrain-runtime.js";
 import { isSeeThrough } from "./materials.js";
 import { waterColumns } from "./water.js";
 import { LANTERN_CENTRE } from "./cave-props.js";
+import { SHAFT_SLANT, amberKind, amberLight } from "./cave-light-props.js";
 import { CRANE_LIGHTS, LAMP_HEAD } from "./city-props.js";
 import { BUOY_LAMP, buoyLit } from "./beach-props.js";
 import { POSTER_CENTRE, TRAFFIC_LAMPS, trafficLit } from "./street-props.js";
@@ -99,6 +100,8 @@ const HEADLIGHT_SPREAD = 0.36,
 const LANTERN = [255, 196, 118],
   GLOW = [90, 210, 196],
   CRYSTAL = [120, 190, 255],
+  AMBER = [255, 210, 122],
+  GOLD = [226, 206, 104],
   LAMP = [255, 222, 160],
   CRANE = [232, 117, 91],
   HEADLIGHT = [255, 244, 212],
@@ -536,7 +539,7 @@ export function createLighting() {
     const lights = [];
     for (const prop of trail.props || []) {
       const { type } = prop;
-      if (!["lantern", "mine-lamp", "traffic-light", "bus-stop", "buoy", "buoy-green", "torch", "fireplace", "lamp", "mushrooms", "glow-worms", "crystal", "crane", "hut", "farmhouse", "wind-turbine", "tent", "watchtower"].includes(type)) continue;
+      if (!["lantern", "mine-lamp", "traffic-light", "bus-stop", "buoy", "buoy-green", "torch", "fireplace", "lamp", "mushrooms", "glow-worms", "crystal", "amber-crystal", "goblins-gold", "light-shaft", "crane", "hut", "farmhouse", "wind-turbine", "tent", "watchtower"].includes(type)) continue;
       const ground = terrainAt(trail, prop.x);
       if (!ground.solid && !Number.isFinite(prop.y)) continue;
       const y = Number.isFinite(prop.y) ? prop.y : ground.y;
@@ -583,6 +586,22 @@ export function createLighting() {
         // Unlike the mushrooms' pulse, a crystal's light is steady.
         const glow = at(0, -16);
         lights.push({ x: glow.x, y: glow.y, radius: 105, color: CRYSTAL, strength: 0.85 });
+      } else if (type === "amber-crystal") {
+        const { rise, reach } = amberLight(amberKind(prop.x));
+        const glow = at(0, -rise);
+        lights.push({ x: glow.x, y: glow.y, radius: reach, color: AMBER });
+      } else if (type === "goblins-gold") {
+        // From just off the middle of the moss, so the rock it grows on catches it.
+        const { dx, dy, nx, ny } = propWallFit(trail, prop).surface.find(({ along }) => along === 0);
+        lights.push({ x: prop.x + dx + nx * 10, y: y + dy + ny * 10, radius: 105, color: GOLD, strength: 0.7 });
+      } else if (type === "light-shaft") {
+        // The beam, reaching past the floor so it is still bright there, and
+        // what the floor throws back.
+        const { ceiling, drop } = propWallFit(trail, prop);
+        const top = y + (ceiling || 0) + 2;
+        const color = towardWhite(entry.ambient.sky, 0.4);
+        lights.push({ x: prop.x, y: top, radius: Math.round(drop * 1.5), color, angle: Math.PI / 2 - Math.atan(SHAFT_SLANT), spread: 0.34 });
+        lights.push({ x: prop.x + SHAFT_SLANT * drop, y: top + drop - 14, radius: 80, color, strength: 0.5 });
       } else if (type === "lamp") {
         const { x: hx, y: hy } = at(LAMP_HEAD.x, LAMP_HEAD.y);
         if (!darkAt(entry, hx, hy)) continue;

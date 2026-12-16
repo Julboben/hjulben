@@ -57,7 +57,7 @@ import {
 } from "./rider-hair.js";
 import { lookParts, wetLookParts } from "./cosmetics.js";
 import { reducedMotion } from "./state.js";
-import { createLighting } from "./lighting.js";
+import { ambientFor, createLighting } from "./lighting.js";
 import { frameAxles, lightsLevel } from "./wreck.js";
 import { CRANE_LIGHTS, LAMP_HEAD } from "./city-props.js";
 import { CAMERA_TALLY, HALFWAY_BEACON, HALFWAY_REACH } from "./event-props.js";
@@ -108,6 +108,7 @@ import { AERIAL_BOUNDS, BUS_STOP_BOUNDS, CAFE_BOUNDS, CHIMNEY_DEPTH, POSTER_CENT
 import { BIRCH_TOP, DEER_FLEE, DEER_RANGE } from "./woods-props.js";
 import { BENT_TREE_BOUNDS, GOAT_FLEE, GOAT_RANGE } from "./alpine-props.js";
 import { RUBBLE_BOUNDS, WINCH_BOUNDS, WINCH_REACH } from "./mine-props.js";
+import { GOLD_REACH, SHAFT_REACH, shaftSpan } from "./cave-light-props.js";
 import { BALL_RADIUS, BUNTING, CRAB_FLEE, CRAB_RANGE, ballStart, ballStep, crabRunOver } from "./coast-props.js";
 import { crackLines, glassPane } from "./glass.js";
 
@@ -304,6 +305,7 @@ const PROP_HANG = {
   ivy: 4,
   roots: 28,
   moss: 32,
+  "goblins-gold": GOLD_REACH,
   graffiti: 38,
   chimney: CHIMNEY_DEPTH,
   "chimney-small": CHIMNEY_DEPTH,
@@ -338,6 +340,7 @@ const PROP_HANG = {
 };
 // How far each prop's art reaches either side of its anchor, for culling.
 const PROP_REACH = {
+  "goblins-gold": GOLD_REACH,
   crane: 180,
   minecart: 150,
   bats: 220,
@@ -441,7 +444,7 @@ const HAZE_PROPS = new Set(["heat-haze"]);
 // Props that change once the rider rides past them (see watchHalfway).
 const PASS_PROPS = new Set(["halfway-flag", "mailbox"]);
 // Props that glow, and how far their light reaches either side, for culling.
-const GLOW_REACH = { lamp: 70, buoy: 60, "buoy-green": 60, crane: 180, lantern: 100, torch: 100, fireplace: 100, tent: 60, mushrooms: 40, "traffic-light": 40, "bus-stop": 100, "glow-worms": 40, "mine-lamp": 100, hut: 60, farmhouse: 100, "wind-turbine": 20, "camera-tower": 30, "halfway-flag": 30, watchtower: SEARCHLIGHT_BEAM.length + 20 };
+const GLOW_REACH = { lamp: 70, buoy: 60, "buoy-green": 60, crane: 180, lantern: 100, torch: 100, fireplace: 100, tent: 60, mushrooms: 40, "traffic-light": 40, "bus-stop": 100, "glow-worms": 40, "goblins-gold": GOLD_REACH, "light-shaft": -shaftSpan(SHAFT_REACH)[0], "mine-lamp": 100, hut: 60, farmhouse: 100, "wind-turbine": 20, "camera-tower": 30, "halfway-flag": 30, watchtower: SEARCHLIGHT_BEAM.length + 20 };
 // How far a hair strand may sink into a floor and still be lifted back onto it.
 const HAIR_GROUND_ALLOWANCE = 8;
 // Markers for missing apples out of view keep this far (world units) inside
@@ -1130,8 +1133,8 @@ export function createRenderer(canvas, { still = false } = {}) {
 
   // The glowing parts of props, drawn over the lit scene: the lighting pass
   // casts their light. Street lamps, bus stops, buoys, crane lights and house windows only once it
-  // is dark around them; lanterns, mine lamps, traffic lights, mushrooms and
-  // glow-worms always.
+  // is dark around them; lanterns, mine lamps, traffic lights, mushrooms,
+  // glow-worms, goblin's gold and light shafts always.
   // Back-layer props sit behind the rider, the terrain and front props, so their glows are drawn
   // into a layer with those cut out of it first (see drawGlowsBehind).
   function drawPropGlows(ride, look, state, full) {
@@ -1189,7 +1192,7 @@ export function createRenderer(canvas, { still = false } = {}) {
         propGroundOffset(trail, prop),
         prop.flip,
         propScene.time,
-        { dark, trail, prop, fit, emissive: true, rotation, lit, rider: { x: propScene.riderX, y: propScene.riderY }, weather: propScene.weather, landing: propScene.landing, water: propScene.water },
+        { dark, trail, prop, fit, emissive: true, rotation, lit, rider: { x: propScene.riderX, y: propScene.riderY }, weather: propScene.weather, landing: propScene.landing, water: propScene.water, sky: prop.type === "light-shaft" ? ambientFor(trail).sky : undefined },
       ];
       if (prop.layer === "front") gameArt.drawPropGlow(...glow);
       else
