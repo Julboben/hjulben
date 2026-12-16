@@ -402,6 +402,33 @@ check('wide: the Garage\'s buttons sit in its head', wideScreens.garage.view ===
 check('wide: and Settings\' Reset and Credits, without the About heading', wideScreens.settings.view === 'settings' && wideScreens.settings.reset && wideScreens.settings.credits && !wideScreens.settings.about, JSON.stringify(wideScreens.settings));
 check('wide: a new rider\'s Next, with its status, and How to play\'s Let\'s Ride sit in their heads', wideScreens.leads.next && wideScreens.leads.status && wideScreens.leads.ride && !wideScreens.leads.pinned, JSON.stringify(wideScreens.leads));
 check('wide: the screens start on what they show, past those buttons', !wideScreens.garage.startsInHead && !wideScreens.settings.startsInHead, JSON.stringify(wideScreens));
+// Random rolls its die once and leaves it as it was, and a locked item's lock
+// rattles; buttons sink as they are pressed, by a key or a gamepad too, and
+// come back up.
+const touches = await page(`
+  t.click('menu-garage'); await t.frames(3);
+  const random = document.querySelector('#menu-look-view .look-random'), width = random.offsetWidth;
+  random.click();
+  const rolls = random.dataset.iconBefore === 'dice-roll', steady = random.offsetWidth === width;
+  for (let i = 0; i < 120 && random.dataset.iconBefore !== 'dice'; i++) await t.frames(1);
+  const option = document.querySelector('#garage-look .look-option.locked');
+  option.click();
+  const rattles = option.querySelector('[data-icon="lock"]').getAnimations().length === 1;
+  t.click('menu-garage'); await t.frames(2);
+  document.getElementById('look-confirm-discard').click(); await t.frames(2);
+  const trails = document.getElementById('menu-trails'), sunk = () => getComputedStyle(trails).translate === '2px 2px';
+  const point = type => trails.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1 }));
+  point('pointerdown');
+  const pressed = sunk();
+  point('pointerup');
+  const lingers = sunk();
+  for (let i = 0; i < 60 && sunk(); i++) await t.frames(1);
+  const up = !sunk();
+  trails.click();
+  const byKey = sunk();
+  trails.click(); await t.frames(2);
+  return { rolls, steady, landed: random.dataset.iconBefore === 'dice', rattles, pressed, lingers, up, byKey };`);
+check('wide: Random rolls its die, locks rattle and buttons sink', Object.values(touches).every(Boolean), JSON.stringify(touches));
 // Changelog, in the column beside the Garage, asks first about an unsaved look.
 const guarded = await page(`
   t.click('menu-garage'); await t.frames(3);

@@ -5,6 +5,7 @@ import { readSharedTrail, trailLinkFromHash } from './trail-link.js';
 import { challengeFromHash } from './challenge-link.js';
 import { saveSharedTrail } from './trails.js';
 import { showDevDot } from './dev-dot.js';
+import { showPresses } from './ui/press.js';
 
 // A share link (#trail=…) rides its trail straight away and keeps it under
 // Custom Trails.
@@ -22,6 +23,7 @@ const challenge = shared ? null : challengeFromHash(window.location.hash);
 if (shared || challenge) history.replaceState(null, '', window.location.pathname + window.location.search);
 
 startGame({ shared, challenge });
+showPresses();
 showDevDot(/** @type {HTMLElement} */ (document.getElementById('game')), 'run npm run dev');
 
 // A link opened in a tab that already has the game only changes the hash.

@@ -15,7 +15,7 @@ import {
   normalizeLook, partName, randomLook, sameLook, shownItemsForSlot, starterLook
 } from '../cosmetics.js';
 import { lookUnlock } from '../unlocks.js';
-import { sparkleBurst, springLock } from './flourish.js';
+import { playAgain, sparkleBurst, springLock } from './flourish.js';
 
 // What each view frames, in world units around the bike's axles.
 const SWATCH_VIEWS = {
@@ -282,7 +282,17 @@ export function createCustomizer(root, {
     let rolled = look;
     for (let tries = 0; tries < 8 && sameLook(rolled, look); tries++) rolled = randomLook(look, { owns });
     set(rolled);
+    rollDie();
   });
+  /** The die on Random tumbles, from the start if it is tumbling already. */
+  function rollDie() {
+    shuffle.dataset.iconBefore = 'dice';
+    if (still.matches) return;
+    // Reading the layout ends the roll under way, so this starts a new one.
+    void shuffle.offsetWidth;
+    shuffle.dataset.iconBefore = 'dice-roll';
+  }
+  shuffle.addEventListener('animationend', () => { shuffle.dataset.iconBefore = 'dice'; });
   const undo = historyButton('undo', 'Undo', () => step(past, future));
   const redo = historyButton('redo', 'Redo', () => step(future, past));
   actions.append(shuffle, undo, redo);
@@ -459,6 +469,7 @@ export function createCustomizer(root, {
         if (!locked) { set({ ...look, [slot]: item.id }); return; }
         detailName.textContent = item.name.toUpperCase();
         detailBlurb.textContent = hint(item) || 'Locked';
+        rattleLock(option);
       });
       return option;
     }));
@@ -491,9 +502,15 @@ export function createCustomizer(root, {
       option.addEventListener('click', () => {
         if (!locked) { set({ ...look, [slot]: item.id }); return; }
         head.note.textContent = hint(item) || 'Locked';
+        rattleLock(option);
       });
       return option;
     }));
+  }
+
+  /** The lock on a locked item rattles: not yet. */
+  function rattleLock(option) {
+    playAgain(option.querySelector('[data-icon="lock"]'), 'rattling');
   }
 
   /**

@@ -980,14 +980,24 @@ h2 {
     font-size: var(--text-lg);
     font-weight: var(--weight-heavy);
     text-transform: uppercase;
-    &:active {
-        transform: translateY(1px);
-    }
 }
 .primary {
     &:hover {
         background: var(--color-accent-hover);
     }
+}
+/* A button that stands on a shadow sinks into it as it is pressed (see
+   js/ui/press.js), leaving a pixel of it. */
+.pressed:is(
+    .icon-button, .primary, .menu-action, .save-slot,
+    .leaderboard-trail-copy, .leaderboard-step
+) {
+    --shadow-pixel: 1px 1px 0 var(--color-shadow);
+    translate: 2px 2px;
+}
+.pressed:is(.secondary, .leaderboard-pick) {
+    --shadow-pixel-small: 1px 1px 0 var(--color-shadow);
+    translate: 1px 1px;
 }
 .secondary {
     padding: 11px;
@@ -3843,10 +3853,6 @@ button[aria-busy="true"]:disabled {
     &:hover {
         background: var(--color-green-surface-hover);
     }
-    &:active {
-        transform: translate(2px, 2px);
-        box-shadow: 1px 1px 0 var(--color-shadow);
-    }
     &[aria-expanded="true"] .leaderboard-trail-chevron {
         transform: rotate(180deg);
     }
@@ -3926,10 +3932,6 @@ button[aria-busy="true"]:disabled {
     place-items: center;
     &:hover {
         background: var(--color-surface-hover);
-    }
-    &:active {
-        transform: translate(2px, 2px);
-        box-shadow: 1px 1px 0 var(--color-shadow);
     }
 }
 .leaderboard-list {
@@ -4594,6 +4596,24 @@ button[aria-busy="true"]:disabled {
     right: 4px;
     --px: 1px;
 }
+/* The lock rattles as a locked item is picked. */
+[data-icon="lock"].rattling {
+    animation: lock-rattle 0.27s step-end;
+}
+@keyframes lock-rattle {
+    0%,
+    33.33%,
+    66.67% {
+        translate: calc(-2 * var(--px)) 0;
+    }
+    16.67%,
+    50% {
+        translate: calc(2 * var(--px)) 0;
+    }
+    83.33% {
+        translate: calc(-1 * var(--px)) 0;
+    }
+}
 /* The lock on something just opened, the first time it is seen (see
    springLock in flourish.js): the shackle springs up and the lock comes down
    open, waits a moment, then hops off, fading a step at a time. It moves in
@@ -4765,6 +4785,13 @@ button[aria-busy="true"]:disabled {
     gap: 0.6em;
     &::before {
         margin: 0;
+    }
+    /* Rolling, it tumbles once where the die lies, the frames' room round it
+       taken back out of the button. */
+    &[data-icon-before="dice-roll"]::before {
+        margin: calc(-6 * var(--px)) calc(-2 * var(--px)) calc(-2 * var(--px));
+        animation-iteration-count: 1;
+        animation-fill-mode: forwards;
     }
 }
 .look-history {
