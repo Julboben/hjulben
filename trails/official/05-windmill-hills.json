@@ -4925,6 +4925,25 @@
       "y": 361.26,
       "type": "flock",
       "layer": "back"
+    },
+    {
+      "x": 9925,
+      "y": null,
+      "type": "sheep",
+      "layer": "back",
+      "flip": true
+    },
+    {
+      "x": 9978,
+      "y": null,
+      "type": "lamb",
+      "layer": "back"
+    },
+    {
+      "x": 10032,
+      "y": null,
+      "type": "sheep",
+      "layer": "back"
     }
   ],
   "spikes": [],

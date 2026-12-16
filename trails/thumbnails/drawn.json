@@ -9,16 +9,16 @@
       "from": "e0f6b2dbb0c2f873a54eccb9ab2fcc2d6b3fdefae4fe3de453720a80c85225dc"
     },
     "official:windfall": {
-      "file": "thumbnails/official/windfall-423fd3e5.webp",
-      "from": "db3364c0682b769c8602bcfafbd97f8479e871c13a6e29c685e2053bbdcf8987"
+      "file": "thumbnails/official/windfall-458c3c35.webp",
+      "from": "8871a09cd85762b722f2c398477bf9da7035b461d43fe8748581bd5baaa6b9eb"
     },
     "official:hay-lane": {
       "file": "thumbnails/official/hay-lane-0c9361c5.webp",
-      "from": "70a3ad050b88d38414335523ee880a165475a099ec687b1481ba6b331c65e615"
+      "from": "589b771c0b0a63810ffeef534ed692deb805ad80ec41f38738ee367241755e5d"
     },
     "official:windmill-hills": {
       "file": "thumbnails/official/windmill-hills-e1e0d0d5.webp",
-      "from": "9b0ea4d4f7558a05c4dccfa592ae18e06eb74072efaccf9b41184661cf5d8fa6"
+      "from": "5c96cfd1f175d6317959a7d0b3421056da3dd97bb7bd439244bd8c7c77c8df58"
     },
     "official:sky-ladder": {
       "file": "thumbnails/official/sky-ladder-465d5ce0.webp",
@@ -37,8 +37,8 @@
       "from": "c4d10587bf8357d0623d48b9d70b682fd622a9da0ba75028859b683878200fad"
     },
     "official:splinter-ridge": {
-      "file": "thumbnails/official/splinter-ridge-5b5e963d.webp",
-      "from": "b5f433d4f280369a55aa0fbe4fd10548ae4d68ce6fae4d37f4a428c329d61acd"
+      "file": "thumbnails/official/splinter-ridge-48fc4b67.webp",
+      "from": "4e77ddf6b1adb125f971bd53d33d1a8c18399d44f253bf258cb3217375fed666"
     },
     "official:kickback": {
       "file": "thumbnails/official/kickback-4c2eac4a.webp",
@@ -193,8 +193,8 @@
       "from": "46cf777baf1a8bceb9eae5c3051f05d8664c6ce627c52c901ba2125352ad56c2"
     },
     "bonus:world-1-1": {
-      "file": "thumbnails/bonus/world-1-1-94f59c7c.webp",
-      "from": "fb4f3c8beb2a64cec7d3b42ec8d36913d65bb99717b7f0c9ae2c1e3ee718ab60"
+      "file": "thumbnails/bonus/world-1-1-156a364b.webp",
+      "from": "63772b440cf10c870a293c80bbe253f8e00c2cbf90edbef8408a83b1365ce512"
     }
   }
 }

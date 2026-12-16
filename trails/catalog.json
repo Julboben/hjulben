@@ -23,7 +23,7 @@
       "file": "official/03-windfall.json",
       "name": "Windfall",
       "hash": "cbfb692d",
-      "thumbnail": "thumbnails/official/windfall-423fd3e5.webp"
+      "thumbnail": "thumbnails/official/windfall-458c3c35.webp"
     },
     {
       "id": "official:hay-lane",
@@ -79,7 +79,7 @@
       "file": "official/10-splinter-ridge.json",
       "name": "Splinter Ridge",
       "hash": "34bd411a",
-      "thumbnail": "thumbnails/official/splinter-ridge-5b5e963d.webp"
+      "thumbnail": "thumbnails/official/splinter-ridge-48fc4b67.webp"
     },
     {
       "id": "official:kickback",
@@ -390,7 +390,8 @@
       "source": "bonus",
       "file": "bonus/04-world-1-1.json",
       "name": "World 1-1",
-      "hash": "dc5f68e9"
+      "hash": "dc5f68e9",
+      "thumbnail": "thumbnails/bonus/world-1-1-156a364b.webp"
     }
   ]
 }

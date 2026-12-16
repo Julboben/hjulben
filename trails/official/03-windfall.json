@@ -916,6 +916,13 @@
       "y": 340.16931887840866,
       "type": "ivy",
       "layer": "front"
+    },
+    {
+      "x": 1300,
+      "y": 131,
+      "type": "crow",
+      "layer": "back",
+      "flip": true
     }
   ],
   "spikes": [],

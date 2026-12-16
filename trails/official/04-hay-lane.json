@@ -1331,6 +1331,19 @@
       "y": 306.03966744036575,
       "type": "farmhouse",
       "layer": "back"
+    },
+    {
+      "x": 212,
+      "y": null,
+      "type": "cow-black",
+      "layer": "back",
+      "flip": true
+    },
+    {
+      "x": 1290,
+      "y": null,
+      "type": "cow",
+      "layer": "back"
     }
   ],
   "spikes": [],

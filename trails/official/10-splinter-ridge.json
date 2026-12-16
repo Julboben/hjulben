@@ -1477,6 +1477,115 @@
       "y": 250.01427769674382,
       "type": "ivy",
       "layer": "front"
+    },
+    {
+      "x": 326,
+      "y": null,
+      "type": "birch",
+      "layer": "back"
+    },
+    {
+      "x": 378,
+      "y": null,
+      "type": "birch",
+      "layer": "back"
+    },
+    {
+      "x": 905,
+      "y": null,
+      "type": "birch",
+      "layer": "back"
+    },
+    {
+      "x": 1826,
+      "y": null,
+      "type": "birch",
+      "layer": "back"
+    },
+    {
+      "x": 1882,
+      "y": null,
+      "type": "birch",
+      "layer": "back"
+    },
+    {
+      "x": 3290,
+      "y": null,
+      "type": "birch",
+      "layer": "back"
+    },
+    {
+      "x": 262,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 352,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 782,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 942,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 1336,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 1668,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 1856,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 2396,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 3020,
+      "y": null,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 850,
+      "y": null,
+      "type": "toadstools",
+      "layer": "back"
+    },
+    {
+      "x": 1690,
+      "y": null,
+      "type": "toadstools",
+      "layer": "back"
+    },
+    {
+      "x": 2772,
+      "y": null,
+      "type": "deer",
+      "layer": "back",
+      "flip": true
     }
   ],
   "spikes": [],
