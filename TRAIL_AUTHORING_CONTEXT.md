@@ -4435,8 +4435,8 @@ Example trail: medium.
     {
       "x": 590,
       "y": null,
-      "type": "flowers",
-      "layer": "front"
+      "type": "scrub",
+      "layer": "back"
     },
     {
       "x": 1971.74029609975,
@@ -4469,9 +4469,9 @@ Example trail: medium.
       "layer": "back"
     },
     {
-      "x": -142.8650251020236,
-      "y": -15.626548874635716,
-      "type": "bush",
+      "x": -130,
+      "y": null,
+      "type": "prickly-pear",
       "layer": "back"
     },
     {

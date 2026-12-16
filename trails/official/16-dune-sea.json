@@ -1598,6 +1598,31 @@
       "y": null,
       "type": "cactus-small",
       "layer": "back"
+    },
+    {
+      "x": 418,
+      "y": null,
+      "type": "lizard",
+      "layer": "back",
+      "flip": true
+    },
+    {
+      "x": -96,
+      "y": null,
+      "type": "scrub-dry",
+      "layer": "back"
+    },
+    {
+      "x": 812,
+      "y": null,
+      "type": "scrub",
+      "layer": "back"
+    },
+    {
+      "x": 1756,
+      "y": null,
+      "type": "scrub",
+      "layer": "back"
     }
   ],
   "spikes": [],
