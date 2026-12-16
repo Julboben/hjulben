@@ -69,7 +69,7 @@ const TILE = 16,
 // (1 − d²)^LIGHT_FALLOFF, d the fraction of the way out, in LIGHT_STEPS flat
 // steps: steps keep the pixel-art look, and enough of them that they don't
 // draw rings round a lamp.
-const LIGHT_FALLOFF = 1.2,
+const LIGHT_FALLOFF = 0.7,
   LIGHT_STEPS = 12;
 // A beam spreads as it goes, so rather than a lamp's falloff, which would
 // pile its light into a wide blob at the far end, it fades steadily from the
@@ -438,6 +438,7 @@ export function createLighting() {
       shade: null,
       sky: rgb(ambient.sky),
       alwaysOn: ambient.sky.some((value) => value < 255),
+      headroom: 1 - Math.max(...ambient.cave) / 255,
       image: null,
       flash: null,
       cover: null,
@@ -909,7 +910,7 @@ export function createLighting() {
     // marked `faint`, like a spark's, only shows in the dark, as the bike's do.
     const lights = [...entry.props, ...extra.map((light) => (light.faint ? { ...light, glow: gloom(entry, light.x, light.y) } : light))];
     bikeLights(ride, flip, look, lights, { entry, still });
-    return composeLights(ctx, lights, { left, top, field, cover: entry.cover, time });
+    return composeLights(ctx, lights, { left, top, field, cover: entry.cover, headroom: entry.headroom, time });
   }
 
   /**
@@ -931,13 +932,16 @@ export function createLighting() {
   }
 
   // Adds `lights` to the light map (`context`, holding the ambient light),
-  // multiplies the scene by it, then puts a glint on each light's source.
-  function composeLights(ctx, lights, { left, top, field = null, cover = null, time }) {
+  // multiplies the scene by it, then puts a glint on each light's source. A sum
+  // of lights runs out of red first, then green, which turns a lantern's light
+  // olive and then blue-grey. So the lights are screened onto each other, and
+  // all of them dimmed to the `headroom` the ambient light in a cave leaves.
+  function composeLights(ctx, lights, { left, top, field = null, cover = null, headroom = 1, time }) {
     lightContext.setTransform(1, 0, 0, 1, 0, 0);
     lightContext.globalCompositeOperation = "source-over";
     lightContext.globalAlpha = 1;
     lightContext.clearRect(0, 0, cols, rows);
-    lightContext.globalCompositeOperation = "lighter";
+    lightContext.globalCompositeOperation = "screen";
     lightContext.imageSmoothingEnabled = false;
     const flares = [];
     let stamped = 0;
@@ -956,7 +960,9 @@ export function createLighting() {
         drawField(lightContext, cover, field, left, top);
       }
       context.globalCompositeOperation = "lighter";
+      context.globalAlpha = headroom;
       context.drawImage(lightCanvas, 0, 0);
+      context.globalAlpha = 1;
       context.globalCompositeOperation = "source-over";
     }
 
