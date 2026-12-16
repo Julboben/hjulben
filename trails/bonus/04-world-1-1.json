@@ -5270,7 +5270,7 @@
         "nodes": [
           {
             "id": "nfo",
-            "x": 3590,
+            "x": 3581.8182,
             "y": 300,
             "mode": "corner",
             "in": null,
@@ -5279,7 +5279,7 @@
           },
           {
             "id": "nfp",
-            "x": 3604,
+            "x": 3590.0909,
             "y": 290,
             "mode": "corner",
             "in": null,
@@ -5288,7 +5288,7 @@
           },
           {
             "id": "nfq",
-            "x": 3620,
+            "x": 3599.5455,
             "y": 290,
             "mode": "corner",
             "in": null,
@@ -5297,7 +5297,7 @@
           },
           {
             "id": "nfr",
-            "x": 3634,
+            "x": 3607.8182,
             "y": 280,
             "mode": "corner",
             "in": null,
@@ -5306,7 +5306,7 @@
           },
           {
             "id": "nfs",
-            "x": 3650,
+            "x": 3617.2727,
             "y": 280,
             "mode": "corner",
             "in": null,
@@ -5315,7 +5315,7 @@
           },
           {
             "id": "nft",
-            "x": 3664,
+            "x": 3625.5455,
             "y": 270,
             "mode": "corner",
             "in": null,
@@ -5324,7 +5324,7 @@
           },
           {
             "id": "nfu",
-            "x": 3680,
+            "x": 3635,
             "y": 270,
             "mode": "corner",
             "in": null,
@@ -5333,7 +5333,7 @@
           },
           {
             "id": "nfv",
-            "x": 3694,
+            "x": 3643.2727,
             "y": 260,
             "mode": "corner",
             "in": null,
@@ -5342,7 +5342,7 @@
           },
           {
             "id": "nfw",
-            "x": 3710,
+            "x": 3652.7273,
             "y": 260,
             "mode": "corner",
             "in": null,
@@ -5351,7 +5351,7 @@
           },
           {
             "id": "nfx",
-            "x": 3724,
+            "x": 3661,
             "y": 250,
             "mode": "corner",
             "in": null,
@@ -5360,7 +5360,7 @@
           },
           {
             "id": "nfy",
-            "x": 3740,
+            "x": 3670.4545,
             "y": 250,
             "mode": "corner",
             "in": null,
@@ -5369,7 +5369,7 @@
           },
           {
             "id": "nfz",
-            "x": 3754,
+            "x": 3678.7273,
             "y": 240,
             "mode": "corner",
             "in": null,
@@ -5378,7 +5378,7 @@
           },
           {
             "id": "ng0",
-            "x": 3770,
+            "x": 3688.1818,
             "y": 240,
             "mode": "corner",
             "in": null,
@@ -5387,7 +5387,7 @@
           },
           {
             "id": "ng1",
-            "x": 3784,
+            "x": 3696.4545,
             "y": 230,
             "mode": "corner",
             "in": null,
@@ -5396,7 +5396,7 @@
           },
           {
             "id": "ng2",
-            "x": 3800,
+            "x": 3705.9091,
             "y": 230,
             "mode": "corner",
             "in": null,
@@ -5405,7 +5405,7 @@
           },
           {
             "id": "ng3",
-            "x": 3814,
+            "x": 3714.1818,
             "y": 220,
             "mode": "corner",
             "in": null,
@@ -5414,7 +5414,7 @@
           },
           {
             "id": "ng4",
-            "x": 3830,
+            "x": 3723.6364,
             "y": 220,
             "mode": "corner",
             "in": null,
@@ -5423,7 +5423,7 @@
           },
           {
             "id": "ng5",
-            "x": 3844,
+            "x": 3731.9091,
             "y": 210,
             "mode": "corner",
             "in": null,
@@ -5432,7 +5432,7 @@
           },
           {
             "id": "ng6",
-            "x": 3860,
+            "x": 3741.3636,
             "y": 210,
             "mode": "corner",
             "in": null,
@@ -5441,7 +5441,7 @@
           },
           {
             "id": "ng7",
-            "x": 3874,
+            "x": 3749.6364,
             "y": 200,
             "mode": "corner",
             "in": null,
@@ -5450,7 +5450,7 @@
           },
           {
             "id": "ng8",
-            "x": 3890,
+            "x": 3759.0909,
             "y": 200,
             "mode": "corner",
             "in": null,
@@ -5459,7 +5459,7 @@
           },
           {
             "id": "ng9",
-            "x": 3904,
+            "x": 3767.3636,
             "y": 190,
             "mode": "corner",
             "in": null,
@@ -5468,7 +5468,7 @@
           },
           {
             "id": "nga",
-            "x": 3920,
+            "x": 3776.8182,
             "y": 190,
             "mode": "corner",
             "in": null,
@@ -5477,7 +5477,7 @@
           },
           {
             "id": "ngb",
-            "x": 3934,
+            "x": 3785.0909,
             "y": 180,
             "mode": "corner",
             "in": null,
@@ -5486,7 +5486,7 @@
           },
           {
             "id": "ngc",
-            "x": 4010,
+            "x": 3830,
             "y": 180,
             "mode": "corner",
             "in": null,
@@ -5495,7 +5495,7 @@
           },
           {
             "id": "ngd",
-            "x": 4010,
+            "x": 3830,
             "y": 304,
             "mode": "corner",
             "in": null,
@@ -6318,7 +6318,6 @@
     {
       "id": "bg-sky-0-q0",
       "material": "sand",
-      "layer": "back",
       "group": "Sky blocks",
       "outer": {
         "id": "bj2",
@@ -6366,7 +6365,6 @@
     {
       "id": "bg-sky-0-q0-m0",
       "material": "dirt",
-      "layer": "back",
       "group": "Sky blocks",
       "outer": {
         "id": "bj7",
@@ -6414,7 +6412,6 @@
     {
       "id": "bg-sky-0-q0-m1",
       "material": "dirt",
-      "layer": "back",
       "group": "Sky blocks",
       "outer": {
         "id": "bjc",
@@ -6462,7 +6459,6 @@
     {
       "id": "bg-sky-0-q0-m2",
       "material": "dirt",
-      "layer": "back",
       "group": "Sky blocks",
       "outer": {
         "id": "bjh",
@@ -6510,7 +6506,6 @@
     {
       "id": "bg-sky-0-q0-m3",
       "material": "dirt",
-      "layer": "back",
       "group": "Sky blocks",
       "outer": {
         "id": "bjm",
@@ -6558,7 +6553,6 @@
     {
       "id": "bg-sky-0-q0-m4",
       "material": "dirt",
-      "layer": "back",
       "group": "Sky blocks",
       "outer": {
         "id": "bjr",
@@ -6606,7 +6600,6 @@
     {
       "id": "bg-sky-0-q0-m5",
       "material": "dirt",
-      "layer": "back",
       "group": "Sky blocks",
       "outer": {
         "id": "bjw",
@@ -6654,7 +6647,6 @@
     {
       "id": "bg-sky-0-q0-m6",
       "material": "dirt",
-      "layer": "back",
       "group": "Sky blocks",
       "outer": {
         "id": "bk1",
@@ -6702,7 +6694,6 @@
     {
       "id": "bg-sky-1-q0",
       "material": "sand",
-      "layer": "back",
       "group": "Sky blocks",
       "outer": {
         "id": "bk6",
@@ -6750,7 +6741,6 @@
     {
       "id": "bg-sky-1-q0-m0",
       "material": "dirt",
-      "layer": "back",
       "group": "Sky blocks",
       "outer": {
         "id": "bkb",
@@ -6798,7 +6788,6 @@
     {
       "id": "bg-sky-1-q0-m1",
       "material": "dirt",
-      "layer": "back",
       "group": "Sky blocks",
       "outer": {
         "id": "bkg",
@@ -6846,7 +6835,6 @@
     {
       "id": "bg-sky-1-q0-m2",
       "material": "dirt",
-      "layer": "back",
       "group": "Sky blocks",
       "outer": {
         "id": "bkl",
@@ -6894,7 +6882,6 @@
     {
       "id": "bg-sky-1-q0-m3",
       "material": "dirt",
-      "layer": "back",
       "group": "Sky blocks",
       "outer": {
         "id": "bkq",
@@ -6942,7 +6929,6 @@
     {
       "id": "bg-sky-1-q0-m4",
       "material": "dirt",
-      "layer": "back",
       "group": "Sky blocks",
       "outer": {
         "id": "bkv",
@@ -6990,7 +6976,6 @@
     {
       "id": "bg-sky-1-q0-m5",
       "material": "dirt",
-      "layer": "back",
       "group": "Sky blocks",
       "outer": {
         "id": "bl0",
@@ -7038,7 +7023,6 @@
     {
       "id": "bg-sky-1-q0-m6",
       "material": "dirt",
-      "layer": "back",
       "group": "Sky blocks",
       "outer": {
         "id": "bl5",
@@ -8193,15 +8177,14 @@
     {
       "id": "bg-stem-17",
       "material": "sand",
-      "layer": "back",
-      "group": "Giant mushrooms",
+      "group": "Group 1",
       "outer": {
         "id": "boo",
         "nodes": [
           {
             "id": "nop",
-            "x": 3635.7,
-            "y": 148.6,
+            "x": 3898.8072,
+            "y": 187.6,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8209,8 +8192,8 @@
           },
           {
             "id": "noq",
-            "x": 3664.3,
-            "y": 148.6,
+            "x": 3927.4072,
+            "y": 187.6,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8218,8 +8201,8 @@
           },
           {
             "id": "nor",
-            "x": 3664.3,
-            "y": 306,
+            "x": 3927.4072,
+            "y": 300,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8227,8 +8210,8 @@
           },
           {
             "id": "nos",
-            "x": 3635.7,
-            "y": 306,
+            "x": 3898.8072,
+            "y": 300,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8241,15 +8224,14 @@
     {
       "id": "bg-cap-18",
       "material": "brick",
-      "layer": "back",
-      "group": "Giant mushrooms",
+      "group": "Group 1",
       "outer": {
         "id": "bot",
         "nodes": [
           {
             "id": "nou",
-            "x": 3595,
-            "y": 154.6,
+            "x": 3858.1072,
+            "y": 193.6,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8257,53 +8239,53 @@
           },
           {
             "id": "nov",
-            "x": 3599,
-            "y": 135.372,
+            "x": 3862.1072,
+            "y": 174.372,
             "mode": "smooth",
             "in": [
-              3591,
-              147.01
+              3854.1072,
+              186.01
             ],
             "out": [
-              3605,
-              119.18
+              3868.1072,
+              158.18
             ],
             "edge": "curve"
           },
           {
             "id": "now",
-            "x": 3650,
-            "y": 104,
+            "x": 3913.1072,
+            "y": 143,
             "mode": "smooth",
             "in": [
-              3621.4,
-              104
+              3884.5072,
+              143
             ],
             "out": [
-              3678.6,
-              104
+              3941.7072,
+              143
             ],
             "edge": "curve"
           },
           {
             "id": "nox",
-            "x": 3701,
-            "y": 135.372,
+            "x": 3964.1072,
+            "y": 174.372,
             "mode": "smooth",
             "in": [
-              3695,
-              119.18
+              3958.1072,
+              158.18
             ],
             "out": [
-              3709,
-              147.01
+              3972.1072,
+              186.01
             ],
             "edge": "curve"
           },
           {
             "id": "noy",
-            "x": 3705,
-            "y": 154.6,
+            "x": 3968.1072,
+            "y": 193.6,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8316,15 +8298,14 @@
     {
       "id": "bg-spot-19",
       "material": "snow",
-      "layer": "back",
-      "group": "Giant mushrooms",
+      "group": "Group 1",
       "outer": {
         "id": "boz",
         "nodes": [
           {
             "id": "np0",
-            "x": 3609.85,
-            "y": 130.62,
+            "x": 3872.9572,
+            "y": 169.62,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8332,8 +8313,8 @@
           },
           {
             "id": "np1",
-            "x": 3615.46,
-            "y": 125.01,
+            "x": 3878.5672,
+            "y": 164.01,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8341,8 +8322,8 @@
           },
           {
             "id": "np2",
-            "x": 3622.94,
-            "y": 125.01,
+            "x": 3886.0472,
+            "y": 164.01,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8350,8 +8331,8 @@
           },
           {
             "id": "np3",
-            "x": 3628.55,
-            "y": 130.62,
+            "x": 3891.6572,
+            "y": 169.62,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8359,8 +8340,8 @@
           },
           {
             "id": "np4",
-            "x": 3628.55,
-            "y": 138.1,
+            "x": 3891.6572,
+            "y": 177.1,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8368,8 +8349,8 @@
           },
           {
             "id": "np5",
-            "x": 3622.94,
-            "y": 143.71,
+            "x": 3886.0472,
+            "y": 182.71,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8377,8 +8358,8 @@
           },
           {
             "id": "np6",
-            "x": 3615.46,
-            "y": 143.71,
+            "x": 3878.5672,
+            "y": 182.71,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8386,8 +8367,8 @@
           },
           {
             "id": "np7",
-            "x": 3609.85,
-            "y": 138.1,
+            "x": 3872.9572,
+            "y": 177.1,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8400,15 +8381,14 @@
     {
       "id": "bg-spot-20",
       "material": "snow",
-      "layer": "back",
-      "group": "Giant mushrooms",
+      "group": "Group 1",
       "outer": {
         "id": "bp8",
         "nodes": [
           {
             "id": "np9",
-            "x": 3640.1,
-            "y": 117.376,
+            "x": 3903.2072,
+            "y": 156.376,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8416,8 +8396,8 @@
           },
           {
             "id": "npa",
-            "x": 3647.36,
-            "y": 110.116,
+            "x": 3910.4672,
+            "y": 149.116,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8425,8 +8405,8 @@
           },
           {
             "id": "npb",
-            "x": 3657.04,
-            "y": 110.116,
+            "x": 3920.1472,
+            "y": 149.116,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8434,8 +8414,8 @@
           },
           {
             "id": "npc",
-            "x": 3664.3,
-            "y": 117.376,
+            "x": 3927.4072,
+            "y": 156.376,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8443,8 +8423,8 @@
           },
           {
             "id": "npd",
-            "x": 3664.3,
-            "y": 127.056,
+            "x": 3927.4072,
+            "y": 166.056,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8452,8 +8432,8 @@
           },
           {
             "id": "npe",
-            "x": 3657.04,
-            "y": 134.316,
+            "x": 3920.1472,
+            "y": 173.316,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8461,8 +8441,8 @@
           },
           {
             "id": "npf",
-            "x": 3647.36,
-            "y": 134.316,
+            "x": 3910.4672,
+            "y": 173.316,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8470,8 +8450,8 @@
           },
           {
             "id": "npg",
-            "x": 3640.1,
-            "y": 127.056,
+            "x": 3903.2072,
+            "y": 166.056,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8484,15 +8464,14 @@
     {
       "id": "bg-spot-21",
       "material": "snow",
-      "layer": "back",
-      "group": "Giant mushrooms",
+      "group": "Group 1",
       "outer": {
         "id": "bph",
         "nodes": [
           {
             "id": "npi",
-            "x": 3674.2,
-            "y": 132.864,
+            "x": 3937.3072,
+            "y": 171.864,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8500,8 +8479,8 @@
           },
           {
             "id": "npj",
-            "x": 3679.48,
-            "y": 127.584,
+            "x": 3942.5872,
+            "y": 166.584,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8509,8 +8488,8 @@
           },
           {
             "id": "npk",
-            "x": 3686.52,
-            "y": 127.584,
+            "x": 3949.6272,
+            "y": 166.584,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8518,8 +8497,8 @@
           },
           {
             "id": "npl",
-            "x": 3691.8,
-            "y": 132.864,
+            "x": 3954.9072,
+            "y": 171.864,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8527,8 +8506,8 @@
           },
           {
             "id": "npm",
-            "x": 3691.8,
-            "y": 139.904,
+            "x": 3954.9072,
+            "y": 178.904,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8536,8 +8515,8 @@
           },
           {
             "id": "npn",
-            "x": 3686.52,
-            "y": 145.184,
+            "x": 3949.6272,
+            "y": 184.184,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8545,8 +8524,8 @@
           },
           {
             "id": "npo",
-            "x": 3679.48,
-            "y": 145.184,
+            "x": 3942.5872,
+            "y": 184.184,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8554,8 +8533,8 @@
           },
           {
             "id": "npp",
-            "x": 3674.2,
-            "y": 139.904,
+            "x": 3937.3072,
+            "y": 178.904,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -10907,7 +10886,7 @@
   "lesson": "Controlling a fall. The way underground is a straight pipe: roll in gently, then lean back in the air to land on both wheels.",
   "alsoNew": "Tall pipes standing in a pond, rows of bricks and ? blocks, brick staircases, a brick underground and a castle.",
   "preview": {
-    "x": 3498,
-    "y": 126
+    "x": 3655,
+    "y": 132
   }
 }
