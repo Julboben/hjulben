@@ -2,6 +2,35 @@
 
 Player-facing release notes. The game shows them under **What's new**, and each GitHub Release uses its section.
 
+## 0.8.8 — 2026-12-16
+
+### Heads up
+- The coveralls are now won by finishing Underground Spirals instead of The Ring.
+
+### New
+- Underground Spirals is the new Underground finale: a long ride through a cave system at dusk, where every chamber is a spiral of rock to ride round and get out of again.
+- World 1-1 is a bonus trail through a classic platform level: headbutt a block, jump from pipe to pipe and fall down one into a cave, with a castle at the end.
+- Crash hard enough and the bike breaks: fenders and mufflers fly off, and a wheel can roll on without you. In deep water the bike sinks with its lights still glowing until they flicker out, while a loose wheel bobs to the surface.
+- Ten outfits to win in the Garage: royal guard, astronaut, knight, pirate, stunt star, raincoat, beekeeper, skeleton, corgi onesie and Nordic sweater. Most come with a hat or helmet of their own, which goes with any outfit.
+- Three new achievements: Cold Snap for a gold medal in the snow, Bag of Bones for 1,000 crashes, and Best Friends for petting Coda 25 times, on the trail or in the Garage.
+- In the editor, new materials and lighting: copper, a weathered green metal for roofs and pipes, and light caves with amber crystals, goblin's gold (a glinting moss) and shafts of daylight falling through the roof.
+- In the editor, cave and mine props: stalagmites, long stalactites, a rock column, a rubble heap, a gold vein, a mine lamp, barrels, a winch with a swinging bucket, and glow-worms that shine like small stars along a cave's roof.
+- In the editor, mountain props: a small snowy pine, snow-capped rocks and crags, snowdrifts with snow blowing off them, a wind-bent tree, orange piste poles, and a mountain goat that watches you come and leaps away.
+- In the editor, woodland props: birches, ferns that part as you ride through them, toadstools, a mossy fallen log, a log pile, and a deer that looks up when you come near and bounds away.
+- In the editor, add animals: red or black and white cows that look up as you ride past, sheep and lambs that trot off when you come close, a ginger cat that strolls, washes and naps until the rider comes too close, and gulls, pigeons, hooded crows and herons that fly off when you come close.
+- In the editor, dress lakes with bulrushes, mooring posts, an upturned boat and a fishing rod whose line finds the water, and furnish beaches with lyme grass, parasols, bathing huts, lobster pots, and buoys that flash after dark.
+- In the editor, fill dry country with scrub, dead trees, agaves, prickly pears and lizards that bask until you come close.
+- In the editor, add city props: chimneys, a roof fan, an air conditioner, vent pipes, a TV aerial, a satellite dish, a café table, a traffic light that changes and a bus stop, plus five more graffiti designs to spray on walls.
+
+### Improved
+- The bike's lights stay on when you crash, so you can see where you end up in the dark. The headlight also reaches further and lights up the cave around you when you ride up to a wall, so you can see your bike and the rock you're riding on.
+- Lanterns and other lights in caves keep their warm colour where they overlap, instead of turning olive and blue-grey. Crystals now cast a steady blue light in the dark.
+- Many trails have more life and scenery: bathing huts, lyme grass and gulls on Sandcastle; a wind-bent tree and snowdrifts on Long Way Up; a dead tree on The Sandpits; an agave at Hoodoo Crossing; a fishing heron on Wet Feet; a lizard, desert scrub and prickly pears on Dune Sea and Kicker Canyon; ferns, mushrooms and logs on Kickback and Stoppie Slope; cows on Hay Lane; a crow on Windfall; sheep on Windmill Hills; and birches, ferns and a deer on Splinter Ridge.
+- In the editor, materials show a small picture wherever you choose one.
+
+### Fixed
+- Rock edges in dark caves no longer look blocky on the biggest trails.
+
 ## 0.8.7 — 2026-12-15
 
 ### New
