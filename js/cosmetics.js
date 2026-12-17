@@ -85,9 +85,14 @@ const hairColor = (id, name, [hair, hairLight, hairShade, hairDark], lean) =>
 // 'ponytail' or 'braid' (HAIR_TAILS in rider-hair.js) and `extra` draws more
 // hair over the head ('bun', 'buns', 'mohawk', 'afro', 'mane' or 'mullet';
 // see HAIR_EXTRAS in drawing.js). `glimmer` makes it glimmer as if held by
-// hairspray (see drawBareHead).
+// hairspray (see drawBareHead). A cut that only comes in one colour has
+// it in `dyed`, with a hair colour's keys: the rider's beard matches it, and
+// their own colour is back with the next cut.
 const hairStyle = (id, name, style, blurb, extra = {}) =>
   ({ id, slot: 'hair', name, blurb, style, shape: id, ...extra });
+
+// The big curls' bleached blonde, paler than the Blonde any cut can have.
+const BLEACHED = { hair: '#e6c877', hairLight: '#fbeab4', hairShade: '#bf9443', hairDark: '#6e5122' };
 
 // Beards, as drawn by drawBareHead (see BEARDS in drawing.js), in the hair
 // colour. Only riders whose gender item has `face.beard` can grow one.
@@ -159,10 +164,11 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
   hairStyle('space-buns', 'Space buns', { cap: 'tied', extra: 'buns' }, 'Two buns, twice the style.', { lean: 'female' }),
   hairStyle('mohawk', 'Mohawk', { cap: 'bald', extra: 'mohawk' }, 'Built for headwinds.'),
   hairStyle('afro', 'Afro', { cap: 'bald', extra: 'afro' }, 'Big hair, soft landings.'),
-  hairStyle('big-curls', 'Total Eclipse', { cap: 'long', extra: 'mane' }, 'Turn around, bright eyes.', { lean: 'female' }),
+  hairStyle('big-curls', 'Total Eclipse', { cap: 'long', extra: 'mane' }, 'Turn around, bright eyes.', { lean: 'female', colorless: true, dyed: BLEACHED }),
   // The curls as The Bonny Tyler's world record holder wears them: never
   // picked, only shown (see recordLook).
-  hairStyle('hairspray', 'Total Eclipse', { cap: 'long', extra: 'mane', glimmer: true }, 'Turn around, bright eyes.', { lean: 'female', hidden: true }),
+  hairStyle('hairspray', 'Total Eclipse', { cap: 'long', extra: 'mane', glimmer: true }, 'Turn around, bright eyes.',
+    { lean: 'female', hidden: true, colorless: true, dyed: BLEACHED }),
   hairStyle('mullet', 'Mullet', { cap: 'short', extra: 'mullet' }, 'Business up front, trails out back.', { lean: 'male' }),
 
   beard('none', 'Clean shaven', 'Smooth as fresh tarmac.'),
@@ -554,10 +560,13 @@ export const hasBeard = look => Boolean(lookItem('gender', look?.gender)?.face.b
 
 /**
  * Whether a part has no colour to pick (bald, no helmet). A bald head with a
- * beard still has one: the beard takes the hair colour.
+ * beard still has one, as the beard takes the hair colour, but not a `dyed`
+ * cut, which colours the beard too.
  */
-export const isColorless = (look, part) => Boolean(lookItem(part.style, look?.[part.style])?.colorless)
-  && !(part.extra === 'beard' && hasBeard(look));
+export function isColorless(look, part) {
+  const style = lookItem(part.style, look?.[part.style]);
+  return Boolean(style?.colorless) && (Boolean(style.dyed) || !(part.extra === 'beard' && hasBeard(look)));
+}
 
 /**
  * The item that hides `look`'s extra in `slot`, or null when it shows: a
@@ -682,7 +691,8 @@ export function lookParts(look) {
   const item = slot => lookItem(slot, valid[slot]);
   const face = item('gender').face;
   const skinColors = item('skin').colors;
-  const hairStyleItem = item('hair'), hairColors = item('hairColor').colors;
+  const hairStyleItem = item('hair');
+  const hairColors = hairStyleItem.dyed ?? item('hairColor').colors;
   const helmetItem = item('helmet'), helmetColors = item('helmetColor').colors;
   const outfitItem = item('outfit');
   const outfitColors = { ...item('outfitColor').colors, ...outfitItem.colors };

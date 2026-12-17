@@ -177,14 +177,19 @@ export function unlockedOf(save) {
   return open;
 }
 
+/** An official or bonus trail's entry, by catalog id. */
+const shippedTrail = trailId => [...officialTrailEntries, ...bonusTrailEntries].find(entry => entry.id === trailId);
+
 /**
  * What a save has done, for unlocks and achievements: official trails
- * finished and gold medals won on them, which trails it has finished, its
- * lifetime stats, the achievements it has earned and the titles its rider
- * holds online, as the device last heard (see heldTitles). A shipped trail counts
- * as finished under any version of it, so an edit that moves its best time
- * to a new key keeps what it won; a gold medal is checked against the
- * current medal times. A snapshot: later changes to the save don't show.
+ * finished and gold medals won on them, which trails it has finished or won
+ * with gold, its lifetime stats, the achievements it has earned and the titles
+ * its rider holds online, as the device last heard (see heldTitles). A shipped
+ * trail counts as finished under any version of it, so an edit that moves its best time
+ * to a new key keeps what it won, and so does one gold a reward asks for
+ * (goldOn). Gold medals are checked against the current medal times, and
+ * counted only on the trail as it is now. A snapshot: later changes to the
+ * save don't show.
  * Null without a savegame.
  * @returns {Progress | null}
  */
@@ -192,6 +197,10 @@ export function progressOf(save) {
   if (!save) return null;
   const keys = Object.keys(save.bestTimes || {});
   const finished = trailId => keys.some(key => key.startsWith(trailId + '@'));
+  const goldOn = trailId => {
+    const medals = shippedTrail(trailId)?.trail.medals;
+    return keys.some(key => key.startsWith(trailId + '@') && medalFor(medals, save.bestTimes[key]) === 'gold');
+  };
   const bestMedal = entry => {
     const best = save.bestTimes?.[trailKey(entry)];
     return best ? medalFor(entry.trail.medals, best) : null;
@@ -220,7 +229,7 @@ export function progressOf(save) {
   const achievements = { ...save.achievements };
   const stats = { ...save.stats };
   const titles = heldTitles(save.playerId);
-  return { ...career, finished, stats, has: id => hasAchievement(id, achievements, stats, career), holds: title => titles.includes(title) };
+  return { ...career, finished, goldOn, stats, has: id => hasAchievement(id, achievements, stats, career), holds: title => titles.includes(title) };
 }
 
 /**
@@ -247,8 +256,7 @@ export function holdsRecordLook(save = session.saveGame) {
 export const wornLook = (look, save = session.saveGame) => recordLook(look, holdsRecordLook(save));
 
 /** A shipped trail's name, by catalog id, for unlock hints. */
-const shippedTrailName = trailId =>
-  [...officialTrailEntries, ...bonusTrailEntries].find(entry => entry.id === trailId)?.name ?? 'a trail';
+const shippedTrailName = trailId => shippedTrail(trailId)?.name ?? 'a trail';
 
 /**
  * What unlocks a rider item, in the words the trail list uses, or '' for

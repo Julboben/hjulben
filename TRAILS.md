@@ -224,9 +224,9 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
 ## Bonus trails
 
-- **B01. THE BONNY TYLER:** *What it teaches isn't written yet (`lesson`).*
+- **B01. THE BONNY TYLER:** *What it teaches isn't written yet (`lesson`).* (gold 72 s)
 
-- **B02. The Mining Cave:** *What it teaches isn't written yet (`lesson`).*
+- **B02. The Mining Cave:** *What it teaches isn't written yet (`lesson`).* (gold 25.5 s)
 
   > Technical rock climbing
 

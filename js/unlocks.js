@@ -7,6 +7,7 @@
 //   trails       official trails finished
 //   golds        gold medals won on official trails
 //   trail        a trail (by catalog id) finished
+//   gold         a trail (by catalog id) won with a gold medal
 //   achievement  an achievement (see achievements.js) earned
 //   title        a title (see TITLES) held online right now: the reward is
 //                only worn while it is held, and locks again once it is lost
@@ -77,7 +78,7 @@ export const UNLOCKS = Object.freeze({
   'look:outfit:pirate': { achievement: 'here-be-kraken' }, // Secret, with the eye patch
   'look:helmet:tricorn': { achievement: 'here-be-kraken' },
 
-  'look:hair:big-curls': { trail: 'bonus:the-bonny-tyler' },
+  'look:hair:big-curls': { gold: 'bonus:the-bonny-tyler' },
   'look:helmet:dunce': { achievement: 'i-saw-that' },
   'look:helmet:nissehue': { achievement: 'jul-paa-hjul' }, // A trail finished at Christmas
   'look:helmet:crown': { title: 'crown' },
@@ -106,15 +107,16 @@ export const TITLES = Object.freeze({
 });
 
 /**
- * @typedef {{ trails?: number, golds?: number, trail?: string, achievement?: string, title?: string, soon?: true }} UnlockRule
+ * @typedef {{ trails?: number, golds?: number, trail?: string, gold?: string, achievement?: string, title?: string, soon?: true }} UnlockRule
  * @typedef {{
  *   trails: number, golds: number,
  *   finished: (trailId: string) => boolean,
+ *   goldOn: (trailId: string) => boolean,
  *   has: (achievementId: string) => boolean,
  *   holds: (title: string) => boolean
  * }} UnlockProgress what a career has done: official trails finished, gold
- *   medals won on them, whether a trail (by catalog id) has been finished,
- *   whether an achievement has been earned, and whether a title is held
+ *   medals won on them, whether a trail (by catalog id) has been finished or
+ *   won with gold, whether an achievement has been earned, and whether a title is held
  */
 
 /** @returns {UnlockRule | null} what opens a bonus or official trail, by catalog id */
@@ -141,6 +143,7 @@ export function unlockStatus(rule, progress, trailName = () => 'a trail') {
   if (rule.trails) parts.push('FINISH ' + plural(rule.trails, 'TRAIL'));
   if (rule.golds) parts.push('WIN ' + plural(rule.golds, 'GOLD MEDAL'));
   if (rule.trail) parts.push('FINISH ' + trailName(rule.trail).toUpperCase());
+  if (rule.gold) parts.push('WIN GOLD ON ' + trailName(rule.gold).toUpperCase());
   if (rule.achievement) {
     const wanted = achievement(rule.achievement);
     parts.push(wanted && !wanted.secret ? `EARN “${wanted.name.toUpperCase()}”` : 'EARN A SECRET ACHIEVEMENT');
@@ -150,6 +153,7 @@ export function unlockStatus(rule, progress, trailName = () => 'a trail') {
     && progress.trails >= (rule.trails || 0)
     && progress.golds >= (rule.golds || 0)
     && (!rule.trail || progress.finished(rule.trail))
+    && (!rule.gold || progress.goldOn(rule.gold))
     && (!rule.achievement || progress.has(rule.achievement))
     && (!rule.title || progress.holds(rule.title)));
   // A title's reward is only worn while it is held, never kept.
