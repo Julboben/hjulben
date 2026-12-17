@@ -192,22 +192,22 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 // --- Unlocks --------------------------------------------------------------------
 
 {
-  // The Pocket Classic takes Career Rider; Total Eclipse, The Bonny Tyler.
+  // The Pocket Classic takes Career Rider; Total Eclipse, gold on The Bonny Tyler.
   const curlsTrail = 'bonus:the-bonny-tyler';
   assert.deepEqual(lookUnlock('bike', 'classic'), { achievement: 'career-rider' });
-  assert.deepEqual(lookUnlock('hair', 'big-curls'), { trail: curlsTrail });
+  assert.deepEqual(lookUnlock('hair', 'big-curls'), { gold: curlsTrail });
   assert.equal(lookUnlock('helmet', 'mx'), null, 'the motocross helmet is everyone\'s');
 
-  const progress = (golds, finished = [], earned = [], held = []) =>
-    ({ trails: 0, golds, finished: id => finished.includes(id), has: id => earned.includes(id), holds: title => held.includes(title) });
+  const progress = (golds, finished = [], earned = [], held = [], golden = []) =>
+    ({ trails: 0, golds, finished: id => finished.includes(id), goldOn: id => golden.includes(id), has: id => earned.includes(id), holds: title => held.includes(title) });
   const nobody = ownsWith(null);
   assert.ok(nobody('bike', 'elasto') && !nobody('bike', 'classic'), 'won items need a career');
   const fresh = ownsWith(progress(0));
   assert.ok(fresh('bike', 'elasto') && !fresh('bike', 'classic') && !fresh('hair', 'big-curls'));
   assert.ok(!fresh('bike', 'rocket'), 'unknown items are never owned');
   assert.ok(!ownsWith(progress(37))('bike', 'classic'), 'golds alone don\'t win the Classic');
-  assert.ok(!ownsWith(progress(20))('hair', 'big-curls'));
-  const veteran = ownsWith(progress(8, [curlsTrail], ['career-rider']));
+  assert.ok(!ownsWith(progress(20, [curlsTrail]))('hair', 'big-curls'), 'finishing The Bonny Tyler is not enough for its curls');
+  const veteran = ownsWith(progress(8, [curlsTrail], ['career-rider'], [], [curlsTrail]));
   assert.ok(veteran('bike', 'classic') && veteran('helmet', 'bike') && veteran('hair', 'big-curls'));
 
   // The Bonny Tyler's record holder wears the curls glimmering, as if held by
@@ -339,6 +339,8 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   assert.equal(lookParts(look).helmet, false);
   assert.equal(lookParts(look).bike, lookItem('bike', 'classic').model);
   assert.deepEqual(lookParts(look).bikeColors, lookItem('bikeColor', 'blue').colors);
+  assert.equal(lookParts(look).bikeTrim, null, 'a plain bike colour leaves the metal alone');
+  assert.equal(lookParts({ ...look, bikeColor: 'ishtar' }).bikeTrim, lookItem('bikeColor', 'ishtar').trim, 'Ishtar blue gilds it');
 
   const helmetPart = LOOK_PARTS.find(part => part.style === 'helmet');
   const hairPart = LOOK_PARTS.find(part => part.style === 'hair');
@@ -636,9 +638,19 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   assert.equal(femaleBare.get('-8,0'), '#263b36', 'long hair kicks out 1px at the back with an outline');
   assert.notEqual(buzzBare.get('-2,-6'), maleBare.get('-2,-6'), 'buzz cut differs from short hair');
 
-  // Hairspray Hero is the big curls with a glimmer: still where nothing moves,
+  // The big curls are always the same bleached blonde, glimmering or not, and
+  // so is a beard under them, whatever hair colour the rider has picked.
+  const hairPart = LOOK_PARTS.find(part => part.id === 'hair');
+  for (const hair of ['big-curls', 'hairspray']) {
+    const bearded = { ...STARTER_LOOKS.male, hair, hairColor: 'brown', beard: 'full' };
+    assert.equal(lookParts(bearded).palette.hair, '#e6c877', `${hair} is bleached blonde`);
+    assert.ok(isColorless(bearded, hairPart), `${hair} has no colour to pick, even with a beard`);
+    assert.equal(partName(bearded, hairPart), 'Total Eclipse, full beard');
+  }
+
+  // The glimmering curls are the big curls with a glimmer: still where nothing moves,
   // and between sweeps and sparkles exactly the curls.
-  const curls = { ...STARTER_LOOKS.female, hair: 'big-curls', hairColor: 'blonde', helmet: 'none' };
+  const curls = { ...STARTER_LOOKS.female, hair: 'big-curls', helmet: 'none' };
   const sprayLook = { ...curls, hair: 'hairspray' };
   const plain = drawnPixels(curls);
   const changed = pixels => [...pixels].filter(([at, color]) => plain.get(at) !== color).map(([at]) => at);

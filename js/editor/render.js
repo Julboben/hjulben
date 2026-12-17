@@ -1,5 +1,7 @@
 // Drawing the trail, selection handles and live previews onto the canvas.
+import { NEON_SIGNS } from "../neon-props.js";
 import {
+  OVERHANGING_PROPS,
   PAINTED_PROPS,
   isPaintOnly,
   propAlignmentSlope,
@@ -19,7 +21,8 @@ import { terrainColumnSpans } from "../terrain-runtime.js";
 import { edgeCurve, regionBounds } from "../terrain-geometry.js";
 import { finishFlower, finishHeight, surfaceBelow } from "../trail-schema.js";
 import { terrainMaterials } from "../trails.js";
-import { normalizeWater, waterColumns } from "../water.js";
+import { normalizeWater, waterBodies, waterColumns } from "../water.js";
+import { drawStream, drawWaterfall, drawWaterfallFoot, waterStreams, waterfalls } from "../waterfall.js";
 import { resolveWeather } from "../weather.js";
 import {
   blockSelected,
@@ -450,6 +453,7 @@ function drawTerrain() {
   editor.trail.props.forEach((prop, index) => {
     if (PAINTED_PROPS.has(prop.type) && !isHidden("prop", index)) art.drawWallPaint(editor.trail, prop);
   });
+  drawProps("overhang");
   drawBlocks();
   drawPendingShape(editor.pendingShape);
 }
@@ -515,7 +519,7 @@ function stillScene() {
 function drawProps(layer) {
   const scene = stillScene();
   for (const [index, prop] of editor.trail.props.entries()) {
-    if (prop.layer !== layer || isPaintOnly(prop.type) || isHidden("prop", index)) continue;
+    if ((OVERHANGING_PROPS.has(prop.type) ? "overhang" : prop.layer) !== layer || isPaintOnly(prop.type) || isHidden("prop", index)) continue;
     art.drawProp(
       prop.type,
       prop.x,
@@ -532,10 +536,10 @@ function drawProps(layer) {
   }
 }
 
-const GLOWING_PROPS = new Set(["lamp", "traffic-light", "bus-stop", "buoy", "buoy-green", "crane", "lantern", "mine-lamp", "torch", "fireplace", "mushrooms", "glow-worms", "goblins-gold", "light-shaft", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower"]);
+const GLOWING_PROPS = new Set(["lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS), "fireflies", "buoy", "buoy-green", "crane", "lantern", "mine-lamp", "torch", "wall-torch", "fireplace", "mushrooms", "glow-worms", "goblins-gold", "light-shaft", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower"]);
 
 /**
- * Street lamps, bus stops, crane and wind-turbine lights, hut and farmhouse windows, tents and searchlights after dark;
+ * Street lamps, bus stops, hot dog carts, neon signs, fireflies, crane and wind-turbine lights, hut and farmhouse windows, tents and searchlights after dark;
  * lanterns, mine lamps, traffic lights, torches, mushrooms, glow-worms, goblin's gold,
  * light shafts and a camera tower's tally light always.
  */
@@ -579,7 +583,8 @@ function drawSpikes() {
 
 /**
  * Water as the game draws it, with its rectangle outlined so the parts
- * hidden in terrain still show where the body reaches.
+ * hidden in terrain still show where the body reaches, and the waterfalls it
+ * makes held still.
  */
 function drawWater() {
   const list = waters();
@@ -600,6 +605,12 @@ function drawWater() {
     ctx.strokeRect(body.x, body.y, body.width, body.depth);
     ctx.setLineDash([]);
   });
+  const shown = waterBodies(editor.trail).filter((_, index) => !isHidden("water", index));
+  for (const stream of waterStreams(compiled, shown)) drawStream(ctx, stream, 0);
+  for (const fall of waterfalls(compiled, shown)) {
+    drawWaterfall(ctx, fall, 0);
+    drawWaterfallFoot(ctx, fall, 0);
+  }
 }
 
 function drawObjects() {

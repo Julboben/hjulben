@@ -372,6 +372,51 @@ if (kind === 'water') {
   depth.dispatch('change');
   out.deepened = water()[1];
   out.deepHint = document.getElementById('selection-water-hint').textContent;
+  // New water stays in. Each side is told to pour by itself, and then says what
+  // comes of it; the front takes a width and a position as well.
+  const tick = (id, on) => {
+    const box = document.getElementById(`selection-water-pour-${id}`);
+    box.checked = on;
+    box.dispatch('change');
+  };
+  out.poursAtFirst = ['left', 'right', 'front'].map(id => document.getElementById(`selection-water-pour-${id}`).checked);
+  out.flowAtFirst = document.getElementById('selection-water-flow').hidden;
+  tick('left', true);
+  out.pourLeft = [water()[1].pourLeft, water()[1].pourRight];
+  out.sideHints = ['left', 'right'].map(side => document.getElementById(`selection-water-${side}-hint`).textContent);
+  tick('left', false);
+  tick('front', true);
+  out.frontAtFirst = water()[1].spill;
+  const width = document.getElementById('selection-water-spill-width');
+  width.value = '60';
+  width.dispatch('change');
+  const position = document.getElementById('selection-water-spill-position');
+  position.value = '80';
+  position.dispatch('input');
+  position.dispatch('change');
+  out.front = water()[1].spill;
+  width.value = '0';
+  width.dispatch('change');
+  out.narrowest = water()[1].spill?.width;
+  const flows = document.getElementById('selection-water-flows-on');
+  out.flowShown = !document.getElementById('selection-water-flow').hidden && flows.checked === false;
+  flows.checked = true;
+  flows.dispatch('change');
+  out.flowsOn = water()[1].flowsOn;
+  flows.checked = false;
+  flows.dispatch('change');
+  out.flowStopped = !('flowsOn' in water()[1]);
+  tick('front', false);
+  out.stillAfter = ['pourLeft', 'pourRight', 'spill'].every(setting => !(setting in water()[1]));
+  // Falling water, clicked, selects the pool it comes from.
+  const { editor } = await import('../../js/editor/state.js');
+  const { groundY } = await import('../../js/editor/render.js');
+  const { hitTest } = await import('../../js/editor/hit-test.js');
+  const top = Math.round(groundY(600)) - 100;
+  editor.trail.water.push({ x: 500, y: top, width: 200, depth: 10, spill: { width: 60, position: 50 } });
+  out.fallSelects = hitTest({ x: 600, y: top + 60 });
+  out.besideIt = hitTest({ x: 520, y: top + 60 });
+  editor.trail.water.pop();
   key('Delete');
   out.afterDelete = water().length;
   document.getElementById('undo').click();

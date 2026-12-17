@@ -8,6 +8,7 @@ import { terrainAt, terrainGeometry } from './terrain.js';
 import { inGlass } from './glass.js';
 import { ringArea } from './terrain-geometry.js';
 import { WATER_COLORS, createWaterSurface, deepWater, submergedFraction, waterAt, waterBodies } from './water.js';
+import { inWaterfall, waterfalls } from './waterfall.js';
 import { terrainSolidAt } from './terrain-runtime.js';
 import { RIDER_HAND, RIDER_HEAD, RIDER_PEG, riderKnee, riderMotion } from './bike-lamps.js';
 import { riderBodyFrame } from './rider-hair.js';
@@ -48,6 +49,9 @@ const RAIN_WET = { head: .85, body: .75, legs: .6, boots: .4 };
 const RAIN_SOAK = 1 / 25;
 // Wetness from which a part drips, and the drops a second it sheds soaked.
 const DRIP_FROM = .3, DRIP_RATE = 6;
+// Falling water soaks the rider right through, as a dunk does. It bounces off the rider as this many drops a second, and stirs the
+// pool it lands in this hard, this often.
+const FALL_SPRAY = 70, FALL_STIR = 1.1, FALL_STIRS = 14;
 
 // Tyre load, against the load at rest, from which a tyre is drawn flat or
 // bulging, and how long (s) each level is held; see squishTyres.
@@ -76,7 +80,7 @@ export function createEffects() {
   /** Where each wheel's track was last laid, or null off soft ground. */
   const trackFrom = { rear: /** @type {number | null} */ (null), front: /** @type {number | null} */ (null) };
   const weather = { time: 0, nextLightning: Infinity, flash: 0, x: .5, distance: .5 };
-  let trail = null, sprayAccumulator = 0, skidAccumulator = 0, wakeAccumulator = 0, smokeAccumulator = 0;
+  let trail = null, sprayAccumulator = 0, skidAccumulator = 0, wakeAccumulator = 0, smokeAccumulator = 0, fallAccumulator = 0;
   /** Clumps stuck to each tyre, at angles fixed to the tyre so they turn with it. */
   const wheelDirt = { rear: /** @type {any[]} */ ([]), front: /** @type {any[]} */ ([]) };
   const dirtAccumulator = { rear: 0, front: 0 };
@@ -110,7 +114,7 @@ export function createEffects() {
     dunks.rider = null; dunks.bike = null; dunks.helmet = false;
     particles.length = 0; skidMarks.length = 0; tyreTracks.length = 0;
     trackFrom.rear = null; trackFrom.front = null;
-    sprayAccumulator = 0; skidAccumulator = 0; wakeAccumulator = 0; smokeAccumulator = 0;
+    sprayAccumulator = 0; skidAccumulator = 0; wakeAccumulator = 0; smokeAccumulator = 0; fallAccumulator = 0;
     wheelDirt.rear.length = 0; wheelDirt.front.length = 0;
     dirtAccumulator.rear = 0; dirtAccumulator.front = 0;
     for (const squish of [tyreSquish.rear, tyreSquish.front]) { squish.level = 0; squish.hold = 0; }
@@ -604,9 +608,12 @@ export function createEffects() {
     // On a dry trail without water the rider never gets wet.
     if (!bodies.length && !rain.strength) return;
     const joints = riderJoints(ride);
-    const under = point => bodies.length > 0 && waterAt(bodies, point.x, point.y) !== null;
+    const falls = waterfalls(terrainGeometry(ride.trail), bodies);
+    const falling = point => inWaterfall(falls, point.x, point.y);
+    const under = point => bodies.length > 0 && (waterAt(bodies, point.x, point.y) !== null || falling(point));
     const share = points => points.filter(under).length / points.length;
     const { foot, knee, hip, shoulder, hand, head } = joints;
+    fallSpray([head, shoulder, hand, knee].filter(falling));
     const shin = midpoint(foot, knee), thigh = midpoint(knee, hip), chest = midpoint(hip, shoulder);
     // The rain reaches the rider where it would land on them or below them,
     // as it is drawn.
@@ -629,6 +636,28 @@ export function createEffects() {
         life, max: life, color: WATER_COLORS.splash[Math.random() < .5 ? 1 : 2], size: 2, drag: 1.5, splatter: true
       });
     });
+  }
+
+  /** Drops bouncing off the parts of the rider, `hit`, that falling water lands on. */
+  function fallSpray(hit) {
+    if (!hit.length) return;
+    fallAccumulator += FALL_SPRAY * STEP;
+    for (; fallAccumulator >= 1; fallAccumulator--) {
+      const at = hit[Math.floor(Math.random() * hit.length)];
+      const life = .25 + Math.random() * .3;
+      particles.push({
+        x: at.x + (Math.random() - .5) * 10, y: at.y - 4,
+        vx: (Math.random() - .5) * 150, vy: -(20 + Math.random() * 80),
+        life, max: life, color: WATER_COLORS.splash[Math.floor(Math.random() * 3)], size: Math.random() < .7 ? 2 : 4, drag: 1.5
+      });
+    }
+  }
+
+  /** Keeps the pools that waterfalls over `terrain` land in stirred up, for `dt` seconds. */
+  function stirPools(dt, terrain) {
+    for (const fall of waterfalls(terrainGeometry(terrain), allBodies))
+      for (const { left, right, ground, pool } of fall.landings)
+        if (pool && Math.random() < FALL_STIRS * dt) water.disturb(left + Math.random() * (right - left), ground[0], FALL_STIR, 5);
   }
 
   /**
@@ -668,9 +697,13 @@ export function createEffects() {
     weather.time = time;
   }
 
-  /** Moves the effects on by `dt` seconds; `still` is for reduced motion. */
-  function update(dt, still = false) {
+  /**
+   * Moves the effects on by `dt` seconds over `terrain`, the ride's own
+   * trail, where glass may have broken; `still` is for reduced motion.
+   */
+  function update(dt, terrain, still = false) {
     stepBubbles(dt, still);
+    if (!still) stirPools(dt, terrain);
     for (const mark of skidMarks) mark.life -= dt;
     for (const track of tyreTracks) track.life -= dt;
     for (const p of particles) {
@@ -681,7 +714,7 @@ export function createEffects() {
       if (p.splatter) {
         // The floor under the particle, so spray in a cave lands on the cave
         // floor instead of jumping onto the rock above it.
-        const ground = terrainAt(trail, p.x, p.y - 6);
+        const ground = terrainAt(terrain, p.x, p.y - 6);
         if (ground.solid && p.y > ground.y - 1) {
           p.y = ground.y - 1;
           p.vx *= .45; p.vy = -Math.abs(p.vy) * .16;

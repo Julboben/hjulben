@@ -3281,6 +3281,11 @@
     "windDirection": "left"
   },
   "timeOfDay": 7,
+  "medals": {
+    "gold": 25.5,
+    "silver": 33,
+    "bronze": 44.5
+  },
   "backdrop": "forest",
   "author": "Nikolaj Gunge",
   "preview": {

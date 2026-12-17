@@ -17,6 +17,10 @@ import icons from '../icons/pixel-icons.mjs';
 
 const catalog = JSON.parse(readFileSync(new URL('../trails/catalog.json', import.meta.url), 'utf8'));
 const trailIds = new Set(catalog.trails.map(entry => entry.id));
+const hasGold = id => {
+  const entry = catalog.trails.find(other => other.id === id);
+  return Boolean(entry && JSON.parse(readFileSync(new URL('../trails/' + entry.file, import.meta.url), 'utf8')).medals?.gold);
+};
 
 // --- Catalog ---------------------------------------------------------------------
 
@@ -50,9 +54,10 @@ const trailIds = new Set(catalog.trails.map(entry => entry.id));
     else if (kind === 'look') assert.ok(lookItem(rest[0], rest[1]), `${key} is a rider item`);
     else assert.fail(`${key} is a trail or look reward`);
     for (const [part, value] of Object.entries(rule)) {
-      assert.ok(['trails', 'golds', 'trail', 'achievement', 'title', 'soon'].includes(part), `${key}.${part} is a rule part`);
+      assert.ok(['trails', 'golds', 'trail', 'gold', 'achievement', 'title', 'soon'].includes(part), `${key}.${part} is a rule part`);
       if (part === 'soon') assert.equal(value, true, `${key}.soon is true`);
       else if (part === 'trail') assert.ok(trailIds.has(value), `${key} asks for a trail in the catalog`);
+      else if (part === 'gold') assert.ok(hasGold(value), `${key} asks for gold on a catalog trail with medals`);
       else if (part === 'achievement') assert.ok(achievement(value), `${key} asks for a known achievement`);
       else if (part === 'title') assert.ok(Object.hasOwn(TITLES, value), `${key} asks for a known title`);
       else assert.ok(Number.isInteger(value) && value > 0, `${key}.${part} is a positive count`);
@@ -67,8 +72,8 @@ const trailIds = new Set(catalog.trails.map(entry => entry.id));
 // --- Unlock rules ------------------------------------------------------------------
 
 {
-  const progress = ({ trails = 0, golds = 0, finished = [], has = [], holds = [] } = {}) =>
-    ({ trails, golds, finished: id => finished.includes(id), has: id => has.includes(id), holds: title => holds.includes(title) });
+  const progress = ({ trails = 0, golds = 0, finished = [], golden = [], has = [], holds = [] } = {}) =>
+    ({ trails, golds, finished: id => finished.includes(id), goldOn: id => golden.includes(id), has: id => has.includes(id), holds: title => holds.includes(title) });
   assert.deepEqual(unlockStatus(null, null), { open: true, hint: '' }, 'no rule is open, even without a save');
   assert.equal(unlockStatus({ trails: 3 }, null).open, false, 'a rule stays shut without a save');
   assert.equal(unlockStatus({ trails: 3 }, progress({ trails: 2, golds: 9 })).open, false);
@@ -84,6 +89,11 @@ const trailIds = new Set(catalog.trails.map(entry => entry.id));
   assert.equal(unlockStatus(trailRule, progress({ finished: [trailRule.trail] })).open, true);
   assert.equal(unlockStatus(trailRule, null).hint, 'FINISH A TRAIL TO UNLOCK');
   assert.equal(unlockStatus(trailRule, null, () => 'The Bonny Tyler').hint, 'FINISH THE BONNY TYLER TO UNLOCK');
+
+  const goldRule = { gold: 'bonus:the-bonny-tyler' };
+  assert.equal(unlockStatus(goldRule, everything).open, false, 'finishing is not enough, nor golds elsewhere');
+  assert.equal(unlockStatus(goldRule, progress({ golden: [goldRule.gold] })).open, true);
+  assert.equal(unlockStatus(goldRule, null, () => 'The Bonny Tyler').hint, 'WIN GOLD ON THE BONNY TYLER TO UNLOCK');
 
   const earnRule = { achievement: 'triple-threat' };
   assert.equal(unlockStatus(earnRule, progress()).open, false);
@@ -354,7 +364,7 @@ const trailIds = new Set(catalog.trails.map(entry => entry.id));
   // King of the Castle: the beach ball on the top of Sandcastle's keep, by
   // the flag, counts; where it starts, in the gate hall, and on the roof
   // beside the keep, it doesn't.
-  const sandcastle = JSON.parse(readFileSync(new URL('../trails/official/39-sandcastle.json', import.meta.url), 'utf8'));
+  const sandcastle = JSON.parse(readFileSync(new URL('../trails/official/40-sandcastle.json', import.meta.url), 'utf8'));
   const { flower } = createRide(sandcastle);
   const onGround = (x, groundY) => ({ x, y: groundY - 10 });
   assert.ok(ballAtFlag(onGround(flower.x, -940), flower), 'a ball on the keep by the flag is there');

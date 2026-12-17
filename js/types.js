@@ -12,6 +12,10 @@
  * @property {number} y surface height, the top edge
  * @property {number} width
  * @property {number} depth height of the rectangle below the surface
+ * @property {{ width: number, position: number }} [spill] the stretch of its front edge the water pours over: how wide, and where, from 0 at the left end to 100 at the right; only drawn (see waterfall.js)
+ * @property {boolean} [pourLeft] the water pours over its left end, where nothing holds it in; only drawn
+ * @property {boolean} [pourRight] the same over its right end
+ * @property {boolean} [flowsOn] what it pours keeps flowing where it lands, until it reaches a pool or thick ground; only drawn
  *
  * @typedef {object} Trail
  * @property {string} name

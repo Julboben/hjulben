@@ -266,11 +266,12 @@ canvas {
    the picture, in the rewind's time (--rewind-seconds, set by js/game.js),
    and the timer's clock turned to rewind. A run started again at once
    (data-rewound) gets a flourish of the same look, fading off the new run
-   in --flourish-seconds. */
+   in --flourish-seconds. Going back while a key is held (data-going-back) has
+   no set time, so its tracking band keeps rolling. */
 #canvas {
     transition: filter 0.15s ease-out;
 }
-.game:is([data-rewinding], [data-rewound]) {
+.game:is([data-rewinding], [data-rewound], [data-going-back]) {
     & .viewport::after {
         content: "";
         position: absolute;
@@ -300,13 +301,14 @@ canvas {
         color: var(--color-accent);
     }
 }
-.game[data-rewinding] {
-    & #canvas {
-        filter: saturate(0.45) contrast(1.06);
-    }
-    & .viewport::after {
-        animation: rewind-tape var(--rewind-seconds) linear;
-    }
+.game:is([data-rewinding], [data-going-back]) #canvas {
+    filter: saturate(0.45) contrast(1.06);
+}
+.game[data-rewinding] .viewport::after {
+    animation: rewind-tape var(--rewind-seconds) linear;
+}
+.game[data-going-back] .viewport::after {
+    animation: going-back-tape 0.8s linear infinite;
 }
 .game[data-rewound] {
     & #canvas {
@@ -327,6 +329,11 @@ canvas {
     }
     to {
         opacity: 0;
+        background-position: 0 0, 0 0, 0 0;
+    }
+}
+@keyframes going-back-tape {
+    to {
         background-position: 0 0, 0 0, 0 0;
     }
 }

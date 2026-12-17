@@ -640,6 +640,8 @@
                                         <option value="pine">Pine</option>
                                         <option value="pine-small">Pine (small)</option>
                                         <option value="birch">Birch</option>
+                                        <option value="cypress">Cypress</option>
+                                        <option value="cypress-small">Small cypress</option>
                                         <option value="sapling">Sapling</option>
                                         <option value="snow-pine">Snowy pine</option>
                                         <option value="snow-pine-small">Snowy pine (small)</option>
@@ -668,6 +670,11 @@
                                         <option value="scrub">Scrub</option>
                                         <option value="scrub-dry">Dry scrub</option>
                                         <option value="tumbleweed">Tumbleweed</option>
+                                        <option value="heather">Heather</option>
+                                        <option value="alpine-flowers">Alpine flowers</option>
+                                        <option value="pot-lemon">Lemon tree in a pot</option>
+                                        <option value="pot-box">Box ball in a pot</option>
+                                        <option value="pot-geranium">Geraniums in a pot</option>
                                     </optgroup>
                                     <optgroup label="Rocks">
                                         <option value="rock">Rock</option>
@@ -681,6 +688,9 @@
                                     <optgroup label="On walls">
                                         <option value="vines">Vines</option>
                                         <option value="ivy">Ivy</option>
+                                        <option value="hanging-flowers">Pink hanging flowers</option>
+                                        <option value="hanging-flowers-purple">Purple hanging flowers</option>
+                                        <option value="hanging-flowers-white">White hanging flowers</option>
                                         <option value="moss">Moss</option>
                                         <option value="roots">Roots</option>
                                         <option value="graffiti">ROLL graffiti</option>
@@ -690,6 +700,7 @@
                                         <option value="graffiti-wheelie">Wheelie graffiti</option>
                                         <option value="graffiti-coda">Coda graffiti</option>
                                         <option value="shell-decor">Shell mosaic</option>
+                                        <option value="rosette">Rosette</option>
                                     </optgroup>
                                     <optgroup label="Water">
                                         <option value="lily">Water lilies</option>
@@ -728,6 +739,8 @@
                                         <option value="geese">Geese</option>
                                         <option value="vulture">Vulture</option>
                                         <option value="bats">Bats</option>
+                                        <option value="butterflies">Butterflies</option>
+                                        <option value="fireflies">Fireflies</option>
                                     </optgroup>
                                     <optgroup label="Farm and countryside">
                                         <option value="fence">Fence</option>
@@ -744,6 +757,7 @@
                                         <option value="mill">Windmill</option>
                                         <option value="farmhouse">Half-timbered farmhouse</option>
                                         <option value="mailbox">Mailbox</option>
+                                        <option value="clothesline">Clothesline</option>
                                         <option value="stall">Roadside stall</option>
                                         <option value="wind-turbine">Wind turbine</option>
                                     </optgroup>
@@ -753,6 +767,7 @@
                                         <option value="water-tower">Water tower</option>
                                         <option value="windmill">Windmill pump</option>
                                         <option value="heat-haze">Heat haze</option>
+                                        <option value="column">Sandstone column</option>
                                     </optgroup>
                                     <optgroup label="Coast">
                                         <option value="shells">Shells</option>
@@ -792,6 +807,11 @@
                                         <option value="traffic-light">Traffic light</option>
                                         <option value="bus-stop">Bus stop</option>
                                         <option value="cafe-table">Café table</option>
+                                        <option value="hot-dog-cart">Pølsevogn (hot dog cart)</option>
+                                        <option value="clothesline-wall">Clothesline between walls</option>
+                                        <option value="neon-wheel">Neon wheel</option>
+                                        <option value="neon-apple">Neon apple</option>
+                                        <option value="neon-bar">Neon BAR sign</option>
                                         <option value="chimney">Chimney</option>
                                         <option value="chimney-small">Small chimney</option>
                                         <option value="smoke">Smoke</option>
@@ -830,6 +850,7 @@
                                         <option value="dungeon-bars">Dungeon bars</option>
                                         <option value="portcullis">Portcullis</option>
                                         <option value="torch">Torch</option>
+                                        <option value="wall-torch">Wall torch</option>
                                         <option value="hanging-chains">Hanging chains</option>
                                         <option value="gibbet">Gibbet cage</option>
                                         <option value="skeleton">Skeleton</option>
@@ -963,6 +984,63 @@
                                 id="selection-water-hint"
                                 hidden
                             ></p>
+                            <fieldset id="selection-water-falls" hidden>
+                                <legend>WATERFALLS</legend>
+                                <label class="checkbox-row"
+                                    >Pour over the left side
+                                    <input
+                                        id="selection-water-pour-left"
+                                        type="checkbox"
+                                /></label>
+                                <p class="tool-hint" id="selection-water-left-hint" hidden></p>
+                                <label class="checkbox-row"
+                                    >Pour over the right side
+                                    <input
+                                        id="selection-water-pour-right"
+                                        type="checkbox"
+                                /></label>
+                                <p class="tool-hint" id="selection-water-right-hint" hidden></p>
+                                <label class="checkbox-row"
+                                    >Pour down the front
+                                    <input
+                                        id="selection-water-pour-front"
+                                        type="checkbox"
+                                /></label>
+                                <div id="selection-water-spill" hidden>
+                                    <label
+                                        >Width
+                                        <input
+                                            id="selection-water-spill-width"
+                                            type="number"
+                                            min="8"
+                                            step="1"
+                                    /></label>
+                                    <label
+                                        ><span class="range-head"
+                                            >Position
+                                            <output
+                                                id="selection-water-spill-position-value"
+                                                for="selection-water-spill-position"
+                                            ></output></span
+                                        >
+                                        <input
+                                            id="selection-water-spill-position"
+                                            type="range"
+                                            min="0"
+                                            max="100"
+                                            step="1"
+                                    /></label>
+                                </div>
+                                <div id="selection-water-flow" hidden>
+                                    <label class="checkbox-row"
+                                        >Keep flowing where it lands
+                                        <input
+                                            id="selection-water-flows-on"
+                                            type="checkbox"
+                                    /></label>
+                                    <p class="tool-hint" id="selection-water-flow-hint" hidden></p>
+                                </div>
+                            </fieldset>
                             <p
                                 class="tool-hint"
                                 id="selection-nisse-hint"

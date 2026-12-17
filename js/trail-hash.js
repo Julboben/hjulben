@@ -36,8 +36,10 @@ export function trailHash(trail) {
   if (Array.isArray(fields.terrainBlocks)) fields.terrain = fields.terrainBlocks[0]?.material;
   fields.terrainCompiler = TERRAIN_COMPILER_VERSION;
   fields.physics = RIDE_VERSION;
-  // Water is only hashed when a trail has some.
-  if (Array.isArray(trail?.water) && trail.water.length) fields.water = trail.water;
+  // Water is only hashed when a trail has some, and without what
+  // only decides where waterfalls are drawn.
+  if (Array.isArray(trail?.water) && trail.water.length)
+    fields.water = trail.water.map(body => ({ ...body, spill: undefined, pourLeft: undefined, pourRight: undefined, flowsOn: undefined }));
   const text = canonical(fields);
   let hash = 0x811c9dc5;
   for (let index = 0; index < text.length; index++) {

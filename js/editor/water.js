@@ -1,6 +1,7 @@
 // Water bodies in the editor: drawing them with the Water tool, and where
 // their handle sits. A body is grabbed and moved by the middle of its surface.
-import { WATER_SIZE, WATER_WIPEOUT_DEPTH, deepWater } from "../water.js";
+import { WATER_SIZE, WATER_WIPEOUT_DEPTH, deepWater, normalizeWater } from "../water.js";
+import { FALL_MIN_DROP, flowEnds, poolEnd } from "../waterfall.js";
 import { editor, waters } from "./state.js";
 
 /** Screen pixels a Water drag must cover to draw a body rather than count as a click. */
@@ -46,9 +47,64 @@ export function commitWater(shape) {
   return body;
 }
 
+/** How wide a waterfall down the front starts out. */
+const SPILL_WIDTH = 64;
+
+/** Make the water pour down the body's front, from its middle, or stop it. */
+export function toggleWaterSpill(body, on) {
+  if (on) setWaterSpill(body, "width", SPILL_WIDTH);
+  else delete body.spill;
+}
+
+/**
+ * Set how wide (`width`) the water pours down the body's front, or where
+ * (`position`, 0 at the left end to 100 at the right).
+ */
+export function setWaterSpill(body, key, value) {
+  // No width at all would stop the water, which is the checkbox's to do.
+  const wanted = key === "width" ? Math.max(Number(value) || 0, WATER_SIZE.minSpill) : value;
+  const { spill } = normalizeWater({ ...body, spill: { ...body.spill, [key]: wanted } });
+  body.spill = { width: tidy(spill.width), position: tidy(spill.position) };
+}
+
 /** What a body of this depth does to a rider, for the inspector. */
 export function waterDepthHint(depth) {
   return deepWater(depth)
     ? `Deep (over ${WATER_WIPEOUT_DEPTH}): wipes the rider out.`
     : `Shallow (up to ${WATER_WIPEOUT_DEPTH}): the bike rides through, slowed.`;
+}
+
+const END_HINTS = {
+  still: () => "",
+  pours: ({ drop }) => `Falls ${Math.round(drop)}.`,
+  bank: () => "Held in by terrain, so nothing pours.",
+  water: () => "Joins more water, so nothing pours.",
+  short: ({ drop }) => `The drop is too small to pour (${Math.round(drop)} of ${FALL_MIN_DROP}).`,
+  nowhere: () => "Nothing below to land on, so nothing pours.",
+};
+
+/**
+ * What comes of pouring over an end of a body (`side` -1 left, 1 right), for
+ * the inspector; empty where it isn't set to. `bodies` are the trail's,
+ * normalized.
+ */
+export function waterEndHint(compiled, bodies, body, side) {
+  const end = poolEnd(compiled, bodies, body, side);
+  return END_HINTS[end.state](end);
+}
+
+const FLOW_ENDS = {
+  pool: ({ pool }, bodies) => `in Water ${bodies.indexOf(pool) + 1}`,
+  puddle: () => "in a puddle on the ground",
+  joins: () => "in another waterfall",
+  lost: () => "over an edge with nothing below",
+};
+
+/**
+ * Where the water a body pours ends up when it flows on, for the inspector;
+ * empty when it doesn't.
+ */
+export function waterFlowHint(compiled, bodies, body) {
+  const ends = new Set(flowEnds(compiled, bodies, body).map((end) => FLOW_ENDS[end.kind](end, bodies)));
+  return ends.size ? `Ends ${[...ends].join(" and ")}.` : "";
 }

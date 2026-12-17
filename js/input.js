@@ -270,7 +270,7 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
     pad.previous = pressed;
     const active = isActive();
     const stick = gamepad.axes[0] || 0;
-    const shows = { up: [PAD.rt, PAD.a], down: [PAD.lt, PAD.x], back: [PAD.left], forward: [PAD.right], flip: [PAD.b], lights: [PAD.up], restart: [PAD.y] };
+    const shows = { up: [PAD.rt, PAD.a], down: [PAD.lt, PAD.x], back: [PAD.left], forward: [PAD.right], flip: [PAD.b], lights: [PAD.up], restart: [PAD.y], 'tab-prev': [PAD.lb] };
     for (const [action, indexes] of Object.entries(shows)) if (indexes.some(index => pressed[index])) pad.shown.add(action);
     if (stick < -STICK_DEADZONE) pad.shown.add('back');
     if (stick > STICK_DEADZONE) pad.shown.add('forward');
@@ -289,11 +289,12 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
     if (edge(PAD.y)) onPress('restart', 'pad');
     if (edge(PAD.start)) onPress('pause', 'pad');
     if (edge(PAD.select)) onPress('menu', 'pad');
+    // The bumpers switch tabs in menus. A ride has no use for them, but for
+    // going back while a reference run is made on the dev server.
+    if (edge(PAD.lb)) onPress('tab-prev', 'pad');
+    if (edge(PAD.rb)) onPress('tab-next', 'pad');
     if (!active) {
       if (edge(PAD.a)) onPress('confirm', 'pad');
-      // The bumpers do nothing on the bike; in menus they switch tabs.
-      if (edge(PAD.lb)) onPress('tab-prev', 'pad');
-      if (edge(PAD.rb)) onPress('tab-next', 'pad');
       const direction = value => Math.abs(value) > .6 ? Math.sign(value) : 0;
       const stickX = direction(gamepad.axes[0] || 0), stickY = direction(gamepad.axes[1] || 0);
       const movedX = stickX !== pad.stickX ? stickX : 0, movedY = stickY !== pad.stickY ? stickY : 0;

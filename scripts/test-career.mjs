@@ -36,7 +36,7 @@ globalThis.fetch = /** @type {any} */ (async url => {
   const path = fileURLToPath(url);
   return existsSync(path) ? { ok: true, headers: new Headers(), json: async () => JSON.parse(readFileSync(path, 'utf8')) } : { ok: false, status: 404 };
 });
-const { officialTrailEntries } = await import('../js/trails.js');
+const { bonusTrailEntries, officialTrailEntries } = await import('../js/trails.js');
 const { progressOf, trailKey, unlockedOf } = await import('../js/state.js');
 const last = officialTrailEntries.length - 1;
 const finished = (...indices) => ({ bestTimes: Object.fromEntries(indices.map(index => [trailKey(officialTrailEntries[index]), 10])) });
@@ -71,7 +71,7 @@ delete globalThis.location;
 
 // --- Gear in the Garage ----------------------------------------------------------
 
-const { lookItem } = await import('../js/cosmetics.js');
+const { lookItem, newlyUnlockedItems, ownsWith } = await import('../js/cosmetics.js');
 const { lookItemProgress, markGearSeen, unseenGear } = await import('../js/state.js');
 const rider = (save = {}) => ({ playerId: 'rider-1', ...finished(), achievements: {}, stats: {}, ...save });
 const gearProgress = (slot, id, save) => lookItemProgress(lookItem(slot, id), progressOf(rider(save)));
@@ -96,6 +96,20 @@ const whiteout = officialTrailEntries.find(entry => entry.id === 'official:white
 assert.equal(snowGolds(whiteout, whiteout.trail.medals.gold), 1, 'gold in the snow counts');
 assert.equal(snowGolds(whiteout, whiteout.trail.medals.gold + 1), 0, 'silver does not');
 assert.equal(snowGolds(officialTrailEntries[0], 1), 0, 'nor does gold in the sun');
+
+// Total Eclipse takes gold on The Bonny Tyler, and an edit to the trail doesn't take it back.
+const bonny = bonusTrailEntries.find(entry => entry.id === 'bonus:the-bonny-tyler');
+const winsCurls = (key, seconds) => ownsWith(progressOf(rider({ bestTimes: { [key]: seconds } })))('hair', 'big-curls');
+assert.ok(winsCurls(trailKey(bonny), bonny.trail.medals.gold), 'gold wins the curls');
+assert.ok(!winsCurls(trailKey(bonny), bonny.trail.medals.gold + 1), 'silver does not');
+assert.ok(winsCurls(bonny.id + '@0ld', bonny.trail.medals.gold), 'gold from before an edit still does');
+// Improving a time to gold is news: the progress from before the run must not see it.
+{
+  const save = rider({ bestTimes: { [trailKey(bonny)]: bonny.trail.medals.gold + 1 } });
+  const before = progressOf(save);
+  save.bestTimes[trailKey(bonny)] = bonny.trail.medals.gold;
+  assert.ok(newlyUnlockedItems(before, progressOf(save)).some(item => item.id === 'big-curls'), 'a silver improved to gold announces the curls');
+}
 
 // The Garage fills up with the career: a cup per gold achievement, Coda once petted.
 const { garageRoom } = await import('../js/state.js');

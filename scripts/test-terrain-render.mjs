@@ -185,6 +185,25 @@ const pixelAt = (raster, left, top, x, y) => {
   check('copper matches across chunk edges', matches(left, 0) && matches(right, 64));
 }
 
+// 3e. Sandstone and glazed tiles are laid in courses: mortar between them, each
+// course shifted half a block, and they continue across chunk edges.
+for (const [name, width, height] of [['sandstone', 26, 12], ['glazed', 12, 6]]) {
+  const compiled = terrainGeometry(normalizeTrail(blockTrail([rectangle(0, 300, 800, 700, name)])));
+  const whole = rasterizeTerrainChunk(compiled, 256, 320, 128, 128);
+  const material = terrainMaterials[name];
+  const mortar = compositeColor(material.detail, material.fill).join(',');
+  const colorAt = (column, row) => whole.data.slice((row * 128 + column) * 4, (row * 128 + column) * 4 + 3).join(',');
+  const rows = Array.from({ length: 128 }, (_, row) => row).filter(row => colorAt(40, row) === mortar && colorAt(41, row) === mortar);
+  check(`${name} lies in level courses`, rows.length >= 8 && rows.every((row, index) => !index || row - rows[index - 1] === height), `(${rows})`);
+  const joints = row => Array.from({ length: 128 }, (_, column) => column).filter(column => colorAt(column, row) === mortar);
+  const upper = joints(rows[3] + 3), lower = joints(rows[4] + 3);
+  check(`${name} shifts each course half a block`, upper.length >= 4 && lower.length >= 4
+    && Math.abs(upper[1] - lower[1]) === width / 2, `(${upper} | ${lower})`);
+  const top = rasterizeTerrainChunk(compiled, 256, 320, 128, 64);
+  const bottom = rasterizeTerrainChunk(compiled, 256, 448, 128, 64);
+  check(`${name} matches across chunk edges`, [...top.data, ...bottom.data].every((value, index) => value === whole.data[index]));
+}
+
 // 4. Where two blocks overlap, the later block's material shows.
 {
   const compiled = terrainGeometry(normalizeTrail(blockTrail([

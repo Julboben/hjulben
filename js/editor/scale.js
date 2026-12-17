@@ -207,6 +207,9 @@ export function updateScale(point, { alt = false, shift = false, snap = false } 
     const [x, width] = scaleSpan(body.x, body.width, px, sx, WATER_SIZE.minWidth, hx, alt);
     const [y, depth] = scaleSpan(body.y, body.depth, py, sy, WATER_SIZE.minDepth, hy, alt);
     waters()[index] = { ...waters()[index], x, y, width, depth };
+    // What spills over the front keeps its share of it.
+    if (body.spill)
+      waters()[index].spill = { ...body.spill, width: body.spill.width * (width / body.width) };
   });
   // A guide for each side that lined up with something and is still on it,
   // which a side held to the other's proportions or a smallest size is not.

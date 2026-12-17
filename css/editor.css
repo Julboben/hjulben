@@ -126,10 +126,8 @@ button:hover, .back-game:hover { background: var(--color-surface-hover); }
 .tool-menu-rule { height: 1px; margin: 4px 6px; background: var(--color-border); }
 .tool-hint { margin: 0 0 10px; color: var(--color-text-soft); font-size: var(--text-xs); line-height: 1.5; }
 .side-panel label { margin-bottom: 10px; display: grid; gap: 5px; color: var(--color-text-muted); font-size: var(--text-xs); font-weight: var(--weight-heavy); letter-spacing: .5px; }
-.side-panel label.checkbox-row { grid-template-columns: 1fr auto; align-items: center; }
 .side-panel input, .side-panel select, .side-panel textarea { width: 100%; }
 .side-panel textarea { padding: 6px; resize: vertical; font-size: var(--text-md); font-weight: var(--weight-regular); letter-spacing: 0; }
-.side-panel input[type="checkbox"] { width: auto; min-height: 0; }
 .side-panel fieldset { margin: 15px 0 0; padding: 13px; border: 1px solid var(--color-border); }
 .side-panel fieldset.field-group { min-width: 0; margin: 0; padding: 0; border: 0; }
 /* A read-only trail's fields can be read but not changed. */
@@ -213,9 +211,13 @@ fieldset:disabled :is(input, select, textarea, button) { opacity: .55; cursor: n
 /* Two short fields that belong together, such as X and Y, share a line. */
 .inspector .field-pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6px; }
 .inspector .field-pair > label { min-width: 0; }
+.inspector fieldset label.checkbox-row { grid-template-columns: 1fr auto; align-items: center; }
+.inspector fieldset input[type="checkbox"] { width: auto; min-height: 0; }
 .inspector fieldset { margin: 15px 0 0; padding: 13px; border: 1px solid var(--color-border); }
 .inspector legend { padding: 0 5px; }
 input[type="range"] { padding: 0; accent-color: var(--color-accent); }
+/* Its last row brings its own margin, and DELETE follows right under it. */
+#selection-water-falls { margin-bottom: 13px; padding-bottom: 3px; }
 .range-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .range-head output { display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); font-variant-numeric: tabular-nums; }
 /* A readout's icon follows its text, centred on the line. It hangs over the

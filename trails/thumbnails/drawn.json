@@ -98,7 +98,11 @@
     },
     "official:out-and-back": {
       "file": "thumbnails/official/out-and-back-0e3e7e34.webp",
-      "from": "8408aee0aa3a39aee4e68d1322d7dc13499a514782f219127f18083541883db5"
+      "from": "2abeaf975f2fb85f1e3537f052481298fb6469a464dc4e903bf242d811427bbe"
+    },
+    "official:hanging-gardens": {
+      "file": "thumbnails/official/hanging-gardens-cfc286ee.webp",
+      "from": "890dbb4f9feb93c4ba37ea26983bdbfed01f5fb18b79bb103c0dac158893b542"
     },
     "official:low-bridge": {
       "file": "thumbnails/official/low-bridge-034917c3.webp",
@@ -122,7 +126,7 @@
     },
     "official:underground-spirals": {
       "file": "thumbnails/official/underground-spirals-c0076511.webp",
-      "from": "614cb1f8b283388f9afb64f5c6145a13baf4c30183ac5733ac3ee5fe686eb63e"
+      "from": "e9cc917d0aff2f85440e3a78fc2be70e4c8af04020e48ceca85aa7af4bbe2bab"
     },
     "official:kerbside": {
       "file": "thumbnails/official/kerbside-ff9d1ec4.webp",
@@ -150,7 +154,7 @@
     },
     "official:copenhagen-rooftops": {
       "file": "thumbnails/official/copenhagen-rooftops-f82eae36.webp",
-      "from": "d020600d2ee5ae31b8a8f1c78962f4b5fc5280d3de95b0b868d21ec7e9c85fca"
+      "from": "a084b72e82379ad5ca7e42c88659cbef7f86193c47c61293ddd5091d0c3dffef"
     },
     "official:sandcastle": {
       "file": "thumbnails/official/sandcastle-a34940f1.webp",
@@ -182,11 +186,11 @@
     },
     "bonus:the-bonny-tyler": {
       "file": "thumbnails/bonus/the-bonny-tyler-64cc0802.webp",
-      "from": "8213083ed5a5e2310b3e43c58338f271bc0913dc6072acf63204eafb53c34650"
+      "from": "49416e6c79c94a6cbd3726ddd7b1c67c7d1f2c777a58511f20ab5f8b3d01bb67"
     },
     "bonus:the-mining-cave": {
       "file": "thumbnails/bonus/the-mining-cave-7f8326e5.webp",
-      "from": "875f7a79b14f15942a4cb3f18d674ab354655d0393b1be3f4167d7be053d23df"
+      "from": "8cbc6a8825f42efd3929b49616c492591c20f4baf6129b38487b6f18ebbc2fa7"
     },
     "bonus:proving-ground-i": {
       "file": "thumbnails/bonus/proving-ground-i-e8e720d5.webp",

@@ -43,6 +43,12 @@ export const terrainMaterials = {
     spray: ['#75736d','#9a978e','#bfbbb0'],
     roost: HARD_ROOST
   },
+  sandstone: {
+    fill: '#e3c799', layers: ['#f3dfb8', '#c8a673'], detail: '#8f6d4399', pattern: 'blocks',
+    edge: '#76583a', surface: '#f0dcb2', vegetation: null,
+    spray: ['#b8935f','#d6b685','#f0dcb2'],
+    roost: HARD_ROOST
+  },
   snow: {
     fill: '#aebbc0', layers: ['#cbd5d6', '#929fa5'], detail: '#74838a55',
     edge: '#687a7e', surface: '#eef3ed', vegetation: null,
@@ -54,6 +60,12 @@ export const terrainMaterials = {
     fill: '#8d493d', layers: ['#a65a49', '#71392f'], detail: '#492b29aa', pattern: 'brick',
     edge: '#433534', surface: '#bd7961', vegetation: null,
     spray: ['#754239','#9a5748','#bd7961'],
+    roost: HARD_ROOST
+  },
+  glazed: {
+    fill: '#3c80e0', layers: ['#72b0f5', '#2c62b4'], detail: '#1c3f80bb', pattern: 'tiles',
+    edge: '#1a2f57', surface: '#dca945', vegetation: null,
+    spray: ['#2c62b4','#3c80e0','#72b0f5'],
     roost: HARD_ROOST
   },
   wood: {

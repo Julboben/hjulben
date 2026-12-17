@@ -22,7 +22,7 @@ Create new trails as a single JSON file each, following the format below.
 4. `trails/custom/README.md`: Where custom trail files go and how they are loaded
 5. `trails/official/01-the-orchard.json`: Example trail: easy
 6. `trails/official/17-kicker-canyon.json`: Example trail: medium
-7. `trails/official/40-long-way-up.json`: Example trail: advanced
+7. `trails/official/41-long-way-up.json`: Example trail: advanced
 8. `trails/bonus/01-the-bonny-tyler.json`: Example trail: hard
 
 ---
@@ -241,8 +241,10 @@ Each block sets its own material with its `material` property. Available presets
 | `sand`   | Pale warm sand, bare by default          |
 | `concrete` | Grey, hard terrain                     |
 | `stone`  | Cobbled stone wall with a pale capstone edge |
+| `sandstone` | Large cut blocks of warm sandstone, for temples and terraces |
 | `snow`   | Pale surface and cool subsurface         |
 | `brick`  | Brick pattern with a green rideable edge |
+| `glazed` | Small glossy blue tiles with a gold edge, for gates and palaces |
 | `wood`   | Staggered wooden planks with grain and knots |
 | `copper` | Weathered green sheet metal with upright seams, for roofs and pipes |
 | `glass`  | See-through panes that let light in; can break |
@@ -305,7 +307,7 @@ props: [
 ];
 ```
 
-Available prop types are `tree`, `pine`, `sapling`, `pine-small`, `bush`, `fence`, `rock`, `boulder`, `pebbles`, `flowers`, `stump`, `cactus`, `cactus-small`, the desert props `palm`, `palm-small`, `skull`, `tumbleweed`, `car-wreck`, `water-tower`, `windmill`, `heat-haze`, `vulture`, `scrub`, `scrub-dry`, `dead-tree`, `agave`, `agave-bloom`, `prickly-pear` and `lizard`, the coast props `shells`, `driftwood`, `crab`, `bunting`, `shipwreck`, `pail`, `pennant`, `shell-decor`, `beach-ball`, `parasol`, `parasol-blue`, `parasol-yellow`, `bathing-hut`, `bathing-hut-blue`, `bathing-hut-yellow`, `lobster-pots` and `lyme-grass`, the mountain props `cairn`, `ski-lift`, `icicles`, `snow-pine`, `snow-pine-small`, `snow-rock`, `snow-crag`, `snowdrift`, `snowdrift-small`, `bent-tree`, `piste-pole`, `goat`, `hut` and `snowman`, `crystal`, `sign`, `smoke`, the woodland props `birch`, `fern`, `toadstools`, `fallen-log`, `log-pile`, `deer`, `squirrel`, `tent`, `fireplace` and `grass`, `corgi` (Coda), `rabbit`, the birds `flock`, `geese`, `gull`, `pigeon`, `crow` and `heron`, the farm animals `cow`, `cow-black`, `sheep` and `lamb`, the wall props `vines`, `roots`, `moss` and `ivy`, the farm props `crates`, `apple` (a small decorative apple to hang in trees or fill crates and the wheelbarrow; it is not collected), `ladder`, `wheelbarrow`, `scarecrow`, `beehive` and `tyre`, the street props `cone`, `barrier`, `dumpster`, `lamp`, `bird`, `bench` (a Copenhagen bench), `christiania-bike`, `traffic-light`, `bus-stop`, `cafe-table` and `cat`, the rooftop props `chimney`, `chimney-small`, `roof-fan`, `air-conditioner`, `vent-pipes`, `aerial` and `satellite-dish`, the graffiti `graffiti`, `graffiti-hjul`, `graffiti-kbh`, `graffiti-apple`, `graffiti-wheelie` and `graffiti-coda`, the building-site props `crane` and `scaffolding`, the cave props `hanging-roots`, `stalactites`, `long-stalactites`, `glow-worms`, `amber-crystal`, `goblins-gold`, `light-shaft`, `stalagmites`, `rock-column`, `rubble`, `gold-vein`, `mine-lamp`, `barrel`, `barrels`, `winch`, `drip`, `lantern`, `bats`, `mushrooms`, `minecart`, `beams`, `pickaxe`, `shovel` and `bucket`, the water props `lily`, `reeds`, `seaweed`, `fish`, `duck`, `frog`, `boat`, `bubbles`, `dragonfly`, `mooring-posts`, `buoy` and `buoy-green`, the waterside props `bulrushes`, `bulrushes-small`, `fishing-rod` and `upturned-boat`, the trials-event props `tyre-wall`, `hay-bales`, `course-tape`, `banner`, `spectators`, `pit-board`, `petrol-can`, `marshal-start`, `marshal-finish` and `camera-tower`, the trail hints `warning-triangle`, `warning-bang`, `warning-skull`, `arrow-sign` and `halfway-flag`, the prison props `prison-fence`, `watchtower`, `jail-cell`, `escape-tunnel`, `ball-and-chain`, `wanted-poster` and `tally-marks`, the spider props `spiderweb`, `cobweb`, `spider` and `cocoon`, the dungeon props `dungeon-bars`, `portcullis`, `torch`, `hanging-chains`, `gibbet` and `skeleton`, the Danish props `flagpole` (Dannebrog), `mill` (a windmill), `farmhouse`, `mailbox`, `stall` (a self-serve roadside stall) and `wind-turbine`, `graffiti`, and the sprayed tutorial drawings `tutorial-gas`, `tutorial-brake`, `tutorial-lean`, `tutorial-lean-forward`, `tutorial-rotate`, `tutorial-flip`, `tutorial-light`, `tutorial-restart` and `tutorial-ledge`. `y: null` anchors a prop to the topmost surface at `x`; a numeric `y` places its ground/contact origin explicitly. `layer` may be `back` or `front`: `back`-layer props are drawn behind the terrain as well as the gameplay, while `front`-layer props are drawn in front of the gameplay.
+Available prop types are `tree`, `pine`, `sapling`, `pine-small`, `bush`, `fence`, `rock`, `boulder`, `pebbles`, `flowers`, `stump`, `cactus`, `cactus-small`, the desert props `palm`, `palm-small`, `skull`, `tumbleweed`, `car-wreck`, `water-tower`, `windmill`, `heat-haze`, `vulture`, `scrub`, `scrub-dry`, `dead-tree`, `agave`, `agave-bloom`, `prickly-pear` and `lizard`, the coast props `shells`, `driftwood`, `crab`, `bunting`, `shipwreck`, `pail`, `pennant`, `shell-decor`, `beach-ball`, `parasol`, `parasol-blue`, `parasol-yellow`, `bathing-hut`, `bathing-hut-blue`, `bathing-hut-yellow`, `lobster-pots` and `lyme-grass`, the mountain props `cairn`, `ski-lift`, `icicles`, `snow-pine`, `snow-pine-small`, `snow-rock`, `snow-crag`, `snowdrift`, `snowdrift-small`, `bent-tree`, `piste-pole`, `goat`, `hut` and `snowman`, `crystal`, `sign`, `smoke`, the woodland props `birch`, `fern`, `toadstools`, `fallen-log`, `log-pile`, `deer`, `squirrel`, `tent`, `fireplace` and `grass`, `corgi` (Coda), `rabbit`, the birds `flock`, `geese`, `gull`, `pigeon`, `crow` and `heron`, the farm animals `cow`, `cow-black`, `sheep` and `lamb`, the wall props `vines`, `roots`, `moss` and `ivy`, the farm props `crates`, `apple` (a small decorative apple to hang in trees or fill crates and the wheelbarrow; it is not collected), `ladder`, `wheelbarrow`, `scarecrow`, `beehive` and `tyre`, the street props `cone`, `barrier`, `dumpster`, `lamp`, `bird`, `bench` (a Copenhagen bench), `christiania-bike`, `traffic-light`, `bus-stop`, `cafe-table`, `hot-dog-cart` (a pølsevogn), `clothesline-wall`, `neon-wheel`, `neon-apple`, `neon-bar` and `cat`, the rooftop props `chimney`, `chimney-small`, `roof-fan`, `air-conditioner`, `vent-pipes`, `aerial` and `satellite-dish`, the graffiti `graffiti`, `graffiti-hjul`, `graffiti-kbh`, `graffiti-apple`, `graffiti-wheelie` and `graffiti-coda`, the building-site props `crane` and `scaffolding`, the cave props `hanging-roots`, `stalactites`, `long-stalactites`, `glow-worms`, `amber-crystal`, `goblins-gold`, `light-shaft`, `stalagmites`, `rock-column`, `rubble`, `gold-vein`, `mine-lamp`, `barrel`, `barrels`, `winch`, `drip`, `lantern`, `bats`, `mushrooms`, `minecart`, `beams`, `pickaxe`, `shovel` and `bucket`, the water props `lily`, `reeds`, `seaweed`, `fish`, `duck`, `frog`, `boat`, `bubbles`, `dragonfly`, `mooring-posts`, `buoy` and `buoy-green`, the waterside props `bulrushes`, `bulrushes-small`, `fishing-rod` and `upturned-boat`, the trials-event props `tyre-wall`, `hay-bales`, `course-tape`, `banner`, `spectators`, `pit-board`, `petrol-can`, `marshal-start`, `marshal-finish` and `camera-tower`, the trail hints `warning-triangle`, `warning-bang`, `warning-skull`, `arrow-sign` and `halfway-flag`, the prison props `prison-fence`, `watchtower`, `jail-cell`, `escape-tunnel`, `ball-and-chain`, `wanted-poster` and `tally-marks`, the spider props `spiderweb`, `cobweb`, `spider` and `cocoon`, the dungeon props `dungeon-bars`, `portcullis`, `torch`, `hanging-chains`, `gibbet` and `skeleton`, the Danish props `flagpole` (Dannebrog), `mill` (a windmill), `farmhouse`, `mailbox`, `stall` (a self-serve roadside stall) and `wind-turbine`, `graffiti`, the palace-garden props `hanging-flowers`, `hanging-flowers-purple`, `hanging-flowers-white`, `cypress`, `cypress-small`, `column`, `rosette` and `wall-torch`, `clothesline`, the potted plants `pot-lemon`, `pot-box` and `pot-geranium`, the low mountain plants `heather` and `alpine-flowers`, the insects `butterflies` and `fireflies`, and the sprayed tutorial drawings `tutorial-gas`, `tutorial-brake`, `tutorial-lean`, `tutorial-lean-forward`, `tutorial-rotate`, `tutorial-flip`, `tutorial-light`, `tutorial-restart` and `tutorial-ledge`. `y: null` anchors a prop to the topmost surface at `x`; a numeric `y` places its ground/contact origin explicitly. `layer` may be `back` or `front`: `back`-layer props are drawn behind the terrain as well as the gameplay, while `front`-layer props are drawn in front of the gameplay.
 
 Dress nature generously and set pieces sparingly. Trees, bushes, grass, flowers and rocks can fill a trail as much as the setting calls for, so it doesn't look bare, as long as they stay clear of the riding line. Pick only a few landmarks and characters (`farmhouse`, `mill`, `wind-turbine`, `flagpole`, `hut`, `scarecrow` and the like) to make the trail its own; each belongs to one trail, or a few at most. Coda (`corgi`) is an easter egg who already has his trail. See rules 10 and 11 in `TRAILS_GUIDE.md`.
 
@@ -361,7 +363,27 @@ water: [
 - Riding or falling in splashes, and moving through water leaves a wake. Going into deep water lets go of bubbles, more the harder it hits: a rush off the rider, then a thinning trail, and burps from the sinking bike for a few seconds.
 - The surface is drawn with waves from the trail's `wind`, as big as the stretch of open water allows: a pond only ripples, while a wide lake or a sea gets swell, with whitecaps in a gale. Shallow water stays low, and the water lies still against its banks. The bike, the rider, splashes and rain send ripples along it that bounce off the banks. All of this is drawn only: the bike and rider always meet a flat surface at the body's `y`, so tall waves on a sea are scenery rather than something to ride.
 
-Use the editor's **Water** tool (`W`): drag a rectangle. Drag a body by the middle of its surface, or click open water to select it. The inspector edits width (keeping the body centred) and depth (keeping the surface), and says whether the body is a ford or deep. The editor warns when water covers the start, or lies entirely inside terrain.
+### Waterfalls
+
+Water stays in its rectangle unless you tell it to pour: over its left side, its right side or down its front. Falling water is only drawn: it soaks the rider, throws spray and can be heard close by, but never pushes the bike, and none of the settings below change the trail's hash.
+
+- **Over a side:** `pourLeft: true` and `pourRight: true` make the water pour over that end and fall to the first ground or water below, at least `16` units down. Let the rectangle reach exactly to the edge of the ledge that holds it, with open water at the surface there: terrain or other water beyond the end holds it in, though not a back wall. An end held in by a pane of glass starts to pour when the glass breaks. Validation warns when the drop is too small or there is nothing to land on.
+- **Down the front:** `spill: { width: 80, position: 50 }` makes the water pour over the front of the pool in a curtain `width` wide (at least `8`). `position` is where along the front: `0` at the left end, `50` in the middle (the default) and `100` at the right end. It runs down the front of the ground that holds the pool and on to the first ground or water below that, behind the rider, so it can fall across the route without hiding them. The ground under the pool has to end somewhere below, as a terrace, a bridge or an aqueduct does, or there is nowhere for it to land; validation warns about that.
+- **Flowing on:** water stops where it first lands unless the pool has `flowsOn: true`. Then it finds its own way down from there. On a slope it runs downhill in a thin stream, into a pool or over an edge. On level ground it spreads into a puddle, and in a dip it gathers, and from there it pours on over the front if that is a deck, up to `80` thick; thicker ground keeps it. It stops for good in the first pool it reaches, which pours on only if it is set to itself. The streams and puddles are only drawn as well. Widen a pool's own fall to match the water that comes into it.
+
+```js
+water: [
+  // A basin on a terrace, spilling down its front into the pool below.
+  { x: 600, y: 97, width: 150, depth: 10, spill: { width: 70, position: 50 } },
+  { x: 560, y: 320, width: 300, depth: 36 },
+  // A trough that runs off its right end, over the edge of the ledge under it.
+  { x: 900, y: 120, width: 200, depth: 12, pourRight: true }
+]
+```
+
+A shallow basin sunk into a ledge, about `10` deep with sloping ends, is enough to feed a fall, and the bike rides through it easily. Stack them, each spilling into the next, for a cascade.
+
+Use the editor's **Water** tool (`W`): drag a rectangle. Drag a body by the middle of its surface, or click open water to select it. The inspector edits width (keeping the body centred) and depth (keeping the surface), and says whether the body is a ford or deep. Under **Waterfalls** a checkbox each makes it pour over the left side, the right side and down the front. A side that is set to pour says how far it falls, or why it doesn't; the front has a width and a slider for its position. **Keep flowing where it lands** sets `flowsOn`, and says where the water ends up. Clicking a waterfall selects the water it comes from. The editor warns when water covers the start, or lies entirely inside terrain.
 
 Trails without water may leave the field out. Water is part of the trail hash only when a trail has some.
 
@@ -388,7 +410,7 @@ weather: {
 - `rain`: how much rain falls: the number of drops, the screen tint, and the ambient rain volume. Low values are just a few drops; from about `0.6` it builds to a downpour at `1`. The wind sets its slant: straight down in a calm, about 10° at `wind: 0.25`, 45° at `0.6`, and driven nearly flat (about 72°) at `1`. Drops land on the first terrain or water they reach, splashing on the ground and rippling on water, so caves and overhangs stay dry.
 - `snow`: how much snow falls. Low values are a few drifting flakes; from about `0.6` it builds to a blizzard at `1`. Flakes are light, so the wind drives them flatter than rain: a breeze tilts them a little, `wind: 0.5` about 50°, and a gale drives them nearly sideways (about 77°). Flakes sway as they fall, are nearer or further away, and settle briefly on the first terrain they reach; on water they melt. Caves and overhangs stay clear. Pair it with `clouds` for a grey winter sky, and with `wind` for a whiteout. Rain and snow can fall together for sleet, both blown by the same wind.
 - `lightning`: strike frequency, flash strength, and thunder strength. Thunder follows the flash after a delay that grows with distance and comes from its side of the view: a close strike tears and bangs before rolling, a distant one is a long, muffled rumble.
-- `wind`: how hard the wind blows, from still air at `0` to a gale at `1`. It sets the slant of rain and snow and moves every prop that stirs in the wind: flags (the `flagpole` and the `halfway-flag` droop in still air and stream straight out in a gale), the `course-tape`, chimney and fire smoke, the fire's flames and sparks, `grass`, `flowers`, `fern`, `reeds`, `ivy`, `vines`, the `ski-lift` chair, a `banner`'s cloth, the little flags of `bunting`, a `pennant`, the snow streaming off a `snowdrift`, the load on a `crane`'s cable, the `scarecrow`'s straw, a `tent`'s loose door flaps, how fast a `windmill` turns and a `tumbleweed` rolls, and, more gently, cobwebs, cocoons, spiderwebs, hanging chains and a `lantern` on its chain. Trees bend in it: the crowns of the `tree`, `birch`, `sapling`, `pine`, `pine-small`, `snow-pine` and `snow-pine-small` lean and sway downwind, with gusts passing through a stand one tree after another, and a `bush` stirs half as much. In a light breeze only the treetops tip now and then; in a gale they lean and sway by up to two art pixels. The fronds of a `palm` or `palm-small` each flutter in their own time and lean further downwind as the wind rises, until a gale streams the whole crown out one way. Above about `0.25` the gusts also show as pale swirls of air blowing through the trail, more and faster as the wind rises. Most skim the ground and follow it over hills; the rest fly high. They only blow through open air, never through the terrain, a cave or the space under an overhang, the same places rain and snow can't reach. They are fewer and fainter in rain, which already shows the wind, and broken into whirling flakes in snow. With reduced motion the trees hold still and there are no swirls. It also sets the wind's sound. A light breeze (up to about `0.2`) is near silent; a strong wind roars, and whistles as it nears a gale.
+- `wind`: how hard the wind blows, from still air at `0` to a gale at `1`. It sets the slant of rain and snow and moves every prop that stirs in the wind: flags (the `flagpole` and the `halfway-flag` droop in still air and stream straight out in a gale), the `course-tape`, chimney and fire smoke, the fire's flames and sparks, `grass`, `flowers`, `fern`, `reeds`, `ivy`, `vines`, hanging flowers, the `ski-lift` chair, a `banner`'s cloth, the little flags of `bunting`, the washing on a `clothesline` or `clothesline-wall`, a `pennant`, the snow streaming off a `snowdrift`, the load on a `crane`'s cable, the `scarecrow`'s straw, a `tent`'s loose door flaps, how fast a `windmill` turns and a `tumbleweed` rolls, and, more gently, cobwebs, cocoons, spiderwebs, hanging chains and a `lantern` on its chain. Trees bend in it: the crowns of the `tree`, `birch`, `cypress`, `cypress-small`, `sapling`, `pine`, `pine-small`, `snow-pine` and `snow-pine-small` lean and sway downwind, with gusts passing through a stand one tree after another, and a `bush` stirs half as much. In a light breeze only the treetops tip now and then; in a gale they lean and sway by up to two art pixels. The fronds of a `palm` or `palm-small` each flutter in their own time and lean further downwind as the wind rises, until a gale streams the whole crown out one way. Above about `0.25` the gusts also show as pale swirls of air blowing through the trail, more and faster as the wind rises. Most skim the ground and follow it over hills; the rest fly high. They only blow through open air, never through the terrain, a cave or the space under an overhang, the same places rain and snow can't reach. They are fewer and fainter in rain, which already shows the wind, and broken into whirling flakes in snow. With reduced motion the trees hold still and there are no swirls. It also sets the wind's sound. A light breeze (up to about `0.2`) is near silent; a strong wind roars, and whistles as it nears a gale.
 - `windDirection`: which way the wind blows, `'left'` or `'right'`. Everything blows the same way, flipped props included: flipping a crane or a ski lift only mirrors its art.
 
 The defaults, which a new trail starts with, are a sunny day with some glare, a few clouds and a light breeze blowing left: `sun: 0.65`, `clouds: 0.2`, `wind: 0.25`, `windDirection: 'left'` and everything else `0`. Any setting may be omitted and takes its default, but trails should spell out all of them, as the editor does. Unknown settings are dropped. Weather is decoration only: it never changes the ride, and it is not part of the trail hash.
@@ -417,7 +439,7 @@ Both are optional, and each is independent of the other.
 
 So `5` is halfway from night to dawn, `8` and `9` warm into noon, `17` and `18` turn golden, and at `21` the moon rises. The classic times are `7` (morning), `12` (noon), `19` (evening) and `0` (night), the editor's help points. From about dusk until after dawn (`18` to `6`), the finish, the city windows, lamps and crane lights are lit. The *Night Rider* and *Night Owl* achievements count `21` to `4` as night.
 
-Lighting comes from the terrain and its back walls (see below). Air open to the sky, above the terrain or with no back wall behind it, gets the time of day's light, which fades in through cave mouths and in from the edges of back walls, so a cave closed off by a back wall is dark at any time of day. Air in front of a back wall that sees enough of the sky, such as under a wide overhang, stays lit, with only a soft shade right beneath it. Rock takes the light at its surface and darkens with depth: hardly at all at noon, a little in the morning, more in the evening, and quickly at night. Thin slits under ledges, and small sealed hollows in front of a back wall, are lit like the rock around them. Lanterns, glowing mushrooms, glow-worms, blue and amber crystals, goblin's gold, light shafts, mine lamps, traffic lights, lamps, bus stops and crane lights and the bike's headlight and tail light cast light of their own, which only reaches the surface of the rock. Apples, spikes and the finish get no light of their own, so in the dark they are only seen where some light reaches them; it is up to the trail to light what the rider should see. Rain softens the light, and lightning lights up the whole scene.
+Lighting comes from the terrain and its back walls (see below). Air open to the sky, above the terrain or with no back wall behind it, gets the time of day's light, which fades in through cave mouths and in from the edges of back walls, so a cave closed off by a back wall is dark at any time of day. Air in front of a back wall that sees enough of the sky, such as under a wide overhang, stays lit, with only a soft shade right beneath it. Rock takes the light at its surface and darkens with depth: hardly at all at noon, a little in the morning, more in the evening, and quickly at night. Thin slits under ledges, and small sealed hollows in front of a back wall, are lit like the rock around them. Lanterns, glowing mushrooms, glow-worms, blue and amber crystals, goblin's gold, light shafts, mine lamps, traffic lights, lamps, bus stops, hot dog carts, neon signs and crane lights and the bike's headlight and tail light cast light of their own, which only reaches the surface of the rock. Apples, spikes and the finish get no light of their own, so in the dark they are only seen where some light reaches them; it is up to the trail to light what the rider should see. Rain softens the light, and lightning lights up the whole scene.
 
 `backdrop` picks the shapes of the two parallax layers behind the terrain. Valid values are `hills`, `mountains`, `forest`, `desert`, `city` and `coast`; anything else, or no value, means `hills`, and `hills` is not stored. `coast` is for tropical islands: the open sea out to a level horizon with an island on it now and then, and a beach with palms on a low green bank in front.
 
@@ -429,7 +451,7 @@ Props sit under `props`, alongside the `terrainBlocks` terrain.
 
 A prop that faces a way may carry `flip: true`, which mirrors it left to right, so it faces left. It is omitted when the prop is not flipped. Those props are the animals (`fish`, `duck`, `frog`, `dragonfly`, `squirrel`, `corgi`, `rabbit`, `cat`, `deer`, `goat`, `cow`, `cow-black`, `sheep`, `lamb`, `lizard`, `bird`, `gull`, `pigeon`, `crow`, `heron` and `vulture`), the figures (`scarecrow`, `snowman`, `skeleton`, `spectators`, `marshal-start`, `marshal-finish` and `camera-tower`), the vehicles (`boat`, `upturned-boat`, `wheelbarrow`, `car-wreck`, `shipwreck`, `christiania-bike` and `crane`), the `ski-lift`, the `ladder`, the `fishing-rod`, the `pickaxe`, the `arrow-sign`, the `winch` and the `bent-tree`. Every other prop is lit from the right like the terrain, so mirrored it would be lit from the left; `flip` on one of them is dropped when the trail is loaded.
 
-A prop may also carry `rotation`, in degrees clockwise about its anchor, from -180 to 180 (other values wrap into that range, and it is rounded to 0.1°). It is omitted when the prop is not rotated. Unrotated props tilt with the slope they stand on and sink a little into it; a rotated prop does neither, so its `rotation` is its whole angle. It turns after any `flip`. The wall props `vines` and `roots` still find their wall and then turn about their anchor, and `graffiti` and a `gold-vein` turn about their anchor before they are clipped to the rock. Props that move about, hang from a ceiling, spread along the rock or sit in water ignore it: `moss`, `goblins-gold`, `tumbleweed`, `heat-haze`, `vulture`, `ski-lift`, `squirrel`, `corgi`, `rabbit`, `cat`, `deer`, `goat`, `cow`, `cow-black`, `sheep`, `lamb`, `lizard`, `crab`, `beach-ball`, `bird`, `gull`, `pigeon`, `crow`, `heron`, `flock`, `geese`, `fishing-rod`, `hanging-roots`, `stalactites`, `long-stalactites`, `glow-worms`, `light-shaft`, `drip`, `icicles`, `lantern`, `bats`, `minecart`, `beams`, `stalagmites`, `rock-column`, `rubble`, `mine-lamp`, `lily`, `reeds`, `seaweed`, `fish`, `duck`, `mooring-posts`, `buoy` and `buoy-green`. Rotation is decoration only and does not change the trail's hash.
+A prop may also carry `rotation`, in degrees clockwise about its anchor, from -180 to 180 (other values wrap into that range, and it is rounded to 0.1°). It is omitted when the prop is not rotated. Unrotated props tilt with the slope they stand on and sink a little into it; a rotated prop does neither, so its `rotation` is its whole angle. It turns after any `flip`. The wall props `vines` and `roots` still find their wall and then turn about their anchor, and `graffiti`, a `gold-vein` and a `rosette` turn about their anchor before they are clipped to the rock. Props that move about, hang from a ceiling, spread along the rock or sit in water ignore it: `moss`, `goblins-gold`, `tumbleweed`, `heat-haze`, `vulture`, `ski-lift`, `squirrel`, `corgi`, `rabbit`, `cat`, `deer`, `goat`, `cow`, `cow-black`, `sheep`, `lamb`, `lizard`, `crab`, `beach-ball`, `bird`, `gull`, `pigeon`, `crow`, `heron`, `flock`, `geese`, `fishing-rod`, `hanging-roots`, `stalactites`, `long-stalactites`, `glow-worms`, `light-shaft`, `drip`, `icicles`, `lantern`, `bats`, `minecart`, `beams`, `stalagmites`, `rock-column`, `column`, `rubble`, `mine-lamp`, `wall-torch`, `hanging-flowers`, `hanging-flowers-purple`, `hanging-flowers-white`, `clothesline`, `clothesline-wall`, `neon-wheel`, `neon-apple`, `neon-bar`, `heather`, `alpine-flowers`, `butterflies`, `fireflies`, `lily`, `reeds`, `seaweed`, `fish`, `duck`, `mooring-posts`, `buoy` and `buoy-green`. Rotation is decoration only and does not change the trail's hash.
 
 ```js
 { x: 640, y: 300, type: "rock", layer: "front", rotation: 30 }
@@ -476,6 +498,10 @@ The street and building-site props are decoration too. A `lamp` comes on from du
 
 More props fill the city's streets and roofs. A `traffic-light` (about 120 tall) changes from red to red and yellow, green and yellow, each at its own point in the cycle by its `x`, and its lamps glow after dark; the small signal under it is the bicycles'. It is scenery, not an instruction: nothing happens to a rider who crosses on red. A `bus-stop` is a glass shelter with a bench, and its sign stands to the left of it, about 180 units in all; its poster is lit from behind after dark. A `cafe-table` is a table and two chairs under a parasol about 100 wide, whose hem flutters downwind. A `chimney` has three clay pots and a `chimney-small` one; both stand upright on a pitched roof, their bricks cut to it, up to 48 units down. Put `smoke` on a chimney with its `y` at the top of a pot: 80 above the roof for the tallest on a `chimney`, 60 for a `chimney-small`. A `roof-fan` turns with the wind, an `air-conditioner`'s fan at one steady speed, and `vent-pipes`, an `aerial` (about 110 tall) and a `satellite-dish` stand still. The `cat` is ginger. It strolls up to 56 units either side of its anchor, and in between sits, washes a paw or naps. When the rider comes within 180 units (and 130 above or below), it arches its back at them, then runs off the other way, up to 440 units along the ground until a wall or a drop, and is gone; with reduced motion it simply disappears. Like the deer and the goat it is a treat, so keep it to one trail.
 
+Night life and washing suit the city too. A `hot-dog-cart` is a red pølsevogn about 135 long and 110 tall with a hot dog on its roof; it tilts with the ground, and after dark its hatch and a row of bulbs light up and throw light on the wall behind it. It is a landmark, so keep it to one trail. The neon signs `neon-wheel` (64 across), `neon-apple` (48 wide) and `neon-bar` (88 wide) hang on a wall, their `y` the middle of the sign (with `y: null`, 130 above the ground). They are off by day; after dark they light the wall round them aqua, red or pink, up to about 130 units away, so put one where colour helps the rider see. A `clothesline-wall` is washing on a line between two walls: put it anywhere in the gap, its `y` the height of the line (with `y: null`, 120 above the ground), and it reaches to the nearest terrain or back wall within 160 units each way. On a side with no wall it ends in the air 110 away. In front of a back wall it looks only for terrain. The washing hangs up to about 60 below it. A `clothesline` is the same between two wooden posts 184 apart and 62 tall, each standing on the ground under it, for a farm or a garden. What hangs on either depends on its `x` and on how much room there is.
+
+A `pot-lemon` (about 80 tall), a `pot-box` (a clipped ball, about 55) and a `pot-geranium` (about 40) are terracotta pots for a garden, a café or a doorstep; give a `pot-geranium` a `y` to stand it on a window sill. `heather` and `alpine-flowers` (edelweiss, blue gentian and globeflowers) are low patches about 70 wide that follow the ground, for a mountainside below the snow. `butterflies` are three, fluttering up to about 75 units either side of their anchor and up to 80 above it; `fireflies` are nine points of light over about the same space, and show only after dark. They don't light up the ground. Both stay in when it rains or snows and in a gale, and hold still with reduced motion.
+
 The birds are decoration as well. A `flock` is a handful of sparrows pecking and hopping about on the ground, about 100 units wide; when the rider comes close they go up one after another, the nearest first, and fly off together away from the rider. `geese` are seen only once the rider comes within about 260 units of their `x`: then a V of seven geese flies in from just outside the view ahead of the rider, towards and over them, and on out of sight, once a ride. They fly along their anchor's height, or 240 units above the ground with `y: null`; the editor shows the V over its anchor. With reduced motion the sparrows stay still and are simply gone when startled, and the geese don't fly.
 
 More birds stand about on their own: a `gull` (about 34 units tall) that throws back its head to call, a `pigeon` that pecks and struts up to 14 units from its anchor, a hooded `crow` that caws, and a `heron` (about 90 tall) that watches the water, strikes at it now and then and rests on one leg in between. None of them makes a sound. When the rider comes close they take off and fly away from them, the heron from furthest off (190 units, and 160 above or below); with reduced motion they simply disappear. A heron is at its best alone, on the edge of the water.
@@ -491,6 +517,8 @@ More props show what grew in a cave and who dug it. `stalagmites` are a cluster 
 The water props are decoration that belongs with [water](#water). `lily` (lily pads with a flower) and `duck` float on the surface of the body under them: each looks up to 160 units above its anchor, or 24 below it, for a surface and rides its ripples. `seaweed` grows from the bed up to just under the surface, swaying in the current, and `reeds` stand on the bed and reach about 28 units out of the water, bent downwind and swaying harder the stronger the wind; place either anywhere in the water and it grows from the bed below (with `y: null`, from the ground at `x`). Reeds also stand on dry ground, for a bank. A `fish` swims to and fro at its anchor's depth, up to 96 units each way through open water, heading first the way it faces; with `y: null` it swims halfway down to the bed. A `fish` darts off and the `duck` takes off when the rider comes close; with reduced motion they simply disappear, and everything else stays still. A `frog` sits on its own small lily pad, riding the ripples and blinking now and then; when the rider comes close it leaps away from them into the water, leaving rings and its empty pad (with reduced motion it is simply gone from the pad). A rowing `boat` floats moored, its rope down into the water, bobbing with the ripples. `bubbles` rise now and then from the bed in a short string, wobbling, and pop at the surface; place them anywhere in the water and they rise from the bed below. A pair of `dragonfly`s hover over the surface, darting from spot to spot up to 56 units either side of the anchor and 10 to 46 above the water, on warm days only: never in rain, snow or a gale. `mooring-posts` are two posts with a rope between them, about 70 units across and 46 out of the water, each reaching down to the bed under it, up to 240 units deep. A `buoy` is red and a `buoy-green` green, about 82 tall; they ride the ripples, rock harder the stronger the wind, and after dark flash in their own colour every three seconds, lighting up what is around them. In the `front` layer, water props are drawn under the water, so their submerged parts look wet. The editor warns about any water prop but reeds that is not in, on or over any water.
 
 The waterside props stand on the bank, not in the water. `bulrushes` are a stand about 120 units tall and 110 wide and `bulrushes-small` a narrow one; they bend in the wind and part for the rider like `grass`. An `upturned-boat` is a rowing boat about 130 units long, laid keel up on two trestles, that tilts with the ground. A `fishing-rod` stands propped up beside a stool and a bucket, its tip 96 units to the right of its anchor (to the left with `flip`) and 88 above it: place it so the tip is over water, and the line falls to the surface, up to 200 units below the anchor, where its float bobs and dips. With no water there the line hangs loose. All of them are visual only.
+
+The palace-garden props suit `sandstone` and `glazed` walls. `hanging-flowers` (pink, with `hanging-flowers-purple` and `hanging-flowers-white`) spill over an edge: place them on the surface or at the top of a ledge, and about 120 units of it grows leaves and blossom, with strands hanging up to about 75 below. They follow the edge as it slopes, stop where it ends, and leave off whatever would hang over the next ground down. They are drawn in front of the terrain but behind the rider whatever their `layer`, and the surface stays bare but for three tufts up to 15 tall, so they never hide the line. With a numeric `y` away from any surface they hang level, for a ledge in a back wall. Like vines they sway in the wind and swing after a hard landing nearby, and how they grow depends on their `x`. A `cypress` is 124 units tall and a `cypress-small` 94, both about 28 wide. A `column` is fluted sandstone, 26 wide at its slab and foot and 18 at its shaft: it stands on the ground and reaches up to a roof or platform within 320 units (with none, it stands 170 tall), and is a little darker than the sandstone to ride on. A `rosette` is a cream and gold tile 18 across, its `y` the middle of it, painted on a wall and cut off where the wall ends. In the `back` layer it goes on the back wall behind it, and so passes behind any platform; with no back wall there, or in the `front` layer, it goes on the rock itself, like graffiti. A `wall-torch` burns in a bronze bowl on a wall bracket, with the same flame and light as the standing `torch`: its `y` is the middle of the bracket, and the flame starts 14 units above it (with `y: null` it hangs 80 units above the ground). It suits the pillars of a cellar, clear of the ground to ride on, and needs a back wall to hang on.
 
 `graffiti` is painted onto the rock itself rather than placed in front of or behind it, so its `layer` doesn't matter. Place it inside a block, ideally a `brick` one: its `y` is the middle of the piece (with `y: null` it sits 40 units below the surface), and any paint that would land in the open air or on the surface lip is left off. It cannot be flipped. `graffiti` reads "ROLL"; the other pieces are `graffiti-hjul` (HJUL, Danish for wheel, in chrome under a crown), `graffiti-kbh` (KBH, short for Copenhagen, with a heart), `graffiti-apple` (an apple with wings and goggles), `graffiti-wheelie` (a stencil of a rider on the back wheel) and `graffiti-coda` (a quick tag with a paw print). Each is up to 128 units wide and 96 tall, so keep their middles about 130 apart.
 
@@ -514,7 +542,7 @@ These optional target times are in seconds. The results screen and trail cards a
 
 ## Unlocking bonus trails
 
-What opens a locked bonus trail is not part of the trail file. Every unlock rule, for bonus trails and rider items alike, is in `js/unlocks.js`, keyed by the trail's catalog id (for example `'trail:bonus:the-bonny-tyler': { golds: 2 }`). A rule can ask for official trails finished (`trails`), gold medals won on official trails (`golds`), a finished trail (`trail`) or an earned achievement (`achievement`), and every part given must be met; `soon: true` keeps a reward shut, with the hint "COMING SOON", until it has a way to be won. A bonus trail without a rule is open to everyone, even without a savegame, while a locked one is shown with a hint such as "WIN 2 GOLD MEDALS TO UNLOCK". An `unlock` field left in an older trail file is dropped during normalization.
+What opens a locked bonus trail is not part of the trail file. Every unlock rule, for bonus trails and rider items alike, is in `js/unlocks.js`, keyed by the trail's catalog id (for example `'trail:bonus:the-bonny-tyler': { golds: 2 }`). A rule can ask for official trails finished (`trails`), gold medals won on official trails (`golds`), a finished trail (`trail`), a gold medal on one trail (`gold`) or an earned achievement (`achievement`), and every part given must be met; `soon: true` keeps a reward shut, with the hint "COMING SOON", until it has a way to be won. A bonus trail without a rule is open to everyone, even without a savegame, while a locked one is shown with a hint such as "WIN 2 GOLD MEDALS TO UNLOCK". An `unlock` field left in an older trail file is dropped during normalization.
 
 ## Recommended authoring workflow
 
@@ -675,6 +703,7 @@ import {
 } from "./drawing.js";
 import { RADIUS, WHEELBASE } from "./config.js";
 import { WATER_SIZE, normalizeWater, waterAt, waterBodies, waterColumns } from "./water.js";
+import { poolEnd, waterfalls } from "./waterfall.js";
 import { WATER_PROPS, SURFACE_PROPS, waterPropBody } from "./water-props.js";
 import { STALL_SIGN_LINE, STALL_SIGN_LINES, stallSignLines } from "./countryside-props.js";
 import { BANNER_MAX } from "./event-props.js";
@@ -1390,6 +1419,13 @@ export function validateTrail(trail) {
         "rabbit",
         "deer",
         "birch",
+        "cypress",
+        "cypress-small",
+        "hanging-flowers",
+        "hanging-flowers-purple",
+        "hanging-flowers-white",
+        "column",
+        "rosette",
         "fern",
         "toadstools",
         "fallen-log",
@@ -1410,6 +1446,19 @@ export function validateTrail(trail) {
         "cafe-table",
         "traffic-light",
         "bus-stop",
+        "hot-dog-cart",
+        "neon-wheel",
+        "neon-apple",
+        "neon-bar",
+        "clothesline",
+        "clothesline-wall",
+        "pot-lemon",
+        "pot-box",
+        "pot-geranium",
+        "heather",
+        "alpine-flowers",
+        "butterflies",
+        "fireflies",
         "gull",
         "pigeon",
         "crow",
@@ -1532,6 +1581,7 @@ export function validateTrail(trail) {
         "dungeon-bars",
         "portcullis",
         "torch",
+        "wall-torch",
         "hanging-chains",
         "gibbet",
         "skeleton",
@@ -1650,6 +1700,16 @@ export function validateTrail(trail) {
       warning(`${name} covers the start position.`, target);
     if (compiled && !waterColumns(compiled, body).length)
       warning(`${name} is completely inside terrain, so it has no effect.`, target);
+    else if (compiled) {
+      const bodies = waterBodies(trail), own = bodies[index];
+      if (own.spill && !waterfalls(compiled, bodies).some((fall) => fall.kind === "front" && fall.body === own && fall.top === own.y))
+        warning(`${name} pours down its front, but there is no ground or water below for it to land on.`, target);
+      for (const [side, end] of /** @type {[string, -1 | 1][]} */ ([["left", -1], ["right", 1]])) {
+        const { state } = poolEnd(compiled, bodies, own, end);
+        if (state === "short" || state === "nowhere")
+          warning(`${name} pours over its ${side} side, but ${state === "short" ? "the drop is too small for a waterfall" : "there is no ground or water below for it to land on"}.`, target);
+      }
+    }
   }
   if (trail.medals !== undefined) {
     const times = MEDALS.map((name) => Number(trail.medals?.[name]));
@@ -1757,6 +1817,12 @@ export const terrainMaterials = {
     spray: ['#75736d','#9a978e','#bfbbb0'],
     roost: HARD_ROOST
   },
+  sandstone: {
+    fill: '#e3c799', layers: ['#f3dfb8', '#c8a673'], detail: '#8f6d4399', pattern: 'blocks',
+    edge: '#76583a', surface: '#f0dcb2', vegetation: null,
+    spray: ['#b8935f','#d6b685','#f0dcb2'],
+    roost: HARD_ROOST
+  },
   snow: {
     fill: '#aebbc0', layers: ['#cbd5d6', '#929fa5'], detail: '#74838a55',
     edge: '#687a7e', surface: '#eef3ed', vegetation: null,
@@ -1768,6 +1834,12 @@ export const terrainMaterials = {
     fill: '#8d493d', layers: ['#a65a49', '#71392f'], detail: '#492b29aa', pattern: 'brick',
     edge: '#433534', surface: '#bd7961', vegetation: null,
     spray: ['#754239','#9a5748','#bd7961'],
+    roost: HARD_ROOST
+  },
+  glazed: {
+    fill: '#3c80e0', layers: ['#72b0f5', '#2c62b4'], detail: '#1c3f80bb', pattern: 'tiles',
+    edge: '#1a2f57', surface: '#dca945', vegetation: null,
+    spray: ['#2c62b4','#3c80e0','#72b0f5'],
     roost: HARD_ROOST
   },
   wood: {
@@ -4596,7 +4668,7 @@ Example trail: medium.
 
 ---
 
-## `trails/official/40-long-way-up.json`
+## `trails/official/41-long-way-up.json`
 
 Example trail: advanced.
 
@@ -10913,6 +10985,11 @@ Example trail: hard.
     "windDirection": "left"
   },
   "timeOfDay": 0,
+  "medals": {
+    "gold": 72,
+    "silver": 94,
+    "bronze": 126
+  },
   "author": "Nikolaj Gunge",
   "backdrop": "mountains",
   "preview": {
