@@ -35074,8 +35074,26 @@
             "edge": "straight"
           },
           {
-            "id": "n7xe",
+            "id": "nohln",
             "x": 1580,
+            "y": -287.5536,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nlv4s",
+            "x": 1690,
+            "y": -287.5536,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n7xe",
+            "x": 1690,
             "y": -250,
             "mode": "corner",
             "in": null,
@@ -42032,7 +42050,7 @@
       "id": "tank-61",
       "material": "sandstone",
       "layer": "back",
-      "group": "Water",
+      "group": "Water tank, top",
       "outer": {
         "id": "b8lr",
         "nodes": [
@@ -42080,7 +42098,7 @@
       "id": "tank-post-62",
       "material": "glazed",
       "layer": "back",
-      "group": "Water",
+      "group": "Water tank, top",
       "outer": {
         "id": "b8lw",
         "nodes": [
@@ -42128,7 +42146,7 @@
       "id": "tank-post-63",
       "material": "glazed",
       "layer": "back",
-      "group": "Water",
+      "group": "Water tank, top",
       "outer": {
         "id": "b8m1",
         "nodes": [
@@ -42176,7 +42194,7 @@
       "id": "tank-foot-64",
       "material": "glazed",
       "layer": "back",
-      "group": "Water",
+      "group": "Water tank, top",
       "outer": {
         "id": "b8m6",
         "nodes": [
@@ -42224,7 +42242,7 @@
       "id": "tank-65",
       "material": "sandstone",
       "layer": "back",
-      "group": "Water",
+      "group": "Water tank, west",
       "outer": {
         "id": "b8mb",
         "nodes": [
@@ -42272,7 +42290,7 @@
       "id": "tank-post-66",
       "material": "glazed",
       "layer": "back",
-      "group": "Water",
+      "group": "Water tank, west",
       "outer": {
         "id": "b8mg",
         "nodes": [
@@ -42320,7 +42338,7 @@
       "id": "tank-post-67",
       "material": "glazed",
       "layer": "back",
-      "group": "Water",
+      "group": "Water tank, west",
       "outer": {
         "id": "b8ml",
         "nodes": [
@@ -42368,7 +42386,7 @@
       "id": "tank-foot-68",
       "material": "glazed",
       "layer": "back",
-      "group": "Water",
+      "group": "Water tank, west",
       "outer": {
         "id": "b8mq",
         "nodes": [
@@ -42416,7 +42434,7 @@
       "id": "tank-69",
       "material": "sandstone",
       "layer": "back",
-      "group": "Water",
+      "group": "Water tank, east",
       "outer": {
         "id": "b8mv",
         "nodes": [
@@ -42464,7 +42482,7 @@
       "id": "tank-post-70",
       "material": "glazed",
       "layer": "back",
-      "group": "Water",
+      "group": "Water tank, east",
       "outer": {
         "id": "b8n0",
         "nodes": [
@@ -42512,7 +42530,7 @@
       "id": "tank-post-71",
       "material": "glazed",
       "layer": "back",
-      "group": "Water",
+      "group": "Water tank, east",
       "outer": {
         "id": "b8n5",
         "nodes": [
@@ -42560,7 +42578,7 @@
       "id": "tank-foot-72",
       "material": "glazed",
       "layer": "back",
-      "group": "Water",
+      "group": "Water tank, east",
       "outer": {
         "id": "b8na",
         "nodes": [
@@ -42608,14 +42626,14 @@
       "id": "tank-73",
       "material": "sandstone",
       "layer": "back",
-      "group": "Water",
+      "group": "Water tank, nisse tower",
       "outer": {
         "id": "b8nf",
         "nodes": [
           {
             "id": "n8ng",
-            "x": 1588,
-            "y": -278,
+            "x": 1585,
+            "y": -325,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42623,8 +42641,8 @@
           },
           {
             "id": "n8nh",
-            "x": 1684,
-            "y": -278,
+            "x": 1681,
+            "y": -325,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42632,8 +42650,8 @@
           },
           {
             "id": "n8ni",
-            "x": 1684,
-            "y": -242,
+            "x": 1681,
+            "y": -289,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42641,8 +42659,8 @@
           },
           {
             "id": "n8nj",
-            "x": 1588,
-            "y": -242,
+            "x": 1585,
+            "y": -289,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42656,14 +42674,14 @@
       "id": "tank-post-74",
       "material": "glazed",
       "layer": "back",
-      "group": "Water",
+      "group": "Water tank, nisse tower",
       "outer": {
         "id": "b8nk",
         "nodes": [
           {
             "id": "n8nl",
-            "x": 1584,
-            "y": -286,
+            "x": 1581,
+            "y": -333,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42671,8 +42689,8 @@
           },
           {
             "id": "n8nm",
-            "x": 1602,
-            "y": -286,
+            "x": 1599,
+            "y": -333,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42680,8 +42698,8 @@
           },
           {
             "id": "n8nn",
-            "x": 1602,
-            "y": -242,
+            "x": 1599,
+            "y": -289,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42689,8 +42707,8 @@
           },
           {
             "id": "n8no",
-            "x": 1584,
-            "y": -242,
+            "x": 1581,
+            "y": -289,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42704,14 +42722,14 @@
       "id": "tank-post-75",
       "material": "glazed",
       "layer": "back",
-      "group": "Water",
+      "group": "Water tank, nisse tower",
       "outer": {
         "id": "b8np",
         "nodes": [
           {
             "id": "n8nq",
-            "x": 1670,
-            "y": -286,
+            "x": 1667,
+            "y": -333,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42719,8 +42737,8 @@
           },
           {
             "id": "n8nr",
-            "x": 1688,
-            "y": -286,
+            "x": 1685,
+            "y": -333,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42728,8 +42746,8 @@
           },
           {
             "id": "n8ns",
-            "x": 1688,
-            "y": -242,
+            "x": 1685,
+            "y": -289,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42737,8 +42755,8 @@
           },
           {
             "id": "n8nt",
-            "x": 1670,
-            "y": -242,
+            "x": 1667,
+            "y": -289,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42752,14 +42770,14 @@
       "id": "tank-foot-76",
       "material": "glazed",
       "layer": "back",
-      "group": "Water",
+      "group": "Water tank, nisse tower",
       "outer": {
         "id": "b8nu",
         "nodes": [
           {
             "id": "n8nv",
-            "x": 1584,
-            "y": -254,
+            "x": 1581,
+            "y": -301,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42767,8 +42785,8 @@
           },
           {
             "id": "n8nw",
-            "x": 1688,
-            "y": -254,
+            "x": 1685,
+            "y": -301,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42776,8 +42794,8 @@
           },
           {
             "id": "n8nx",
-            "x": 1688,
-            "y": -244,
+            "x": 1685,
+            "y": -291,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42785,8 +42803,8 @@
           },
           {
             "id": "n8ny",
-            "x": 1584,
-            "y": -244,
+            "x": 1581,
+            "y": -291,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42800,7 +42818,7 @@
       "id": "outlet-west-1",
       "material": "glazed",
       "layer": "back",
-      "group": "Water",
+      "group": "Water outlet, west 1",
       "outer": {
         "id": "outlet-west-1-edge",
         "nodes": [
@@ -42869,7 +42887,7 @@
       "id": "outlet-west-1-dark",
       "material": "dirt",
       "layer": "back",
-      "group": "Water",
+      "group": "Water outlet, west 1",
       "outer": {
         "id": "outlet-west-1-dark-edge",
         "nodes": [
@@ -42953,7 +42971,7 @@
       "id": "outlet-west-2",
       "material": "glazed",
       "layer": "back",
-      "group": "Water",
+      "group": "Water outlet, west 2",
       "outer": {
         "id": "outlet-west-2-edge",
         "nodes": [
@@ -43022,7 +43040,7 @@
       "id": "outlet-west-2-dark",
       "material": "dirt",
       "layer": "back",
-      "group": "Water",
+      "group": "Water outlet, west 2",
       "outer": {
         "id": "outlet-west-2-dark-edge",
         "nodes": [
@@ -43106,7 +43124,7 @@
       "id": "outlet-east-1",
       "material": "glazed",
       "layer": "back",
-      "group": "Water",
+      "group": "Water outlet, east 1",
       "outer": {
         "id": "outlet-east-1-edge",
         "nodes": [
@@ -43175,7 +43193,7 @@
       "id": "outlet-east-1-dark",
       "material": "dirt",
       "layer": "back",
-      "group": "Water",
+      "group": "Water outlet, east 1",
       "outer": {
         "id": "outlet-east-1-dark-edge",
         "nodes": [
@@ -43259,7 +43277,7 @@
       "id": "outlet-east-2",
       "material": "glazed",
       "layer": "back",
-      "group": "Water",
+      "group": "Water outlet, east 2",
       "outer": {
         "id": "outlet-east-2-edge",
         "nodes": [
@@ -43328,7 +43346,7 @@
       "id": "outlet-east-2-dark",
       "material": "dirt",
       "layer": "back",
-      "group": "Water",
+      "group": "Water outlet, east 2",
       "outer": {
         "id": "outlet-east-2-dark-edge",
         "nodes": [
@@ -53408,11 +53426,11 @@
           },
           {
             "id": "east-plinth-2-edge-2",
-            "x": 897.4999999999999,
+            "x": 897.5,
             "y": 272,
             "mode": "corner",
             "in": [
-              872.4999999999999,
+              872.5,
               286
             ],
             "out": null,
@@ -53420,7 +53438,7 @@
           },
           {
             "id": "east-plinth-2-edge-3",
-            "x": 897.4999999999999,
+            "x": 897.5,
             "y": 348,
             "mode": "corner",
             "in": null,
@@ -53460,11 +53478,11 @@
           },
           {
             "id": "east-plinth-3-edge-2",
-            "x": 1040.2505387522785,
+            "x": 1040.2505,
             "y": 314,
             "mode": "corner",
             "in": [
-              1017.2505387522785,
+              1017.2505,
               302
             ],
             "out": null,
@@ -53472,7 +53490,7 @@
           },
           {
             "id": "east-plinth-3-edge-3",
-            "x": 1040.2505387522785,
+            "x": 1040.2505,
             "y": 348,
             "mode": "corner",
             "in": null,
@@ -67883,6 +67901,1100 @@
         ]
       },
       "inner": []
+    },
+    {
+      "id": "nisse-ledge",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-ledge-edge",
+        "nodes": [
+          {
+            "id": "nisse-ledge-1",
+            "x": 1360,
+            "y": -223,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-ledge-2",
+            "x": 1584,
+            "y": -223,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-ledge-3",
+            "x": 1578,
+            "y": -193,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-ledge-4",
+            "x": 1384,
+            "y": -193,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-floor-1",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-floor-1-edge",
+        "nodes": [
+          {
+            "id": "nisse-floor-1-1",
+            "x": 1666,
+            "y": -208,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-1-2",
+            "x": 2074,
+            "y": -208,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-1-3",
+            "x": 2074,
+            "y": -184,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-1-4",
+            "x": 1674,
+            "y": -184,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-wall-east",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-wall-east-edge",
+        "nodes": [
+          {
+            "id": "nisse-wall-east-1",
+            "x": 2046,
+            "y": -728,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-wall-east-2",
+            "x": 2074,
+            "y": -728,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-wall-east-3",
+            "x": 2074,
+            "y": -200,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-wall-east-4",
+            "x": 2046,
+            "y": -200,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-wall-west",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-wall-west-edge",
+        "nodes": [
+          {
+            "id": "nisse-wall-west-1",
+            "x": 1688,
+            "y": -825.0000000000001,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-wall-west-2",
+            "x": 1716,
+            "y": -825.0000000000001,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-wall-west-3",
+            "x": 1716,
+            "y": -290,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-wall-west-4",
+            "x": 1688,
+            "y": -290,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-pipe-1",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-pipe-1-edge",
+        "nodes": [
+          {
+            "id": "nisse-pipe-1-1",
+            "x": 1986,
+            "y": -208,
+            "mode": "independent",
+            "in": null,
+            "out": [
+              2019,
+              -208
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nisse-pipe-1-2",
+            "x": 2046,
+            "y": -268,
+            "mode": "independent",
+            "in": [
+              2046,
+              -238
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-1-3",
+            "x": 2038,
+            "y": -274,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-1-4",
+            "x": 2041.2,
+            "y": -286,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-1-5",
+            "x": 2048,
+            "y": -300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-1-6",
+            "x": 2048,
+            "y": -206,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-1-7",
+            "x": 1986,
+            "y": -206,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-floor-2-a",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-floor-2-a-edge",
+        "nodes": [
+          {
+            "id": "nisse-floor-2-a-1",
+            "x": 1712,
+            "y": -305,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-2-a-2",
+            "x": 1843,
+            "y": -305,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-2-a-3",
+            "x": 1843,
+            "y": -290,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-2-a-4",
+            "x": 1712,
+            "y": -290,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-floor-2-b",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-floor-2-b-edge",
+        "nodes": [
+          {
+            "id": "nisse-floor-2-b-1",
+            "x": 1919,
+            "y": -305,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-2-b-2",
+            "x": 1970,
+            "y": -305,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-2-b-3",
+            "x": 1970,
+            "y": -290,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-2-b-4",
+            "x": 1919,
+            "y": -290,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-pipe-2",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-pipe-2-edge",
+        "nodes": [
+          {
+            "id": "nisse-pipe-2-7",
+            "x": 1776,
+            "y": -303,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-2-6",
+            "x": 1714,
+            "y": -303,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-2-5",
+            "x": 1714,
+            "y": -397,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-2-4",
+            "x": 1720.8,
+            "y": -383,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-2-3",
+            "x": 1724,
+            "y": -371,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-2-2",
+            "x": 1716,
+            "y": -365,
+            "mode": "independent",
+            "in": null,
+            "out": [
+              1716,
+              -335
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nisse-pipe-2-1",
+            "x": 1776,
+            "y": -305,
+            "mode": "independent",
+            "in": [
+              1743,
+              -305
+            ],
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-floor-3",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-floor-3-edge",
+        "nodes": [
+          {
+            "id": "nisse-floor-3-4",
+            "x": 2050,
+            "y": -387,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-3-3",
+            "x": 1794,
+            "y": -387,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-3-2",
+            "x": 1794,
+            "y": -402,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-3-1",
+            "x": 2050,
+            "y": -402,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-pipe-3",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-pipe-3-edge",
+        "nodes": [
+          {
+            "id": "nisse-pipe-3-1",
+            "x": 1986,
+            "y": -402,
+            "mode": "independent",
+            "in": null,
+            "out": [
+              2019,
+              -402
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nisse-pipe-3-2",
+            "x": 2046,
+            "y": -462,
+            "mode": "independent",
+            "in": [
+              2046,
+              -432
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-3-3",
+            "x": 2038,
+            "y": -468,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-3-4",
+            "x": 2041.2,
+            "y": -480,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-3-5",
+            "x": 2048,
+            "y": -494,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-3-6",
+            "x": 2048,
+            "y": -400,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-3-7",
+            "x": 1986,
+            "y": -400,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-floor-4",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-floor-4-edge",
+        "nodes": [
+          {
+            "id": "nisse-floor-4-1",
+            "x": 1712,
+            "y": -499,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-4-2",
+            "x": 1970,
+            "y": -499,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-4-3",
+            "x": 1970,
+            "y": -484,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-4-4",
+            "x": 1712,
+            "y": -484,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-hump-3",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-hump-3-edge",
+        "nodes": [
+          {
+            "id": "nisse-hump-3-1",
+            "x": 1855,
+            "y": -402,
+            "mode": "independent",
+            "in": null,
+            "out": [
+              1869,
+              -402
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nisse-hump-3-2",
+            "x": 1881,
+            "y": -422,
+            "mode": "independent",
+            "in": [
+              1869,
+              -422
+            ],
+            "out": [
+              1893,
+              -422
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nisse-hump-3-3",
+            "x": 1907,
+            "y": -402,
+            "mode": "independent",
+            "in": [
+              1893,
+              -402
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-hump-3-4",
+            "x": 1907,
+            "y": -399,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-hump-3-5",
+            "x": 1855,
+            "y": -399,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-pipe-4",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-pipe-4-edge",
+        "nodes": [
+          {
+            "id": "nisse-pipe-4-7",
+            "x": 1776,
+            "y": -497,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-4-6",
+            "x": 1714,
+            "y": -497,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-4-5",
+            "x": 1714,
+            "y": -591,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-4-4",
+            "x": 1720.8,
+            "y": -577,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-4-3",
+            "x": 1724,
+            "y": -565,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-4-2",
+            "x": 1716,
+            "y": -559,
+            "mode": "independent",
+            "in": null,
+            "out": [
+              1716,
+              -529
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nisse-pipe-4-1",
+            "x": 1776,
+            "y": -499,
+            "mode": "independent",
+            "in": [
+              1743,
+              -499
+            ],
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-floor-5",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-floor-5-edge",
+        "nodes": [
+          {
+            "id": "nisse-floor-5-4",
+            "x": 2050,
+            "y": -581,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-5-3",
+            "x": 1788,
+            "y": -581,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-5-2",
+            "x": 1788,
+            "y": -596,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-5-1",
+            "x": 2050,
+            "y": -596,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-pipe-5",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-pipe-5-edge",
+        "nodes": [
+          {
+            "id": "nisse-pipe-5-1",
+            "x": 1986,
+            "y": -596,
+            "mode": "independent",
+            "in": null,
+            "out": [
+              2019,
+              -596
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nisse-pipe-5-2",
+            "x": 2046,
+            "y": -656,
+            "mode": "independent",
+            "in": [
+              2046,
+              -626
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-5-3",
+            "x": 2038,
+            "y": -662,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-5-4",
+            "x": 2041.2,
+            "y": -674,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-5-5",
+            "x": 2048,
+            "y": -688,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-5-6",
+            "x": 2048,
+            "y": -594,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-pipe-5-7",
+            "x": 1986,
+            "y": -594,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-floor-6",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-floor-6-edge",
+        "nodes": [
+          {
+            "id": "nisse-floor-6-1",
+            "x": 1712,
+            "y": -694,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-6-2",
+            "x": 1970,
+            "y": -694,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-6-3",
+            "x": 1970,
+            "y": -679,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-floor-6-4",
+            "x": 1712,
+            "y": -679,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-tooth-5",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-tooth-5-edge",
+        "nodes": [
+          {
+            "id": "nisse-tooth-5-1",
+            "x": 1865,
+            "y": -681,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-tooth-5-2",
+            "x": 1897,
+            "y": -681,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-tooth-5-3",
+            "x": 1890,
+            "y": -659,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-tooth-5-4",
+            "x": 1872,
+            "y": -659,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-turret",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-turret-edge",
+        "nodes": [
+          {
+            "id": "nisse-turret-1",
+            "x": 1714,
+            "y": -789,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-turret-2",
+            "x": 1776,
+            "y": -789,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-turret-3",
+            "x": 1770,
+            "y": -773,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-turret-4",
+            "x": 1770,
+            "y": -692,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-turret-5",
+            "x": 1714,
+            "y": -692,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-kicker",
+      "material": "sandstone",
+      "group": "Nisse tower",
+      "outer": {
+        "id": "nisse-kicker-edge",
+        "nodes": [
+          {
+            "id": "nisse-kicker-1",
+            "x": 1840,
+            "y": -720,
+            "mode": "independent",
+            "in": null,
+            "out": [
+              1856.8,
+              -709.6
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nisse-kicker-2",
+            "x": 1900,
+            "y": -694,
+            "mode": "independent",
+            "in": [
+              1870,
+              -694
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-kicker-3",
+            "x": 1900,
+            "y": -691,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nisse-kicker-4",
+            "x": 1840,
+            "y": -691,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
     }
   ],
   "apples": [
@@ -67916,11 +69028,11 @@
     },
     {
       "x": 1476,
-      "y": 29.9
+      "y": 35
     },
     {
       "x": 1266,
-      "y": 650
+      "y": 655
     },
     {
       "x": 2220,
@@ -67940,11 +69052,11 @@
     },
     {
       "x": -1736,
-      "y": 800
+      "y": 804
     },
     {
       "x": -1077.5,
-      "y": 615
+      "y": 622
     },
     {
       "x": 280,
@@ -67988,7 +69100,7 @@
     },
     {
       "x": 1032.3,
-      "y": -296.36738503383754
+      "y": -286.36738503383754
     },
     {
       "x": -11.622580624251714,
@@ -69085,12 +70197,6 @@
       "layer": "back"
     },
     {
-      "x": 1470,
-      "y": -216,
-      "type": "rosette",
-      "layer": "back"
-    },
-    {
       "x": 4860,
       "y": -122,
       "type": "rosette",
@@ -69362,36 +70468,6 @@
     },
     {
       "x": -1770,
-      "y": -646,
-      "type": "rosette",
-      "layer": "back"
-    },
-    {
-      "x": 1770,
-      "y": -426,
-      "type": "rosette",
-      "layer": "back"
-    },
-    {
-      "x": 1880,
-      "y": -426,
-      "type": "rosette",
-      "layer": "back"
-    },
-    {
-      "x": 1990,
-      "y": -426,
-      "type": "rosette",
-      "layer": "back"
-    },
-    {
-      "x": 1770,
-      "y": -646,
-      "type": "rosette",
-      "layer": "back"
-    },
-    {
-      "x": 1990,
       "y": -646,
       "type": "rosette",
       "layer": "back"
@@ -69770,33 +70846,9 @@
       "layer": "back"
     },
     {
-      "x": 1770,
-      "y": -694,
-      "type": "cypress",
-      "layer": "back"
-    },
-    {
-      "x": 1990,
-      "y": -694,
-      "type": "cypress",
-      "layer": "back"
-    },
-    {
       "x": 1880,
       "y": -694,
       "type": "palm",
-      "layer": "back"
-    },
-    {
-      "x": 1775,
-      "y": -440,
-      "type": "hanging-flowers",
-      "layer": "back"
-    },
-    {
-      "x": 1985,
-      "y": -440,
-      "type": "hanging-flowers-purple",
       "layer": "back"
     },
     {
@@ -69821,6 +70873,36 @@
       "x": 110,
       "y": 262,
       "type": "butterflies",
+      "layer": "back"
+    },
+    {
+      "x": 1410,
+      "y": 74,
+      "type": "column",
+      "layer": "back"
+    },
+    {
+      "x": 1544,
+      "y": 74,
+      "type": "column",
+      "layer": "back"
+    },
+    {
+      "x": 1460,
+      "y": -223,
+      "type": "hanging-flowers",
+      "layer": "back"
+    },
+    {
+      "x": 1988.3719230319844,
+      "y": -333,
+      "type": "wall-torch",
+      "layer": "back"
+    },
+    {
+      "x": 1775,
+      "y": -440,
+      "type": "wall-torch",
       "layer": "back"
     }
   ],
@@ -69959,11 +71041,11 @@
     },
     {
       "x": 1600,
-      "y": -276,
-      "width": 72,
+      "y": -325,
+      "width": 66,
       "depth": 22,
       "spill": {
-        "width": 56,
+        "width": 66,
         "position": 50
       }
     },
@@ -70055,8 +71137,12 @@
     "y": -1302
   },
   "medals": {
-    "gold": 180,
-    "silver": 235,
-    "bronze": 315
+    "gold": 185,
+    "silver": 240,
+    "bronze": 325
+  },
+  "nisse": {
+    "x": 1742,
+    "y": -789
   }
 }
