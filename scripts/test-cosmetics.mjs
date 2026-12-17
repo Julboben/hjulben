@@ -339,6 +339,8 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   assert.equal(lookParts(look).helmet, false);
   assert.equal(lookParts(look).bike, lookItem('bike', 'classic').model);
   assert.deepEqual(lookParts(look).bikeColors, lookItem('bikeColor', 'blue').colors);
+  assert.equal(lookParts(look).bikeTrim, null, 'a plain bike colour leaves the metal alone');
+  assert.equal(lookParts({ ...look, bikeColor: 'ishtar' }).bikeTrim, lookItem('bikeColor', 'ishtar').trim, 'Ishtar blue gilds it');
 
   const helmetPart = LOOK_PARTS.find(part => part.style === 'helmet');
   const hairPart = LOOK_PARTS.find(part => part.style === 'hair');

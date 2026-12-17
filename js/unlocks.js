@@ -79,6 +79,13 @@ export const UNLOCKS = Object.freeze({
   'look:helmet:tricorn': { achievement: 'here-be-kraken' },
 
   'look:hair:big-curls': { gold: 'bonus:the-bonny-tyler' },
+  // Lakeland's finale, its longest ride: finishing it wins two things to go
+  // with anything, and gold the robe and the vine.
+  'look:helmet:wreath': { trail: 'official:hanging-gardens' },
+  'look:bikeColor:ishtar': { trail: 'official:hanging-gardens' },
+  'look:outfit:robe': { gold: 'official:hanging-gardens' },
+  'look:trail:vine': { gold: 'official:hanging-gardens' },
+
   'look:helmet:dunce': { achievement: 'i-saw-that' },
   'look:helmet:nissehue': { achievement: 'jul-paa-hjul' }, // A trail finished at Christmas
   'look:helmet:crown': { title: 'crown' },

@@ -139,9 +139,10 @@ const EXTRA_COLORS = [
 const extraColors = slot => EXTRA_COLORS.map(([id, name, [base, light, shade], lean]) =>
   ({ id, slot, name, lean, chip: [base, shade], colors: { base, light, shade } }));
 
-// Bike colour: the plastics, their highlight and shadow, and the frame.
-const bikeColor = (id, name, [base, light, dark], shade, lean) =>
-  ({ id, slot: 'bikeColor', name, lean, chip: [base, dark], colors: { base, light, dark, shade } });
+// Bike colour: the plastics, their highlight and shadow, and the frame. Any
+// `trim` ({ base, light, dark }) colours the wheels and some of the metal too.
+const bikeColor = (id, name, [base, light, dark], shade, lean, trim = null) =>
+  ({ id, slot: 'bikeColor', name, lean, trim, chip: [base, trim?.base ?? dark], colors: { base, light, dark, shade } });
 
 /** Every item, in the order the customizer lists them. */
 export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
@@ -206,6 +207,10 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
   {
     id: 'bearskin', slot: 'helmet', name: 'Bearskin', shape: 'bearskin', showsHead: true, colorless: true,
     blurb: 'Eyes front. No smiling.'
+  },
+  {
+    id: 'wreath', slot: 'helmet', name: 'Flower wreath', shape: 'wreath', showsHead: true, colorless: true,
+    blurb: 'Picked in the Hanging Gardens. Don’t tell the gardener.'
   },
   { id: 'space', slot: 'helmet', name: 'Space helmet', shape: 'space', colorless: true, blurb: 'Gold visor. The view is worth it.' },
   { id: 'knight', slot: 'helmet', name: 'Great helm', shape: 'knight', blurb: 'A plume on top, a slit to steer by.' },
@@ -310,6 +315,11 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
     { jacket: '#c9332e', jacketLight: '#e8604c', jacketShade: '#8f2320', panel: '#e0b040', belts: '#fff8e7', brass: '#e0b040',
       trousers: '#6f9cc9', trousersLight: '#fff8e7', gloves: '#fff8e7', boots: '#1d2023', sole: '#4a5056' },
     { colorless: true }),
+  outfit('robe', 'Royal robe', 'robe', 'Babylon blue, gold fringe, sandals. Built you a garden.',
+    { jacket: '#2b59ad', jacketLight: '#5b93e0', jacketShade: '#1c3c7c', panel: '#dca945',
+      gilt: '#dca945', giltLight: '#ffe39a', giltShade: '#a9772c', cream: '#fffdf4',
+      trousers: '#2b59ad', trousersLight: '#5b93e0', boots: '#7a5034', sole: '#4a2f1d' },
+    { colorless: true, match: { gloves: 'skin' } }),
   outfit('astronaut', 'Astronaut', 'astronaut', 'Life support on the back, for the really big jumps.',
     { jacket: '#e8e5d9', jacketLight: '#fff8e7', jacketShade: '#b5bcae', panel: '#9aa39a', pack: '#8d979a', packLight: '#c2cacb',
       band: '#d64a3a', patch: '#3f6fc0', trousers: '#e8e5d9', trousersLight: '#fff8e7', gloves: '#8d979a', boots: '#e8e5d9', sole: '#5d6468' },
@@ -373,6 +383,8 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
   bikeColor('black', 'Black', ['#3a4144', '#646d70', '#1b2124'], '#2c3234', 'male'),
   bikeColor('pink', 'Pink', ['#e07a9a', '#f7b0c6', '#a8506e'], '#c8607f', 'female'),
   bikeColor('purple', 'Purple', ['#7b5cc0', '#a98be6', '#53398a'], '#674aa6', 'female'),
+  bikeColor('ishtar', 'Ishtar blue', ['#2b59ad', '#6ea6ee', '#1a3570'], '#dca945', undefined,
+    { base: '#dca945', light: '#ffe39a', dark: '#a9772c' }),
 
   faceWear('none', 'Nothing', 'Just your face.', { colorless: true, empty: true }),
   faceWear('glasses', 'Glasses', 'See every rock coming.'),
@@ -391,6 +403,7 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
   trail('scarf', 'Scarf', 'Streams out behind you on the fast bits.'),
   trail('ribbon', 'Ribbon', 'A long streamer from the shoulder.'),
   trail('balloon', 'Balloon', 'Tied to your back. It wants to go up.'),
+  trail('vine', 'Flowering vine', 'Grows on you.', { colorless: true }),
   trail('corgi-tail', 'Corgi tail', "Bushy, with a white tip, just like Coda's."),
   ...extraColors('trailColor'),
 ].map(item => Object.freeze(item)));
@@ -637,6 +650,7 @@ export function randomLook(identity = DEFAULT_LOOK, { random = Math.random, owns
  *   bareHead: boolean,
  *   bike: string,
  *   bikeColors: Record<string, string>,
+ *   bikeTrim: { base: string, light: string, dark: string } | null,
  *   cloth: { boots: string[], legs: string[], body: string[], rubber: string[] },
  *   wet: Wetness | null
  * }} LookParts
@@ -759,6 +773,7 @@ export function lookParts(look) {
     bareHead: bare || Boolean(helmetItem.showsHead),
     bike: item('bike').model,
     bikeColors: Object.freeze({ ...bikeColors }),
+    bikeTrim: item('bikeColor').trim,
     cloth: Object.freeze({
       boots: BOOT_KEYS.filter(key => cloth.includes(key)),
       legs: LEG_KEYS.filter(key => cloth.includes(key)),

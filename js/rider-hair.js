@@ -42,6 +42,7 @@ const ACCESSORIES = {
   scarf: { root: [-6, -38], rest: [-.9, .25], lengths: [3, 3, 3, 3, 3], width: [2, 2], ragdoll: 0 },
   ribbon: { root: [-7, -37], rest: [-.95, .15], lengths: [4, 4, 4, 4, 4, 4, 4], width: [2, 2], ragdoll: 0 },
   balloon: { root: [-10, -34], rest: [-.45, -.9], lengths: [4, 4, 4, 4], width: [1, 1], ragdoll: 0, gravity: -.6, balloon: true },
+  vine: { root: [-7, -37], rest: [-.95, .15], lengths: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4], width: [1, 1], ragdoll: 0, gravity: .5, flowering: true },
   'corgi-tail': { root: [-14, -28], rest: [-.85, -.45], lengths: [5, 5, 5, 5], width: [2, 3], ragdoll: 4, tip: .25, gravity: .35 },
 };
 /** Whether a trailing shape has art and a chain (see ACCESSORIES). */
@@ -53,6 +54,15 @@ const BALLOON_ROWS = [1, 2, 2, 2, 2, 1.5, 1, .5];
 const BALLOON_SHINE = '#fff8e7';
 const TAIL_TIP = '#fff8e7';
 const STRING = '#e8e5d9';
+// A vine's stem, its leaves from the near side to the lit one, and its
+// flowers, spread along it in the colours of the palace garden's.
+const VINE = { outline: '#2c4a3e', stem: '#58784d', leaf: '#7a9a5c', lit: '#a3b96e', eye: '#ffd35a' };
+const VINE_FLOWERS = [
+  { base: '#d86f82', light: '#f7b3bd' },
+  { base: '#8562b4', light: '#c3a6e6' },
+  { base: '#e2dfc9', light: '#fffdf4' },
+];
+const VINE_FLOWER_GAP = 4;
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -392,14 +402,36 @@ function drawBraid(pixelPath, spine, colors, forward) {
   }
 }
 
+/** A vine along `spine`: leaves to either side in turn, and a flower every VINE_FLOWER_GAP points. */
+function drawVine(pixelPath, spine) {
+  const dot = (x, y, color) => pixelPath([[x, y], [x, y]], color, 1, 2);
+  pixelPath(spine, VINE.outline, 2, 2);
+  pixelPath(spine, VINE.stem, 1, 2);
+  for (let i = 1; i < spine.length; i++) {
+    const side = i % 2 ? 1 : -1;
+    dot(...sideOf(spine, i, side * 2), VINE.stem);
+    dot(...sideOf(spine, i, side * 4), side > 0 ? VINE.lit : VINE.leaf);
+  }
+  for (let i = 2, flower = 0; i < spine.length; i += VINE_FLOWER_GAP, flower++) {
+    const [x, y] = spine[i];
+    const { base, light } = VINE_FLOWERS[flower % VINE_FLOWERS.length];
+    dot(x - 2, y, base);
+    dot(x, y + 2, base);
+    dot(x + 2, y, light);
+    dot(x, y - 2, light);
+    dot(x, y, VINE.eye);
+  }
+}
+
 /**
  * What trails behind the rider, a `shape` of ACCESSORIES: a cloth ribbon on a
- * chain, widening from the root to the tip, with a shaded edge, or a balloon
- * on its string. It is drawn in the colours of `accessory`, as in
- * lookParts().accessory, which darken as it gets wet.
+ * chain, widening from the root to the tip, with a shaded edge, a balloon on
+ * its string, or a flowering vine in colours of its own. The others are drawn
+ * in the colours of `accessory`, as in lookParts().accessory, which darken as
+ * it gets wet.
  */
 export function createRiderAccessory(root, rest, shape) {
-  const { lengths, width: [rootWidth, tipWidth], gravity = 1, balloon = false, tip = 0 } = ACCESSORIES[shape];
+  const { lengths, width: [rootWidth, tipWidth], gravity = 1, balloon = false, flowering = false, tip = 0 } = ACCESSORIES[shape];
   const chain = createChain(root, rest, lengths, gravity);
   return {
     behindHair: Boolean(ACCESSORIES[shape].behindHair),
@@ -410,6 +442,10 @@ export function createRiderAccessory(root, rest, shape) {
     draw(pixelPath, drawnRoot, accessory) {
       const spine = chain.spine(drawnRoot);
       const last = spine.length - 1;
+      if (flowering) {
+        drawVine(pixelPath, spine);
+        return;
+      }
       if (balloon) {
         // The string, then the balloon round its end, outlined, shaded low
         // and lit from the top right.

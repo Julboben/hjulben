@@ -2890,6 +2890,20 @@ const HEADWEAR = {
       "    OgwwwgO",
     ],
   },
+  // A wreath of the palace garden's flowers, a sprig hanging at the back.
+  wreath: {
+    x: -5,
+    y: -6,
+    colors: { l: "#7a9a5c", t: "#a3b96e", D: "#2c4a3e", k: "#3d6452", P: "#d86f82", p: "#f7b3bd", q: "#a8465f", U: "#8562b4", u: "#c3a6e6", W: "#fffdf4", w: "#cfcbb4", y: "#ffd35a" },
+    rows: [
+      "   p   W ",
+      "  pyPuWyW",
+      " lqPUyUwtl",
+      "tkDlkUklkD",
+      "lD",
+      " k",
+    ],
+  },
   // A bearskin, its brass chin chain under the lip.
   bearskin: {
     x: -4,
@@ -3071,9 +3085,9 @@ const HEADWEAR_COLORS = {
 
 // Hair that still shows whole under headwear, or only as much as shows
 // under headwear that comes down over the back of the head (HAIR_CUTS, null
-// for none); the rest is tucked under it, or spills out below it (HAIR_SPILLS).
+// for none), or lifted clear of a wreath; the rest is tucked under it, or spills out below it (HAIR_SPILLS).
 const HAIR_UNDER_HEADWEAR = new Set(["afro", "mullet"]);
-const HAIR_CUTS = { "open-face": { mullet: "mullet-tail" }, "corgi-hood": { afro: null, mullet: null } };
+const HAIR_CUTS = { "open-face": { mullet: "mullet-tail" }, "corgi-hood": { afro: null, mullet: null }, wreath: { bun: "bun-high", buns: "buns-high" } };
 
 /** Whether a helmet shape is headwear worn over the bare head (see HEADWEAR). */
 export const isHeadwear = (shape) => Object.hasOwn(HEADWEAR, shape);
@@ -3177,6 +3191,9 @@ const HAIR_EXTRAS = {
   bun: { x: -4, y: -6, rows: [" OO ", "OLhO", "OhdO"] },
   // One knot at the back of the crown and one at the front.
   buns: { x: -4, y: -6, rows: [" OO  OO ", "OLhOOLhO", "OhdOOhdO"] },
+  // The same knots standing up out of a flower wreath.
+  "bun-high": { x: -4, y: -8, rows: [" OO ", "OLhO", "OhdO"] },
+  "buns-high": { x: -4, y: -8, rows: [" OO  OO ", "OLhOOLhO", "OhdOOhdO"] },
   // A crest along the crown over shaved sides.
   mohawk: { x: -2, y: -6, rows: [" OOO ", "OhLhO", "OhhdO", " hhd "] },
   // A round cloud over the crown and down the back, clear of the face.
@@ -3538,12 +3555,14 @@ const RIDER_TORSO = [
 //   cuff           the cuff's palette key, or null for none
 //   armBands       { color, at }: bands across the arm, at fractions of the
 //                  way from the shoulder (0) through the elbow (.5) to the hand (1)
-//   legs           'trousers', 'shorts' (bare knee, `socks` below it) or
-//                  'briefs' (bare from the top of the thigh)
+//   legs           'trousers', 'shorts' (bare knee, `socks` below it),
+//                  'briefs' (bare from the top of the thigh) or 'robe' (a
+//                  skirt to the shin, in `cream` dots and a `gilt` fringe)
 //   legLight       the trousers' lit edge
 //   legBands       { color, at }: bands across the leg, hip (0), knee (.5), ankle (1)
 //   knee           'pad', 'big', 'slider' or 'none'
-//   boots          'boot', 'tall', 'welly', 'trainer', 'heel' or 'snow'
+//   boots          'boot', 'tall', 'welly', 'trainer', 'heel', 'snow' or
+//                  'sandal' (a bare foot, strapped in the boots' colour)
 //   bootStrap      whether tall boots have a strap across, in the sole colour
 //   bootRim        the palette key of a snow boot's rim
 //   hem            the ragdoll's hem colour; bands { color, at } across its torso
@@ -3880,6 +3899,31 @@ const OUTFIT_STYLES = {
     knee: "none",
     hem: "jacket",
     bands: { color: "belts", at: [0.3] },
+  },
+  // A Babylonian robe: a gold-edged wrap across the chest, a gold sash and a
+  // fringed skirt, with a bracelet on the bare arm.
+  robe: {
+    torso: [
+      "    OYYYYO ",
+      "   OjjjYYdO",
+      "   OjjYYJdO",
+      "  OjjYYJJdO",
+      " OjYYJJJdO ",
+      " OyYYYYO   ",
+      "OjjJJJJdO  ",
+      "OjWJJWJdO  ",
+      "OYYYYYYYO  ",
+      " F F F F   ",
+    ],
+    keys: { Y: "gilt", y: "giltLight", F: "giltShade", W: "cream" },
+    sleeve: "short",
+    cuff: "gilt",
+    armBands: { color: "gilt", at: [0.86] },
+    legs: "robe",
+    knee: "none",
+    boots: "sandal",
+    hem: "gilt",
+    bands: { color: "gilt", at: [0.3, 0.7] },
   },
   // A puffy white suit with its life support on the back and a patch on the chest.
   astronaut: {
@@ -4293,6 +4337,14 @@ const SCRAMBLER_ENGINE = [
   "kcckyyyccK",
   " kkkkkkkk ",
 ];
+
+/**
+ * A bike's `colors` with some of its metal in a bike colour's `trim` (see
+ * bikeColor in cosmetics.js), if it has one: `keys` says which, each with the
+ * trim's shade it takes.
+ */
+const trimmed = (colors, trim, keys) =>
+  trim ? { ...colors, ...Object.fromEntries(Object.entries(keys).map(([key, shade]) => [key, trim[shade]])) } : colors;
 
 // What comes off each bike at either end in a hard crash (see wreck.js), as it
 // looks flying: the fender or mudguard over the front wheel, and the muffler,
@@ -6621,8 +6673,8 @@ export function createGameArt(ctx) {
     }
   }
 
-  function drawElastoWheel(point, dirt) {
-    const c = ELASTO_COLORS;
+  function drawElastoWheel(point, dirt, trim) {
+    const c = trimmed(ELASTO_COLORS, trim, { rim: "base", hub: "dark", hubLight: "light" });
     ctx.save();
     translateToDevice(point.x, point.y);
     for (let y = -6; y <= 6; y++)
@@ -6713,8 +6765,8 @@ export function createGameArt(ctx) {
       });
   }
 
-  function drawClassicWheel(point, dirt) {
-    const c = CLASSIC_COLORS;
+  function drawClassicWheel(point, dirt, trim) {
+    const c = trimmed(CLASSIC_COLORS, trim, { rim: "base", rimShade: "dark" });
     ctx.save();
     translateToDevice(point.x, point.y);
     // A thin tire round a tall rim, lit from the top left and shaded below.
@@ -6752,8 +6804,8 @@ export function createGameArt(ctx) {
     ctx.restore();
   }
 
-  function drawScramblerWheel(point, dirt) {
-    const c = SCRAMBLER_COLORS;
+  function drawScramblerWheel(point, dirt, trim) {
+    const c = trimmed(SCRAMBLER_COLORS, trim, { rim: "base", rimShade: "dark" });
     ctx.save();
     translateToDevice(point.x, point.y);
     // Tire, then a polished rim lit from the top left and shaded below.
@@ -9175,6 +9227,7 @@ export function createGameArt(ctx) {
   function drawElastoFrame({
     lost,
     paint,
+    trim,
     path,
     spring,
     half,
@@ -9182,7 +9235,9 @@ export function createGameArt(ctx) {
     bodyRows,
     bodyPath,
   }) {
-    const c = ELASTO_COLORS;
+    const c = trimmed(ELASTO_COLORS, trim, { hub: "dark", hubLight: "light" });
+    // The swingarm and the fork's stanchions.
+    const legs = trim?.base ?? c.silver;
     const colors = {
       G: paint.base,
       L: paint.light,
@@ -9212,7 +9267,7 @@ export function createGameArt(ctx) {
       forkTop[1] * sliderShare,
     ];
 
-    path([[-half, 0], pivot], c.silver, 2);
+    path([[-half, 0], pivot], legs, 2);
     path(
       [
         [-half, 2],
@@ -9237,7 +9292,7 @@ export function createGameArt(ctx) {
     bodyRows(-4, -26, ELASTO_TANK, colors);
 
     path([[half, 0], forkTop], c.silverDark, 2);
-    path([forkSlider, forkTop], c.silver, 2);
+    path([forkSlider, forkTop], legs, 2);
     path([[half, 0], forkSlider], c.hubLight, 1);
     // Top clamp, riser and handlebar, raised clear of the tank.
     bodyPath(
@@ -9356,9 +9411,9 @@ export function createGameArt(ctx) {
     const modelId = bikeModel(look, bike);
     const model = BIKES[modelId];
     tyre = squish?.rear.level ? squish.rear : null;
-    model.wheel(wheels.rear, dirt?.rear);
+    model.wheel(wheels.rear, dirt?.rear, parts.bikeTrim);
     tyre = squish?.front.level ? squish.front : null;
-    model.wheel(wheels.front, dirt?.front);
+    model.wheel(wheels.front, dirt?.front, parts.bikeTrim);
     tyre = null;
     const sprite = bikeCanvas();
     const { context, size } = sprite;
@@ -9466,12 +9521,13 @@ export function createGameArt(ctx) {
       bodyPath([hip, knee, legEnd], shade(colors.trousers), 2);
       if (style.legs === "shorts") bodyPath([knee, legEnd], shade(colors.socks), 2);
       if (style.legs === "briefs") bodyPath([knee, legEnd], shade(colors.skin), 2);
+      if (style.legs === "robe") bodyPath([towards(knee, legEnd, 0.48), legEnd], shade(colors.skin), 2);
       // A tall boot's shaft starts where the near one's does, 0.72 along the leg.
       if (style.boots === "tall" || style.boots === "welly") {
         bodyPath([towards(knee, legEnd, 0.44), legEnd], shade(colors.boots), 2);
       }
       const bootRect = bootAt(ankle, heel);
-      bootRect(-5, -5, 10, 4, shade(colors.boots));
+      bootRect(-5, -5, 10, 4, shade(style.boots === "sandal" ? colors.skin : colors.boots));
       bootRect(-5, -3, 10, 2, shade(colors.sole));
       bootRect(1, -7, 4, 2, outline);
       bootRect(3, -5, 2, 2, outline);
@@ -9482,6 +9538,7 @@ export function createGameArt(ctx) {
       crank: foot?.crank ?? 0,
       lost,
       paint: parts.bikeColors,
+      trim: parts.bikeTrim,
       path,
       spring,
       half,
@@ -9571,6 +9628,23 @@ export function createGameArt(ctx) {
       };
       legBands(style.legBands);
 
+      // A robe's skirt hangs wider than trousers, over a bare shin, to a gold
+      // hem with its fringe under it.
+      if (style.legs === "robe") {
+        const end = along(leg, 0.74).at;
+        const skirt = [hip, knee, end];
+        bodyPath([end, legEnd], colors.skin, 2);
+        bodyPath(skirt, outline, 5);
+        bodyPath(skirt, colors.trousers, 3);
+        bodyPath([[hip[0], hip[1] - 2], [knee[0] - 2, knee[1] - 2]], colors.trousersLight, 1);
+        const onGrid = ([x, y]) => [Math.round(x / 2) * 2, Math.round(y / 2) * 2];
+        for (const t of [0.24, 0.5]) bodyRect(...onGrid(along(leg, t).at), 2, 2, colors.cream);
+        const [hemX, hemY] = onGrid(end);
+        bodyRect(hemX - 6, hemY - 2, 12, 2, outline);
+        bodyRect(hemX - 4, hemY - 2, 8, 2, colors.gilt);
+        for (const x of [-4, 0]) bodyRect(hemX + x, hemY, 2, 2, colors.giltShade);
+      }
+
       // The knee: a compact reinforced pad, a big guard or a race slider.
       if (style.knee === "pad") {
         bodyRect(knee[0] - 2, knee[1] - 2, 4, 4, colors.trousersLight);
@@ -9595,7 +9669,12 @@ export function createGameArt(ctx) {
       // Above a low boot shows the trousers' hem, or the sock or skin under
       // shorts and briefs.
       const bareShin = { shorts: colors.socks, briefs: colors.skin }[style.legs];
-      if (style.boots === "trainer") {
+      const sandal = style.boots === "sandal";
+      if (sandal) {
+        bootRect(-3, -7, 4, 2, colors.boots);
+        bootRect(-5, -5, 10, 4, colors.skin);
+        bootRect(-5, -3, 10, 2, colors.sole);
+      } else if (style.boots === "trainer") {
         bootRect(-3, -7, 4, 2, bareShin ?? colors.trousers);
         bootRect(-5, -5, 10, 4, colors.boots);
         bootRect(-5, -3, 10, 2, colors.sole);
@@ -9613,7 +9692,8 @@ export function createGameArt(ctx) {
       bootRect(1, -7, 4, 2, outline);
       bootRect(3, -5, 2, 2, outline);
       bootRect(5, -3, 2, 2, outline);
-      bootRect(-1, -5, 4, 2, colors.bootsLight);
+      bootRect(-1, -5, 4, 2, sandal ? colors.skinLight : colors.bootsLight);
+      if (sandal) bootRect(-1, -5, 2, 2, colors.boots);
       bootRect(-5, -3, 2, 2, outline);
 
       // Neck, slanting forward with the back from inside the collar, which
@@ -9826,6 +9906,16 @@ export function createGameArt(ctx) {
       pixelPath([point(p.hip), between(p.hip, p.knee, bareFrom)], colors.trousers, 2, 2);
     }
 
+    // A robe's skirt, wider than trousers, to its gold hem on the shin.
+    if (style.legs === "robe") {
+      const end = between(p.knee, p.foot, 0.45);
+      const skirt = [point(p.hip), point(p.knee), end];
+      pixelPath([end, point(p.foot)], colors.skin, 2, 2);
+      pixelPath(skirt, outline, 5, 2);
+      pixelPath(skirt, colors.trousers, 3, 2);
+      pixelPath([between(p.knee, p.foot, 0.36), end], colors.gilt, 3, 2);
+    }
+
     const thighStart = between(p.hip, p.knee, 0.15);
     const thighEnd = between(p.hip, p.knee, Math.min(bareFrom ?? 1, 0.85));
 
@@ -9865,7 +9955,8 @@ export function createGameArt(ctx) {
     const heel = [p.foot.x - toeX * 2, p.foot.y - toeY * 2];
     const toe = [p.foot.x + toeX * 6, p.foot.y + toeY * 6];
 
-    const shaft = { tall: 0.45, welly: 0.45, trainer: 0.92 }[style.boots] ?? 0.76;
+    const sandal = style.boots === "sandal";
+    const shaft = { tall: 0.45, welly: 0.45, trainer: 0.92, sandal: 0.92 }[style.boots] ?? 0.76;
     pixelPath(
       [between(p.knee, p.foot, shaft), point(p.foot)],
       colors.boots,
@@ -9874,7 +9965,7 @@ export function createGameArt(ctx) {
     );
     if (style.bootRim)
       pixelPath([between(p.knee, p.foot, 0.7), between(p.knee, p.foot, 0.78)], colors[style.bootRim], 4, 2);
-    pixelPath([heel, toe], colors.boots, 2, 2);
+    pixelPath([heel, toe], sandal ? colors.skin : colors.boots, 2, 2);
     // The top of the toe catches the sun, as on the bike. The boot is two
     // pixels thick only up or left of its line, so its top is that extra
     // pixel when the sole is on the other side, and the line itself otherwise.
@@ -9884,7 +9975,7 @@ export function createGameArt(ctx) {
         [p.foot.x + toeX * 2 - downX * lift, p.foot.y + toeY * 2 - downY * lift],
         [toe[0] - downX * lift, toe[1] - downY * lift],
       ],
-      colors.bootsLight,
+      sandal ? colors.skinLight : colors.bootsLight,
       1,
       2,
     );
