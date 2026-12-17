@@ -640,6 +640,18 @@
       "y": null,
       "type": "fern",
       "layer": "back"
+    },
+    {
+      "x": 880,
+      "y": null,
+      "type": "fireflies",
+      "layer": "back"
+    },
+    {
+      "x": 2290,
+      "y": null,
+      "type": "fireflies",
+      "layer": "back"
     }
   ],
   "spikes": [],
