@@ -2755,6 +2755,18 @@ Example trail: easy.
       "y": 299.2463475269449,
       "type": "grass",
       "layer": "back"
+    },
+    {
+      "x": 838,
+      "y": 285,
+      "type": "butterflies",
+      "layer": "back"
+    },
+    {
+      "x": 2190,
+      "y": 285,
+      "type": "butterflies",
+      "layer": "back"
     }
   ],
   "spikes": [],

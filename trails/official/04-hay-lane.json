@@ -1255,12 +1255,6 @@
       "layer": "back"
     },
     {
-      "x": 3581,
-      "y": 300,
-      "type": "fence",
-      "layer": "back"
-    },
-    {
       "x": 4140,
       "y": 300,
       "type": "tree",
@@ -1291,7 +1285,7 @@
       "layer": "back"
     },
     {
-      "x": 3520.482644967411,
+      "x": 3506,
       "y": 276.0948731710623,
       "type": "flagpole",
       "layer": "back"
@@ -1327,7 +1321,7 @@
       "layer": "front"
     },
     {
-      "x": 3755.5379029783376,
+      "x": 3812,
       "y": 306.03966744036575,
       "type": "farmhouse",
       "layer": "back"
@@ -1343,6 +1337,24 @@
       "x": 1290,
       "y": null,
       "type": "cow",
+      "layer": "back"
+    },
+    {
+      "x": 3606,
+      "y": 300,
+      "type": "clothesline",
+      "layer": "back"
+    },
+    {
+      "x": 3768,
+      "y": 300,
+      "type": "pot-geranium",
+      "layer": "back"
+    },
+    {
+      "x": 3828,
+      "y": 300,
+      "type": "pot-geranium",
       "layer": "back"
     }
   ],
