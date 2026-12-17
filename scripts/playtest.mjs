@@ -407,9 +407,8 @@ function slowDown(ride, share) {
 // rider back onto an earlier stretch, such as off an upper row of islands
 // onto the lower one, costs time but leaves the route ahead.
 //
-// Traps are warnings for the builder to check, not errors: the short search
-// can miss a way out, and a trap can be meant, such as a ledge deep in a gap
-// where a rider who fell in has lost the run anyway.
+// Traps are listed so the builder can see any they didn't mean, not as
+// errors: one can suit the trail, and the short search can miss a way out.
 const TRAP_SETTLE = Math.round(3 / STEP);
 const TRAP_REST = Math.round(0.5 / STEP);
 const TRAP_NEAR = 120;
@@ -555,7 +554,7 @@ function solveTrail() {
     if (Number.isFinite(set) && set > gold) out(`  The trail's gold of ${set} s is more than 5% over the bot's time, so it is too easy to get: lower it.`);
   } else out(`Result: NOT finished; the bot took ${ride.collected} of ${total} apples.`);
   const traps = stretches.flatMap(stretch => stretch.forgiveness?.traps || []);
-  if (traps.length) out(`TRAPS: ${traps.length} place${traps.length === 1 ? '' : 's'} where a miss leaves the rider with no way back and no crash (${traps.map(at).join(', ')}). Check each: give it a way back to the line or make the miss end the run, or, where the run is lost anyway, keep it and name it in the handover (see TRAILS_GUIDE.md).`);
+  if (traps.length) out(`TRAPS: ${traps.length} place${traps.length === 1 ? '' : 's'} where a miss leaves the rider with no way back and no crash (${traps.map(at).join(', ')}). Fine if you meant them, and the short search can miss a way out.`);
   report.traps = traps;
   const escapes = TRIALS ? findEscapes(stretches.flatMap(stretch => stretch.stats?.route || [])) : [];
   for (const { side, from, to, nisse, things } of escapes) {
