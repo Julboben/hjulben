@@ -1,4 +1,5 @@
 // Drawing the trail, selection handles and live previews onto the canvas.
+import { NEON_SIGNS } from "../neon-props.js";
 import {
   OVERHANGING_PROPS,
   PAINTED_PROPS,
@@ -535,10 +536,10 @@ function drawProps(layer) {
   }
 }
 
-const GLOWING_PROPS = new Set(["lamp", "traffic-light", "bus-stop", "buoy", "buoy-green", "crane", "lantern", "mine-lamp", "torch", "wall-torch", "fireplace", "mushrooms", "glow-worms", "goblins-gold", "light-shaft", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower"]);
+const GLOWING_PROPS = new Set(["lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS), "fireflies", "buoy", "buoy-green", "crane", "lantern", "mine-lamp", "torch", "wall-torch", "fireplace", "mushrooms", "glow-worms", "goblins-gold", "light-shaft", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower"]);
 
 /**
- * Street lamps, bus stops, crane and wind-turbine lights, hut and farmhouse windows, tents and searchlights after dark;
+ * Street lamps, bus stops, hot dog carts, neon signs, fireflies, crane and wind-turbine lights, hut and farmhouse windows, tents and searchlights after dark;
  * lanterns, mine lamps, traffic lights, torches, mushrooms, glow-worms, goblin's gold,
  * light shafts and a camera tower's tally light always.
  */

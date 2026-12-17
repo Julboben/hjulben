@@ -107,6 +107,11 @@ import { FARM_BOUNDS, FARM_RANGE, SHEEP_FLEE } from "./farm-animal-props.js";
 import { ROD_FLOAT_X, UPTURNED_BOAT_BOUNDS } from "./lake-props.js";
 import { BULRUSH_BOUNDS, LYME_GRASS_BOUNDS } from "./shore-plants.js";
 import { AERIAL_BOUNDS, BUS_STOP_BOUNDS, CAFE_BOUNDS, CHIMNEY_DEPTH, POSTER_CENTRE, TRAFFIC_BOUNDS, TRAFFIC_LAMPS } from "./street-props.js";
+import { HATCH_CENTRE, HOT_DOG_CART_BOUNDS } from "./hot-dog-props.js";
+import { BUTTERFLY_RANGE, FIREFLY_RANGE } from "./insect-props.js";
+import { NEON_SIGNS } from "./neon-props.js";
+import { POTS, POT_DEPTH } from "./pot-props.js";
+import { CLOTHESLINE, WALL_LINE } from "./washing-props.js";
 import { CYPRESSES, HANGING_FLOWERS, HANGING_FLOWERS_BOUNDS, WALL_TORCH } from "./garden-props.js";
 import { BIRCH_TOP, DEER_FLEE, DEER_RANGE } from "./woods-props.js";
 import { BENT_TREE_BOUNDS, GOAT_FLEE, GOAT_RANGE } from "./alpine-props.js";
@@ -152,6 +157,10 @@ const SCENERY_SHADOWS = {
   "cafe-table": { width: 46, alpha: 0.14, thickness: 3, lift: 24 },
   "traffic-light": { width: 10, alpha: 0.14, thickness: 3, lift: 30 },
   "bus-stop": { width: 64, alpha: 0.12, thickness: 3, lift: 24 },
+  "hot-dog-cart": { width: 50, alpha: 0.15, thickness: 3, lift: 24 },
+  "pot-lemon": { width: 16, alpha: 0.15, thickness: 3, lift: 20 },
+  "pot-box": { width: 15, alpha: 0.15, thickness: 3, lift: 16 },
+  "pot-geranium": { width: 11, alpha: 0.14, thickness: 3, lift: 12 },
   dumpster: { width: 28, alpha: 0.15, thickness: 3, lift: 16 },
   lamp: { width: 6, alpha: 0.15, thickness: 3, lift: 40 },
   skull: { width: 12, alpha: 0.13, thickness: 3, lift: 6 },
@@ -290,6 +299,7 @@ const PROP_RISE = {
   aerial: -AERIAL_BOUNDS[1] + 4,
   "traffic-light": -TRAFFIC_BOUNDS[1] + 4,
   "bus-stop": -BUS_STOP_BOUNDS[1] + 4,
+  "hot-dog-cart": -HOT_DOG_CART_BOUNDS[1] + 4,
   "cafe-table": -CAFE_BOUNDS[1] + 4,
   hut: -HUT_CHIMNEY.y + 86,
   snowman: 80,
@@ -323,6 +333,7 @@ const PROP_HANG = {
   parasol: 48,
   "parasol-blue": 48,
   "parasol-yellow": 48,
+  ...Object.fromEntries(Object.keys(POTS).map((type) => [type, POT_DEPTH])),
   bulrushes: 40,
   "bulrushes-small": 20,
   "lyme-grass": 30,
@@ -360,6 +371,11 @@ const PROP_REACH = {
   rabbit: RABBIT_RANGE + 40,
   cat: CAT_RANGE + 24,
   "bus-stop": -BUS_STOP_BOUNDS[0] + 4,
+  "hot-dog-cart": -HOT_DOG_CART_BOUNDS[0] + 4,
+  clothesline: CLOTHESLINE.half + 16,
+  "clothesline-wall": WALL_LINE.reach + 16,
+  butterflies: BUTTERFLY_RANGE.x,
+  fireflies: FIREFLY_RANGE.x,
   deer: DEER_RANGE + 60,
   goat: GOAT_RANGE + 50,
   snowdrift: 84,
@@ -452,7 +468,7 @@ const HAZE_PROPS = new Set(["heat-haze"]);
 // Props that change once the rider rides past them (see watchHalfway).
 const PASS_PROPS = new Set(["halfway-flag", "mailbox"]);
 // Props that glow, and how far their light reaches either side, for culling.
-const GLOW_REACH = { lamp: 70, buoy: 60, "buoy-green": 60, crane: 180, lantern: 100, torch: 100, "wall-torch": 100, fireplace: 100, tent: 60, mushrooms: 40, "traffic-light": 40, "bus-stop": 100, "glow-worms": 40, "goblins-gold": GOLD_REACH, "light-shaft": -shaftSpan(SHAFT_REACH)[0], "mine-lamp": 100, hut: 60, farmhouse: 100, "wind-turbine": 20, "camera-tower": 30, "halfway-flag": 30, watchtower: SEARCHLIGHT_BEAM.length + 20 };
+const GLOW_REACH = { lamp: 70, buoy: 60, "buoy-green": 60, crane: 180, lantern: 100, torch: 100, "wall-torch": 100, fireplace: 100, tent: 60, mushrooms: 40, "traffic-light": 40, "bus-stop": 100, "hot-dog-cart": 80, ...Object.fromEntries(Object.keys(NEON_SIGNS).map((type) => [type, 60])), fireflies: FIREFLY_RANGE.x, "glow-worms": 40, "goblins-gold": GOLD_REACH, "light-shaft": -shaftSpan(SHAFT_REACH)[0], "mine-lamp": 100, hut: 60, farmhouse: 100, "wind-turbine": 20, "camera-tower": 30, "halfway-flag": 30, watchtower: SEARCHLIGHT_BEAM.length + 20 };
 // How far a hair strand may sink into a floor and still be lifted back onto it.
 const HAIR_GROUND_ALLOWANCE = 8;
 // Markers for missing apples out of view keep this far (world units) inside
@@ -1141,8 +1157,8 @@ export function createRenderer(canvas, { still = false } = {}) {
   }
 
   // The glowing parts of props, drawn over the lit scene: the lighting pass
-  // casts their light. Street lamps, bus stops, buoys, crane lights and house windows only once it
-  // is dark around them; lanterns, mine lamps, traffic lights, mushrooms,
+  // casts their light. Street lamps, bus stops, hot dog carts, neon signs, fireflies, buoys, crane lights
+  // and house windows only once it is dark around them; lanterns, mine lamps, traffic lights, mushrooms,
   // glow-worms, goblin's gold and light shafts always.
   // Back-layer props sit behind the rider, the terrain and front props, so their glows are drawn
   // into a layer with those cut out of it first (see drawGlowsBehind).
@@ -1164,6 +1180,10 @@ export function createRenderer(canvas, { still = false } = {}) {
               ? TRAFFIC_LAMPS.yellow
               : prop.type === "bus-stop"
                 ? POSTER_CENTRE
+              : prop.type === "hot-dog-cart"
+                ? HATCH_CENTRE
+              : NEON_SIGNS[prop.type]
+                ? [0, propWallFit(trail, prop)?.body ?? 0]
                 : prop.type === "buoy" || prop.type === "buoy-green"
                 ? [0, BUOY_LAMP]
                 : prop.type === "hut"
@@ -1189,7 +1209,7 @@ export function createRenderer(canvas, { still = false } = {}) {
                               : [0, -10];
       const head = propPoint(prop, y, hx, hy);
       const dark = lighting.isDark(trail, head.x, head.y);
-      if (!dark && (prop.type === "lamp" || prop.type === "bus-stop" || prop.type === "buoy" || prop.type === "buoy-green" || prop.type === "crane" || prop.type === "hut" || prop.type === "farmhouse" || prop.type === "wind-turbine" || prop.type === "tent" || prop.type === "watchtower")) continue;
+      if (!dark && (prop.type === "lamp" || prop.type === "bus-stop" || prop.type === "hot-dog-cart" || NEON_SIGNS[prop.type] || prop.type === "fireflies" || prop.type === "buoy" || prop.type === "buoy-green" || prop.type === "crane" || prop.type === "hut" || prop.type === "farmhouse" || prop.type === "wind-turbine" || prop.type === "tent" || prop.type === "watchtower")) continue;
       const lit = passes.has(prop);
       if (prop.type === "halfway-flag" && !lit) continue;
       const fit = propWallFit(trail, prop);

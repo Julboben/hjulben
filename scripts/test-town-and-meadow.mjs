@@ -1,0 +1,133 @@
+// Washing lines, the hot dog cart, neon signs, potted plants, low mountain
+// plants and insects: their art stays on the art grid and within the bounds it
+// is cached in, a wall line finds the walls it hangs between, the rest find the
+// ground, and whatever moves holds still at time 0.
+import assert from 'node:assert/strict';
+import { canFlip, normalizeTrail, validateTrail } from '../js/trail-schema.js';
+import { canRotate, propSpan, propWallFit } from '../js/drawing.js';
+import { HATCH_CENTRE, HOT_DOG_CART_BOUNDS, drawHotDogCart, drawHotDogCartLights } from '../js/hot-dog-props.js';
+import { BUTTERFLIES, BUTTERFLY_RANGE, FIREFLIES, FIREFLY_RANGE, butterflyAt, drawButterfly, fireflyAt, insectsOut } from '../js/insect-props.js';
+import { MEADOW_BOUNDS, MEADOW_PLANTS, MEADOW_SLOPE, drawMeadowPlant } from '../js/meadow-props.js';
+import { NEON_HEIGHT, NEON_SIGNS, drawNeonHalo, drawNeonSign, drawNeonTubes } from '../js/neon-props.js';
+import { POTS } from '../js/pot-props.js';
+import { CLOTHESLINE, WALL_LINE, WASHING_FRAMES, drawClothesline, drawWallLine, washingBounds, washingFrame, washingLean, washingOn } from '../js/washing-props.js';
+import { rectangle } from './lib/terrain-fixtures.mjs';
+
+const wall = (left, right, id) => ({ ...rectangle(left, 0, right, 330, 'brick', id), layer: 'back' });
+// Ground at 320; a courtyard between back walls from x 1000 to 1200, and a
+// block of terrain at 1500 in front of a back wall that runs from 1300 to 2000.
+const trail = (props) => normalizeTrail({
+  name: 'test', finish: { x: 2800, y: null }, apples: [], spikes: [],
+  terrainBlocks: [
+    rectangle(0, 320, 3000, 620, 'brick', 'ground'), rectangle(1500, 100, 1540, 330, 'brick', 'pier'),
+    wall(800, 1000, 'west'), wall(1200, 1280, 'east'), wall(1300, 2000, 'hall'),
+  ],
+  start: { x: 120, y: null, facing: 1 }, props,
+});
+const prop = (type, x, extra = {}) => ({ type, x, y: null, layer: 'back', ...extra });
+const fitOf = (type, x, extra) => {
+  const one = prop(type, x, extra);
+  return propWallFit(trail([one]), one);
+};
+
+/** The rectangles `draw` draws, each checked to be on the art grid and within `bounds`. */
+function rects(name, draw, [left, top, right, bottom]) {
+  const list = [];
+  draw({
+    pixelRect: (x, y, width, height, color) => {
+      for (const value of [x, y, width, height]) assert.ok(value % 2 === 0, `${name} is on the art grid (${x}, ${y}, ${width}, ${height})`);
+      assert.match(color, /^#[0-9a-f]{6}$/, `${name} draws in a colour`);
+      assert.ok(x >= left && y >= top && x + width <= right && y + height <= bottom, `${name} at ${[x, y, width, height]} is within ${[left, top, right, bottom]}`);
+      list.push([x, y, x + width, y + height]);
+    },
+  });
+  assert.ok(list.length, `${name} draws something`);
+  return list;
+}
+
+// However the washing blows, and whatever hangs there, it stays in its sprite.
+const gales = [[null, 0, 0], ...Array.from({ length: WASHING_FRAMES }, (_, frame) => [1, -1].map((downwind) => [frame, 1, washingLean(1, downwind)])).flat()];
+for (const seed of [10, 250, 333, 720])
+  for (const [frame, wind, lean] of gales) {
+    for (const grounds of [[0, 0], [-40, 40], [40, -40]])
+      rects('clothesline', (tools) => drawClothesline(tools, grounds, seed, frame, wind, lean), washingBounds(-CLOTHESLINE.half, CLOTHESLINE.half, grounds, CLOTHESLINE.height));
+    for (const reach of [10, 46, WALL_LINE.reach])
+      rects('wall line', (tools) => drawWallLine(tools, -reach, reach, seed, frame, wind, lean), washingBounds(-reach, reach, [0, 0]));
+  }
+
+// A wide gap gets more washing than a narrow one, all of it clear of the walls.
+for (const seed of [10, 250, 333, 720]) {
+  assert.ok(washingOn(300, seed).length > washingOn(100, seed).length);
+  assert.deepEqual(washingOn(20, seed), []);
+  for (const [, middle] of washingOn(300, seed)) assert.ok(middle > 14 && middle < 286);
+}
+
+// It hangs still at time 0 and in still air, and goes through all its frames in a breeze.
+assert.equal(washingFrame(0, 1, 0.3), null);
+assert.equal(washingFrame(9, 0, 0.3), null);
+assert.equal(new Set(Array.from({ length: 100 }, (_, i) => washingFrame(1 + i * 0.05, 0.3, 0.3))).size, WASHING_FRAMES);
+
+// A wall line finds the walls either side of it, or terrain in front of a back wall.
+{
+  const near = (value, expected) => assert.ok(Math.abs(value - expected) <= 2, `${value} is about ${expected}`);
+  const yard = fitOf('clothesline-wall', 1080, { y: 100 });
+  near(yard.left, -80);
+  near(yard.right, 120);
+  assert.equal(yard.body, 0);
+  const hall = fitOf('clothesline-wall', 1400, { y: 200 });
+  near(hall.right, 100);
+  assert.equal(hall.left, -WALL_LINE.loose, 'the back wall it hangs in front of is not a wall to hang from');
+  const open = fitOf('clothesline-wall', 400);
+  assert.deepEqual(open, { left: -WALL_LINE.loose, right: WALL_LINE.loose, body: -WALL_LINE.height });
+  assert.ok(propSpan('clothesline-wall', open)[0] >= WALL_LINE.height);
+}
+assert.deepEqual(fitOf('clothesline', 400).grounds.map(Math.round), [0, 0]);
+
+// The cart, and its lights over it.
+rects('hot dog cart', drawHotDogCart, HOT_DOG_CART_BOUNDS);
+for (const [left, top, right, bottom] of rects('its lights', drawHotDogCartLights, HOT_DOG_CART_BOUNDS))
+  assert.ok(Math.abs((left + right) / 2 - HATCH_CENTRE[0]) < 60 && top >= -80 && bottom <= -40, 'only the hatch and the bulbs light up');
+
+// A sign's tubes and their glow stay on its board.
+for (const [type, { bounds }] of Object.entries(NEON_SIGNS)) {
+  for (const draw of [drawNeonSign, drawNeonTubes, drawNeonHalo]) rects(type, (tools) => draw(tools, type), bounds);
+  assert.equal(fitOf(type, 900).body, -NEON_HEIGHT);
+  assert.equal(fitOf(type, 900, { y: 100 }).body, 0);
+}
+
+for (const [type, { bounds, draw }] of Object.entries(POTS)) rects(type, draw, bounds);
+
+// Low plants follow the ground, and grow only where there is some to grow on.
+for (const type of MEADOW_PLANTS)
+  for (let x = 0; x < 2000; x += 83) {
+    for (const slope of [-1, 0, 1]) rects(type, (tools) => drawMeadowPlant(tools, type, x, (local) => local * slope), MEADOW_BOUNDS);
+    const edge = rects(type, (tools) => drawMeadowPlant(tools, type, x, (local) => (local < 0 ? 0 : MEADOW_SLOPE * 3)), MEADOW_BOUNDS);
+    assert.ok(Math.max(...edge.map(([, , right]) => right)) <= 8, `${type} stops at a cliff's edge`);
+  }
+
+// Insects keep to their range, hold still at time 0, and stay in out of the rain.
+for (let index = 0; index < BUTTERFLIES; index++)
+  for (const phase of [0, 0.4, 0.9])
+    for (let time = 0; time < 60; time += 0.13)
+      rects('butterfly', (tools) => drawButterfly(tools, index, butterflyAt(time, phase, index)), [-BUTTERFLY_RANGE.x, -BUTTERFLY_RANGE.y, BUTTERFLY_RANGE.x, 0]);
+for (let index = 0; index < FIREFLIES; index++)
+  for (const phase of [0, 0.4, 0.9])
+    for (let time = 0; time < 60; time += 0.13) {
+      const { x, y, glow } = fireflyAt(time, phase, index);
+      assert.ok(Math.abs(x) + 10 <= FIREFLY_RANGE.x && y - 10 >= -FIREFLY_RANGE.y && y < 0 && glow >= 0 && glow <= 1);
+      if (time === 0) assert.ok(glow > 0.5, 'all of them show while they hold still');
+    }
+assert.ok(insectsOut({ rain: 0, snow: 0, wind: 0.3 }));
+for (const weather of [{ rain: 0.5 }, { snow: 0.5 }, { wind: 0.9 }]) assert.ok(!insectsOut(weather));
+
+// They are known prop types, and none faces a way.
+{
+  const turning = ['hot-dog-cart', ...Object.keys(POTS)];
+  const types = [...turning, 'clothesline', 'clothesline-wall', ...Object.keys(NEON_SIGNS), ...MEADOW_PLANTS, 'butterflies', 'fireflies'];
+  const warnings = validateTrail(trail(types.map((type, i) => prop(type, 300 + i * 80)))).filter((m) => m.type === 'warning');
+  assert.ok(!warnings.some((m) => /unknown type/.test(m.text)), warnings.map((m) => m.text).join('\n'));
+  assert.deepEqual(types.filter(canFlip), []);
+  assert.deepEqual(types.filter(canRotate), turning);
+}
+
+console.log('Town and meadow tests passed.');

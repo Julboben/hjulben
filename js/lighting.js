@@ -37,6 +37,8 @@ import { TURBINE, farmhouseLitWindows, farmhouseWindowCentre } from "./countrysi
 import { SEARCHLIGHT } from "./prison-props.js";
 import { TORCH_FLAME } from "./dungeon-props.js";
 import { WALL_TORCH } from "./garden-props.js";
+import { HATCH_CENTRE } from "./hot-dog-props.js";
+import { NEON_SIGNS } from "./neon-props.js";
 import { FIRE, TENT_DOOR_CENTRE } from "./forest-props.js";
 import { frameAxles, lightsLevel } from "./wreck.js";
 
@@ -578,7 +580,7 @@ export function createLighting() {
     const lights = [];
     for (const prop of trail.props || []) {
       const { type } = prop;
-      if (!["lantern", "mine-lamp", "traffic-light", "bus-stop", "buoy", "buoy-green", "torch", "wall-torch", "fireplace", "lamp", "mushrooms", "glow-worms", "crystal", "amber-crystal", "goblins-gold", "light-shaft", "crane", "hut", "farmhouse", "wind-turbine", "tent", "watchtower"].includes(type)) continue;
+      if (!["lantern", "mine-lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS), "buoy", "buoy-green", "torch", "wall-torch", "fireplace", "lamp", "mushrooms", "glow-worms", "crystal", "amber-crystal", "goblins-gold", "light-shaft", "crane", "hut", "farmhouse", "wind-turbine", "tent", "watchtower"].includes(type)) continue;
       const ground = terrainAt(trail, prop.x);
       if (!ground.solid && !Number.isFinite(prop.y)) continue;
       const y = Number.isFinite(prop.y) ? prop.y : ground.y;
@@ -604,6 +606,16 @@ export function createLighting() {
         const poster = at(...POSTER_CENTRE);
         if (!darkAt(entry, poster.x, poster.y)) continue;
         lights.push({ x: poster.x, y: poster.y, radius: 90, color: LAMP, strength: 0.7 });
+      } else if (type === "hot-dog-cart") {
+        // Lamplight spilling out of the hatch, after dark.
+        const hatch = at(...HATCH_CENTRE);
+        if (!darkAt(entry, hatch.x, hatch.y)) continue;
+        lights.push({ x: hatch.x, y: hatch.y, radius: 150, color: LAMP, strength: 0.75 });
+      } else if (NEON_SIGNS[type]) {
+        // A sign's own colour on the wall round it, after dark.
+        const middle = y + (propWallFit(trail, prop)?.body ?? 0);
+        if (!darkAt(entry, prop.x, middle)) continue;
+        lights.push({ x: prop.x, y: middle, radius: NEON_SIGNS[type].reach, color: NEON_SIGNS[type].light, strength: 0.75 });
       } else if (type === "buoy" || type === "buoy-green") {
         // A flash of its own colour now and then, after dark.
         const surface = propWallFit(trail, prop)?.surface ?? 0;

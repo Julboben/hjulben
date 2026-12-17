@@ -561,6 +561,12 @@ import {
   drawRosette,
   drawWallTorch,
 } from "./garden-props.js";
+import { HATCH_CENTRE, HOT_DOG_CART_BOUNDS, HOT_DOG_CART_WHEELS, drawHotDogCart, drawHotDogCartLights } from "./hot-dog-props.js";
+import { BUTTERFLIES, BUTTERFLY_RANGE, FIREFLIES, FIREFLY_LIGHT, FIREFLY_RANGE, butterflyAt, drawButterfly, fireflyAt, insectsOut } from "./insect-props.js";
+import { MEADOW_BOUNDS, MEADOW_HALF, MEADOW_PLANTS, drawMeadowPlant } from "./meadow-props.js";
+import { NEON_HEIGHT, NEON_SIGNS, drawNeonHalo, drawNeonSign, drawNeonTubes } from "./neon-props.js";
+import { POTS, POT_DEPTH } from "./pot-props.js";
+import { CLOTHESLINE, WALL_LINE, drawClothesline, drawWallLine, washingBounds, washingFrame, washingLean } from "./washing-props.js";
 import {
   AERIAL_BOUNDS,
   AIR_CONDITIONER_BOUNDS,
@@ -719,6 +725,7 @@ const GROUND_ALIGNED_PROP_SPANS = {
   "satellite-dish": [-8, 8],
   "cafe-table": [-40, 40],
   "bus-stop": [-84, 62],
+  "hot-dog-cart": HOT_DOG_CART_WHEELS,
   skull: [-14, 14],
   "car-wreck": [-48, 48],
   driftwood: [-30, 30],
@@ -1772,14 +1779,16 @@ export const CEILING_PROPS = new Set([
 // bars reach up to the roof, as both kinds of column do, a mine cart's rails
 // run along the floor to the walls, stalagmites and rubble take the colours of
 // the floor they are on, a mine lamp and a wall torch find their height on the
-// wall, and hanging flowers follow the edge they hang over.
-const ROCK_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "dungeon-bars", "minecart", "stalagmites", "rock-column", "column", "rubble", "mine-lamp", "wall-torch", ...OVERHANGING_PROPS]);
+// wall, as a neon sign does, hanging flowers follow the edge they hang over, a
+// clothesline's posts and low plants the ground, and a wall line finds the walls
+// either side of it.
+const ROCK_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "dungeon-bars", "minecart", "stalagmites", "rock-column", "column", "rubble", "mine-lamp", "wall-torch", "clothesline", "clothesline-wall", ...Object.keys(NEON_SIGNS), ...MEADOW_PLANTS, ...OVERHANGING_PROPS]);
 // Props that fit themselves to the world or move through it keep their own
 // angle: ceiling, rock-fitted and water props, and the animals and effects
 // that wander, fly or shimmer, and the ski lift, whose chair hangs plumb, the
 // fishing rod, whose line does, and moss and goblin's gold, which lie along whatever surface they find. Other wall props and
 // graffiti turn about their anchor.
-const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "cat", "deer", "goat", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "gull", "pigeon", "crow", "heron", "flock", "geese", ...FARM_ANIMALS, "lizard", "fishing-rod", "heat-haze", "ski-lift", "smoke", "moss", "goblins-gold"]);
+const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "cat", "deer", "goat", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "gull", "pigeon", "crow", "heron", "flock", "geese", ...FARM_ANIMALS, "lizard", "fishing-rod", "heat-haze", "butterflies", "fireflies", "ski-lift", "smoke", "moss", "goblins-gold"]);
 export const canRotate = (type) =>
   !ROCK_FITTED_PROPS.has(type) &&
   !WATER_PROPS.has(type) &&
@@ -1832,12 +1841,13 @@ export function propWallFit(trail, prop) {
   if (prop.type === "geese") return { centre: Number.isFinite(prop.y) ? 0 : -GEESE_HEIGHT };
   if (!WALL_PROPS.has(prop.type) && !ROCK_FITTED_PROPS.has(prop.type)) return null;
   const geometry = terrainGeometry(trail);
+  const backWalls = backWallGeometry(trail);
   const cached = wallFits.get(prop);
-  if (cached && cached.x === prop.x && cached.y === prop.y
-    && cached.type === prop.type && cached.geometry === geometry) return cached.fit;
+  if (cached && cached.x === prop.x && cached.y === prop.y && cached.type === prop.type
+    && cached.geometry === geometry && cached.backWalls === backWalls) return cached.fit;
   if (ROCK_FITTED_PROPS.has(prop.type)) {
     const fit = rockFit(trail, prop);
-    wallFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, geometry, fit });
+    wallFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, geometry, backWalls, fit });
     return fit;
   }
 
@@ -2058,6 +2068,13 @@ function rockFit(trail, prop) {
       roofs.push(roof ? roof.ceiling - 8 : null);
     }
     return { roofs };
+  }
+  if (NEON_SIGNS[prop.type]) return { body: explicit ? 0 : -NEON_HEIGHT };
+  if (prop.type === "clothesline-wall") return wallLineFit(trail, prop.x, y, explicit);
+  if (prop.type === "clothesline") return { grounds: [-CLOTHESLINE.half, CLOTHESLINE.half].map(propGroundOffset(trail, prop)) };
+  if (MEADOW_PLANTS.includes(prop.type)) {
+    const groundAt = propGroundOffset(trail, prop);
+    return { grounds: Array.from({ length: MEADOW_HALF + 1 }, (_, i) => groundAt(i * ART_PIXEL - MEADOW_HALF + 1)) };
   }
   if (OVERHANGING_PROPS.has(prop.type)) return edgeFit(trail, prop.x, y);
   if (prop.type === "dungeon-bars") {
@@ -2416,6 +2433,12 @@ export function propSpan(type, fit) {
   if (OVERHANGING_PROPS.has(type)) return [-HANGING_FLOWERS_BOUNDS[1], HANGING_FLOWERS_BOUNDS[3]];
   if (type === "wall-torch") return [36 - WALL_TORCH.flame - (fit?.body ?? 0), WALL_TORCH_BOUNDS[3]];
   if (type === "mine-lamp") return [-MINE_LAMP_BOUNDS[1] - (fit?.body ?? 0), MINE_LAMP_BOUNDS[3]];
+  if (NEON_SIGNS[type]) return [-NEON_SIGNS[type].bounds[1] - (fit?.body ?? 0), NEON_SIGNS[type].bounds[3]];
+  if (type === "clothesline" || type === "clothesline-wall") {
+    const [, top, , bottom] = washingExtent(type, fit);
+    return [-top - (fit?.body ?? 0), Math.max(0, bottom)];
+  }
+  if (MEADOW_PLANTS.includes(type)) return [-MEADOW_BOUNDS[1], MEADOW_BOUNDS[3]];
   if (!CEILING_PROPS.has(type)) return null;
   const ceiling = fit?.ceiling ?? 0;
   if (type === "lantern") {
@@ -2589,6 +2612,25 @@ function onBackWall(trail, prop) {
   const backWalls = prop.layer === "front" ? null : backWallGeometry(trail);
   const y = paintedPropY(trail, prop);
   return Boolean(backWalls) && y !== null && terrainSolidAt(backWalls, prop.x, y);
+}
+
+/**
+ * The walls a line hangs between, as offsets from its anchor: on each side the
+ * nearest rock or back wall, or only rock where the line already hangs in front
+ * of a back wall. With no wall within reach on a side it ends in the air there.
+ */
+function wallLineFit(trail, x, groundY, explicit) {
+  const body = explicit ? 0 : -WALL_LINE.height;
+  const y = groundY + body;
+  const backWalls = backWallGeometry(trail);
+  const behind = backWalls && !terrainSolidAt(backWalls, x, y) ? backWalls : null;
+  const walled = (px) => terrainCollisionsAt(trail, px, y, 1).length > 0 || Boolean(behind && terrainSolidAt(behind, px, y));
+  const reach = (side) => {
+    if (walled(x)) return WALL_LINE.loose;
+    for (let out = ART_PIXEL; out <= WALL_LINE.reach; out += ART_PIXEL) if (walled(x + side * out)) return out;
+    return WALL_LINE.loose;
+  };
+  return { left: -reach(-1), right: reach(1), body };
 }
 
 /** A square around the anchor that holds a painted prop at any angle. */
@@ -5379,6 +5421,8 @@ function drawTyre({ pixelRect }) {
 // wind, and the last hard landing ({ x, y, time, strength }). Without them,
 // props stand still in the default breeze and the scarecrow and snowman look
 // ahead.
+/** How far insects at a local x are lifted to clear ground that rises under them. */
+const groundRise = (groundOffset, localX) => Math.min(0, Math.max(-40, Math.round(groundOffset(localX) / ART_PIXEL) * ART_PIXEL));
 const NO_SCENE = { time: 0, riderX: null, riderY: null, weather: resolveWeather(), landing: null };
 
 /**
@@ -5557,6 +5601,11 @@ const CANOPY_SPRITES = {
   "ball-and-chain": { bounds: [-22, -14, 20, 0], draw: drawBallAndChain },
   "escape-tunnel": { bounds: [-28, -26, 28, 0], draw: drawTunnelMound },
   "wall-torch": { bounds: WALL_TORCH_BOUNDS, draw: drawWallTorch },
+  // Its variant is its lights: 0 the cart with them off, 1 only what is lit.
+  "hot-dog-cart": { bounds: HOT_DOG_CART_BOUNDS, draw: (tools, lit) => (lit ? drawHotDogCartLights : drawHotDogCart)(tools) },
+  // A sign's is which part: 0 the sign switched off, 1 its lit tubes, 2 the glow round them.
+  ...Object.fromEntries(Object.entries(NEON_SIGNS).map(([type, { bounds }]) => [type, { bounds, draw: (tools, part) => [drawNeonSign, drawNeonTubes, drawNeonHalo][part](tools, type) }])),
+  ...POTS,
   torch: { bounds: [-12, TORCH_FLAME.y - 2, 12, TORCH_BODY_BOTTOM], draw: drawTorchStand },
   skeleton: { bounds: [-22, -26, 30, 0], draw: drawSkeletonBody },
   tent: { bounds: [-TENT.half - 4, TENT.apex - 6, TENT.half + 4, 0], draw: drawTent },
@@ -5724,6 +5773,38 @@ function pillarSprite(fit, groundOffset, x) {
   const sprite = paintSprite(bounds, (tools) => drawColumn(tools, top, roofAt, groundOffset, x));
   columnSprites.set(fit, sprite);
   return sprite;
+}
+
+/** The bounds of a clothesline's washing in its `fit` (see propWallFit), level with its anchor for one between walls. */
+const washingExtent = (type, fit) =>
+  type === "clothesline"
+    ? washingBounds(-CLOTHESLINE.half, CLOTHESLINE.half, fit?.grounds ?? [0, 0], CLOTHESLINE.height)
+    : washingBounds(fit?.left ?? -WALL_LINE.reach, fit?.right ?? WALL_LINE.reach, [0, 0]);
+
+const washingSprites = new WeakMap();
+
+/** A clothesline in its `fit`, in `frame` of its blowing about (null while it hangs still): one sprite kept for each, for as long as it hangs there. */
+function washingSprite(type, fit, x, frame, wind, downwind) {
+  if (!washingSprites.has(fit)) washingSprites.set(fit, new Map());
+  const sprites = washingSprites.get(fit);
+  const lean = frame === null ? 0 : washingLean(wind, downwind);
+  const key = frame === null ? "still" : `${frame}:${wind}:${lean}`;
+  if (!sprites.has(key))
+    sprites.set(key, paintSprite(washingExtent(type, fit), (tools) =>
+      type === "clothesline"
+        ? drawClothesline(tools, fit.grounds, x, frame, wind, lean)
+        : drawWallLine(tools, fit.left, fit.right, x, frame, wind, lean)));
+  return sprites.get(key);
+}
+
+const meadowSprites = new WeakMap();
+
+/** Heather or alpine flowers on the ground in their `fit`, cached for as long as it stays put. */
+function meadowSprite(type, fit, x) {
+  if (!meadowSprites.has(fit))
+    meadowSprites.set(fit, paintSprite(MEADOW_BOUNDS, (tools) =>
+      drawMeadowPlant(tools, type, x, (local) => fit.grounds[Math.round((local + MEADOW_HALF) / ART_PIXEL)])));
+  return meadowSprites.get(fit);
 }
 
 const flowerSprites = new WeakMap();
@@ -5976,6 +6057,15 @@ const PROP_EXTENTS = {
   // Room for the sparks rising off the flame.
   torch: [-12, TORCH_FLAME.y - 36, 12],
   "wall-torch": [-12, WALL_TORCH.flame - WALL_TORCH.height - 36, 12],
+  "hot-dog-cart": HOT_DOG_CART_BOUNDS.slice(0, 3),
+  ...Object.fromEntries(Object.entries(NEON_SIGNS).map(([type, { bounds: [left, top, right] }]) => [type, [left, top - NEON_HEIGHT, right]])),
+  ...Object.fromEntries(Object.entries(POTS).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
+  ...Object.fromEntries(MEADOW_PLANTS.map((type) => [type, MEADOW_BOUNDS.slice(0, 3)])),
+  // Room for posts on a slope, and for the furthest walls it can hang between.
+  clothesline: [-CLOTHESLINE.half - 12, -CLOTHESLINE.height - 60, CLOTHESLINE.half + 12],
+  "clothesline-wall": [-WALL_LINE.reach - 12, -WALL_LINE.height - 8, WALL_LINE.reach + 12],
+  butterflies: [-BUTTERFLY_RANGE.x, -BUTTERFLY_RANGE.y, BUTTERFLY_RANGE.x],
+  fireflies: [-FIREFLY_RANGE.x, -FIREFLY_RANGE.y, FIREFLY_RANGE.x],
   skeleton: [-24, -38, 32],
   // Guy ropes out to the pegs either side.
   tent: [-TENT.peg - 4, TENT.apex - 6, TENT.peg + 4],
@@ -6082,6 +6172,10 @@ function propBounds(type, angle, groundOffset, text, flip = false) {
   if (type === "winch") bottom = Math.max(bottom, WINCH_BOUNDS[3]);
   if (OVERHANGING_PROPS.has(type)) bottom = Math.max(bottom, HANGING_FLOWERS_BOUNDS[3]);
   if (type === "wall-torch") bottom = Math.max(bottom, WALL_TORCH_BOUNDS[3]);
+  if (NEON_SIGNS[type]) bottom = Math.max(bottom, NEON_SIGNS[type].bounds[3]);
+  if (type === "clothesline-wall") bottom = Math.max(bottom, washingExtent(type, null)[3]);
+  if (MEADOW_PLANTS.includes(type)) bottom = Math.max(bottom, MEADOW_BOUNDS[3]);
+  if (POTS[type]) bottom = Math.max(bottom, POT_DEPTH);
   if (type === "mine-lamp") bottom = Math.max(bottom, MINE_LAMP_BOUNDS[3]);
   if (type === "vulture") bottom = Math.max(bottom, VULTURE_ORBIT.y + 12);
   if (type === "geese") bottom = Math.max(bottom, GEESE_SPAN.side);
@@ -8049,7 +8143,7 @@ export function createGameArt(ctx) {
       const level = wall?.surface ?? null;
       const ripple = level === null || !scene.water ? 0 : scene.water.offset(x + (mirrored ? -ROD_FLOAT_X : ROD_FLOAT_X), y + level);
       drawFishingLine({ pixelRect }, ROD_TIP.y + snap(groundOffset(22)), level === null ? null : level + ripple + floatDip(time, propNoise(x, 98)));
-    } else if (BATHING_HUTS[type] || AGAVE_BOUNDS[type] || type === "dead-tree" || type === "prickly-pear") {
+    } else if (BATHING_HUTS[type] || POTS[type] || AGAVE_BOUNDS[type] || type === "dead-tree" || type === "prickly-pear") {
       drawToGround(canopySprite(type), (local) => groundOffset(local) + ART_PIXEL);
     } else if (PARASOLS[type]) {
       const { wind, downwind } = propWind(scene);
@@ -8131,7 +8225,7 @@ export function createGameArt(ctx) {
         const time = scene.time || 0;
         drawSquirrelSitting(tools, time > 0 && (time + propNoise(x, 2) * 9) % 5 < 1.2);
       }
-    } else if (type === "skull" || type === "car-wreck" || type === "driftwood" || type === "shipwreck" || type === "fallen-log" || type === "log-pile" || type === "snow-rock" || type === "snow-crag" || type === "barrel" || type === "barrels" || type === "vent-pipes" || type === "satellite-dish" || type === "bus-stop" || type === "upturned-boat" || type === "lobster-pots" || SCRUBS.includes(type)) {
+    } else if (type === "skull" || type === "car-wreck" || type === "driftwood" || type === "shipwreck" || type === "fallen-log" || type === "log-pile" || type === "snow-rock" || type === "snow-crag" || type === "barrel" || type === "barrels" || type === "vent-pipes" || type === "satellite-dish" || type === "bus-stop" || type === "hot-dog-cart" || type === "upturned-boat" || type === "lobster-pots" || SCRUBS.includes(type)) {
       drawCanopy(type);
     } else if (CHIMNEYS[type]) {
       drawToGround(canopySprite(type), groundOffset);
@@ -8785,6 +8879,26 @@ export function createGameArt(ctx) {
     } else if (type === "dungeon-bars") {
       const bars = barLayout(wall?.roofs ?? BAR_XS.map(() => null), groundOffset, propNoise(x, 30) < 0.3);
       drawDungeonBars({ pixelRect }, bars, (n) => propNoise(x, 31 + n));
+    } else if (NEON_SIGNS[type]) {
+      // The sign, switched off; its lit tubes are drawn with the glowing parts.
+      ctx.translate(0, wall?.body ?? 0);
+      drawCanopy(type);
+    } else if (type === "clothesline" || type === "clothesline-wall") {
+      if (wall) {
+        const { wind, downwind } = propWind(scene);
+        ctx.translate(0, wall.body ?? 0);
+        drawSprite(washingSprite(type, wall, x, washingFrame(scene.time || 0, wind, propNoise(x, 101)), wind, downwind));
+      }
+    } else if (MEADOW_PLANTS.includes(type)) {
+      if (wall) drawSprite(meadowSprite(type, wall, x));
+    } else if (type === "butterflies") {
+      if (insectsOut(scene.weather))
+        for (let index = 0; index < BUTTERFLIES; index++) {
+          const at = butterflyAt(scene.time || 0, propNoise(x, 102), index);
+          drawButterfly({ pixelRect }, index, { ...at, y: at.y + groundRise(groundOffset, at.x) });
+        }
+    } else if (type === "fireflies") {
+      // Only their light shows; it is drawn with the glowing parts.
     } else if (type === "wall-torch") {
       // The bracket; its flame is drawn with the glowing parts.
       ctx.translate(0, wall?.body ?? 0);
@@ -10163,6 +10277,44 @@ export function createGameArt(ctx) {
       }
     } else if (type === "bus-stop") {
       drawPoster({ pixelRect });
+    } else if (type === "hot-dog-cart") {
+      // Tilted with the ground, as the cart is.
+      if (trail && prop) ctx.rotate(Math.atan(propAlignmentSlope(trail, prop)));
+      if (!emissive) {
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = 0.2;
+        drawPixelDisc(HATCH_CENTRE[0], HATCH_CENTRE[1], 40, LAMP_LIGHT.beam, 2);
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 1;
+      }
+      drawCanopy(type, 1);
+    } else if (NEON_SIGNS[type]) {
+      ctx.translate(0, fit?.body ?? 0);
+      ctx.globalCompositeOperation = "screen";
+      if (!emissive) {
+        ctx.globalAlpha = 0.2;
+        drawPixelDisc(0, 0, 60, NEON_SIGNS[type].glow, 2);
+      }
+      ctx.globalAlpha = 0.5;
+      drawCanopy(type, 2);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+      drawCanopy(type, 1);
+    } else if (type === "fireflies") {
+      const phase = propNoise(x, 103);
+      for (let index = 0; insectsOut(weather) && index < FIREFLIES; index++) {
+        const fly = fireflyAt(time, phase, index);
+        if (fly.glow < 0.08) continue;
+        const fy = fly.y + groundRise(groundOffset, fly.x);
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = 0.16 * fly.glow;
+        drawPixelDisc(fly.x, fy, 10, FIREFLY_LIGHT.glow, 2);
+        ctx.globalAlpha = 0.3 * fly.glow;
+        drawPixelDisc(fly.x, fy, 4, FIREFLY_LIGHT.near, 2);
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 0.35 + 0.65 * fly.glow;
+        pixelRect(fly.x, fy, 2, 2, FIREFLY_LIGHT.core, 2);
+      }
     } else if (type === "tent") {
       // The lantern inside lights up the doorway, and spills out onto the
       // ground in front of it.
