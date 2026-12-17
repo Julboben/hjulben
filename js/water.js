@@ -75,7 +75,8 @@ export const SPLASH_SPEED = 90;
 /**
  * Normalize a water body. Missing or invalid sizes get the defaults, and sizes
  * below the minimum are raised to it. A `spill` is no wider than the body, in
- * the middle unless it says where, and one with no width is dropped; `holdEnds` is only kept when it is on.
+ * the middle unless it says where, and one with no width is dropped; `pourLeft`,
+ * `pourRight` and `flowsOn` are only kept when they are on.
  * @returns {Water}
  */
 export function normalizeWater(body) {
@@ -95,7 +96,9 @@ export function normalizeWater(body) {
     const position = Number(body.spill.position ?? 50);
     water.spill = { width, position: Number.isFinite(position) ? clamp(position, 0, 100) : 50 };
   }
-  if (body?.holdEnds === true) water.holdEnds = true;
+  if (body?.pourLeft === true) water.pourLeft = true;
+  if (body?.pourRight === true) water.pourRight = true;
+  if (body?.flowsOn === true) water.flowsOn = true;
   return water;
 }
 

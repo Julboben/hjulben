@@ -331,22 +331,25 @@ water: [
 
 ### Waterfalls
 
-A pool with nothing to hold it in pours over, so a waterfall is something you build rather than place. Falling water is only drawn: it soaks the rider, throws spray and can be heard close by, but never pushes the bike.
+Water stays in its rectangle unless you tell it to pour: over its left side, its right side or down its front. Falling water is only drawn: it soaks the rider, throws spray and can be heard close by, but never pushes the bike, and none of the settings below change the trail's hash.
 
-- **Over an end:** where the body reaches its left or right end with open water at the surface and no terrain or other water beyond it, the water pours over that end and falls to the first ground or water below, at least `16` units down. Let the rectangle reach exactly to the edge of the ledge that holds it. To stop it, raise a lip above the surface or run the rectangle into a bank. It also starts when a pane of glass that held the water in breaks. `holdEnds: true` keeps a body from pouring over either end, for still water at an open edge; it doesn't change the trail's hash.
-- **Down the front:** `spill: { width: 80, position: 50 }` makes the water pour over the front of the pool in a curtain `width` wide (at least `8`). `position` is where along the front: `0` at the left end, `50` in the middle (the default) and `100` at the right end. It runs down the front of the ground that holds the pool and on to the first ground or water below that, behind the rider, so it can fall across the route without hiding them. The ground under the pool has to end somewhere below, as a terrace, a bridge or an aqueduct does, or there is nowhere for it to land; validation warns about that. `spill` doesn't change the trail's hash.
+- **Over a side:** `pourLeft: true` and `pourRight: true` make the water pour over that end and fall to the first ground or water below, at least `16` units down. Let the rectangle reach exactly to the edge of the ledge that holds it, with open water at the surface there: terrain or other water beyond the end holds it in, though not a back wall. An end held in by a pane of glass starts to pour when the glass breaks. Validation warns when the drop is too small or there is nothing to land on.
+- **Down the front:** `spill: { width: 80, position: 50 }` makes the water pour over the front of the pool in a curtain `width` wide (at least `8`). `position` is where along the front: `0` at the left end, `50` in the middle (the default) and `100` at the right end. It runs down the front of the ground that holds the pool and on to the first ground or water below that, behind the rider, so it can fall across the route without hiding them. The ground under the pool has to end somewhere below, as a terrace, a bridge or an aqueduct does, or there is nowhere for it to land; validation warns about that.
+- **Flowing on:** water stops where it first lands unless the pool has `flowsOn: true`. Then it finds its own way down from there. On a slope it runs downhill in a thin stream, into a pool or over an edge. On level ground it spreads into a puddle, and in a dip it gathers, and from there it pours on over the front if that is a deck, up to `80` thick; thicker ground keeps it. It stops for good in the first pool it reaches, which pours on only if it is set to itself. The streams and puddles are only drawn as well. Widen a pool's own fall to match the water that comes into it.
 
 ```js
 water: [
   // A basin on a terrace, spilling down its front into the pool below.
   { x: 600, y: 97, width: 150, depth: 10, spill: { width: 70, position: 50 } },
-  { x: 560, y: 320, width: 300, depth: 36 }
+  { x: 560, y: 320, width: 300, depth: 36 },
+  // A trough that runs off its right end, over the edge of the ledge under it.
+  { x: 900, y: 120, width: 200, depth: 12, pourRight: true }
 ]
 ```
 
 A shallow basin sunk into a ledge, about `10` deep with sloping ends, is enough to feed a fall, and the bike rides through it easily. Stack them, each spilling into the next, for a cascade.
 
-Use the editor's **Water** tool (`W`): drag a rectangle. Drag a body by the middle of its surface, or click open water to select it. The inspector edits width (keeping the body centred) and depth (keeping the surface), says whether the body is a ford or deep, and tells what the water does at each end and why, with a checkbox that keeps it from pouring over. It also sets how wide the waterfall in front is (`0` for none), with a slider for its position. The editor warns when water covers the start, or lies entirely inside terrain.
+Use the editor's **Water** tool (`W`): drag a rectangle. Drag a body by the middle of its surface, or click open water to select it. The inspector edits width (keeping the body centred) and depth (keeping the surface), and says whether the body is a ford or deep. Under **Waterfalls** a checkbox each makes it pour over the left side, the right side and down the front. A side that is set to pour says how far it falls, or why it doesn't; the front has a width and a slider for its position. **Keep flowing where it lands** sets `flowsOn`, and says where the water ends up. Clicking a waterfall selects the water it comes from. The editor warns when water covers the start, or lies entirely inside terrain.
 
 Trails without water may leave the field out. Water is part of the trail hash only when a trail has some.
 

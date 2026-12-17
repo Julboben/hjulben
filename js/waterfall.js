@@ -1,29 +1,50 @@
 // @ts-check
-// Waterfalls: where a pool has nothing to hold it in, its water pours over.
-// Nobody places these. A pool spills over an end that no terrain closes, and
-// down its front along the stretch its `spill` marks, which a side view has no
-// way to tell from the terrain. Both fall to the first ground or water below.
+// Waterfalls: a pool pours over its left or right end where its `pourLeft` or
+// `pourRight` says so and no terrain closes it, and down its front along the
+// stretch its `spill` marks. All fall to the first ground or water below, and
+// from a pool that `flowsOn` they go on from there: in a stream downhill, or
+// over the front of the deck they land on, until they reach a pool or ground
+// too thick to pour down.
 //
-// Falling water is only drawn: it soaks the rider and throws spray, but never
-// pushes the bike, so nothing here feeds back into a ride and it may use
+// Falling water and streams are only drawn: a fall soaks the rider and throws
+// spray, but neither pushes the bike, so nothing here feeds back into a ride and it may use
 // Math.sqrt and Math.sin.
 import { clamp } from "./config.js";
 import { terrainColumnSpans, terrainSolidAt } from "./terrain-runtime.js";
-import { waterAt, waterColumns } from "./water.js";
+import { WATER_COLORS, surfaceGlint, waterAt, waterColumns } from "./water.js";
 
 /** @typedef {import('./types.js').Water} Water */
 /**
  * @typedef {object} Waterfall
+ * @property {Water} body the pool it comes from
  * @property {'end' | 'front'} kind over an open end of a pool, or down its front
- * @property {number} top the pool's surface, where it starts to fall
+ * @property {number} top where it starts to fall: the surface of the pool, or of the stream that feeds it
  * @property {number} bottom where the lowest of it lands
  * @property {number} left
  * @property {number} right
- * @property {number} edge the x it leaves the pool at (`end`)
- * @property {-1 | 0 | 1} side which way it leaves the pool: 0 falls straight down the front
- * @property {number} thick how thick the sheet is as it leaves the pool (`end`)
+ * @property {number} edge the x it leaves at (`end`)
+ * @property {-1 | 0 | 1} side which way it leaves: 0 falls straight down the front
+ * @property {number} thick how thick the sheet is as it leaves (`end`)
  * @property {{ x: number, bottom: number }[]} columns where each art pixel of it lands (`front`)
  * @property {{ left: number, right: number, ground: number[], pool: boolean }[]} landings where it hits ground or water: the height of each art pixel across, or one for all of it when it is level
+ */
+/**
+ * @typedef {object} Stream water running over the ground, or lying in a dip in it, after a fall
+ * @property {Water} body the pool it comes from
+ * @property {number} left
+ * @property {number} right
+ * @property {number} top
+ * @property {number} bottom
+ * @property {number} source the x it spreads or runs from
+ * @property {number | null} level the surface where it lies still in a dip, or null where it runs
+ * @property {number[]} ground the height of the ground under each art pixel of it
+ * @property {{ left: boolean, right: boolean }} thins which of its ends run out to nothing
+ */
+/**
+ * @typedef {object} FlowEnd where the water of a pool that flows on stops
+ * @property {Water} body the pool it comes from
+ * @property {'pool' | 'puddle' | 'joins' | 'lost'} kind in a pool, in a puddle on the ground, in another waterfall, or with nothing below it
+ * @property {Water} [pool] the pool it ends in
  */
 
 const PIXEL = 2;
@@ -43,6 +64,27 @@ const THIN = 8, THICK = 16;
 // The most the ground steps from one art pixel to the next on one slope.
 const SLOPE_JOIN = 8;
 
+// Ground thicker than this keeps the water on top of it; through anything
+// thinner, a deck, it pours on down the front.
+const DECK_THICK = 80;
+// Ground that tilts less than this under a fall counts as level.
+const LEVEL_SLOPE = 0.004;
+// The most a stream's bed climbs or drops between art pixels without
+// stopping it or making a waterfall.
+const STEP_UP = 8, STEP_DOWN = FALL_MIN_DROP;
+// How far a stream runs, and how far along level ground, before it has
+// soaked away.
+const STREAM_REACH = 1500, LEVEL_REACH = 120;
+// How deep water gathers in a dip before it spills, at most and at least, and
+// how far from its lowest point it reaches.
+const DIP_DEPTH = 8, DIP_LEAST = 4, DIP_REACH = 160;
+// How far a puddle spreads past the water that feeds it.
+const PUDDLE_SPREAD = 34;
+// How deep running water is drawn.
+const STREAM_DEPTH = 4;
+// How wide a sheet over an end is when it pours on over a front.
+const END_WIDTH = 44;
+
 /** How far out from the pool's edge water has travelled once it has fallen `drop`. */
 const reachAt = (drop) => LEAVE_SPEED * Math.sqrt((2 * Math.max(0, drop)) / PULL);
 
@@ -56,14 +98,15 @@ function poolBelow(bodies, own, x, y, floor) {
 }
 
 /**
- * What the water does at one end of a pool (`side` -1 left, 1 right). It
- * `pours` over, as `fall`; or it stays in, held by a `bank` of terrain or by
- * more `water` alongside, because it would fall `short` of FALL_MIN_DROP (by
- * `drop`) or has `nowhere` to land, or because the pool's `holdEnds` keeps it
- * from pouring.
- * @returns {{ state: 'pours' | 'bank' | 'water' | 'short' | 'nowhere' | 'kept', drop?: number, fall?: Waterfall }}
+ * What the water does at one end of a pool (`side` -1 left, 1 right). It lies
+ * `still` unless the pool is set to pour there. Then it `pours` over, as
+ * `fall`, or stays in all the same: held by a `bank` of terrain or by more
+ * `water` alongside, or because it would fall `short` of FALL_MIN_DROP (by
+ * `drop`) or has `nowhere` to land.
+ * @returns {{ state: 'still' | 'pours' | 'bank' | 'water' | 'short' | 'nowhere', drop?: number, fall?: Waterfall }}
  */
 export function poolEnd(compiled, bodies, body, side) {
+  if (!(side < 0 ? body.pourLeft : body.pourRight)) return { state: "still" };
   const columns = waterColumns(compiled, body, PIXEL);
   const last = side < 0 ? columns[0] : columns.at(-1);
   const edge = side < 0 ? body.x : body.x + body.width;
@@ -72,10 +115,18 @@ export function poolEnd(compiled, bodies, body, side) {
   const outside = edge + side * (PIXEL + 1);
   if (terrainSolidAt(compiled, outside, body.y + 1)) return { state: "bank" };
   if (waterAt(bodies, outside, body.y + 1)) return { state: "water" };
-  const thick = clamp(body.depth * 0.8, THIN, THICK);
-  let above = body.y;
+  return sheetFall(compiled, bodies, body, edge, body.y, side, clamp(body.depth * 0.8, THIN, THICK));
+}
+
+/**
+ * The sheet of water that leaves an `edge` at height `top` to one `side`,
+ * `thick` as it goes, and what comes of it, as `poolEnd` says.
+ * @returns {{ state: 'pours' | 'bank' | 'short' | 'nowhere', drop?: number, fall?: Waterfall }}
+ */
+function sheetFall(compiled, bodies, body, edge, top, side, thick) {
+  let above = top;
   for (let drop = PIXEL; drop < FALL_REACH; drop += PIXEL) {
-    const y = body.y + drop;
+    const y = top + drop;
     const x = edge + side * reachAt(drop);
     const pool = poolBelow(bodies, body, x, above, y);
     above = y;
@@ -83,16 +134,15 @@ export function poolEnd(compiled, bodies, body, side) {
     const bottom = pool ? pool.y : y;
     // Ground this close under the surface is a shore the water laps up.
     if (!pool && drop <= SHORE) return { state: "bank" };
-    if (drop < FALL_MIN_DROP) return { state: "short", drop: bottom - body.y };
-    if (body.holdEnds) return { state: "kept" };
+    if (drop < FALL_MIN_DROP) return { state: "short", drop: bottom - top };
     const inner = edge + side * reachAt(drop - thick);
     const left = Math.min(x, inner) - 4, right = Math.max(x, inner) + 4;
     const fall = /** @type {Waterfall} */ ({
-      kind: "end", top: body.y, bottom, edge, side, thick, columns: [],
+      body, kind: "end", top, bottom, edge, side, thick, columns: [],
       left: Math.min(edge, left), right: Math.max(edge, right),
       landings: [{ left, right, ground: [bottom], pool: Boolean(pool) }],
     });
-    return { state: "pours", drop: bottom - body.y, fall };
+    return { state: "pours", drop: bottom - top, fall };
   }
   return { state: "nowhere" };
 }
@@ -104,18 +154,26 @@ export function poolEnd(compiled, bodies, body, side) {
 function frontFall(compiled, bodies, body) {
   if (!body.spill) return null;
   const start = body.x + (body.width - body.spill.width) * (body.spill.position / 100);
-  const from = snap(start), to = snap(start + body.spill.width);
+  return curtainFall(compiled, bodies, body, snap(start), snap(start + body.spill.width), body.y, body.depth);
+}
+
+/**
+ * The curtain between `from` and `to` that pours from water with its surface
+ * at `top`, over the front of ground that starts within `depth` of it, or
+ * null when it has nowhere to land.
+ */
+function curtainFall(compiled, bodies, body, from, to, top, depth) {
   const columns = [];
   for (let x = from; x < to; x += PIXEL) {
     const middle = x + PIXEL / 2;
-    const below = (compiled ? terrainColumnSpans(compiled, middle) : []).filter((span) => span.bottom > body.y);
-    if (below[0]?.top <= body.y) continue;
-    // The ground under the pool is what the water runs down the front of.
-    const holder = below[0]?.top <= body.y + body.depth + PIXEL ? below.shift() : null;
+    const below = spansAt(compiled, x).filter((span) => span.bottom > top);
+    if (below[0]?.top <= top) continue;
+    // The ground under the water is what the water runs down the front of.
+    const holder = below[0]?.top <= top + depth + PIXEL ? below.shift() : null;
     const floor = below[0]?.top ?? Infinity;
-    const pool = poolBelow(bodies, body, middle, holder?.bottom ?? body.y, floor);
+    const pool = poolBelow(bodies, body, middle, holder?.bottom ?? top, floor);
     const bottom = pool ? pool.y : floor;
-    if (bottom - body.y < FALL_MIN_DROP || bottom - body.y > FALL_REACH) continue;
+    if (bottom - top < FALL_MIN_DROP || bottom - top > FALL_REACH) continue;
     columns.push({ x, bottom, pool: Boolean(pool) });
   }
   if (!columns.length) return null;
@@ -129,35 +187,224 @@ function frontFall(compiled, bodies, body) {
     } else landings.push({ left: x, right: x + PIXEL, ground: [bottom], pool });
   }
   return /** @type {Waterfall} */ ({
-    kind: "front", top: body.y, bottom: Math.max(...columns.map((column) => column.bottom)),
+    body, kind: "front", top, bottom: Math.max(...columns.map((column) => column.bottom)),
     left: columns[0].x, right: columns[columns.length - 1].x + PIXEL, edge: from, side: 0, thick: 0, columns, landings,
   });
 }
 
-const cache = new WeakMap();
+/**
+ * Everything the pools of a trail pour: the falls straight from them, and from
+ * those that flow on also the streams, the falls these feed and where it all
+ * ends. Every step goes down, so it always comes to an end.
+ */
+function flows(compiled, bodies) {
+  /** @type {Waterfall[]} */ const falls = [];
+  /** @type {Stream[]} */ const streams = [];
+  /** @type {FlowEnd[]} */ const ends = [];
+  // The falls still to follow, with how wide the water in them runs.
+  const ahead = [];
+  for (const body of bodies)
+    for (const fall of [poolEnd(compiled, bodies, body, -1).fall, poolEnd(compiled, bodies, body, 1).fall, frontFall(compiled, bodies, body)]) {
+      if (!fall) continue;
+      falls.push(fall);
+      if (body.flowsOn) ahead.push({ fall, width: fall.kind === "end" ? END_WIDTH : fall.right - fall.left });
+    }
+  for (let next; (next = ahead.shift()); ) {
+    const { fall, width } = next, { body } = fall;
+    const flow = flowFrom(compiled, bodies, fall, width);
+    streams.push(...flow.streams);
+    if (flow.pool) ends.push({ body, kind: "pool", pool: flow.pool });
+    else if (flow.lost) ends.push({ body, kind: "lost" });
+    else if (!flow.fall) ends.push({ body, kind: "puddle" });
+    else if (falls.some((other) => other.kind === flow.fall.kind && Math.abs(other.top - flow.fall.top) <= SHORE && other.left < flow.fall.right && other.right > flow.fall.left))
+      ends.push({ body, kind: "joins" });
+    else {
+      falls.push(flow.fall);
+      ahead.push({ fall: flow.fall, width });
+    }
+  }
+  return { falls, streams, ends };
+}
+
+const columnCache = new WeakMap();
 
 /**
- * Every waterfall on a trail, from its compiled terrain (`terrainGeometry`)
- * and its water bodies. Kept for as long as both stay the same objects, so a
+ * `terrainColumnSpans` at art pixel `x`, kept with the terrain: the editor
+ * asks where the water goes again each time it draws, over the same ground.
+ */
+function spansAt(compiled, x) {
+  let columns = columnCache.get(compiled);
+  if (!columns) columnCache.set(compiled, (columns = new Map()));
+  let spans = columns.get(x);
+  if (!spans) columns.set(x, (spans = terrainColumnSpans(compiled, x + PIXEL / 2)));
+  return spans;
+}
+
+/** The ground at art pixel `x` whose top is from `up` above `y` to `down` below it, nearest first, or null. */
+function bedAt(compiled, x, y, up = STEP_UP, down = STEP_UP) {
+  let best = null;
+  for (const span of spansAt(compiled, x))
+    if (span.top >= y - up && span.top <= y + down && (!best || Math.abs(span.top - y) < Math.abs(best.top - y))) best = span;
+  return best;
+}
+
+/**
+ * Where the water of a fall goes from where most of it lands: the `streams`
+ * it makes, and the `fall` they feed, the `pool` they run into or that they
+ * are `lost` over an edge with nothing below. None of these, and the water
+ * stays where it is.
+ * @returns {{ streams: Stream[], fall?: Waterfall | null, pool?: Water, lost?: boolean }}
+ */
+function flowFrom(compiled, bodies, fall, width) {
+  const { body } = fall;
+  const landing = fall.landings.reduce((widest, one) => (one.right - one.left > widest.right - widest.left ? one : widest));
+  if (landing.pool)
+    return { streams: [], pool: poolBelow(bodies, body, (landing.left + landing.right) / 2, landing.ground[0] - 1, landing.ground[0]) ?? undefined };
+  const x = snap((landing.left + landing.right) / 2);
+  const bed = bedAt(compiled, x, landing.ground[landing.ground.length >> 1], STEP_DOWN, STEP_DOWN);
+  if (!bed) return { streams: [] };
+  // How the ground tilts under the water, and so which way it runs.
+  const half = fall.kind === "end" ? SLOPE_JOIN : Math.max(SLOPE_JOIN, snap(width / 2) - PIXEL);
+  const heightAt = (at) => bedAt(compiled, at, bed.top, half + STEP_UP, half + STEP_UP)?.top ?? bed.top;
+  const tilt = (heightAt(x + half - PIXEL) - heightAt(x - half)) / (2 * half - PIXEL);
+  if (Math.abs(tilt) < LEVEL_SLOPE) return settle(compiled, bodies, body, x, bed.top, width, []);
+  const side = tilt > 0 ? 1 : -1;
+  // It runs from the uphill side of the fall, so all of it is on its way down.
+  const source = fall.kind === "end" ? x - side * SHORE : x - side * half;
+  const run = runDownhill(compiled, bodies, source, heightAt(source), side);
+  const length = run.end === "dip" ? run.lowest + 1 : run.ground.length;
+  const streams = length > 1 ? [stream(body, source, side, run.ground.slice(0, length))] : [];
+  if (run.pool) return { streams, pool: run.pool };
+  const last = source + side * (length - 1) * PIXEL, height = run.ground[length - 1];
+  if (run.end === "dip") return settle(compiled, bodies, body, last, height, width, streams);
+  const { fall: over } = sheetFall(compiled, bodies, body, side > 0 ? last + PIXEL : last, height - SHORE, side, THIN);
+  return over ? { streams, fall: over } : { streams, lost: true };
+}
+
+/**
+ * The bed of a stream from (`x`, `y`) to one `side`, art pixel by art pixel,
+ * until it runs into a `pool`, over an `edge` or is caught in a `dip`, whose
+ * bottom is the `lowest` of them.
+ * @returns {{ end: 'pool' | 'edge' | 'dip', ground: number[], lowest: number, pool?: Water }}
+ */
+function runDownhill(compiled, bodies, x, y, side) {
+  const ground = [y];
+  let lowest = 0;
+  for (let step = 1; step * PIXEL < STREAM_REACH; step++) {
+    const at = x + side * step * PIXEL;
+    const pool = bodies.find((one) => at >= one.x && at <= one.x + one.width && y >= one.y - SHORE && y <= one.y + one.depth);
+    if (pool) return { end: "pool", ground, lowest, pool };
+    if (terrainSolidAt(compiled, at + PIXEL / 2, y - STEP_UP)) break;
+    const bed = bedAt(compiled, at, y, STEP_UP, STEP_DOWN);
+    if (!bed) return { end: "edge", ground, lowest };
+    y = bed.top;
+    ground.push(y);
+    if (y > ground[lowest] + 0.1) lowest = step;
+    else if (y < ground[lowest] - DIP_DEPTH || (step - lowest) * PIXEL > LEVEL_REACH) break;
+  }
+  return { end: "dip", ground, lowest };
+}
+
+/**
+ * Water that comes to rest at (`x`, `y`): it fills the dip there, or spreads
+ * as a puddle where the ground is too level to hold it, and spills over the
+ * front if that is the front of a deck.
+ */
+function settle(compiled, bodies, body, x, y, width, streams) {
+  const dip = fillDip(compiled, body, x, y);
+  const puddle = dip ?? spread(compiled, body, x, y, snap(width / 2) + PUDDLE_SPREAD);
+  const still = [...streams, puddle];
+  const bed = bedAt(compiled, x, y);
+  if (!bed || bed.bottom - bed.top > DECK_THICK) return { streams: still };
+  const middle = dip ? snap((dip.left + dip.right) / 2) : x;
+  const from = snap(middle - width / 2), to = from + snap(width);
+  // The curtain starts at the highest ground it crosses, so the sides of a dip don't cut it off.
+  let top = y;
+  for (let at = from; at < to; at += PIXEL) top = Math.min(top, bedAt(compiled, at, y, width / 2, SHORE)?.top ?? y);
+  return { streams: still, fall: curtainFall(compiled, bodies, body, from, to, top - PIXEL, y - top + DIP_DEPTH) };
+}
+
+/** The water in the dip with its bottom at (`x`, `y`), as deep as its sides hold, or null if they don't. */
+function fillDip(compiled, body, x, y) {
+  for (let depth = DIP_DEPTH; depth >= DIP_LEAST; depth -= PIXEL) {
+    const level = snap(y - depth);
+    const sides = [-1, 1].map((side) => {
+      const ground = [];
+      for (let step = side < 0 ? 1 : 0, height = y; step * PIXEL <= DIP_REACH; step++) {
+        const at = x + side * step * PIXEL;
+        if (terrainSolidAt(compiled, at + PIXEL / 2, level + 1)) return ground;
+        const bed = bedAt(compiled, at, height);
+        if (!bed) return null;
+        height = bed.top;
+        ground.push(height);
+      }
+      return null;
+    });
+    const [left, right] = sides;
+    if (!left || !right?.length) continue;
+    const start = x - left.length * PIXEL;
+    const ground = [...left.reverse(), ...right];
+    return /** @type {Stream} */ ({
+      body, left: start, right: start + ground.length * PIXEL, top: level, bottom: Math.max(...ground), source: x, level, ground, thins: { left: false, right: false },
+    });
+  }
+  return null;
+}
+
+/** A puddle that spreads `reach` to both sides of (`x`, `y`), as far as the ground goes. */
+function spread(compiled, body, x, y, reach) {
+  const [left, right] = [-1, 1].map((side) => {
+    const ground = [];
+    for (let step = 1, height = y; step * PIXEL <= reach; step++) {
+      const bed = bedAt(compiled, x + side * step * PIXEL, height);
+      if (!bed) break;
+      height = bed.top;
+      ground.push(height);
+    }
+    return ground;
+  });
+  return { ...stream(body, x - left.length * PIXEL, 1, [...left.reverse(), y, ...right]), source: x, thins: { left: true, right: true } };
+}
+
+/** A stream that runs from `source` to one `side` over `ground`, given in that order. */
+function stream(body, source, side, ground) {
+  const far = source + side * (ground.length - 1) * PIXEL;
+  return /** @type {Stream} */ ({
+    body, source, level: null, left: Math.min(source, far), right: Math.max(source, far) + PIXEL,
+    top: Math.min(...ground) - STREAM_DEPTH, bottom: Math.max(...ground), ground: side < 0 ? ground.toReversed() : ground,
+    thins: { left: side > 0, right: side < 0 },
+  });
+}
+
+const cache = new WeakMap();
+const NOTHING = { falls: [], streams: [], ends: [] };
+
+/**
+ * `flows`, from a trail's compiled terrain (`terrainGeometry`) and its water
+ * bodies, normalized. Kept for as long as both stay the same objects, so a
  * frame can ask for them freely, and worked out again when a pane of glass
  * that held a pool in breaks.
  * @param {any} compiled
- * @param {Water[]} bodies normalized
- * @returns {Waterfall[]}
+ * @param {Water[]} bodies
+ * @returns {{ falls: Waterfall[], streams: Stream[], ends: FlowEnd[] }}
  */
-export function waterfalls(compiled, bodies) {
-  if (!compiled || !bodies?.length) return [];
+function knownFlows(compiled, bodies) {
+  if (!compiled || !bodies?.length) return NOTHING;
   let known = cache.get(compiled);
   if (!known) cache.set(compiled, (known = new WeakMap()));
-  let falls = known.get(bodies);
-  if (!falls) {
-    falls = bodies
-      .flatMap((body) => [poolEnd(compiled, bodies, body, -1).fall, poolEnd(compiled, bodies, body, 1).fall, frontFall(compiled, bodies, body)])
-      .filter(Boolean);
-    known.set(bodies, falls);
-  }
-  return falls;
+  let found = known.get(bodies);
+  if (!found) known.set(bodies, (found = flows(compiled, bodies)));
+  return found;
 }
+
+/** Every waterfall on a trail, straight from its pools and further down. */
+export const waterfalls = (compiled, bodies) => knownFlows(compiled, bodies).falls;
+
+/** The streams and puddles the waterfalls leave on the ground. */
+export const waterStreams = (compiled, bodies) => knownFlows(compiled, bodies).streams;
+
+/** Where the water of a pool that flows on ends up, for the editor: one for each of its falls that gets there. */
+export const flowEnds = (compiled, bodies, body) => knownFlows(compiled, bodies).ends.filter((end) => end.body === body);
 
 /** Where the sheet over a pool's end is once it has fallen `drop`: from `near` to `far` out from the edge. */
 function sheetAt(fall, drop) {
@@ -284,4 +531,38 @@ export function drawWaterfallFoot(ctx, fall, time) {
       if (noise(x, Math.floor(time * 8)) > 0.3) ctx.fillRect(x, groundAt(x) - PIXEL, PIXEL, noise(x, 5) > 0.5 ? 4 : 2);
   }
   ctx.restore();
+}
+
+// How fast a stream's streaks run, and how long they are in art pixels.
+const STREAM_SPEED = 70, STREAM_STREAK = 5;
+
+/**
+ * A stream or puddle at `time` (0 holds it still): light runs along it away
+ * from where it is fed. In a dip it lies level instead, and only glitters.
+ * @param {CanvasRenderingContext2D} ctx in world space
+ * @param {Stream} stream
+ */
+export function drawStream(ctx, { ground, left, source, level, thins }, time) {
+  const last = ground.length - 1;
+  for (let index = 0; index <= last; index++) {
+    const x = left + index * PIXEL, height = snap(ground[index]);
+    if (level !== null) {
+      ctx.fillStyle = WATER_COLORS.body;
+      ctx.fillRect(x, level, PIXEL, height - level);
+      ctx.fillStyle = surfaceGlint(x, time) ? WATER_COLORS.foam : WATER_COLORS.shine;
+      ctx.fillRect(x, level, PIXEL, PIXEL);
+      continue;
+    }
+    // Thinner towards an end where it runs out.
+    const end = Math.min(thins.left ? index : Infinity, thins.right ? last - index : Infinity);
+    const deep = end < 6 ? PIXEL : STREAM_DEPTH;
+    // Down to the lower of its neighbours, so a steep bed leaves no gaps.
+    const below = Math.max(height, snap(ground[Math.min(last, index + 1)]), snap(ground[Math.max(0, index - 1)]));
+    ctx.fillStyle = STREAKS[0];
+    ctx.fillRect(x, height - deep, PIXEL, deep + below - height);
+    const along = (Math.abs(x - source) - time * STREAM_SPEED) / PIXEL;
+    const light = noise(Math.floor(along / STREAM_STREAK), 31);
+    ctx.fillStyle = STREAKS[light > 0.8 ? 3 : light > 0.4 ? 2 : 1];
+    ctx.fillRect(x, height - deep, PIXEL, PIXEL);
+  }
 }

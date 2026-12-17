@@ -9,7 +9,8 @@ import {
   syncTerrain,
 } from "./render.js";
 import { terrainGeometry } from "../terrain.js";
-import { normalizeWater, waterColumns } from "../water.js";
+import { normalizeWater, waterBodies, waterColumns } from "../water.js";
+import { inWaterfall, waterfalls } from "../waterfall.js";
 import { DOT_REACH, EDGE_REACH, HIT_REACH, editor, waters } from "./state.js";
 import { isBlockLocked, isHitLocked, isLocked } from "./locks.js";
 import { waterHandle } from "./water.js";
@@ -68,7 +69,7 @@ export function hitTest(point, { wholeBoundary = false, preferEdges = false } = 
   }
   const selectedBody = preferEdges ? null : selectedBodyAt(point);
   if (selectedBody) return selectedBody;
-  const water = openWaterAt(point);
+  const water = openWaterAt(point) ?? fallingWaterAt(point);
   if (water !== null) return { kind: "water", index: water };
   for (const blockIndex of frontToBack()) {
     if (pointInRegion(blocks()[blockIndex], point.x, point.y))
@@ -223,6 +224,16 @@ function openWaterAt(point) {
     if (column?.segments.some(([top, bottom]) => point.y >= top && point.y <= bottom))
       return index;
   }
+  return null;
+}
+
+/** The topmost water body whose waterfall is under a point, or null. */
+function fallingWaterAt(point) {
+  const bodies = waterBodies(editor.trail);
+  const falls = waterfalls(terrainGeometry(editor.trail), bodies);
+  for (let index = bodies.length - 1; index >= 0; index--)
+    if (!isLocked("water", index) && inWaterfall(falls.filter((fall) => fall.body === bodies[index]), point.x, point.y))
+      return index;
   return null;
 }
 

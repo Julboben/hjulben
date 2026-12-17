@@ -216,6 +216,8 @@ fieldset:disabled :is(input, select, textarea, button) { opacity: .55; cursor: n
 .inspector fieldset { margin: 15px 0 0; padding: 13px; border: 1px solid var(--color-border); }
 .inspector legend { padding: 0 5px; }
 input[type="range"] { padding: 0; accent-color: var(--color-accent); }
+/* Its last row brings its own margin, and DELETE follows right under it. */
+#selection-water-falls { margin-bottom: 13px; padding-bottom: 3px; }
 .range-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .range-head output { display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); font-variant-numeric: tabular-nums; }
 /* A readout's icon follows its text, centred on the line. It hangs over the

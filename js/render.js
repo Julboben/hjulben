@@ -38,7 +38,7 @@ import { fallLine, terrainAt, terrainCollisionsAt, groundShadowSamples, terrainG
 import { FINISH_FLOWER_RADIUS } from "./finish.js";
 import { finishHeight } from "./trail-schema.js";
 import { submergedFraction, waterBodies, waterColumns } from "./water.js";
-import { drawWaterfall, drawWaterfallFoot, waterfalls } from "./waterfall.js";
+import { drawStream, drawWaterfall, drawWaterfallFoot, waterStreams, waterfalls } from "./waterfall.js";
 import { WEATHER_COLUMN, weatherGroundAt } from "./weather-fall.js";
 import { createTerrainRenderer } from "./terrain-render.js";
 import { rideFocus, riderCollisionPoints } from "./ride.js";
@@ -2440,6 +2440,12 @@ export function createRenderer(canvas, { still = false } = {}) {
       left - room < cameraX + W && right + room > cameraX && top < cameraY + H && bottom + room > cameraY);
   }
 
+  function drawStreams(ride) {
+    for (const stream of waterStreams(terrainGeometry(ride.trail), ride.water))
+      if (stream.left < cameraX + W && stream.right > cameraX && stream.top < cameraY + H && stream.bottom > cameraY)
+        drawStream(ctx, stream, propScene.time);
+  }
+
   function drawFalls(falls, kind) {
     for (const fall of falls) if (fall.kind === kind) drawWaterfall(ctx, fall, propScene.time, cameraY - 2, cameraY + H + 2);
   }
@@ -2606,6 +2612,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     // surface looks wet.
     drawProps("front", full, gameArt, null, true);
     drawWater(ride, effects.water);
+    drawStreams(ride);
     drawFalls(falls, "end");
     for (const fall of falls) drawWaterfallFoot(ctx, fall, propScene.time);
     // Over the water's tint, not under it: the air in a bubble catches the light.

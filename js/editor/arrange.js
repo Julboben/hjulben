@@ -54,6 +54,12 @@ export function mirrorSelection(horizontal) {
       if (horizontal) {
         object.x = across(object.x + object.width, px);
         if (object.spill) object.spill = { ...object.spill, position: 100 - object.spill.position };
+        // What poured over one end pours over the other.
+        const { pourLeft, pourRight } = object;
+        delete object.pourLeft;
+        delete object.pourRight;
+        if (pourRight) object.pourLeft = true;
+        if (pourLeft) object.pourRight = true;
       }
       else object.y = across(object.y + object.depth, py);
       continue;

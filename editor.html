@@ -984,41 +984,63 @@
                                 id="selection-water-hint"
                                 hidden
                             ></p>
-                            <div id="selection-water-falls" hidden>
+                            <fieldset id="selection-water-falls" hidden>
+                                <legend>WATERFALLS</legend>
                                 <label class="checkbox-row"
-                                    >Pours over open ends
+                                    >Pour over the left side
                                     <input
-                                        id="selection-water-pours"
+                                        id="selection-water-pour-left"
                                         type="checkbox"
                                 /></label>
-                                <p class="tool-hint">
-                                    <span id="selection-water-left-end"></span><br />
-                                    <span id="selection-water-right-end"></span>
-                                </p>
-                                <label
-                                    >Waterfall in front: width (0 for none)
+                                <p class="tool-hint" id="selection-water-left-hint" hidden></p>
+                                <label class="checkbox-row"
+                                    >Pour over the right side
                                     <input
-                                        id="selection-water-spill-width"
-                                        type="number"
-                                        min="0"
-                                        step="1"
+                                        id="selection-water-pour-right"
+                                        type="checkbox"
                                 /></label>
-                                <label id="selection-water-spill-position-row" hidden
-                                    ><span class="range-head"
-                                        >Position
-                                        <output
-                                            id="selection-water-spill-position-value"
-                                            for="selection-water-spill-position"
-                                        ></output></span
-                                    >
+                                <p class="tool-hint" id="selection-water-right-hint" hidden></p>
+                                <label class="checkbox-row"
+                                    >Pour down the front
                                     <input
-                                        id="selection-water-spill-position"
-                                        type="range"
-                                        min="0"
-                                        max="100"
-                                        step="1"
+                                        id="selection-water-pour-front"
+                                        type="checkbox"
                                 /></label>
-                            </div>
+                                <div id="selection-water-spill" hidden>
+                                    <label
+                                        >Width
+                                        <input
+                                            id="selection-water-spill-width"
+                                            type="number"
+                                            min="8"
+                                            step="1"
+                                    /></label>
+                                    <label
+                                        ><span class="range-head"
+                                            >Position
+                                            <output
+                                                id="selection-water-spill-position-value"
+                                                for="selection-water-spill-position"
+                                            ></output></span
+                                        >
+                                        <input
+                                            id="selection-water-spill-position"
+                                            type="range"
+                                            min="0"
+                                            max="100"
+                                            step="1"
+                                    /></label>
+                                </div>
+                                <div id="selection-water-flow" hidden>
+                                    <label class="checkbox-row"
+                                        >Keep flowing where it lands
+                                        <input
+                                            id="selection-water-flows-on"
+                                            type="checkbox"
+                                    /></label>
+                                    <p class="tool-hint" id="selection-water-flow-hint" hidden></p>
+                                </div>
+                            </fieldset>
                             <p
                                 class="tool-hint"
                                 id="selection-nisse-hint"

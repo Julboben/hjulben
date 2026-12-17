@@ -365,9 +365,12 @@ const reported = (report, label) => {
   check('clicking open water selects the body', report.clickSelects === true);
   check('changing the depth keeps the surface', report.deepened?.depth === 120 && report.deepened?.y === 250, `(${JSON.stringify(report.deepened)})`);
   check('the hint says deep water wipes the rider out', /wipes the rider out/.test(report.deepHint || ''), `("${report.deepHint}")`);
-  check('the inspector says what each end does', /^Left end: ./.test(report.endHints?.[0] || '') && /^Right end: ./.test(report.endHints?.[1] || ''), `(${JSON.stringify(report.endHints)})`);
-  check('a checkbox keeps the water from pouring over its ends', report.poursAtFirst === true && report.heldIn === true && report.heldAfter === false);
-  check('the front width makes a waterfall there, the slider moves it, and 0 stops it', report.front?.position === 80 && report.front?.width === 60 && report.frontAfter === false, `(${JSON.stringify(report.front)})`);
+  check('new water stays in', report.poursAtFirst?.every(on => on === false), `(${report.poursAtFirst})`);
+  check('a checkbox pours over one side, which says what comes of it', report.pourLeft?.[0] === true && !report.pourLeft[1] && /^Falls|, so nothing pours|too small/.test(report.sideHints?.[0] || '') && report.sideHints[1] === '', `(${JSON.stringify(report.sideHints)})`);
+  check('the front starts in the middle, with a width and a slider to change it', report.frontAtFirst?.position === 50 && report.front?.position === 80 && report.front?.width === 60 && report.narrowest === 8, `(${JSON.stringify(report.front)})`);
+  check('water that pours can be told to keep flowing', report.flowAtFirst === true && report.flowShown === true && report.flowsOn === true && report.flowStopped === true);
+  check('clicking a waterfall selects its pool', report.fallSelects?.kind === 'water' && report.fallSelects.index === 2 && report.besideIt?.kind !== 'water', `(${JSON.stringify(report.fallSelects)})`);
+  check('unticking them stops the water', report.stillAfter === true);
   check('Delete removes the body and undo brings it back', report.afterDelete === 1 && report.afterUndo === 2, `(${report.afterDelete}, ${report.afterUndo})`);
   check('water editing raises no errors', report.errors.length === 0);
   check('a shortcut works after a tool button is clicked', report.toolAfterButton === 'cut', `(${report.toolAfterButton})`);

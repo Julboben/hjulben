@@ -10,7 +10,7 @@ import {
 } from "./drawing.js";
 import { RADIUS, WHEELBASE } from "./config.js";
 import { WATER_SIZE, normalizeWater, waterAt, waterBodies, waterColumns } from "./water.js";
-import { waterfalls } from "./waterfall.js";
+import { poolEnd, waterfalls } from "./waterfall.js";
 import { WATER_PROPS, SURFACE_PROPS, waterPropBody } from "./water-props.js";
 import { STALL_SIGN_LINE, STALL_SIGN_LINES, stallSignLines } from "./countryside-props.js";
 import { BANNER_MAX } from "./event-props.js";
@@ -1007,8 +1007,16 @@ export function validateTrail(trail) {
       warning(`${name} covers the start position.`, target);
     if (compiled && !waterColumns(compiled, body).length)
       warning(`${name} is completely inside terrain, so it has no effect.`, target);
-    else if (compiled && body.spill && !waterfalls(compiled, waterBodies(trail)).some((fall) => fall.kind === "front" && fall.top === body.y && fall.left >= body.x - 2 && fall.right <= body.x + body.width + 2))
-      warning(`${name} spills over its front, but there is no ground or water below for it to land on.`, target);
+    else if (compiled) {
+      const bodies = waterBodies(trail), own = bodies[index];
+      if (own.spill && !waterfalls(compiled, bodies).some((fall) => fall.kind === "front" && fall.body === own && fall.top === own.y))
+        warning(`${name} pours down its front, but there is no ground or water below for it to land on.`, target);
+      for (const [side, end] of /** @type {[string, -1 | 1][]} */ ([["left", -1], ["right", 1]])) {
+        const { state } = poolEnd(compiled, bodies, own, end);
+        if (state === "short" || state === "nowhere")
+          warning(`${name} pours over its ${side} side, but ${state === "short" ? "the drop is too small for a waterfall" : "there is no ground or water below for it to land on"}.`, target);
+      }
+    }
   }
   if (trail.medals !== undefined) {
     const times = MEDALS.map((name) => Number(trail.medals?.[name]));
