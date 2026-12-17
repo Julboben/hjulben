@@ -1,8 +1,8 @@
 {
   "name": "Hanging Gardens",
   "finish": {
-    "x": -380,
-    "y": 172
+    "x": -400.5,
+    "y": 143.6716227938033
   },
   "description": "The Lakeland finale: a palace of terraces by the sea with a courtyard in the middle. Four rides lead out from the courtyard, and the flower waits right beside the start. 34 apples, and almost every one is a small puzzle of its own.\n\n1. East, apples 1 to 8: hop the plinths in the ford, jump the broken aqueduct over deep water, drop down the steep side, climb the stone steps and cross the lake on its piers. A quarter-pipe throws you up to the aqueduct, which leads back.\n2. Under the palace, apples 9 to 16: the cistern. Keep your head down under the low vaults, jump the deep pools and the hole the waterfall drops into, turn around and ride back up the kicker for apple 12, and climb the well from side to side until you break out through the glass.\n3. West, apples 17 to 24: a pool jump, a ledge to catch with the front wheel, a pane of glass to smash, pillars in the water and a quarter-pipe up to the islands that lead home.\n4. Up, apples 25 to 34: the terraces, one above the other. Turn around in the air, cross the sky pillars and climb to the garden at the top. Then ride down the west side to the flower.\n\nOrder: 1 to 34, but the four rides can be taken in any order. The ledge after apple 28 is the spot to remember: land the front wheel on it, hold the brake and swing the back wheel up. Misses: deep water ends the run; a fall from a terrace lands you on a lower one.",
   "start": {
@@ -80132,44 +80132,143 @@
       "inner": []
     },
     {
-      "id": "channel-77",
-      "material": "glazed",
+      "id": "outlet-west-1",
       "layer": "back",
       "group": "Water",
+      "material": "glazed",
       "outer": {
-        "id": "b8nz",
+        "id": "outlet-west-1-edge",
         "nodes": [
           {
-            "id": "n8o0",
-            "x": 3964,
-            "y": 62,
+            "id": "outlet-west-1-edge-1",
+            "x": -3634,
+            "y": 110,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "n8o1",
-            "x": 4266,
-            "y": 62,
+            "id": "outlet-west-1-edge-2",
+            "x": -3634,
+            "y": 82.8,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "n8o2",
-            "x": 4266,
-            "y": 86,
+            "id": "outlet-west-1-edge-3",
+            "x": -3632.4,
+            "y": 73.3,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "n8o3",
-            "x": 3964,
-            "y": 86,
+            "id": "outlet-west-1-edge-4",
+            "x": -3627.8,
+            "y": 64.4,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-edge-5",
+            "x": -3620.5,
+            "y": 56.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-edge-6",
+            "x": -3611,
+            "y": 50.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-edge-7",
+            "x": -3599.9,
+            "y": 47.3,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-edge-8",
+            "x": -3588,
+            "y": 46,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-edge-9",
+            "x": -3576.1,
+            "y": 47.3,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-edge-10",
+            "x": -3565,
+            "y": 50.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-edge-11",
+            "x": -3555.5,
+            "y": 56.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-edge-12",
+            "x": -3548.2,
+            "y": 64.4,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-edge-13",
+            "x": -3543.6,
+            "y": 73.3,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-edge-14",
+            "x": -3542,
+            "y": 82.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-edge-15",
+            "x": -3542,
+            "y": 110,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -80180,44 +80279,143 @@
       "inner": []
     },
     {
-      "id": "channel-78",
-      "material": "glazed",
+      "id": "outlet-west-1-dark",
       "layer": "back",
       "group": "Water",
+      "material": "dirt",
       "outer": {
-        "id": "b8o4",
+        "id": "outlet-west-1-dark-edge",
         "nodes": [
           {
-            "id": "n8o5",
-            "x": -3706,
-            "y": 44,
+            "id": "outlet-west-1-dark-edge-1",
+            "x": -3622,
+            "y": 98,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "n8o6",
-            "x": -3384,
-            "y": 44,
+            "id": "outlet-west-1-dark-edge-2",
+            "x": -3622,
+            "y": 83.2,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "n8o7",
-            "x": -3384,
-            "y": 68,
+            "id": "outlet-west-1-dark-edge-3",
+            "x": -3620.8,
+            "y": 76.2,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "n8o8",
-            "x": -3706,
-            "y": 68,
+            "id": "outlet-west-1-dark-edge-4",
+            "x": -3617.4,
+            "y": 69.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-dark-edge-5",
+            "x": -3612,
+            "y": 64,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-dark-edge-6",
+            "x": -3605,
+            "y": 59.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-dark-edge-7",
+            "x": -3596.8,
+            "y": 56.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-dark-edge-8",
+            "x": -3588,
+            "y": 56,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-dark-edge-9",
+            "x": -3579.2,
+            "y": 56.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-dark-edge-10",
+            "x": -3571,
+            "y": 59.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-dark-edge-11",
+            "x": -3564,
+            "y": 64,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-dark-edge-12",
+            "x": -3558.6,
+            "y": 69.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-dark-edge-13",
+            "x": -3555.2,
+            "y": 76.2,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-dark-edge-14",
+            "x": -3554,
+            "y": 83.2,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-1-dark-edge-15",
+            "x": -3554,
+            "y": 98,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -80228,16 +80426,79 @@
       "inner": []
     },
     {
-      "id": "channel-79",
-      "material": "glazed",
+      "id": "outlet-west-2",
       "layer": "back",
       "group": "Water",
+      "material": "glazed",
       "outer": {
-        "id": "b8o9",
+        "id": "outlet-west-2-edge",
         "nodes": [
           {
-            "id": "n8oa",
-            "x": -3246,
+            "id": "outlet-west-2-edge-1",
+            "x": -3256,
+            "y": 88,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-edge-2",
+            "x": -3256,
+            "y": 57.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-edge-3",
+            "x": -3254.6,
+            "y": 48.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-edge-4",
+            "x": -3250.4,
+            "y": 40.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-edge-5",
+            "x": -3243.7,
+            "y": 33.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-edge-6",
+            "x": -3235,
+            "y": 28.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-edge-7",
+            "x": -3224.9,
+            "y": 25.1,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-edge-8",
+            "x": -3214,
             "y": 24,
             "mode": "corner",
             "in": null,
@@ -80245,27 +80506,798 @@
             "edge": "straight"
           },
           {
-            "id": "n8ob",
-            "x": -2904,
-            "y": 24,
+            "id": "outlet-west-2-edge-9",
+            "x": -3203.1,
+            "y": 25.1,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "n8oc",
-            "x": -2904,
-            "y": 48,
+            "id": "outlet-west-2-edge-10",
+            "x": -3193,
+            "y": 28.5,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "n8od",
-            "x": -3246,
-            "y": 48,
+            "id": "outlet-west-2-edge-11",
+            "x": -3184.3,
+            "y": 33.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-edge-12",
+            "x": -3177.6,
+            "y": 40.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-edge-13",
+            "x": -3173.4,
+            "y": 48.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-edge-14",
+            "x": -3172,
+            "y": 57.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-edge-15",
+            "x": -3172,
+            "y": 88,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "outlet-west-2-dark",
+      "layer": "back",
+      "group": "Water",
+      "material": "dirt",
+      "outer": {
+        "id": "outlet-west-2-dark-edge",
+        "nodes": [
+          {
+            "id": "outlet-west-2-dark-edge-1",
+            "x": -3244,
+            "y": 76,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-dark-edge-2",
+            "x": -3244,
+            "y": 58,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-dark-edge-3",
+            "x": -3243,
+            "y": 51.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-dark-edge-4",
+            "x": -3240,
+            "y": 46,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-dark-edge-5",
+            "x": -3235.2,
+            "y": 41,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-dark-edge-6",
+            "x": -3229,
+            "y": 37.2,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-dark-edge-7",
+            "x": -3221.8,
+            "y": 34.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-dark-edge-8",
+            "x": -3214,
+            "y": 34,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-dark-edge-9",
+            "x": -3206.2,
+            "y": 34.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-dark-edge-10",
+            "x": -3199,
+            "y": 37.2,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-dark-edge-11",
+            "x": -3192.8,
+            "y": 41,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-dark-edge-12",
+            "x": -3188,
+            "y": 46,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-dark-edge-13",
+            "x": -3185,
+            "y": 51.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-dark-edge-14",
+            "x": -3184,
+            "y": 58,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-west-2-dark-edge-15",
+            "x": -3184,
+            "y": 76,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "outlet-east-1",
+      "layer": "back",
+      "group": "Water",
+      "material": "glazed",
+      "outer": {
+        "id": "outlet-east-1-edge",
+        "nodes": [
+          {
+            "id": "outlet-east-1-edge-1",
+            "x": 3450,
+            "y": 126,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-edge-2",
+            "x": 3450,
+            "y": 98.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-edge-3",
+            "x": 3451.6,
+            "y": 89.3,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-edge-4",
+            "x": 3456.2,
+            "y": 80.4,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-edge-5",
+            "x": 3463.5,
+            "y": 72.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-edge-6",
+            "x": 3473,
+            "y": 66.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-edge-7",
+            "x": 3484.1,
+            "y": 63.3,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-edge-8",
+            "x": 3496,
+            "y": 62,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-edge-9",
+            "x": 3507.9,
+            "y": 63.3,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-edge-10",
+            "x": 3519,
+            "y": 66.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-edge-11",
+            "x": 3528.5,
+            "y": 72.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-edge-12",
+            "x": 3535.8,
+            "y": 80.4,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-edge-13",
+            "x": 3540.4,
+            "y": 89.3,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-edge-14",
+            "x": 3542,
+            "y": 98.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-edge-15",
+            "x": 3542,
+            "y": 126,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "outlet-east-1-dark",
+      "layer": "back",
+      "group": "Water",
+      "material": "dirt",
+      "outer": {
+        "id": "outlet-east-1-dark-edge",
+        "nodes": [
+          {
+            "id": "outlet-east-1-dark-edge-1",
+            "x": 3462,
+            "y": 114,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-dark-edge-2",
+            "x": 3462,
+            "y": 99.2,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-dark-edge-3",
+            "x": 3463.2,
+            "y": 92.2,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-dark-edge-4",
+            "x": 3466.6,
+            "y": 85.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-dark-edge-5",
+            "x": 3472,
+            "y": 80,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-dark-edge-6",
+            "x": 3479,
+            "y": 75.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-dark-edge-7",
+            "x": 3487.2,
+            "y": 72.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-dark-edge-8",
+            "x": 3496,
+            "y": 72,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-dark-edge-9",
+            "x": 3504.8,
+            "y": 72.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-dark-edge-10",
+            "x": 3513,
+            "y": 75.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-dark-edge-11",
+            "x": 3520,
+            "y": 80,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-dark-edge-12",
+            "x": 3525.4,
+            "y": 85.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-dark-edge-13",
+            "x": 3528.8,
+            "y": 92.2,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-dark-edge-14",
+            "x": 3530,
+            "y": 99.2,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-1-dark-edge-15",
+            "x": 3530,
+            "y": 114,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "outlet-east-2",
+      "layer": "back",
+      "group": "Water",
+      "material": "glazed",
+      "outer": {
+        "id": "outlet-east-2-edge",
+        "nodes": [
+          {
+            "id": "outlet-east-2-edge-1",
+            "x": 3960,
+            "y": 126,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-edge-2",
+            "x": 3960,
+            "y": 98.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-edge-3",
+            "x": 3961.6,
+            "y": 89.3,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-edge-4",
+            "x": 3966.2,
+            "y": 80.4,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-edge-5",
+            "x": 3973.5,
+            "y": 72.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-edge-6",
+            "x": 3983,
+            "y": 66.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-edge-7",
+            "x": 3994.1,
+            "y": 63.3,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-edge-8",
+            "x": 4006,
+            "y": 62,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-edge-9",
+            "x": 4017.9,
+            "y": 63.3,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-edge-10",
+            "x": 4029,
+            "y": 66.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-edge-11",
+            "x": 4038.5,
+            "y": 72.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-edge-12",
+            "x": 4045.8,
+            "y": 80.4,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-edge-13",
+            "x": 4050.4,
+            "y": 89.3,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-edge-14",
+            "x": 4052,
+            "y": 98.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-edge-15",
+            "x": 4052,
+            "y": 126,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "outlet-east-2-dark",
+      "layer": "back",
+      "group": "Water",
+      "material": "dirt",
+      "outer": {
+        "id": "outlet-east-2-dark-edge",
+        "nodes": [
+          {
+            "id": "outlet-east-2-dark-edge-1",
+            "x": 3972,
+            "y": 114,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-dark-edge-2",
+            "x": 3972,
+            "y": 99.2,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-dark-edge-3",
+            "x": 3973.2,
+            "y": 92.2,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-dark-edge-4",
+            "x": 3976.6,
+            "y": 85.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-dark-edge-5",
+            "x": 3982,
+            "y": 80,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-dark-edge-6",
+            "x": 3989,
+            "y": 75.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-dark-edge-7",
+            "x": 3997.2,
+            "y": 72.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-dark-edge-8",
+            "x": 4006,
+            "y": 72,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-dark-edge-9",
+            "x": 4014.8,
+            "y": 72.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-dark-edge-10",
+            "x": 4023,
+            "y": 75.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-dark-edge-11",
+            "x": 4030,
+            "y": 80,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-dark-edge-12",
+            "x": 4035.4,
+            "y": 85.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-dark-edge-13",
+            "x": 4038.8,
+            "y": 92.2,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-dark-edge-14",
+            "x": 4040,
+            "y": 99.2,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "outlet-east-2-dark-edge-15",
+            "x": 4040,
+            "y": 114,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -86728,60 +87760,101 @@
     },
     {
       "id": "cellar-lion-tail-d1",
+      "material": "sand",
       "layer": "back",
       "group": "Cellar",
-      "material": "sand",
       "outer": {
+        "id": "b76n",
         "nodes": [
           {
-            "x": 56.5,
-            "y": 976.8,
-            "mode": "corner"
-          },
-          {
-            "x": 38.1,
-            "y": 978.8,
-            "mode": "corner"
-          },
-          {
-            "x": 24.9,
-            "y": 993.1,
-            "mode": "corner"
-          },
-          {
-            "x": 20.8,
-            "y": 1009.4,
-            "mode": "corner"
-          },
-          {
-            "x": 18.7,
-            "y": 1023.7,
-            "mode": "corner"
-          },
-          {
-            "x": 27.9,
-            "y": 1025.7,
-            "mode": "corner"
-          },
-          {
-            "x": 31,
-            "y": 1011.4,
-            "mode": "corner"
-          },
-          {
-            "x": 34,
-            "y": 999.2,
-            "mode": "corner"
-          },
-          {
-            "x": 44.2,
-            "y": 989,
-            "mode": "corner"
-          },
-          {
+            "id": "n76x",
             "x": 58.5,
             "y": 989,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n76w",
+            "x": 44.2,
+            "y": 989,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n76v",
+            "x": 34,
+            "y": 999.2,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n76u",
+            "x": 31,
+            "y": 1011.4,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n76t",
+            "x": 27.9,
+            "y": 1025.7,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n76s",
+            "x": 18.7,
+            "y": 1023.7,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n76r",
+            "x": 20.8,
+            "y": 1009.4,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n76q",
+            "x": 24.9,
+            "y": 993.1,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n76p",
+            "x": 38.1,
+            "y": 978.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n76o",
+            "x": 56.5,
+            "y": 976.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           }
         ]
       },
@@ -86789,55 +87862,92 @@
     },
     {
       "id": "cellar-lion-hind-far-d2",
+      "material": "sand",
       "layer": "back",
       "group": "Cellar",
-      "material": "sand",
       "outer": {
+        "id": "b76y",
         "nodes": [
           {
+            "id": "n76z",
             "x": 46.3,
             "y": 987,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n770",
             "x": 64.6,
             "y": 997.2,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n771",
             "x": 54.4,
             "y": 1015.5,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n772",
             "x": 46.3,
             "y": 1032.9,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n773",
             "x": 54.4,
             "y": 1035.9,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n774",
             "x": 54.4,
             "y": 1041,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n775",
             "x": 35.1,
             "y": 1041,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n776",
             "x": 39.1,
             "y": 1017.6,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n777",
             "x": 44.2,
             "y": 1003.3,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           }
         ]
       },
@@ -86845,60 +87955,101 @@
     },
     {
       "id": "cellar-lion-hind-near-d3",
+      "material": "sand",
       "layer": "back",
       "group": "Cellar",
-      "material": "sand",
       "outer": {
+        "id": "b778",
         "nodes": [
           {
+            "id": "n779",
             "x": 52.4,
             "y": 976.8,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77a",
             "x": 81,
             "y": 987,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77b",
             "x": 76.9,
             "y": 1007.4,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77c",
             "x": 68.7,
             "y": 1017.6,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77d",
             "x": 72.8,
             "y": 1032.9,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77e",
             "x": 82,
             "y": 1035.9,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77f",
             "x": 82,
             "y": 1041,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77g",
             "x": 62.6,
             "y": 1041,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77h",
             "x": 57.5,
             "y": 1019.6,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77i",
             "x": 50.4,
             "y": 1001.2,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           }
         ]
       },
@@ -86906,50 +88057,83 @@
     },
     {
       "id": "cellar-lion-body-d4",
+      "material": "sand",
       "layer": "back",
       "group": "Cellar",
-      "material": "sand",
       "outer": {
+        "id": "b77j",
         "nodes": [
           {
+            "id": "n77k",
             "x": 52.4,
             "y": 976.8,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77l",
             "x": 66.7,
             "y": 971.7,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77m",
             "x": 128.9,
             "y": 970.6,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77n",
             "x": 144.2,
             "y": 983.9,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77o",
             "x": 140.1,
             "y": 1007.4,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77p",
             "x": 113.6,
             "y": 1005.3,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77q",
             "x": 74.8,
             "y": 1000.2,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77r",
             "x": 54.4,
             "y": 1003.3,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           }
         ]
       },
@@ -86957,50 +88141,83 @@
     },
     {
       "id": "cellar-lion-fore-far-d5",
+      "material": "sand",
       "layer": "back",
       "group": "Cellar",
-      "material": "sand",
       "outer": {
+        "id": "b77s",
         "nodes": [
           {
+            "id": "n77t",
             "x": 117.7,
             "y": 1001.2,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77u",
             "x": 134,
             "y": 1001.2,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77v",
             "x": 128.9,
             "y": 1021.6,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77w",
             "x": 124.8,
             "y": 1032.9,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77x",
             "x": 134,
             "y": 1035.9,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77y",
             "x": 134,
             "y": 1041,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n77z",
             "x": 114.6,
             "y": 1041,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n780",
             "x": 116.7,
             "y": 1019.6,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           }
         ]
       },
@@ -87008,50 +88225,83 @@
     },
     {
       "id": "cellar-lion-fore-near-d6",
+      "material": "sand",
       "layer": "back",
       "group": "Cellar",
-      "material": "sand",
       "outer": {
+        "id": "b781",
         "nodes": [
           {
+            "id": "n782",
             "x": 132,
             "y": 997.2,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n783",
             "x": 150.3,
             "y": 997.2,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n784",
             "x": 157.5,
             "y": 1019.6,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n785",
             "x": 159.5,
             "y": 1032.9,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n786",
             "x": 169.7,
             "y": 1035.9,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n787",
             "x": 169.7,
             "y": 1041,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n788",
             "x": 149.3,
             "y": 1041,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n789",
             "x": 145.2,
             "y": 1021.6,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           }
         ]
       },
@@ -87059,55 +88309,92 @@
     },
     {
       "id": "cellar-lion-head-d7",
+      "material": "sand",
       "layer": "back",
       "group": "Cellar",
-      "material": "sand",
       "outer": {
+        "id": "b78a",
         "nodes": [
           {
+            "id": "n78b",
             "x": 146.2,
             "y": 954.3,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78c",
             "x": 164.6,
             "y": 951.3,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78d",
             "x": 173.8,
             "y": 958.4,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78e",
             "x": 188.1,
             "y": 964.5,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78f",
             "x": 188.1,
             "y": 972.7,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78g",
             "x": 175.8,
             "y": 974.7,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78h",
             "x": 185,
             "y": 981.9,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78i",
             "x": 172.8,
             "y": 989,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78j",
             "x": 152.4,
             "y": 989,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           }
         ]
       },
@@ -87115,55 +88402,92 @@
     },
     {
       "id": "cellar-lion-mane-d8",
+      "material": "brick",
       "layer": "back",
       "group": "Cellar",
-      "material": "brick",
       "outer": {
+        "id": "b78k",
         "nodes": [
           {
+            "id": "n78l",
             "x": 123.8,
             "y": 968.6,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78m",
             "x": 136,
             "y": 952.3,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78n",
             "x": 150.3,
             "y": 946.2,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78o",
             "x": 160.5,
             "y": 951.3,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78p",
             "x": 158.5,
             "y": 970.6,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78q",
             "x": 163.6,
             "y": 989,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78r",
             "x": 152.4,
             "y": 1007.4,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78s",
             "x": 136,
             "y": 1007.4,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78t",
             "x": 125.8,
             "y": 991,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           }
         ]
       },
@@ -87171,30 +88495,47 @@
     },
     {
       "id": "cellar-lion-eye-d9",
+      "material": "brick",
       "layer": "back",
       "group": "Cellar",
-      "material": "brick",
       "outer": {
+        "id": "b78u",
         "nodes": [
           {
+            "id": "n78v",
             "x": 168.7,
             "y": 960.4,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78w",
             "x": 173.8,
             "y": 960.4,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78x",
             "x": 173.8,
             "y": 964.5,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n78y",
             "x": 168.7,
             "y": 964.5,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           }
         ]
       },
@@ -90543,50 +91884,83 @@
     },
     {
       "id": "cellar-bracket-d10",
+      "material": "sandstone",
       "layer": "back",
       "group": "Cellar",
-      "material": "sandstone",
       "outer": {
+        "id": "b7hz",
         "nodes": [
           {
+            "id": "n7i0",
             "x": -1004,
             "y": 976,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n7i1",
             "x": -796,
             "y": 982,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n7i2",
             "x": -840,
             "y": 1030,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n7i3",
             "x": -866,
             "y": 1090,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n7i4",
             "x": -866,
             "y": 1235,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n7i5",
             "x": -934,
             "y": 1235,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n7i6",
             "x": -934,
             "y": 1090,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
+            "id": "n7i7",
             "x": -960,
             "y": 1030,
-            "mode": "corner"
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           }
         ]
       },
@@ -91204,7 +92578,148 @@
           }
         ]
       },
-      "inner": []
+      "inner": [
+        {
+          "id": "west-pillar-1-arch",
+          "nodes": [
+            {
+              "id": "west-pillar-1-arch-1",
+              "x": -3498,
+              "y": 520,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-1-arch-2",
+              "x": -3498,
+              "y": 370,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-1-arch-3",
+              "x": -3496.1,
+              "y": 358.6,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-1-arch-4",
+              "x": -3490.6,
+              "y": 348,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-1-arch-5",
+              "x": -3481.9,
+              "y": 338.9,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-1-arch-6",
+              "x": -3470.5,
+              "y": 331.9,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-1-arch-7",
+              "x": -3457.2,
+              "y": 327.5,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-1-arch-8",
+              "x": -3443,
+              "y": 326,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-1-arch-9",
+              "x": -3428.8,
+              "y": 327.5,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-1-arch-10",
+              "x": -3415.5,
+              "y": 331.9,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-1-arch-11",
+              "x": -3404.1,
+              "y": 338.9,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-1-arch-12",
+              "x": -3395.4,
+              "y": 348,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-1-arch-13",
+              "x": -3389.9,
+              "y": 358.6,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-1-arch-14",
+              "x": -3388,
+              "y": 370,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-1-arch-15",
+              "x": -3388,
+              "y": 520,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "west-pillar-2",
@@ -91268,7 +92783,148 @@
           }
         ]
       },
-      "inner": []
+      "inner": [
+        {
+          "id": "west-pillar-2-arch",
+          "nodes": [
+            {
+              "id": "west-pillar-2-arch-1",
+              "x": -3812,
+              "y": 520,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-2-arch-2",
+              "x": -3812,
+              "y": 371.6,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-2-arch-3",
+              "x": -3810.1,
+              "y": 359.8,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-2-arch-4",
+              "x": -3804.4,
+              "y": 348.8,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-2-arch-5",
+              "x": -3795.3,
+              "y": 339.4,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-2-arch-6",
+              "x": -3783.5,
+              "y": 332.1,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-2-arch-7",
+              "x": -3769.8,
+              "y": 327.6,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-2-arch-8",
+              "x": -3755,
+              "y": 326,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-2-arch-9",
+              "x": -3740.2,
+              "y": 327.6,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-2-arch-10",
+              "x": -3726.5,
+              "y": 332.1,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-2-arch-11",
+              "x": -3714.7,
+              "y": 339.4,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-2-arch-12",
+              "x": -3705.6,
+              "y": 348.8,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-2-arch-13",
+              "x": -3699.9,
+              "y": 359.8,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-2-arch-14",
+              "x": -3698,
+              "y": 371.6,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "west-pillar-2-arch-15",
+              "x": -3698,
+              "y": 520,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "west-pavilion-court",
@@ -94222,7 +95878,148 @@
           }
         ]
       },
-      "inner": []
+      "inner": [
+        {
+          "id": "east-pier-1-arch",
+          "nodes": [
+            {
+              "id": "east-pier-1-arch-1",
+              "x": 3575,
+              "y": 540,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-1-arch-2",
+              "x": 3575,
+              "y": 366,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-1-arch-3",
+              "x": 3576.4,
+              "y": 357.7,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-1-arch-4",
+              "x": 3580.4,
+              "y": 350,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-1-arch-5",
+              "x": 3586.7,
+              "y": 343.4,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-1-arch-6",
+              "x": 3595,
+              "y": 338.3,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-1-arch-7",
+              "x": 3604.6,
+              "y": 335.1,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-1-arch-8",
+              "x": 3615,
+              "y": 334,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-1-arch-9",
+              "x": 3625.4,
+              "y": 335.1,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-1-arch-10",
+              "x": 3635,
+              "y": 338.3,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-1-arch-11",
+              "x": 3643.3,
+              "y": 343.4,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-1-arch-12",
+              "x": 3649.6,
+              "y": 350,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-1-arch-13",
+              "x": 3653.6,
+              "y": 357.7,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-1-arch-14",
+              "x": 3655,
+              "y": 366,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-1-arch-15",
+              "x": 3655,
+              "y": 540,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "east-pier-2",
@@ -94286,7 +96083,148 @@
           }
         ]
       },
-      "inner": []
+      "inner": [
+        {
+          "id": "east-pier-2-arch",
+          "nodes": [
+            {
+              "id": "east-pier-2-arch-1",
+              "x": 3825,
+              "y": 540,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-2-arch-2",
+              "x": 3825,
+              "y": 366,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-2-arch-3",
+              "x": 3826.4,
+              "y": 357.7,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-2-arch-4",
+              "x": 3830.4,
+              "y": 350,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-2-arch-5",
+              "x": 3836.7,
+              "y": 343.4,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-2-arch-6",
+              "x": 3845,
+              "y": 338.3,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-2-arch-7",
+              "x": 3854.6,
+              "y": 335.1,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-2-arch-8",
+              "x": 3865,
+              "y": 334,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-2-arch-9",
+              "x": 3875.4,
+              "y": 335.1,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-2-arch-10",
+              "x": 3885,
+              "y": 338.3,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-2-arch-11",
+              "x": 3893.3,
+              "y": 343.4,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-2-arch-12",
+              "x": 3899.6,
+              "y": 350,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-2-arch-13",
+              "x": 3903.6,
+              "y": 357.7,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-2-arch-14",
+              "x": 3905,
+              "y": 366,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-2-arch-15",
+              "x": 3905,
+              "y": 540,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "east-pier-3",
@@ -94350,7 +96288,148 @@
           }
         ]
       },
-      "inner": []
+      "inner": [
+        {
+          "id": "east-pier-3-arch",
+          "nodes": [
+            {
+              "id": "east-pier-3-arch-1",
+              "x": 4075,
+              "y": 540,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-3-arch-2",
+              "x": 4075,
+              "y": 366,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-3-arch-3",
+              "x": 4076.4,
+              "y": 357.7,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-3-arch-4",
+              "x": 4080.4,
+              "y": 350,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-3-arch-5",
+              "x": 4086.7,
+              "y": 343.4,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-3-arch-6",
+              "x": 4095,
+              "y": 338.3,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-3-arch-7",
+              "x": 4104.6,
+              "y": 335.1,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-3-arch-8",
+              "x": 4115,
+              "y": 334,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-3-arch-9",
+              "x": 4125.4,
+              "y": 335.1,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-3-arch-10",
+              "x": 4135,
+              "y": 338.3,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-3-arch-11",
+              "x": 4143.3,
+              "y": 343.4,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-3-arch-12",
+              "x": 4149.6,
+              "y": 350,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-3-arch-13",
+              "x": 4153.6,
+              "y": 357.7,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-3-arch-14",
+              "x": 4155,
+              "y": 366,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "east-pier-3-arch-15",
+              "x": 4155,
+              "y": 540,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "east-pavilion-court",
@@ -95474,7 +97553,7 @@
           },
           {
             "id": "south-sump-wall-and-floor-edge-5",
-            "x": 2550,
+            "x": 6600,
             "y": 735,
             "mode": "corner",
             "in": null,
@@ -95483,7 +97562,7 @@
           },
           {
             "id": "south-sump-wall-and-floor-edge-6",
-            "x": 2550,
+            "x": 6600,
             "y": 1380,
             "mode": "corner",
             "in": null,
@@ -96596,7 +98675,7 @@
           },
           {
             "id": "west-pavilion-rock-edge-2",
-            "x": -4200,
+            "x": -4120,
             "y": 312,
             "mode": "corner",
             "in": null,
@@ -96605,8 +98684,8 @@
           },
           {
             "id": "west-pavilion-rock-edge-3",
-            "x": -4079,
-            "y": 268,
+            "x": -4060,
+            "y": 304,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -96614,8 +98693,8 @@
           },
           {
             "id": "west-pavilion-rock-edge-4",
-            "x": -4079,
-            "y": 576,
+            "x": -3984,
+            "y": 276,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -96623,55 +98702,17 @@
           },
           {
             "id": "west-pavilion-rock-edge-5",
-            "x": -5146,
+            "x": -3984,
             "y": 576,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "facing-court-80",
-      "material": "sandstone",
-      "group": "Facing",
-      "outer": {
-        "id": "facing-court-80-edge",
-        "nodes": [
-          {
-            "id": "facing-court-80-1",
-            "x": -4084,
-            "y": 300,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
           },
           {
-            "id": "facing-court-80-2",
-            "x": -3984,
-            "y": 300,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "facing-court-80-3",
-            "x": -3984,
-            "y": 570,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "facing-court-80-4",
-            "x": -4084,
-            "y": 570,
+            "id": "west-pavilion-rock-edge-6",
+            "x": -5146,
+            "y": 576,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -116127,13 +118168,13 @@
       "layer": "back"
     },
     {
-      "x": 915,
+      "x": 590,
       "y": 312,
       "type": "duck",
       "layer": "back"
     },
     {
-      "x": 935,
+      "x": 760,
       "y": 312,
       "type": "dragonfly",
       "layer": "back"
@@ -116193,13 +118234,13 @@
       "layer": "back"
     },
     {
-      "x": 3495,
+      "x": 4215,
       "y": 345,
       "type": "lily",
       "layer": "back"
     },
     {
-      "x": 3515,
+      "x": 4250,
       "y": 345,
       "type": "duck",
       "layer": "back"
@@ -116217,7 +118258,7 @@
       "layer": "back"
     },
     {
-      "x": 3990,
+      "x": 3955,
       "y": 345,
       "type": "dragonfly",
       "layer": "back"
@@ -116337,25 +118378,25 @@
       "layer": "back"
     },
     {
-      "x": -3230,
+      "x": -3300,
       "y": 335,
       "type": "lily",
       "layer": "back"
     },
     {
-      "x": -3495,
+      "x": -3925,
       "y": 335,
       "type": "duck",
       "layer": "back"
     },
     {
-      "x": -3510,
+      "x": -3440,
       "y": 445,
       "type": "fish",
       "layer": "back"
     },
     {
-      "x": -3755,
+      "x": -3950,
       "y": 335,
       "type": "dragonfly",
       "layer": "back"
@@ -116415,7 +118456,7 @@
       "layer": "back"
     },
     {
-      "x": 1002,
+      "x": 1027,
       "y": -35,
       "type": "hanging-flowers-white",
       "layer": "back"
@@ -116517,7 +118558,7 @@
       "layer": "back"
     },
     {
-      "x": -66,
+      "x": -95,
       "y": -725,
       "type": "hanging-flowers-purple",
       "layer": "back"
@@ -116571,7 +118612,7 @@
       "layer": "back"
     },
     {
-      "x": -13,
+      "x": -90,
       "y": -1165,
       "type": "hanging-flowers",
       "layer": "back"
@@ -116607,14 +118648,14 @@
       "layer": "back"
     },
     {
-      "x": -755,
-      "y": 80,
+      "x": -725,
+      "y": 87.5,
       "type": "hanging-flowers-white",
       "layer": "back"
     },
     {
-      "x": -565,
-      "y": 111,
+      "x": -505,
+      "y": 105.7,
       "type": "hanging-flowers-white",
       "layer": "back"
     },
@@ -116667,7 +118708,7 @@
       "layer": "back"
     },
     {
-      "x": 3560,
+      "x": 3598,
       "y": 38,
       "type": "hanging-flowers-white",
       "layer": "back"
@@ -116721,13 +118762,13 @@
       "layer": "back"
     },
     {
-      "x": -3545,
+      "x": -3482,
       "y": 16,
       "type": "hanging-flowers-white",
       "layer": "back"
     },
     {
-      "x": -3127,
+      "x": -3115,
       "y": -4,
       "type": "hanging-flowers",
       "layer": "back"
@@ -117357,8 +119398,8 @@
       "layer": "back"
     },
     {
-      "x": -620,
-      "y": 310,
+      "x": -695,
+      "y": 309.6,
       "type": "palm-small",
       "layer": "back"
     },
@@ -117543,7 +119584,7 @@
       "layer": "back"
     },
     {
-      "x": -615,
+      "x": -645,
       "y": 455,
       "type": "wall-torch",
       "layer": "back"
@@ -117952,15 +119993,17 @@
       "width": 212,
       "depth": 8,
       "spill": {
-        "width": 68,
+        "width": 44,
         "position": 50
-      }
+      },
+      "flowsOn": true
     },
     {
       "x": 460,
-      "y": 159,
-      "width": 100,
-      "depth": 12
+      "y": 161.82846611080254,
+      "width": 118.5,
+      "depth": 9.171533889197462,
+      "pourLeft": true
     },
     {
       "x": 1990,
@@ -117970,7 +120013,8 @@
       "spill": {
         "width": 84,
         "position": 51
-      }
+      },
+      "flowsOn": true
     },
     {
       "x": 2470,
@@ -117980,7 +120024,8 @@
       "spill": {
         "width": 56,
         "position": 31
-      }
+      },
+      "flowsOn": true
     },
     {
       "x": -52,
@@ -117991,7 +120036,7 @@
         "width": 64,
         "position": 50
       },
-      "holdEnds": true
+      "flowsOn": true
     },
     {
       "x": -870,
@@ -118002,7 +120047,7 @@
         "width": 56,
         "position": 50
       },
-      "holdEnds": true
+      "flowsOn": true
     },
     {
       "x": 790,
@@ -118013,7 +120058,7 @@
         "width": 56,
         "position": 50
       },
-      "holdEnds": true
+      "flowsOn": true
     },
     {
       "x": 1600,
@@ -118023,41 +120068,37 @@
       "spill": {
         "width": 56,
         "position": 50
-      },
-      "holdEnds": true
+      }
     },
     {
-      "x": 3970,
-      "y": 70,
-      "width": 290,
+      "x": 3972,
+      "y": 102,
+      "width": 68,
       "depth": 12,
       "spill": {
         "width": 60,
-        "position": 1
-      },
-      "holdEnds": true
+        "position": 50
+      }
     },
     {
-      "x": -3700,
-      "y": 52,
-      "width": 310,
+      "x": -3622,
+      "y": 86,
+      "width": 68,
       "depth": 12,
       "spill": {
         "width": 60,
-        "position": 32
-      },
-      "holdEnds": true
+        "position": 50
+      }
     },
     {
-      "x": -3240,
-      "y": 32,
-      "width": 330,
+      "x": -3244,
+      "y": 64,
+      "width": 60,
       "depth": 12,
       "spill": {
-        "width": 62,
-        "position": 0
-      },
-      "holdEnds": true
+        "width": 52,
+        "position": 50
+      }
     },
     {
       "x": 786,
@@ -118073,8 +120114,28 @@
       "spill": {
         "width": 56,
         "position": 3
+      }
+    },
+    {
+      "x": 577,
+      "y": 60.70874937746028,
+      "width": 117.70000000000005,
+      "depth": 8.091250622539718,
+      "spill": {
+        "width": 20,
+        "position": 50
       },
-      "holdEnds": true
+      "flowsOn": true
+    },
+    {
+      "x": 3462,
+      "y": 102,
+      "width": 68,
+      "depth": 12,
+      "spill": {
+        "width": 60,
+        "position": 50
+      }
     }
   ],
   "weather": {
