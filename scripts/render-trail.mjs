@@ -8,11 +8,15 @@
 //   node scripts/render-trail.mjs <trail> --props               label every prop with its index and type
 //   node scripts/render-trail.mjs <trail> --view 1200,100,900,500   one view: x,y of its top left, width, height
 //   node scripts/render-trail.mjs <trail> --camera              what the player sees, every few seconds of the route
+//   node scripts/render-trail.mjs <trail> --film 12-18          a film of the run from 12 to 18 s, with the controls it holds
 //
 // Options:
 //   --scale N      device pixels per art pixel in the sections (default 3; a section is then about 1300 px wide)
 //   --out DIR      where to write the images (default .playtest/renders/<trail>/)
 //   --camera-every S   seconds between --camera frames (default 3)
+//   --run FILE     the run to show instead of the last playtest's: a bot or human run in tests/replays/,
+//                  a --probe's, or one from the leaderboard
+//   --slow N       how many times slower than real the film plays (default 2)
 //
 // The overview shows the whole trail, marked up: a coordinate ruler and grid,
 // the apples by number, the start (S), the finish (F) and the nisse (N). When
@@ -35,7 +39,12 @@
 // the run has it and its lights, so night and caves look as they do in the
 // game. The overview darkens
 // whatever that camera never shows, so a landmark too tall to be seen stands
-// out. Places where scripts/playtest.mjs found a trap are marked TRAP. Needs
+// out. Places where scripts/playtest.mjs found a trap are marked TRAP.
+//
+// --film shows how a run does something: a video of it with the controls held
+// under the picture, and a sheet of stills from it for whoever can't play a
+// video. Without a range it films the whole run. The camera follows the bike
+// closely, or stays on the view given with --view. Needs
 // Chrome, at CHROME_PATH or where macOS or Linux installs it.
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { STEP } from '../js/config.js';
@@ -46,6 +55,7 @@ import { decodeInputs } from '../js/replay-codec.js';
 import { normalizeTrail } from '../js/trail-schema.js';
 import { surfaceProfile } from '../js/trail-preview.js';
 import { chromePath, launchChrome, sleep, startStaticServer } from './lib/chrome.mjs';
+import { placedRide } from './lib/placed-ride.mjs';
 import { loadTrailArgument, playtestRunPath, repoRoot } from './lib/trails.mjs';
 
 const args = process.argv.slice(2);
@@ -53,10 +63,12 @@ const option = name => {
   const at = args.indexOf(name);
   return at >= 0 ? args[at + 1] : undefined;
 };
-const VALUED = ['--scale', '--out', '--view', '--camera-every'];
-const target = args.find((arg, index) => !arg.startsWith('--') && !VALUED.includes(args[index - 1]));
+const VALUED = ['--scale', '--out', '--view', '--camera-every', '--run', '--slow'];
+// --film's range may be left out, so what follows it is only the range if it looks like one.
+const filmRange = /^([\d.]+)-([\d.]+)$/.exec(option('--film') ?? '');
+const target = args.find((arg, index) => !arg.startsWith('--') && !VALUED.includes(args[index - 1]) && !(filmRange && args[index - 1] === '--film'));
 if (!target) {
-  console.log('Usage: node scripts/render-trail.mjs <trail file or catalog id> [--route] [--props] [--view X,Y,WIDTH,HEIGHT] [--camera] [--camera-every S] [--scale N] [--out DIR]');
+  console.log('Usage: node scripts/render-trail.mjs <trail file or catalog id> [--route] [--props] [--view X,Y,WIDTH,HEIGHT] [--camera] [--camera-every S] [--film [FROM-TO]] [--slow N] [--run FILE] [--scale N] [--out DIR]');
   process.exit(1);
 }
 if (!chromePath) {
@@ -70,6 +82,13 @@ const SECTION = { width: 880, height: 500 };
 // in js/render.js). A phone in landscape shows less, about 760 × 350.
 const CAMERA_VIEW = { width: 1000, height: 620 };
 const CAMERA_EVERY = Number(option('--camera-every')) || 3;
+// A film is closer, to show how the bike is ridden, and drawn twice as big as it is in the world.
+const FILM_VIEW = { width: 640, height: 400 };
+const FILM_SIZE = 2;
+const FILM_FPS = 30;
+// The film rests on its last moment this long, in seconds, so its end can be seen.
+const FILM_HOLD = 0.7;
+const SLOW = Number(option('--slow')) || 2;
 const OVERLAP = 80;
 // The tallest a section gets before it is split into rows.
 const TALLEST = 760;
@@ -81,17 +100,24 @@ const entry = loadTrailArgument(target);
 const trail = normalizeTrail(entry.trail);
 const outDir = option('--out') ? option('--out').replace(/\/?$/, '/') : repoRoot + '.playtest/renders/' + entry.id.replace(/[^\w.-]+/g, '_') + '/';
 
-// --- The playtest's route --------------------------------------------------
+// --- The run's route -------------------------------------------------------
 
-/** The last playtest's run replayed: points along it, its turns and tight spots, and a crash if it has one. */
+/** The last playtest's run, or the one given with --run, replayed: points along it, its turns and tight spots, and a crash if it has one. */
 function loadRun() {
-  const path = playtestRunPath(entry.id);
-  if (!existsSync(path)) return null;
-  let saved;
-  try { saved = JSON.parse(readFileSync(path, 'utf8')); } catch { return null; }
-  const inputs = (saved.stretches || []).flatMap(decodeInputs);
-  if (!inputs.length) return null;
-  const ride = createRide(trail);
+  const given = option('--run');
+  const path = given ?? playtestRunPath(entry.id);
+  if (!given && !existsSync(path)) return null;
+  const saved = JSON.parse(readFileSync(path, 'utf8'));
+  // A playtest saves the stretches it solved, even when it didn't reach the finish.
+  const rows = saved.inputs ?? (saved.stretches || []).flat();
+  const inputs = decodeInputs(rows);
+  if (!inputs.length) {
+    if (given) throw new Error(`--run: ${given} holds no run`);
+    return null;
+  }
+  // A probe begins where it was placed, every other run at the start.
+  const from = { seed: saved.seed, start: saved.start, speed: saved.speed };
+  const ride = placedRide(trail, from);
   const points = [], turns = [];
   const mid = () => ({ x: (ride.rear.x + ride.front.x) / 2, y: (ride.rear.y + ride.front.y) / 2 });
   // The game's camera, following the ride as it does in the game: what it
@@ -99,6 +125,8 @@ function loadRun() {
   const camera = createCamera();
   const fallY = fallLine(trail);
   const seen = [], frames = [];
+  // Where the film's closer camera is after each step.
+  const filmCamera = createCamera(), filmed = [];
   const every = Math.round(CAMERA_EVERY / STEP);
   let crash = null;
   for (let index = 0; index < inputs.length && ride.status === 'running'; index++) {
@@ -110,6 +138,8 @@ function loadRun() {
     }
     const focus = rideFocus(ride);
     camera.follow(focus, { facing: ride.facing, loose: Boolean(ride.ragdoll), ...CAMERA_VIEW, dt: STEP, fallY });
+    filmCamera.follow(focus, { facing: ride.facing, loose: Boolean(ride.ragdoll), ...FILM_VIEW, dt: STEP, fallY });
+    filmed.push({ x: filmCamera.x, y: filmCamera.y });
     const view = { x: Math.round(camera.x), y: Math.round(camera.y), ...CAMERA_VIEW };
     if (index % 12 === 0) seen.push(view);
     if (index % every === 0) frames.push({ ...view, time: index * STEP, step: index + 1 });
@@ -118,7 +148,7 @@ function loadRun() {
   return {
     points: points.map(round), turns: turns.map(round), crash: crash && round(crash),
     tightSpots: saved.tightSpots || [], traps: saved.traps || [], status: ride.status, seconds: inputs.length * STEP,
-    seen, frames, stretches: saved.stretches,
+    seen, frames, filmed, inputs: rows, from,
   };
 }
 
@@ -179,16 +209,45 @@ function planViews() {
   return [overview, ...sections];
 }
 
-let views;
+let givenView = null;
 if (option('--view')) {
   const [x, y, width, height] = option('--view').split(',').map(Number);
   if (![x, y, width, height].every(Number.isFinite)) throw new Error('--view takes X,Y,WIDTH,HEIGHT');
+  givenView = { x, y, width, height };
+}
+
+/** The film --film asks for: its name and, for each frame, the moment of the run and where the camera is. */
+function planFilm() {
+  const last = run.filmed.length;
+  const [from, to] = filmRange ? [Number(filmRange[1]), Number(filmRange[2])] : [0, last * STEP];
+  const first = Math.round(from / STEP), end = Math.min(last, Math.round(to / STEP));
+  if (first >= end) throw new Error(`--film: there is nothing from ${from} to ${to} s; the run is ${(last * STEP).toFixed(1)} s long`);
+  const view = givenView ?? FILM_VIEW;
+  // Video has an even number of pixels each way.
+  const even = length => Math.round(length * FILM_SIZE / 2) * 2;
+  const frames = [];
+  const count = Math.round((end - first) * STEP * SLOW * FILM_FPS);
+  for (let index = 0; index <= count + FILM_HOLD * FILM_FPS; index++) {
+    const step = Math.min(end, first + Math.round(index / (SLOW * FILM_FPS) / STEP));
+    frames.push({ step, ...(givenView ? { x: view.x, y: view.y } : run.filmed[Math.max(0, step - 1)]) });
+  }
+  return {
+    name: `film_t${from}-${Number((end * STEP).toFixed(1))}s`,
+    job: { frames, view: { width: view.width, height: view.height }, size: { width: even(view.width), height: even(view.height) }, scale: SCALE, fps: FILM_FPS },
+  };
+}
+
+for (const name of ['--camera', '--film']) {
+  if (!args.includes(name) || run) continue;
+  console.error(`${name} follows a run: run scripts/playtest.mjs on the trail first, or give one with --run.`);
+  process.exit(1);
+}
+let views;
+if (args.includes('--film')) views = [];
+else if (givenView) {
+  const { x, y, width, height } = givenView;
   views = [{ name: `view-${x}_${y}_${width}x${height}`, x, y, width, height, overlay: args.includes('--route'), scale: SCALE }];
 } else if (args.includes('--camera')) {
-  if (!run) {
-    console.error('--camera follows the route of the last playtest: run scripts/playtest.mjs on the trail first.');
-    process.exit(1);
-  }
   views = run.frames.map((frame, index) => ({
     ...frame, name: `camera-${String(index + 1).padStart(2, '0')}_t${frame.time.toFixed(0)}s`, overlay: args.includes('--route'), scale: SCALE,
   }));
@@ -223,15 +282,28 @@ for (let i = 0; i < 100 && !ready; i++) {
 if (!ready) throw new Error(`the render page did not load${problems.length ? `: ${problems.join('; ')}` : ''}`);
 await evaluate(`hjulbenSetTrail(${JSON.stringify(trail)})`);
 // Camera frames show the bike where the run has it, lights and all.
-if (args.includes('--camera')) await evaluate(`hjulbenSetRun(${JSON.stringify(run.stretches)})`);
+if (args.includes('--camera') || args.includes('--film')) await evaluate(`hjulbenSetRun(${JSON.stringify({ inputs: run.inputs, from: run.from })})`);
 mkdirSync(outDir, { recursive: true });
 // Images from an earlier render would be mistaken for this one's.
 const stale = args.includes('--camera') ? (file => file.startsWith('camera-')) : (file => !file.startsWith('camera-'));
-if (!option('--view')) for (const file of readdirSync(outDir)) if (file.endsWith('.png') && stale(file)) unlinkSync(outDir + file);
-console.log(`${trail.name}: ${views.length} image${views.length === 1 ? '' : 's'} in ${outDir.replace(repoRoot, '')}`);
+if (views.length && !givenView) for (const file of readdirSync(outDir)) if (file.endsWith('.png') && stale(file)) unlinkSync(outDir + file);
+if (views.length) console.log(`${trail.name}: ${views.length} image${views.length === 1 ? '' : 's'} in ${outDir.replace(repoRoot, '')}`);
 if (run) {
-  console.log(`Route from the last playtest (${run.seconds.toFixed(1)} s, ${run.status === 'won' ? 'finished' : run.status === 'crashed' ? 'CRASHED: the trail has changed since; playtest again' : 'not finished'}), ${run.tightSpots.length} tight spots${run.traps.length ? `, ${run.traps.length} trap${run.traps.length === 1 ? '' : 's'}` : ''}.`);
+  const ending = run.status === 'won' ? 'finished'
+    : run.status !== 'crashed' ? 'not finished'
+    : `CRASHED: the trail has changed since${option('--run') ? '' : '; playtest again'}`;
+  // Only a playtest looks for tight spots and traps.
+  const found = option('--run') ? '' : `, ${run.tightSpots.length} tight spots${run.traps.length ? `, ${run.traps.length} trap${run.traps.length === 1 ? '' : 's'}` : ''}`;
+  console.log(`Route from ${option('--run') ?? 'the last playtest'} (${run.seconds.toFixed(1)} s, ${ending})${found}.`);
 } else console.log('No playtest yet: run scripts/playtest.mjs first to draw the route and tight spots.');
+if (args.includes('--film')) {
+  const { name, job } = planFilm();
+  const { video, stills } = await evaluate(`hjulbenFilm(${JSON.stringify(job)})`);
+  writeFileSync(outDir + name + '.mp4', Buffer.from(video, 'base64'));
+  writeFileSync(outDir + name + '.png', Buffer.from(stills, 'base64'));
+  console.log(`${trail.name}: a film of ${(job.frames.length / FILM_FPS).toFixed(1)} s, ${SLOW === 1 ? 'at full speed' : `${SLOW} times slower than real`}, in ${outDir.replace(repoRoot, '')}`);
+  console.log(`  ${name}.mp4, and ${name}.png with stills from it`);
+}
 for (const view of views) {
   const title = `${view.name} · x ${view.x} to ${view.x + view.width}, y ${Math.round(view.y)} to ${Math.round(view.y + view.height)}`;
   const job = {

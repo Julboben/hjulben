@@ -38,6 +38,8 @@
 // as fast as it can (see scripts/lib/optimiser.mjs), as a near-best time to
 // set gold against.
 //
+// A --probe's run is saved too, for scripts/render-trail.mjs to film.
+//
 // Runs are saved in .playtest/ and tried first next time, so after a small
 // edit only the stretches it broke are searched again. Progress goes to
 // stderr and the report to stdout.
@@ -52,6 +54,7 @@ import { MILLION, exploreTrail, recordTrail } from './lib/replay-bot.mjs';
 import { optimiseRun } from './lib/optimiser.mjs';
 import { MAX_JSON_BYTES } from '../js/trail-link.js';
 import { trailHash } from '../js/trail-hash.js';
+import { placedRide } from './lib/placed-ride.mjs';
 import { loadCatalogTrails, loadTrailArgument, playtestRunPath, repoRoot } from './lib/trails.mjs';
 
 // The bot reports its progress with console.log; keep stdout for the report.
@@ -661,14 +664,11 @@ function searchEscape(end, steps) {
 
 // --- Probing one spot ---------------------------------------------------------
 
-/** A ride placed at `x,y,facing,speed`; y may be "ground" to stand on the surface. */
-function probeRide(text) {
+/** Where `x,y,facing,speed` places the bike; y may be "ground" to stand on the surface. */
+function probeStart(text) {
   const [x, y, facing = 1, speed = 0] = text.split(',').map(part => part.trim());
   const start = { x: Number(x), y: y === undefined || y === 'ground' ? null : Number(y), facing: Number(facing) < 0 ? -1 : 1 };
-  const ride = createRide(trail, { start });
-  // Verlet: a point's speed is where it is less where it was a step ago.
-  for (const point of ride.vehicle.bikePoints) point.ox = point.x - Number(speed) * start.facing * STEP;
-  return ride;
+  return { start, speed: Number(speed) };
 }
 
 // "gas 1; gas fwd 0.4; turn; coast half back 0.5": each part is what to hold
@@ -706,7 +706,15 @@ function goalOf(text, ride) {
 }
 
 function probe() {
-  const ride = probeRide(option('--probe'));
+  const from = probeStart(option('--probe'));
+  const ride = placedRide(trail, from);
+  // Saved so scripts/render-trail.mjs can film it.
+  const save = inputs => {
+    const path = playtestRunPath(entry.id, '.probe');
+    mkdirSync(cacheDir, { recursive: true });
+    writeFileSync(path, JSON.stringify({ trail: entry.id, seed: 1, ...from, physics: RIDE_VERSION, inputs: encodeInputs(inputs) }) + '\n');
+    out(`Saved in ${path.slice(repoRoot.length)}: render-trail.mjs films it with --run and --film.`);
+  };
   out(`Probe: bike at ${at(mid(ride))}, facing ${ride.facing < 0 ? 'left' : 'right'}`);
   const script = option('--script');
   if (script) {
@@ -739,6 +747,7 @@ function probe() {
     }
     // The angle at the top of a jump shows how much the lip spun the bike.
     out(`Highest point: ${at(peak)}${peakAngle === null ? '' : `, angle ${peakAngle.toFixed(0)}°`}. End: ${at(mid(probeRide))}, ${probeRide.status}.`);
+    save(inputs);
     report.probe = { start: mid(ride), trace };
     return;
   }
@@ -766,6 +775,7 @@ function probe() {
     else steps.push({ text, count: run.count });
   }
   out(`  inputs, in the --script format: ${steps.map(step => step.count ? `${step.text} ${seconds(step.count)}` : step.text).join('; ')}`);
+  save(found.inputs);
   report.probe = { seconds: found.inputs.length * STEP, method: found.method, stats, forgiveness: forgiving };
 }
 

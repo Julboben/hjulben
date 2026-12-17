@@ -3,13 +3,15 @@
 // whoever is building the trail: a coordinate ruler, the apples, start,
 // finish and nisse, the replay bot's route coloured by speed, and the spots
 // where its reruns failed. Runs in headless Chrome; the script calls
-// `hjulbenSetTrail` once, `hjulbenSetRun` for camera frames, and then
-// `hjulbenRender` for each view.
+// `hjulbenSetTrail` once, `hjulbenSetRun` for camera frames and films, and then
+// `hjulbenRender` for each view or `hjulbenFilm` for a film.
 import { decodeInputs } from '../../js/replay-codec.js';
 import { createRide, stepRide } from '../../js/ride.js';
 import { drawScene } from '../../js/scene-preview.js';
 import { terrainGeometry } from '../../js/terrain.js';
 import { surfaceY } from '../../js/trail-preview.js';
+import { filmRun } from './film-page.mjs';
+import { placedRide } from './placed-ride.mjs';
 
 const MARGIN = { left: 46, top: 22, bottom: 22, right: 8 };
 const FONT = 'bold 12px ui-monospace, Menlo, monospace';
@@ -31,22 +33,26 @@ window.hjulbenSetTrail = next => {
   return true;
 };
 
-// The playtest's run, ridden on as camera frames ask for later moments of it,
+// The run, ridden on as camera frames and films ask for later moments of it,
 // so a frame shows the bike where it is then, with its lights.
 let replay = null;
 
-window.hjulbenSetRun = stretches => {
-  replay = { inputs: stretches.flatMap(decodeInputs), ride: createRide(trail), step: 0 };
+// `from` is where it begins, as placedRide takes it.
+window.hjulbenSetRun = ({ inputs, from }) => {
+  replay = { inputs: decodeInputs(inputs), from, ride: placedRide(trail, from), step: 0 };
   return true;
 };
 
 /** The run's ride after `step` steps, or the parked ride without a bike. */
 function rideAt(step) {
   if (!replay || !Number.isFinite(step)) return ride;
-  if (step < replay.step) Object.assign(replay, { ride: createRide(trail), step: 0 });
+  if (step < replay.step) Object.assign(replay, { ride: placedRide(trail, replay.from), step: 0 });
   while (replay.step < step && replay.ride.status === 'running') stepRide(replay.ride, replay.inputs[replay.step++]);
   return replay.ride;
 }
+
+/** Films the run; see filmRun in film-page.mjs. */
+window.hjulbenFilm = job => filmRun({ trail, rideAt, inputs: replay.inputs, ...job });
 
 /**
  * Draws one view and returns it as a PNG data URL.

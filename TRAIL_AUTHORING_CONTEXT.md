@@ -594,8 +594,10 @@ The run is saved in `.playtest/` (git-ignored) and tried first next time, so aft
 
 **Probing one spot.** `--probe X,Y,FACING,SPEED` places the bike at `X`, at height `Y` (`ground` to stand on the surface), facing `1` (right) or `-1` (left), already moving at `SPEED` units per second. Then either:
 
-- `--script "..."` rides a fixed set of inputs and prints a trace (time, position, velocity, angle, whether the bike is on the ground, in a wheelie, hanging or in the air, and events such as landings, apples and crashes) every `--every` seconds (default 0.1). Each part of the script is what to hold and for how long: `gas`, `brake` or neither (`coast`), plus a lean of `fwd` or `back` (optionally `half`) relative to the way the bike faces, then the seconds. `turn` turns around. This is the way to measure a jump: how far and high a kicker throws the bike at a given speed, whether it clears a gap, how it lands. The last line gives the highest point the bike reached and its angle there, which shows how far the lip pitched it.
-- `--goal apple:N`, `--goal reach:X,Y` or `--goal finish` lets the bot find its own way there, and prints the inputs it used in the script format.
+- `--script "..."` rides a fixed set of inputs and prints a trace (time, position, velocity, angle, whether the bike is on the ground, in a wheelie, hanging or in the air, and events such as landings, apples and crashes) every `--every` seconds (default 0.1). Each part of the script is what to hold and for how long: `gas`, `brake` or neither (`coast`), plus a lean of `fwd` or `back` (optionally `half`) relative to the way the bike faces, then the seconds. `turn` turns around. This is the way to measure a jump: how far and high a kicker throws the bike at a given speed, whether it clears a gap, how it lands. The line after the trace gives the highest point the bike reached and its angle there, which shows how far the lip pitched it.
+- `--goal apple:N`, `--goal reach:X,Y` or `--goal finish` lets the bot find its own way there, and prints the inputs it used in the script format. The goal counts as reached the moment the bike touches it, even hanging upside down with no way on, so check how it got there.
+
+Either way the run is saved as `.playtest/<trail>.probe.json`, and `node scripts/render-trail.mjs <trail file> --run .playtest/<trail>.probe.json --film` films it (see [Seeing a trail from the command line](#seeing-a-trail-from-the-command-line)).
 
 Write the output to a file, or read it straight from the terminal: piped through `sed` or similar, it is held back until the command ends, and lost if the command is stopped first. Two things worth knowing when writing scripts: lean turns the bike hard, so hold it in taps of 0.1–0.2 s as the bot does (held for most of a second it flips the bike over), and gas from a standstill lifts the front, so tap `fwd` now and then to keep it down. How fast the bike gets going on flat ground, and its top speed, are in the table below.
 
@@ -651,6 +653,7 @@ node scripts/render-trail.mjs trails/custom/my-trail.json --route    # the secti
 node scripts/render-trail.mjs trails/custom/my-trail.json --props    # every prop labelled
 node scripts/render-trail.mjs trails/custom/my-trail.json --view 1200,100,900,500
 node scripts/render-trail.mjs trails/custom/my-trail.json --camera   # what the player sees, every 3 s
+node scripts/render-trail.mjs trails/custom/my-trail.json --film 12-18   # a film of the run from 12 to 18 s
 ```
 
 The images go to `.playtest/renders/<trail>/` (git-ignored, `--out` to change it), and the script lists each one with the area it shows and the apples, start, finish and tight spots in it, so you can open just the one you need.
@@ -660,8 +663,10 @@ The images go to `.playtest/renders/<trail>/` (git-ignored, `--out` to change it
 - `--props` labels every prop in the sections with its index in the trail's `props` list and its type (purple for the front layer), so a tree in a jump's path or a bush hiding an apple can be found in the file and moved.
 - `--view X,Y,WIDTH,HEIGHT` draws a single view with its top left at `X,Y`, for a close look at one spot.
 - `--camera` draws what the player sees instead: `camera-NN_tSECONDSs.png`, framed by the game's own camera following the last playtest's route, every 3 seconds (`--camera-every S` to change it), for a laptop-sized window of about 1000 × 620 units, with the bike where the run has it then, its lights on as in the game. The sections show everything near the route; the game keeps the rider about two thirds of the way down the screen, so it shows only about 400 units above them (a phone in landscape about 230). Look at these to check that the landmarks and set pieces are seen as you meant.
+- `--film FROM-TO` shows how the last playtest's run gets through a stretch, between two times in seconds (leave them out for the whole run): `film_tFROM-TOs.mp4`, with the controls held under the picture, and a `.png` of the same name with twelve stills from it, for an AI that can't play a video. It plays at half speed (`--slow N` to change it), and the camera follows the bike closely, or stays on the area given with `--view`.
+- `--run FILE` shows another run than the last playtest's: a bot or human run in `tests/replays/`, one from the world leaderboard, or a probe's, which `scripts/playtest.mjs --probe` saves as `.playtest/<trail>.probe.json`. It works for the route, `--camera` and `--film`.
 
-`--scale` sets the sections' sharpness in device pixels per art pixel (default 3, which makes a section about 1300 pixels wide). The bike is only in the `--camera` frames: elsewhere dark caves and night scenes look as dark as they are without its headlight, and the camera frames show what its light reaches. It needs Chrome, at `CHROME_PATH` or where macOS or Linux installs it.
+`--scale` sets the sections' sharpness in device pixels per art pixel (default 3, which makes a section about 1300 pixels wide). The bike is only in the `--camera` frames and films: elsewhere dark caves and night scenes look as dark as they are without its headlight, and those show what its light reaches. It needs Chrome, at `CHROME_PATH` or where macOS or Linux installs it.
 
 ## Visual editor
 

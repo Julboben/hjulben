@@ -177,6 +177,8 @@ try {
   assert.ok(Number(endX) > 450, 'gas moves the bike ahead');
   assert.equal(status, 'running');
 
+  assert.equal(JSON.parse(readFileSync(playtestRunPath(ID, '.probe'), 'utf8')).start.x, 400, 'the probe is saved with where it began');
+
   // A probe with a goal lets the bot find its own way and prints its inputs as a script.
   const goal = run('playtest.mjs', '--probe', '400,ground,-1,0', '--goal', 'reach:1200,290', '--budget', '0.5', '--trials', '0');
   assert.match(goal, /Reached 1200,290 in [\d.]+ s/);
@@ -200,6 +202,19 @@ try {
     assert.ok(frames.length >= 3 && frames.every(isPng), `--camera draws a frame a second (${frames.length})`);
     assert.match(framed, /camera-01_t0s\.png: x -?\d+ to -?\d+, y -?\d+ to -?\d+;.*\bstart\b/, 'the first frame shows the start');
     assert.ok(images.includes('overview.png') && readdirSync(out).includes('overview.png'), 'and leaves the other images alone');
+    // --film shows a run as a video and a sheet of stills, here the last probe's, which began facing left.
+    const film = execFileSync(process.execPath, ['scripts/render-trail.mjs', file, '--out', out, '--run', playtestRunPath(ID, '.probe'), '--film', '0-0.5', '--slow', '1'], { cwd: repoRoot, encoding: 'utf8' });
+    assert.match(film, /a film of 1\.\d s, at full speed/, 'half a second of riding and a rest on its last moment');
+    assert.ok(isPng('film_t0-0.5s.png'));
+    const video = readFileSync(out + 'film_t0-0.5s.mp4');
+    assert.equal(video.subarray(4, 8).toString(), 'ftyp');
+    for (let at = 0, types = []; ; at += video.readUInt32BE(at)) {
+      if (at < video.length) { types.push(video.subarray(at + 4, at + 8).toString()); continue; }
+      assert.equal(at, video.length, 'the boxes fill the file exactly');
+      assert.deepEqual(types, ['ftyp', 'mdat', 'moov']);
+      break;
+    }
+    assert.ok(readdirSync(out).includes('overview.png'), 'and leaves the other images alone');
     console.log('Playtest and render tests passed.');
   }
 } finally {
@@ -208,6 +223,7 @@ try {
   rmSync(playtestRunPath(PIT_ID), { force: true });
   rmSync(playtestRunPath(ID, '.without-turn'), { force: true });
   rmSync(playtestRunPath(ID, '.optimised'), { force: true });
+  rmSync(playtestRunPath(ID, '.probe'), { force: true });
   rmSync(playtestRunPath(ID, '.without-lean-back'), { force: true });
   rmSync(playtestRunPath(ID, '.without-lean-back.optimised'), { force: true });
 }
