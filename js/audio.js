@@ -757,6 +757,12 @@ export function createAudio(getSnapshot) {
       playTone(140, seconds, 'sawtooth', .016, 0, 900);
       playNoise(seconds, .02, 2200);
     },
+    /** A moment of tape spooling back at `speed` times its own: the next follows before it fades. */
+    spool(speed) {
+      const pitch = 140 + speed * 50;
+      playTone(pitch, .16, 'sawtooth', .012, 0, pitch * 1.08);
+      playNoise(.16, .016, 1400 + speed * 120);
+    },
     headlight(on) {
       playNoise(.025, .05, 3200);
       if (on) playTone(520, .07, 'square', .03, .02, 1040);

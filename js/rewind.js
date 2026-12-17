@@ -16,6 +16,11 @@ export const REWIND_SECONDS = 0.45;
 export const FLOURISH_SECONDS = 0.3;
 /** Seconds of riding a run needs to be rewound (its time, from setting off); a shorter one starts again at once. */
 export const SHORTEST_REWIND = 1;
+/** Seconds of riding a tap goes back while a reference run is being made (see startGoingBack in game.js); held, it goes on. */
+export const GO_BACK_TAP = 0.5;
+/** Seconds of a crash's tumble shown going back, so one left lying a while doesn't take long to leave. */
+export const GO_BACK_TUMBLE = 0.6;
+const GO_BACK_FASTEST = 12;
 // Steps between copies at first: half a second. Once a run has MOST_COPIES,
 // every other one goes and the steps between them double, so a long run
 // keeps no more (some 14 KB each), and a moment costs no more than the steps
@@ -92,8 +97,24 @@ export function createRewindRecorder() {
       for (let at = copies[index].step; at < step; at++) stepRide(ride, inputs[at]);
       return ride;
     },
+
+    /** Drops everything after `step`, and returns the ride as it was then, for the run to carry on from. */
+    cut(step) {
+      const ride = this.at(step);
+      copies = copies.filter(copy => copy.step <= step);
+      inputs.length = step;
+      if (setOff !== null && setOff >= step) setOff = null;
+      return ride;
+    },
   };
 }
+
+/**
+ * How many times faster than it was ridden the run goes back once the key has
+ * been held for `held` seconds: as it was ridden at first, to stop on the
+ * spot, then ever faster. A second's hold goes back 3 seconds, two go 10.
+ */
+export const goBackSpeed = held => Math.min(GO_BACK_FASTEST, 1 + 4 * held);
 
 /**
  * The step a rewind `t` of the way through (0 … 1) shows, from `last` back

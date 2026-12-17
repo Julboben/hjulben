@@ -23,7 +23,7 @@ import { createLimWatcher, installConsoleCheats } from './easter-eggs.js';
 import { submitOnlineRun, fetchWorldGhost, fetchRiderGhost, refreshOnlineBoard, cachedOnlineBoard, queuePendingRun, dropPendingRun, flushPendingRuns, useBoardViewer } from './online-leaderboard.js';
 import { queueSaveSync, SIGNED_OUT_EVENT, SESSION_RENEWED_EVENT } from './account.js';
 import { createInput, HOLD_ACTIONS, keyLabel, shortcutName } from './input.js';
-import { createRewindRecorder, FLOURISH_SECONDS, REWIND_SECONDS, SHORTEST_REWIND, rewindStep } from './rewind.js';
+import { createRewindRecorder, FLOURISH_SECONDS, GO_BACK_TAP, GO_BACK_TUMBLE, REWIND_SECONDS, SHORTEST_REWIND, goBackSpeed, rewindStep } from './rewind.js';
 import { createHaptics } from './haptics.js';
 import { createCamera } from './camera.js';
 import { frameAxles } from './wreck.js';
@@ -105,7 +105,8 @@ export function startGame({ shared = null, challenge = null } = {}) {
     indicators: [...document.querySelectorAll('[data-shows]')],
     // A rewind counts too: a ride control pressed during it skips to the run
     // and is held as it starts.
-    isActive: () => (session.state === 'running' || session.state === 'rewinding') && !menu.isOpen(),
+    // So does the wait after going back, which a ride control ends.
+    isActive: () => (session.state === 'running' || session.state === 'rewinding' || (session.state === 'paused' && waitingHands !== null)) && !menu.isOpen(),
     onPress: handlePress,
     onDevice: () => syncDevice(),
   });
@@ -198,6 +199,15 @@ export function startGame({ shared = null, challenge = null } = {}) {
   let broken = false;
   // Whether a beach ball has been brought to the flag this run (see king-of-the-castle).
   let ballAtFinish = false;
+  // Whether this attempt has gone back and carried on (see startGoingBack): it can be
+  // saved as a bot reference, but earns nothing and is no time of the rider's.
+  let wentBack = false;
+  /**
+   * After going back, the ride controls that were already held: the ride
+   * stands still until another is pressed. Null when it isn't waiting.
+   * @type {Set<string> | null}
+   */
+  let waitingHands = null;
   // Attempts that got going since the trail was opened from the menu or Next
   // Trail, for achievements such as First Try.
   let attempts = 0, openingTrail = false;
@@ -459,7 +469,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
    */
   function earn(ids, gains = {}, before = progressOf(session.saveGame)) {
     const { saveGame } = session;
-    if (!saveGame || !before || session.trailSource === 'playtest' || replay) return;
+    if (!saveGame || !before || session.trailSource === 'playtest' || replay || wentBack) return;
     const fresh = ids.filter(id => !before.has(id));
     if (fresh.length || Object.keys(gains).length) {
       const updated = recordAchievements(session.activeSaveSlot, trails.length, fresh, gains);
@@ -511,7 +521,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
 
   function findNisse() {
     const { saveGame } = session;
-    if (!saveGame || session.trailSource === 'playtest' || replay) return;
+    if (!saveGame || session.trailSource === 'playtest' || replay || wentBack) return;
     const entry = currentTrailEntry();
     if (!entry) return;
     const before = progressOf(saveGame);
@@ -638,7 +648,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     session.ride = ride;
     if (replay) rewindable.clear();
     else rewindable.start(ride, seed);
-    recorded = []; startStep = 0; flips = 0; broken = false; ballAtFinish = false; simulatedTime = 0; passedTime = 0;
+    recorded = []; startStep = 0; flips = 0; broken = false; ballAtFinish = false; wentBack = false; waitingHands = null; simulatedTime = 0; passedTime = 0;
     accumulator = 0; landingSoundCooldown = 0; splashSoundCooldown = 0; suspensionSoundCooldown = 0;
     effects.reset(trail);
     renderer.reset(trail, ride.facing);
@@ -782,6 +792,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
   function setState(next) {
     session.state = next;
     redraw = true;
+    if (next === 'running') waitingHands = null;
     // Held controls stay held through a restart, a crash and the menu; only
     // losing focus lets go of them, so a key released while the page wasn't
     // listening can't stay stuck.
@@ -798,6 +809,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
   function startFresh() {
     // Retry means riding: during or after a replay it starts the rider's own run.
     if (replay) { rideAfterReplay(); return; }
+    stopGoingBack();
     // Pressed again during a rewind, it skips to the run.
     if (rewind) { restartRewound(rewind.shown); return; }
     if (reducedMotion || session.ride.elapsed < SHORTEST_REWIND) { restartRide(); return; }
@@ -823,6 +835,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
   }
 
   function pauseGame() {
+    stopGoingBack();
     // A rewind under way skips to the new run, which waits paused, so losing
     // the focus never lets a run start while the player is away.
     if (session.state === 'rewinding') restartRide();
@@ -830,6 +843,8 @@ export function startGame({ shared = null, challenge = null } = {}) {
   }
   function resumeGame() {
     if (session.state !== 'paused') return;
+    // Going back left its hint up.
+    if (waitingHands) overlay.clearToast();
     setState('running'); focusGame();
   }
   function togglePause() { session.state === 'paused' ? resumeGame() : pauseGame(); }
@@ -844,6 +859,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
 
   function showMainMenu() {
     if (session.trailSource === 'playtest') { exitPlaytest(); return; }
+    stopGoingBack();
     // The menu opens over the new run, not the old one going back.
     if (rewind) restartRide();
     if (session.state !== 'menu') session.stateBeforeMenu = session.state;
@@ -957,6 +973,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     }
     const { state } = session;
     if (action === 'restart') startFresh();
+    else if (action === 'tab-prev') startGoingBack();
     else if (action === 'pause') { if (state === 'running' || state === 'paused') togglePause(); }
     else if (action === 'menu') { sounds.menuBack(); showMainMenu(); }
     else if (action === 'flip') { if (state === 'running' && !replay) flipDirection(); }
@@ -998,6 +1015,22 @@ export function startGame({ shared = null, challenge = null } = {}) {
       button.disabled = false;
       overlay.toast(error instanceof Error ? error.message : String(error), 5000);
     }
+  }
+
+  /** A run that went back and carried on: it can be a bot reference, and nothing else. */
+  function finishPatchedRun(ride) {
+    const time = ride.elapsed;
+    const { medals, author } = session.trail;
+    lastRun = { time, startStep, seed: ride.seed, inputs: encodeInputs(recorded), physics: RIDE_VERSION, look: session.look };
+    overlay.showResults({
+      official: false, time, previousBest: null, standing: null, medals, medal: medalFor(medals, time),
+      apples: ride.apples.length, author, primaryLabel: 'Play Again', keys: promptKeys()
+    });
+    showSaveReference();
+    $('overlay-badge').textContent = 'REFERENCE RUN';
+    $('overlay-description').textContent = 'You went back during this run, so its time doesn’t count. It can be saved as a bot reference.';
+    $('overlay-description').hidden = false;
+    setState('won');
   }
 
   function finishPlaytestRun(ride) {
@@ -1126,6 +1159,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
 
   function finishRun(ride) {
     chase = null;
+    if (wentBack) { finishPatchedRun(ride); return; }
     if (session.trailSource === 'playtest') { finishPlaytestRun(ride); return; }
     const entry = currentTrailEntry();
     const key = trailKey(entry);
@@ -1524,7 +1558,12 @@ export function startGame({ shared = null, challenge = null } = {}) {
     rewind.time += dt;
     if (rewind.time >= REWIND_SECONDS) { restartRide(); return; }
     if (HOLD_ACTIONS.some(action => input.down(action))) { restartRewound(rewind.shown); return; }
-    const ride = rewindable.at(rewindStep(rewindable.setOff, rewindable.steps, rewind.time / REWIND_SECONDS));
+    rewind.shown = drawKept(rewindStep(rewindable.setOff, rewindable.steps, rewind.time / REWIND_SECONDS), dt).elapsed;
+  }
+
+  /** Draws the run as it was after `step` steps, `dt` seconds after the last one drawn, and returns that ride. */
+  function drawKept(step, dt) {
+    const ride = rewindable.at(step);
     effects.rewindTo(ride.steps);
     // The weather carries on, as everything around the ride does.
     for (accumulator += dt; accumulator >= STEP; accumulator -= STEP) effects.stepWeather();
@@ -1538,7 +1577,90 @@ export function startGame({ shared = null, challenge = null } = {}) {
     });
     overlay.setTimer(ride.elapsed);
     overlay.setApples(ride.collected, ride.apples.length);
-    rewind.shown = ride.elapsed;
+    return ride;
+  }
+
+  // --- Going back --------------------------------------------------------------
+
+  /**
+   * Going back, under way: the step it has reached, the step it must reach
+   * (a tap's worth, and before any crash), how long it has been going and
+   * when the tape is next heard.
+   * @type {{ step: number, least: number, held: number, nextSpool: number } | null}
+   */
+  let goingBack = null;
+  let backKeyHeld = false;
+  const SPOOL_INTERVAL = .1;
+
+  /**
+   * Plays the run backwards for as long as the key is held, from mid-ride or
+   * after a crash, then waits there for the rider to carry on. It makes a bot
+   * reference of a long, hard trail possible to ride, so only the dev server
+   * has it. What is left is one run from the start, which replays as any
+   * other does.
+   */
+  function startGoingBack() {
+    if (!devServerWritable || replay || !['running', 'ragdoll', 'paused'].includes(session.state)) return;
+    // `recorded` ends at a crash, unlike the steps kept for the rewind.
+    const ridden = recorded.length;
+    if (ridden <= rewindable.setOff) return;
+    goingBack = {
+      step: Math.min(rewindable.steps, ridden + Math.round(GO_BACK_TUMBLE / STEP)),
+      least: Math.max(rewindable.setOff, ridden - Math.round(GO_BACK_TAP / STEP)),
+      held: 0, nextSpool: 0,
+    };
+    wentBack = true;
+    waitingHands = null;
+    // The ghost would have to go back as well, and this run races nobody.
+    ghost = null;
+    overlay.setGhost(null);
+    overlay.clearToast();
+    haptics.stop();
+    setState('rewinding');
+    game.dataset.goingBack = '';
+    focusGame();
+  }
+
+  /** Draws the run `dt` seconds further back, and stops once the key is let go of or the start is reached. */
+  function stepGoingBack(dt) {
+    const speed = goBackSpeed(goingBack.held);
+    goingBack.held += dt;
+    goingBack.step = Math.max(rewindable.setOff, goingBack.step - speed * dt / STEP);
+    const holding = backKeyHeld || input.down('tab-prev');
+    if (goingBack.step <= rewindable.setOff || (!holding && goingBack.step <= goingBack.least)) { stopGoingBack(); return; }
+    if (goingBack.held >= goingBack.nextSpool) {
+      sounds.spool(speed);
+      goingBack.nextSpool = goingBack.held + SPOOL_INTERVAL;
+    }
+    overlay.setDirection(drawKept(Math.round(goingBack.step), dt).facing);
+  }
+
+  /** Cuts the run where going back has got to, and waits there for a ride control. */
+  function stopGoingBack() {
+    if (!goingBack) return;
+    const step = Math.min(Math.round(goingBack.step), goingBack.least);
+    goingBack = null;
+    delete game.dataset.goingBack;
+    const ride = rewindable.cut(step);
+    session.ride = ride;
+    recorded.length = step;
+    accumulator = 0;
+    feats.reset();
+    effects.rewindTo(step);
+    camera.reset();
+    overlay.setDirection(ride.facing);
+    overlay.setApples(ride.collected, ride.apples.length);
+    setState('paused');
+    overlay.showPause(false);
+    waitingHands = new Set(HOLD_ACTIONS.filter(action => input.down(action)));
+    overlay.toast('Press a ride control to carry on', Infinity);
+  }
+
+  /** Carries on once a ride control is pressed that wasn't held when the run went back. */
+  function waitForHands() {
+    const pressed = HOLD_ACTIONS.filter(action => input.down(action));
+    if (pressed.some(action => !waitingHands.has(action))) resumeGame();
+    else waitingHands = new Set(pressed);
   }
 
   // --- Frame loop ----------------------------------------------------------
@@ -1566,8 +1688,10 @@ export function startGame({ shared = null, challenge = null } = {}) {
     input.pollGamepad();
     // Toasts time out in the menu too, where achievements can still be earned.
     overlay.tick(now);
+    if (waitingHands && session.state === 'paused' && !menu.isOpen()) waitForHands();
     const ride = session.ride;
     if (ride && !menu.isOpen() && rewind) stepRewind(dt);
+    else if (ride && !menu.isOpen() && goingBack) stepGoingBack(dt);
     else if (ride && !menu.isOpen()) {
       const { state } = session;
       if (state === 'running' || state === 'ragdoll') {
@@ -1659,6 +1783,11 @@ export function startGame({ shared = null, challenge = null } = {}) {
       return;
     }
     if (menu.isOpen()) { input.holdKey(event); return; }
+    if (event.code === 'Backspace' && devServerWritable) {
+      event.preventDefault();
+      if (!event.repeat) { backKeyHeld = true; startGoingBack(); }
+      return;
+    }
     input.keyDown(event);
   });
   // Auto-pause fires when focus leaves the game, so resuming must not need it.
@@ -1669,14 +1798,17 @@ export function startGame({ shared = null, challenge = null } = {}) {
   });
   // On the way down, so a release that a field keeps to itself (the rider's
   // name) still lets go of a control held through the menu.
-  window.addEventListener('keyup', event => input.keyUp(event), { capture: true });
+  window.addEventListener('keyup', event => {
+    if (event.code === 'Backspace') backKeyHeld = false;
+    input.keyUp(event);
+  }, { capture: true });
   game.addEventListener('focusout', event => {
     if (!game.contains(/** @type {Node} */ (event.relatedTarget))) { input.clear(); pauseGame(); }
   });
   $('canvas').addEventListener('pointerdown', focusGame);
   // On touch screens, tapping the game tells a nearby Coda to sit.
   $('canvas').addEventListener('pointerdown', () => { if (!menu.isOpen()) handlePress('interact'); });
-  window.addEventListener('blur', () => { input.clear(); pauseGame(); });
+  window.addEventListener('blur', () => { input.clear(); backKeyHeld = false; pauseGame(); });
   document.addEventListener('visibilitychange', () => {
     // The frame loop stops with the tab, so the sound is stopped here: the
     // pause alone would leave the engine or the rain running in the background.
@@ -1725,7 +1857,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
       return;
     }
     // On the last trail the button reads Play Again, so it falls through to a retry.
-    if (session.state === 'won' && session.trailSource === 'official' && session.trailIndex < trails.length - 1) {
+    if (session.state === 'won' && !wentBack && session.trailSource === 'official' && session.trailIndex < trails.length - 1) {
       openingTrail = true;
       loadTrail(session.trailIndex + 1);
       setState('running'); focusGame();
