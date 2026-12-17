@@ -1904,7 +1904,7 @@ export function propWallFit(trail, prop) {
   // Goblin's gold follows the surface round its bends.
   if (prop.type === "goblins-gold")
     fit.surface = goldSurface((dx, dy) => solidAt(prop.x + dx, y + dy), mossSurface(solidAt, prop.x, y));
-  wallFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, geometry, fit });
+  wallFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, geometry, backWalls, fit });
   return fit;
 }
 

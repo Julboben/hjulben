@@ -34,6 +34,12 @@ const fitOf = (type, x, y) => {
   return propWallFit(trail([placed]), placed);
 };
 
+// Where a prop sits on the rock is worked out once, not for every frame.
+for (const type of ['goblins-gold', 'moss', 'vines', 'ivy', 'roots']) {
+  const placed = prop(type, 1000, 100), on = trail([placed]);
+  assert.equal(propWallFit(on, placed), propWallFit(on, placed), `${type} keeps its fit`);
+}
+
 /** The rectangles `draw` draws, each checked to be on the art grid and within `bounds`. */
 function rects(name, draw, [left, top, right, bottom]) {
   const list = [];

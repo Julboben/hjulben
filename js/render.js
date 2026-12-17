@@ -2567,7 +2567,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     frameSun = { ...frameSun, clouded, strength: frameSun.strength * (1 - clouded) };
     ctx.save();
     ctx.translate(-cameraX, -cameraY);
-    effects.update(animationDt, reducedMotion);
+    effects.update(animationDt, ride.trail, reducedMotion);
     wheelDirt = effects.wheelDirt;
     wheelSquish = effects.tyreSquish;
     riderWet = effects.riderWet;

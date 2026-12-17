@@ -282,6 +282,26 @@ const errors = trail => validateTrail(trail).filter(message => message.type === 
   const still = { ...pool, pourLeft: false, pourRight: false };
   assert.deepEqual(endsOf(trough([still])), ['still', 'still']);
   assert.deepEqual(fallsOf(trough([still])), [], 'water stays in unless told to pour');
+  assert.equal(poolEnd(terrainGeometry({ terrainBlocks: [] }), [pool], pool, 1).state, 'nowhere', 'with no ground at all it has nowhere to land');
+
+  // Breaking the glass that holds a pool in lets it pour, which stirs the pool below.
+  {
+    const water = [pool, { x: 780, y: 290, width: 200, depth: 30 }];
+    const held = normalizeTrail(trough(water, [rectangle(800, 200, 810, 240, 'glass', 'pane')])), broken = normalizeTrail(trough(water));
+    const stirred = terrain => {
+      const effects = createEffects();
+      effects.reset(held);
+      let most = 0;
+      for (let step = 0; step < 600; step++) {
+        effects.update(STEP, terrain);
+        effects.water.step(STEP, resolveWeather({}));
+        for (let x = 812; x < 900; x += 4) most = Math.max(most, Math.abs(effects.water.offset(x, 290)));
+      }
+      return most;
+    };
+    assert.equal(stirred(held), 0, 'held in, nothing stirs it');
+    assert.ok(stirred(broken) > 0, 'once the glass is gone, the waterfall does');
+  }
   assert.deepEqual(endsOf(trough([{ ...still, pourRight: true }])), ['still', 'pours'], 'one side at a time');
 
   // Down the front, past what holds the pool.
@@ -415,7 +435,7 @@ const errors = trail => validateTrail(trail).filter(message => message.type === 
       for (const event of stepRide(ride, ride.ragdoll ? {} : { accelerating: true, leanInput: 0 }))
         if (event.type === 'splash') effects.splash(event.x, event.y, event.speed, event.rider);
       effects.waterWake(ride, speed);
-      effects.update(STEP, still);
+      effects.update(STEP, ride.trail, still);
       most = Math.max(most, effects.bubbles.length);
       popped += effects.bubbles.filter(bubble => bubble.popped && bubble.life > 0).length;
       for (const bubble of effects.bubbles) highest = Math.min(highest, bubble.y);

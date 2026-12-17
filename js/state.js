@@ -195,14 +195,16 @@ const shippedTrail = trailId => [...officialTrailEntries, ...bonusTrailEntries].
  */
 export function progressOf(save) {
   if (!save) return null;
-  const keys = Object.keys(save.bestTimes || {});
+  // Copied, as a finished run writes its time into the save.
+  const bestTimes = { ...save.bestTimes };
+  const keys = Object.keys(bestTimes);
   const finished = trailId => keys.some(key => key.startsWith(trailId + '@'));
   const goldOn = trailId => {
     const medals = shippedTrail(trailId)?.trail.medals;
-    return keys.some(key => key.startsWith(trailId + '@') && medalFor(medals, save.bestTimes[key]) === 'gold');
+    return keys.some(key => key.startsWith(trailId + '@') && medalFor(medals, bestTimes[key]) === 'gold');
   };
   const bestMedal = entry => {
-    const best = save.bestTimes?.[trailKey(entry)];
+    const best = bestTimes[trailKey(entry)];
     return best ? medalFor(entry.trail.medals, best) : null;
   };
   let trails = 0;

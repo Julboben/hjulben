@@ -107,6 +107,8 @@ function poolBelow(bodies, own, x, y, floor) {
  */
 export function poolEnd(compiled, bodies, body, side) {
   if (!(side < 0 ? body.pourLeft : body.pourRight)) return { state: "still" };
+  // A trail of only back walls has no ground.
+  if (!compiled) return { state: "nowhere" };
   const columns = waterColumns(compiled, body, PIXEL);
   const last = side < 0 ? columns[0] : columns.at(-1);
   const edge = side < 0 ? body.x : body.x + body.width;

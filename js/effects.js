@@ -653,9 +653,9 @@ export function createEffects() {
     }
   }
 
-  /** Keeps the pools that waterfalls land in stirred up, for `dt` seconds. */
-  function stirPools(dt) {
-    for (const fall of waterfalls(terrainGeometry(trail), allBodies))
+  /** Keeps the pools that waterfalls over `terrain` land in stirred up, for `dt` seconds. */
+  function stirPools(dt, terrain) {
+    for (const fall of waterfalls(terrainGeometry(terrain), allBodies))
       for (const { left, right, ground, pool } of fall.landings)
         if (pool && Math.random() < FALL_STIRS * dt) water.disturb(left + Math.random() * (right - left), ground[0], FALL_STIR, 5);
   }
@@ -697,10 +697,13 @@ export function createEffects() {
     weather.time = time;
   }
 
-  /** Moves the effects on by `dt` seconds; `still` is for reduced motion. */
-  function update(dt, still = false) {
+  /**
+   * Moves the effects on by `dt` seconds over `terrain`, the ride's own
+   * trail, where glass may have broken; `still` is for reduced motion.
+   */
+  function update(dt, terrain, still = false) {
     stepBubbles(dt, still);
-    if (!still) stirPools(dt);
+    if (!still) stirPools(dt, terrain);
     for (const mark of skidMarks) mark.life -= dt;
     for (const track of tyreTracks) track.life -= dt;
     for (const p of particles) {
@@ -711,7 +714,7 @@ export function createEffects() {
       if (p.splatter) {
         // The floor under the particle, so spray in a cave lands on the cave
         // floor instead of jumping onto the rock above it.
-        const ground = terrainAt(trail, p.x, p.y - 6);
+        const ground = terrainAt(terrain, p.x, p.y - 6);
         if (ground.solid && p.y > ground.y - 1) {
           p.y = ground.y - 1;
           p.vx *= .45; p.vy = -Math.abs(p.vy) * .16;
