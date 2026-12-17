@@ -395195,335 +395195,6 @@
       "inner": []
     },
     {
-      "id": "b-4776",
-      "material": "concrete",
-      "layer": "back",
-      "outer": {
-        "id": "b-4776-o",
-        "nodes": [
-          {
-            "id": "b-4776-0",
-            "x": 5480,
-            "y": -296,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4776-1",
-            "x": 5740,
-            "y": -296,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4776-2",
-            "x": 5740,
-            "y": -294,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4776-3",
-            "x": 5480,
-            "y": -294,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "b-4777",
-      "material": "snow",
-      "layer": "back",
-      "outer": {
-        "id": "b-4777-o",
-        "nodes": [
-          {
-            "id": "b-4777-0",
-            "x": 5500,
-            "y": -296,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4777-1",
-            "x": 5518,
-            "y": -296,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4777-2",
-            "x": 5518,
-            "y": -274,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4777-3",
-            "x": 5500,
-            "y": -274,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "b-4778",
-      "material": "brick",
-      "layer": "back",
-      "outer": {
-        "id": "b-4778-o",
-        "nodes": [
-          {
-            "id": "b-4778-0",
-            "x": 5526,
-            "y": -296,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4778-1",
-            "x": 5542,
-            "y": -296,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4778-2",
-            "x": 5542,
-            "y": -268,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4778-3",
-            "x": 5526,
-            "y": -268,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "b-4779",
-      "material": "sand",
-      "layer": "back",
-      "outer": {
-        "id": "b-4779-o",
-        "nodes": [
-          {
-            "id": "b-4779-0",
-            "x": 5560,
-            "y": -296,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4779-1",
-            "x": 5582,
-            "y": -296,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4779-2",
-            "x": 5582,
-            "y": -278,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4779-3",
-            "x": 5560,
-            "y": -278,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "b-4780",
-      "material": "snow",
-      "layer": "back",
-      "outer": {
-        "id": "b-4780-o",
-        "nodes": [
-          {
-            "id": "b-4780-0",
-            "x": 5600,
-            "y": -296,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4780-1",
-            "x": 5626,
-            "y": -296,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4780-2",
-            "x": 5626,
-            "y": -266,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4780-3",
-            "x": 5600,
-            "y": -266,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "b-4781",
-      "material": "stone",
-      "layer": "back",
-      "outer": {
-        "id": "b-4781-o",
-        "nodes": [
-          {
-            "id": "b-4781-0",
-            "x": 5650,
-            "y": -296,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4781-1",
-            "x": 5666,
-            "y": -296,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4781-2",
-            "x": 5666,
-            "y": -276,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4781-3",
-            "x": 5650,
-            "y": -276,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "b-4782",
-      "material": "brick",
-      "layer": "back",
-      "outer": {
-        "id": "b-4782-o",
-        "nodes": [
-          {
-            "id": "b-4782-0",
-            "x": 5680,
-            "y": -296,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4782-1",
-            "x": 5700,
-            "y": -296,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4782-2",
-            "x": 5700,
-            "y": -272,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "b-4782-3",
-            "x": 5680,
-            "y": -272,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
       "id": "b-4783",
       "material": "dirt",
       "outer": {
@@ -422499,7 +422170,7 @@
     {
       "x": 264,
       "y": -182,
-      "type": "flowers",
+      "type": "pot-geranium",
       "layer": "back"
     },
     {
@@ -422535,7 +422206,7 @@
     {
       "x": 1234,
       "y": -182,
-      "type": "flowers",
+      "type": "pot-geranium",
       "layer": "back"
     },
     {
@@ -422547,7 +422218,7 @@
     {
       "x": 1436,
       "y": -254,
-      "type": "flowers",
+      "type": "pot-geranium",
       "layer": "back"
     },
     {
@@ -422571,7 +422242,7 @@
     {
       "x": 6664,
       "y": -254,
-      "type": "flowers",
+      "type": "pot-geranium",
       "layer": "back"
     },
     {
@@ -422816,15 +422487,15 @@
       "layer": "back"
     },
     {
-      "x": 4700,
+      "x": 4680,
       "y": -388,
-      "type": "flowers",
+      "type": "pot-geranium",
       "layer": "back"
     },
     {
-      "x": 4770,
+      "x": 4794,
       "y": -388,
-      "type": "flowers",
+      "type": "pot-geranium",
       "layer": "back"
     },
     {
@@ -422852,9 +422523,9 @@
       "layer": "back"
     },
     {
-      "x": 5580,
-      "y": -250,
-      "type": "flowers",
+      "x": 5724,
+      "y": -242,
+      "type": "pot-geranium",
       "layer": "back"
     },
     {
@@ -422873,6 +422544,24 @@
       "x": 5790,
       "y": 0,
       "type": "bush",
+      "layer": "back"
+    },
+    {
+      "x": 404,
+      "y": null,
+      "type": "hot-dog-cart",
+      "layer": "back"
+    },
+    {
+      "x": 466,
+      "y": -236,
+      "type": "clothesline-wall",
+      "layer": "back"
+    },
+    {
+      "x": 5572,
+      "y": -308,
+      "type": "clothesline-wall",
       "layer": "back"
     }
   ],
