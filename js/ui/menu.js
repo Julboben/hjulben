@@ -1230,6 +1230,12 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       tab.setAttribute('aria-selected', String(tab === picked));
       $(tab.getAttribute('aria-controls')).hidden = tab !== picked;
     });
+    if (!$('settings-controls').hidden) {
+      buildKeyBindings();
+      // The diagram follows the connected pad itself once it has been drawn.
+      const figure = $('gamepad-diagram');
+      if (!figure.firstElementChild) showGamepadDiagram(figure, input.connectedGamepad);
+    }
   }
 
   // --- History ---------------------------------------------------------------
@@ -2927,9 +2933,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('key-bindings').replaceChildren(...buttons, reset);
   }
 
-  // Gamepad buttons aren't remappable; the diagram follows the pad itself.
-  showGamepadDiagram($('gamepad-diagram'), input.connectedGamepad);
-
   // Vibration is offered on a phone that can vibrate, and while a gamepad that
   // can rumble is connected. Desktop browsers have navigator.vibrate too, but
   // no motor to run.
@@ -2954,7 +2957,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     document.querySelectorAll('.setting-switch[data-setting]').forEach(button => showSwitch(button, session.preferences[button.dataset.setting]));
     $('setting-volume').value = String(session.preferences.volume);
     $('setting-volume-value').textContent = String(session.preferences.volume);
-    buildKeyBindings();
+    if (!$('settings-controls').hidden) buildKeyBindings();
   }
 
   /** What scrolls the open screen: its body beside the column, the whole menu otherwise. */

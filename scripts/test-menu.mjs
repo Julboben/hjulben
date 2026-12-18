@@ -675,11 +675,19 @@ const starts = await page(`
   const riders = (await opened('menu-riders'))?.textContent ?? '';
   const trails = await opened('menu-trails');
   const board = await opened('menu-leaderboard');
-  await opened('menu-settings', () => t.click('settings-tab-controls'));
+  const diagram = () => document.querySelector('#gamepad-diagram svg');
+  const binding = () => document.querySelector('#key-bindings .key-binding');
+  let deferred, firstDiagram;
+  await opened('menu-settings', () => {
+    deferred = !diagram() && !binding();
+    t.click('settings-tab-controls');
+    firstDiagram = diagram();
+  });
   const settings = await opened('menu-settings');
   const achievements = await opened('menu-achievements');
   return {
     rider: riders.includes('SLOT 2') && riders.includes('Freja'),
+    controls: deferred && Boolean(firstDiagram) && firstDiagram === diagram() && Boolean(binding()),
     trail: trails?.querySelector('.trail-number')?.textContent,
     board: board?.id, settings: settings?.id, achievements: achievements?.matches('[data-menu-back]'),
   };`);
@@ -687,6 +695,7 @@ check('Riders opens on the active rider', starts.rider, JSON.stringify(starts));
 check('Trails opens on the current trail', starts.trail === '04', JSON.stringify(starts));
 check('Leaderboard opens on its trail', starts.board === 'leaderboard-trail-pick', JSON.stringify(starts));
 check('Settings opens on the tab it shows', starts.settings === 'settings-tab-controls', JSON.stringify(starts));
+check('Controls builds its keys and controller diagram on first use and keeps the diagram', starts.controls);
 check('Achievements, with nothing to act on, opens on Back', starts.achievements, JSON.stringify(starts));
 
 // --- A question asked over the Leaderboard keeps the arrows: they pick its
