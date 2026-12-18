@@ -69,7 +69,7 @@ const PAGE_HELPERS = `
     homeShown: () => document.getElementById('menu-home').getClientRects().length > 0,
     marked: () => document.querySelector('#menu-home [aria-current="page"]')?.id || null,
     click: id => document.getElementById(id).click(),
-    key: code => (document.querySelector('.menu-selected') ?? document.body)
+    key: code => document.activeElement
       .dispatchEvent(new KeyboardEvent('keydown', { code, key: code, bubbles: true, cancelable: true })),
     frames: n => new Promise(resolve => { const step = () => (--n <= 0 ? resolve() : requestAnimationFrame(step)); requestAnimationFrame(step); }),
     // A canvas is clear until a preview, opaque sky and all, is painted into it.
@@ -152,6 +152,7 @@ check('wide: from beyond the edge to its spot', rolled.from <= 0 && rolled.stopp
 // The turning icon's first frame, or the logo itself, centred.
 check('wide: and stands still once it is there', rolled.turns.every(turn => turn === '0px' || turn === '50%'), JSON.stringify(rolled.turns));
 // Before any screen opens: their previews wait.
+check('wide: trail cards wait until Trails opens', await page(`return !document.querySelector('#menu-trail-grid .trail-card')`));
 check('wide: no preview of a closed screen paints on home', await page(`
   await t.frames(240);
   return t.howArt().length > 0 && t.howArt().every(canvas => !t.painted(canvas));`));
@@ -166,6 +167,7 @@ const backdrop = await page(`
   return { home, open };`);
 check('wide: the backdrop is drawn at the screen\'s resolution on home', Math.abs(backdrop.home - 2) < 0.05, JSON.stringify(backdrop));
 check('wide: and at half of it behind an open screen', Math.abs(backdrop.open - 1) < 0.05, JSON.stringify(backdrop));
+check('wide: leaving Trails releases the cards', await page(`return !document.querySelector('#menu-trail-grid .trail-card')`));
 
 const trails = await page(`t.click('menu-trails'); await t.frames(2); return { view: t.view(), home: t.homeShown(), marked: t.marked(), inColumn: t.selectedInColumn() }`);
 check('wide: Trails opens beside home\'s buttons', trails.view === 'trails' && trails.home, JSON.stringify(trails));

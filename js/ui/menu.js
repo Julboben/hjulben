@@ -368,10 +368,13 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     const box = job.target.getBoundingClientRect();
     return box.width > 0 && box.bottom > -innerHeight && box.top < 2 * innerHeight;
   };
+  function discardDetachedPreviews() {
+    previewQueue = previewQueue.filter(job => job.target.isConnected);
+  }
   function drainPreviews() {
     previewFrame = 0;
     if (!isOpen()) { previewQueue = []; return; }
-    previewQueue = previewQueue.filter(job => job.target.isConnected);
+    discardDetachedPreviews();
     const job = previewQueue.find(onScreen);
     if (!job) return;
     previewQueue.splice(previewQueue.indexOf(job), 1);
@@ -849,8 +852,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (garageUnsaved()) { setLookConfirm(true); return; }
     if (!$('menu-save-view').hidden && creatorFromRiders) { showView('riders'); return; }
     if (!$('menu-credits-view').hidden && creditsFrom === 'settings') { syncSettings(); showView('settings'); return; }
-    updateDashboard();
     showView('home');
+    updateDashboard();
   }
 
   /** The guide arc on the How to play art, in the UI's colour (--color-guide in css/tokens.css). */
@@ -1117,7 +1120,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     drawBackground();
     drawActiveSaveIllustration();
     drawHowToPlayIllustrations();
-    buildTrailCards();
+    if (currentView === 'trails') buildTrailCards();
     syncBell();
   }
 
@@ -1270,6 +1273,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (view !== 'home') pushView(view);
     const closing = currentView;
     currentView = view;
+    if (closing === 'trails' && view !== 'trails') clearTrailCards();
     $('menu-screen').dataset.view = view;
     for (const name of Object.keys(VIEWS)) if (name !== 'home') viewElement(name).hidden = name !== view;
     if (view !== 'credits') stopCredits();
@@ -1365,6 +1369,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (askDialog.open) askDialog.close();
     if (panel.open) panel.close();
     $('menu-screen').hidden = true;
+    if (currentView === 'trails') clearTrailCards();
     if (flight) endFlight();
     menuScene.forgetRide();
   }
@@ -1950,6 +1955,12 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     buildTrailCards(tab);
     showView('trails');
     openNewTrails();
+  }
+
+  function clearTrailCards() {
+    $('menu-trail-grid').replaceChildren();
+    // A queued custom preview would keep its detached card alive.
+    discardDetachedPreviews();
   }
 
   /**
