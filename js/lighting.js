@@ -399,7 +399,7 @@ export function headlightBounce(field, x, y, angle) {
   return landed > 0 ? { x: bx / landed, y: by / landed, strength: landed / total } : null;
 }
 
-export function createLighting() {
+export function createLighting(cache = { current: null }) {
   let canvas = null,
     context = null,
     lightCanvas = null,
@@ -426,9 +426,8 @@ export function createLighting() {
   let adapted = 0,
     adaptedRide = null,
     adaptedTime = 0;
-  // The catalog keeps every trail alive. Keep only this renderer's current
-  // bake so a restart can reuse it without retaining every trail's canvases.
-  let current = null;
+  // Remember which bake the view used without holding on to its canvases.
+  let lastBake = null;
   const sprites = new Map();
   // The rays' gradients, drawn from the origin, by colour (see rayGradients).
   const gradients = new Map();
@@ -461,6 +460,7 @@ export function createLighting() {
     const backWalls = backWallGeometry(trail);
     const { weather = {} } = trail;
     const key = `${trail.timeOfDay}|${weather.rain || 0}|${weather.snow || 0}|${weather.fog || 0}|${weather.lightning || 0}|${weather.sun}`;
+    const current = cache.current;
     if (!current || current.trail !== trail || current.geometry !== geometry || current.backWalls !== backWalls || current.key !== key) {
       const ambient = ambientFor(trail);
       const entry = bake(trail, ambient);
@@ -468,10 +468,13 @@ export function createLighting() {
       // the light texels rather than baking them again on the first frame.
       if (backWalls && entry.field && ambient.soak === NOON_LIGHT.soak && ambient.reach === NOON_LIGHT.reach && ambient.open === NOON_LIGHT.open)
         daylightField(trail, entry.field);
-      current = { trail, geometry, backWalls, key, entry };
+      cache.current = { trail, geometry, backWalls, key, entry, id: Symbol() };
+    }
+    if (lastBake !== cache.current.id) {
+      lastBake = cache.current.id;
       glareKey = shaftKey = "";
     }
-    return current.entry;
+    return cache.current.entry;
   }
 
   function bake(trail, ambient) {

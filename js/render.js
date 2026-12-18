@@ -429,10 +429,13 @@ const APPLE_HINT_VISIBLE = 12;
 const APPLE_HINT_COLOR = "#fff3be";
 const APPLE_HINT_OUTLINE = "#182321";
 
+// Continue flies into the trail already lit behind the menu. Share just that
+// trail's bake between the live views; still previews mustn't evict it.
+const liveLighting = { current: null };
+
 /**
  * @param {HTMLCanvasElement} canvas
- * @param {{ still?: boolean }} [options]  `still` for scenes drawn once, such
- *   as the menu's: see createTerrainRenderer.
+ * @param {{ still?: boolean }} [options]  `still` for one-off previews.
  */
 export function createRenderer(canvas, { still = false } = {}) {
   const ctx = canvas.getContext("2d");
@@ -441,7 +444,7 @@ export function createRenderer(canvas, { still = false } = {}) {
   // A ride's terrain is painted ahead on workers; a still scene is drawn once.
   const terrainRenderer = createTerrainRenderer({ still, worker: !still });
   const backWallRenderer = createTerrainRenderer({ backWalls: true, still, worker: !still });
-  const lighting = createLighting();
+  const lighting = createLighting(still ? undefined : liveLighting);
   // Whether the bike's lamps are on: lit lenses in the art, and their light.
   let headlights = true;
   const popups = [];
