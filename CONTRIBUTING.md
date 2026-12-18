@@ -41,6 +41,7 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── wreck.js        # What a hard crash breaks off the bike, up to its wheels
 │   ├── det-math.js     # Deterministic sin/cos/atan2/exp/log, identical in every JS engine
 │   ├── render.js       # Canvas rendering of the world, bike, ghost, and effects
+│   ├── weather-render.js # Rain, snow, gusts, fog haze and lightning
 │   ├── lighting.js     # Light map: baked ambient light plus moving lights, multiplied over the scene
 │   ├── light-field.js  # DOM-free ambient light bake from the terrain
 │   ├── camera.js       # Camera follow and screen shake
