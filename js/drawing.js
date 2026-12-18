@@ -5289,7 +5289,7 @@ export function createGameArt(ctx) {
         drawSprite(palmFrondSprite(type, index, palmFrondSway(palm, scene.time || 0, wind, downwind, phase, index))),
       );
       // The big palm's coconuts knocked down this ride (scene.coconuts,
-      // { time, dir } in the order they fell; see render.js) fall and roll
+      // { time, dir } in the order they fell; see scenery.js) fall and roll
       // off, and lie where they stop.
       if (type === "palm") {
         const knocked = scene.coconuts ?? [];
@@ -5578,7 +5578,7 @@ export function createGameArt(ctx) {
       }
     } else if (type === "geese") {
       // In flight the V is drawn from where its leader set off (see
-      // render.js); otherwise, as in the editor, it hangs over its anchor,
+      // scenery.js); otherwise, as in the editor, it hangs over its anchor,
       // flying left.
       const flight = scene.flight;
       const dir = flight ? flight.dir : -1;
@@ -5679,7 +5679,7 @@ export function createGameArt(ctx) {
       }
     } else if (type === "corgi") {
       // Coda trots about in world directions, whichever way he was placed
-      // facing; render.js steps his state (scene.corgi) each frame.
+      // facing; scenery.js steps his state (scene.corgi) each frame.
       if (mirrored) ctx.scale(-1, 1);
       const state = scene.corgi ?? corgiStart(mirrored ? -1 : 1);
       const pose = corgiPose(state, wall, corgiPhase(x));
@@ -5786,7 +5786,7 @@ export function createGameArt(ctx) {
     } else if (type === "shell-decor") {
       drawShellDecor({ pixelRect }, decorLayout(x));
     } else if (type === "beach-ball") {
-      // render.js moves it about and draws it where it is (scene.ball).
+      // scenery.js rolls it about and render.js draws it where it is (scene.ball).
       drawBeachBall({ pixelRect }, scene.ball?.turn ?? 0, scene.ball?.squash ?? 0);
     } else if (type === "bunting") {
       // Each flag flutters in its own time and leans downwind.

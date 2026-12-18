@@ -7,8 +7,6 @@ import { bodyPose, riderMotion } from "./bike-lamps.js";
 import { createRiderFlex, riderFlexAirborne, stepRiderFlex } from "./rider-flex.js";
 import { ART_PIXEL, createCanvas, createDrawingTools } from "./drawing-tools.js";
 import {
-  birdFlight,
-  duckFlight,
   createGameArt,
   fogAmount,
   fogColor,
@@ -26,17 +24,13 @@ import {
   propRotation,
   propSpan,
   propWallFit,
-  crabPropAt,
-  rabbitPropAt,
-  catPropAt,
   sunLight,
   sunShadowOffset,
-  waterPropAt,
 } from "./drawing.js";
-import { fallLine, terrainAt, terrainCollisionsAt, groundShadowSamples, terrainGeometry, terrainRaycastAt } from "./terrain.js";
+import { fallLine, terrainAt, groundShadowSamples, terrainGeometry } from "./terrain.js";
 import { FINISH_FLOWER_RADIUS } from "./finish.js";
 import { finishHeight } from "./trail-schema.js";
-import { submergedFraction, waterBodies, waterColumns } from "./water.js";
+import { waterColumns } from "./water.js";
 import { drawFallOnRider, drawStream, drawWaterfall, drawWaterfallFoot, drawWaterfallMist, waterStreams, waterfalls } from "./waterfall.js";
 import { riderJoints } from "./effects.js";
 import { drawWeather } from "./weather-render.js";
@@ -62,48 +56,24 @@ import { reducedMotion } from "./state.js";
 import { ambientFor, createLighting } from "./lighting.js";
 import { frameAxles, lightsLevel } from "./wreck.js";
 import { CRANE_LIGHTS, LAMP_HEAD } from "./city-props.js";
-import { CAMERA_TALLY, HALFWAY_BEACON, HALFWAY_REACH } from "./event-props.js";
+import { CAMERA_TALLY, HALFWAY_BEACON } from "./event-props.js";
 import { SEARCHLIGHT, SEARCHLIGHT_BEAM } from "./prison-props.js";
 import { drawNisse, nisseWiggle } from "./nisse.js";
 import { TORCH_FLAME } from "./dungeon-props.js";
-import { FARMHOUSE, FLAGPOLE, MILL, STALL, STALL_COIN_DROP, TURBINE, farmhouseWindowCentre } from "./countryside-props.js";
-import { WATER_PROPS, FISH_DART, FISH_RANGE, drawBubbles } from "./water-props.js";
-import { FIRE, IVY, SQUIRREL_HIDE_MAX, SQUIRREL_RANGE, TENT_DOOR_CENTRE } from "./forest-props.js";
-import {
-  COCONUTS,
-  HAZE_HALF,
-  PALM_BOUNDS,
-  TUMBLEWEED_RUN,
-  VULTURE_HEIGHT,
-  VULTURE_ORBIT,
-  VULTURE_SIGHT,
-  coconutKnock,
-  desertNoise,
-  swoopDuration,
-  vultureNotice,
-  vultureOrbit,
-  vulturePerch,
-  vultureSwoop,
-} from "./desert-props.js";
-import { FLOCK_HALF, FLOCK_HASTE_SPEED, GEESE_ENTRY, GEESE_SPAN, flockFlight, flockSpread, geeseFlight } from "./flock-props.js";
+import { FARMHOUSE, FLAGPOLE, MILL, STALL, TURBINE, farmhouseWindowCentre } from "./countryside-props.js";
+import { WATER_PROPS, FISH_RANGE, drawBubbles } from "./water-props.js";
+import { FIRE, IVY, SQUIRREL_RANGE, TENT_DOOR_CENTRE } from "./forest-props.js";
+import { HAZE_HALF, PALM_BOUNDS, TUMBLEWEED_RUN, VULTURE_ORBIT, vultureSwoop } from "./desert-props.js";
+import { FLOCK_HALF } from "./flock-props.js";
 import { resolveWeather } from "./weather.js";
 import { CABLE_HALF, CABLE_TOP, HUT_CHIMNEY, HUT_WINDOW_CENTRE } from "./mountain-props.js";
-import { nearestInteraction } from "./interactions.js";
-import {
-  CORGI_HEART,
-  CORGI_RANGE,
-  corgiGround,
-  corgiPhase,
-  corgiSit,
-  corgiStart,
-  corgiStep,
-} from "./corgi-props.js";
-import { RABBIT_FLEE, RABBIT_RANGE } from "./rabbit-props.js";
-import { CAT_FLEE, CAT_RANGE } from "./cat-props.js";
+import { CORGI_RANGE } from "./corgi-props.js";
+import { RABBIT_RANGE } from "./rabbit-props.js";
+import { CAT_RANGE } from "./cat-props.js";
 import { BATHING_HUT_BOUNDS, BATHING_HUT_DEPTH, BUOY_LAMP, LOBSTER_POTS_BOUNDS, PARASOL_BOUNDS } from "./beach-props.js";
-import { BIRD_BOUNDS, birdPhase, heronFlight, pigeonIdle } from "./bird-props.js";
-import { AGAVE_BOUNDS, DEAD_TREE_BOUNDS, LIZARD_FLEE, LIZARD_RANGE, PRICKLY_PEAR_BOUNDS, ROOT_DEPTH } from "./dry-props.js";
-import { FARM_BOUNDS, FARM_RANGE, SHEEP_FLEE } from "./farm-animal-props.js";
+import { BIRD_BOUNDS } from "./bird-props.js";
+import { AGAVE_BOUNDS, DEAD_TREE_BOUNDS, LIZARD_RANGE, PRICKLY_PEAR_BOUNDS, ROOT_DEPTH } from "./dry-props.js";
+import { FARM_BOUNDS, FARM_RANGE } from "./farm-animal-props.js";
 import { ROD_FLOAT_X, UPTURNED_BOAT_BOUNDS } from "./lake-props.js";
 import { BULRUSH_BOUNDS, LYME_GRASS_BOUNDS } from "./shore-plants.js";
 import { AERIAL_BOUNDS, BUS_STOP_BOUNDS, CAFE_BOUNDS, CHIMNEY_DEPTH, POSTER_CENTRE, TRAFFIC_BOUNDS, TRAFFIC_LAMPS } from "./street-props.js";
@@ -113,12 +83,13 @@ import { NEON_SIGNS } from "./neon-props.js";
 import { POTS, POT_DEPTH } from "./pot-props.js";
 import { CLOTHESLINE, WALL_LINE } from "./washing-props.js";
 import { CYPRESSES, HANGING_FLOWERS, HANGING_FLOWERS_BOUNDS, WALL_TORCH } from "./garden-props.js";
-import { BIRCH_TOP, DEER_FLEE, DEER_RANGE } from "./woods-props.js";
-import { BENT_TREE_BOUNDS, GOAT_FLEE, GOAT_RANGE } from "./alpine-props.js";
+import { BIRCH_TOP, DEER_RANGE } from "./woods-props.js";
+import { BENT_TREE_BOUNDS, GOAT_RANGE } from "./alpine-props.js";
 import { RUBBLE_BOUNDS, WINCH_BOUNDS, WINCH_REACH } from "./mine-props.js";
 import { GOLD_REACH, SHAFT_REACH, shaftSpan } from "./cave-light-props.js";
-import { BALL_RADIUS, BUNTING, CRAB_FLEE, CRAB_RANGE, ballStart, ballStep, crabRunOver } from "./coast-props.js";
+import { BALL_RADIUS, BUNTING, CRAB_RANGE } from "./coast-props.js";
 import { crackLines, glassPane } from "./glass.js";
+import { createScenery, PASS_PROPS, STARTLE } from "./scenery.js";
 
 const GLASS_CRACK_COLOR = "#f6fffde6";
 
@@ -416,52 +387,9 @@ const PROP_REACH = {
   farmhouse: 150,
   "wind-turbine": TURBINE.blade + 8,
 };
-// Perched birds, flocks and ducks take off, roosting bats scatter, fish dart
-// off, rabbits, deer and goats bound away, cats, sheep and lizards run off, crabs dig in and squirrels run for
-// a tree when the rider comes within `x` and `y` of them; they are gone
-// `flight` seconds later (a squirrel as soon as it has hidden, a crab once it
-// has buried itself), or, for the birds and ducks, which fly on along
-// FLIGHT_PATHS, once out of view.
-// Geese set off the same way, but fly in from the edge of the view. A flock
-// looks `lead` seconds ahead as well: a rider closing fast startles it that
-// much further out, so it is up before the bike gets there.
-const STARTLE = {
-  bird: { x: 110, y: 140, flight: Infinity },
-  pigeon: { x: 100, y: 130, flight: Infinity },
-  gull: { x: 130, y: 140, flight: Infinity },
-  crow: { x: 140, y: 140, flight: Infinity },
-  heron: { x: 190, y: 160, flight: Infinity },
-  sheep: { x: 150, y: 130, flight: SHEEP_FLEE },
-  lamb: { x: 170, y: 130, flight: SHEEP_FLEE },
-  lizard: { x: 90, y: 80, flight: LIZARD_FLEE },
-  flock: { x: 130, y: 140, flight: Infinity, lead: 0.5 },
-  geese: { x: 260, y: 520, flight: Infinity },
-  bats: { x: 160, y: 200, flight: 2.2 },
-  duck: { x: 130, y: 140, flight: Infinity },
-  // A frog's pad stays after it leaps, so its flight never ends.
-  frog: { x: 110, y: 120, flight: Infinity },
-  fish: { x: 90, y: 70, flight: FISH_DART },
-  squirrel: { x: 140, y: 120, flight: SQUIRREL_HIDE_MAX },
-  rabbit: { x: 130, y: 110, flight: RABBIT_FLEE },
-  cat: { x: 180, y: 130, flight: CAT_FLEE },
-  deer: { x: 190, y: 150, flight: DEER_FLEE },
-  goat: { x: 170, y: 150, flight: GOAT_FLEE },
-  crab: { x: 70, y: 50, flight: CRAB_FLEE },
-};
-// The paths startled birds and ducks fly off along (see flyingOff).
-const FLIGHT_PATHS = { bird: birdFlight, pigeon: birdFlight, gull: birdFlight, crow: birdFlight, heron: heronFlight, duck: duckFlight, flock: flockFlight, geese: geeseFlight };
-// The fastest a rider is taken to close on a flock, so a rewind or restart,
-// which moves the rider in one frame, doesn't startle flocks far away.
-const CLOSING_MAX = 900;
-// How far a flying bird, duck or flock reaches either side of where its path
-// is, `age` seconds into its flight, for culling: a flock spreads out round
-// its middle as it flies, and geese trail behind their leader.
-const FLIGHT_REACH = { bird: () => 30, pigeon: () => 50, gull: () => 56, crow: () => 50, heron: () => 64, duck: () => 30, flock: (age) => flockSpread(age) + 30, geese: () => GEESE_SPAN.back };
 // Heat haze shimmers the scene behind it, so it stays out of the x-ray mask,
 // and it is left out with reduced motion and in the lighter graphics mode.
 const HAZE_PROPS = new Set(["heat-haze"]);
-// Props that change once the rider rides past them (see watchHalfway).
-const PASS_PROPS = new Set(["halfway-flag", "mailbox"]);
 // Reach either side for culling, and where to sample the darkness around the light.
 const PROP_GLOWS = {
   lamp: { reach: 70, head: [0, LAMP_HEAD.y], darkOnly: true },
@@ -551,9 +479,6 @@ export function createRenderer(canvas, { still = false } = {}) {
   let frameFogColor = "";
   let fogGradient = null,
     fogGradientKey = "";
-  // The interaction nearest the rider, worked out once per frame (see nearestSpot).
-  let spotScene = null,
-    spot = null;
   // The device pixel ratio the canvas was last sized for, and the media query
   // that fires when it changes (see resize).
   let lastPixelRatio = 0,
@@ -580,39 +505,8 @@ export function createRenderer(canvas, { still = false } = {}) {
   // run has shown it locked tells the two apart.
   let flowerOpened = null;
   let flowerLocked = false;
-  // Birds and bats that have taken off, with when and which way, for the
-  // current ride.
-  const flights = new Map();
-  // Where the rider was on the last frame that moved the scene, and how fast
-  // they were going since, for flocks to see them coming.
-  let lastFocus = null;
-  let focusSpeed = { x: 0, y: 0 };
-  // Vultures swooping down to the crashed rider, by prop: where from and to,
-  // and when they set off. `crashedAt` is when the ragdoll first appeared.
-  const swoops = new Map();
-  let crashedAt = null;
   // When the rider last came off, for the spectators to duck (scene clock, ms).
   let crashStart = null;
-  // Halfway flags and mailboxes the rider has passed this ride: the split,
-  // and when.
-  const passes = new Map();
-  let passFromX = null;
-  // Each corgi's state (see corgiStep) for the current ride, and how many
-  // woofs have gone off in view since game.js last asked, for the sound.
-  const corgis = new Map();
-  // Each beach ball's state (see ballStep) for the current ride, where what
-  // pushes them (see ballPushers) was last frame, for how fast it hits one,
-  // and the hardest knock a ball in view has taken since game.js last asked,
-  // for the sound.
-  const balls = new Map();
-  let pushersBefore = new Map();
-  let ballKnock = 0;
-  // When (scene time) a coin last went into each stall's honesty box.
-  const payments = new Map();
-  // The coconuts knocked off each palm this ride, in the order they fell:
-  // when (scene time), and which way each rolled. A palm only has so many.
-  const coconuts = new Map();
-  let woofs = 0;
   // The interact key's label, shown over whatever it would act on.
   let interactLabel = "";
   // Until when (scene clock, ms) the missing apples are pointed out.
@@ -691,7 +585,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     popups.length = 0;
     landing = null;
     appleHintUntil = 0;
-    spotScene = null;
+    scenery.reset(trail);
     if (figureOnly) return;
     const { painted } = bucketProps();
     lighting.prepare(trail);
@@ -746,7 +640,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       if (PASS_PROPS.has(prop.type)) buckets.passable.push(prop);
       if (PAINTED_PROPS.has(prop.type)) buckets.painted.push(prop);
       if (PROP_GLOWS[prop.type]) buckets.glowing.push(prop);
-      if (INTERACTIONS[prop.type]) buckets.interactive.push(prop);
+      if (scenery.canInteract(prop.type)) buckets.interactive.push(prop);
     }
     return buckets;
   }
@@ -776,15 +670,7 @@ export function createRenderer(canvas, { still = false } = {}) {
   /** A hard landing at x, y, `strength` 0…1, for the props to react to. */
   function land(x, y, strength = 1) {
     landing = { x, y, time: frameNow / 1000, strength: clamp(strength, 0, 1) };
-    // It knocks a coconut off each palm near enough that has one left. With
-    // reduced motion none fall.
-    if (reducedMotion) return;
-    for (const palm of bucketProps().palms) {
-      const knocked = coconuts.get(palm) ?? [];
-      const dir = coconutKnock(landing, palm.x, propAnchor(palm));
-      if (dir === null || knocked.length >= COCONUTS.length) continue;
-      coconuts.set(palm, [...knocked, { time: landing.time, dir }]);
-    }
+    if (!reducedMotion) scenery.land(landing);
   }
 
   /** Points out the apples still missing for `seconds`, e.g. at a locked finish. */
@@ -802,6 +688,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     x >= cameraX - margin &&
     x <= cameraX + W + margin &&
     (y === null || (y + margin >= cameraY && y - rise <= cameraY + H));
+  const scenery = createScenery({ bucketProps, propAnchor, inView });
 
   // One colour for every sample, each with its own alpha: a number is far
   // cheaper to set than a colour string is to build and parse. The rects are
@@ -873,10 +760,6 @@ export function createRenderer(canvas, { still = false } = {}) {
     }
   }
 
-  // Perched birds, ducks, roosting bats, fish, rabbits, cats, sheep, lizards, deer, goats and squirrels take off,
-  // away from the rider (a squirrel to its tree), once the rider comes close,
-  // and crabs dig in, unless a wheel gets to one first and bowls it over.
-  // Purely visual: nothing here feeds back into the simulation.
   /**
    * Starts the scene afresh for `run`, a new ride, or carries it on: the
    * animals that have fled, Coda, the beach balls, the flags passed, the
@@ -886,229 +769,15 @@ export function createRenderer(canvas, { still = false } = {}) {
   function startScene(run) {
     if (sceneRun === run) return;
     sceneRun = run;
-    flights.clear();
-    lastFocus = null;
-    focusSpeed = { x: 0, y: 0 };
-    corgis.clear();
-    balls.clear();
-    pushersBefore = new Map();
-    passes.clear();
-    payments.clear();
-    coconuts.clear();
-    passFromX = null;
+    scenery.startRun();
     flowerOpened = null;
     flowerLocked = false;
-  }
-
-  function startleProps(ride, focus, now) {
-    if (lastFocus && now > lastFocus.now) {
-      const seconds = (now - lastFocus.now) / 1000;
-      focusSpeed = { x: (focus.x - lastFocus.x) / seconds, y: (focus.y - lastFocus.y) / seconds };
-    }
-    if (!lastFocus || now > lastFocus.now) lastFocus = { x: focus.x, y: focus.y, now };
-    for (const prop of bucketProps().startled) {
-      const reach = STARTLE[prop.type];
-      const flight = flights.get(prop);
-      if (flight) {
-        if (prop.type === "crab" && flight.knocked === undefined && !ride.ragdoll) {
-          const age = (now - flight.start) / 1000;
-          if ([ride.rear, ride.front].some((wheel) => crabRunOver(age, wheel.x - flight.x, wheel.y + RADIUS - flight.y)))
-            flight.knocked = age;
-        }
-        continue;
-      }
-      let x = prop.x,
-        y = propAnchor(prop),
-        from;
-      if (prop.type === "bats") y += propWallFit(trail, prop)?.ceiling ?? 0;
-      if (WATER_PROPS.has(prop.type)) {
-        // A fish darts off from wherever it has swum to.
-        ({ x, y, swim: from } = waterPropAt(trail, prop, propScene.time));
-      }
-      // A rabbit or a cat is off from wherever it has got to.
-      if (prop.type === "rabbit") ({ x, y, from } = rabbitPropAt(trail, prop, propScene.time));
-      // A pigeon flies up from where it has strutted to.
-      if (prop.type === "pigeon") {
-        from = pigeonIdle(propScene.time, birdPhase(prop.x)).dx * (prop.flip ? -1 : 1);
-        x += from;
-      }
-      if (prop.type === "cat") ({ x, y, from } = catPropAt(trail, prop, propScene.time));
-      // So does a crab, which digs in there.
-      if (prop.type === "crab") ({ x, y, from } = crabPropAt(trail, prop, propScene.time));
-      const closing = Math.min(CLOSING_MAX, Math.max(0, Math.sign(x - focus.x) * focusSpeed.x));
-      if (Math.abs(focus.x - x) >= reach.x + closing * (reach.lead ?? 0) || Math.abs(focus.y - y) >= reach.y) continue;
-      if (prop.type === "geese") {
-        // They fly towards the rider, from just outside the view ahead, so
-        // the whole V crosses the screen. The leader's beak reaches 24 ahead.
-        const dir = x >= focus.x ? -1 : 1;
-        const startX = dir < 0 ? cameraX + W + GEESE_ENTRY + 24 : cameraX - GEESE_ENTRY - 24;
-        const flyY = y + propWallFit(trail, prop).centre;
-        flights.set(prop, { start: now, dir, from: { x: startX - x, y: flyY - y }, x: startX, y: flyY });
-      } else {
-        const haste = prop.type === "flock" ? Math.min(1, closing / FLOCK_HASTE_SPEED) : 0;
-        flights.set(prop, { start: now, dir: x >= focus.x ? 1 : -1, from, x, y, haste });
-      }
-    }
-  }
-
-  /**
-   * Where a startled bird, flock or duck flying off, or a V of geese flying
-   * over, is, or null for any other prop or one still perched. It flies on
-   * along its path until it has left the view, and is `gone` from then on,
-   * even if the view comes back to it. Geese set off just outside the view,
-   * within their reach of it.
-   */
-  function flyingOff(prop) {
-    const path = FLIGHT_PATHS[prop.type], flight = flights.get(prop);
-    if (!path || !flight || reducedMotion) return null;
-    if (!flight.gone) {
-      const age = (frameNow - flight.start) / 1000;
-      const at = path(age, flight.dir, flight.haste);
-      const reach = FLIGHT_REACH[prop.type](age);
-      const x = flight.x + at.x, y = flight.y + at.y;
-      if (inView(x, reach, y, reach)) return { x, y };
-      flight.gone = true;
-    }
-    return { gone: true };
-  }
-
-  // Coda trots about and runs over to greet the rider. Purely visual, like the
-  // startled animals; with reduced motion (time 0) he sits still.
-  function walkCorgis(focus, dt) {
-    for (const prop of bucketProps().corgis) {
-      const y = propAnchor(prop);
-      const state = corgiStep(corgis.get(prop) ?? corgiStart(prop.flip ? -1 : 1), {
-        time: propScene.time,
-        dt,
-        riderDx: focus.x - prop.x,
-        riderDy: focus.y - y,
-        fit: propWallFit(trail, prop),
-        phase: corgiPhase(prop.x),
-      });
-      corgis.set(prop, state);
-      if (state.woofed && inView(prop.x + state.dx, 40, y, 50)) woofs++;
-    }
-  }
-
-  /**
-   * What pushes a beach ball, by name: the wheels, and the rider's head,
-   * shoulders and hips where the ride feels them hit, or once thrown every
-   * joint and the loose helmet. Each is round, `radius` across.
-   */
-  function ballPushers(ride) {
-    const { rear, front, ragdoll } = ride;
-    const body = ragdoll ? { ...ragdoll.points, ...(ragdoll.helmet && { helmet: ragdoll.helmet }) } : riderCollisionPoints(ride);
-    const pushers = { rear: { x: rear.x, y: rear.y, radius: RADIUS }, front: { x: front.x, y: front.y, radius: RADIUS } };
-    for (const [name, { x, y, radius }] of Object.entries(body)) pushers[name] = { x, y, radius };
-    return pushers;
-  }
-
-  // Beach balls go wherever the wheels and the rider push them, for the rest
-  // of the ride. Purely visual, like Coda: the ball never pushes back, and
-  // with reduced motion (time 0) it stays put. A rewind's earlier copy of the
-  // ride (not `sceneRun`) pushes nothing: the balls roll on from where the run
-  // left them.
-  function rollBalls(ride, dt) {
-    const props = bucketProps().balls;
-    if (!props.length) return;
-    // A long frame, such as coming back to the tab, is taken as a short one.
-    // The balls roll with reduced motion too, as the rider sets them going:
-    // getting one up to Sandcastle's flag is an achievement.
-    const step = Math.min(dt, 0.05);
-    const pushers = [];
-    if (ride === sceneRun) {
-      const now = ballPushers(ride);
-      for (const [name, { x, y, radius }] of Object.entries(now)) {
-        const before = pushersBefore.get(name);
-        pushers.push({ x, y, radius, vx: before && dt ? (x - before.x) / dt : 0, vy: before && dt ? (y - before.y) / dt : 0 });
-      }
-      pushersBefore = new Map(Object.entries(now));
-    }
-    const water = waterBodies(trail);
-    for (const prop of props) {
-      const state = balls.get(prop) ?? ballStart(prop.x, propAnchor(prop));
-      const next = ballStep(state, {
-        dt: step,
-        pushers,
-        contacts: (x, y, radius) => terrainCollisionsAt(trail, x, y, radius),
-        submerged: (x, y, radius) => submergedFraction(water, x, y, radius),
-      });
-      balls.set(prop, next);
-      if (next.knock && inView(next.x, BALL_RADIUS, next.y, BALL_RADIUS)) ballKnock = Math.max(ballKnock, next.knock);
-    }
-  }
-
-  /** The hardest knock a beach ball in view has taken since last asked, in units per second, or 0. */
-  function takeBallKnock() {
-    const knock = ballKnock;
-    ballKnock = 0;
-    return knock;
-  }
-
-  // What the rider can interact with, by prop type (see interactions.js).
-  const INTERACTIONS = {
-    corgi: {
-      // Coda, wherever he has trotted to. Told to sit again once his heart
-      // has floated away, he is praised again.
-      find(prop) {
-        const state = corgis.get(prop);
-        if (!state) return null;
-        const anchor = propAnchor(prop);
-        const ready = state.mode !== "sit" || propScene.time - state.sitAt > CORGI_HEART;
-        return { x: prop.x + state.dx, y: anchor + corgiGround(propWallFit(trail, prop), state.dx), hint: 62, ready };
-      },
-      act(prop) {
-        corgis.set(prop, corgiSit(corgis.get(prop), propScene.time));
-        return { sound: "pant", announce: "Coda sits. Good dog." };
-      },
-    },
-    stall: {
-      // The honesty box, ready again once the last coin has dropped in.
-      find(prop) {
-        const anchor = propAnchor(prop);
-        const paid = payments.get(prop);
-        const ready = paid === undefined || !propScene.time || propScene.time - paid > STALL_COIN_DROP + 0.4;
-        return { x: prop.x + STALL.slot.x, y: anchor, hint: -STALL.slot.y + 12, ready };
-      },
-      act(prop) {
-        payments.set(prop, propScene.time);
-        return { sound: "coin", announce: "A coin in the honesty box. Tak!" };
-      },
-    },
-  };
-
-  /**
-   * The interaction nearest the rider and in reach, with its prop, or null.
-   * Worked out once per frame (`propScene` is new each frame), and again
-   * after an interaction, which changes what is ready.
-   */
-  function nearestSpot() {
-    if (spotScene === propScene) return spot;
-    const spots = [];
-    for (const prop of bucketProps().interactive) {
-      const found = INTERACTIONS[prop.type].find(prop);
-      if (found) spots.push({ ...found, prop });
-    }
-    spot = nearestInteraction(spots, propScene.riderX, propScene.riderY);
-    spotScene = propScene;
-    return spot;
-  }
-
-  /**
-   * Uses the interaction nearest the rider, if one is in reach.
-   * @returns {import("./interactions.js").InteractionResult | null}
-   */
-  function interact() {
-    const found = nearestSpot();
-    if (!found) return null;
-    spotScene = null;
-    return { type: found.prop.type, ...INTERACTIONS[found.prop.type].act(found.prop) };
   }
 
   // The interact key in a small key cap over whatever it would act on.
   function drawInteractHint() {
     if (!interactLabel) return;
-    const spot = nearestSpot();
+    const spot = scenery.nearestSpot();
     if (!spot || !inView(spot.x, 40, spot.y, spot.hint + 20)) return;
     const width = interactLabel.length * 8 - 2;
     const x = Math.round(spot.x / 2) * 2;
@@ -1117,74 +786,6 @@ export function createRenderer(canvas, { still = false } = {}) {
     ctx.fillRect(x - width / 2 - 4, top - 4, width + 8, 18);
     ctx.fillRect(x - 2, top + 14, 4, 2);
     drawPixelText(interactLabel, x, top, "#fff3be", { pixel: 2, align: "center" });
-  }
-
-  /** How many times Coda has woofed in view since the last call. */
-  function takeWoofs() {
-    const count = woofs;
-    woofs = 0;
-    return count;
-  }
-
-  // After a crash, each circling vulture that can see the rider glides down
-  // and lands beside them a moment later. Reduced motion leaves them circling.
-  function watchCrash(ride, focus, now) {
-    if (!ride.ragdoll || reducedMotion) {
-      swoops.clear();
-      crashedAt = null;
-      return;
-    }
-    crashedAt ??= now;
-    const groundAt = (x, above) => {
-      const ground = terrainAt(trail, x, above);
-      return ground.solid ? ground.y : null;
-    };
-    const time = propScene.time;
-    const taken = { [-1]: 0, 1: 0 };
-    for (const swoop of swoops.values()) taken[swoop.side]++;
-    for (const prop of bucketProps().vultures) {
-      const swoop = swoops.get(prop);
-      if (swoop) {
-        // Until it is nearly down, it steers for the rider as they slide.
-        if ((now - swoop.start) / 1000 < swoop.duration * 0.7) {
-          const perch = vulturePerch(focus.x, focus.y, swoop.side, swoop.slot, groundAt);
-          if (perch) swoop.to = perch;
-        }
-        continue;
-      }
-      const phase = desertNoise(prop.x, 7);
-      if (now - crashedAt < vultureNotice(phase) * 1000) continue;
-      const anchor = propAnchor(prop);
-      if (!Number.isFinite(anchor)) continue;
-      const orbit = vultureOrbit(time, phase);
-      const from = {
-        x: prop.x + orbit.dx,
-        y: anchor + (Number.isFinite(prop.y) ? 0 : -VULTURE_HEIGHT) + orbit.dy,
-      };
-      if (Math.hypot(focus.x - from.x, focus.y - from.y) > VULTURE_SIGHT) continue;
-      if (terrainRaycastAt(trail, from.x, from.y, focus.x, focus.y)) continue;
-      const side = from.x < focus.x ? -1 : 1;
-      const slot = taken[side]++;
-      const to = vulturePerch(focus.x, focus.y, side, slot, groundAt);
-      if (!to) continue;
-      swoops.set(prop, { from, to, side, slot, start: now, duration: swoopDuration(from, to) });
-    }
-  }
-
-  // A halfway flag lights up once the rider rides past it, keeping the ride
-  // time it was passed at for its timing board, and a mailbox's flag flips
-  // up. Purely visual.
-  function watchHalfway(ride, focus, now) {
-    const fromX = passFromX;
-    passFromX = ride.ragdoll ? null : focus.x;
-    if (!ride.started || ride.ragdoll || fromX === null || fromX === focus.x) return;
-    for (const prop of bucketProps().passable) {
-      if (passes.has(prop)) continue;
-      if ((fromX - prop.x) * (focus.x - prop.x) > 0) continue;
-      const y = propAnchor(prop);
-      if (!Number.isFinite(y) || Math.abs(focus.y - y) > HALFWAY_REACH) continue;
-      passes.set(prop, { split: ride.elapsed, start: now });
-    }
   }
 
   // Graffiti and gold veins, painted onto the rock just after the terrain is drawn.
@@ -1220,7 +821,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       const head = propPoint(prop, y, hx, hy + (source.wallMounted ? fit?.body ?? 0 : 0));
       const dark = lighting.isDark(trail, head.x, head.y);
       if (!dark && source.darkOnly) continue;
-      const lit = passes.has(prop);
+      const lit = scenery.passed(prop);
       if (prop.type === "halfway-flag" && !lit) continue;
       let [rise, hang] = propSpan(prop.type, fit) || [PROP_RISE[prop.type] ?? 90, 0];
       if (rotation) rise = hang = Math.max(rise, hang);
@@ -1311,14 +912,14 @@ export function createRenderer(canvas, { still = false } = {}) {
         rotation ? Math.max(PROP_RISE[prop.type] ?? 90, PROP_HANG[prop.type] ?? 0) : 0,
       );
       // A beach ball is drawn wherever it has rolled to.
-      const ball = balls.get(prop);
+      const ball = scenery.ball(prop);
       if (ball) {
         if (!inView(ball.x, BALL_RADIUS, ball.y + BALL_RADIUS, BALL_RADIUS * 2) || (area && (ball.x < area.left - BALL_RADIUS || ball.x > area.right + BALL_RADIUS))) continue;
         art.drawProp(prop.type, Math.round(ball.x / 2) * 2, Math.round((ball.y + BALL_RADIUS) / 2) * 2, 1, 0, () => 0, "", null, false, { ...propScene, ball });
         drawn++;
         continue;
       }
-      const swoop = swoops.get(prop);
+      const swoop = scenery.swoop(prop);
       if (swoop) {
         const at = vultureSwoop(swoop.from, swoop.to, (frameNow - swoop.start) / 1000, swoop.duration, propScene.riderX);
         if (!inView(at.x, 40, at.y + 20, 50) || (area && (at.x < area.left - 40 || at.x > area.right + 40))) continue;
@@ -1327,7 +928,7 @@ export function createRenderer(canvas, { still = false } = {}) {
         continue;
       }
       // A bird or duck flying off is in view wherever its perch is.
-      const flying = flyingOff(prop);
+      const flying = scenery.flyingOff(prop);
       if (flying?.gone) continue;
       // Geese are only seen flying over.
       if (prop.type === "geese" && !flying) continue;
@@ -1348,24 +949,8 @@ export function createRenderer(canvas, { still = false } = {}) {
       if (rotation) rise = hang = Math.max(rise, hang, reach);
       if (!flying && !inView(prop.x, reach, y + hang, rise + hang)) continue;
       if (!flying && area && (y - rise > area.bottom || y + hang + 70 < area.top)) continue;
-      let scene = propScene;
-      const corgi = corgis.get(prop);
-      if (corgi) scene = { ...propScene, corgi };
-      const paid = payments.get(prop);
-      if (paid !== undefined) scene = { ...propScene, paid: { time: paid } };
-      const knocked = coconuts.get(prop);
-      if (knocked) scene = { ...propScene, coconuts: knocked };
-      const pass = passes.get(prop);
-      if (pass) scene = { ...propScene, passed: { split: pass.split, age: (frameNow - pass.start) / 1000 } };
-      const flight = flights.get(prop);
-      if (flight) {
-        const age = (frameNow - flight.start) / 1000;
-        // With reduced motion a startled animal is simply gone (a frog
-        // leaves its empty pad behind).
-        if (reducedMotion && prop.type === "frog") scene = { ...propScene, flight: { age: Infinity, dir: flight.dir } };
-        else if (reducedMotion || age > STARTLE[prop.type].flight) continue;
-        else scene = { ...propScene, flight: { age, dir: flight.dir, from: flight.from, knocked: flight.knocked, haste: flight.haste } };
-      }
+      const scene = scenery.sceneFor(prop);
+      if (!scene) continue;
       art.drawProp(
         prop.type,
         prop.x,
@@ -2166,11 +1751,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     effects.water.step(reducedMotion ? 0 : animationDt, propScene.weather);
     const settleWaves = floatOnWaves([ride, ghost], effects.water);
     startScene(run);
-    startleProps(ride, focus, now);
-    watchCrash(ride, focus, now);
-    watchHalfway(ride, focus, now);
-    walkCorgis(focus, animationDt);
-    rollBalls(ride, animationDt);
+    scenery.step({ ride, run, focus, scene: propScene, now, dt: animationDt, cameraX, width: W, reducedMotion });
     camera.follow(focus, {
       facing: ride.facing,
       loose: Boolean(ride.ragdoll),
@@ -2379,11 +1960,11 @@ export function createRenderer(canvas, { still = false } = {}) {
     settleHair,
     reset,
     land,
-    takeWoofs,
-    takeBallKnock,
+    takeWoofs: scenery.takeWoofs,
+    takeBallKnock: scenery.takeBallKnock,
     /** Whether the scene behind the results has come to a stop. */
     settled: () => wonFor >= WIN_SETTLE,
-    interact,
+    interact: scenery.interact,
     setInteractKey(label) {
       interactLabel = String(label || "");
     },
@@ -2414,7 +1995,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       ({ rider: hair, ghost: ghostHair } = trails);
     },
     /** Where the beach balls are, as rolled about this ride: their centres. */
-    beachBalls: () => [...balls.values()],
+    beachBalls: scenery.beachBalls,
     /** The last frame's view: its top left in world units, and device pixels per world unit. */
     lastView: () => ({ x: cameraX, y: cameraY, worldToDevice: pixelScale / ART_PIXEL }),
     /** The scene's clock in milliseconds, which moves the clouds, props and animals. */

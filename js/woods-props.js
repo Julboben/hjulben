@@ -12,7 +12,7 @@
 // and are pushed aside like grass, only stiffer. The deer grazes, looking up
 // now and then and whenever a rider is near, and bounds off when one comes
 // close. Its ways are pure functions of time and a fixed per-prop phase, and
-// render.js startles it like the other animals (see STARTLE there). Decoration
+// scenery.js startles it like the other animals (see STARTLE there). Decoration
 // only: nothing here touches the simulation, and all of it is still at time 0.
 
 import { cellSheet } from "./cell-sheet.js";

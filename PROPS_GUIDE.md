@@ -91,10 +91,10 @@ Write functions as `export function drawThing({ pixelRect, pixelPath }, …)` an
 | `weather` | The trail's weather, resolved (see `js/weather.js`); read the wind on a prop with `propWind` |
 | `landing` | The last hard landing `{ x, y, time, strength }`, or `null` |
 | `flight` | A startled animal's `{ age, dir }` (birds, bats, fish, squirrels, rabbits, deer, goats, crabs), with `knocked`, the age at which a wheel bowled a crab over |
-| `corgi` | Coda's state from `corgiStep`, kept per prop by render.js |
-| `ball` | A beach ball's state from `ballStep`, `{ x, y, vx, vy, turn }`, kept per prop by render.js |
+| `corgi` | Coda's state from `corgiStep`, kept per prop by scenery.js |
+| `ball` | A beach ball's state from `ballStep`, `{ x, y, vx, vy, turn }`, kept per prop by scenery.js |
 | `swoop` | A vulture's pose while it comes down to a crash |
-| `coconuts` | The coconuts knocked off a palm this ride, `{ time, dir }` each, kept per prop by render.js |
+| `coconuts` | The coconuts knocked off a palm this ride, `{ time, dir }` each, kept per prop by scenery.js |
 
 **The wind blows either way**, set by the trail's `windDirection`. `propWind(scene, mirrored)` in drawing.js gives a prop's `wind` (0 to 1) and `downwind` (-1 or 1 in the prop's own frame, already flipped for a mirrored prop). Anything wind-blown (smoke, flags, grass) should lean or drift `downwind`.
 
@@ -109,7 +109,7 @@ Write functions as `export function drawThing({ pixelRect, pixelPath }, …)` an
 | A flickering warm light | `lanternFlicker` and the lantern light in lighting.js |
 | Fire, for anything that burns | `fireTongues`, `fireFrame` and `drawFire` in fire.js, sized to the prop: the torch and the fireplace both use them |
 | Wind on a prop | `propWind` in drawing.js |
-| Animals that flee from the rider | The `STARTLE` table in render.js |
+| Animals that flee from the rider | The `STARTLE` table in scenery.js |
 
 ## Flipping and rotation
 
@@ -121,7 +121,7 @@ Write functions as `export function drawThing({ pixelRect, pixelPath }, …)` an
 
 ## Interactions
 
-A prop the rider can use (like telling Coda to sit) works through `js/interactions.js`. The interact key (E by default, d-pad down, a tap on touch screens) acts on the nearest ready one within reach (`INTERACT_REACH`, 64 units either side and 72 above or below, unless the prop sets its own), and its key is shown over it only while the rider is that close. In the draft, describe what the interaction does and draw any pose it needs; the wiring is a `find(prop)` / `act(prop)` entry in render.js's `INTERACTIONS`, where `act` returns `{ sound, announce }`. Interactions are decoration and must never change the ride.
+A prop the rider can use (like telling Coda to sit) works through `js/interactions.js`. The interact key (E by default, d-pad down, a tap on touch screens) acts on the nearest ready one within reach (`INTERACT_REACH`, 64 units either side and 72 above or below, unless the prop sets its own), and its key is shown over it only while the rider is that close. In the draft, describe what the interaction does and draw any pose it needs; the wiring is a `find(prop)` / `act(prop)` entry in scenery.js's `INTERACTIONS`, where `act` returns `{ sound, announce }`. Interactions are decoration and must never change the ride.
 
 ## Lights
 
@@ -172,7 +172,9 @@ For each new prop type, follow the desert commit (`9dd7708`) and the mountain pr
   - `PROP_RISE`, `PROP_REACH` and `PROP_HANG` for culling
   - `SCENERY_SHADOWS`
   - `PROP_GLOWS` for the glow's reach, light position and whether it needs darkness
-  - any new `propScene` fields
+  - any new frame-wide `propScene` fields
+- `scenery.js`
+  - reactions, interactions and per-prop scene fields
 - `lighting.js`
   - `propLights` for props that cast light
 - The editor

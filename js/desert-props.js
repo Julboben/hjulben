@@ -1017,7 +1017,7 @@ const COCONUT_RESTS = [[-20, 44], [-32, 56], [-44, 68]];
  * Whether a hard landing knocks a coconut off a palm standing at (`x`, `y`):
  * which way (-1 or 1, in the world) it rolls, away from the landing, or null
  * when the landing is too far off. `landing` is { x, y } as in the scene.
- * render.js counts the coconuts knocked down each ride, so a palm runs out.
+ * scenery.js counts the coconuts knocked down each ride, so a palm runs out.
  */
 export function coconutKnock(landing, x, y) {
   if (!landing || !Number.isFinite(landing.x) || Math.abs(landing.x - x) > COCONUT_REACH) return null;
