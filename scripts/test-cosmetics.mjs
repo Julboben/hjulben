@@ -11,9 +11,12 @@ import {
 import { hasHairTail, hasTrailArt, hairRoot } from '../js/rider-hair.js';
 import { lookUnlock } from '../js/unlocks.js';
 import { readFileSync } from 'node:fs';
+import { createGameArt } from '../js/drawing.js';
+import { BIKE_MODELS } from '../js/bike-art.js';
+import { hasOutfitStyle } from '../js/rider-outfits.js';
 import {
-  BIKE_MODELS, createGameArt, drawBareHead, drawHelmetShell, drawMxHelmet, hasBeardArt, hasFaceWearArt, hasOutfitStyle, isFullHelmet, isHeadwear,
-} from '../js/drawing.js';
+  drawBareHead, drawHelmetShell, drawMxHelmet, hasBeardArt, hasFaceWearArt, isFullHelmet, isHeadwear,
+} from '../js/rider-head.js';
 import { BIKE_LAMPS, RIDER_PEG, RIDER_SHIN, RIDER_THIGH, riderSeatedPose } from '../js/bike-lamps.js';
 import { RIDER_FLEX, RIDER_UPPER_FLEX, createRiderFlex, riderFlex, stepRiderFlex } from '../js/rider-flex.js';
 import { createEffects } from '../js/effects.js';

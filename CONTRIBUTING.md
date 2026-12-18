@@ -64,6 +64,9 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── config.js       # Shared constants and math helpers
 │   ├── drawing-tools.js # Canvas primitives, pixel lettering and colour helpers
 │   ├── drawing.js      # Reusable game art, scenery and prop placement
+│   ├── bike-art.js     # Bikes, riders and loose parts during crashes
+│   ├── rider-head.js   # Faces, hair, helmets and headwear
+│   ├── rider-outfits.js # Outfit styles shared by riding and crashed riders
 │   ├── backdrop-layers.js # Distant landscape silhouettes and scenery for each backdrop
 │   ├── trails.js       # Terrain materials and generated-catalog loader
 │   ├── storage.js      # Preferences, progression, and best times

@@ -6,7 +6,6 @@
 // open ground looks just as it is drawn while caves stay dark.
 import { ART_PIXEL, createCanvas } from "./drawing-tools.js";
 import {
-  bikeLampPoints,
   craneLightOn,
   lanternFlicker,
   mushroomPulse,
@@ -19,6 +18,7 @@ import {
   sunRays,
   timeOfDayPalette,
 } from "./drawing.js";
+import { bikeLampPoints } from "./bike-art.js";
 import { NOON_LIGHT, bakeLightField, bakeSunShafts, lightFieldAt, lightReach } from "./light-field.js";
 import { dayBlend, normalizeHour } from "./time-of-day.js";
 import { backWallGeometry, terrainAt, terrainGeometry } from "./terrain.js";

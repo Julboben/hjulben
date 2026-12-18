@@ -3,7 +3,7 @@
 // and the front axle at (half, 0), -y up, on the 2-unit art grid. Lamps sit on
 // the sprung body, so they pitch and drop with the suspension.
 //
-// drawing.js draws the lamps, and lighting.js shines the headlight and tail
+// bike-art.js draws the lamps, and lighting.js shines the headlight and tail
 // light from their lens pixels, so the glow always lands on the lamp. A new
 // bike model only needs an entry in BIKE_LAMPS (test-cosmetics checks that
 // every model has one).
