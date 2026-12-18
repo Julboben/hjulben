@@ -1088,7 +1088,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   function updateDashboard() {
     const hasSave = Boolean(session.saveGame);
-    drawActiveSaveIllustration();
     // One orange card: resume the ride going on, else continue the ride
     // waiting at its start or the save, else Start riding takes its place.
     // Retry is in the game's own controls. Either way it names the trail it
@@ -1116,6 +1115,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (hasSave) $('menu-achievements-detail').textContent = earnedCount(progressOf(session.saveGame)) + ' / ' + ACHIEVEMENTS.length + ' earned';
     buildSaveSlots();
     drawBackground();
+    drawActiveSaveIllustration();
     drawHowToPlayIllustrations();
     buildTrailCards();
     syncBell();

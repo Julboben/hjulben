@@ -108,6 +108,10 @@ check('returning to an earlier trail rebuilds its daylight', daylightField(halfT
   const lighting = createLighting(cache), backdrop = createLighting(cache);
   const first = blockTrail([]), second = blockTrail([]);
   const initial = backdrop.prepare(first);
+  const preview = createLighting(cache, { still: true });
+  assert.equal(preview.prepare(first), initial, 'Continue uses the lighting already behind the menu');
+  preview.prepare(second);
+  assert.equal(backdrop.prepare(first), initial, 'other previews leave the backdrop lighting in place');
   assert.equal(lighting.prepare(first), initial, 'the ride reuses the backdrop lighting');
   assert.equal(lighting.prepare(first), initial, 'restarting reuses the current lighting');
   backdrop.prepare(second);

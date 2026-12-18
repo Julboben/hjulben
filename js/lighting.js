@@ -399,7 +399,10 @@ export function headlightBounce(field, x, y, angle) {
   return landed > 0 ? { x: bx / landed, y: by / landed, strength: landed / total } : null;
 }
 
-export function createLighting(cache = { current: null }) {
+export function createLighting(live, { still = false } = {}) {
+  // The Continue card can use the backdrop's bake. A preview of any other
+  // trail keeps its own instead of evicting the one behind the menu.
+  const preview = still ? { current: null } : null;
   let canvas = null,
     context = null,
     lightCanvas = null,
@@ -460,6 +463,7 @@ export function createLighting(cache = { current: null }) {
     const backWalls = backWallGeometry(trail);
     const { weather = {} } = trail;
     const key = `${trail.timeOfDay}|${weather.rain || 0}|${weather.snow || 0}|${weather.fog || 0}|${weather.lightning || 0}|${weather.sun}`;
+    const cache = preview && live.current?.trail !== trail ? preview : live;
     const current = cache.current;
     if (!current || current.trail !== trail || current.geometry !== geometry || current.backWalls !== backWalls || current.key !== key) {
       const ambient = ambientFor(trail);

@@ -445,7 +445,7 @@ export function createRenderer(canvas, { still = false } = {}) {
   const gameArt = createGameArt(ctx);
   const terrainRenderer = still ? createTerrainRenderer({ still }) : liveTerrain;
   const backWallRenderer = still ? createTerrainRenderer({ backWalls: true, still }) : liveBackWalls;
-  const lighting = createLighting(still ? undefined : liveLighting);
+  const lighting = createLighting(liveLighting, { still });
   // Whether the bike's lamps are on: lit lenses in the art, and their light.
   let headlights = true;
   const popups = [];
