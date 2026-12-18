@@ -145,6 +145,7 @@ export function skidAmount({ state, rear, front, brakePressure }) {
 
 export function createAudio(getSnapshot) {
   let audio = null;
+  let pendingImpulse = null;
   let enabled = true, musicOn = false, volume = 1;
   // When the last reward jingle (an apple, the nisse, the finish) rings out,
   // in context time, so an achievement or gear sound waits for it.
@@ -353,26 +354,11 @@ export function createAudio(getSnapshot) {
     windFilter.type = 'bandpass'; windFilter.frequency.value = 400; windFilter.Q.value = .8;
     windGain.gain.value = 0;
     wind.connect(windFilter); windFilter.connect(windGain); windGain.connect(master); wind.start();
-    // A long, dark echo for thunder rolling off the land.
-    const echo = context.createConvolver();
-    const echoLength = context.sampleRate * 3.5;
-    const impulse = context.createBuffer(2, echoLength, context.sampleRate);
-    for (let channel = 0; channel < 2; channel++) {
-      const data = impulse.getChannelData(channel);
-      let smooth = 0;
-      for (let index = 0; index < echoLength; index++) {
-        smooth = smooth * .85 + (Math.random() * 2 - 1) * .15;
-        const fade = 1 - index / echoLength;
-        data[index] = smooth * (fade * fade * fade);
-      }
-    }
-    echo.buffer = impulse;
-    echo.connect(master);
     const music = createMusic(context, master, noiseBuffer);
     audio = {
       context, master, engine, engineDrive, engineFilter, enginePipe, engineMuffler, engineGain, raspFilter, raspLevel,
       pitchDrift, levelDrift, noiseBuffer, skidFilter, skidGain, squealFilter, squealGain, rainGain, fallsGain,
-      windFilter, windGain, brownBuffer: windBuffer, echo, music,
+      windFilter, windGain, brownBuffer: windBuffer, echo: null, music,
       rollFilter, rollGain, tread, ratchet, tickGain, chainFilter, chainGain,
       // The engine voice the oscillator and muffler are tuned to (see setVoice).
       voice: null,
@@ -385,6 +371,42 @@ export function createAudio(getSnapshot) {
       resuming: false,
     };
     setVoice(ENGINE_VOICES.elasto);
+    // Let the first gesture paint, then generate the impulse and install it
+    // on separate frames. Thunder and fireworks can still ask for it sooner.
+    afterPaint(() => {
+      if (audio.echo) return;
+      pendingImpulse = echoImpulse(context);
+      afterPaint(prepareEcho);
+    });
+  }
+
+  function afterPaint(task) {
+    requestAnimationFrame(() => setTimeout(task, 0));
+  }
+
+  function echoImpulse(context) {
+    const echoLength = context.sampleRate * 3.5;
+    const impulse = context.createBuffer(2, echoLength, context.sampleRate);
+    for (let channel = 0; channel < 2; channel++) {
+      const data = impulse.getChannelData(channel);
+      let smooth = 0;
+      for (let index = 0; index < echoLength; index++) {
+        smooth = smooth * .85 + (Math.random() * 2 - 1) * .15;
+        const fade = 1 - index / echoLength;
+        data[index] = smooth * (fade * fade * fade);
+      }
+    }
+    return impulse;
+  }
+
+  function prepareEcho() {
+    if (audio.echo) return audio.echo;
+    const echo = audio.context.createConvolver();
+    echo.buffer = pendingImpulse ?? echoImpulse(audio.context);
+    pendingImpulse = null;
+    echo.connect(audio.master);
+    audio.echo = echo;
+    return echo;
   }
 
   /**
@@ -957,7 +979,8 @@ export function createAudio(getSnapshot) {
      */
     thunder(intensity = .5, distance = .5, x = .5) {
       if (!audio || !enabled) return;
-      const { context, master, noiseBuffer, brownBuffer, echo } = audio;
+      const { context, master, noiseBuffer, brownBuffer } = audio;
+      const echo = prepareEcho();
       const strength = clamp(intensity, 0, 1);
       const proximity = 1 - clamp(distance, 0, 1);
       const random = (low, high) => low + Math.random() * (high - low);
@@ -1149,7 +1172,8 @@ export function createAudio(getSnapshot) {
      */
     fireworkBurst(x = .5) {
       if (!audio || !enabled) return;
-      const { context, master, noiseBuffer, brownBuffer, echo } = audio;
+      const { context, master, noiseBuffer, brownBuffer } = audio;
+      const echo = prepareEcho();
       const start = context.currentTime;
       const out = context.createGain();
       const pan = context.createStereoPanner();

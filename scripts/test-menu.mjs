@@ -88,6 +88,28 @@ await page('await t.frames(3)');
 check('turning upright reveals the menu', await evaluate(`!document.getElementById('turn-upright').open && t.homeShown()`));
 await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: false }, session);
 
+// A burst can arrive before the first gesture's deferred echo is ready.
+const echo = await page(`
+  const { createAudio } = await import('/js/audio.js');
+  const echoes = [];
+  window.AudioContext = class extends AudioContext {
+    createConvolver() {
+      const node = super.createConvolver();
+      echoes.push(node);
+      return node;
+    }
+  };
+  const sounds = createAudio(() => ({}));
+  sounds.init();
+  const initial = echoes.length;
+  sounds.fireworkBurst();
+  const ready = Boolean(echoes[0]?.buffer);
+  sounds.thunder();
+  await t.frames(4);
+  return { initial, ready, total: echoes.length };`);
+check('the first gesture leaves the echo for later', echo.initial === 0);
+check('an early firework and thunder share one ready echo', echo.ready && echo.total === 1);
+
 // --- A first visit leads to Start riding: Trails waits for a rider.
 await load(1280, 800, 2);
 check('a first visit leaves Trails for when there is a rider', await evaluate(`document.getElementById('menu-trails').hidden`));
