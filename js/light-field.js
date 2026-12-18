@@ -534,14 +534,15 @@ const daylightBakes = new WeakMap();
  * unchanged. Null for a trail without terrain, else { x, y, unit, width,
  * height, light } as bakeLightField gives.
  * @param {any} trail
+ * @param {ReturnType<typeof bakeLightField>} [noonBake] The renderer's bake if it already used noon's settings.
  */
-export function daylightField(trail) {
+export function daylightField(trail, noonBake = null) {
   const terrain = terrainGeometry(trail);
   if (!terrain) return null;
   const backWalls = backWallGeometry(trail);
   const cached = daylightBakes.get(terrain);
   if (cached?.backWalls === backWalls) return cached.field;
-  const baked = bakeLightField(trail, NOON_LIGHT);
+  const baked = noonBake ?? bakeLightField(trail, NOON_LIGHT);
   // Only the light is kept: the rest of a bake is for lighting.js.
   const field = baked && { x: baked.x, y: baked.y, unit: baked.unit, width: baked.width, height: baked.height, light: baked.light };
   daylightBakes.set(terrain, { backWalls, field });

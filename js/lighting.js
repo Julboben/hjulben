@@ -19,7 +19,7 @@ import {
   timeOfDayPalette,
 } from "./drawing.js";
 import { bikeLampPoints } from "./bike-art.js";
-import { NOON_LIGHT, bakeLightField, bakeSunShafts, lightFieldAt, lightReach } from "./light-field.js";
+import { NOON_LIGHT, bakeLightField, bakeSunShafts, daylightField, lightFieldAt, lightReach } from "./light-field.js";
 import { dayBlend, normalizeHour } from "./time-of-day.js";
 import { backWallGeometry, terrainAt, terrainGeometry } from "./terrain.js";
 import { terrainBodySpans, terrainSolidAt } from "./terrain-runtime.js";
@@ -463,7 +463,12 @@ export function createLighting() {
     const key = `${trail.timeOfDay}|${weather.rain || 0}|${weather.snow || 0}|${weather.fog || 0}|${weather.lightning || 0}|${weather.sun}`;
     let entry = bakes.get(trail);
     if (!entry || entry.geometry !== geometry || entry.backWalls !== backWalls || entry.key !== key) {
-      entry = bake(trail, ambientFor(trail));
+      const ambient = ambientFor(trail);
+      entry = bake(trail, ambient);
+      // Back walls use noon's light at every hour. When the two match, share
+      // the light texels rather than baking them again on the first frame.
+      if (backWalls && entry.field && ambient.soak === NOON_LIGHT.soak && ambient.reach === NOON_LIGHT.reach && ambient.open === NOON_LIGHT.open)
+        daylightField(trail, entry.field);
       entry.geometry = geometry;
       entry.backWalls = backWalls;
       entry.key = key;
