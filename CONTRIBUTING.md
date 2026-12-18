@@ -62,6 +62,7 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── music.js        # Procedural chiptune music, a mood per world and a tune per trail
 │   ├── config.js       # Shared constants and math helpers
 │   ├── drawing.js      # Shared canvas primitives and reusable game-art renderers
+│   ├── backdrop-layers.js # Distant landscape silhouettes and scenery for each backdrop
 │   ├── trails.js       # Terrain materials and generated-catalog loader
 │   ├── storage.js      # Preferences, progression, and best times
 │   ├── cosmetics.js    # DOM-free catalog of rider looks (gender, skin, hair, helmet, outfit, bike, and their colours)
