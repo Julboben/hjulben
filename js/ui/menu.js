@@ -285,6 +285,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   /** Writes How to play's lines for what the player is using now; the game calls it when that changes. */
   function syncHowTo() {
+    if (!isOpen() || currentView !== 'how') return;
     const lines = howToText(input.device, session.preferences.bindings);
     for (const [id, line] of Object.entries(lines)) $(id).replaceChildren(...keyTextNodes(line));
   }
@@ -572,6 +573,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     refreshMyStandings();
     // Opens on the tab the rider was last on.
     garage.setLook(session.look);
+    garage.refresh();
     garageBike = session.look.bike;
     syncGarage();
     showView('look');
@@ -590,8 +592,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     const draft = garage.look();
     const next = sameLook(draft, before) ? session.look : ownedLook(draft, garageOwns);
     // A new look starts the Garage's undo afresh, so undo can't bring back what was lost.
-    if (sameLook(next, draft)) garage.refresh();
-    else garage.setLook(next);
+    if (!sameLook(next, draft)) garage.setLook(next);
+    garage.refresh();
     syncGarage();
   }
 
@@ -951,6 +953,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   /** Draws the backdrop `dt` seconds on from the last frame, or the flight it is part of. */
   function drawBackground(dt = 0) {
+    // The animation already picks up changes to the scene and screen size on its next frame.
+    if (!isOpen() || (backgroundFrame && !reducedMotion)) return;
     if (flight) { fly(dt); return; }
     showBackdrop();
     const bounds = $('menu-background').getBoundingClientRect();
@@ -1377,6 +1381,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
 
   function close() {
+    cancelAnimationFrame(backgroundFrame);
+    backgroundFrame = 0;
     setLookConfirm(false);
     if (askDialog.open) askDialog.close();
     if (panel.open) panel.close();
