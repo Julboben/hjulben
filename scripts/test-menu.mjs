@@ -153,6 +153,7 @@ check('wide: from beyond the edge to its spot', rolled.from <= 0 && rolled.stopp
 check('wide: and stands still once it is there', rolled.turns.every(turn => turn === '0px' || turn === '50%'), JSON.stringify(rolled.turns));
 // Before any screen opens: their previews wait.
 check('wide: trail cards wait until Trails opens', await page(`return !document.querySelector('#menu-trail-grid .trail-card')`));
+check('wide: rider slots wait until Riders opens', await page(`return !document.querySelector('#save-slots .save-slot')`));
 check('wide: no preview of a closed screen paints on home', await page(`
   await t.frames(240);
   return t.howArt().length > 0 && t.howArt().every(canvas => !t.painted(canvas));`));
@@ -207,15 +208,20 @@ check('wide: Escape closes a screen', escaped === 'home', escaped);
 
 const switched = await page(`
   t.click('menu-trails'); await t.frames(2);
-  t.click('menu-how-to'); await t.frames(2);
+  t.click('menu-how-to');
+  const slide = document.getElementById('menu-how-view').getAnimations()[0];
+  slide?.pause();
+  await t.frames(2);
+  const waited = !slide || !t.painted(t.howArt()[0]);
+  slide?.play();
   const state = history.state?.hjulben, marked = t.marked();
   for (let i = 0; i < 300 && !t.painted(t.howArt()[0]); i++) await t.frames(1);
   const painted = t.painted(t.howArt()[0]);
   history.back();
   for (let i = 0; i < 60 && t.view() !== 'home'; i++) await t.frames(1);
-  return { state, marked, painted, after: t.view() };`);
+  return { state, marked, waited, painted, after: t.view() };`);
 check('wide: another button switches the screen', switched.state === 'how' && switched.marked === 'menu-how-to', JSON.stringify(switched));
-check('wide: its previews paint once it opens', switched.painted);
+check('wide: its previews wait for the slide and paint once it opens', switched.waited && switched.painted);
 check('wide: the browser\'s back then goes home, not to the screen before', switched.after === 'home', switched.after);
 
 // --- A phone: home's buttons give way to the screen ------------------------

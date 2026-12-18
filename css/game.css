@@ -2901,6 +2901,7 @@ button[aria-busy="true"]:disabled {
         }
     }
 }
+/* drainPreviews in js/ui/menu.js waits for this animation by name before drawing previews. */
 @keyframes menu-view-in {
     from {
         opacity: 0;
