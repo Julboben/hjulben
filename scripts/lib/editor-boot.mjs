@@ -732,7 +732,7 @@ if (kind === 'group') {
   // Named groups: Cmd+G makes one of the selected block and props.
   const groups = await import('../../js/editor/groups.js');
   const { outlineOpen } = await import('../../js/editor/hit-test.js');
-  const { duplicateTarget } = await import('../../js/editor/selection.js');
+  const { duplicateTarget, selectionItems } = await import('../../js/editor/selection.js');
   const { trailHash } = await import('../../js/trail-hash.js');
   const { normalizeTrail } = await import('../../js/trail-schema.js');
   // An Alt-drag records the undo step before it copies, so these do too.
@@ -773,6 +773,13 @@ if (kind === 'group') {
   pushHistory();
   duplicateTarget({ kind: 'prop', index: 0 });
   out.copiedMember = [current().props.at(-1).group, groups.groupNames()];
+  undo.click();
+  // A member selected inside its group can be taken out, the rest staying grouped.
+  groups.enterGroup({ kind: 'prop', index: 0 });
+  syncInspector();
+  out.removeOffered = [field('remove-from-group').hidden, field('ungroup-selection').hidden];
+  key('G', { code: 'KeyG', metaKey: true, shiftKey: true });
+  out.removed = [current().props[0].group ?? null, current().terrainBlocks[0].group, current().props[1].group, selectionItems().length];
   undo.click();
   // The group survives a save and load, and Cmd+Shift+G breaks it up.
   const loaded = normalizeTrail(current());

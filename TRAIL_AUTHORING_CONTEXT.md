@@ -201,7 +201,7 @@ Terrain drawn as plain shapes looks built: straight walls, even spacing and the 
 
 The game draws a material's rock layers parallel to the surface above them, so on a slope they tilt with it, where real rock layers lie level.
 
-Give the blocks and props of one thing the same `"group"` name, such as `"group": "Church"`, so the editor selects, moves and copies them as one (Cmd+G groups a selection there). Group one object, not one kind of object: with every water tank in a group called `"Water"`, moving one moves them all, so name them `"Water tank, west"` and `"Water tank, east"`. Water bodies can't be in a group, so move the water along with the tank that holds it. The game ignores it, and it doesn't change the trail's hash.
+Give the blocks and props of one thing the same `"group"` name, such as `"group": "Church"`, so the editor selects, moves and copies them as one (Cmd+G groups a selection there, and Cmd+Shift+G ungroups it, or takes the parts selected inside a group out of it). Group one object, not one kind of object: with every water tank in a group called `"Water"`, moving one moves them all, so name them `"Water tank, west"` and `"Water tank, east"`. Water bodies can't be in a group, so move the water along with the tank that holds it. The game ignores it, and it doesn't change the trail's hash.
 
 
 Validation reports blocks that enclose no area, cross themselves, or are buried under other blocks so that they have no effect, and objects that are left over open air. A block inside others still shows where it is drawn last in a material different from the one under it, so it is only reported when it is never seen either: inside terrain of its own material, or covered by blocks drawn after it.

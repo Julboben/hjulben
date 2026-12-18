@@ -68,6 +68,7 @@ import {
   insideGroup,
   leaveGroup,
   selectionForHit,
+  removeFromGroup,
   ungroupSelection,
   withWholeGroups,
 } from "./groups.js";
@@ -1217,7 +1218,7 @@ export function bindInput() {
 
     if (command && key === "g" && shortcutsReach()) {
       event.preventDefault();
-      if (event.shiftKey ? ungroupSelection() : groupSelection()) {
+      if (event.shiftKey ? ungroupSelection() || removeFromGroup() : groupSelection()) {
         syncInspector();
         render();
       }

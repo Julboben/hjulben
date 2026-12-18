@@ -39,12 +39,14 @@ import { $, canvas } from "./dom.js";
 import { canRotateSelection, rotateSelected } from "./rotate.js";
 import {
   canGroupSelection,
+  canRemoveFromGroup,
   canUngroupSelection,
   groupOf,
   groupSelection,
   insideGroup,
   renameSelectedGroup,
   selectedGroup,
+  removeFromGroup,
   ungroupSelection,
 } from "./groups.js";
 import { canMirrorSelection, canOrderSelection, mirrorSelection, orderSelection } from "./arrange.js";
@@ -451,9 +453,10 @@ function syncGroupFields(group) {
   if (named && document.activeElement !== $("selection-group")) $("selection-group").value = named;
   const member = !named && editor.selection ? groupOf(editor.selection) || selectionItems().map(groupOf).find(Boolean) : null;
   $("selection-group-hint").hidden = !member;
-  if (member) $("selection-group-hint").textContent = `Part of ${member}. Esc selects the whole group.`;
+  if (member) $("selection-group-hint").textContent = `Part of ${member}. Esc selects the whole group; ⌘⇧G takes this out of it.`;
   $("group-selection").hidden = !canGroupSelection();
   $("ungroup-selection").hidden = !canUngroupSelection();
+  $("remove-from-group").hidden = !canRemoveFromGroup();
 }
 
 const propLayer = (prop) => (prop.layer === "front" ? "front" : "back");
@@ -985,7 +988,11 @@ export function bindInspector() {
     syncInspector();
     render();
   });
-  for (const [id, action] of [["group-selection", groupSelection], ["ungroup-selection", ungroupSelection]])
+  for (const [id, action] of [
+    ["group-selection", groupSelection],
+    ["ungroup-selection", ungroupSelection],
+    ["remove-from-group", removeFromGroup],
+  ])
     $(id).addEventListener("click", () => {
       action();
       syncInspector();

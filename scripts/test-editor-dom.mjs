@@ -346,6 +346,8 @@ const reported = (report, label) => {
   check('renaming a group renames every member', json(report.renamed) === json(['House', 'House']), `(${json(report.renamed)})`);
   check('a copy of a whole group is a group of its own', json(report.copiedWhole) === json(['House', 'House 2']), `(${json(report.copiedWhole)})`);
   check('a copy of one member stays in its group', json(report.copiedMember) === json(['House', ['House']]), `(${json(report.copiedMember)})`);
+  check('a member inside a group can be taken out of it, not the group ungrouped', json(report.removeOffered) === json([false, true]), `(${json(report.removeOffered)})`);
+  check('Cmd+Shift+G takes it out and leaves the rest grouped', json(report.removed) === json([null, 'House', 'House', 1]), `(${json(report.removed)})`);
   check('a group is kept when the trail is loaded', json(report.groupKept) === json(['House', 'House']), `(${json(report.groupKept)})`);
   check('Cmd+Shift+G breaks it up, leaving its members selected', report.ungrouped);
   check('the mini map shows, and M hides and shows it', json(report.minimap) === json([false, true, false]), `(${json(report.minimap)})`);

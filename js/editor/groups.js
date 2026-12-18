@@ -5,7 +5,8 @@
 //
 // A click selects a member's whole group; a double-click, or a member's row
 // in the Objects panel, goes into the group to select that member alone, and
-// Escape comes back out to the whole group.
+// Escape comes back out to the whole group. Members selected inside a group
+// can be taken out of it, leaving the rest grouped.
 import { normalizeGroupName } from "../terrain-geometry.js";
 import { blocks } from "./blocks.js";
 import { pushHistory } from "./history.js";
@@ -154,6 +155,19 @@ const groupable = () => selectionItems().filter((item) => GROUPABLE.has(item.typ
 export const canGroupSelection = () => groupable().length > 0 && !selectedGroup();
 export const canUngroupSelection = () => [...selectedGroups().values()].some(Boolean);
 
+/**
+ * Members of groups selected without the rest of their group, the block whose
+ * edge or point is selected among them. Whole groups are for ungroupSelection.
+ */
+function partMembers() {
+  const items = groupable();
+  if (!items.length && Number.isInteger(editor.selection?.blockIndex)) items.push({ type: "block", index: editor.selection.blockIndex });
+  const touched = selectedGroups();
+  return items.filter((item) => touched.get(groupOf(item)) === false);
+}
+
+export const canRemoveFromGroup = () => partMembers().length > 0;
+
 /** Put the selected blocks and props in a new group of their own (Cmd+G). */
 export function groupSelection() {
   const items = groupable();
@@ -174,6 +188,19 @@ export function ungroupSelection() {
   pushHistory();
   for (const name of names) for (const item of groupItems(name)) setGroup(item, null);
   editor.openGroup = null;
+  return true;
+}
+
+/** Take the members selected inside a group out of it (Cmd+Shift+G), keeping the rest grouped. */
+export function removeFromGroup() {
+  const items = partMembers();
+  if (!items.length || refuseEdit()) return false;
+  pushHistory();
+  const names = new Set(items.map(groupOf));
+  for (const item of items) setGroup(item, null);
+  editor.openGroup = null;
+  editor.selection = makeSelection(items);
+  showStatus("info", `Taken out of ${[...names].join(" and ")}.`);
   return true;
 }
 
