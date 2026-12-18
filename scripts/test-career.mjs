@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { trailHash } from '../js/trail-hash.js';
 import { catalogId } from './generate-trail-catalog.mjs';
 import { replayFile, repoRoot } from './lib/trails.mjs';
 
@@ -34,10 +35,15 @@ globalThis.window = /** @type {any} */ ({ matchMedia: () => ({ matches: false, a
 globalThis.localStorage = /** @type {any} */ ({ getItem: () => null, setItem() {}, removeItem() {} });
 globalThis.fetch = /** @type {any} */ (async url => {
   const path = fileURLToPath(url);
-  return existsSync(path) ? { ok: true, headers: new Headers(), json: async () => JSON.parse(readFileSync(path, 'utf8')) } : { ok: false, status: 404 };
+  if (!existsSync(path)) return { ok: false, status: 404 };
+  const body = JSON.parse(readFileSync(path, 'utf8'));
+  if (path.endsWith('/trails/catalog.json')) body.trails[0].hash = '00000000';
+  return { ok: true, headers: new Headers(), json: async () => body };
 });
 const { bonusTrailEntries, officialTrailEntries } = await import('../js/trails.js');
 const { progressOf, trailKey, unlockedOf } = await import('../js/state.js');
+const first = officialTrailEntries[0];
+assert.equal(trailKey(first), `${first.id}@${trailHash(first.trail)}`, 'a local trail file takes precedence over a stale catalog hash');
 const last = officialTrailEntries.length - 1;
 const finished = (...indices) => ({ bestTimes: Object.fromEntries(indices.map(index => [trailKey(officialTrailEntries[index]), 10])) });
 

@@ -286,11 +286,13 @@ globalThis.Worker = class {
   const trail = normalizeTrail(blockTrail([rectangle(0, 300, 3000, 800), rectangle(600, 200, 700, 300, 'glass', 'pane')]));
   const ride = rideTerrain(trail);
   const renderer = createTerrainRenderer({ worker: true });
-  const worker = workers.at(-1);
+  drawCalls(renderer, blockTrail([]), 0, 0, 900, 600);
+  check('an empty layer starts no worker', workers.length === 0);
   const frame = x => drawCalls(renderer, ride, x, 0, 900, 600);
   const painted = calls => calls.filter(name => name === 'putImageData').length;
 
   check('the chunks in view are drawn at once', painted(frame(0)) > 0);
+  const worker = workers.at(-1);
   const [terrain, ...asked] = worker.inbox;
   check('the worker gets the trail\'s blocks', terrain.blocks?.length === 2 && terrain.broken.length === 0);
   check('and is asked for two chunks around the view at a time', asked.length === 2 && asked.every(message => message.column !== undefined));
@@ -328,15 +330,18 @@ for (const [what, fail] of [
 ]) {
   const trail = normalizeTrail(blockTrail([rectangle(0, 300, 3000, 800)]));
   const renderer = createTerrainRenderer({ worker: true });
-  const worker = workers.at(-1);
   const frame = x => drawCalls(renderer, trail, x, 0, 900, 600);
   frame(0);
+  const worker = workers.at(-1);
   const [reply] = worker.inbox.splice(0).map(message => worker.thread(message)).filter(Boolean);
   fail(worker, reply);
   check(`a worker ${what} is stopped`, worker.terminated);
   // Some of the chunks around the view are empty sky, which paints nothing.
   const ahead = Array.from({ length: 12 }, () => frame(0)).flat();
   check('and the page paints ahead itself', ahead.includes('putImageData') && !worker.inbox.length);
+  frame(0);
+  drawCalls(renderer, blockTrail([rectangle(0, 200, 900, 500)]), 0, 0, 900, 600);
+  check('changing trails does not retry a lost worker', workers.at(-1) === worker);
 }
 
 // Props must survive a trail that has no ground line at all.

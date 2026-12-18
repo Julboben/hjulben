@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { repoRoot } from './trails.mjs';
+import { trailHash } from '../../js/trail-hash.js';
 
 // Everything the two pages can request, besides the trail files and their
 // thumbnails (listed in the catalog) and the service worker itself.
@@ -72,7 +73,10 @@ export function buildSite(out) {
   // trails. Only the pages' combined copy belongs in the offline cache.
   const files = [...precached, ...SITE_ONLY, 'trails/catalog.json', ...catalog.trails.map(entry => `trails/${entry.file}`)];
   for (const file of files) cpSync(join(repoRoot, file), join(out, file));
-  for (const entry of catalog.trails) entry.trail = JSON.parse(readFileSync(join(out, 'trails', entry.file), 'utf8'));
+  for (const entry of catalog.trails) {
+    entry.trail = JSON.parse(readFileSync(join(out, 'trails', entry.file), 'utf8'));
+    if (entry.hash !== trailHash(entry.trail)) throw new Error(`Stale trail hash for ${entry.file}. Run npm run trails.`);
+  }
   writeFileSync(join(out, bundle), JSON.stringify(catalog));
   for (const page of ['index.html', 'editor.html']) {
     const path = join(out, page);

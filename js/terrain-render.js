@@ -1138,7 +1138,7 @@ function createChunkPainter(backWalls) {
  */
 export function createTerrainRenderer({ backWalls = false, still = false, worker = false, redraw = null } = {}) {
   const geometryOf = backWalls ? backWallGeometry : terrainGeometry;
-  let painter = worker ? createChunkPainter(backWalls) : null;
+  let painter = null;
   let currentTrail = null;
   let currentGeometry = null;
   let chunks = new Map();
@@ -1227,7 +1227,10 @@ export function createTerrainRenderer({ backWalls = false, still = false, worker
       if (chunks.has(key)) image?.close();
       else remember(key, image);
     }
-    if (painter?.lost()) painter = null;
+    if (painter?.lost()) {
+      painter = null;
+      worker = false;
+    }
     const firstColumn = Math.floor(viewX / CHUNK_SIZE),
       lastColumn = Math.floor((viewX + width) / CHUNK_SIZE);
     const firstRow = Math.floor(viewY / CHUNK_SIZE),
@@ -1319,7 +1322,12 @@ export function createTerrainRenderer({ backWalls = false, still = false, worker
     clearTimeout(pending?.timer);
     pending = null;
     if (backWalls && currentGeometry) bakeDaylight(trail);
-    if (currentGeometry) painter?.setTerrain(trail, daylight);
+    // The menu and the ride each have two layers. Don't load a worker's
+    // modules until that layer has terrain to paint.
+    if (currentGeometry && worker) {
+      painter ??= createChunkPainter(backWalls);
+      painter.setTerrain(trail, daylight);
+    }
   }
 
   // A ride's copy of a trail, with panes broken, is lit as the trail is.

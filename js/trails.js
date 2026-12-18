@@ -47,10 +47,12 @@ async function loadTrailEntries() {
   const entries = [...checkCatalog(catalog), ...(devServer ? await loadCustomCatalog() : [])];
   return {
     devServer,
-    entries: await Promise.all(entries.map(async entry => ({
-      ...entry,
-      trail: await loadJson(new URL(`../trails/${entry.file}`, import.meta.url), `trail ${entry.file}`)
-    })))
+    entries: await Promise.all(entries.map(async entry => {
+      const trail = await loadJson(new URL(`../trails/${entry.file}`, import.meta.url), `trail ${entry.file}`);
+      // A local edit can reach the page before the catalog is regenerated.
+      if (entry.source !== 'custom') entry.hash = trailHash(trail);
+      return { ...entry, trail };
+    }))
   };
 }
 
@@ -276,6 +278,7 @@ async function devRequest(method, file, body) {
 
 export async function saveTrailFile(file, trail) {
   const { entry } = await devRequest('PUT', file, trail);
+  if (entry.source !== 'custom') entry.hash = trailHash(trail);
   return registerTrailEntry({ ...entry, trail: JSON.parse(JSON.stringify(trail)) });
 }
 
