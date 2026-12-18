@@ -752,7 +752,7 @@ const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
  * them or thrown off it, and the spots water drips from: each with the part
  * whose wetness it sheds, and how fast it moves (units a second).
  */
-function riderJoints(ride) {
+export function riderJoints(ride) {
   if (ride.ragdoll) {
     const { foot, knee, hip, shoulder, hand, head } = ride.ragdoll.points;
     const moving = point => ({ x: point.x, y: point.y, vx: (point.x - point.ox) / STEP, vy: (point.y - point.oy) / STEP });

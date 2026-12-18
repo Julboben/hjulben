@@ -22,7 +22,7 @@ import { edgeCurve, regionBounds } from "../terrain-geometry.js";
 import { finishFlower, finishHeight, surfaceBelow } from "../trail-schema.js";
 import { terrainMaterials } from "../trails.js";
 import { normalizeWater, waterBodies, waterColumns } from "../water.js";
-import { drawStream, drawWaterfall, drawWaterfallFoot, waterStreams, waterfalls } from "../waterfall.js";
+import { drawStream, drawWaterfall, drawWaterfallFoot, drawWaterfallMist, waterStreams, waterfalls } from "../waterfall.js";
 import { resolveWeather } from "../weather.js";
 import {
   blockSelected,
@@ -609,6 +609,7 @@ function drawWater() {
   for (const stream of waterStreams(compiled, shown)) drawStream(ctx, stream, 0);
   for (const fall of waterfalls(compiled, shown)) {
     drawWaterfall(ctx, fall, 0);
+    drawWaterfallMist(ctx, fall, 0);
     drawWaterfallFoot(ctx, fall, 0);
   }
 }

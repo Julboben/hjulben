@@ -6,7 +6,7 @@ import { bikeSpeed, createRide, simulateRun, stepRide } from '../js/ride.js';
 import { createBlankTrail, normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { trailHash } from '../js/trail-hash.js';
 import { WATER_SIZE, WATER_WIPEOUT_DEPTH, createWaterSurface, deepWater, normalizeWater, waterAt, wheelImmersion, windWaves } from '../js/water.js';
-import { drawStream, drawWaterfall, drawWaterfallFoot, flowEnds, inWaterfall, poolEnd, waterStreams, waterfallDistance, waterfalls } from '../js/waterfall.js';
+import { drawFallOnRider, drawStream, drawWaterfall, drawWaterfallFoot, drawWaterfallMist, flowEnds, inWaterfall, poolEnd, waterStreams, waterfallDistance, waterfalls } from '../js/waterfall.js';
 import { resolveWeather } from '../js/weather.js';
 import { terrainGeometry } from '../js/terrain.js';
 import { polygonBlock, rectangle } from './lib/terrain-fixtures.mjs';
@@ -318,9 +318,23 @@ const errors = trail => validateTrail(trail).filter(message => message.type === 
     assert.ok(drawn.length > 0);
     assert.ok(drawn.every(([x, , width]) => x >= one.left - 2 && x + width <= one.right + 2), 'inside the fall');
     assert.ok(drawn.slice(0, -1).every(([, y, , height]) => y >= 228 && y + height <= 302), 'inside the view');
+    drawWaterfallMist(ctx, one, time);
     drawWaterfallFoot(ctx, one, time);
     assert.ok(drawn.flat().every(Number.isFinite));
   }
+
+  // A curtain pours onto a rider standing in it, from where it strikes the top
+  // of them, and leaves one beside it dry.
+  const rider = (x) => [{ a: { x, y: 290 }, b: { x, y: 270 }, r: 6 }];
+  for (const time of [0, 12.3]) {
+    drawn.length = 0;
+    drawFallOnRider(ctx, [fall, front], rider(700), time);
+    assert.ok(drawn.length > 0, 'it strikes them');
+    assert.ok(drawn.every(([x, y]) => x >= 670 - 16 && x < 730 + 16 && y >= 264 - 8 && y < 320), 'and stays near them');
+  }
+  drawn.length = 0;
+  drawFallOnRider(ctx, [fall, front], rider(600), 0);
+  assert.equal(drawn.length, 0, 'beside it, nothing');
 }
 
 // Water that flows on runs downhill into a pool or over an edge, and from
@@ -341,6 +355,8 @@ const errors = trail => validateTrail(trail).filter(message => message.type === 
   assert.equal(level.streams.length, 2, 'with a puddle on both');
   assert.deepEqual(level.ends.map(end => end.kind), ['puddle']);
   assert.ok(level.falls.every(fall => fall.body.y === 90), 'all of it from the same pool');
+  const stepped = flowOf([rectangle(400, 300, 715, 330, 'stone', 'deck'), rectangle(715, 330, 1000, 360, 'stone', 'step')]);
+  assert.deepEqual(stepped.falls.map(fall => [fall.kind, fall.bottom]), [['front', 330], ['front', 700]], 'even when its edge catches a step down');
   const stopped = flowOf([deck], [{ ...source, flowsOn: false }]);
   assert.deepEqual([stopped.falls.length, stopped.streams.length, stopped.ends.length], [1, 0, 0], 'unless told to, it stops where it lands');
   assert.equal(flowOf([rectangle(400, 300, 1000, 500, 'stone', 'block')]).falls.length, 1, 'a thick block keeps it');

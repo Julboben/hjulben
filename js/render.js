@@ -38,7 +38,8 @@ import { fallLine, terrainAt, terrainCollisionsAt, groundShadowSamples, terrainG
 import { FINISH_FLOWER_RADIUS } from "./finish.js";
 import { finishHeight } from "./trail-schema.js";
 import { submergedFraction, waterBodies, waterColumns } from "./water.js";
-import { drawStream, drawWaterfall, drawWaterfallFoot, waterStreams, waterfalls } from "./waterfall.js";
+import { drawFallOnRider, drawStream, drawWaterfall, drawWaterfallFoot, drawWaterfallMist, waterStreams, waterfalls } from "./waterfall.js";
+import { riderJoints } from "./effects.js";
 import { WEATHER_COLUMN, weatherGroundAt } from "./weather-fall.js";
 import { createTerrainRenderer } from "./terrain-render.js";
 import { rideFocus, riderCollisionPoints } from "./ride.js";
@@ -1735,6 +1736,23 @@ export function createRenderer(canvas, { still = false } = {}) {
     gameArt.drawBike(bikeDrawing(ride, look, flip, state, geometry));
   }
 
+  /** The rider and the bike, as rounded parts, for the water a fall pours onto them. */
+  function riderOutline(ride) {
+    const { foot, knee, hip, shoulder, hand, head } = riderJoints(ride);
+    const axles = frameAxles(ride);
+    const lift = (point) => ({ x: point.x, y: point.y - 8 });
+    const parts = [
+      { a: head, b: head, r: 8 },
+      { a: hip, b: shoulder, r: 6 },
+      { a: shoulder, b: hand, r: 3 },
+      { a: hip, b: knee, r: 4 },
+      { a: knee, b: foot, r: 3 },
+      { a: lift(axles.rear), b: lift(axles.front), r: 7 },
+    ];
+    for (const end of ["rear", "front"]) if (!ride.wreck.lost[end]) parts.push({ a: ride[end], b: ride[end], r: RADIUS });
+    return parts;
+  }
+
   /** What of the bike is where, for drawBike: the frame's axles, the wheels, and what has come off it. */
   function wreckDrawn(ride) {
     return { ...frameAxles(ride), wheels: { rear: ride.rear, front: ride.front }, lost: ride.wreck.lost };
@@ -2600,6 +2618,8 @@ export function createRenderer(canvas, { still = false } = {}) {
     drawSpikes(ride);
     drawApples(ride);
     drawNisseInRide(ride);
+    // The mist where falls land rises behind the rider, so it never clouds them.
+    for (const fall of falls) drawWaterfallMist(ctx, fall, propScene.time);
     if (fog) drawFog(fog, focus, ride.facing);
     drawGhost(ghost, ghostLook ?? look, ghostDt, ghostOpacity);
     hair = updateHair(hair, ride, look, ride.status === "won" ? 0 : animationDt);
@@ -2608,6 +2628,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     for (const part of ride.wreck.parts) gameArt.drawBikePart(part, look);
     if (debug) drawPhysicsOverlay(ride.vehicle, ride);
     if (ride.ragdoll) gameArt.drawRagdoll(ride.ragdoll, look, riderWet, riderGlimmer());
+    drawFallOnRider(ctx, falls, riderOutline(ride), propScene.time);
     // Water props in front are drawn before the water, so what is under the
     // surface looks wet.
     drawProps("front", full, gameArt, null, true);

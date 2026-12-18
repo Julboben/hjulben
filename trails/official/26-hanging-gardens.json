@@ -35075,8 +35075,8 @@
           },
           {
             "id": "nohln",
-            "x": 1580,
-            "y": -287.5536,
+            "x": 1581,
+            "y": -303,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -35084,8 +35084,8 @@
           },
           {
             "id": "nlv4s",
-            "x": 1690,
-            "y": -287.5536,
+            "x": 1691,
+            "y": -303,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42097,7 +42097,6 @@
     {
       "id": "tank-post-62",
       "material": "glazed",
-      "layer": "back",
       "group": "Water tank, top",
       "outer": {
         "id": "b8lw",
@@ -42145,7 +42144,6 @@
     {
       "id": "tank-post-63",
       "material": "glazed",
-      "layer": "back",
       "group": "Water tank, top",
       "outer": {
         "id": "b8m1",
@@ -42193,7 +42191,6 @@
     {
       "id": "tank-foot-64",
       "material": "glazed",
-      "layer": "back",
       "group": "Water tank, top",
       "outer": {
         "id": "b8m6",
@@ -42289,7 +42286,6 @@
     {
       "id": "tank-post-66",
       "material": "glazed",
-      "layer": "back",
       "group": "Water tank, west",
       "outer": {
         "id": "b8mg",
@@ -42337,7 +42333,6 @@
     {
       "id": "tank-post-67",
       "material": "glazed",
-      "layer": "back",
       "group": "Water tank, west",
       "outer": {
         "id": "b8ml",
@@ -42385,7 +42380,6 @@
     {
       "id": "tank-foot-68",
       "material": "glazed",
-      "layer": "back",
       "group": "Water tank, west",
       "outer": {
         "id": "b8mq",
@@ -42633,7 +42627,7 @@
           {
             "id": "n8ng",
             "x": 1585,
-            "y": -325,
+            "y": -338,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42642,7 +42636,7 @@
           {
             "id": "n8nh",
             "x": 1681,
-            "y": -325,
+            "y": -338,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42651,7 +42645,7 @@
           {
             "id": "n8ni",
             "x": 1681,
-            "y": -289,
+            "y": -302,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42660,7 +42654,7 @@
           {
             "id": "n8nj",
             "x": 1585,
-            "y": -289,
+            "y": -302,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42673,7 +42667,6 @@
     {
       "id": "tank-post-74",
       "material": "glazed",
-      "layer": "back",
       "group": "Water tank, nisse tower",
       "outer": {
         "id": "b8nk",
@@ -42681,7 +42674,7 @@
           {
             "id": "n8nl",
             "x": 1581,
-            "y": -333,
+            "y": -346,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42690,7 +42683,7 @@
           {
             "id": "n8nm",
             "x": 1599,
-            "y": -333,
+            "y": -346,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42699,7 +42692,7 @@
           {
             "id": "n8nn",
             "x": 1599,
-            "y": -289,
+            "y": -302,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42708,7 +42701,7 @@
           {
             "id": "n8no",
             "x": 1581,
-            "y": -289,
+            "y": -302,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42721,7 +42714,6 @@
     {
       "id": "tank-post-75",
       "material": "glazed",
-      "layer": "back",
       "group": "Water tank, nisse tower",
       "outer": {
         "id": "b8np",
@@ -42729,7 +42721,7 @@
           {
             "id": "n8nq",
             "x": 1667,
-            "y": -333,
+            "y": -346,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42738,7 +42730,7 @@
           {
             "id": "n8nr",
             "x": 1685,
-            "y": -333,
+            "y": -346,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42747,7 +42739,7 @@
           {
             "id": "n8ns",
             "x": 1685,
-            "y": -289,
+            "y": -302,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42756,7 +42748,7 @@
           {
             "id": "n8nt",
             "x": 1667,
-            "y": -289,
+            "y": -302,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42769,7 +42761,6 @@
     {
       "id": "tank-foot-76",
       "material": "glazed",
-      "layer": "back",
       "group": "Water tank, nisse tower",
       "outer": {
         "id": "b8nu",
@@ -42777,7 +42768,7 @@
           {
             "id": "n8nv",
             "x": 1581,
-            "y": -301,
+            "y": -314,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42786,7 +42777,7 @@
           {
             "id": "n8nw",
             "x": 1685,
-            "y": -301,
+            "y": -314,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42795,7 +42786,7 @@
           {
             "id": "n8nx",
             "x": 1685,
-            "y": -291,
+            "y": -304,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -42804,7 +42795,7 @@
           {
             "id": "n8ny",
             "x": 1581,
-            "y": -291,
+            "y": -304,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -44196,7 +44187,6 @@
       "id": "bed-158",
       "material": "glazed",
       "layer": "back",
-      "group": "Planting",
       "outer": {
         "id": "b8uk",
         "nodes": [
@@ -44243,8 +44233,6 @@
     {
       "id": "bed-159",
       "material": "glazed",
-      "layer": "back",
-      "group": "Planting",
       "outer": {
         "id": "b8up",
         "nodes": [
@@ -44292,7 +44280,6 @@
       "id": "bed-160",
       "material": "glazed",
       "layer": "back",
-      "group": "Planting",
       "outer": {
         "id": "b8uu",
         "nodes": [
@@ -44340,7 +44327,6 @@
       "id": "bed-161",
       "material": "glazed",
       "layer": "back",
-      "group": "Planting",
       "outer": {
         "id": "b8uz",
         "nodes": [
@@ -44388,7 +44374,6 @@
       "id": "bed-162",
       "material": "glazed",
       "layer": "back",
-      "group": "Planting",
       "outer": {
         "id": "b8v4",
         "nodes": [
@@ -44436,7 +44421,6 @@
       "id": "bed-163",
       "material": "glazed",
       "layer": "back",
-      "group": "Planting",
       "outer": {
         "id": "b8v9",
         "nodes": [
@@ -44484,7 +44468,6 @@
       "id": "bed-164",
       "material": "glazed",
       "layer": "back",
-      "group": "Planting",
       "outer": {
         "id": "b8ve",
         "nodes": [
@@ -44532,7 +44515,6 @@
       "id": "bed-165",
       "material": "glazed",
       "layer": "back",
-      "group": "Planting",
       "outer": {
         "id": "b8vj",
         "nodes": [
@@ -44580,7 +44562,6 @@
       "id": "bed-166",
       "material": "glazed",
       "layer": "back",
-      "group": "Planting",
       "outer": {
         "id": "b8vo",
         "nodes": [
@@ -44628,7 +44609,6 @@
       "id": "bed-167",
       "material": "glazed",
       "layer": "back",
-      "group": "Planting",
       "outer": {
         "id": "b8vt",
         "nodes": [
@@ -44676,7 +44656,6 @@
       "id": "bed-168",
       "material": "glazed",
       "layer": "back",
-      "group": "Planting",
       "outer": {
         "id": "b8vy",
         "nodes": [
@@ -44724,7 +44703,6 @@
       "id": "bed-169",
       "material": "glazed",
       "layer": "back",
-      "group": "Planting",
       "outer": {
         "id": "b8w3",
         "nodes": [
@@ -44771,8 +44749,6 @@
     {
       "id": "bed-170",
       "material": "glazed",
-      "layer": "back",
-      "group": "Planting",
       "outer": {
         "id": "b8w8",
         "nodes": [
@@ -44819,8 +44795,6 @@
     {
       "id": "bed-171",
       "material": "glazed",
-      "layer": "back",
-      "group": "Planting",
       "outer": {
         "id": "b8wd",
         "nodes": [
@@ -65922,7 +65896,6 @@
       "id": "bed-19",
       "material": "glazed",
       "layer": "back",
-      "group": "Planting",
       "outer": {
         "id": "bed-19-edge",
         "nodes": [
@@ -65970,7 +65943,6 @@
       "id": "bed-20",
       "material": "glazed",
       "layer": "back",
-      "group": "Planting",
       "outer": {
         "id": "bed-20-edge",
         "nodes": [
@@ -68052,8 +68024,8 @@
         "nodes": [
           {
             "id": "nisse-wall-west-1",
-            "x": 1688,
-            "y": -825.0000000000001,
+            "x": 1685,
+            "y": -825,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -68061,8 +68033,8 @@
           },
           {
             "id": "nisse-wall-west-2",
-            "x": 1716,
-            "y": -825.0000000000001,
+            "x": 1713,
+            "y": -825,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -68070,7 +68042,7 @@
           },
           {
             "id": "nisse-wall-west-3",
-            "x": 1716,
+            "x": 1713,
             "y": -290,
             "mode": "corner",
             "in": null,
@@ -68079,7 +68051,7 @@
           },
           {
             "id": "nisse-wall-west-4",
-            "x": 1688,
+            "x": 1685,
             "y": -290,
             "mode": "corner",
             "in": null,
@@ -68995,6 +68967,880 @@
         ]
       },
       "inner": []
+    },
+    {
+      "id": "bw8t7",
+      "material": "sandstone",
+      "outer": {
+        "id": "bw8t8",
+        "nodes": [
+          {
+            "id": "nw8t9",
+            "x": 1170,
+            "y": -454,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nw8ta",
+            "x": 1580,
+            "y": -454,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nw8tb",
+            "x": 1580,
+            "y": -439,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nw8tc",
+            "x": 1170,
+            "y": -439,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-relief-frame",
+      "material": "sand",
+      "layer": "back",
+      "group": "Nisse relief",
+      "outer": {
+        "id": "nr-frame",
+        "nodes": [
+          {
+            "id": "nr0",
+            "x": 1437,
+            "y": -377,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr1",
+            "x": 1519,
+            "y": -377,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr2",
+            "x": 1519,
+            "y": -267,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr3",
+            "x": 1437,
+            "y": -267,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-relief-panel",
+      "material": "glazed",
+      "layer": "back",
+      "group": "Nisse relief",
+      "outer": {
+        "id": "nr-panel",
+        "nodes": [
+          {
+            "id": "nr4",
+            "x": 1442,
+            "y": -372,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr5",
+            "x": 1514,
+            "y": -372,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr6",
+            "x": 1514,
+            "y": -272,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr7",
+            "x": 1442,
+            "y": -272,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-relief-boot-back",
+      "material": "wood",
+      "layer": "back",
+      "group": "Nisse relief",
+      "outer": {
+        "id": "nr-boot-back",
+        "nodes": [
+          {
+            "id": "nr8",
+            "x": 1456,
+            "y": -284,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr9",
+            "x": 1468,
+            "y": -284,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr10",
+            "x": 1469,
+            "y": -277,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr11",
+            "x": 1453,
+            "y": -277,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-relief-boot-front",
+      "material": "wood",
+      "layer": "back",
+      "group": "Nisse relief",
+      "outer": {
+        "id": "nr-boot-front",
+        "nodes": [
+          {
+            "id": "nr12",
+            "x": 1480,
+            "y": -284,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr13",
+            "x": 1492,
+            "y": -284,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr14",
+            "x": 1498,
+            "y": -277,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr15",
+            "x": 1480,
+            "y": -277,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-relief-leg-back",
+      "material": "stone",
+      "layer": "back",
+      "group": "Nisse relief",
+      "outer": {
+        "id": "nr-leg-back",
+        "nodes": [
+          {
+            "id": "nr16",
+            "x": 1460,
+            "y": -300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr17",
+            "x": 1469,
+            "y": -300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr18",
+            "x": 1468,
+            "y": -283,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr19",
+            "x": 1458,
+            "y": -283,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-relief-leg-front",
+      "material": "stone",
+      "layer": "back",
+      "group": "Nisse relief",
+      "outer": {
+        "id": "nr-leg-front",
+        "nodes": [
+          {
+            "id": "nr20",
+            "x": 1476,
+            "y": -300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr21",
+            "x": 1485,
+            "y": -300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr22",
+            "x": 1490,
+            "y": -283,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr23",
+            "x": 1481,
+            "y": -283,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-relief-tunic",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Nisse relief",
+      "outer": {
+        "id": "nr-tunic",
+        "nodes": [
+          {
+            "id": "nr24",
+            "x": 1464,
+            "y": -328,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr25",
+            "x": 1482,
+            "y": -328,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr26",
+            "x": 1488,
+            "y": -296,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr27",
+            "x": 1456,
+            "y": -296,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-relief-belt",
+      "material": "dirt",
+      "layer": "back",
+      "group": "Nisse relief",
+      "outer": {
+        "id": "nr-belt",
+        "nodes": [
+          {
+            "id": "nr28",
+            "x": 1459,
+            "y": -310,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr29",
+            "x": 1486,
+            "y": -310,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr30",
+            "x": 1486.5,
+            "y": -307,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr31",
+            "x": 1458.5,
+            "y": -307,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-relief-arm",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Nisse relief",
+      "outer": {
+        "id": "nr-arm",
+        "nodes": [
+          {
+            "id": "nr32",
+            "x": 1476,
+            "y": -325,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr33",
+            "x": 1483,
+            "y": -328,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr34",
+            "x": 1498,
+            "y": -346,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr35",
+            "x": 1502,
+            "y": -342,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr36",
+            "x": 1487,
+            "y": -320,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr37",
+            "x": 1479,
+            "y": -317,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-relief-hand",
+      "material": "dirt",
+      "layer": "back",
+      "group": "Nisse relief",
+      "outer": {
+        "id": "nr-hand",
+        "nodes": [
+          {
+            "id": "nr38",
+            "x": 1497,
+            "y": -349,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr39",
+            "x": 1501,
+            "y": -352,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr40",
+            "x": 1504,
+            "y": -358,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr41",
+            "x": 1506,
+            "y": -357,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr42",
+            "x": 1505,
+            "y": -350,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr43",
+            "x": 1503,
+            "y": -342,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr44",
+            "x": 1499,
+            "y": -344,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-relief-beard",
+      "material": "sandstone",
+      "layer": "back",
+      "group": "Nisse relief",
+      "outer": {
+        "id": "nr-beard",
+        "nodes": [
+          {
+            "id": "nr45",
+            "x": 1466,
+            "y": -338,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr46",
+            "x": 1484,
+            "y": -338,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr47",
+            "x": 1485,
+            "y": -328,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr48",
+            "x": 1479,
+            "y": -318,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr49",
+            "x": 1472,
+            "y": -322,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr50",
+            "x": 1465,
+            "y": -330,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-relief-face",
+      "material": "dirt",
+      "layer": "back",
+      "group": "Nisse relief",
+      "outer": {
+        "id": "nr-face",
+        "nodes": [
+          {
+            "id": "nr51",
+            "x": 1467,
+            "y": -346,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr52",
+            "x": 1483,
+            "y": -346,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr53",
+            "x": 1484,
+            "y": -336,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr54",
+            "x": 1476,
+            "y": -334,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr55",
+            "x": 1467,
+            "y": -337,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-relief-nose",
+      "material": "brick",
+      "layer": "back",
+      "group": "Nisse relief",
+      "outer": {
+        "id": "nr-nose",
+        "nodes": [
+          {
+            "id": "nr56",
+            "x": 1482,
+            "y": -342,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr57",
+            "x": 1487,
+            "y": -340,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr58",
+            "x": 1483,
+            "y": -337,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-relief-cap",
+      "material": "brick",
+      "layer": "back",
+      "group": "Nisse relief",
+      "outer": {
+        "id": "nr-cap",
+        "nodes": [
+          {
+            "id": "nr59",
+            "x": 1464,
+            "y": -344,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr60",
+            "x": 1466,
+            "y": -354,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr61",
+            "x": 1472,
+            "y": -362,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr62",
+            "x": 1480,
+            "y": -368,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr63",
+            "x": 1491,
+            "y": -370,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr64",
+            "x": 1496,
+            "y": -367,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr65",
+            "x": 1488,
+            "y": -363,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr66",
+            "x": 1484,
+            "y": -356,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr67",
+            "x": 1486,
+            "y": -344,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nisse-relief-cap-band",
+      "material": "sand",
+      "layer": "back",
+      "group": "Nisse relief",
+      "outer": {
+        "id": "nr-cap-band",
+        "nodes": [
+          {
+            "id": "nr68",
+            "x": 1463,
+            "y": -346,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr69",
+            "x": 1487,
+            "y": -346,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr70",
+            "x": 1487,
+            "y": -342.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nr71",
+            "x": 1463,
+            "y": -342.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
     }
   ],
   "apples": [
@@ -69003,8 +69849,8 @@
       "y": 245
     },
     {
-      "x": 1503.3,
-      "y": 213.2
+      "x": 1550,
+      "y": 185.0975761341412
     },
     {
       "x": 2231.6649088689946,
@@ -70360,7 +71206,7 @@
     },
     {
       "x": -2350,
-      "y": 108,
+      "y": 100,
       "type": "flowers",
       "layer": "back"
     },
@@ -71012,7 +71858,7 @@
       "width": 104,
       "depth": 30,
       "spill": {
-        "width": 64,
+        "width": 104,
         "position": 50
       },
       "flowsOn": true
@@ -71041,7 +71887,7 @@
     },
     {
       "x": 1600,
-      "y": -325,
+      "y": -338,
       "width": 66,
       "depth": 22,
       "spill": {
@@ -71137,7 +71983,7 @@
     "y": -1302
   },
   "medals": {
-    "gold": 185,
+    "gold": 190,
     "silver": 240,
     "bronze": 325
   },

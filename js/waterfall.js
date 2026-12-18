@@ -265,8 +265,10 @@ function flowFrom(compiled, bodies, fall, width) {
   const x = snap((landing.left + landing.right) / 2);
   const bed = bedAt(compiled, x, landing.ground[landing.ground.length >> 1], STEP_DOWN, STEP_DOWN);
   if (!bed) return { streams: [] };
-  // How the ground tilts under the water, and so which way it runs.
-  const half = fall.kind === "end" ? SLOPE_JOIN : Math.max(SLOPE_JOIN, snap(width / 2) - PIXEL);
+  // How the ground tilts under the water, and so which way it runs. It is
+  // measured across where most of it lands, so a curtain whose edge just
+  // catches a step down still settles on the level ground beneath it.
+  const half = fall.kind === "end" ? SLOPE_JOIN : Math.max(SLOPE_JOIN, snap((landing.right - landing.left) / 2) - PIXEL);
   const heightAt = (at) => bedAt(compiled, at, bed.top, half + STEP_UP, half + STEP_UP)?.top ?? bed.top;
   const tilt = (heightAt(x + half - PIXEL) - heightAt(x - half)) / (2 * half - PIXEL);
   if (Math.abs(tilt) < LEVEL_SLOPE) return settle(compiled, bodies, body, x, bed.top, width, []);
@@ -500,24 +502,36 @@ export function drawWaterfall(ctx, fall, time, viewTop = -Infinity, viewBottom =
     });
 }
 
-/** The foam, spray and mist where a fall lands, at `time` (0 holds it still). Drawn over the water it lands in. */
+/**
+ * The mist rising where a fall lands, at `time` (0 holds it still). Drawn
+ * behind the rider, so it never clouds them.
+ */
+export function drawWaterfallMist(ctx, fall, time) {
+  ctx.save();
+  ctx.fillStyle = FOAM;
+  const total = fall.landings.reduce((sum, { left, right }) => sum + right - left, 0);
+  for (const { left, right, ground } of fall.landings) {
+    const width = right - left, seed = Math.round(left), share = width / total;
+    for (let index = 0; index < 4 * share + width / 12; index++) {
+      const life = (time * 0.28 + noise(index, seed + 21)) % 1;
+      const size = snap(12 + life * 26), half = size / 2;
+      const x = left + noise(index, seed + 22) * width + (noise(index, seed + 23) - 0.5) * 40 * life;
+      ctx.globalAlpha = 0.16 * Math.sin(life * Math.PI);
+      for (let row = -half; row < half; row += PIXEL) {
+        const across = snap(Math.sqrt(half * half - row * row));
+        ctx.fillRect(snap(x) - across, groundBelow(ground, left, x) - snap(6 + life * 24) + snap(row * 0.6), across * 2, PIXEL);
+      }
+    }
+  }
+  ctx.restore();
+}
+
+/** The foam and spray where a fall lands, at `time` (0 holds it still). Drawn over the water it lands in. */
 export function drawWaterfallFoot(ctx, fall, time) {
   ctx.save();
   const total = fall.landings.reduce((sum, { left, right }) => sum + right - left, 0);
   for (const { left, right, ground } of fall.landings) {
     const width = right - left, seed = Math.round(left), share = width / total;
-    const groundAt = (x) => snap(ground[clamp(Math.floor((x - left) / PIXEL), 0, ground.length - 1)]);
-    for (let index = 0; index < 4 * share + width / 12; index++) {
-      const life = (time * 0.28 + noise(index, seed + 21)) % 1;
-      const size = snap(12 + life * 26), half = size / 2;
-      const x = left + noise(index, seed + 22) * width + (noise(index, seed + 23) - 0.5) * 40 * life;
-      ctx.fillStyle = FOAM;
-      ctx.globalAlpha = 0.16 * Math.sin(life * Math.PI);
-      for (let row = -half; row < half; row += PIXEL) {
-        const across = snap(Math.sqrt(half * half - row * row));
-        ctx.fillRect(snap(x) - across, groundAt(x) - snap(6 + life * 24) + snap(row * 0.6), across * 2, PIXEL);
-      }
-    }
     for (let index = 0; index < 8 * share + width / 2.5; index++) {
       const life = (time * (0.9 + noise(index, seed + 5)) + noise(index, seed + 2)) % 1;
       const rise = Math.sin(life * Math.PI) * (6 + noise(index, seed + 4) * 18);
@@ -525,14 +539,92 @@ export function drawWaterfallFoot(ctx, fall, time) {
       const x = left - 10 + noise(index, seed + 1) * (width + 20) + (noise(index, seed + 6) - 0.5) * 34 * life;
       ctx.globalAlpha = (1 - life) * 0.8;
       ctx.fillStyle = noise(index, seed + 7) > 0.4 ? FOAM : SPRAY;
-      ctx.fillRect(snap(x), groundAt(x) - snap(rise), size, size);
+      ctx.fillRect(snap(x), groundBelow(ground, left, x) - snap(rise), size, size);
     }
     ctx.globalAlpha = 1;
     ctx.fillStyle = FOAM;
     for (let x = snap(left - 10); x < right + 10; x += PIXEL)
-      if (noise(x, Math.floor(time * 8)) > 0.3) ctx.fillRect(x, groundAt(x) - PIXEL, PIXEL, noise(x, 5) > 0.5 ? 4 : 2);
+      if (noise(x, Math.floor(time * 8)) > 0.3) ctx.fillRect(x, groundBelow(ground, left, x) - PIXEL, PIXEL, noise(x, 5) > 0.5 ? 4 : 2);
   }
   ctx.restore();
+}
+
+/** The height of a landing's ground at `x`, on the art pixel grid. */
+function groundBelow(ground, left, x) {
+  return snap(ground[clamp(Math.floor((x - left) / PIXEL), 0, ground.length - 1)]);
+}
+
+/**
+ * @typedef {{ a: { x: number, y: number }, b: { x: number, y: number }, r: number }} RoundedPart
+ * A part of the rider or bike, as the segment from `a` to `b` widened by `r`
+ * all round.
+ */
+
+/**
+ * The water the curtains of `falls` pour onto the rider, at `time` (0 holds it
+ * still): a crown of foam where it strikes the top of them, a few rivulets
+ * running down over them, and spray flung off to either side. The rest of
+ * them stays clear, so they can still be told apart from the water.
+ * @param {CanvasRenderingContext2D} ctx in world space
+ * @param {Waterfall[]} falls
+ * @param {RoundedPart[]} parts the rider and bike
+ */
+export function drawFallOnRider(ctx, falls, parts, time) {
+  const flicker = Math.floor(time * 12);
+  ctx.save();
+  for (const fall of falls) {
+    if (fall.kind !== "front") continue;
+    const struck = [];
+    for (const { x, bottom } of fall.columns) {
+      const span = partsSpan(parts, x + PIXEL / 2);
+      if (span && span.top > fall.top && span.top < bottom) struck.push({ x, top: snap(span.top), bottom: Math.min(snap(span.bottom), snap(bottom)) });
+    }
+    if (!struck.length) continue;
+    for (const { x, top, bottom } of struck) {
+      // A rivulet runs down over the rider from every other column or so.
+      if (noise(x, 41) > 0.5) {
+        ctx.globalAlpha = 0.5;
+        streaks(x / PIXEL + 900, top + PIXEL, bottom, time, 0, (y, height, color) => {
+          if (noise(y, x) < 0.3) return;
+          ctx.fillStyle = color;
+          ctx.fillRect(x, y, PIXEL, height);
+        });
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = STREAKS[3];
+      ctx.fillRect(x, top, PIXEL, PIXEL);
+      ctx.fillStyle = FOAM;
+      if (noise(x, flicker) > 0.2) ctx.fillRect(x, top - PIXEL, PIXEL, PIXEL);
+      ctx.fillStyle = SPRAY;
+      if (noise(x, flicker + 1) > 0.55) ctx.fillRect(x, top - 2 * PIXEL, PIXEL, PIXEL);
+      ctx.fillStyle = FOAM;
+      if (noise(x, flicker + 2) > 0.8) ctx.fillRect(x + (noise(x, flicker + 3) > 0.5 ? PIXEL : -PIXEL), top - 3 * PIXEL, PIXEL, PIXEL);
+    }
+    // Drops flung off sideways from where it strikes, arcing a little up and falling away.
+    for (let index = 0; index < 6 + struck.length; index++) {
+      const phase = time * 2.4 + noise(index, 51), round = Math.floor(phase), life = phase - round;
+      const from = struck[Math.floor(noise(index, round * 7 + 52) * struck.length)];
+      const out = (noise(index, round * 7 + 53) > 0.5 ? 1 : -1) * (4 + noise(index, round * 7 + 54) * 10) * life;
+      ctx.globalAlpha = (1 - life) * 0.9;
+      ctx.fillStyle = noise(index, round * 7 + 55) > 0.4 ? FOAM : SPRAY;
+      ctx.fillRect(snap(from.x + out), snap(from.top - 8 * life + 18 * life * life), PIXEL, PIXEL);
+    }
+  }
+  ctx.restore();
+}
+
+/** How far up and down the rider and bike reach at `x`, or null where they don't. */
+function partsSpan(parts, x) {
+  let top = Infinity, bottom = -Infinity;
+  for (const { a, b, r } of parts)
+    for (let step = 0; step <= 8; step++) {
+      const across = x - (a.x + (b.x - a.x) * step / 8);
+      if (Math.abs(across) > r) continue;
+      const y = a.y + (b.y - a.y) * step / 8, reach = Math.sqrt(r * r - across * across);
+      top = Math.min(top, y - reach);
+      bottom = Math.max(bottom, y + reach);
+    }
+  return top < bottom ? { top, bottom } : null;
 }
 
 // How fast a stream's streaks run, and how long they are in art pixels.
