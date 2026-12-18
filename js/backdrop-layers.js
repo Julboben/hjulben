@@ -77,7 +77,7 @@ function backdropPalm(tools, x, groundY, height, lean, color) {
  */
 export function backdropLayers(theme, c) {
   const key = (i) =>
-    `${theme}|${i}|${c.far}|${c.farShade}|${c.near}|${c.tree}|${c.trunk}|${c.accent}|${c.window}|${c.lit}|${c.island}|${c.sand}`;
+    `${theme}|${i}|${c.far}|${c.farShade}|${c.near}|${c.tree}|${c.trunk}|${c.accent}|${c.window}|${c.lit}|${c.night}|${c.island}|${c.sand}`;
 
   if (theme === "mountains") {
     const base = 300,
@@ -151,6 +151,9 @@ export function backdropLayers(theme, c) {
   }
 
   if (theme === "city") {
+    // At night only a few nearby windows shine as brightly as the streetlights.
+    const farLight = c.night ? `${c.lit}88` : c.lit;
+    const nearLight = c.night ? `${c.lit}bd` : c.lit;
     const farSlot = 36,
       nearSlot = 52,
       farBase = 292,
@@ -195,7 +198,7 @@ export function backdropLayers(theme, c) {
             (local - 8) % 8 >= 4
           )
             return;
-          context.fillStyle = c.lit;
+          context.fillStyle = farLight;
           for (let wy = y + 12; wy <= farBase - 12; wy += 16)
             if (backdropNoise(k * 97 + local * 13 + wy) > 0.82)
               context.fillRect(x, wy, step, 4);
@@ -235,7 +238,7 @@ export function backdropLayers(theme, c) {
               backdropNoise(
                 k * 131 + Math.floor(local / 8) * 17 + wy,
               ) > 0.45;
-            context.fillStyle = on ? c.lit : c.window;
+            context.fillStyle = !on ? c.window : backdropNoise(x * 23 + wy) > 0.85 ? c.lit : nearLight;
             context.fillRect(x, wy, step, 4);
           }
         },

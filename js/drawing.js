@@ -402,7 +402,7 @@ import {
 } from "./countryside-props.js";
 import { WEATHER_DEFAULTS, resolveWeather, windSign } from "./weather.js";
 import { CLOUD_CELL, cloudSky, drawCloudGlow } from "./clouds.js";
-import { dayBlend, normalizeHour } from "./time-of-day.js";
+import { dayBlend, isNight, normalizeHour } from "./time-of-day.js";
 import {
   CORGI_BOUNDS,
   CORGI_RANGE,
@@ -1133,6 +1133,7 @@ function backdropColors(trail, time) {
     // City windows: glass by day, and lit at evening and night.
     window: theme.window ? grade(theme.window, 0.1) : null,
     lit: theme.window && time.glow ? "#ffeaa8" : null,
+    night: theme.window && isNight(trail.timeOfDay),
   };
 }
 
