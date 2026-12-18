@@ -1,5 +1,6 @@
 // The editor's canvas and the shared drawing helpers bound to it.
-import { createDrawingTools, createGameArt } from "../drawing.js";
+import { createDrawingTools } from "../drawing-tools.js";
+import { createGameArt } from "../drawing.js";
 import { createTerrainRenderer } from "../terrain-render.js";
 
 export const $ = (id) => document.getElementById(id);

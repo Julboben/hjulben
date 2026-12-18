@@ -62,7 +62,8 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── audio.js        # Procedural Web Audio effects
 │   ├── music.js        # Procedural chiptune music, a mood per world and a tune per trail
 │   ├── config.js       # Shared constants and math helpers
-│   ├── drawing.js      # Shared canvas primitives and reusable game-art renderers
+│   ├── drawing-tools.js # Canvas primitives, pixel lettering and colour helpers
+│   ├── drawing.js      # Reusable game art, scenery and prop placement
 │   ├── backdrop-layers.js # Distant landscape silhouettes and scenery for each backdrop
 │   ├── trails.js       # Terrain materials and generated-catalog loader
 │   ├── storage.js      # Preferences, progression, and best times

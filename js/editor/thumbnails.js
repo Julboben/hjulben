@@ -1,6 +1,7 @@
 // Small pictures of each prop and material for the pickers, drawn with the
 // game's own art and terrain renderer.
-import { ART_PIXEL, createGameArt } from "../drawing.js";
+import { ART_PIXEL } from "../drawing-tools.js";
+import { createGameArt } from "../drawing.js";
 import { createTerrainRenderer } from "../terrain-render.js";
 import { createBlankTrail } from "../trail-schema.js";
 

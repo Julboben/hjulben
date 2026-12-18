@@ -15,7 +15,7 @@
 //
 // The light switch by the door is a real one: the customizer lays a button
 // over it (see LIGHT_SWITCH) that turns the lights off, to show the bike's.
-import { ART_PIXEL } from './drawing.js';
+import { ART_PIXEL } from './drawing-tools.js';
 import { CORGI_HEART, drawCorgi } from './corgi-props.js';
 
 const COLORS = {

@@ -5,12 +5,10 @@
 import { RADIUS, TAU, clamp, lerp } from "./config.js";
 import { bodyPose, riderMotion } from "./bike-lamps.js";
 import { createRiderFlex, riderFlexAirborne, stepRiderFlex } from "./rider-flex.js";
+import { ART_PIXEL, createCanvas, createDrawingTools } from "./drawing-tools.js";
 import {
-  ART_PIXEL,
   birdFlight,
-  createCanvas,
   duckFlight,
-  createDrawingTools,
   createGameArt,
   fogAmount,
   fogColor,

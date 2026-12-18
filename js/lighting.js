@@ -4,11 +4,10 @@
 // bike's headlight and tail light). Lights add to the ambient
 // light, only reach the skin of the rock, and saturate in daylight, so by day
 // open ground looks just as it is drawn while caves stay dark.
+import { ART_PIXEL, createCanvas } from "./drawing-tools.js";
 import {
-  ART_PIXEL,
   bikeLampPoints,
   craneLightOn,
-  createCanvas,
   lanternFlicker,
   mushroomPulse,
   propPoint,

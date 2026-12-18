@@ -1,5 +1,5 @@
 import { clamp } from "./config.js";
-import { ART_PIXEL } from "./drawing.js";
+import { ART_PIXEL } from "./drawing-tools.js";
 import { WEATHER_COLUMN, weatherGroundAt } from "./weather-fall.js";
 import { rainSlant, snowDrift, windSign } from "./weather.js";
 
