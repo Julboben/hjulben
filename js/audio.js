@@ -87,6 +87,13 @@ const FREEWHEEL_TEETH = 18;
 /** Seconds a bike picked in the Garage revs for, from the blip to idling out. */
 const REV_PREVIEW_SECONDS = 1.3;
 
+function whiteNoise(context, seconds) {
+  const buffer = context.createBuffer(1, context.sampleRate * seconds, context.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  return buffer;
+}
+
 /**
  * A periodic wave whose one cycle is `shape(t)` for t from 0 to 1, made of
  * its first `harmonics` partials.
@@ -193,9 +200,7 @@ export function createAudio(getSnapshot) {
     master.gain.value = masterLevel();
     master.connect(compressor); compressor.connect(context.destination);
 
-    const noiseBuffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
-    const noiseData = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < noiseData.length; i++) noiseData[i] = Math.random() * 2 - 1;
+    const noiseBuffer = whiteNoise(context, 1);
 
     // Engine: a single cylinder. Each firing is an exhaust pulse, lightly
     // saturated, shaped by a resonant pipe and a muffler and roughened by
@@ -237,9 +242,7 @@ export function createAudio(getSnapshot) {
 
     // No two firings are quite alike: slow random drift in timing and
     // strength, strongest at idle where the engine lopes.
-    const driftBuffer = context.createBuffer(1, context.sampleRate * 5, context.sampleRate);
-    const driftData = driftBuffer.getChannelData(0);
-    for (let i = 0; i < driftData.length; i++) driftData[i] = Math.random() * 2 - 1;
+    const driftBuffer = whiteNoise(context, 5);
     const drift = context.createBufferSource();
     drift.buffer = driftBuffer; drift.loop = true;
     const pitchDriftFilter = context.createBiquadFilter();
@@ -359,7 +362,8 @@ export function createAudio(getSnapshot) {
       let smooth = 0;
       for (let index = 0; index < echoLength; index++) {
         smooth = smooth * .85 + (Math.random() * 2 - 1) * .15;
-        data[index] = smooth * (1 - index / echoLength) ** 3;
+        const fade = 1 - index / echoLength;
+        data[index] = smooth * (fade * fade * fade);
       }
     }
     echo.buffer = impulse;
