@@ -1,0 +1,7213 @@
+{
+  "name": "The Great Pyramids",
+  "finish": {
+    "x": 6900,
+    "y": -666
+  },
+  "description": "The Desert finale: from the Nile up to the plateau at Giza and on to the top of the Great Pyramid. 13 apples, in order from west to east, with one side trip.\n\n1. The valley temple: hop onto the fallen granite pillar in the hall.\n2. The causeway climbs to the plateau. Jump its two broken gaps; a broken slab kicks you over the second. Sand has blown into both, so a miss rides out.\n3. The Sphinx: drop into its enclosure, ride up its paws past the stele and up its chest, and the chest throws you up for the apple over its back. Roll off its rump.\n4. The great mastaba: ease off before the open trench, or you hit the wall over the doorway. Ride down into the painted chapel, hop the offering table and climb the ramp, which carries on as a drift onto the small mastaba's roof.\n5. The queens' pyramids: three cased pyramids to ride over, steeper and taller each time. Their peaks throw you; land on the far face.\n6. The Great Pyramid: up the drift on its west face to the entrance. Too slow and you drop into the descending passage, down to the unfinished chamber under the pyramid. Get its apple, turn and ride back up and out, down the drift, and turn for a run-up to jump the hole. The Grand Gallery climbs to the Great Step, the portcullis and the King's Chamber, where the lid leans on the sarcophagus as a ramp.\n7. The robbers' tunnel dips and comes out through a hole high on the east face. Land on the drift, turn, and use it as a run-up: jump back over the hole and climb the casing to the capstone. The flower floats over the top.\n\nMisses cost time: every pit and gap has a way out, and a stall on the casing rolls back into the robbers' hole. The Nile behind the start is deep. The nisse is in the pit at the end of the dark passage past the unfinished chamber.",
+  "start": {
+    "x": 0,
+    "y": 408,
+    "facing": 1
+  },
+  "terrainBlocks": [
+    {
+      "id": "temple",
+      "material": "stone",
+      "layer": "back",
+      "group": "Valley temple",
+      "outer": {
+        "id": "b7",
+        "nodes": [
+          {
+            "id": "n8",
+            "x": 276,
+            "y": 236,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9",
+            "x": 784,
+            "y": 236,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "na",
+            "x": 784,
+            "y": 430,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nb",
+            "x": 276,
+            "y": 430,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [
+        {
+          "id": "bc",
+          "nodes": [
+            {
+              "id": "ng",
+              "x": 300,
+              "y": 420,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "nf",
+              "x": 760,
+              "y": 420,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "ne",
+              "x": 760,
+              "y": 300,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "nd",
+              "x": 300,
+              "y": 300,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "temple-hall",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Valley temple",
+      "outer": {
+        "id": "bh",
+        "nodes": [
+          {
+            "id": "ni",
+            "x": 300,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nj",
+            "x": 760,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nk",
+            "x": 760,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nl",
+            "x": 300,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "temple-pillar",
+      "material": "stone",
+      "layer": "back",
+      "group": "Valley temple",
+      "outer": {
+        "id": "bm",
+        "nodes": [
+          {
+            "id": "nn",
+            "x": 347,
+            "y": 304,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "no",
+            "x": 373,
+            "y": 304,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "np",
+            "x": 373,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nq",
+            "x": 347,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "temple-pillar-2",
+      "material": "stone",
+      "layer": "back",
+      "group": "Valley temple",
+      "outer": {
+        "id": "br",
+        "nodes": [
+          {
+            "id": "ns",
+            "x": 447,
+            "y": 304,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nt",
+            "x": 473,
+            "y": 304,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nu",
+            "x": 473,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nv",
+            "x": 447,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "temple-pillar-3",
+      "material": "stone",
+      "layer": "back",
+      "group": "Valley temple",
+      "outer": {
+        "id": "bw",
+        "nodes": [
+          {
+            "id": "nx",
+            "x": 627,
+            "y": 304,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ny",
+            "x": 653,
+            "y": 304,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nz",
+            "x": 653,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n10",
+            "x": 627,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "temple-pillar-4",
+      "material": "stone",
+      "layer": "back",
+      "group": "Valley temple",
+      "outer": {
+        "id": "b11",
+        "nodes": [
+          {
+            "id": "n12",
+            "x": 727,
+            "y": 304,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n13",
+            "x": 753,
+            "y": 304,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n14",
+            "x": 753,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n15",
+            "x": 727,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "temple-architrave",
+      "material": "stone",
+      "layer": "back",
+      "group": "Valley temple",
+      "outer": {
+        "id": "b16",
+        "nodes": [
+          {
+            "id": "n17",
+            "x": 300,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n18",
+            "x": 760,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n19",
+            "x": 760,
+            "y": 314,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n1a",
+            "x": 300,
+            "y": 314,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "king-throne",
+      "material": "stone",
+      "layer": "back",
+      "group": "Valley temple",
+      "outer": {
+        "id": "b1b",
+        "nodes": [
+          {
+            "id": "n1c",
+            "x": 540,
+            "y": 366,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n1d",
+            "x": 580,
+            "y": 366,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n1e",
+            "x": 580,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n1f",
+            "x": 540,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "king-body",
+      "material": "dirt",
+      "layer": "back",
+      "group": "Valley temple",
+      "outer": {
+        "id": "b1g",
+        "nodes": [
+          {
+            "id": "n1h",
+            "x": 548,
+            "y": 366,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n1i",
+            "x": 548,
+            "y": 334,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n1j",
+            "x": 556,
+            "y": 326,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n1k",
+            "x": 568,
+            "y": 326,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n1l",
+            "x": 572,
+            "y": 340,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n1m",
+            "x": 580,
+            "y": 344,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n1n",
+            "x": 580,
+            "y": 366,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "king-headcloth",
+      "material": "glazed",
+      "layer": "back",
+      "group": "Valley temple",
+      "outer": {
+        "id": "b1o",
+        "nodes": [
+          {
+            "id": "n1p",
+            "x": 550,
+            "y": 330,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n1q",
+            "x": 552,
+            "y": 316,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n1r",
+            "x": 566,
+            "y": 314,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n1s",
+            "x": 572,
+            "y": 330,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "sphinx-shadow",
+      "material": "dirt",
+      "layer": "back",
+      "group": "Sphinx",
+      "outer": {
+        "id": "b1t",
+        "nodes": [
+          {
+            "id": "n1u",
+            "x": 2112,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n1v",
+            "x": 2810,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n1w",
+            "x": 2810,
+            "y": 380,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n1x",
+            "x": 2112,
+            "y": 380,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nemes",
+      "material": "sandstone",
+      "layer": "back",
+      "group": "Sphinx",
+      "outer": {
+        "id": "b1y",
+        "nodes": [
+          {
+            "id": "n1z",
+            "x": 2478,
+            "y": 290.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n20",
+            "x": 2469,
+            "y": 218.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n21",
+            "x": 2476.5,
+            "y": 172,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n22",
+            "x": 2505,
+            "y": 149.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n23",
+            "x": 2539.5,
+            "y": 155.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n24",
+            "x": 2560.5,
+            "y": 179.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n25",
+            "x": 2574,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n26",
+            "x": 2550,
+            "y": 269.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nemes-stripe",
+      "material": "glazed",
+      "layer": "back",
+      "group": "Sphinx",
+      "outer": {
+        "id": "b27",
+        "nodes": [
+          {
+            "id": "n28",
+            "x": 2494.5,
+            "y": 156.2,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n29",
+            "x": 2499,
+            "y": 156.2,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n2a",
+            "x": 2501.3,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n2b",
+            "x": 2496.8,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nemes-stripe-2",
+      "material": "glazed",
+      "layer": "back",
+      "group": "Sphinx",
+      "outer": {
+        "id": "b2c",
+        "nodes": [
+          {
+            "id": "n2d",
+            "x": 2506.5,
+            "y": 154.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n2e",
+            "x": 2511,
+            "y": 154.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n2f",
+            "x": 2514.7,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n2g",
+            "x": 2510.2,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nemes-stripe-3",
+      "material": "glazed",
+      "layer": "back",
+      "group": "Sphinx",
+      "outer": {
+        "id": "b2h",
+        "nodes": [
+          {
+            "id": "n2i",
+            "x": 2518.5,
+            "y": 159.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n2j",
+            "x": 2523,
+            "y": 159.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n2k",
+            "x": 2528.1,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n2l",
+            "x": 2523.6,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nemes-stripe-4",
+      "material": "glazed",
+      "layer": "back",
+      "group": "Sphinx",
+      "outer": {
+        "id": "b2m",
+        "nodes": [
+          {
+            "id": "n2n",
+            "x": 2530.5,
+            "y": 170.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n2o",
+            "x": 2535,
+            "y": 170.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n2p",
+            "x": 2541.6,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n2q",
+            "x": 2537.1,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nemes-stripe-5",
+      "material": "glazed",
+      "layer": "back",
+      "group": "Sphinx",
+      "outer": {
+        "id": "b2r",
+        "nodes": [
+          {
+            "id": "n2s",
+            "x": 2542.5,
+            "y": 187.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n2t",
+            "x": 2547,
+            "y": 187.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n2u",
+            "x": 2555,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n2v",
+            "x": 2550.5,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nemes-stripe-6",
+      "material": "glazed",
+      "layer": "back",
+      "group": "Sphinx",
+      "outer": {
+        "id": "b2w",
+        "nodes": [
+          {
+            "id": "n2x",
+            "x": 2554.5,
+            "y": 209.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n2y",
+            "x": 2559,
+            "y": 209.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n2z",
+            "x": 2568.5,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n30",
+            "x": 2564,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nemes-stripe-7",
+      "material": "glazed",
+      "layer": "back",
+      "group": "Sphinx",
+      "outer": {
+        "id": "b31",
+        "nodes": [
+          {
+            "id": "n32",
+            "x": 2566.5,
+            "y": 238,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n33",
+            "x": 2571,
+            "y": 238,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n34",
+            "x": 2581.9,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n35",
+            "x": 2577.4,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "nemes-band",
+      "material": "glazed",
+      "layer": "back",
+      "group": "Sphinx",
+      "outer": {
+        "id": "b36",
+        "nodes": [
+          {
+            "id": "n37",
+            "x": 2473.5,
+            "y": 185.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n38",
+            "x": 2497.5,
+            "y": 161.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n39",
+            "x": 2502,
+            "y": 167.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n3a",
+            "x": 2479.5,
+            "y": 191.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "sphinx-face",
+      "material": "sand",
+      "layer": "back",
+      "group": "Sphinx",
+      "outer": {
+        "id": "b3b",
+        "nodes": [
+          {
+            "id": "n3l",
+            "x": 2485.5,
+            "y": 178,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n3k",
+            "x": 2500.5,
+            "y": 193,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n3j",
+            "x": 2491.5,
+            "y": 241,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n3i",
+            "x": 2467.5,
+            "y": 236.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n3h",
+            "x": 2460,
+            "y": 224.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n3g",
+            "x": 2463,
+            "y": 220,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n3f",
+            "x": 2460.8,
+            "y": 211,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n3e",
+            "x": 2466.8,
+            "y": 206.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n3d",
+            "x": 2466,
+            "y": 197.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n3c",
+            "x": 2476.5,
+            "y": 182.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "sphinx-eye",
+      "material": "dirt",
+      "layer": "back",
+      "group": "Sphinx",
+      "outer": {
+        "id": "b3m",
+        "nodes": [
+          {
+            "id": "n3n",
+            "x": 2469,
+            "y": 199,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n3o",
+            "x": 2476.5,
+            "y": 199,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n3p",
+            "x": 2476.5,
+            "y": 203.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n3q",
+            "x": 2469,
+            "y": 203.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "sphinx-ear",
+      "material": "sandstone",
+      "layer": "back",
+      "group": "Sphinx",
+      "outer": {
+        "id": "b3r",
+        "nodes": [
+          {
+            "id": "n3s",
+            "x": 2493,
+            "y": 199,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n3t",
+            "x": 2499,
+            "y": 196,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n3u",
+            "x": 2500.5,
+            "y": 214,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n3v",
+            "x": 2494.5,
+            "y": 215.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "dream-stele",
+      "material": "stone",
+      "layer": "back",
+      "group": "Sphinx",
+      "outer": {
+        "id": "b3w",
+        "nodes": [
+          {
+            "id": "n3x",
+            "x": 2300,
+            "y": 362,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n3y",
+            "x": 2300,
+            "y": 312,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n3z",
+            "x": 2316,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n40",
+            "x": 2332,
+            "y": 312,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n41",
+            "x": 2332,
+            "y": 362,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "dream-stele-relief",
+      "material": "dirt",
+      "layer": "back",
+      "group": "Sphinx",
+      "outer": {
+        "id": "b42",
+        "nodes": [
+          {
+            "id": "n43",
+            "x": 2306,
+            "y": 318,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n44",
+            "x": 2326,
+            "y": 318,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n45",
+            "x": 2326,
+            "y": 352,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n46",
+            "x": 2306,
+            "y": 352,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "trench-wall",
+      "material": "dirt",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b47",
+        "nodes": [
+          {
+            "id": "n48",
+            "x": 3190,
+            "y": 306,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n49",
+            "x": 3480,
+            "y": 306,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n4a",
+            "x": 3480,
+            "y": 470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n4b",
+            "x": 3190,
+            "y": 470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "tomb-wall",
+      "material": "sandstone",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b4c",
+        "nodes": [
+          {
+            "id": "n4d",
+            "x": 3480,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n4e",
+            "x": 3850,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n4f",
+            "x": 3850,
+            "y": 470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n4g",
+            "x": 3480,
+            "y": 470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "ramp-wall",
+      "material": "dirt",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b4h",
+        "nodes": [
+          {
+            "id": "n4i",
+            "x": 3840,
+            "y": 306,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n4j",
+            "x": 4010,
+            "y": 306,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n4k",
+            "x": 4010,
+            "y": 470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n4l",
+            "x": 3840,
+            "y": 470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "tomb-sky",
+      "material": "glazed",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b4m",
+        "nodes": [
+          {
+            "id": "n4n",
+            "x": 3580,
+            "y": 360,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n4o",
+            "x": 3760,
+            "y": 360,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n4p",
+            "x": 3760,
+            "y": 386,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n4q",
+            "x": 3580,
+            "y": 386,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "star",
+      "material": "sandstone",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b4r",
+        "nodes": [
+          {
+            "id": "n4s",
+            "x": 3592,
+            "y": 369,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n4t",
+            "x": 3595,
+            "y": 366,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n4u",
+            "x": 3598,
+            "y": 369,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n4v",
+            "x": 3595,
+            "y": 372,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "star-2",
+      "material": "sandstone",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b4w",
+        "nodes": [
+          {
+            "id": "n4x",
+            "x": 3614,
+            "y": 373,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n4y",
+            "x": 3617,
+            "y": 370,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n4z",
+            "x": 3620,
+            "y": 373,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n50",
+            "x": 3617,
+            "y": 376,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "star-3",
+      "material": "sandstone",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b51",
+        "nodes": [
+          {
+            "id": "n52",
+            "x": 3636,
+            "y": 377,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n53",
+            "x": 3639,
+            "y": 374,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n54",
+            "x": 3642,
+            "y": 377,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n55",
+            "x": 3639,
+            "y": 380,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "star-4",
+      "material": "sandstone",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b56",
+        "nodes": [
+          {
+            "id": "n57",
+            "x": 3658,
+            "y": 369,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n58",
+            "x": 3661,
+            "y": 366,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n59",
+            "x": 3664,
+            "y": 369,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n5a",
+            "x": 3661,
+            "y": 372,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "star-5",
+      "material": "sandstone",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b5b",
+        "nodes": [
+          {
+            "id": "n5c",
+            "x": 3680,
+            "y": 373,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n5d",
+            "x": 3683,
+            "y": 370,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n5e",
+            "x": 3686,
+            "y": 373,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n5f",
+            "x": 3683,
+            "y": 376,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "star-6",
+      "material": "sandstone",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b5g",
+        "nodes": [
+          {
+            "id": "n5h",
+            "x": 3702,
+            "y": 377,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n5i",
+            "x": 3705,
+            "y": 374,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n5j",
+            "x": 3708,
+            "y": 377,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n5k",
+            "x": 3705,
+            "y": 380,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "star-7",
+      "material": "sandstone",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b5l",
+        "nodes": [
+          {
+            "id": "n5m",
+            "x": 3724,
+            "y": 369,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n5n",
+            "x": 3727,
+            "y": 366,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n5o",
+            "x": 3730,
+            "y": 369,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n5p",
+            "x": 3727,
+            "y": 372,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "star-8",
+      "material": "sandstone",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b5q",
+        "nodes": [
+          {
+            "id": "n5r",
+            "x": 3746,
+            "y": 373,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n5s",
+            "x": 3749,
+            "y": 370,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n5t",
+            "x": 3752,
+            "y": 373,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n5u",
+            "x": 3749,
+            "y": 376,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "tomb-frieze",
+      "material": "glazed",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b5v",
+        "nodes": [
+          {
+            "id": "n5w",
+            "x": 3520,
+            "y": 394,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n5x",
+            "x": 3750,
+            "y": 394,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n5y",
+            "x": 3750,
+            "y": 400,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n5z",
+            "x": 3520,
+            "y": 400,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "glyph-eye",
+      "material": "brick",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b60",
+        "nodes": [
+          {
+            "id": "n61",
+            "x": 3530,
+            "y": 414,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n62",
+            "x": 3540,
+            "y": 408,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n63",
+            "x": 3552,
+            "y": 414,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n64",
+            "x": 3540,
+            "y": 419,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "glyph-eye-tail",
+      "material": "brick",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b65",
+        "nodes": [
+          {
+            "id": "n66",
+            "x": 3538,
+            "y": 419,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n67",
+            "x": 3542,
+            "y": 419,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n68",
+            "x": 3536,
+            "y": 432,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n69",
+            "x": 3533,
+            "y": 432,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "glyph-ankh",
+      "material": "glazed",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b6a",
+        "nodes": [
+          {
+            "id": "n6b",
+            "x": 3574,
+            "y": 406,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6c",
+            "x": 3584,
+            "y": 406,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6d",
+            "x": 3586,
+            "y": 416,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6e",
+            "x": 3581,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6f",
+            "x": 3592,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6g",
+            "x": 3592,
+            "y": 424,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6h",
+            "x": 3581,
+            "y": 424,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6i",
+            "x": 3581,
+            "y": 436,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6j",
+            "x": 3577,
+            "y": 436,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6k",
+            "x": 3577,
+            "y": 424,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6l",
+            "x": 3566,
+            "y": 424,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6m",
+            "x": 3566,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6n",
+            "x": 3577,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6o",
+            "x": 3572,
+            "y": 416,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [
+        {
+          "id": "b6p",
+          "nodes": [
+            {
+              "id": "n6t",
+              "x": 3576,
+              "y": 416,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "n6s",
+              "x": 3582,
+              "y": 416,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "n6r",
+              "x": 3582,
+              "y": 409,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "n6q",
+              "x": 3576,
+              "y": 409,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "glyph-bird",
+      "material": "dirt",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b6u",
+        "nodes": [
+          {
+            "id": "n6v",
+            "x": 3610,
+            "y": 418,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6w",
+            "x": 3616,
+            "y": 408,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6x",
+            "x": 3622,
+            "y": 410,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6y",
+            "x": 3620,
+            "y": 416,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6z",
+            "x": 3632,
+            "y": 422,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n70",
+            "x": 3634,
+            "y": 428,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n71",
+            "x": 3620,
+            "y": 428,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n72",
+            "x": 3618,
+            "y": 436,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n73",
+            "x": 3616,
+            "y": 428,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "glyph-reed",
+      "material": "copper",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b74",
+        "nodes": [
+          {
+            "id": "n75",
+            "x": 3650,
+            "y": 436,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n76",
+            "x": 3652,
+            "y": 410,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n77",
+            "x": 3656,
+            "y": 406,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n78",
+            "x": 3654,
+            "y": 436,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "glyph-reed-2",
+      "material": "copper",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b79",
+        "nodes": [
+          {
+            "id": "n7a",
+            "x": 3658,
+            "y": 436,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n7b",
+            "x": 3660,
+            "y": 410,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n7c",
+            "x": 3664,
+            "y": 406,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n7d",
+            "x": 3662,
+            "y": 436,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "glyph-reed-3",
+      "material": "copper",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b7e",
+        "nodes": [
+          {
+            "id": "n7f",
+            "x": 3666,
+            "y": 436,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n7g",
+            "x": 3668,
+            "y": 410,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n7h",
+            "x": 3672,
+            "y": 406,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n7i",
+            "x": 3670,
+            "y": 436,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "glyph-sun",
+      "material": "brick",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b7j",
+        "nodes": [
+          {
+            "id": "n7k",
+            "x": 3701,
+            "y": 408,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n7l",
+            "x": 3710,
+            "y": 417,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n7m",
+            "x": 3701,
+            "y": 426,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n7n",
+            "x": 3692,
+            "y": 417,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "glyph-sun-base",
+      "material": "dirt",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b7o",
+        "nodes": [
+          {
+            "id": "n7p",
+            "x": 3690,
+            "y": 430,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n7q",
+            "x": 3712,
+            "y": 430,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n7r",
+            "x": 3712,
+            "y": 434,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n7s",
+            "x": 3690,
+            "y": 434,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "figure-wig",
+      "material": "glazed",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b7t",
+        "nodes": [
+          {
+            "id": "n7u",
+            "x": 3608,
+            "y": 444,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n7v",
+            "x": 3624,
+            "y": 444,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n7w",
+            "x": 3624,
+            "y": 452,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n7x",
+            "x": 3618,
+            "y": 464,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n7y",
+            "x": 3608,
+            "y": 464,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "figure-face",
+      "material": "brick",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b7z",
+        "nodes": [
+          {
+            "id": "n80",
+            "x": 3618,
+            "y": 448,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n81",
+            "x": 3626,
+            "y": 448,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n82",
+            "x": 3626,
+            "y": 458,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n83",
+            "x": 3618,
+            "y": 458,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "figure-body",
+      "material": "brick",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b84",
+        "nodes": [
+          {
+            "id": "n85",
+            "x": 3608,
+            "y": 464,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n86",
+            "x": 3624,
+            "y": 464,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n87",
+            "x": 3626,
+            "y": 468,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n88",
+            "x": 3622,
+            "y": 470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n89",
+            "x": 3610,
+            "y": 470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "figure-wig-2",
+      "material": "glazed",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b8a",
+        "nodes": [
+          {
+            "id": "n8b",
+            "x": 3732,
+            "y": 444,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n8c",
+            "x": 3748,
+            "y": 444,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n8d",
+            "x": 3748,
+            "y": 452,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n8e",
+            "x": 3742,
+            "y": 464,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n8f",
+            "x": 3732,
+            "y": 464,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "figure-face-2",
+      "material": "brick",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b8g",
+        "nodes": [
+          {
+            "id": "n8h",
+            "x": 3742,
+            "y": 448,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n8i",
+            "x": 3750,
+            "y": 448,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n8j",
+            "x": 3750,
+            "y": 458,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n8k",
+            "x": 3742,
+            "y": 458,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "figure-body-2",
+      "material": "brick",
+      "layer": "back",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "b8l",
+        "nodes": [
+          {
+            "id": "n8m",
+            "x": 3732,
+            "y": 464,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n8n",
+            "x": 3748,
+            "y": 464,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n8o",
+            "x": 3750,
+            "y": 468,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n8p",
+            "x": 3746,
+            "y": 470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n8q",
+            "x": 3734,
+            "y": 470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "pyramid-inside",
+      "material": "sandstone",
+      "layer": "back",
+      "group": "Great Pyramid",
+      "outer": {
+        "id": "b8r",
+        "nodes": [
+          {
+            "id": "n8s",
+            "x": 5900,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n8t",
+            "x": 5900,
+            "y": 264,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n8u",
+            "x": 5940,
+            "y": 264,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n8v",
+            "x": 5940,
+            "y": 228,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n8w",
+            "x": 5980,
+            "y": 228,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n8x",
+            "x": 5980,
+            "y": 192,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n8y",
+            "x": 6020,
+            "y": 192,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n8z",
+            "x": 6020,
+            "y": 156,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n90",
+            "x": 6060,
+            "y": 156,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n91",
+            "x": 6060,
+            "y": 120,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n92",
+            "x": 6100,
+            "y": 120,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n93",
+            "x": 6100,
+            "y": 84,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n94",
+            "x": 6140,
+            "y": 84,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n95",
+            "x": 6140,
+            "y": 48,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n96",
+            "x": 6180,
+            "y": 48,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n97",
+            "x": 6180,
+            "y": 12,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n98",
+            "x": 6220,
+            "y": 12,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n99",
+            "x": 6220,
+            "y": -24,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9a",
+            "x": 6260,
+            "y": -24,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9b",
+            "x": 6260,
+            "y": -60,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9c",
+            "x": 6300,
+            "y": -60,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9d",
+            "x": 6300,
+            "y": -96,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9e",
+            "x": 6340,
+            "y": -96,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9f",
+            "x": 6340,
+            "y": -132,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9g",
+            "x": 6380,
+            "y": -132,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9h",
+            "x": 6900,
+            "y": -600,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9i",
+            "x": 7900,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "gallery-bench",
+      "material": "stone",
+      "layer": "back",
+      "group": "Great Pyramid",
+      "outer": {
+        "id": "b9j",
+        "nodes": [
+          {
+            "id": "n9k",
+            "x": 6330,
+            "y": 124,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9l",
+            "x": 6700,
+            "y": -56,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9m",
+            "x": 6700,
+            "y": -40,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9n",
+            "x": 6330,
+            "y": 140,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "kings-chamber",
+      "material": "stone",
+      "layer": "back",
+      "group": "King's Chamber",
+      "outer": {
+        "id": "b9o",
+        "nodes": [
+          {
+            "id": "n9p",
+            "x": 6700,
+            "y": -228,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9q",
+            "x": 7060,
+            "y": -228,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9r",
+            "x": 7060,
+            "y": -52,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9s",
+            "x": 6700,
+            "y": -52,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "robbers-tunnel",
+      "material": "dirt",
+      "layer": "back",
+      "group": "Great Pyramid",
+      "outer": {
+        "id": "b9t",
+        "nodes": [
+          {
+            "id": "n9u",
+            "x": 7050,
+            "y": -160,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9v",
+            "x": 7320,
+            "y": 30,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9w",
+            "x": 7400,
+            "y": 30,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9x",
+            "x": 7480,
+            "y": -30,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9y",
+            "x": 7590,
+            "y": -40,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n9z",
+            "x": 7428,
+            "y": 128,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "na0",
+            "x": 7300,
+            "y": 128,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "na1",
+            "x": 7050,
+            "y": -52,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "underground",
+      "material": "dirt",
+      "layer": "back",
+      "group": "Great Pyramid",
+      "outer": {
+        "id": "ba2",
+        "nodes": [
+          {
+            "id": "na3",
+            "x": 6410.8,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "na4",
+            "x": 7360,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "na5",
+            "x": 7360,
+            "y": 590,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "na6",
+            "x": 6667.2,
+            "y": 590,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "second-pyramid",
+      "material": "sandstone",
+      "layer": "back",
+      "group": "Second pyramid",
+      "outer": {
+        "id": "ba7",
+        "nodes": [
+          {
+            "id": "na8",
+            "x": 9000,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "na9",
+            "x": 9800,
+            "y": -360,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "naa",
+            "x": 10600,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "second-pyramid-casing",
+      "material": "sand",
+      "layer": "back",
+      "group": "Second pyramid",
+      "outer": {
+        "id": "bab",
+        "nodes": [
+          {
+            "id": "nac",
+            "x": 9640,
+            "y": -228,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nad",
+            "x": 9800,
+            "y": -360,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nae",
+            "x": 9960,
+            "y": -228,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "ground",
+      "material": "sand",
+      "group": "Ground",
+      "outer": {
+        "id": "baf",
+        "nodes": [
+          {
+            "id": "nag",
+            "x": -2700,
+            "y": 150,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nah",
+            "x": -2300,
+            "y": 205,
+            "mode": "smooth",
+            "in": [
+              -2420,
+              200
+            ],
+            "out": [
+              -2180,
+              210
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nai",
+            "x": -1700,
+            "y": 372,
+            "mode": "smooth",
+            "in": [
+              -1820,
+              350
+            ],
+            "out": [
+              -1580,
+              394
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "naj",
+            "x": -1240,
+            "y": 412,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nak",
+            "x": -1180,
+            "y": 440,
+            "mode": "smooth",
+            "in": [
+              -1196,
+              426
+            ],
+            "out": [
+              -1164,
+              520
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nal",
+            "x": -1080,
+            "y": 590,
+            "mode": "smooth",
+            "in": [
+              -1140,
+              590
+            ],
+            "out": [
+              -1000,
+              590
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nam",
+            "x": -460,
+            "y": 590,
+            "mode": "smooth",
+            "in": [
+              -540,
+              590
+            ],
+            "out": [
+              -390,
+              590
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nan",
+            "x": -372,
+            "y": 470,
+            "mode": "smooth",
+            "in": [
+              -378,
+              520
+            ],
+            "out": [
+              -366,
+              440
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nao",
+            "x": -336,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nap",
+            "x": 1650,
+            "y": 420,
+            "mode": "smooth",
+            "in": [
+              1600,
+              420
+            ],
+            "out": [
+              1730,
+              420
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "naq",
+            "x": 1950,
+            "y": 300,
+            "mode": "smooth",
+            "in": [
+              1860,
+              300
+            ],
+            "out": [
+              1980,
+              300
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nar",
+            "x": 2100,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nas",
+            "x": 2106,
+            "y": 342,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nat",
+            "x": 2112,
+            "y": 380,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nau",
+            "x": 2790,
+            "y": 380,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nav",
+            "x": 2810,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "naw",
+            "x": 3180,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nax",
+            "x": 3520,
+            "y": 470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nay",
+            "x": 3780,
+            "y": 470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "naz",
+            "x": 4020,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nb0",
+            "x": 6430.8,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nb1",
+            "x": 6687.2,
+            "y": 500,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nb2",
+            "x": 6760,
+            "y": 494,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nb3",
+            "x": 6810,
+            "y": 500,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nb4",
+            "x": 6870,
+            "y": 486,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nb5",
+            "x": 6920,
+            "y": 500,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nb6",
+            "x": 6990,
+            "y": 492,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nb7",
+            "x": 7060,
+            "y": 500,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nb8",
+            "x": 7200,
+            "y": 500,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nb9",
+            "x": 7300,
+            "y": 580,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nba",
+            "x": 7350,
+            "y": 580,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nbb",
+            "x": 7356,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nbc",
+            "x": 9400,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nbd",
+            "x": 9430,
+            "y": 230,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nbe",
+            "x": 9418,
+            "y": 190,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nbf",
+            "x": 9470,
+            "y": 140,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nbg",
+            "x": 9620,
+            "y": 80,
+            "mode": "smooth",
+            "in": [
+              9560,
+              96
+            ],
+            "out": [
+              9700,
+              64
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nbh",
+            "x": 10200,
+            "y": 10,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nbi",
+            "x": 10600,
+            "y": -20,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nbj",
+            "x": 10600,
+            "y": 900,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nbk",
+            "x": -2700,
+            "y": 900,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "bedrock",
+      "material": "dirt",
+      "group": "Ground",
+      "outer": {
+        "id": "bbl",
+        "nodes": [
+          {
+            "id": "nbm",
+            "x": -2700,
+            "y": 174,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nbn",
+            "x": -2300,
+            "y": 229,
+            "mode": "smooth",
+            "in": [
+              -2420,
+              224
+            ],
+            "out": [
+              -2180,
+              234
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nbo",
+            "x": -1700,
+            "y": 396,
+            "mode": "smooth",
+            "in": [
+              -1820,
+              374
+            ],
+            "out": [
+              -1580,
+              418
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nbp",
+            "x": -1240,
+            "y": 436,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nbq",
+            "x": -1180,
+            "y": 464,
+            "mode": "smooth",
+            "in": [
+              -1196,
+              450
+            ],
+            "out": [
+              -1164,
+              544
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nbr",
+            "x": -1080,
+            "y": 614,
+            "mode": "smooth",
+            "in": [
+              -1140,
+              614
+            ],
+            "out": [
+              -1000,
+              614
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nbs",
+            "x": -460,
+            "y": 614,
+            "mode": "smooth",
+            "in": [
+              -540,
+              614
+            ],
+            "out": [
+              -390,
+              614
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nbt",
+            "x": -372,
+            "y": 494,
+            "mode": "smooth",
+            "in": [
+              -378,
+              544
+            ],
+            "out": [
+              -366,
+              464
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nbu",
+            "x": -336,
+            "y": 444,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nbv",
+            "x": 1650,
+            "y": 444,
+            "mode": "smooth",
+            "in": [
+              1600,
+              444
+            ],
+            "out": [
+              1730,
+              444
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nbw",
+            "x": 1950,
+            "y": 324,
+            "mode": "smooth",
+            "in": [
+              1860,
+              324
+            ],
+            "out": [
+              1980,
+              324
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nbx",
+            "x": 2100,
+            "y": 324,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nby",
+            "x": 2106,
+            "y": 366,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nbz",
+            "x": 2112,
+            "y": 404,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nc0",
+            "x": 2790,
+            "y": 404,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nc1",
+            "x": 2810,
+            "y": 324,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nc2",
+            "x": 3180,
+            "y": 324,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nc3",
+            "x": 3520,
+            "y": 494,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nc4",
+            "x": 3780,
+            "y": 494,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nc5",
+            "x": 4020,
+            "y": 324,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nc6",
+            "x": 6430.8,
+            "y": 324,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nc7",
+            "x": 6687.2,
+            "y": 524,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nc8",
+            "x": 6760,
+            "y": 518,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nc9",
+            "x": 6810,
+            "y": 524,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nca",
+            "x": 6870,
+            "y": 510,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ncb",
+            "x": 6920,
+            "y": 524,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ncc",
+            "x": 6990,
+            "y": 516,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ncd",
+            "x": 7060,
+            "y": 524,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nce",
+            "x": 7200,
+            "y": 524,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ncf",
+            "x": 7300,
+            "y": 604,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ncg",
+            "x": 7350,
+            "y": 604,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nch",
+            "x": 7356,
+            "y": 324,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nci",
+            "x": 9400,
+            "y": 324,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ncj",
+            "x": 9430,
+            "y": 254,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nck",
+            "x": 9418,
+            "y": 214,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ncl",
+            "x": 9470,
+            "y": 164,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ncm",
+            "x": 9620,
+            "y": 104,
+            "mode": "smooth",
+            "in": [
+              9560,
+              120
+            ],
+            "out": [
+              9700,
+              88
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ncn",
+            "x": 10200,
+            "y": 34,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nco",
+            "x": 10600,
+            "y": 4,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ncp",
+            "x": 10600,
+            "y": 900,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ncq",
+            "x": -2700,
+            "y": 900,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "temple-roof",
+      "material": "stone",
+      "group": "Valley temple",
+      "outer": {
+        "id": "bcr",
+        "nodes": [
+          {
+            "id": "ncs",
+            "x": 286,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nct",
+            "x": 774,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ncu",
+            "x": 774,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ncv",
+            "x": 286,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "temple-cornice",
+      "material": "stone",
+      "group": "Valley temple",
+      "outer": {
+        "id": "bcw",
+        "nodes": [
+          {
+            "id": "ncx",
+            "x": 278,
+            "y": 252,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ncy",
+            "x": 782,
+            "y": 252,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ncz",
+            "x": 776,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nd0",
+            "x": 284,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "fallen-pillar",
+      "material": "stone",
+      "group": "Valley temple",
+      "outer": {
+        "id": "bd1",
+        "nodes": [
+          {
+            "id": "nd2",
+            "x": 440,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nd3",
+            "x": 440,
+            "y": 402,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nd4",
+            "x": 446,
+            "y": 400,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nd5",
+            "x": 524,
+            "y": 400,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nd6",
+            "x": 528,
+            "y": 404,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nd7",
+            "x": 528,
+            "y": 420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "causeway",
+      "material": "sandstone",
+      "group": "Causeway",
+      "outer": {
+        "id": "bd8",
+        "nodes": [
+          {
+            "id": "nd9",
+            "x": 770,
+            "y": 421,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nda",
+            "x": 1300,
+            "y": 368.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ndb",
+            "x": 1300,
+            "y": 440,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ndc",
+            "x": 770,
+            "y": 440,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "causeway-2",
+      "material": "sandstone",
+      "group": "Causeway",
+      "outer": {
+        "id": "bdd",
+        "nodes": [
+          {
+            "id": "nde",
+            "x": 1380,
+            "y": 361,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ndf",
+            "x": 1575,
+            "y": 341.8,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ndg",
+            "x": 1620,
+            "y": 324.4,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ndh",
+            "x": 1620,
+            "y": 440,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ndi",
+            "x": 1380,
+            "y": 440,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "causeway-3",
+      "material": "sandstone",
+      "group": "Causeway",
+      "outer": {
+        "id": "bdj",
+        "nodes": [
+          {
+            "id": "ndk",
+            "x": 1720,
+            "y": 327.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ndl",
+            "x": 2020,
+            "y": 298,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ndm",
+            "x": 2020,
+            "y": 440,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ndn",
+            "x": 1720,
+            "y": 440,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "gap-sand",
+      "material": "sand",
+      "group": "Causeway",
+      "outer": {
+        "id": "bdo",
+        "nodes": [
+          {
+            "id": "ndp",
+            "x": 1296,
+            "y": 404,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ndq",
+            "x": 1320,
+            "y": 404,
+            "mode": "smooth",
+            "in": [
+              1310,
+              404
+            ],
+            "out": [
+              1334,
+              404
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ndr",
+            "x": 1384,
+            "y": 361,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nds",
+            "x": 1384,
+            "y": 440,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ndt",
+            "x": 1296,
+            "y": 440,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "gap-sand-2",
+      "material": "sand",
+      "group": "Causeway",
+      "outer": {
+        "id": "bdu",
+        "nodes": [
+          {
+            "id": "ndv",
+            "x": 1616,
+            "y": 382,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ndw",
+            "x": 1644,
+            "y": 382,
+            "mode": "smooth",
+            "in": [
+              1632,
+              382
+            ],
+            "out": [
+              1660,
+              382
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ndx",
+            "x": 1724,
+            "y": 327.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ndy",
+            "x": 1724,
+            "y": 440,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ndz",
+            "x": 1616,
+            "y": 440,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "sphinx",
+      "material": "sandstone",
+      "group": "Sphinx",
+      "outer": {
+        "id": "be0",
+        "nodes": [
+          {
+            "id": "ne1",
+            "x": 2200,
+            "y": 380,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ne2",
+            "x": 2202,
+            "y": 368,
+            "mode": "smooth",
+            "in": [
+              2200,
+              372
+            ],
+            "out": [
+              2206,
+              362
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ne3",
+            "x": 2216,
+            "y": 362,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ne4",
+            "x": 2430,
+            "y": 362,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ne5",
+            "x": 2530,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ne6",
+            "x": 2545,
+            "y": 258,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ne7",
+            "x": 2720,
+            "y": 264,
+            "mode": "smooth",
+            "in": [
+              2670,
+              260
+            ],
+            "out": [
+              2745,
+              266
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ne8",
+            "x": 2760,
+            "y": 250,
+            "mode": "smooth",
+            "in": [
+              2748,
+              250
+            ],
+            "out": [
+              2775,
+              250
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ne9",
+            "x": 2810,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nea",
+            "x": 2810,
+            "y": 380,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "great-mastaba",
+      "material": "sandstone",
+      "group": "Great mastaba",
+      "outer": {
+        "id": "beb",
+        "nodes": [
+          {
+            "id": "nec",
+            "x": 3480,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ned",
+            "x": 3494,
+            "y": 170,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nee",
+            "x": 3836,
+            "y": 170,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nef",
+            "x": 3850,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "neg",
+            "x": 3846,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "neh",
+            "x": 3760,
+            "y": 360,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nei",
+            "x": 3580,
+            "y": 360,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nej",
+            "x": 3480,
+            "y": 310,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "mastaba-cornice",
+      "material": "stone",
+      "group": "Great mastaba",
+      "outer": {
+        "id": "bek",
+        "nodes": [
+          {
+            "id": "nel",
+            "x": 3488,
+            "y": 162,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nem",
+            "x": 3842,
+            "y": 162,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nen",
+            "x": 3838,
+            "y": 176,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "neo",
+            "x": 3492,
+            "y": 176,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "false-door",
+      "material": "stone",
+      "group": "Great mastaba",
+      "outer": {
+        "id": "bep",
+        "nodes": [
+          {
+            "id": "neq",
+            "x": 3640,
+            "y": 204,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ner",
+            "x": 3680,
+            "y": 204,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nes",
+            "x": 3680,
+            "y": 292,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "net",
+            "x": 3640,
+            "y": 292,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [
+        {
+          "id": "beu",
+          "nodes": [
+            {
+              "id": "ney",
+              "x": 3650,
+              "y": 286,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "nex",
+              "x": 3670,
+              "y": 286,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "new",
+              "x": 3670,
+              "y": 216,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "nev",
+              "x": 3650,
+              "y": 216,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "false-door-panel",
+      "material": "dirt",
+      "group": "Great mastaba",
+      "outer": {
+        "id": "bez",
+        "nodes": [
+          {
+            "id": "nf0",
+            "x": 3652,
+            "y": 218,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nf1",
+            "x": 3668,
+            "y": 218,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nf2",
+            "x": 3668,
+            "y": 240,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nf3",
+            "x": 3652,
+            "y": 240,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "door-lintel",
+      "material": "stone",
+      "group": "Great mastaba",
+      "outer": {
+        "id": "bf4",
+        "nodes": [
+          {
+            "id": "nf5",
+            "x": 3474,
+            "y": 298,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nf6",
+            "x": 3506,
+            "y": 298,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nf7",
+            "x": 3506,
+            "y": 312,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nf8",
+            "x": 3474,
+            "y": 312,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "offering-table",
+      "material": "stone",
+      "group": "Painted tomb",
+      "outer": {
+        "id": "bf9",
+        "nodes": [
+          {
+            "id": "nfa",
+            "x": 3664,
+            "y": 470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nfb",
+            "x": 3664,
+            "y": 454,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nfc",
+            "x": 3722,
+            "y": 454,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nfd",
+            "x": 3722,
+            "y": 470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "mastaba-drift",
+      "material": "sand",
+      "group": "Small mastaba",
+      "outer": {
+        "id": "bfe",
+        "nodes": [
+          {
+            "id": "nff",
+            "x": 4010,
+            "y": 310,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nfg",
+            "x": 4152,
+            "y": 226,
+            "mode": "smooth",
+            "in": [
+              4106,
+              242
+            ],
+            "out": [
+              4156,
+              224
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nfh",
+            "x": 4152,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nfi",
+            "x": 4010,
+            "y": 320,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "small-mastaba",
+      "material": "sandstone",
+      "group": "Small mastaba",
+      "outer": {
+        "id": "bfj",
+        "nodes": [
+          {
+            "id": "nfk",
+            "x": 4146,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nfl",
+            "x": 4156,
+            "y": 224,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nfm",
+            "x": 4310,
+            "y": 224,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nfn",
+            "x": 4320,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "small-mastaba-cornice",
+      "material": "stone",
+      "group": "Small mastaba",
+      "outer": {
+        "id": "bfo",
+        "nodes": [
+          {
+            "id": "nfp",
+            "x": 4152,
+            "y": 218,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nfq",
+            "x": 4314,
+            "y": 218,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nfr",
+            "x": 4311,
+            "y": 228,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nfs",
+            "x": 4155,
+            "y": 228,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "mastaba-east-drift",
+      "material": "sand",
+      "group": "Small mastaba",
+      "outer": {
+        "id": "bft",
+        "nodes": [
+          {
+            "id": "nfu",
+            "x": 4316,
+            "y": 228,
+            "mode": "smooth",
+            "in": [
+              4310,
+              228
+            ],
+            "out": [
+              4350,
+              230
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nfv",
+            "x": 4480,
+            "y": 300,
+            "mode": "smooth",
+            "in": [
+              4420,
+              300
+            ],
+            "out": [
+              4500,
+              300
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nfw",
+            "x": 4316,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "queen-north",
+      "material": "sandstone",
+      "group": "Queens' pyramids",
+      "outer": {
+        "id": "bfx",
+        "nodes": [
+          {
+            "id": "nfy",
+            "x": 4540,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nfz",
+            "x": 4656,
+            "y": 194,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ng0",
+            "x": 4660,
+            "y": 190,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ng1",
+            "x": 4664,
+            "y": 194,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ng2",
+            "x": 4780,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "queen-middle",
+      "material": "sandstone",
+      "group": "Queens' pyramids",
+      "outer": {
+        "id": "bg3",
+        "nodes": [
+          {
+            "id": "ng4",
+            "x": 4900,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ng5",
+            "x": 5036,
+            "y": 174,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ng6",
+            "x": 5040,
+            "y": 170,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ng7",
+            "x": 5044,
+            "y": 174,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ng8",
+            "x": 5180,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "queen-south",
+      "material": "sandstone",
+      "group": "Queens' pyramids",
+      "outer": {
+        "id": "bg9",
+        "nodes": [
+          {
+            "id": "nga",
+            "x": 5290,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ngb",
+            "x": 5456,
+            "y": 144,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ngc",
+            "x": 5460,
+            "y": 140,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ngd",
+            "x": 5464,
+            "y": 144,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nge",
+            "x": 5630,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "hollow-sand",
+      "material": "sand",
+      "group": "Queens' pyramids",
+      "outer": {
+        "id": "bgf",
+        "nodes": [
+          {
+            "id": "ngg",
+            "x": 4750,
+            "y": 294,
+            "mode": "smooth",
+            "in": [
+              4740,
+              288
+            ],
+            "out": [
+              4770,
+              300
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ngh",
+            "x": 4840,
+            "y": 298,
+            "mode": "smooth",
+            "in": [
+              4810,
+              298
+            ],
+            "out": [
+              4870,
+              298
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ngi",
+            "x": 4930,
+            "y": 294,
+            "mode": "smooth",
+            "in": [
+              4910,
+              300
+            ],
+            "out": [
+              4940,
+              288
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ngj",
+            "x": 4930,
+            "y": 310,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ngk",
+            "x": 4750,
+            "y": 310,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "hollow-sand-2",
+      "material": "sand",
+      "group": "Queens' pyramids",
+      "outer": {
+        "id": "bgl",
+        "nodes": [
+          {
+            "id": "ngm",
+            "x": 5150,
+            "y": 294,
+            "mode": "smooth",
+            "in": [
+              5140,
+              288
+            ],
+            "out": [
+              5170,
+              300
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ngn",
+            "x": 5235,
+            "y": 298,
+            "mode": "smooth",
+            "in": [
+              5205,
+              298
+            ],
+            "out": [
+              5265,
+              298
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ngo",
+            "x": 5320,
+            "y": 294,
+            "mode": "smooth",
+            "in": [
+              5300,
+              300
+            ],
+            "out": [
+              5330,
+              288
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "ngp",
+            "x": 5320,
+            "y": 310,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ngq",
+            "x": 5150,
+            "y": 310,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "pyramid-west",
+      "material": "sandstone",
+      "group": "Great Pyramid",
+      "outer": {
+        "id": "bgr",
+        "nodes": [
+          {
+            "id": "ngs",
+            "x": 5900,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ngt",
+            "x": 5900,
+            "y": 264,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ngu",
+            "x": 5940,
+            "y": 264,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ngv",
+            "x": 5940,
+            "y": 228,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ngw",
+            "x": 5980,
+            "y": 228,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ngx",
+            "x": 5980,
+            "y": 192,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ngy",
+            "x": 6020,
+            "y": 192,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ngz",
+            "x": 6020,
+            "y": 156,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nh0",
+            "x": 6060,
+            "y": 156,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nh1",
+            "x": 6060,
+            "y": 120,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nh2",
+            "x": 6200,
+            "y": 120,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nh3",
+            "x": 6430.8,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "pyramid-core",
+      "material": "sandstone",
+      "group": "Great Pyramid",
+      "outer": {
+        "id": "bh4",
+        "nodes": [
+          {
+            "id": "nh5",
+            "x": 6330,
+            "y": 140,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nh6",
+            "x": 6700,
+            "y": -40,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nh7",
+            "x": 6700,
+            "y": -60,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nh8",
+            "x": 7050,
+            "y": -60,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nh9",
+            "x": 7300,
+            "y": 120,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nha",
+            "x": 7428,
+            "y": 120,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhb",
+            "x": 7620,
+            "y": -72,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhc",
+            "x": 7700,
+            "y": -72,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhd",
+            "x": 7700,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhe",
+            "x": 7366,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhf",
+            "x": 7366,
+            "y": 410,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhg",
+            "x": 7060,
+            "y": 410,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhh",
+            "x": 7060,
+            "y": 380,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhi",
+            "x": 6950,
+            "y": 388,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhj",
+            "x": 6860,
+            "y": 376,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhk",
+            "x": 6780,
+            "y": 384,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhl",
+            "x": 6687.2,
+            "y": 372.2,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "pyramid-top",
+      "material": "sandstone",
+      "group": "Great Pyramid",
+      "outer": {
+        "id": "bhm",
+        "nodes": [
+          {
+            "id": "nhn",
+            "x": 6220,
+            "y": 12,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nho",
+            "x": 6220,
+            "y": -24,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhp",
+            "x": 6260,
+            "y": -24,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhq",
+            "x": 6260,
+            "y": -60,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhr",
+            "x": 6300,
+            "y": -60,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhs",
+            "x": 6300,
+            "y": -96,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nht",
+            "x": 6340,
+            "y": -96,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhu",
+            "x": 6340,
+            "y": -132,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhv",
+            "x": 6380,
+            "y": -132,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhw",
+            "x": 6900,
+            "y": -600,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhx",
+            "x": 7500,
+            "y": -60,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhy",
+            "x": 7400,
+            "y": 40,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nhz",
+            "x": 7320,
+            "y": 40,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ni0",
+            "x": 7050,
+            "y": -150,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ni1",
+            "x": 7050,
+            "y": -220,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ni2",
+            "x": 6780,
+            "y": -220,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ni3",
+            "x": 6780,
+            "y": -150,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ni4",
+            "x": 6700,
+            "y": -150,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ni5",
+            "x": 6700,
+            "y": -212,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ni6",
+            "x": 6650,
+            "y": -212,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ni7",
+            "x": 6650,
+            "y": -188,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ni8",
+            "x": 6600,
+            "y": -188,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "ni9",
+            "x": 6600,
+            "y": -163,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nia",
+            "x": 6550,
+            "y": -163,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nib",
+            "x": 6550,
+            "y": -139,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nic",
+            "x": 6500,
+            "y": -139,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nid",
+            "x": 6500,
+            "y": -115,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nie",
+            "x": 6450,
+            "y": -115,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nif",
+            "x": 6450,
+            "y": -90,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nig",
+            "x": 6400,
+            "y": -90,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nih",
+            "x": 6400,
+            "y": -66,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nii",
+            "x": 6350,
+            "y": -66,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nij",
+            "x": 6350,
+            "y": 12,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "capstone",
+      "material": "glazed",
+      "group": "Great Pyramid",
+      "outer": {
+        "id": "bik",
+        "nodes": [
+          {
+            "id": "nil",
+            "x": 6884,
+            "y": -585.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nim",
+            "x": 6900,
+            "y": -618,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nin",
+            "x": 6916,
+            "y": -585.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "entrance-gable",
+      "material": "stone",
+      "group": "Great Pyramid",
+      "outer": {
+        "id": "bio",
+        "nodes": [
+          {
+            "id": "nip",
+            "x": 6226,
+            "y": 10,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "niq",
+            "x": 6262,
+            "y": -26,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nir",
+            "x": 6298,
+            "y": 10,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [
+        {
+          "id": "bis",
+          "nodes": [
+            {
+              "id": "niv",
+              "x": 6284,
+              "y": 6,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "niu",
+              "x": 6262,
+              "y": -14,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "nit",
+              "x": 6240,
+              "y": 6,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sarcophagus",
+      "material": "stone",
+      "group": "King's Chamber",
+      "outer": {
+        "id": "biw",
+        "nodes": [
+          {
+            "id": "nix",
+            "x": 6930,
+            "y": -94,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "niy",
+            "x": 7000,
+            "y": -94,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "niz",
+            "x": 7000,
+            "y": -60,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nj0",
+            "x": 6930,
+            "y": -60,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "sarcophagus-lid",
+      "material": "stone",
+      "group": "King's Chamber",
+      "outer": {
+        "id": "bj1",
+        "nodes": [
+          {
+            "id": "nj2",
+            "x": 6884,
+            "y": -60,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nj3",
+            "x": 6930,
+            "y": -97,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nj4",
+            "x": 6936,
+            "y": -92,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "nj5",
+            "x": 6896,
+            "y": -60,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "west-drift",
+      "material": "sand",
+      "group": "Great Pyramid",
+      "outer": {
+        "id": "bj6",
+        "nodes": [
+          {
+            "id": "nj7",
+            "x": 5690,
+            "y": 300,
+            "mode": "smooth",
+            "in": [
+              5650,
+              300
+            ],
+            "out": [
+              5790,
+              300
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nj8",
+            "x": 6100,
+            "y": 120,
+            "mode": "smooth",
+            "in": [
+              5990,
+              124
+            ],
+            "out": [
+              6110,
+              120
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "nj9",
+            "x": 6100,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "east-drift",
+      "material": "sand",
+      "group": "Great Pyramid",
+      "outer": {
+        "id": "bja",
+        "nodes": [
+          {
+            "id": "njb",
+            "x": 7696,
+            "y": -72,
+            "mode": "smooth",
+            "in": [
+              7680,
+              -72
+            ],
+            "out": [
+              7820,
+              -70
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "njc",
+            "x": 8700,
+            "y": 300,
+            "mode": "smooth",
+            "in": [
+              8400,
+              300
+            ],
+            "out": [
+              8760,
+              300
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "njd",
+            "x": 7696,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    }
+  ],
+  "apples": [
+    {
+      "x": 484,
+      "y": 372
+    },
+    {
+      "x": 1340,
+      "y": 332.8524590163934
+    },
+    {
+      "x": 1680,
+      "y": 278
+    },
+    {
+      "x": 2316,
+      "y": 330
+    },
+    {
+      "x": 2612,
+      "y": 196
+    },
+    {
+      "x": 3693,
+      "y": 398
+    },
+    {
+      "x": 4233,
+      "y": 202
+    },
+    {
+      "x": 4660,
+      "y": 146
+    },
+    {
+      "x": 5460,
+      "y": 72
+    },
+    {
+      "x": 6880,
+      "y": 462
+    },
+    {
+      "x": 6520,
+      "y": -30
+    },
+    {
+      "x": 6965,
+      "y": -140
+    },
+    {
+      "x": 7568,
+      "y": -96
+    }
+  ],
+  "props": [
+    {
+      "x": -2050,
+      "y": null,
+      "type": "palm",
+      "layer": "back"
+    },
+    {
+      "x": -1950,
+      "y": null,
+      "type": "palm-small",
+      "layer": "back"
+    },
+    {
+      "x": -1460,
+      "y": null,
+      "type": "palm",
+      "layer": "back"
+    },
+    {
+      "x": -1330,
+      "y": null,
+      "type": "palm",
+      "layer": "back"
+    },
+    {
+      "x": -1270,
+      "y": null,
+      "type": "palm-small",
+      "layer": "back"
+    },
+    {
+      "x": -1200,
+      "y": 440,
+      "type": "reeds",
+      "layer": "back"
+    },
+    {
+      "x": -1250,
+      "y": null,
+      "type": "bulrushes",
+      "layer": "back"
+    },
+    {
+      "x": -1000,
+      "y": 432,
+      "type": "lily",
+      "layer": "back"
+    },
+    {
+      "x": -760,
+      "y": 432,
+      "type": "lily",
+      "layer": "back"
+    },
+    {
+      "x": -620,
+      "y": 432,
+      "type": "boat",
+      "layer": "back"
+    },
+    {
+      "x": -480,
+      "y": 432,
+      "type": "lily",
+      "layer": "back"
+    },
+    {
+      "x": -900,
+      "y": 520,
+      "type": "fish",
+      "layer": "back"
+    },
+    {
+      "x": -560,
+      "y": 500,
+      "type": "fish",
+      "layer": "back"
+    },
+    {
+      "x": -400,
+      "y": 440,
+      "type": "reeds",
+      "layer": "back"
+    },
+    {
+      "x": -300,
+      "y": null,
+      "type": "bulrushes",
+      "layer": "back"
+    },
+    {
+      "x": -210,
+      "y": null,
+      "type": "palm",
+      "layer": "back"
+    },
+    {
+      "x": -110,
+      "y": null,
+      "type": "palm-small",
+      "layer": "back"
+    },
+    {
+      "x": 150,
+      "y": null,
+      "type": "palm",
+      "layer": "back"
+    },
+    {
+      "x": 220,
+      "y": null,
+      "type": "scrub",
+      "layer": "back"
+    },
+    {
+      "x": 820,
+      "y": null,
+      "type": "palm-small",
+      "layer": "back"
+    },
+    {
+      "x": 900,
+      "y": null,
+      "type": "scrub-dry",
+      "layer": "back"
+    },
+    {
+      "x": 1020,
+      "y": null,
+      "type": "palm",
+      "layer": "back"
+    },
+    {
+      "x": 1120,
+      "y": null,
+      "type": "pebbles",
+      "layer": "back"
+    },
+    {
+      "x": 1460,
+      "y": null,
+      "type": "scrub-dry",
+      "layer": "back"
+    },
+    {
+      "x": -330,
+      "y": null,
+      "type": "bulrushes-small",
+      "layer": "front"
+    },
+    {
+      "x": -360,
+      "y": 440,
+      "type": "reeds",
+      "layer": "front"
+    },
+    {
+      "x": -420,
+      "y": 432,
+      "type": "mooring-posts",
+      "layer": "back"
+    },
+    {
+      "x": 2040,
+      "y": null,
+      "type": "skull",
+      "layer": "back"
+    },
+    {
+      "x": 2140,
+      "y": null,
+      "type": "pebbles",
+      "layer": "back"
+    },
+    {
+      "x": 2390,
+      "y": null,
+      "type": "lizard",
+      "layer": "back"
+    },
+    {
+      "x": 2700,
+      "y": null,
+      "type": "pebbles",
+      "layer": "back"
+    },
+    {
+      "x": 2880,
+      "y": null,
+      "type": "scrub-dry",
+      "layer": "back"
+    },
+    {
+      "x": 2980,
+      "y": null,
+      "type": "rock",
+      "layer": "back"
+    },
+    {
+      "x": 3060,
+      "y": null,
+      "type": "tumbleweed",
+      "layer": "back"
+    },
+    {
+      "x": 3110,
+      "y": null,
+      "type": "pebbles",
+      "layer": "back"
+    },
+    {
+      "x": 4460,
+      "y": null,
+      "type": "heat-haze",
+      "layer": "back"
+    },
+    {
+      "x": 4560,
+      "y": null,
+      "type": "pebbles",
+      "layer": "back"
+    },
+    {
+      "x": 4900,
+      "y": null,
+      "type": "scrub-dry",
+      "layer": "back"
+    },
+    {
+      "x": 5300,
+      "y": null,
+      "type": "rock",
+      "layer": "back"
+    },
+    {
+      "x": 5720,
+      "y": null,
+      "type": "skull",
+      "layer": "back"
+    },
+    {
+      "x": 5800,
+      "y": null,
+      "type": "pebbles",
+      "layer": "back"
+    },
+    {
+      "x": 8900,
+      "y": null,
+      "type": "heat-haze",
+      "layer": "back"
+    },
+    {
+      "x": 8800,
+      "y": null,
+      "type": "scrub-dry",
+      "layer": "back"
+    },
+    {
+      "x": 9050,
+      "y": null,
+      "type": "rock",
+      "layer": "back"
+    },
+    {
+      "x": 9200,
+      "y": null,
+      "type": "dead-tree",
+      "layer": "back"
+    },
+    {
+      "x": 9300,
+      "y": null,
+      "type": "pebbles",
+      "layer": "back"
+    },
+    {
+      "x": 9700,
+      "y": null,
+      "type": "palm",
+      "layer": "back"
+    },
+    {
+      "x": 9800,
+      "y": null,
+      "type": "palm-small",
+      "layer": "back"
+    },
+    {
+      "x": 2560,
+      "y": 90,
+      "type": "vulture",
+      "layer": "back"
+    },
+    {
+      "x": 6700,
+      "y": -560,
+      "type": "vulture",
+      "layer": "back"
+    },
+    {
+      "x": 4300,
+      "y": 120,
+      "type": "vulture",
+      "layer": "back"
+    },
+    {
+      "x": 3590,
+      "y": 470,
+      "type": "torch",
+      "layer": "back"
+    },
+    {
+      "x": 3746,
+      "y": 470,
+      "type": "torch",
+      "layer": "back"
+    },
+    {
+      "x": 3510,
+      "y": 318,
+      "type": "cobweb",
+      "layer": "back"
+    },
+    {
+      "x": 3620,
+      "y": 470,
+      "type": "column",
+      "layer": "back"
+    },
+    {
+      "x": 3770,
+      "y": 470,
+      "type": "column",
+      "layer": "back"
+    },
+    {
+      "x": 6520,
+      "y": 300,
+      "type": "lantern",
+      "layer": "back"
+    },
+    {
+      "x": 6760,
+      "y": 440,
+      "type": "lantern",
+      "layer": "back"
+    },
+    {
+      "x": 6950,
+      "y": 400,
+      "type": "bats",
+      "layer": "back"
+    },
+    {
+      "x": 7100,
+      "y": 418,
+      "type": "cobweb",
+      "layer": "back"
+    },
+    {
+      "x": 7000,
+      "y": 500,
+      "type": "goblins-gold",
+      "layer": "back"
+    },
+    {
+      "x": 6400,
+      "y": 46,
+      "type": "wall-torch",
+      "layer": "back"
+    },
+    {
+      "x": 6520,
+      "y": -12,
+      "type": "wall-torch",
+      "layer": "back"
+    },
+    {
+      "x": 6640,
+      "y": -71,
+      "type": "wall-torch",
+      "layer": "back"
+    },
+    {
+      "x": 6740,
+      "y": -60,
+      "type": "portcullis",
+      "layer": "back"
+    },
+    {
+      "x": 6794,
+      "y": -60,
+      "type": "torch",
+      "layer": "back"
+    },
+    {
+      "x": 7036,
+      "y": -60,
+      "type": "torch",
+      "layer": "back"
+    },
+    {
+      "x": 7200,
+      "y": -40,
+      "type": "bats",
+      "layer": "back"
+    },
+    {
+      "x": 7350,
+      "y": 120,
+      "type": "pickaxe",
+      "layer": "back"
+    },
+    {
+      "x": 7380,
+      "y": 120,
+      "type": "shovel",
+      "layer": "back"
+    },
+    {
+      "x": 7410,
+      "y": 120,
+      "type": "bucket",
+      "layer": "back"
+    },
+    {
+      "x": 7330,
+      "y": 44,
+      "type": "cobweb",
+      "layer": "back"
+    }
+  ],
+  "spikes": [],
+  "water": [
+    {
+      "x": -1180,
+      "y": 432,
+      "width": 820,
+      "depth": 158
+    }
+  ],
+  "weather": {
+    "sun": 0.9,
+    "clouds": 0.12,
+    "fog": 0,
+    "rain": 0,
+    "snow": 0,
+    "lightning": 0,
+    "wind": 0.3,
+    "windDirection": "right"
+  },
+  "timeOfDay": 17,
+  "world": "The Desert",
+  "backdrop": "desert",
+  "lesson": "The Desert finale, a long ride through everything so far: jumps over gaps with a floor, a kicker, drops, steep climbs and descents, hills to throw you, turning around for a run-up, and a last climb up the casing of the Great Pyramid to the flower.",
+  "alsoNew": "Giza at the end of the afternoon: the Nile, the valley temple and causeway, the Sphinx, a painted tomb, the queens' pyramids and the Great Pyramid, ridden inside and out.",
+  "preview": {
+    "x": 2540,
+    "y": 236
+  },
+  "medals": {
+    "gold": 80,
+    "silver": 104,
+    "bronze": 140
+  },
+  "nisse": {
+    "x": 7325,
+    "y": 580
+  }
+}

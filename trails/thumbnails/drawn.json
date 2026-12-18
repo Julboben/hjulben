@@ -78,7 +78,11 @@
     },
     "official:mirage": {
       "file": "thumbnails/official/mirage-3b29fc6f.webp",
-      "from": "de48e5829b5a0860b68c22d3e948638c5210d3f798cbe6c4652fc87fef9a93fd"
+      "from": "06f6dbcb9133b347bc1c1051d6577dcc26a5c2fe3d84042f1e4df4eea83d0646"
+    },
+    "official:the-great-pyramids": {
+      "file": "thumbnails/official/the-great-pyramids-37e8864d.webp",
+      "from": "6b2bf836f27211e8f7b550aa8f16766cdc8631529dd59d41e61719854ee7958f"
     },
     "official:wet-feet": {
       "file": "thumbnails/official/wet-feet-04aae6ac.webp",
