@@ -78,6 +78,16 @@ const PAGE_HELPERS = `
   };`;
 const page = async expression => evaluate(`(async () => { ${expression} })()`);
 
+// A sideways phone opens the rotation prompt during startup, before any ride.
+await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: true }, session);
+await load(844, 390);
+check('a sideways phone finishes loading behind the rotation prompt', await evaluate(`document.getElementById('turn-upright').open`));
+await chrome.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false }, session);
+await evaluate(PAGE_HELPERS);
+await page('await t.frames(3)');
+check('turning upright reveals the menu', await evaluate(`!document.getElementById('turn-upright').open && t.homeShown()`));
+await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: false }, session);
+
 // --- A first visit leads to Start riding: Trails waits for a rider.
 await load(1280, 800, 2);
 check('a first visit leaves Trails for when there is a rider', await evaluate(`document.getElementById('menu-trails').hidden`));

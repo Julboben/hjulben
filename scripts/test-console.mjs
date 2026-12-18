@@ -13,7 +13,8 @@
 //
 // Needs Chrome, at CHROME_PATH or where macOS or Linux installs it. Without
 // it the test is skipped; CI has it.
-import { mkdtempSync, rmSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromePath, launchChrome, sleep, startStaticServer } from './lib/chrome.mjs';
@@ -36,6 +37,13 @@ if (!chromePath) {
 const site = mkdtempSync(join(tmpdir(), 'hjulben-site-'));
 process.once('exit', () => rmSync(site, { recursive: true, force: true }));
 buildSite(site);
+
+// The game and editor must get exactly the trails the leaderboard verifies.
+const readTrailData = file => JSON.parse(readFileSync(join(site, 'trails', file), 'utf8'));
+const catalog = readTrailData('catalog.json');
+const shipped = readTrailData('shipped.json');
+assert.deepEqual(shipped.trails.map(({ trail, ...entry }) => entry), catalog.trails);
+for (const { trail, file } of shipped.trails) assert.deepEqual(trail, readTrailData(file), file);
 
 const problems = [];
 let served = []; // what reached the server during the current visit
@@ -135,6 +143,8 @@ const controlled = await evaluateWithin(`navigator.serviceWorker.ready
     ?? new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true })))
   .then(() => true)`, BOOT_TIMEOUT_MS).catch(() => false);
 if (!controlled) problems.push(`${PAGES[0]}: the service worker did not install`);
+const individual = served.filter(path => /^\/trails\/(catalog\.json|official\/|bonus\/)/.test(path));
+if (individual.length) problems.push(`Startup or offline installation fetched individual trail data: ${individual[0]}`);
 await open(PAGES[0], `${PAGES[0]} (cached)`);
 // Production serves the game's own files and trails from the cache; any that still
 // reach the server mean the return visit tested the network instead.
@@ -144,6 +154,7 @@ if (uncached.length) {
   problems.push(`${PAGES[0]} (cached): fetched from the server, not the cache: ${uncached.slice(0, 3).join(', ')}${more}`);
 }
 for (const file of PAGES.slice(1)) await open(file, file);
+if (served.some(path => path.startsWith('/trails/') && path.endsWith('.json'))) problems.push('The editor requested trail data outside the offline cache.');
 // A moment for anything still in flight to land.
 await sleep(1000);
 

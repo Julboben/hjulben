@@ -36,22 +36,17 @@ function pageFiles() {
   return walk(repoRoot).sort(byPath);
 }
 
-/** Every file a release of the game loads: the pages' files, and the shipped trails, their thumbnails and catalog. */
-function precacheFiles() {
-  const catalog = JSON.parse(readFileSync(join(repoRoot, 'trails/catalog.json'), 'utf8'));
-  const trails = catalog.trails.flatMap(entry => [entry.file, entry.thumbnail].filter(Boolean).map(file => `trails/${file}`));
-  return [...pageFiles(), 'trails/catalog.json', ...trails];
-}
+const bundle = 'trails/shipped.json';
 
 /**
  * sw.js with its cache name and precache list filled in. The name is a hash of
  * the list, every file on it and sw.js itself, so each release that changes
  * any of them gets a cache of its own.
  */
-function filledServiceWorker(files) {
+function filledServiceWorker(files, out) {
   const source = readFileSync(join(repoRoot, 'sw.js'), 'utf8');
   const hash = createHash('sha256').update(files.join('\n')).update(source);
-  for (const file of files) hash.update('\n').update(readFileSync(join(repoRoot, file)));
+  for (const file of files) hash.update('\n').update(readFileSync(join(out, file)));
   const core = ['./', ...files.map(file => `./${file}`)].map(file => `  '${file}',\n`).join('');
   const filled = {
     "const CACHE = 'hjulben-dev';": `const CACHE = 'hjulben-${hash.digest('hex').slice(0, 8)}';`,
@@ -70,9 +65,20 @@ function filledServiceWorker(files) {
  */
 export function buildSite(out) {
   rmSync(out, { recursive: true, force: true });
-  const precached = precacheFiles();
-  const files = [...precached, ...SITE_ONLY];
+  const catalog = JSON.parse(readFileSync(join(repoRoot, 'trails/catalog.json'), 'utf8'));
+  const thumbnails = catalog.trails.filter(entry => entry.thumbnail).map(entry => `trails/${entry.thumbnail}`);
+  const precached = [...pageFiles(), ...thumbnails];
+  // The leaderboard functions still fetch the small catalog and individual
+  // trails. Only the pages' combined copy belongs in the offline cache.
+  const files = [...precached, ...SITE_ONLY, 'trails/catalog.json', ...catalog.trails.map(entry => `trails/${entry.file}`)];
   for (const file of files) cpSync(join(repoRoot, file), join(out, file));
-  writeFileSync(join(out, 'sw.js'), filledServiceWorker(precached));
-  return files.length;
+  for (const entry of catalog.trails) entry.trail = JSON.parse(readFileSync(join(out, 'trails', entry.file), 'utf8'));
+  writeFileSync(join(out, bundle), JSON.stringify(catalog));
+  for (const page of ['index.html', 'editor.html']) {
+    const path = join(out, page);
+    const preload = `<link id="shipped-trails" rel="preload" as="fetch" href="./${bundle}" crossorigin />`;
+    writeFileSync(path, readFileSync(path, 'utf8').replace('</head>', `    ${preload}\n    </head>`));
+  }
+  writeFileSync(join(out, 'sw.js'), filledServiceWorker([...precached, bundle], out));
+  return files.length + 1;
 }
