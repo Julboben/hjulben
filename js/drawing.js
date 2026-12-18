@@ -96,8 +96,6 @@ import {
   CRANE_BODY_BOTTOM,
   CRANE_FOOTING,
   CRANE_LIGHTS,
-  SCAFFOLD_STANDARDS,
-  SCAFFOLD_TOP,
   GRAFFITI_BOUNDS,
   drawCone,
   drawBarrier,
@@ -108,15 +106,25 @@ import {
   drawBirdFlying,
   drawCrane,
   drawCraneLoad,
-  craneSway,
-  drawScaffoldDecks,
-  drawScaffoldCouplers,
+  loadSway,
   drawGraffiti,
   CHRISTIANIA_WHEELS,
   BENCH_ENDS,
   drawBench,
   drawChristianiaBike,
 } from "./city-props.js";
+import {
+  SCAFFOLDS,
+  SCAFFOLD_REACH,
+  TRESTLE_BAY,
+  TRESTLE_REACH,
+  scaffoldLifts,
+  scaffoldTop,
+  drawScaffolding,
+  drawScaffoldingTimber,
+  drawScaffoldBucket,
+  drawTrestle,
+} from "./scaffold-props.js";
 import {
   SQUIRREL_RANGE,
   SQUIRREL_STEP,
@@ -1303,13 +1311,14 @@ export const CEILING_PROPS = new Set([
   "gibbet",
 ]);
 // Props that fit themselves to the rock around them: support beams and dungeon
-// bars reach up to the roof, as both kinds of column do, a mine cart's rails
+// bars reach up to the roof, as both kinds of column and a trestle do, a
+// scaffold rises to the planks laid across it or the wall behind it, a mine cart's rails
 // run along the floor to the walls, stalagmites and rubble take the colours of
 // the floor they are on, a mine lamp and a wall torch find their height on the
 // wall, as a neon sign does, hanging flowers follow the edge they hang over, a
 // clothesline's posts and low plants the ground, and a wall line finds the walls
 // either side of it.
-const ROCK_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "dungeon-bars", "minecart", "stalagmites", "rock-column", "column", "rubble", "mine-lamp", "wall-torch", "clothesline", "clothesline-wall", ...Object.keys(NEON_SIGNS), ...MEADOW_PLANTS, ...OVERHANGING_PROPS]);
+const ROCK_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "trestle", ...Object.keys(SCAFFOLDS), "dungeon-bars", "minecart", "stalagmites", "rock-column", "column", "rubble", "mine-lamp", "wall-torch", "clothesline", "clothesline-wall", ...Object.keys(NEON_SIGNS), ...MEADOW_PLANTS, ...OVERHANGING_PROPS]);
 // Props that fit themselves to the world or move through it keep their own
 // angle: ceiling, rock-fitted and water props, and the animals and effects
 // that wander, fly or shimmer, and the ski lift, whose chair hangs plumb, the
@@ -1369,12 +1378,14 @@ export function propWallFit(trail, prop) {
   if (!WALL_PROPS.has(prop.type) && !ROCK_FITTED_PROPS.has(prop.type)) return null;
   const geometry = terrainGeometry(trail);
   const backWalls = backWallGeometry(trail);
+  // A scaffold measures across its row, so it fits again when a copy of it moves.
+  const row = prop.type in SCAFFOLDS ? trail.props.filter((other) => other.type === prop.type).map((other) => `${other.x},${other.y}`).join(" ") : "";
   const cached = wallFits.get(prop);
   if (cached && cached.x === prop.x && cached.y === prop.y && cached.type === prop.type
-    && cached.geometry === geometry && cached.backWalls === backWalls) return cached.fit;
+    && cached.geometry === geometry && cached.backWalls === backWalls && cached.row === row) return cached.fit;
   if (ROCK_FITTED_PROPS.has(prop.type)) {
     const fit = rockFit(trail, prop);
-    wallFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, geometry, backWalls, fit });
+    wallFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, geometry, backWalls, row, fit });
     return fit;
   }
 
@@ -1431,7 +1442,7 @@ export function propWallFit(trail, prop) {
   // Goblin's gold follows the surface round its bends.
   if (prop.type === "goblins-gold")
     fit.surface = goldSurface((dx, dy) => solidAt(prop.x + dx, y + dy), mossSurface(solidAt, prop.x, y));
-  wallFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, geometry, backWalls, fit });
+  wallFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, geometry, backWalls, row, fit });
   return fit;
 }
 
@@ -1536,6 +1547,62 @@ function edgeFit(trail, x, y) {
   return { edges: edges.every((edge) => edge === null) ? edges.map(() => 0) : edges, rooms };
 }
 
+/**
+ * Where a scaffold's lifts go (see scaffoldLifts): measured across its row,
+ * the copies of it standing side by side on the same ground a frame apart,
+ * so all of them line up. Its lifts rest on the level terrain planks across
+ * the row; with none, it rises to the top of the back wall behind its
+ * uprights, if it stands against one.
+ */
+function scaffoldFit(trail, prop, y) {
+  const { posts } = SCAFFOLDS[prop.type];
+  const width = posts.at(-1) - posts[0];
+  const xs = trail.props
+    .filter((other) => other.type === prop.type && Math.abs((propGroundHeight(trail, other) ?? y) - y) <= 24)
+    .map((other) => other.x)
+    .sort((a, b) => a - b);
+  let first = prop.x, last = prop.x;
+  for (let i = xs.indexOf(prop.x); i > 0 && first - xs[i - 1] <= width + 8; i--) first = xs[i - 1];
+  for (let i = xs.indexOf(prop.x); i >= 0 && i < xs.length - 1 && xs[i + 1] - last <= width + 8; i++) last = xs[i + 1];
+  // Level planks: tops of terrain at least a few samples wide, well above the feet.
+  const seen = new Map();
+  for (let x = first + posts[0]; x <= last + posts.at(-1); x += 8)
+    for (const surface of terrainSurfacesAt(trail, x)) {
+      const height = Math.round((y - surface.y) / 2) * 2;
+      if (surface.entering && Math.abs(surface.slope) < 0.08 && height >= 40 && height <= SCAFFOLD_REACH)
+        seen.set(height, (seen.get(height) ?? 0) + 1);
+    }
+  const planks = [...seen].filter(([, count]) => count >= 3).map(([height]) => height);
+  // The back wall behind its uprights, from its feet up as far as it goes.
+  const backWalls = backWallGeometry(trail);
+  let wall = null;
+  if (backWalls)
+    for (const local of posts) {
+      let height = 8;
+      while (height < SCAFFOLD_REACH && terrainSolidAt(backWalls, prop.x + local, y - height)) height += 4;
+      if (height > 8) wall = Math.max(wall ?? 0, height - 4);
+    }
+  return { lifts: scaffoldLifts(prop.type, planks, wall) };
+}
+
+/**
+ * A trestle's two posts: each stands on the ground nearest the anchor that
+ * has something built over it, and reaches up to the underside of that, as
+ * offsets from the anchor; null where there is no such ground within reach.
+ * So it can be placed anywhere under a ramp, or on top of it with no y.
+ */
+function trestleFit(trail, x, y) {
+  const posts = [0, TRESTLE_BAY].map((local) => {
+    const surfaces = terrainSurfacesAt(trail, x + local).sort((a, b) => a.y - b.y);
+    const covered = surfaces
+      .map((surface, i) => ({ floor: surface, roof: surfaces[i - 1] }))
+      .filter(({ floor, roof }) => floor.entering && roof && !roof.entering && floor.y - roof.y <= TRESTLE_REACH)
+      .sort((a, b) => Math.abs(a.floor.y - y) - Math.abs(b.floor.y - y))[0];
+    return covered ? { floor: covered.floor.y - y, roof: covered.roof.y - y } : null;
+  });
+  return { posts };
+}
+
 function rockFit(trail, prop) {
   const explicit = Number.isFinite(prop.y);
   const y = explicit ? prop.y : terrainAt(trail, prop.x).y;
@@ -1568,6 +1635,8 @@ function rockFit(trail, prop) {
       fit.body = roof.ceiling + Math.min(LANTERN_DROP, Math.max(24, (roof.drop ?? 0) - 24));
     return fit;
   }
+  if (prop.type in SCAFFOLDS) return scaffoldFit(trail, prop, y);
+  if (prop.type === "trestle") return trestleFit(trail, prop.x, y);
   if (prop.type === "beams") {
     const roofs = [];
     for (let local = -BEAM_HALF; local < BEAM_HALF; local += 2) {
@@ -1950,6 +2019,11 @@ export function propSpan(type, fit) {
     return [Math.max(0, -centre) + GEESE_SPAN.side, Math.max(0, centre + GEESE_SPAN.side)];
   }
   if (type === "beams") return [BEAM_REACH + 12, 4];
+  if (type in SCAFFOLDS) return [(fit?.lifts ? -scaffoldTop(type, fit.lifts) : SCAFFOLD_REACH) + 16, 8];
+  if (type === "trestle") {
+    const posts = (fit?.posts ?? []).filter(Boolean);
+    return [Math.max(0, ...posts.map((post) => -(post.roof ?? 0))) + 8, Math.max(0, ...posts.map((post) => post.floor)) + 8];
+  }
   if (type === "dungeon-bars") {
     const roofs = (fit?.roofs ?? []).filter((roof) => roof !== null);
     return [Math.max(BARS.height + 8, ...roofs.map((roof) => -roof)) + 4, 4];
@@ -3156,7 +3230,6 @@ const CANOPY_SPRITES = {
   dumpster: { bounds: [-40, -72, 40, 0], draw: drawDumpster },
   lamp: { bounds: [-6, LAMP_HEAD.y - 14, 34, LAMP_BODY_BOTTOM], draw: drawLamp },
   crane: { bounds: [-72, CRANE_LIGHTS[0][1] - 4, 174, CRANE_BODY_BOTTOM], draw: drawCrane },
-  scaffolding: { bounds: [-52, -142, 52, 0], draw: drawScaffoldDecks },
   graffiti: { bounds: GRAFFITI_BOUNDS, draw: drawGraffiti },
   ...GRAFFITI_PIECES,
   chimney: { bounds: chimneyBounds("chimney"), draw: (tools) => drawChimney(tools, "chimney") },
@@ -3377,6 +3450,41 @@ function amberSprite(kind, index) {
   return amberSprites.get(key);
 }
 
+const fittedSprites = new WeakMap();
+const unfittedScaffolds = new Map();
+/** A scaffold's fit out in the open, for drawing it with nothing around it. */
+function unfittedScaffold(type) {
+  if (!unfittedScaffolds.has(type)) unfittedScaffolds.set(type, { lifts: scaffoldLifts(type, [], null) });
+  return unfittedScaffolds.get(type);
+}
+// A trestle bay with nothing around it, under a gentle ramp.
+const UNFITTED_TRESTLE = { posts: [{ floor: 0, roof: -112 }, { floor: 0, roof: -156 }] };
+
+/** A scaffold's sprite, from its lifts in its `fit` (see propWallFit) down to the ground, cached for as long as they stay put. */
+function scaffoldSprite(type, fit, groundOffset, seed) {
+  if (fittedSprites.has(fit)) return fittedSprites.get(fit);
+  const { posts } = SCAFFOLDS[type];
+  const evenly = (value) => Math.ceil(value / ART_PIXEL) * ART_PIXEL;
+  const bottom = evenly(Math.max(0, ...posts.map((x) => groundOffset(x + 2)))) + 4;
+  const bounds = [posts[0] - 28, scaffoldTop(type, fit.lifts) - 16, posts.at(-1) + 28, bottom];
+  const draw = type === "scaffolding" ? drawScaffolding : drawScaffoldingTimber;
+  const sprite = paintSprite(bounds, (tools) => draw(tools, fit.lifts, groundOffset, seed));
+  fittedSprites.set(fit, sprite);
+  return sprite;
+}
+
+/** A trestle's sprite, between the floors and roofs in its `fit`, cached for as long as they stay put. */
+function trestleSprite(fit) {
+  if (fittedSprites.has(fit)) return fittedSprites.get(fit);
+  const posts = fit.posts.filter(Boolean);
+  const evenly = (value) => Math.ceil(value / ART_PIXEL) * ART_PIXEL;
+  const top = -evenly(Math.max(0, ...posts.map((post) => -(post.roof ?? 0)))) - 8;
+  const bottom = evenly(Math.max(0, ...posts.map((post) => post.floor))) + 8;
+  const sprite = paintSprite([-12, top, TRESTLE_BAY + 12, bottom], (tools) => drawTrestle(tools, fit.posts));
+  fittedSprites.set(fit, sprite);
+  return sprite;
+}
+
 const columnSprites = new WeakMap();
 
 /** A rock column's sprite, from the roof in its `fit` (see propWallFit) down to the ground, cached for as long as they stay put. */
@@ -3532,7 +3640,10 @@ const PROP_EXTENTS = {
   dumpster: [-42, -74, 42],
   lamp: [-8, LAMP_HEAD.y - 16, 36],
   crane: [-74, CRANE_LIGHTS[0][1] - 6, 176],
-  scaffolding: [-54, -144, 54],
+  // Fitted to where they stand; these are their usual sizes, for the editor.
+  scaffolding: [-112, -332, 116],
+  "scaffolding-timber": [-92, -240, 92],
+  trestle: [-10, -200, TRESTLE_BAY + 10],
   bird: [-12, -20, 12],
   flock: [-FLOCK_HALF, -20, FLOCK_HALF],
   // Shown in the editor flying left, the way they cross a rider riding right.
@@ -3747,8 +3858,17 @@ const CEILING_HANG = {
 const WATER_RING = "#d9ffff";
 const WATER_HANG = { lily: 32, duck: 32, fish: SURFACE_REACH, seaweed: 200, reeds: 200, frog: 32, boat: 32, "mooring-posts": MOORING_DEPTH, buoy: 48, "buoy-green": 48, dragonfly: 32, bubbles: 200 };
 
-function propBounds(type, angle, groundOffset, text, flip = false) {
+function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
   let [left, top, right] = PROP_EXTENTS[type] || [-64, -190, 64];
+  // Props that fit themselves to where they stand are as big as their fit.
+  if (type in SCAFFOLDS) {
+    const { posts } = SCAFFOLDS[type];
+    [left, top, right] = [posts[0] - 28, scaffoldTop(type, (fit ?? unfittedScaffold(type)).lifts) - 16, posts.at(-1) + 28];
+  }
+  if (type === "trestle") {
+    const span = propSpan(type, fit ?? UNFITTED_TRESTLE);
+    [left, top, right] = [-12, -span[0], TRESTLE_BAY + 12];
+  }
   if (flip) [left, right] = [-right, -left];
   if (type === "bush") {
     // Bound the intact, rotated sprite—not terrain-shifted columns.
@@ -3790,6 +3910,8 @@ function propBounds(type, angle, groundOffset, text, flip = false) {
     groundOffset(0),
     groundOffset(right),
   );
+  // A trestle's posts may stand well below its anchor, under the ramp it is on.
+  if (type === "trestle") bottom = Math.max(bottom, propSpan(type, fit ?? UNFITTED_TRESTLE)[1]);
   if (type === "tyre") bottom = Math.max(bottom, TYRE_SINK);
   if (type === "car-wreck") bottom = Math.max(bottom, WRECK_SINK);
   if (type === "driftwood") bottom = Math.max(bottom, DRIFTWOOD_BOUNDS[3]);
@@ -4895,6 +5017,7 @@ export function createGameArt(ctx) {
       groundOffset,
       text,
       flip,
+      wall,
     );
     const anchorX = Math.round(x / 2) * 2,
       anchorY = Math.round(y / 2) * 2;
@@ -5411,17 +5534,18 @@ export function createGameArt(ctx) {
       rectAboveGround(-12, CRANE_BODY_BOTTOM, 28, 2, f.light, 2, groundOffset);
       // The load swings on its cable in the wind.
       const { wind, downwind } = propWind(scene, mirrored);
-      drawCraneLoad({ pixelRect, pixelPath }, craneSway(scene.time || 0, wind, downwind, propNoise(x, 61)));
-    } else if (type === "scaffolding") {
-      drawCanopy(type);
-      // Standards run down to base plates on the ground, like tree trunks.
-      for (const sx of SCAFFOLD_STANDARDS) {
-        rectDownTo(sx, SCAFFOLD_TOP, 2, STEEL.base, 2, groundOffset);
-        rectDownTo(sx + 2, SCAFFOLD_TOP, 2, STEEL.light, 2, groundOffset);
-        const foot = Math.round(groundOffset(sx + 2) / 2) * 2;
-        pixelRect(sx - 2, foot - 2, 8, 2, STEEL.dark, 2);
+      drawCraneLoad({ pixelRect, pixelPath }, loadSway(scene.time || 0, wind, downwind, propNoise(x, 61)));
+    } else if (type in SCAFFOLDS) {
+      // Unfitted, as in the editor's prop picker, it stands out in the open.
+      const fit = wall ?? unfittedScaffold(type);
+      drawSprite(scaffoldSprite(type, fit, groundOffset, propNoise(x, 63)));
+      if (type === "scaffolding-timber") {
+        // The bucket swings on the hoist's rope in the wind.
+        const { wind, downwind } = propWind(scene, mirrored);
+        drawScaffoldBucket({ pixelRect, pixelPath }, fit.lifts, loadSway(scene.time || 0, wind, downwind, propNoise(x, 62)));
       }
-      drawScaffoldCouplers({ pixelRect });
+    } else if (type === "trestle") {
+      drawSprite(trestleSprite(wall ?? UNFITTED_TRESTLE));
     } else if (type === "bird") {
       const tools = { pixelRect };
       const flight = scene.flight;

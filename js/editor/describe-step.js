@@ -21,7 +21,7 @@ const PROP_CHARACTERS = { corgi: "Coda" };
 // Names that stay capitalised inside a sentence.
 const PROPER_NAME = /^(Dannebrog|Copenhagen|Christiania|Coda|HJUL|KBH|ROLL|TV)\b/;
 // Props that are many things or a mass, which take no "a": "added flowers", "added moss".
-const NO_ARTICLE = /(?<![su])s$|^(grass|moss|ivy|seaweed|driftwood|.*graffiti|smoke|heat haze|scaffolding|bunting|course tape|dripping water)$/;
+const NO_ARTICLE = /(?<![su])s$|^(grass|moss|ivy|seaweed|driftwood|.*graffiti|smoke|heat haze|.*scaffolding|bunting|course tape|dripping water)$/;
 
 /** What a prop of `type`, listed as `label`, is called: [one, many, kind] for Changes.add. */
 function propWords(type, label = type.replaceAll("-", " ")) {

@@ -796,6 +796,8 @@ export function validateTrail(trail) {
         "cat",
         "crane",
         "scaffolding",
+        "scaffolding-timber",
+        "trestle",
         "hanging-roots",
         "stalactites",
         "long-stalactites",

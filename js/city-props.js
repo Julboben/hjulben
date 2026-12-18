@@ -21,7 +21,6 @@ const WHITE = { shade: "#f4e9d1", base: "#fffdf4" };
 const YELLOW = { dark: "#d9953a", base: "#f1b95d", light: "#ffe39a" };
 const CONCRETE = { dark: "#697872", base: "#8b978c", light: "#aeb5a7" };
 const WOOD = { dark: "#4d3f2f", base: "#66543f", plank: "#806244", light: "#856d4f", tip: "#aa8a60", cut: "#c39664" };
-const BRICK = { dark: "#71392f", base: "#8d493d", light: "#a65a49" };
 // The light a lamp throws after dark.
 export const LAMP_LIGHT = { glass: "#fff3be", core: "#fffdf4", beam: "#ffe39a" };
 
@@ -309,11 +308,12 @@ export function drawCrane(tools) {
 }
 
 /**
- * How far the crane's load has swung out sideways on its long cable, in
- * units: pushed `downwind` (-1 left, 1 right) the harder the `wind` (0…1)
- * blows, and swinging slowly while `time` runs (still at 0).
+ * How far a load hanging on a long rope or cable, the crane's or the timber
+ * scaffold's bucket, has swung out sideways, in units: pushed `downwind` (-1
+ * left, 1 right) the harder the `wind` (0…1) blows, and swinging slowly while
+ * `time` runs (still at 0).
  */
-export function craneSway(time, wind, downwind, phase) {
+export function loadSway(time, wind, downwind, phase) {
   let sway = downwind * wind * 4;
   if (time) sway += Math.sin(time * 0.7 + phase * Math.PI * 2) * (1 + wind * 5);
   return sway;
@@ -321,7 +321,7 @@ export function craneSway(time, wind, downwind, phase) {
 
 /**
  * The cable down from the trolley, and the hook block and a steel beam on
- * slings at its end, swung `sway` units sideways (see craneSway). The cable
+ * slings at its end, swung `sway` units sideways (see loadSway). The cable
  * pays out CRANE_LIFT further than the mast was raised, so the load hangs
  * where it always did.
  */
@@ -345,45 +345,6 @@ export function drawCraneLoad(tools, sway = 0) {
 }
 // Concrete footing below the mast, drawn live so it follows the ground.
 export const CRANE_FOOTING = CONCRETE;
-
-// Scaffolding: three standards and two lifts of plank decking.
-export const SCAFFOLD_STANDARDS = [-44, -2, 40];
-export const SCAFFOLD_TOP = -142;
-export function drawScaffoldDecks(tools) {
-  const { pixelRect, pixelPath } = tools;
-  // Braces first, behind the tubes.
-  pixelPath([[-40, -8], [-6, -56]], STEEL.base, 1, 2);
-  pixelPath([[2, -64], [36, -112]], STEEL.base, 1, 2);
-  for (const deck of [-62, -118]) {
-    // Ledger tube under the deck, guard rail above it.
-    tube(tools, -48, deck + 6, 96);
-    tube(tools, -48, deck - 20, 96);
-    // Planks: lit top, shaded underside, with butt joints.
-    pixelRect(-50, deck, 100, 6, WOOD.light, 2);
-    pixelRect(-50, deck, 100, 2, WOOD.tip, 2);
-    pixelRect(-50, deck + 4, 100, 2, WOOD.base, 2);
-    pixelRect(-50, deck, 2, 6, WOOD.base, 2);
-    for (const joint of [-18, 16]) pixelRect(joint, deck, 2, 6, WOOD.dark, 2);
-  }
-  // Bricks stacked on the lower lift.
-  for (const [x, y] of [[-34, -70], [-24, -70], [-14, -70], [-29, -78], [-19, -78]]) {
-    pixelRect(x, y, 10, 8, BRICK.base, 2);
-    pixelRect(x, y, 10, 2, BRICK.light, 2);
-    pixelRect(x, y, 2, 8, BRICK.dark, 2);
-  }
-  // A paint bucket on the upper lift.
-  pixelRect(18, -130, 12, 12, WHITE.base, 2);
-  pixelRect(18, -130, 4, 12, WHITE.shade, 2);
-  pixelRect(18, -132, 12, 2, STEEL.mid, 2);
-  pixelRect(24, -126, 2, 6, PAINT.base, 2);
-  pixelRect(22, -136, 8, 2, STEEL.base, 2);
-}
-// Couplers where the tubes clamp to the standards, drawn over them.
-export function drawScaffoldCouplers({ pixelRect }) {
-  for (const x of SCAFFOLD_STANDARDS)
-    for (const y of [-56, -82, -112, -138])
-      pixelRect(x, y, 4, 4, STEEL.dark, 2);
-}
 
 // Graffiti piece reading "R⊙LL", the O being the Hjulben wheel.
 const GRAFFITI_R = [
