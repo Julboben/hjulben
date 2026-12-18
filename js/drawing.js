@@ -774,7 +774,7 @@ function surfaceAt(trail, x, referenceY) {
  * The height a prop stands at: its own y when it has one, otherwise the surface
  * directly beneath it.
  */
-function propGroundHeight(trail, prop) {
+export function propGroundHeight(trail, prop) {
   if (Number.isFinite(prop.y)) return prop.y;
   return surfaceAt(trail, prop.x, null);
 }

@@ -982,20 +982,26 @@ function daylightChanges(before, after) {
  * The shade a back wall is drawn in, as [red, green, blue] factors, where
  * `daylight` (0…1) of noon's daylight reaches it.
  * @param {number} daylight
+ * @param {number[]} shade Reused across the pixels of a chunk.
  */
-export function backWallShade(daylight) {
+export function backWallShade(daylight, shade = [0, 0, 0]) {
   const t = Math.max(0, Math.min(1, (daylight - DAYLIGHT_FROM) / (DAYLIGHT_FULL - DAYLIGHT_FROM)));
   const blend = t * t * (3 - 2 * t);
-  return BACK_WALL_SHADE.map((dark, index) => dark + (BACK_WALL_DAYLIGHT[index] - dark) * blend);
+  for (let i = 0; i < 3; i++) {
+    const dark = BACK_WALL_SHADE[i];
+    shade[i] = dark + (BACK_WALL_DAYLIGHT[i] - dark) * blend;
+  }
+  return shade;
 }
 
 /** Shades back-wall art from world (`originX`, `originY`), `columns` art pixels wide, by the daylight on it. */
 function shadeBackWall(data, daylight, originX, originY, columns) {
+  const shade = [0, 0, 0];
   for (let offset = 0, pixel = 0; offset < data.length; offset += 4, pixel++) {
     if (!data[offset + 3]) continue;
     const column = pixel % columns,
       row = (pixel - column) / columns;
-    const shade = backWallShade(lightFieldBlend(daylight, originX + (column + 0.5) * ART_PIXEL, originY + (row + 0.5) * ART_PIXEL));
+    backWallShade(lightFieldBlend(daylight, originX + (column + 0.5) * ART_PIXEL, originY + (row + 0.5) * ART_PIXEL), shade);
     data[offset] *= shade[0];
     data[offset + 1] *= shade[1];
     data[offset + 2] *= shade[2];

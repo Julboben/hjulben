@@ -22,6 +22,7 @@ import {
   paintedBounds,
   paintedPropY,
   propAlignmentSlope,
+  propGroundHeight,
   propGroundOffset,
   propPoint,
   propRotation,
@@ -661,6 +662,7 @@ export function createRenderer(canvas, { still = false } = {}) {
 
   function reset(nextTrail, facing) {
     trail = nextTrail;
+    buckets = null;
     hair = null;
     ghostHair = null;
     flipVisual = facing;
@@ -680,11 +682,12 @@ export function createRenderer(canvas, { still = false } = {}) {
   // props are swapped out from under the renderer.
   let buckets = null;
   function bucketProps() {
-    const props = trail?.props || [];
-    if (buckets?.props === props) return buckets;
+    if (buckets && buckets.props === trail?.props) return buckets;
+    const props = trail?.props ?? [];
     const layer = () => ({ all: [], wet: [], dry: [] });
     buckets = {
-      props,
+      props: trail?.props,
+      footings: new Map(),
       // Drawn props by layer, and by whether they are water props; squirrels
       // come last, so one climbs up the front of its tree's trunk. What hangs
       // over an edge is a layer of its own, between the terrain and the rider.
@@ -722,6 +725,22 @@ export function createRenderer(canvas, { still = false } = {}) {
       if (INTERACTIONS[prop.type]) buckets.interactive.push(prop);
     }
     return buckets;
+  }
+
+  // Scenery stands on the original trail, not the ride's breakable copy.
+  // Share its footing across frames and the foreground and glow masks.
+  function propFooting(prop) {
+    const { footings } = bucketProps();
+    let footing = footings.get(prop);
+    if (!footing) {
+      footing = {
+        y: propGroundHeight(trail, prop),
+        slope: propAlignmentSlope(trail, prop),
+        offset: propGroundOffset(trail, prop),
+      };
+      footings.set(prop, footing);
+    }
+    return footing;
   }
 
   /** A hard landing at x, y, `strength` 0…1, for the props to react to. */
@@ -805,20 +824,14 @@ export function createRenderer(canvas, { still = false } = {}) {
     );
   }
 
-  function drawSceneryShadows(ride, now, full) {
+  function drawSceneryShadows(ride, full) {
     if (!full) return;
     const light = frameSun;
     for (const prop of bucketProps().shadowed) {
       const spec = SCENERY_SHADOWS[prop.type];
       if (!inView(prop.x, 80)) continue;
-      const ground = terrainAt(trail, prop.x);
-      if (!ground.solid && !Number.isFinite(prop.y)) continue;
-      drawSceneryShadow(
-        prop.x,
-        Number.isFinite(prop.y) ? prop.y : ground.y,
-        light,
-        spec,
-      );
+      const { y } = propFooting(prop);
+      if (y !== null) drawSceneryShadow(prop.x, y, light, spec);
     }
     for (const apple of ride.apples) {
       if (apple.taken || !inView(apple.x, 40)) continue;
@@ -1169,9 +1182,8 @@ export function createRenderer(canvas, { still = false } = {}) {
       const rotation = propRotation(prop);
       const reach = GLOW_REACH[prop.type] + (rotation ? PROP_RISE[prop.type] ?? 90 : 0);
       if (!inView(prop.x, reach)) continue;
-      const ground = terrainAt(trail, prop.x);
-      if (!ground.solid && !Number.isFinite(prop.y)) continue;
-      const y = Number.isFinite(prop.y) ? prop.y : ground.y;
+      const { y, offset } = propFooting(prop);
+      if (y === null) continue;
       const [hx, hy] =
         prop.type === "crane"
           ? CRANE_LIGHTS[0]
@@ -1221,7 +1233,7 @@ export function createRenderer(canvas, { still = false } = {}) {
         prop.type,
         prop.x,
         y,
-        propGroundOffset(trail, prop),
+        offset,
         prop.flip,
         propScene.time,
         { dark, trail, prop, fit, emissive: true, rotation, lit, rider: { x: propScene.riderX, y: propScene.riderY }, weather: propScene.weather, landing: propScene.landing, water: propScene.water, sky: prop.type === "light-shaft" ? ambientFor(trail).sky : undefined },
@@ -1245,27 +1257,18 @@ export function createRenderer(canvas, { still = false } = {}) {
   // what is left over the scene. All of it is confined to the box the glows
   // can reach, as drawXray is, rather than the whole view.
   function drawGlowsBehind(glows, ride, look, state, full) {
-    const area = {
-      left: Math.min(...glows.map((item) => item.left)),
-      right: Math.max(...glows.map((item) => item.right)),
-      top: Math.min(...glows.map((item) => item.top)),
-      bottom: Math.max(...glows.map((item) => item.bottom)),
-    };
-    const transform = ctx.getTransform();
-    const x0 = Math.max(0, Math.floor(transform.a * area.left + transform.e));
-    const y0 = Math.max(0, Math.floor(transform.d * area.top + transform.f));
-    const x1 = Math.min(canvas.width, Math.ceil(transform.a * area.right + transform.e));
-    const y1 = Math.min(canvas.height, Math.ceil(transform.d * area.bottom + transform.f));
-    if (x1 <= x0 || y1 <= y0) return;
-    const width = x1 - x0,
-      height = y1 - y0;
-    glowLayer ??= xrayCanvas(width, height);
-    glowMask ??= xrayCanvas(width, height);
-    for (const layer of [glowLayer, glowMask]) {
-      fitLayer(layer, width, height);
-      layer.context.setTransform(transform.a, 0, 0, transform.d, transform.e - x0, transform.f - y0);
-      layer.context.imageSmoothingEnabled = false;
+    const area = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+    for (const item of glows) {
+      area.left = Math.min(area.left, item.left);
+      area.right = Math.max(area.right, item.right);
+      area.top = Math.min(area.top, item.top);
+      area.bottom = Math.max(area.bottom, item.bottom);
     }
+    const box = layerBox(area);
+    if (!box) return;
+    const { x0, y0, width, height, transform } = box;
+    glowLayer = placeLayer(glowLayer, box);
+    glowMask = placeLayer(glowMask, box);
     for (const item of glows) glowLayer.art.drawPropGlow(...item.glow);
     // The world the box covers, on the art grid, for the terrain's chunks.
     const viewX = Math.floor((x0 - transform.e) / transform.a / ART_PIXEL) * ART_PIXEL,
@@ -1340,9 +1343,8 @@ export function createRenderer(canvas, { still = false } = {}) {
           (area && (prop.x < area.left - reach || prop.x > area.right + reach)))
       )
         continue;
-      const ground = terrainAt(trail, prop.x);
-      if (!ground.solid && !Number.isFinite(prop.y)) continue;
-      const y = Number.isFinite(prop.y) ? prop.y : ground.y;
+      const { y, slope, offset } = propFooting(prop);
+      if (y === null) continue;
       const fit = propWallFit(trail, prop);
       const span = propSpan(prop.type, fit);
       let rise = span ? span[0] : PROP_RISE[prop.type] ?? 90;
@@ -1373,8 +1375,8 @@ export function createRenderer(canvas, { still = false } = {}) {
         prop.x,
         y,
         1,
-        propAlignmentSlope(trail, prop),
-        propGroundOffset(trail, prop),
+        slope,
+        offset,
         prop.text,
         fit,
         prop.flip,
@@ -1386,7 +1388,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     return drawn;
   }
 
-  function xrayCanvas(width, height) {
+  function scratchLayer(width, height) {
     const canvas = createCanvas(width, height);
     const context = canvas.getContext("2d");
     return {
@@ -1407,6 +1409,25 @@ export function createRenderer(canvas, { still = false } = {}) {
     layer.context.clearRect(0, 0, width, height);
   }
 
+  // Clip the world-space mask to whole device pixels on the screen.
+  function layerBox(area) {
+    const transform = ctx.getTransform();
+    const x0 = Math.max(0, Math.floor(transform.a * area.left + transform.e));
+    const y0 = Math.max(0, Math.floor(transform.d * area.top + transform.f));
+    const x1 = Math.min(canvas.width, Math.ceil(transform.a * area.right + transform.e));
+    const y1 = Math.min(canvas.height, Math.ceil(transform.d * area.bottom + transform.f));
+    if (x1 <= x0 || y1 <= y0) return null;
+    return { x0, y0, width: x1 - x0, height: y1 - y0, transform };
+  }
+
+  function placeLayer(layer, { x0, y0, width, height, transform }) {
+    layer ??= scratchLayer(width, height);
+    fitLayer(layer, width, height);
+    layer.context.setTransform(transform.a, 0, 0, transform.d, transform.e - x0, transform.f - y0);
+    layer.context.imageSmoothingEnabled = false;
+    return layer;
+  }
+
   // Redraws the bike and rider into a scratch layer, keeps only the pixels a
   // front prop covers, and lays them over the scene as a flat silhouette.
   function drawXray(ride, look, state, full) {
@@ -1415,45 +1436,20 @@ export function createRenderer(canvas, { still = false } = {}) {
     const points = [rear, front];
     if (ride.ragdoll) points.push(...ride.ragdoll.list);
     if (ride.ragdoll?.helmet) points.push(ride.ragdoll.helmet);
-    const area = {
-      left: Math.min(...points.map((point) => point.x)) - XRAY_REACH,
-      right: Math.max(...points.map((point) => point.x)) + XRAY_REACH,
-      top: Math.min(...points.map((point) => point.y)) - XRAY_REACH,
-      bottom: Math.max(...points.map((point) => point.y)) + XRAY_REACH,
-    };
-    const transform = ctx.getTransform();
-    const x0 = Math.max(0, Math.floor(transform.a * area.left + transform.e));
-    const y0 = Math.max(0, Math.floor(transform.d * area.top + transform.f));
-    const x1 = Math.min(
-      canvas.width,
-      Math.ceil(transform.a * area.right + transform.e),
-    );
-    const y1 = Math.min(
-      canvas.height,
-      Math.ceil(transform.d * area.bottom + transform.f),
-    );
-    if (x1 <= x0 || y1 <= y0) return;
-    const width = x1 - x0,
-      height = y1 - y0;
-    xrayMask ??= xrayCanvas(width, height);
-    xrayRider ??= xrayCanvas(width, height);
-    const place = (layer) => {
-      fitLayer(layer, width, height);
-      layer.context.setTransform(
-        transform.a,
-        0,
-        0,
-        transform.d,
-        transform.e - x0,
-        transform.f - y0,
-      );
-      layer.context.imageSmoothingEnabled = false;
-    };
-
-    place(xrayMask);
+    const area = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+    for (const point of points) {
+      area.left = Math.min(area.left, point.x - XRAY_REACH);
+      area.right = Math.max(area.right, point.x + XRAY_REACH);
+      area.top = Math.min(area.top, point.y - XRAY_REACH);
+      area.bottom = Math.max(area.bottom, point.y + XRAY_REACH);
+    }
+    const box = layerBox(area);
+    if (!box) return;
+    const { x0, y0, width, height } = box;
+    xrayMask = placeLayer(xrayMask, box);
     if (!drawProps("front", full, xrayMask.art, area)) return;
 
-    place(xrayRider);
+    xrayRider = placeLayer(xrayRider, box);
     if (hair)
       hair.draw(xrayRider.tools.pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look));
     xrayRider.art.drawBike(bikeDrawing(ride, look, flipVisual, state));
@@ -1682,10 +1678,15 @@ export function createRenderer(canvas, { still = false } = {}) {
 
   /** The light sparks throw on what is round them, as one. */
   function sparkLights(particles) {
-    const sparks = particles.filter((particle) => particle.spark && particle.life > 0);
-    if (!sparks.length) return [];
-    const mean = (key) => sparks.reduce((sum, spark) => sum + spark[key], 0) / sparks.length;
-    return [{ x: mean("x"), y: mean("y"), radius: 90, color: SPARK_LIGHT, strength: Math.min(0.9, sparks.length / 12), faint: true }];
+    let x = 0, y = 0, count = 0;
+    for (const particle of particles) {
+      if (!particle.spark || particle.life <= 0) continue;
+      x += particle.x;
+      y += particle.y;
+      count++;
+    }
+    if (!count) return [];
+    return [{ x: x / count, y: y / count, radius: 90, color: SPARK_LIGHT, strength: Math.min(0.9, count / 12), faint: true }];
   }
 
   function bikeGeometry(ride) {
@@ -1797,18 +1798,15 @@ export function createRenderer(canvas, { still = false } = {}) {
   // alpha stacks them up nearly opaque. Draw it solid off screen, then blend
   // the result once.
   function drawGhostHair(root, look, opacity) {
-    const transform = ctx.getTransform();
-    const x0 = Math.max(0, Math.floor(transform.a * (root.x - GHOST_HAIR_REACH) + transform.e));
-    const y0 = Math.max(0, Math.floor(transform.d * (root.y - GHOST_HAIR_REACH) + transform.f));
-    const x1 = Math.min(canvas.width, Math.ceil(transform.a * (root.x + GHOST_HAIR_REACH) + transform.e));
-    const y1 = Math.min(canvas.height, Math.ceil(transform.d * (root.y + GHOST_HAIR_REACH) + transform.f));
-    if (x1 <= x0 || y1 <= y0) return;
-    const width = x1 - x0,
-      height = y1 - y0;
-    ghostHairLayer ??= xrayCanvas(width, height);
-    fitLayer(ghostHairLayer, width, height);
-    ghostHairLayer.context.setTransform(transform.a, 0, 0, transform.d, transform.e - x0, transform.f - y0);
-    ghostHairLayer.context.imageSmoothingEnabled = false;
+    const box = layerBox({
+      left: root.x - GHOST_HAIR_REACH,
+      right: root.x + GHOST_HAIR_REACH,
+      top: root.y - GHOST_HAIR_REACH,
+      bottom: root.y + GHOST_HAIR_REACH,
+    });
+    if (!box) return;
+    const { x0, y0, width, height } = box;
+    ghostHairLayer = placeLayer(ghostHairLayer, box);
     ghostHair.draw(ghostHairLayer.tools.pixelPath, root, lookParts(look));
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -2612,7 +2610,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     drawProps("overhang", full);
     drawTyreTracks(effects.tyreTracks);
     drawSkidMarks(effects.skidMarks);
-    drawSceneryShadows(ride, now, full);
+    drawSceneryShadows(ride, full);
     drawParticles(effects.particles, true);
     drawGoal(ride);
     drawSpikes(ride);
@@ -2628,18 +2626,18 @@ export function createRenderer(canvas, { still = false } = {}) {
     for (const part of ride.wreck.parts) gameArt.drawBikePart(part, look);
     if (debug) drawPhysicsOverlay(ride.vehicle, ride);
     if (ride.ragdoll) gameArt.drawRagdoll(ride.ragdoll, look, riderWet, riderGlimmer());
-    drawFallOnRider(ctx, falls, riderOutline(ride), propScene.time);
+    if (falls.some((fall) => fall.kind === "front")) drawFallOnRider(ctx, falls, riderOutline(ride), propScene.time);
     // Water props in front are drawn before the water, so what is under the
     // surface looks wet.
-    drawProps("front", full, gameArt, null, true);
+    const wetProps = drawProps("front", full, gameArt, null, true);
     drawWater(ride, effects.water);
     drawStreams(ride);
     drawFalls(falls, "end");
     for (const fall of falls) drawWaterfallFoot(ctx, fall, propScene.time);
     // Over the water's tint, not under it: the air in a bubble catches the light.
     drawBubbles({ pixelRect }, effects.bubbles);
-    drawProps("front", full, gameArt, null, false);
-    drawXray(ride, look, ride.ragdoll ? "ragdoll" : state, full);
+    const dryProps = drawProps("front", full, gameArt, null, false);
+    if (wetProps || dryProps) drawXray(ride, look, ride.ragdoll ? "ragdoll" : state, full);
     drawParticles(effects.particles, false);
     // Light the scene, then the glowing parts of props on top.
     lighting.draw(ctx, {

@@ -517,8 +517,9 @@ export function lightFieldBlend(field, wx, wy) {
     ty = fy - r;
   const texel = (column, row) =>
     column < 0 || column >= field.width || row < 0 ? 1 : field.light[Math.min(row, field.height - 1) * field.width + column];
-  const top = texel(c, r) + (texel(c + 1, r) - texel(c, r)) * tx;
-  const bottom = texel(c, r + 1) + (texel(c + 1, r + 1) - texel(c, r + 1)) * tx;
+  const topLeft = texel(c, r), bottomLeft = texel(c, r + 1);
+  const top = topLeft + (texel(c + 1, r) - topLeft) * tx;
+  const bottom = bottomLeft + (texel(c + 1, r + 1) - bottomLeft) * tx;
   return top + (bottom - top) * ty;
 }
 
