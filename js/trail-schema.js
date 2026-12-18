@@ -1,12 +1,12 @@
 import { fallLine, terrainAt, terrainGeometry } from "./terrain.js";
 import { hypot } from "./det-math.js";
+import { ART_PIXEL } from "./drawing-tools.js";
 import {
   signLines,
   TEXT_PROPS,
   SIGN_LINE_CHARACTERS,
   SIGN_MAX_LINES,
   BACKDROPS,
-  ART_PIXEL,
 } from "./drawing.js";
 import { RADIUS, WHEELBASE } from "./config.js";
 import { WATER_SIZE, normalizeWater, waterAt, waterBodies, waterColumns } from "./water.js";

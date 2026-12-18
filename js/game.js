@@ -32,7 +32,7 @@ import { createFireworks } from './fireworks.js';
 import { offerUpdate, putOffUpdate, reloadNow, setUpdatePrompt, updateForWorldBoard, updatePromptOpen } from './update-prompt.js';
 import { createRenderer } from './render.js';
 import { createDebugHud } from './debug-hud.js';
-import { bikeExhaustPoint, riderPalette } from './drawing.js';
+import { bikeExhaustPoint, riderPalette } from './bike-art.js';
 import { isChristmas } from './holidays.js';
 import { RECORD_LOOK, gearCard, legacyRider, lookItem, lookOf, lookParts, newlyUnlockedItems } from './cosmetics.js';
 import { createOverlay } from './ui/overlay.js';
@@ -52,7 +52,7 @@ const HARD_LANDING_IMPACT = 170;
 // The kick-start on opening a trail: the foot up onto the lever, the stamp
 // that catches the engine halfway through, and the foot back to the peg.
 const KICK_SECONDS = .9;
-// The drawing's stamp bottoms out at this point too (riderAnkle in drawing.js).
+// The drawing's stamp bottoms out at this point too (riderAnkle in bike-art.js).
 const KICK_CATCHES = KICK_SECONDS / 2;
 // Seconds between the wisps of smoke an idling engine puffs, fewer than when
 // the rider revs it, and the speed (world units/s) below which it idles.

@@ -5,12 +5,8 @@
 import { RADIUS, TAU, clamp, lerp } from "./config.js";
 import { bodyPose, riderMotion } from "./bike-lamps.js";
 import { createRiderFlex, riderFlexAirborne, stepRiderFlex } from "./rider-flex.js";
+import { ART_PIXEL, createCanvas, createDrawingTools } from "./drawing-tools.js";
 import {
-  ART_PIXEL,
-  birdFlight,
-  createCanvas,
-  duckFlight,
-  createDrawingTools,
   createGameArt,
   fogAmount,
   fogColor,
@@ -22,25 +18,22 @@ import {
   paintedBounds,
   paintedPropY,
   propAlignmentSlope,
+  propGroundHeight,
   propGroundOffset,
   propPoint,
   propRotation,
   propSpan,
   propWallFit,
-  crabPropAt,
-  rabbitPropAt,
-  catPropAt,
   sunLight,
   sunShadowOffset,
-  waterPropAt,
 } from "./drawing.js";
-import { fallLine, terrainAt, terrainCollisionsAt, groundShadowSamples, terrainGeometry, terrainRaycastAt } from "./terrain.js";
+import { fallLine, terrainAt, groundShadowSamples, terrainGeometry } from "./terrain.js";
 import { FINISH_FLOWER_RADIUS } from "./finish.js";
 import { finishHeight } from "./trail-schema.js";
-import { submergedFraction, waterBodies, waterColumns } from "./water.js";
+import { waterColumns } from "./water.js";
 import { drawFallOnRider, drawStream, drawWaterfall, drawWaterfallFoot, drawWaterfallMist, waterStreams, waterfalls } from "./waterfall.js";
 import { riderJoints } from "./effects.js";
-import { WEATHER_COLUMN, weatherGroundAt } from "./weather-fall.js";
+import { drawWeather } from "./weather-render.js";
 import { createTerrainRenderer } from "./terrain-render.js";
 import { rideFocus, riderCollisionPoints } from "./ride.js";
 import { probeClearance } from "./debug-hud.js";
@@ -63,48 +56,24 @@ import { reducedMotion } from "./state.js";
 import { ambientFor, createLighting } from "./lighting.js";
 import { frameAxles, lightsLevel } from "./wreck.js";
 import { CRANE_LIGHTS, LAMP_HEAD } from "./city-props.js";
-import { CAMERA_TALLY, HALFWAY_BEACON, HALFWAY_REACH } from "./event-props.js";
+import { CAMERA_TALLY, HALFWAY_BEACON } from "./event-props.js";
 import { SEARCHLIGHT, SEARCHLIGHT_BEAM } from "./prison-props.js";
 import { drawNisse, nisseWiggle } from "./nisse.js";
 import { TORCH_FLAME } from "./dungeon-props.js";
-import { FARMHOUSE, FLAGPOLE, MILL, STALL, STALL_COIN_DROP, TURBINE, farmhouseWindowCentre } from "./countryside-props.js";
-import { WATER_PROPS, FISH_DART, FISH_RANGE, drawBubbles } from "./water-props.js";
-import { FIRE, IVY, SQUIRREL_HIDE_MAX, SQUIRREL_RANGE, TENT_DOOR_CENTRE } from "./forest-props.js";
-import {
-  COCONUTS,
-  HAZE_HALF,
-  PALM_BOUNDS,
-  TUMBLEWEED_RUN,
-  VULTURE_HEIGHT,
-  VULTURE_ORBIT,
-  VULTURE_SIGHT,
-  coconutKnock,
-  desertNoise,
-  swoopDuration,
-  vultureNotice,
-  vultureOrbit,
-  vulturePerch,
-  vultureSwoop,
-} from "./desert-props.js";
-import { FLOCK_HALF, FLOCK_HASTE_SPEED, GEESE_ENTRY, GEESE_SPAN, flockFlight, flockSpread, geeseFlight } from "./flock-props.js";
-import { rainSlant, resolveWeather, snowDrift, windSign } from "./weather.js";
+import { FARMHOUSE, FLAGPOLE, MILL, STALL, TURBINE, farmhouseWindowCentre } from "./countryside-props.js";
+import { WATER_PROPS, FISH_RANGE, drawBubbles } from "./water-props.js";
+import { FIRE, IVY, SQUIRREL_RANGE, TENT_DOOR_CENTRE } from "./forest-props.js";
+import { HAZE_HALF, PALM_BOUNDS, TUMBLEWEED_RUN, VULTURE_ORBIT, vultureSwoop } from "./desert-props.js";
+import { FLOCK_HALF } from "./flock-props.js";
+import { resolveWeather } from "./weather.js";
 import { CABLE_HALF, CABLE_TOP, HUT_CHIMNEY, HUT_WINDOW_CENTRE } from "./mountain-props.js";
-import { nearestInteraction } from "./interactions.js";
-import {
-  CORGI_HEART,
-  CORGI_RANGE,
-  corgiGround,
-  corgiPhase,
-  corgiSit,
-  corgiStart,
-  corgiStep,
-} from "./corgi-props.js";
-import { RABBIT_FLEE, RABBIT_RANGE } from "./rabbit-props.js";
-import { CAT_FLEE, CAT_RANGE } from "./cat-props.js";
+import { CORGI_RANGE } from "./corgi-props.js";
+import { RABBIT_RANGE } from "./rabbit-props.js";
+import { CAT_RANGE } from "./cat-props.js";
 import { BATHING_HUT_BOUNDS, BATHING_HUT_DEPTH, BUOY_LAMP, LOBSTER_POTS_BOUNDS, PARASOL_BOUNDS } from "./beach-props.js";
-import { BIRD_BOUNDS, birdPhase, heronFlight, pigeonIdle } from "./bird-props.js";
-import { AGAVE_BOUNDS, DEAD_TREE_BOUNDS, LIZARD_FLEE, LIZARD_RANGE, PRICKLY_PEAR_BOUNDS, ROOT_DEPTH } from "./dry-props.js";
-import { FARM_BOUNDS, FARM_RANGE, SHEEP_FLEE } from "./farm-animal-props.js";
+import { BIRD_BOUNDS } from "./bird-props.js";
+import { AGAVE_BOUNDS, DEAD_TREE_BOUNDS, LIZARD_RANGE, PRICKLY_PEAR_BOUNDS, ROOT_DEPTH } from "./dry-props.js";
+import { FARM_BOUNDS, FARM_RANGE } from "./farm-animal-props.js";
 import { ROD_FLOAT_X, UPTURNED_BOAT_BOUNDS } from "./lake-props.js";
 import { BULRUSH_BOUNDS, LYME_GRASS_BOUNDS } from "./shore-plants.js";
 import { AERIAL_BOUNDS, BUS_STOP_BOUNDS, CAFE_BOUNDS, CHIMNEY_DEPTH, POSTER_CENTRE, TRAFFIC_BOUNDS, TRAFFIC_LAMPS } from "./street-props.js";
@@ -114,12 +83,13 @@ import { NEON_SIGNS } from "./neon-props.js";
 import { POTS, POT_DEPTH } from "./pot-props.js";
 import { CLOTHESLINE, WALL_LINE } from "./washing-props.js";
 import { CYPRESSES, HANGING_FLOWERS, HANGING_FLOWERS_BOUNDS, WALL_TORCH } from "./garden-props.js";
-import { BIRCH_TOP, DEER_FLEE, DEER_RANGE } from "./woods-props.js";
-import { BENT_TREE_BOUNDS, GOAT_FLEE, GOAT_RANGE } from "./alpine-props.js";
+import { BIRCH_TOP, DEER_RANGE } from "./woods-props.js";
+import { BENT_TREE_BOUNDS, GOAT_RANGE } from "./alpine-props.js";
 import { RUBBLE_BOUNDS, WINCH_BOUNDS, WINCH_REACH } from "./mine-props.js";
 import { GOLD_REACH, SHAFT_REACH, shaftSpan } from "./cave-light-props.js";
-import { BALL_RADIUS, BUNTING, CRAB_FLEE, CRAB_RANGE, ballStart, ballStep, crabRunOver } from "./coast-props.js";
+import { BALL_RADIUS, BUNTING, CRAB_RANGE } from "./coast-props.js";
 import { crackLines, glassPane } from "./glass.js";
+import { createScenery, PASS_PROPS, STARTLE } from "./scenery.js";
 
 const GLASS_CRACK_COLOR = "#f6fffde6";
 
@@ -231,11 +201,6 @@ const WIN_SETTLE = 0.7;
 const SHADOW_COLOR = "rgb(31,53,39)";
 // How much a cloud over the sun fades shadows.
 const CLOUD_SHADE = 0.6;
-// Rain and snow: how many particles the view's size scales up to, and the
-// lower ceiling on touch screens and in performance mode, where fill rate is
-// the tighter budget.
-const PARTICLE_SCALE_MAX = 2.2,
-  PARTICLE_SCALE_LIGHT = 1.1;
 const GHOST_ALPHA = 0.38;
 // Setting off from a standstill, the rider's toe presses the gear lever into
 // first this fast.
@@ -422,54 +387,37 @@ const PROP_REACH = {
   farmhouse: 150,
   "wind-turbine": TURBINE.blade + 8,
 };
-// Perched birds, flocks and ducks take off, roosting bats scatter, fish dart
-// off, rabbits, deer and goats bound away, cats, sheep and lizards run off, crabs dig in and squirrels run for
-// a tree when the rider comes within `x` and `y` of them; they are gone
-// `flight` seconds later (a squirrel as soon as it has hidden, a crab once it
-// has buried itself), or, for the birds and ducks, which fly on along
-// FLIGHT_PATHS, once out of view.
-// Geese set off the same way, but fly in from the edge of the view. A flock
-// looks `lead` seconds ahead as well: a rider closing fast startles it that
-// much further out, so it is up before the bike gets there.
-const STARTLE = {
-  bird: { x: 110, y: 140, flight: Infinity },
-  pigeon: { x: 100, y: 130, flight: Infinity },
-  gull: { x: 130, y: 140, flight: Infinity },
-  crow: { x: 140, y: 140, flight: Infinity },
-  heron: { x: 190, y: 160, flight: Infinity },
-  sheep: { x: 150, y: 130, flight: SHEEP_FLEE },
-  lamb: { x: 170, y: 130, flight: SHEEP_FLEE },
-  lizard: { x: 90, y: 80, flight: LIZARD_FLEE },
-  flock: { x: 130, y: 140, flight: Infinity, lead: 0.5 },
-  geese: { x: 260, y: 520, flight: Infinity },
-  bats: { x: 160, y: 200, flight: 2.2 },
-  duck: { x: 130, y: 140, flight: Infinity },
-  // A frog's pad stays after it leaps, so its flight never ends.
-  frog: { x: 110, y: 120, flight: Infinity },
-  fish: { x: 90, y: 70, flight: FISH_DART },
-  squirrel: { x: 140, y: 120, flight: SQUIRREL_HIDE_MAX },
-  rabbit: { x: 130, y: 110, flight: RABBIT_FLEE },
-  cat: { x: 180, y: 130, flight: CAT_FLEE },
-  deer: { x: 190, y: 150, flight: DEER_FLEE },
-  goat: { x: 170, y: 150, flight: GOAT_FLEE },
-  crab: { x: 70, y: 50, flight: CRAB_FLEE },
-};
-// The paths startled birds and ducks fly off along (see flyingOff).
-const FLIGHT_PATHS = { bird: birdFlight, pigeon: birdFlight, gull: birdFlight, crow: birdFlight, heron: heronFlight, duck: duckFlight, flock: flockFlight, geese: geeseFlight };
-// The fastest a rider is taken to close on a flock, so a rewind or restart,
-// which moves the rider in one frame, doesn't startle flocks far away.
-const CLOSING_MAX = 900;
-// How far a flying bird, duck or flock reaches either side of where its path
-// is, `age` seconds into its flight, for culling: a flock spreads out round
-// its middle as it flies, and geese trail behind their leader.
-const FLIGHT_REACH = { bird: () => 30, pigeon: () => 50, gull: () => 56, crow: () => 50, heron: () => 64, duck: () => 30, flock: (age) => flockSpread(age) + 30, geese: () => GEESE_SPAN.back };
 // Heat haze shimmers the scene behind it, so it stays out of the x-ray mask,
 // and it is left out with reduced motion and in the lighter graphics mode.
 const HAZE_PROPS = new Set(["heat-haze"]);
-// Props that change once the rider rides past them (see watchHalfway).
-const PASS_PROPS = new Set(["halfway-flag", "mailbox"]);
-// Props that glow, and how far their light reaches either side, for culling.
-const GLOW_REACH = { lamp: 70, buoy: 60, "buoy-green": 60, crane: 180, lantern: 100, torch: 100, "wall-torch": 100, fireplace: 100, tent: 60, mushrooms: 40, "traffic-light": 40, "bus-stop": 100, "hot-dog-cart": 80, ...Object.fromEntries(Object.keys(NEON_SIGNS).map((type) => [type, 60])), fireflies: FIREFLY_RANGE.x, "glow-worms": 40, "goblins-gold": GOLD_REACH, "light-shaft": -shaftSpan(SHAFT_REACH)[0], "mine-lamp": 100, hut: 60, farmhouse: 100, "wind-turbine": 20, "camera-tower": 30, "halfway-flag": 30, watchtower: SEARCHLIGHT_BEAM.length + 20 };
+// Reach either side for culling, and where to sample the darkness around the light.
+const PROP_GLOWS = {
+  lamp: { reach: 70, head: [0, LAMP_HEAD.y], darkOnly: true },
+  buoy: { reach: 60, head: [0, BUOY_LAMP], darkOnly: true },
+  "buoy-green": { reach: 60, head: [0, BUOY_LAMP], darkOnly: true },
+  crane: { reach: 180, head: CRANE_LIGHTS[0], darkOnly: true },
+  lantern: { reach: 100 },
+  torch: { reach: 100, head: [TORCH_FLAME.x, TORCH_FLAME.y] },
+  "wall-torch": { reach: 100, head: [0, WALL_TORCH.flame], wallMounted: true },
+  fireplace: { reach: 100, head: [0, FIRE.y - 10] },
+  tent: { reach: 60, head: TENT_DOOR_CENTRE, darkOnly: true },
+  mushrooms: { reach: 40 },
+  "traffic-light": { reach: 40, head: TRAFFIC_LAMPS.yellow },
+  "bus-stop": { reach: 100, head: POSTER_CENTRE, darkOnly: true },
+  "hot-dog-cart": { reach: 80, head: HATCH_CENTRE, darkOnly: true },
+  ...Object.fromEntries(Object.keys(NEON_SIGNS).map((type) => [type, { reach: 60, head: [0, 0], wallMounted: true, darkOnly: true }])),
+  fireflies: { reach: FIREFLY_RANGE.x, darkOnly: true },
+  "glow-worms": { reach: 40 },
+  "goblins-gold": { reach: GOLD_REACH },
+  "light-shaft": { reach: -shaftSpan(SHAFT_REACH)[0] },
+  "mine-lamp": { reach: 100 },
+  hut: { reach: 60, head: HUT_WINDOW_CENTRE, darkOnly: true },
+  farmhouse: { reach: 100, head: farmhouseWindowCentre(2), darkOnly: true },
+  "wind-turbine": { reach: 20, head: [TURBINE.light.x, TURBINE.light.y], darkOnly: true },
+  "camera-tower": { reach: 30, head: [CAMERA_TALLY.x, CAMERA_TALLY.y] },
+  "halfway-flag": { reach: 30, head: [HALFWAY_BEACON.x, HALFWAY_BEACON.y] },
+  watchtower: { reach: SEARCHLIGHT_BEAM.length + 20, head: [SEARCHLIGHT.x, SEARCHLIGHT.y], darkOnly: true },
+};
 // How far a hair strand may sink into a floor and still be lifted back onto it.
 const HAIR_GROUND_ALLOWANCE = 8;
 // Markers for missing apples out of view keep this far (world units) inside
@@ -531,9 +479,6 @@ export function createRenderer(canvas, { still = false } = {}) {
   let frameFogColor = "";
   let fogGradient = null,
     fogGradientKey = "";
-  // The interaction nearest the rider, worked out once per frame (see nearestSpot).
-  let spotScene = null,
-    spot = null;
   // The device pixel ratio the canvas was last sized for, and the media query
   // that fires when it changes (see resize).
   let lastPixelRatio = 0,
@@ -560,39 +505,8 @@ export function createRenderer(canvas, { still = false } = {}) {
   // run has shown it locked tells the two apart.
   let flowerOpened = null;
   let flowerLocked = false;
-  // Birds and bats that have taken off, with when and which way, for the
-  // current ride.
-  const flights = new Map();
-  // Where the rider was on the last frame that moved the scene, and how fast
-  // they were going since, for flocks to see them coming.
-  let lastFocus = null;
-  let focusSpeed = { x: 0, y: 0 };
-  // Vultures swooping down to the crashed rider, by prop: where from and to,
-  // and when they set off. `crashedAt` is when the ragdoll first appeared.
-  const swoops = new Map();
-  let crashedAt = null;
   // When the rider last came off, for the spectators to duck (scene clock, ms).
   let crashStart = null;
-  // Halfway flags and mailboxes the rider has passed this ride: the split,
-  // and when.
-  const passes = new Map();
-  let passFromX = null;
-  // Each corgi's state (see corgiStep) for the current ride, and how many
-  // woofs have gone off in view since game.js last asked, for the sound.
-  const corgis = new Map();
-  // Each beach ball's state (see ballStep) for the current ride, where what
-  // pushes them (see ballPushers) was last frame, for how fast it hits one,
-  // and the hardest knock a ball in view has taken since game.js last asked,
-  // for the sound.
-  const balls = new Map();
-  let pushersBefore = new Map();
-  let ballKnock = 0;
-  // When (scene time) a coin last went into each stall's honesty box.
-  const payments = new Map();
-  // The coconuts knocked off each palm this ride, in the order they fell:
-  // when (scene time), and which way each rolled. A palm only has so many.
-  const coconuts = new Map();
-  let woofs = 0;
   // The interact key's label, shown over whatever it would act on.
   let interactLabel = "";
   // Until when (scene clock, ms) the missing apples are pointed out.
@@ -659,7 +573,11 @@ export function createRenderer(canvas, { still = false } = {}) {
     canvas.height = (H / ART_PIXEL) * pixelScale;
   }
 
-  function reset(nextTrail, facing) {
+  function reset(nextTrail, facing, { figureOnly = false } = {}) {
+    // A restart keeps the sorted props and their footings. They stand on the
+    // terrain, though, so they are worked out again when the trail's terrain
+    // has been compiled anew since (see invalidateTerrain).
+    if (buckets && (trail !== nextTrail || buckets.geometry !== terrainGeometry(nextTrail))) buckets = null;
     trail = nextTrail;
     hair = null;
     ghostHair = null;
@@ -667,7 +585,8 @@ export function createRenderer(canvas, { still = false } = {}) {
     popups.length = 0;
     landing = null;
     appleHintUntil = 0;
-    spotScene = null;
+    scenery.reset(trail);
+    if (figureOnly) return;
     const { painted } = bucketProps();
     lighting.prepare(trail);
     // Clipping graffiti to the rock tests it pixel by pixel, which can take
@@ -680,11 +599,13 @@ export function createRenderer(canvas, { still = false } = {}) {
   // props are swapped out from under the renderer.
   let buckets = null;
   function bucketProps() {
-    const props = trail?.props || [];
-    if (buckets?.props === props) return buckets;
+    if (buckets && buckets.props === trail?.props) return buckets;
+    const props = trail?.props ?? [];
     const layer = () => ({ all: [], wet: [], dry: [] });
     buckets = {
-      props,
+      props: trail?.props,
+      geometry: terrainGeometry(trail),
+      footings: new Map(),
       // Drawn props by layer, and by whether they are water props; squirrels
       // come last, so one climbs up the front of its tree's trunk. What hangs
       // over an edge is a layer of its own, between the terrain and the rider.
@@ -718,24 +639,38 @@ export function createRenderer(canvas, { still = false } = {}) {
       if (prop.type === "palm") buckets.palms.push(prop);
       if (PASS_PROPS.has(prop.type)) buckets.passable.push(prop);
       if (PAINTED_PROPS.has(prop.type)) buckets.painted.push(prop);
-      if (GLOW_REACH[prop.type]) buckets.glowing.push(prop);
-      if (INTERACTIONS[prop.type]) buckets.interactive.push(prop);
+      if (PROP_GLOWS[prop.type]) buckets.glowing.push(prop);
+      if (scenery.canInteract(prop.type)) buckets.interactive.push(prop);
     }
     return buckets;
+  }
+
+  // Scenery stands on the original trail, not the ride's breakable copy.
+  // Share its footing across frames and the foreground and glow masks.
+  function propFooting(prop) {
+    const { footings } = bucketProps();
+    let footing = footings.get(prop);
+    if (!footing) {
+      footing = {
+        y: propGroundHeight(trail, prop),
+        slope: propAlignmentSlope(trail, prop),
+        offset: propGroundOffset(trail, prop),
+      };
+      footings.set(prop, footing);
+    }
+    return footing;
+  }
+
+  // Where an interactive prop stands. Over a gap, where the prop isn't drawn,
+  // it falls back to the trail's fall line, as terrainAt does.
+  function propAnchor(prop) {
+    return Number.isFinite(prop.y) ? prop.y : propFooting(prop).y ?? fallLine(trail);
   }
 
   /** A hard landing at x, y, `strength` 0…1, for the props to react to. */
   function land(x, y, strength = 1) {
     landing = { x, y, time: frameNow / 1000, strength: clamp(strength, 0, 1) };
-    // It knocks a coconut off each palm near enough that has one left. With
-    // reduced motion none fall.
-    if (reducedMotion) return;
-    for (const palm of bucketProps().palms) {
-      const knocked = coconuts.get(palm) ?? [];
-      const dir = coconutKnock(landing, palm.x, Number.isFinite(palm.y) ? palm.y : terrainAt(trail, palm.x).y);
-      if (dir === null || knocked.length >= COCONUTS.length) continue;
-      coconuts.set(palm, [...knocked, { time: landing.time, dir }]);
-    }
+    if (!reducedMotion) scenery.land(landing);
   }
 
   /** Points out the apples still missing for `seconds`, e.g. at a locked finish. */
@@ -753,6 +688,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     x >= cameraX - margin &&
     x <= cameraX + W + margin &&
     (y === null || (y + margin >= cameraY && y - rise <= cameraY + H));
+  const scenery = createScenery({ bucketProps, propAnchor, inView });
 
   // One colour for every sample, each with its own alpha: a number is far
   // cheaper to set than a colour string is to build and parse. The rects are
@@ -805,20 +741,14 @@ export function createRenderer(canvas, { still = false } = {}) {
     );
   }
 
-  function drawSceneryShadows(ride, now, full) {
+  function drawSceneryShadows(ride, full) {
     if (!full) return;
     const light = frameSun;
     for (const prop of bucketProps().shadowed) {
       const spec = SCENERY_SHADOWS[prop.type];
       if (!inView(prop.x, 80)) continue;
-      const ground = terrainAt(trail, prop.x);
-      if (!ground.solid && !Number.isFinite(prop.y)) continue;
-      drawSceneryShadow(
-        prop.x,
-        Number.isFinite(prop.y) ? prop.y : ground.y,
-        light,
-        spec,
-      );
+      const { y } = propFooting(prop);
+      if (y !== null) drawSceneryShadow(prop.x, y, light, spec);
     }
     for (const apple of ride.apples) {
       if (apple.taken || !inView(apple.x, 40)) continue;
@@ -830,10 +760,6 @@ export function createRenderer(canvas, { still = false } = {}) {
     }
   }
 
-  // Perched birds, ducks, roosting bats, fish, rabbits, cats, sheep, lizards, deer, goats and squirrels take off,
-  // away from the rider (a squirrel to its tree), once the rider comes close,
-  // and crabs dig in, unless a wheel gets to one first and bowls it over.
-  // Purely visual: nothing here feeds back into the simulation.
   /**
    * Starts the scene afresh for `run`, a new ride, or carries it on: the
    * animals that have fled, Coda, the beach balls, the flags passed, the
@@ -843,229 +769,15 @@ export function createRenderer(canvas, { still = false } = {}) {
   function startScene(run) {
     if (sceneRun === run) return;
     sceneRun = run;
-    flights.clear();
-    lastFocus = null;
-    focusSpeed = { x: 0, y: 0 };
-    corgis.clear();
-    balls.clear();
-    pushersBefore = new Map();
-    passes.clear();
-    payments.clear();
-    coconuts.clear();
-    passFromX = null;
+    scenery.startRun();
     flowerOpened = null;
     flowerLocked = false;
-  }
-
-  function startleProps(ride, focus, now) {
-    if (lastFocus && now > lastFocus.now) {
-      const seconds = (now - lastFocus.now) / 1000;
-      focusSpeed = { x: (focus.x - lastFocus.x) / seconds, y: (focus.y - lastFocus.y) / seconds };
-    }
-    if (!lastFocus || now > lastFocus.now) lastFocus = { x: focus.x, y: focus.y, now };
-    for (const prop of bucketProps().startled) {
-      const reach = STARTLE[prop.type];
-      const flight = flights.get(prop);
-      if (flight) {
-        if (prop.type === "crab" && flight.knocked === undefined && !ride.ragdoll) {
-          const age = (now - flight.start) / 1000;
-          if ([ride.rear, ride.front].some((wheel) => crabRunOver(age, wheel.x - flight.x, wheel.y + RADIUS - flight.y)))
-            flight.knocked = age;
-        }
-        continue;
-      }
-      let x = prop.x,
-        y = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y,
-        from;
-      if (prop.type === "bats") y += propWallFit(trail, prop)?.ceiling ?? 0;
-      if (WATER_PROPS.has(prop.type)) {
-        // A fish darts off from wherever it has swum to.
-        ({ x, y, swim: from } = waterPropAt(trail, prop, propScene.time));
-      }
-      // A rabbit or a cat is off from wherever it has got to.
-      if (prop.type === "rabbit") ({ x, y, from } = rabbitPropAt(trail, prop, propScene.time));
-      // A pigeon flies up from where it has strutted to.
-      if (prop.type === "pigeon") {
-        from = pigeonIdle(propScene.time, birdPhase(prop.x)).dx * (prop.flip ? -1 : 1);
-        x += from;
-      }
-      if (prop.type === "cat") ({ x, y, from } = catPropAt(trail, prop, propScene.time));
-      // So does a crab, which digs in there.
-      if (prop.type === "crab") ({ x, y, from } = crabPropAt(trail, prop, propScene.time));
-      const closing = Math.min(CLOSING_MAX, Math.max(0, Math.sign(x - focus.x) * focusSpeed.x));
-      if (Math.abs(focus.x - x) >= reach.x + closing * (reach.lead ?? 0) || Math.abs(focus.y - y) >= reach.y) continue;
-      if (prop.type === "geese") {
-        // They fly towards the rider, from just outside the view ahead, so
-        // the whole V crosses the screen. The leader's beak reaches 24 ahead.
-        const dir = x >= focus.x ? -1 : 1;
-        const startX = dir < 0 ? cameraX + W + GEESE_ENTRY + 24 : cameraX - GEESE_ENTRY - 24;
-        const flyY = y + propWallFit(trail, prop).centre;
-        flights.set(prop, { start: now, dir, from: { x: startX - x, y: flyY - y }, x: startX, y: flyY });
-      } else {
-        const haste = prop.type === "flock" ? Math.min(1, closing / FLOCK_HASTE_SPEED) : 0;
-        flights.set(prop, { start: now, dir: x >= focus.x ? 1 : -1, from, x, y, haste });
-      }
-    }
-  }
-
-  /**
-   * Where a startled bird, flock or duck flying off, or a V of geese flying
-   * over, is, or null for any other prop or one still perched. It flies on
-   * along its path until it has left the view, and is `gone` from then on,
-   * even if the view comes back to it. Geese set off just outside the view,
-   * within their reach of it.
-   */
-  function flyingOff(prop) {
-    const path = FLIGHT_PATHS[prop.type], flight = flights.get(prop);
-    if (!path || !flight || reducedMotion) return null;
-    if (!flight.gone) {
-      const age = (frameNow - flight.start) / 1000;
-      const at = path(age, flight.dir, flight.haste);
-      const reach = FLIGHT_REACH[prop.type](age);
-      const x = flight.x + at.x, y = flight.y + at.y;
-      if (inView(x, reach, y, reach)) return { x, y };
-      flight.gone = true;
-    }
-    return { gone: true };
-  }
-
-  // Coda trots about and runs over to greet the rider. Purely visual, like the
-  // startled animals; with reduced motion (time 0) he sits still.
-  function walkCorgis(focus, dt) {
-    for (const prop of bucketProps().corgis) {
-      const y = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
-      const state = corgiStep(corgis.get(prop) ?? corgiStart(prop.flip ? -1 : 1), {
-        time: propScene.time,
-        dt,
-        riderDx: focus.x - prop.x,
-        riderDy: focus.y - y,
-        fit: propWallFit(trail, prop),
-        phase: corgiPhase(prop.x),
-      });
-      corgis.set(prop, state);
-      if (state.woofed && inView(prop.x + state.dx, 40, y, 50)) woofs++;
-    }
-  }
-
-  /**
-   * What pushes a beach ball, by name: the wheels, and the rider's head,
-   * shoulders and hips where the ride feels them hit, or once thrown every
-   * joint and the loose helmet. Each is round, `radius` across.
-   */
-  function ballPushers(ride) {
-    const { rear, front, ragdoll } = ride;
-    const body = ragdoll ? { ...ragdoll.points, ...(ragdoll.helmet && { helmet: ragdoll.helmet }) } : riderCollisionPoints(ride);
-    const pushers = { rear: { x: rear.x, y: rear.y, radius: RADIUS }, front: { x: front.x, y: front.y, radius: RADIUS } };
-    for (const [name, { x, y, radius }] of Object.entries(body)) pushers[name] = { x, y, radius };
-    return pushers;
-  }
-
-  // Beach balls go wherever the wheels and the rider push them, for the rest
-  // of the ride. Purely visual, like Coda: the ball never pushes back, and
-  // with reduced motion (time 0) it stays put. A rewind's earlier copy of the
-  // ride (not `sceneRun`) pushes nothing: the balls roll on from where the run
-  // left them.
-  function rollBalls(ride, dt) {
-    const props = bucketProps().balls;
-    if (!props.length) return;
-    // A long frame, such as coming back to the tab, is taken as a short one.
-    // The balls roll with reduced motion too, as the rider sets them going:
-    // getting one up to Sandcastle's flag is an achievement.
-    const step = Math.min(dt, 0.05);
-    const pushers = [];
-    if (ride === sceneRun) {
-      const now = ballPushers(ride);
-      for (const [name, { x, y, radius }] of Object.entries(now)) {
-        const before = pushersBefore.get(name);
-        pushers.push({ x, y, radius, vx: before && dt ? (x - before.x) / dt : 0, vy: before && dt ? (y - before.y) / dt : 0 });
-      }
-      pushersBefore = new Map(Object.entries(now));
-    }
-    const water = waterBodies(trail);
-    for (const prop of props) {
-      const state = balls.get(prop) ?? ballStart(prop.x, Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y);
-      const next = ballStep(state, {
-        dt: step,
-        pushers,
-        contacts: (x, y, radius) => terrainCollisionsAt(trail, x, y, radius),
-        submerged: (x, y, radius) => submergedFraction(water, x, y, radius),
-      });
-      balls.set(prop, next);
-      if (next.knock && inView(next.x, BALL_RADIUS, next.y, BALL_RADIUS)) ballKnock = Math.max(ballKnock, next.knock);
-    }
-  }
-
-  /** The hardest knock a beach ball in view has taken since last asked, in units per second, or 0. */
-  function takeBallKnock() {
-    const knock = ballKnock;
-    ballKnock = 0;
-    return knock;
-  }
-
-  // What the rider can interact with, by prop type (see interactions.js).
-  const INTERACTIONS = {
-    corgi: {
-      // Coda, wherever he has trotted to. Told to sit again once his heart
-      // has floated away, he is praised again.
-      find(prop) {
-        const state = corgis.get(prop);
-        if (!state) return null;
-        const anchor = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
-        const ready = state.mode !== "sit" || propScene.time - state.sitAt > CORGI_HEART;
-        return { x: prop.x + state.dx, y: anchor + corgiGround(propWallFit(trail, prop), state.dx), hint: 62, ready };
-      },
-      act(prop) {
-        corgis.set(prop, corgiSit(corgis.get(prop), propScene.time));
-        return { sound: "pant", announce: "Coda sits. Good dog." };
-      },
-    },
-    stall: {
-      // The honesty box, ready again once the last coin has dropped in.
-      find(prop) {
-        const anchor = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
-        const paid = payments.get(prop);
-        const ready = paid === undefined || !propScene.time || propScene.time - paid > STALL_COIN_DROP + 0.4;
-        return { x: prop.x + STALL.slot.x, y: anchor, hint: -STALL.slot.y + 12, ready };
-      },
-      act(prop) {
-        payments.set(prop, propScene.time);
-        return { sound: "coin", announce: "A coin in the honesty box. Tak!" };
-      },
-    },
-  };
-
-  /**
-   * The interaction nearest the rider and in reach, with its prop, or null.
-   * Worked out once per frame (`propScene` is new each frame), and again
-   * after an interaction, which changes what is ready.
-   */
-  function nearestSpot() {
-    if (spotScene === propScene) return spot;
-    const spots = [];
-    for (const prop of bucketProps().interactive) {
-      const found = INTERACTIONS[prop.type].find(prop);
-      if (found) spots.push({ ...found, prop });
-    }
-    spot = nearestInteraction(spots, propScene.riderX, propScene.riderY);
-    spotScene = propScene;
-    return spot;
-  }
-
-  /**
-   * Uses the interaction nearest the rider, if one is in reach.
-   * @returns {import("./interactions.js").InteractionResult | null}
-   */
-  function interact() {
-    const found = nearestSpot();
-    if (!found) return null;
-    spotScene = null;
-    return { type: found.prop.type, ...INTERACTIONS[found.prop.type].act(found.prop) };
   }
 
   // The interact key in a small key cap over whatever it would act on.
   function drawInteractHint() {
     if (!interactLabel) return;
-    const spot = nearestSpot();
+    const spot = scenery.nearestSpot();
     if (!spot || !inView(spot.x, 40, spot.y, spot.hint + 20)) return;
     const width = interactLabel.length * 8 - 2;
     const x = Math.round(spot.x / 2) * 2;
@@ -1074,74 +786,6 @@ export function createRenderer(canvas, { still = false } = {}) {
     ctx.fillRect(x - width / 2 - 4, top - 4, width + 8, 18);
     ctx.fillRect(x - 2, top + 14, 4, 2);
     drawPixelText(interactLabel, x, top, "#fff3be", { pixel: 2, align: "center" });
-  }
-
-  /** How many times Coda has woofed in view since the last call. */
-  function takeWoofs() {
-    const count = woofs;
-    woofs = 0;
-    return count;
-  }
-
-  // After a crash, each circling vulture that can see the rider glides down
-  // and lands beside them a moment later. Reduced motion leaves them circling.
-  function watchCrash(ride, focus, now) {
-    if (!ride.ragdoll || reducedMotion) {
-      swoops.clear();
-      crashedAt = null;
-      return;
-    }
-    crashedAt ??= now;
-    const groundAt = (x, above) => {
-      const ground = terrainAt(trail, x, above);
-      return ground.solid ? ground.y : null;
-    };
-    const time = propScene.time;
-    const taken = { [-1]: 0, 1: 0 };
-    for (const swoop of swoops.values()) taken[swoop.side]++;
-    for (const prop of bucketProps().vultures) {
-      const swoop = swoops.get(prop);
-      if (swoop) {
-        // Until it is nearly down, it steers for the rider as they slide.
-        if ((now - swoop.start) / 1000 < swoop.duration * 0.7) {
-          const perch = vulturePerch(focus.x, focus.y, swoop.side, swoop.slot, groundAt);
-          if (perch) swoop.to = perch;
-        }
-        continue;
-      }
-      const phase = desertNoise(prop.x, 7);
-      if (now - crashedAt < vultureNotice(phase) * 1000) continue;
-      const anchor = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
-      if (!Number.isFinite(anchor)) continue;
-      const orbit = vultureOrbit(time, phase);
-      const from = {
-        x: prop.x + orbit.dx,
-        y: anchor + (Number.isFinite(prop.y) ? 0 : -VULTURE_HEIGHT) + orbit.dy,
-      };
-      if (Math.hypot(focus.x - from.x, focus.y - from.y) > VULTURE_SIGHT) continue;
-      if (terrainRaycastAt(trail, from.x, from.y, focus.x, focus.y)) continue;
-      const side = from.x < focus.x ? -1 : 1;
-      const slot = taken[side]++;
-      const to = vulturePerch(focus.x, focus.y, side, slot, groundAt);
-      if (!to) continue;
-      swoops.set(prop, { from, to, side, slot, start: now, duration: swoopDuration(from, to) });
-    }
-  }
-
-  // A halfway flag lights up once the rider rides past it, keeping the ride
-  // time it was passed at for its timing board, and a mailbox's flag flips
-  // up. Purely visual.
-  function watchHalfway(ride, focus, now) {
-    const fromX = passFromX;
-    passFromX = ride.ragdoll ? null : focus.x;
-    if (!ride.started || ride.ragdoll || fromX === null || fromX === focus.x) return;
-    for (const prop of bucketProps().passable) {
-      if (passes.has(prop)) continue;
-      if ((fromX - prop.x) * (focus.x - prop.x) > 0) continue;
-      const y = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
-      if (!Number.isFinite(y) || Math.abs(focus.y - y) > HALFWAY_REACH) continue;
-      passes.set(prop, { split: ride.elapsed, start: now });
-    }
   }
 
   // Graffiti and gold veins, painted onto the rock just after the terrain is drawn.
@@ -1167,53 +811,18 @@ export function createRenderer(canvas, { still = false } = {}) {
     const behind = [];
     for (const prop of bucketProps().glowing) {
       const rotation = propRotation(prop);
-      const reach = GLOW_REACH[prop.type] + (rotation ? PROP_RISE[prop.type] ?? 90 : 0);
+      const source = PROP_GLOWS[prop.type];
+      const reach = source.reach + (rotation ? PROP_RISE[prop.type] ?? 90 : 0);
       if (!inView(prop.x, reach)) continue;
-      const ground = terrainAt(trail, prop.x);
-      if (!ground.solid && !Number.isFinite(prop.y)) continue;
-      const y = Number.isFinite(prop.y) ? prop.y : ground.y;
-      const [hx, hy] =
-        prop.type === "crane"
-          ? CRANE_LIGHTS[0]
-          : prop.type === "lamp"
-            ? [0, LAMP_HEAD.y]
-            : prop.type === "traffic-light"
-              ? TRAFFIC_LAMPS.yellow
-              : prop.type === "bus-stop"
-                ? POSTER_CENTRE
-              : prop.type === "hot-dog-cart"
-                ? HATCH_CENTRE
-              : NEON_SIGNS[prop.type]
-                ? [0, propWallFit(trail, prop)?.body ?? 0]
-                : prop.type === "buoy" || prop.type === "buoy-green"
-                ? [0, BUOY_LAMP]
-                : prop.type === "hut"
-              ? HUT_WINDOW_CENTRE
-              : prop.type === "camera-tower"
-                ? [CAMERA_TALLY.x, CAMERA_TALLY.y]
-                : prop.type === "halfway-flag"
-                  ? [HALFWAY_BEACON.x, HALFWAY_BEACON.y]
-                  : prop.type === "watchtower"
-                    ? [SEARCHLIGHT.x, SEARCHLIGHT.y]
-                    : prop.type === "torch"
-                      ? [TORCH_FLAME.x, TORCH_FLAME.y]
-                      : prop.type === "wall-torch"
-                        ? [0, (propWallFit(trail, prop)?.body ?? 0) + WALL_TORCH.flame]
-                      : prop.type === "tent"
-                        ? TENT_DOOR_CENTRE
-                        : prop.type === "fireplace"
-                          ? [0, FIRE.y - 10]
-                          : prop.type === "farmhouse"
-                            ? farmhouseWindowCentre(2)
-                            : prop.type === "wind-turbine"
-                              ? [TURBINE.light.x, TURBINE.light.y]
-                              : [0, -10];
-      const head = propPoint(prop, y, hx, hy);
-      const dark = lighting.isDark(trail, head.x, head.y);
-      if (!dark && (prop.type === "lamp" || prop.type === "bus-stop" || prop.type === "hot-dog-cart" || NEON_SIGNS[prop.type] || prop.type === "fireflies" || prop.type === "buoy" || prop.type === "buoy-green" || prop.type === "crane" || prop.type === "hut" || prop.type === "farmhouse" || prop.type === "wind-turbine" || prop.type === "tent" || prop.type === "watchtower")) continue;
-      const lit = passes.has(prop);
-      if (prop.type === "halfway-flag" && !lit) continue;
+      const { y, offset } = propFooting(prop);
+      if (y === null) continue;
       const fit = propWallFit(trail, prop);
+      const [hx, hy] = source.head ?? [0, -10];
+      const head = propPoint(prop, y, hx, hy + (source.wallMounted ? fit?.body ?? 0 : 0));
+      const dark = lighting.isDark(trail, head.x, head.y);
+      if (!dark && source.darkOnly) continue;
+      const lit = scenery.passed(prop);
+      if (prop.type === "halfway-flag" && !lit) continue;
       let [rise, hang] = propSpan(prop.type, fit) || [PROP_RISE[prop.type] ?? 90, 0];
       if (rotation) rise = hang = Math.max(rise, hang);
       if (!inView(prop.x, reach, y + hang + reach, rise + hang + reach * 2)) continue;
@@ -1221,7 +830,7 @@ export function createRenderer(canvas, { still = false } = {}) {
         prop.type,
         prop.x,
         y,
-        propGroundOffset(trail, prop),
+        offset,
         prop.flip,
         propScene.time,
         { dark, trail, prop, fit, emissive: true, rotation, lit, rider: { x: propScene.riderX, y: propScene.riderY }, weather: propScene.weather, landing: propScene.landing, water: propScene.water, sky: prop.type === "light-shaft" ? ambientFor(trail).sky : undefined },
@@ -1245,27 +854,18 @@ export function createRenderer(canvas, { still = false } = {}) {
   // what is left over the scene. All of it is confined to the box the glows
   // can reach, as drawXray is, rather than the whole view.
   function drawGlowsBehind(glows, ride, look, state, full) {
-    const area = {
-      left: Math.min(...glows.map((item) => item.left)),
-      right: Math.max(...glows.map((item) => item.right)),
-      top: Math.min(...glows.map((item) => item.top)),
-      bottom: Math.max(...glows.map((item) => item.bottom)),
-    };
-    const transform = ctx.getTransform();
-    const x0 = Math.max(0, Math.floor(transform.a * area.left + transform.e));
-    const y0 = Math.max(0, Math.floor(transform.d * area.top + transform.f));
-    const x1 = Math.min(canvas.width, Math.ceil(transform.a * area.right + transform.e));
-    const y1 = Math.min(canvas.height, Math.ceil(transform.d * area.bottom + transform.f));
-    if (x1 <= x0 || y1 <= y0) return;
-    const width = x1 - x0,
-      height = y1 - y0;
-    glowLayer ??= xrayCanvas(width, height);
-    glowMask ??= xrayCanvas(width, height);
-    for (const layer of [glowLayer, glowMask]) {
-      fitLayer(layer, width, height);
-      layer.context.setTransform(transform.a, 0, 0, transform.d, transform.e - x0, transform.f - y0);
-      layer.context.imageSmoothingEnabled = false;
+    const area = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+    for (const item of glows) {
+      area.left = Math.min(area.left, item.left);
+      area.right = Math.max(area.right, item.right);
+      area.top = Math.min(area.top, item.top);
+      area.bottom = Math.max(area.bottom, item.bottom);
     }
+    const box = layerBox(area);
+    if (!box) return;
+    const { x0, y0, width, height, transform } = box;
+    glowLayer = placeLayer(glowLayer, box);
+    glowMask = placeLayer(glowMask, box);
     for (const item of glows) glowLayer.art.drawPropGlow(...item.glow);
     // The world the box covers, on the art grid, for the terrain's chunks.
     const viewX = Math.floor((x0 - transform.e) / transform.a / ART_PIXEL) * ART_PIXEL,
@@ -1312,14 +912,14 @@ export function createRenderer(canvas, { still = false } = {}) {
         rotation ? Math.max(PROP_RISE[prop.type] ?? 90, PROP_HANG[prop.type] ?? 0) : 0,
       );
       // A beach ball is drawn wherever it has rolled to.
-      const ball = balls.get(prop);
+      const ball = scenery.ball(prop);
       if (ball) {
         if (!inView(ball.x, BALL_RADIUS, ball.y + BALL_RADIUS, BALL_RADIUS * 2) || (area && (ball.x < area.left - BALL_RADIUS || ball.x > area.right + BALL_RADIUS))) continue;
         art.drawProp(prop.type, Math.round(ball.x / 2) * 2, Math.round((ball.y + BALL_RADIUS) / 2) * 2, 1, 0, () => 0, "", null, false, { ...propScene, ball });
         drawn++;
         continue;
       }
-      const swoop = swoops.get(prop);
+      const swoop = scenery.swoop(prop);
       if (swoop) {
         const at = vultureSwoop(swoop.from, swoop.to, (frameNow - swoop.start) / 1000, swoop.duration, propScene.riderX);
         if (!inView(at.x, 40, at.y + 20, 50) || (area && (at.x < area.left - 40 || at.x > area.right + 40))) continue;
@@ -1328,7 +928,7 @@ export function createRenderer(canvas, { still = false } = {}) {
         continue;
       }
       // A bird or duck flying off is in view wherever its perch is.
-      const flying = flyingOff(prop);
+      const flying = scenery.flyingOff(prop);
       if (flying?.gone) continue;
       // Geese are only seen flying over.
       if (prop.type === "geese" && !flying) continue;
@@ -1340,9 +940,8 @@ export function createRenderer(canvas, { still = false } = {}) {
           (area && (prop.x < area.left - reach || prop.x > area.right + reach)))
       )
         continue;
-      const ground = terrainAt(trail, prop.x);
-      if (!ground.solid && !Number.isFinite(prop.y)) continue;
-      const y = Number.isFinite(prop.y) ? prop.y : ground.y;
+      const { y, slope, offset } = propFooting(prop);
+      if (y === null) continue;
       const fit = propWallFit(trail, prop);
       const span = propSpan(prop.type, fit);
       let rise = span ? span[0] : PROP_RISE[prop.type] ?? 90;
@@ -1350,31 +949,15 @@ export function createRenderer(canvas, { still = false } = {}) {
       if (rotation) rise = hang = Math.max(rise, hang, reach);
       if (!flying && !inView(prop.x, reach, y + hang, rise + hang)) continue;
       if (!flying && area && (y - rise > area.bottom || y + hang + 70 < area.top)) continue;
-      let scene = propScene;
-      const corgi = corgis.get(prop);
-      if (corgi) scene = { ...propScene, corgi };
-      const paid = payments.get(prop);
-      if (paid !== undefined) scene = { ...propScene, paid: { time: paid } };
-      const knocked = coconuts.get(prop);
-      if (knocked) scene = { ...propScene, coconuts: knocked };
-      const pass = passes.get(prop);
-      if (pass) scene = { ...propScene, passed: { split: pass.split, age: (frameNow - pass.start) / 1000 } };
-      const flight = flights.get(prop);
-      if (flight) {
-        const age = (frameNow - flight.start) / 1000;
-        // With reduced motion a startled animal is simply gone (a frog
-        // leaves its empty pad behind).
-        if (reducedMotion && prop.type === "frog") scene = { ...propScene, flight: { age: Infinity, dir: flight.dir } };
-        else if (reducedMotion || age > STARTLE[prop.type].flight) continue;
-        else scene = { ...propScene, flight: { age, dir: flight.dir, from: flight.from, knocked: flight.knocked, haste: flight.haste } };
-      }
+      const scene = scenery.sceneFor(prop);
+      if (!scene) continue;
       art.drawProp(
         prop.type,
         prop.x,
         y,
         1,
-        propAlignmentSlope(trail, prop),
-        propGroundOffset(trail, prop),
+        slope,
+        offset,
         prop.text,
         fit,
         prop.flip,
@@ -1386,7 +969,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     return drawn;
   }
 
-  function xrayCanvas(width, height) {
+  function scratchLayer(width, height) {
     const canvas = createCanvas(width, height);
     const context = canvas.getContext("2d");
     return {
@@ -1407,6 +990,25 @@ export function createRenderer(canvas, { still = false } = {}) {
     layer.context.clearRect(0, 0, width, height);
   }
 
+  // Clip the world-space mask to whole device pixels on the screen.
+  function layerBox(area) {
+    const transform = ctx.getTransform();
+    const x0 = Math.max(0, Math.floor(transform.a * area.left + transform.e));
+    const y0 = Math.max(0, Math.floor(transform.d * area.top + transform.f));
+    const x1 = Math.min(canvas.width, Math.ceil(transform.a * area.right + transform.e));
+    const y1 = Math.min(canvas.height, Math.ceil(transform.d * area.bottom + transform.f));
+    if (x1 <= x0 || y1 <= y0) return null;
+    return { x0, y0, width: x1 - x0, height: y1 - y0, transform };
+  }
+
+  function placeLayer(layer, { x0, y0, width, height, transform }) {
+    layer ??= scratchLayer(width, height);
+    fitLayer(layer, width, height);
+    layer.context.setTransform(transform.a, 0, 0, transform.d, transform.e - x0, transform.f - y0);
+    layer.context.imageSmoothingEnabled = false;
+    return layer;
+  }
+
   // Redraws the bike and rider into a scratch layer, keeps only the pixels a
   // front prop covers, and lays them over the scene as a flat silhouette.
   function drawXray(ride, look, state, full) {
@@ -1415,45 +1017,20 @@ export function createRenderer(canvas, { still = false } = {}) {
     const points = [rear, front];
     if (ride.ragdoll) points.push(...ride.ragdoll.list);
     if (ride.ragdoll?.helmet) points.push(ride.ragdoll.helmet);
-    const area = {
-      left: Math.min(...points.map((point) => point.x)) - XRAY_REACH,
-      right: Math.max(...points.map((point) => point.x)) + XRAY_REACH,
-      top: Math.min(...points.map((point) => point.y)) - XRAY_REACH,
-      bottom: Math.max(...points.map((point) => point.y)) + XRAY_REACH,
-    };
-    const transform = ctx.getTransform();
-    const x0 = Math.max(0, Math.floor(transform.a * area.left + transform.e));
-    const y0 = Math.max(0, Math.floor(transform.d * area.top + transform.f));
-    const x1 = Math.min(
-      canvas.width,
-      Math.ceil(transform.a * area.right + transform.e),
-    );
-    const y1 = Math.min(
-      canvas.height,
-      Math.ceil(transform.d * area.bottom + transform.f),
-    );
-    if (x1 <= x0 || y1 <= y0) return;
-    const width = x1 - x0,
-      height = y1 - y0;
-    xrayMask ??= xrayCanvas(width, height);
-    xrayRider ??= xrayCanvas(width, height);
-    const place = (layer) => {
-      fitLayer(layer, width, height);
-      layer.context.setTransform(
-        transform.a,
-        0,
-        0,
-        transform.d,
-        transform.e - x0,
-        transform.f - y0,
-      );
-      layer.context.imageSmoothingEnabled = false;
-    };
-
-    place(xrayMask);
+    const area = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+    for (const point of points) {
+      area.left = Math.min(area.left, point.x - XRAY_REACH);
+      area.right = Math.max(area.right, point.x + XRAY_REACH);
+      area.top = Math.min(area.top, point.y - XRAY_REACH);
+      area.bottom = Math.max(area.bottom, point.y + XRAY_REACH);
+    }
+    const box = layerBox(area);
+    if (!box) return;
+    const { x0, y0, width, height } = box;
+    xrayMask = placeLayer(xrayMask, box);
     if (!drawProps("front", full, xrayMask.art, area)) return;
 
-    place(xrayRider);
+    xrayRider = placeLayer(xrayRider, box);
     if (hair)
       hair.draw(xrayRider.tools.pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look));
     xrayRider.art.drawBike(bikeDrawing(ride, look, flipVisual, state));
@@ -1682,10 +1259,15 @@ export function createRenderer(canvas, { still = false } = {}) {
 
   /** The light sparks throw on what is round them, as one. */
   function sparkLights(particles) {
-    const sparks = particles.filter((particle) => particle.spark && particle.life > 0);
-    if (!sparks.length) return [];
-    const mean = (key) => sparks.reduce((sum, spark) => sum + spark[key], 0) / sparks.length;
-    return [{ x: mean("x"), y: mean("y"), radius: 90, color: SPARK_LIGHT, strength: Math.min(0.9, sparks.length / 12), faint: true }];
+    let x = 0, y = 0, count = 0;
+    for (const particle of particles) {
+      if (!particle.spark || particle.life <= 0) continue;
+      x += particle.x;
+      y += particle.y;
+      count++;
+    }
+    if (!count) return [];
+    return [{ x: x / count, y: y / count, radius: 90, color: SPARK_LIGHT, strength: Math.min(0.9, count / 12), faint: true }];
   }
 
   function bikeGeometry(ride) {
@@ -1797,18 +1379,15 @@ export function createRenderer(canvas, { still = false } = {}) {
   // alpha stacks them up nearly opaque. Draw it solid off screen, then blend
   // the result once.
   function drawGhostHair(root, look, opacity) {
-    const transform = ctx.getTransform();
-    const x0 = Math.max(0, Math.floor(transform.a * (root.x - GHOST_HAIR_REACH) + transform.e));
-    const y0 = Math.max(0, Math.floor(transform.d * (root.y - GHOST_HAIR_REACH) + transform.f));
-    const x1 = Math.min(canvas.width, Math.ceil(transform.a * (root.x + GHOST_HAIR_REACH) + transform.e));
-    const y1 = Math.min(canvas.height, Math.ceil(transform.d * (root.y + GHOST_HAIR_REACH) + transform.f));
-    if (x1 <= x0 || y1 <= y0) return;
-    const width = x1 - x0,
-      height = y1 - y0;
-    ghostHairLayer ??= xrayCanvas(width, height);
-    fitLayer(ghostHairLayer, width, height);
-    ghostHairLayer.context.setTransform(transform.a, 0, 0, transform.d, transform.e - x0, transform.f - y0);
-    ghostHairLayer.context.imageSmoothingEnabled = false;
+    const box = layerBox({
+      left: root.x - GHOST_HAIR_REACH,
+      right: root.x + GHOST_HAIR_REACH,
+      top: root.y - GHOST_HAIR_REACH,
+      bottom: root.y + GHOST_HAIR_REACH,
+    });
+    if (!box) return;
+    const { x0, y0, width, height } = box;
+    ghostHairLayer = placeLayer(ghostHairLayer, box);
     ghostHair.draw(ghostHairLayer.tools.pixelPath, root, lookParts(look));
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1918,7 +1497,7 @@ export function createRenderer(canvas, { still = false } = {}) {
    * Fog over the level, drawn before the riders: a sheet over the backdrop,
    * terrain, and pickups that thickens with `fog`, so at full fog the trail
    * is hard to make out. It thins softly towards the rider, so a little more
-   * can be seen close by. `fogHaze` then lays a lighter veil over everything,
+   * can be seen close by. `drawWeather` then lays a lighter veil over everything,
    * the rider included.
    */
   function drawFog(fog, focus, facing) {
@@ -1951,374 +1530,6 @@ export function createRenderer(canvas, { still = false } = {}) {
   function withAlpha(hex, alpha) {
     const [r, g, b] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-  }
-
-  function fogHaze(fog) {
-    ctx.globalAlpha = 0.3 * fog;
-    ctx.fillStyle = frameFogColor;
-    ctx.fillRect(0, 0, W, H);
-    ctx.globalAlpha = 1;
-  }
-
-  // How far a drop falls past the ground while its splash shows.
-  const RAIN_SPLASH = ART_PIXEL * 10;
-
-  // A stable pseudo-random value in [0, 1) for each drop and attribute.
-  function rainHash(index, salt) {
-    const value = Math.sin(index * 127.1 + salt * 311.7) * 43758.5453;
-    return value - Math.floor(value);
-  }
-
-  /**
-   * Rain streaks. The slider sets how many drops fall, not how faint they
-   * are, so a little rain is just a few drops. Each drop has its own depth:
-   * nearer drops are longer, brighter, faster, and shift more as the camera
-   * moves, so the drops never line up into rows. A drop lands somewhere new
-   * each time it falls past the bottom.
-   */
-  // How much of the camera's vertical movement rain and snow follow. Sideways
-  // they move with the world at their depth, for parallax; up and down they
-  // keep nearly to the screen, or a rider falling as fast as the flakes would
-  // see the snow stand still (or rise), and one riding upward would see it
-  // rush past.
-  const WEATHER_VERTICAL_PARALLAX = 0.05;
-
-  // `drift` is how far the drops are blown sideways per unit they fall
-  // (negative to the left), from the wind.
-  // How many drops or flakes the view's size calls for, relative to a phone's.
-  function particleScale(full) {
-    return clamp((W * H) / (760 * 430), 0.6, coarsePointer || !full ? PARTICLE_SCALE_LIGHT : PARTICLE_SCALE_MAX);
-  }
-
-  function drawRain(intensity, time, drift, full) {
-    const scale = particleScale(full);
-    // Above about 0.6 the rain builds to a downpour: more, longer, faster
-    // drops under a darker sky.
-    const storm = Math.max(0, (intensity - 0.6) / 0.4) ** 1.5;
-    const count = Math.max(1, Math.round(scale * (160 * intensity ** 1.15 + 240 * storm)));
-    const motion = reducedMotion ? 0 : time * 720;
-    const spanX = W + 80,
-      spanY = H + 70;
-    ctx.fillStyle = `rgba(33, 52, 61, ${intensity * 0.12 + storm * 0.1})`;
-    ctx.fillRect(0, 0, W, H);
-    // One colour for every drop, each with its own alpha: a number is far
-    // cheaper to set than a colour string is to build and parse.
-    ctx.fillStyle = "rgb(205, 225, 224)";
-    for (let index = 0; index < count; index++) {
-      const depth = 0.45 + rainHash(index, 1) * 0.75;
-      const fall =
-        rainHash(index, 2) * spanY +
-        motion * (0.6 + rainHash(index, 3) * 0.25 + storm * 0.45) * depth -
-        cameraY * depth * WEATHER_VERTICAL_PARALLAX;
-      const cycle = Math.floor(fall / spanY);
-      const y = fall - cycle * spanY - 35;
-      // Blown sideways over this fall only, so moving the wind slider swings
-      // the drops rather than throwing them across the screen.
-      const rawX =
-        (rainHash(index, 4) + rainHash(index + cycle * 7919, 5)) * spanX +
-        (y + 35) * drift -
-        cameraX * depth;
-      const x = (((rawX % spanX) + spanX) % spanX) - 40;
-      ctx.globalAlpha = 0.25 + depth * 0.3 + storm * 0.1;
-      // The streak runs along the drop's slant, so the further the wind lays
-      // it over, the less it reaches down and the more it reaches across.
-      const length = (8 + intensity * 6 + storm * 14) * depth + rainHash(index, 6) * 4;
-      const down = Math.max(1, Math.round(length / Math.hypot(1, drift) / ART_PIXEL)) * ART_PIXEL;
-      const across = Math.abs(drift) * down;
-      const left = Math.round(x / ART_PIXEL) * ART_PIXEL,
-        top = Math.round(y / ART_PIXEL) * ART_PIXEL;
-      // Rain stops at the first terrain or water it reaches, with a splash.
-      const worldX = left - ART_PIXEL / 2 + cameraX,
-        worldY = top + cameraY;
-      const hit = weatherGroundAt(trail, worldX, worldY, drift);
-      // Where along its slant this drop meets the ground.
-      const landX = worldX + drift * (hit.y - worldY);
-      const surface = hit.water && propScene.water ? hit.y + propScene.water.offset(landX, hit.y) : hit.y;
-      const ground = Math.round((surface - cameraY) / ART_PIXEL) * ART_PIXEL;
-      const age = top + down - ground;
-      if (age >= 0 && age < RAIN_SPLASH) {
-        const left = Math.round((landX + ART_PIXEL / 2 - cameraX) / ART_PIXEL) * ART_PIXEL;
-        const phase = Math.floor((age / RAIN_SPLASH) * 2);
-        const spread = ART_PIXEL * (1 + phase);
-        if (hit.water) {
-          // A plop that leaves a ripple spreading along the surface.
-          if (!phase) ctx.fillRect(left - ART_PIXEL, ground - ART_PIXEL * 2, ART_PIXEL, ART_PIXEL);
-          ctx.fillRect(left - spread - ART_PIXEL, ground - ART_PIXEL, ART_PIXEL * 2, ART_PIXEL);
-          ctx.fillRect(left + spread - ART_PIXEL * 2, ground - ART_PIXEL, ART_PIXEL * 2, ART_PIXEL);
-        } else {
-          const lift = phase ? ART_PIXEL : ART_PIXEL * 2;
-          ctx.fillRect(left - spread - ART_PIXEL, ground - lift, ART_PIXEL, ART_PIXEL);
-          ctx.fillRect(left + spread - ART_PIXEL, ground - lift, ART_PIXEL, ART_PIXEL);
-        }
-      }
-      if (top >= ground) continue;
-      const side = Math.sign(drift);
-      if (across <= down) {
-        // Falling steeply: one-pixel columns, each lower one a step downwind.
-        const columns = Math.round(across / ART_PIXEL) + 1;
-        for (let column = 0; column < columns; column++) {
-          const from = top + Math.round((column * down) / columns / ART_PIXEL) * ART_PIXEL;
-          const to = top + Math.round(((column + 1) * down) / columns / ART_PIXEL) * ART_PIXEL;
-          const size = Math.min(to, ground) - from;
-          if (size <= 0) break;
-          ctx.fillRect(left + side * column * ART_PIXEL, from, ART_PIXEL, size);
-        }
-      } else {
-        // Driven nearly flat: one-pixel rows, each lower one further downwind.
-        const rows = down / ART_PIXEL;
-        for (let row = 0; row < rows; row++) {
-          const y = top + row * ART_PIXEL;
-          if (y >= ground) break;
-          const near = Math.round((row * across) / rows / ART_PIXEL) * ART_PIXEL;
-          const far = Math.round(((row + 1) * across) / rows / ART_PIXEL) * ART_PIXEL;
-          const width = Math.max(ART_PIXEL, far - near);
-          ctx.fillRect(side < 0 ? left - near - width + ART_PIXEL : left + near, y, width, ART_PIXEL);
-        }
-      }
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  // How far a flake would have fallen past the ground while it rests there.
-  const SNOW_SETTLE = ART_PIXEL * 14;
-
-  /**
-   * Snowflakes. Like rain, the slider sets how many fall, and from about 0.6
-   * it builds to a blizzard: more, larger flakes under a white haze. The wind
-   * drives them sideways by `drift` per unit fallen. Each flake sways as it
-   * falls, with nearer flakes bigger, brighter, and faster. A flake rests
-   * briefly where it lands on terrain and melts straight into water.
-   */
-  // Wind swirls live in the world, in stretches this wide, each with its own
-  // gusts, so a gust stays put in the world as the camera moves.
-  const GUST_STRETCH = 600;
-
-  /**
-   * Gusts made visible: thin, pale streaks of air blowing through the world
-   * downwind (`dir`, -1 left or 1 right), each with a gentle wave and some
-   * curling into a loop on the way. None in light air; a few in a stiff
-   * breeze; several, faster, in a gale. Most fly low and follow the ground
-   * below them, up a hill and down the other side; the rest fly high and
-   * nearly level. They only show in open air: nothing is drawn inside the
-   * terrain or under it, so none blow through a hill, a cave or the space
-   * under an overhang (the same first surface from above that stops the rain;
-   * see weatherGroundAt). Rain already shows the wind, so with rain they are
-   * fewer, fainter and shorter; with snow they are broken into dots, like
-   * snow being whirled along. Worked out from the time alone, like the rain
-   * and snow, and left out with reduced motion.
-   */
-  function drawWindSwirls(wind, time, dir, rain, snow) {
-    const strength = clamp((wind - 0.25) / 0.75, 0, 1);
-    if (!strength || reducedMotion) return;
-    const wet = Math.max(rain, snow);
-    // Gust slots per stretch, rising slowly through a stiff breeze and
-    // quickly towards a gale: about one gust in view at a time at 0.4 wind,
-    // four in a gale. The last slot only fires some of its gusts, so the
-    // count grows smoothly with the wind.
-    const want = (0.6 + 9.4 * strength ** 1.4) * (1 - wet * 0.55);
-    const slots = Math.ceil(want);
-    const share = want - Math.floor(want) || 1;
-    const speed = 150 + strength * 230;
-    // The open air's floor at a world x: the first surface from the sky,
-    // smoothed over the columns either side so a low gust flows over
-    // the ground rather than stepping with it. The paths are cast a column
-    // (WEATHER_COLUMN) at a time, so the floor is worked out once per column
-    // a gust crosses and kept for the rest of that gust.
-    const groundAt = (x) => weatherGroundAt(trail, x, cameraY, 0).y;
-    const floors = new Map();
-    const floorAt = (x) => {
-      const column = Math.round(x / WEATHER_COLUMN);
-      let floor = floors.get(column);
-      if (floor !== undefined) return floor;
-      const at = column * WEATHER_COLUMN;
-      const a = groundAt(at - 12),
-        b = groundAt(at),
-        c = groundAt(at + 12);
-      let sum = 0,
-        hits = 0;
-      if (a !== Infinity) {
-        sum += a;
-        hits++;
-      }
-      if (b !== Infinity) {
-        sum += b;
-        hits++;
-      }
-      if (c !== Infinity) {
-        sum += c;
-        hits++;
-      }
-      floor = hits ? sum / hits : Infinity;
-      floors.set(column, floor);
-      return floor;
-    };
-    const open = (x, y) => y < groundAt(x);
-    const first = Math.floor((cameraX - GUST_STRETCH) / GUST_STRETCH);
-    const last = Math.floor((cameraX + W + GUST_STRETCH) / GUST_STRETCH);
-    for (let stretch = first; stretch <= last; stretch++)
-      for (let slot = 0; slot < slots; slot++) {
-        const index = stretch * 61 + slot;
-        // Each slot sends a gust every so often, from its own place each time.
-        const period = 3.2 + rainHash(index, 31) * 3;
-        const clock = time + rainHash(index, 32) * period;
-        const cycle = Math.floor(clock / period);
-        const age = clock - cycle * period;
-        const seed = index + cycle * 7919;
-        const life = 1.6 + rainHash(seed, 33) * 0.9;
-        if (age > life) continue;
-        if (slot === slots - 1 && rainHash(seed, 43) > share) continue;
-        const travel = speed * (0.75 + rainHash(seed, 34) * 0.5);
-        const startX = stretch * GUST_STRETCH + rainHash(seed, 39) * GUST_STRETCH;
-        // Low gusts skim the ground and follow it; high ones fly nearly level.
-        const low = rainHash(seed, 40) < 0.7;
-        const height = low ? 14 + rainHash(seed, 42) * 50 : 90 + rainHash(seed, 42) * 130;
-        const follow = low ? 1 : 0.2;
-        const startFloor = floorAt(startX);
-        if (!Number.isFinite(startFloor) || !open(startX, startFloor - height)) continue;
-        const length = (70 + rainHash(seed, 35) * 70) * (1 - rain * 0.4);
-        const curl = rainHash(seed, 36) < 0.55 ? 7 + rainHash(seed, 37) * 6 : 0;
-        const wave = (low ? 3 : 5) + rainHash(seed, 38) * 5;
-        const headAlong = age * travel;
-        // Skip gusts nowhere near the view.
-        const headX = startX + dir * headAlong;
-        if (headX < cameraX - 200 || headX > cameraX + W + 200) continue;
-        floors.clear();
-        // A point of the gust, `back` world units behind its head.
-        const at = (back) => {
-          const along = Math.max(0, headAlong - back);
-          let x = startX + dir * along;
-          let y = Math.sin(along / 40 + rainHash(seed, 41) * 6.3) * wave;
-          if (curl) {
-            // A loop part-way along: the air turns over once and carries on.
-            const loopAt = travel * life * 0.45;
-            const into = (along - loopAt) / (curl * 6.3);
-            if (into > 0 && into < 1) {
-              const turn = into * Math.PI * 2;
-              x += dir * (Math.sin(turn) * curl - into * curl * 6.3);
-              y -= (1 - Math.cos(turn)) * curl;
-            } else if (into >= 1) x -= dir * curl * 6.3;
-          }
-          const floor = floorAt(x);
-          const ground = Number.isFinite(floor) ? startFloor + (floor - startFloor) * follow : startFloor;
-          return [x, ground - height + y];
-        };
-        // Fading in at the start of its life and out at the end, and along its tail.
-        const life01 = age / life;
-        const fade = Math.min(1, life01 * 5, (1 - life01) * 4) * (0.55 - rain * 0.22);
-        let previousLeft = NaN,
-          previousTop = NaN;
-        for (let back = 0; back < length; back += ART_PIXEL) {
-          const [x, y] = at(back);
-          // Only in open air: not in the ground, a cave or under an overhang.
-          if (!open(x, y + ART_PIXEL)) continue;
-          const left = Math.round((x - cameraX) / ART_PIXEL) * ART_PIXEL;
-          const top = Math.round((y - cameraY) / ART_PIXEL) * ART_PIXEL;
-          if (left === previousLeft && top === previousTop) continue;
-          previousLeft = left;
-          previousTop = top;
-          // Snow breaks the streak into flakes being whirled along.
-          if (snow && (back / ART_PIXEL) % 3 !== 0) continue;
-          // A pale streak with a faint shaded underside, so it reads against a
-          // light sky as well as dark leaves.
-          const tail = 1 - back / length;
-          ctx.globalAlpha = fade * tail * 0.4;
-          ctx.fillStyle = "rgb(70, 96, 100)";
-          ctx.fillRect(left, top + ART_PIXEL, ART_PIXEL, ART_PIXEL);
-          ctx.globalAlpha = fade * tail;
-          ctx.fillStyle = "rgb(244, 249, 247)";
-          ctx.fillRect(left, top, ART_PIXEL, ART_PIXEL);
-        }
-      }
-    ctx.globalAlpha = 1;
-  }
-
-  function drawSnow(intensity, time, drift, full) {
-    const scale = particleScale(full);
-    const storm = Math.max(0, (intensity - 0.6) / 0.4) ** 1.5;
-    const count = Math.max(1, Math.round(scale * (150 * intensity ** 1.15 + 520 * storm)));
-    const seconds = reducedMotion ? 0 : time;
-    const spanX = W + 120,
-      spanY = H + 40;
-    if (storm) {
-      ctx.fillStyle = `rgba(232, 238, 242, ${storm * 0.24})`;
-      ctx.fillRect(0, 0, W, H);
-    }
-    // One colour, each flake with its own alpha, as for rain.
-    ctx.fillStyle = "rgb(246, 249, 250)";
-    for (let index = 0; index < count; index++) {
-      const depth = 0.4 + rainHash(index, 11) * 0.8;
-      const fall =
-        rainHash(index, 12) * spanY +
-        seconds * 55 * (0.7 + rainHash(index, 13) * 0.6) * depth * (1 + storm * 1.8) -
-        cameraY * depth * WEATHER_VERTICAL_PARALLAX;
-      const cycle = Math.floor(fall / spanY);
-      const y = fall - cycle * spanY - 20;
-      const sway =
-        Math.sin(seconds * (0.9 + rainHash(index, 14)) + rainHash(index, 15) * 6.3) *
-        10 *
-        depth;
-      const rawX =
-        (rainHash(index, 16) + rainHash(index + cycle * 7919, 17)) * spanX +
-        (y + 20) * drift +
-        sway -
-        cameraX * depth;
-      const x = (((rawX % spanX) + spanX) % spanX) - 60;
-      const size = (depth > 0.9 - storm * 0.35 ? 2 : 1) * ART_PIXEL;
-      const left = Math.round(x / ART_PIXEL) * ART_PIXEL,
-        top = Math.round(y / ART_PIXEL) * ART_PIXEL;
-      const worldX = left + size / 2 + cameraX,
-        worldY = top + size + cameraY;
-      const hit = weatherGroundAt(trail, worldX, worldY, drift);
-      const ground = Math.round((hit.y - cameraY) / ART_PIXEL) * ART_PIXEL;
-      const alpha = 0.45 + depth * 0.4;
-      if (top + size > ground) {
-        if (hit.water || top + size - ground > SNOW_SETTLE) continue;
-        // Resting where it landed until it melts away.
-        const rest = Math.round((left - drift * (top + size - ground)) / ART_PIXEL) * ART_PIXEL;
-        ctx.globalAlpha = alpha * (1 - (top + size - ground) / SNOW_SETTLE);
-        ctx.fillRect(rest, ground - ART_PIXEL, size, ART_PIXEL);
-        continue;
-      }
-      ctx.globalAlpha = alpha;
-      ctx.fillRect(left, top, size, size);
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  function drawWeather(weather, full) {
-    const rainIntensity = clamp(Number(trail.weather?.rain) || 0, 0, 1);
-    const snow = clamp(Number(trail.weather?.snow) || 0, 0, 1);
-    const fog = fogAmount(trail.weather);
-    const air = propScene.weather;
-    const wind = clamp(Number(air?.wind) || 0, 0, 1);
-    if (!rainIntensity && !snow && !fog && weather.flash <= 0 && wind <= 0.25) return;
-    ctx.save();
-    if (fog) fogHaze(fog);
-    // Gusts behind the rain and snow; all three are blown by the same wind.
-    drawWindSwirls(wind, weather.time, windSign(air), rainIntensity, snow);
-    if (rainIntensity) drawRain(rainIntensity, weather.time, windSign(air) * rainSlant(air.wind), full);
-    if (snow) drawSnow(snow, weather.time, windSign(air) * snowDrift(air.wind), full);
-    if (weather.flash > 0) {
-      // The lighting pass lights the scene up; this adds the glare on top.
-      ctx.fillStyle = `rgba(225, 239, 237, ${weather.flash * 0.14})`;
-      ctx.fillRect(0, 0, W, H);
-      if (weather.flash > 0.3 && !reducedMotion) {
-        const proximity = 1 - weather.distance;
-        const startX = weather.x * W;
-        const bolt = [[startX, 0]];
-        for (let step = 1; step <= 6; step++)
-          bolt.push([
-            startX + Math.sin(weather.x * 91 + step * 7.3) * 16,
-            step * H * 0.085,
-          ]);
-        pixelPath(
-          bolt,
-          `rgba(246, 244, 204, ${weather.flash})`,
-          proximity > 0.5 ? 2 : 1,
-        );
-      }
-    }
-    ctx.restore();
   }
 
   function drawPhysicsOverlay(vehicle, ride) {
@@ -2540,11 +1751,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     effects.water.step(reducedMotion ? 0 : animationDt, propScene.weather);
     const settleWaves = floatOnWaves([ride, ghost], effects.water);
     startScene(run);
-    startleProps(ride, focus, now);
-    watchCrash(ride, focus, now);
-    watchHalfway(ride, focus, now);
-    walkCorgis(focus, animationDt);
-    rollBalls(ride, animationDt);
+    scenery.step({ ride, run, focus, scene: propScene, now, dt: animationDt, cameraX, width: W, reducedMotion });
     camera.follow(focus, {
       facing: ride.facing,
       loose: Boolean(ride.ragdoll),
@@ -2612,7 +1819,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     drawProps("overhang", full);
     drawTyreTracks(effects.tyreTracks);
     drawSkidMarks(effects.skidMarks);
-    drawSceneryShadows(ride, now, full);
+    drawSceneryShadows(ride, full);
     drawParticles(effects.particles, true);
     drawGoal(ride);
     drawSpikes(ride);
@@ -2628,18 +1835,18 @@ export function createRenderer(canvas, { still = false } = {}) {
     for (const part of ride.wreck.parts) gameArt.drawBikePart(part, look);
     if (debug) drawPhysicsOverlay(ride.vehicle, ride);
     if (ride.ragdoll) gameArt.drawRagdoll(ride.ragdoll, look, riderWet, riderGlimmer());
-    drawFallOnRider(ctx, falls, riderOutline(ride), propScene.time);
+    if (falls.some((fall) => fall.kind === "front")) drawFallOnRider(ctx, falls, riderOutline(ride), propScene.time);
     // Water props in front are drawn before the water, so what is under the
     // surface looks wet.
-    drawProps("front", full, gameArt, null, true);
+    const wetProps = drawProps("front", full, gameArt, null, true);
     drawWater(ride, effects.water);
     drawStreams(ride);
     drawFalls(falls, "end");
     for (const fall of falls) drawWaterfallFoot(ctx, fall, propScene.time);
     // Over the water's tint, not under it: the air in a bubble catches the light.
     drawBubbles({ pixelRect }, effects.bubbles);
-    drawProps("front", full, gameArt, null, false);
-    drawXray(ride, look, ride.ragdoll ? "ragdoll" : state, full);
+    const dryProps = drawProps("front", full, gameArt, null, false);
+    if (wetProps || dryProps) drawXray(ride, look, ride.ragdoll ? "ragdoll" : state, full);
     drawParticles(effects.particles, false);
     // Light the scene, then the glowing parts of props on top.
     lighting.draw(ctx, {
@@ -2665,7 +1872,11 @@ export function createRenderer(canvas, { still = false } = {}) {
     drawAppleHints(ride);
     effects.prune();
     ctx.restore();
-    drawWeather(effects.weather, full);
+    drawWeather({
+      ctx, pixelPath, trail, cameraX, cameraY, W, H, reducedMotion,
+      light: coarsePointer || !full, fog, fogColor: frameFogColor,
+      air: propScene.weather, water: propScene.water, weather: effects.weather,
+    });
     settleWaves();
   }
 
@@ -2749,11 +1960,11 @@ export function createRenderer(canvas, { still = false } = {}) {
     settleHair,
     reset,
     land,
-    takeWoofs,
-    takeBallKnock,
+    takeWoofs: scenery.takeWoofs,
+    takeBallKnock: scenery.takeBallKnock,
     /** Whether the scene behind the results has come to a stop. */
     settled: () => wonFor >= WIN_SETTLE,
-    interact,
+    interact: scenery.interact,
     setInteractKey(label) {
       interactLabel = String(label || "");
     },
@@ -2784,7 +1995,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       ({ rider: hair, ghost: ghostHair } = trails);
     },
     /** Where the beach balls are, as rolled about this ride: their centres. */
-    beachBalls: () => [...balls.values()],
+    beachBalls: scenery.beachBalls,
     /** The last frame's view: its top left in world units, and device pixels per world unit. */
     lastView: () => ({ x: cameraX, y: cameraY, worldToDevice: pixelScale / ART_PIXEL }),
     /** The scene's clock in milliseconds, which moves the clouds, props and animals. */

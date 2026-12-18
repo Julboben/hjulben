@@ -7,7 +7,7 @@
 // of creating a rider (createIdentityPicker), and never changed here.
 import { trails } from '../trails.js';
 import { RADIUS } from '../config.js';
-import { ART_PIXEL } from '../drawing.js';
+import { ART_PIXEL } from '../drawing-tools.js';
 import { drawFigure, posedRide } from '../scene-preview.js';
 import { CODA_AREA, CODA_HAPPY, LIGHT_SWITCH, drawGarage } from '../garage-backdrop.js';
 import {

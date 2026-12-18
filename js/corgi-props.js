@@ -16,7 +16,7 @@
 // The corgi moves in world directions, whichever way it was placed facing, like
 // the fish and the squirrel. Because running to the rider depends on where the
 // rider has been, its motion is a small state machine: corgiStep(state, input)
-// is a pure function from one state to the next, and render.js keeps one state
+// is a pure function from one state to the next, and scenery.js keeps one state
 // per corgi between frames, the way it keeps a startled animal's `flight`.
 // The motion is decoration only and never touches the simulation. At time 0
 // (the editor, thumbnails, reduced motion) it sits still at its anchor.

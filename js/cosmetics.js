@@ -84,7 +84,7 @@ const hairColor = (id, name, [hair, hairLight, hairShade, hairDark], lean) =>
 // 'buzz' is the top row only, 'bald' has none), `tail` adds a swinging
 // 'ponytail' or 'braid' (HAIR_TAILS in rider-hair.js) and `extra` draws more
 // hair over the head ('bun', 'buns', 'mohawk', 'afro', 'mane' or 'mullet';
-// see HAIR_EXTRAS in drawing.js). `glimmer` makes it glimmer as if held by
+// see HAIR_EXTRAS in rider-head.js). `glimmer` makes it glimmer as if held by
 // hairspray (see drawBareHead). A cut that only comes in one colour has
 // it in `dyed`, with a hair colour's keys: the rider's beard matches it, and
 // their own colour is back with the next cut.
@@ -94,7 +94,7 @@ const hairStyle = (id, name, style, blurb, extra = {}) =>
 // The big curls' bleached blonde, paler than the Blonde any cut can have.
 const BLEACHED = { hair: '#e6c877', hairLight: '#fbeab4', hairShade: '#bf9443', hairDark: '#6e5122' };
 
-// Beards, as drawn by drawBareHead (see BEARDS in drawing.js), in the hair
+// Beards, as drawn by drawBareHead (see BEARDS in rider-head.js), in the hair
 // colour. Only riders whose gender item has `face.beard` can grow one.
 const beard = (id, name, blurb) => ({ id, slot: 'beard', name, blurb, shape: id, lean: 'male' });
 
@@ -102,7 +102,7 @@ const helmetColor = (id, name, [helmet, helmetLight, helmetShade], stripe, visor
   ({ id, slot: 'helmetColor', name, lean, chip: [helmet, helmetShade], colors: { helmet, helmetLight, helmetShade, stripe, visor: '#234844', visorLight } });
 
 // Outfits: what goes with the jacket, from the gloves down, drawn by the
-// outfit style of the same `shape` (OUTFIT_STYLES in drawing.js). `colors`
+// outfit style of the same `shape` (OUTFIT_STYLES in rider-outfits.js). `colors`
 // fills or overrides the outfit colour's keys, `match` copies one key from
 // another once they are merged (trousers the colour of the jacket, say) or
 // from the rider's skin, and `accessory` adds a piece that trails behind
@@ -125,7 +125,7 @@ const outfitColor = (id, name, [jacket, jacketLight, jacketShade], panel, lean) 
   ({ id, slot: 'outfitColor', name, lean, chip: [jacket, panel], colors: { jacket, jacketLight, jacketShade, panel } });
 
 // Extras. Face wear is drawn over the bare head by drawFaceWear in
-// drawing.js, so a full-face helmet hides it; a trail streams behind the
+// rider-head.js, so a full-face helmet hides it; a trail streams behind the
 // rider (ACCESSORIES in rider-hair.js), and an outfit's own cape or tail
 // wins over it. Each `shape` is drawn in its own colour slot.
 const faceWear = (id, name, blurb, extra = {}) => ({ id, slot: 'faceWear', name, blurb, shape: id, ...extra });

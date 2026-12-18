@@ -41,6 +41,8 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── wreck.js        # What a hard crash breaks off the bike, up to its wheels
 │   ├── det-math.js     # Deterministic sin/cos/atan2/exp/log, identical in every JS engine
 │   ├── render.js       # Canvas rendering of the world, bike, ghost, and effects
+│   ├── scenery.js      # Prop reactions and rider interactions for each run
+│   ├── weather-render.js # Rain, snow, gusts, fog haze and lightning
 │   ├── lighting.js     # Light map: baked ambient light plus moving lights, multiplied over the scene
 │   ├── light-field.js  # DOM-free ambient light bake from the terrain
 │   ├── camera.js       # Camera follow and screen shake
@@ -61,7 +63,12 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── audio.js        # Procedural Web Audio effects
 │   ├── music.js        # Procedural chiptune music, a mood per world and a tune per trail
 │   ├── config.js       # Shared constants and math helpers
-│   ├── drawing.js      # Shared canvas primitives and reusable game-art renderers
+│   ├── drawing-tools.js # Canvas primitives, pixel lettering and colour helpers
+│   ├── drawing.js      # Reusable game art, scenery and prop placement
+│   ├── bike-art.js     # Bikes, riders and loose parts during crashes
+│   ├── rider-head.js   # Faces, hair, helmets and headwear
+│   ├── rider-outfits.js # Outfit styles shared by riding and crashed riders
+│   ├── backdrop-layers.js # Distant landscape silhouettes and scenery for each backdrop
 │   ├── trails.js       # Terrain materials and generated-catalog loader
 │   ├── storage.js      # Preferences, progression, and best times
 │   ├── cosmetics.js    # DOM-free catalog of rider looks (gender, skin, hair, helmet, outfit, bike, and their colours)

@@ -36,7 +36,7 @@ const { rideTerrain } = await import('../js/glass.js');
 const { terrainSolidAt } = await import('../js/terrain-runtime.js');
 const { terrainMaterials } = await import('../js/materials.js');
 const { cutBlock } = await import('../js/terrain-geometry.js');
-const { compositeColor } = await import('../js/drawing.js');
+const { compositeColor } = await import('../js/drawing-tools.js');
 
 const rgb = color => compositeColor(color, '#000000').join(',');
 const pixelAt = (raster, left, top, x, y) => {

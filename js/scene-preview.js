@@ -100,7 +100,7 @@ export function drawScene(target, {
 export function drawFigure(target, { ride, look = null, backdrop = null, width, height, scale = 4, focus = null, anchor = [0.5, 0.72], dark = false, glimmer = null }) {
   const { canvas, renderer } = shared();
   renderer.setViewport(width, height, scale);
-  renderer.reset(ride.trail, ride.facing);
+  renderer.reset(ride.trail, ride.facing, { figureOnly: true });
   renderer.settleHair(ride, look);
   const point = focus || { x: (ride.rear.x + ride.front.x) / 2, y: (ride.rear.y + ride.front.y) / 2 };
   const view = { x: point.x - renderer.width * anchor[0], y: point.y - renderer.height * anchor[1] };

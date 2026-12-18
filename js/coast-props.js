@@ -11,12 +11,12 @@
 // (`fit`, read with corgiGround and corgiReach, as the rabbit does). When the
 // rider comes close it raises its claws and burrows into the sand; a wheel
 // that gets to it first bowls it over, and it lies on its back waving its
-// legs before it rights itself and burrows after all. render.js startles it
+// legs before it rights itself and burrows after all. scenery.js startles it
 // like the other animals and notices a wheel running it over, so all of this
 // is a pure function of how long ago that happened.
 //
 // The beach ball goes wherever the wheels and the rider push it, bouncing off
-// the terrain and floating on water: render.js keeps its state for the ride
+// the terrain and floating on water: scenery.js keeps its state for the ride
 // and moves it on each frame with ballStep, as it walks Coda with corgiStep.
 //
 // Decoration only: none of it touches the simulation, and at time 0 (the

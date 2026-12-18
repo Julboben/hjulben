@@ -10,7 +10,7 @@
 // menu flies the camera between the backdrop and the ride's own view as it
 // opens over a ride and goes back to it (see startFlight in menu.js).
 import { STEP } from '../config.js';
-import { ART_PIXEL } from '../drawing.js';
+import { ART_PIXEL } from '../drawing-tools.js';
 import { createRenderer } from '../render.js';
 import { createEffects } from '../effects.js';
 import { posedRide } from '../scene-preview.js';
@@ -205,7 +205,6 @@ export function createMenuScene(canvas) {
       // A flight holds the glide where it is, to carry on from there.
       if (!at) time += step * pace;
       for (weatherTime += step; weatherTime >= STEP; weatherTime -= STEP) scene.effects.stepWeather();
-      scene.effects.update(step);
       if (at) Object.assign(view, at);
       else if (held) Object.assign(view, restOn(held, renderer.width, renderer.height, focus));
       else {

@@ -22,7 +22,7 @@ Create new trails as a single JSON file each, following the format below.
 4. `trails/custom/README.md`: Where custom trail files go and how they are loaded
 5. `trails/official/01-the-orchard.json`: Example trail: easy
 6. `trails/official/17-kicker-canyon.json`: Example trail: medium
-7. `trails/official/41-long-way-up.json`: Example trail: advanced
+7. `trails/official/42-long-way-up.json`: Example trail: advanced
 8. `trails/bonus/01-the-bonny-tyler.json`: Example trail: hard
 
 ---
@@ -698,13 +698,13 @@ Schema, normalization and validation rules (the code is authoritative if it disa
 ```js
 import { fallLine, terrainAt, terrainGeometry } from "./terrain.js";
 import { hypot } from "./det-math.js";
+import { ART_PIXEL } from "./drawing-tools.js";
 import {
   signLines,
   TEXT_PROPS,
   SIGN_LINE_CHARACTERS,
   SIGN_MAX_LINES,
   BACKDROPS,
-  ART_PIXEL,
 } from "./drawing.js";
 import { RADIUS, WHEELBASE } from "./config.js";
 import { WATER_SIZE, normalizeWater, waterAt, waterBodies, waterColumns } from "./water.js";
@@ -4685,7 +4685,7 @@ Example trail: medium.
 
 ---
 
-## `trails/official/41-long-way-up.json`
+## `trails/official/42-long-way-up.json`
 
 Example trail: advanced.
 

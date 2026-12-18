@@ -5,7 +5,7 @@
 // that close. Interactions are decoration: they never touch the simulation,
 // so replays are unaffected.
 //
-// To add one, give its prop type an entry in render.js's INTERACTIONS:
+// To add one, give its prop type an entry in scenery.js's INTERACTIONS:
 // `find(prop)` says where it is now and whether it can be used, and
 // `act(prop)` does it and returns the sound and announcement for game.js.
 
@@ -48,7 +48,7 @@ export function nearestInteraction(spots, riderX, riderY) {
 
 /**
  * @typedef {object} InteractionResult
- * @property {string} [type]      The prop type acted on, for achievements; filled in by render.js.
+ * @property {string} [type]      The prop type acted on, for achievements; filled in by scenery.js.
  * @property {string} [sound]     A one-shot sound in audio.js to play.
  * @property {string} [announce]  What to tell screen-reader users.
  */

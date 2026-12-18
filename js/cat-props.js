@@ -12,7 +12,7 @@
 // it.
 //
 // It moves in world directions, whichever way it was placed facing. What it
-// does is a pure function of time and a fixed per-prop phase, and render.js
+// does is a pure function of time and a fixed per-prop phase, and scenery.js
 // startles it like the other animals (see STARTLE there), so running off is a
 // pure function of the flight's age. Decoration only: it never touches the
 // simulation. At time 0 (the editor, thumbnails, reduced motion) it sits still

@@ -15,7 +15,7 @@
 //
 // It moves in world directions, whichever way it was placed facing, like the
 // squirrel. Its hopping is a pure function of time and a fixed per-prop phase,
-// and render.js startles it like the other animals (see STARTLE there), so
+// and scenery.js startles it like the other animals (see STARTLE there), so
 // fleeing is a pure function of the flight's age. Decoration only: it never
 // touches the simulation. At time 0 (the editor, thumbnails, reduced motion)
 // it sits still at its anchor.

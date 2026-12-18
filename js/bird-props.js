@@ -2,7 +2,7 @@
 // The larger birds: a herring gull, a feral pigeon, a hooded crow and a grey
 // heron. Each stands where it was placed, calling, pecking, strutting or
 // fishing now and then, and flies off when the rider comes close, as the
-// sparrow does (see STARTLE and FLIGHT_PATHS in render.js).
+// sparrow does (see STARTLE and FLIGHT_PATHS in scenery.js).
 //
 // Like every prop they sit on the 2-unit art grid, have no outlines, and are
 // lit from the right: shaded on the left and underneath. They face right;

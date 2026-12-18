@@ -12,7 +12,7 @@
 // A snowdrift lies the way the trail's wind blows, with snow streaming off its
 // crest. The goat looks about, turns its head to a rider nearby and leaps away
 // when one comes close, like the deer. Its ways are pure functions of time and
-// a fixed per-prop phase, and render.js startles it (see STARTLE there).
+// a fixed per-prop phase, and scenery.js startles it (see STARTLE there).
 // Decoration only: nothing here touches the simulation, and all of it is still
 // at time 0.
 

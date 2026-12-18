@@ -5,7 +5,7 @@
 // renderer draws them behind the terrain and lets each burst light up the
 // scene. Purely cosmetic, outside the simulation, so it may use Math.random.
 import { TAU } from './config.js';
-import { ART_PIXEL } from './drawing.js';
+import { ART_PIXEL } from './drawing-tools.js';
 import { reducedMotion } from './state.js';
 
 /**

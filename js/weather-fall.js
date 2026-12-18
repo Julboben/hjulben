@@ -3,7 +3,7 @@
 // slanted falling path. The renderer draws drops and flakes landing there, and
 // the effects let rain soak a rider it reaches, so the two always agree on
 // what shelters what.
-import { ART_PIXEL } from './drawing.js';
+import { ART_PIXEL } from './drawing-tools.js';
 import { terrainGeometry, terrainRaycastAt } from './terrain.js';
 import { waterBodies } from './water.js';
 

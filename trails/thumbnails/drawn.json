@@ -78,7 +78,11 @@
     },
     "official:mirage": {
       "file": "thumbnails/official/mirage-3b29fc6f.webp",
-      "from": "de48e5829b5a0860b68c22d3e948638c5210d3f798cbe6c4652fc87fef9a93fd"
+      "from": "06f6dbcb9133b347bc1c1051d6577dcc26a5c2fe3d84042f1e4df4eea83d0646"
+    },
+    "official:the-great-pyramids": {
+      "file": "thumbnails/official/the-great-pyramids-f1df211b.webp",
+      "from": "2f32d289bc5f6a997cd15d9da333df77e9a8014fc8c8ce3b7a3851743bce7358"
     },
     "official:wet-feet": {
       "file": "thumbnails/official/wet-feet-04aae6ac.webp",
@@ -149,7 +153,7 @@
       "from": "04e8fd4791c1b852f6ef48716366be0770a6f45497d812b96032addc3c8499bc"
     },
     "official:rooftops": {
-      "file": "thumbnails/official/rooftops-a3fd0a8a.webp",
+      "file": "thumbnails/official/rooftops-e845461a.webp",
       "from": "1a34c44745ae5afb7a422b9c516957c4439dc6bccb9eba8babb0fc02b15572d6"
     },
     "official:copenhagen-rooftops": {
