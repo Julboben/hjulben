@@ -354,13 +354,16 @@ export function rasterizeTerrainChunk(
       here = spansAt(column);
     const left = spansAt(column - 1),
       right = spansAt(column + 1);
-    if (!here.length) continue;
+    if (!here.some((span) => span.bottom >= originY - 8 && span.top <= worldBottom + 8)) continue;
     // The rows solid in every column within WALL_REACH either side, where no
     // wall face can be. That is most of a chunk, and looking for the air
     // beside each of its pixels was most of what drawing one cost.
     let buried = here;
     for (let step = 1; step <= WALL_REACH && buried.length; step++)
       buried = overlapSpans(overlapSpans(buried, spansAt(column - step)), spansAt(column + step));
+    // The scan only moves down. Inside a buried interval even the immediate
+    // neighbours are solid, so neither an edge nor a wall needs testing.
+    let interval = 0;
     const single =
       own.length === 1 ? materialColors(own[0].topBody.material) : null;
     const wobble = [0, 1, 2, 3].map((i) => Math.sin(x * 0.022 + i) * 5);
@@ -408,11 +411,9 @@ export function rasterizeTerrainChunk(
         }
         const colors =
           single || materialColors((bodyIn(own, y) || span.topBody).material);
-        if (
-          span.bottom - y < pixel ||
-          !solidIn(left, y) ||
-          !solidIn(right, y)
-        ) {
+        while (interval < buried.length && buried[interval].bottom <= y) interval++;
+        const open = interval === buried.length || y < buried[interval].top;
+        if (span.bottom - y < pixel || (open && (!solidIn(left, y) || !solidIn(right, y)))) {
           put(column, row, colors.edge, 3);
           continue;
         }
@@ -487,9 +488,12 @@ export function rasterizeTerrainChunk(
         }
         // Wall faces: a lit band toward the sun, shade on the far side, and
         // the odd ledge. Only steep faces count, so slopes are left alone.
-        const open = !solidIn(buried, y);
-        const airRight = open ? airDistance(column, y, 1) : 0,
-          airLeft = open ? airDistance(column, y, -1) : 0;
+        if (!open) {
+          put(column, row, color, what);
+          continue;
+        }
+        const airRight = airDistance(column, y, 1),
+          airLeft = airDistance(column, y, -1);
         const reach = Math.min(airRight || Infinity, airLeft || Infinity);
         if (reach !== Infinity && reach * pixel * WALL_STEEPNESS < y - span.top) {
           const lit = airRight > 0 && (!airLeft || airRight <= airLeft);
@@ -525,7 +529,7 @@ export function rasterizeTerrainChunk(
     kind,
     put,
   );
-  drawCliffLips(spansAt, bodiesAt, width, pixel, column0, row0, rowAt, put);
+  drawCliffLips(spansAt, bodiesAt, width, height, pixel, column0, row0, rowAt, put);
   drawTufts(compiled, originX, worldRight, pixel, column0, row0, put);
   return result;
 }
@@ -789,6 +793,7 @@ function drawCliffLips(
   spansAt,
   bodiesAt,
   width,
+  height,
   pixel,
   column0,
   row0,
@@ -801,7 +806,9 @@ function drawCliffLips(
       const top = span.top,
         clearance = top - above;
       above = span.bottom;
-      if (clearance < LIP_DROP) continue;
+      // The lip reaches four units above the floor and its strand at most
+      // three pixels below the lip.
+      if (clearance < LIP_DROP || rowAt(top - 4) >= height || rowAt(top + 4) + 3 <= 0) continue;
       const colors = materialColors(
         (bodyIn(bodiesAt(column), top + 0.01) || span.topBody).material,
       );
