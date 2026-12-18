@@ -41,6 +41,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          # Pinned so the notes don't change voice whenever Copilot's default model changes.
+          RELEASE_NOTES_MODEL: gemini-4-hydrogen
         run: node scripts/release.mjs prepare "${{ inputs.bump }}"
       # Pull requests opened by this workflow don't start CI, so check here.
       - name: Syntax check
