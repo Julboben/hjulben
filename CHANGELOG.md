@@ -2,6 +2,40 @@
 
 Player-facing release notes. The game shows them under **What's new**, and each GitHub Release uses its section.
 
+## 0.8.9 — 2026-12-18
+
+### Heads up
+- The Total Eclipse curls are now won with a gold medal on The Bonny Tyler. If you won them by finishing it, they're locked until you ride it in 72 seconds.
+- The medals on Underground Spirals are harder to win: gold is now 60 seconds, silver 78 and bronze 105.
+
+### New
+- Hanging Gardens, a long ride through the palace gardens of Babylon, is the new last trail in Lakeland. A nisse waits at the top of a tower for those who can climb it.
+- Finish Hanging Gardens to win a flower wreath and Ishtar blue, a bike colour with gold wheels. Win gold there for a Babylonian royal robe and a flowering vine that streams behind you.
+- Waterfalls! Water pours over the edge of a pool, splashes into whatever is below and soaks you as you ride through.
+- The Bonny Tyler and The Mining Cave now have gold, silver and bronze medals.
+- Finish Sandcastle to win swimwear: a bikini or swim trunks, in your outfit colour.
+- In the Garage, the die on Random tumbles as it rolls a new look, and the lock on locked gear rattles when you pick it.
+- The wheel in the logo rolls into the menu as the game opens, and brakes beside the title in a puff of dirt.
+- In the editor, water can pour over its left side, its right side or down its front as a waterfall, and keep flowing where it lands: downhill, into puddles and from deck to deck until it reaches a pool.
+- In the editor, there are two new materials for palaces and temples: sandstone in large cut blocks, and glazed blue tiles with a gold edge.
+- In the editor, there are new props for a palace garden: hanging flowers in pink, purple and white, cypresses, columns, rosettes and wall torches that light up the dark.
+- In the editor, there are new props for towns and gardens: a clothesline on posts or between two walls, a Danish hot dog cart, neon signs that light up the night, and a lemon tree, a box ball and geraniums in pots.
+- In the editor, there are new props for meadows and mountainsides: heather, alpine flowers, butterflies, and fireflies that come out after dark.
+- In the editor, a part of a group can be taken out of it with Cmd+Shift+G, leaving the rest grouped.
+
+### Improved
+- Copenhagen Rooftops has a hot dog cart by the start, washing hung out to dry and geraniums on its balconies. Your times and the leaderboard carry on.
+- Washing hangs out to dry by the farmhouse in Hay Lane, with geraniums at the door, and butterflies flutter in The Orchard.
+- Fireflies glow among the trees in Kickback.
+- The Total Eclipse curls are always bleached blonde, as they should be.
+- Back, Random, Undo and the menu's other small buttons stand on a shadow like the rest, and so do the cards of the trails you have opened, while locked ones lie flat.
+- Buttons sink into their shadow as you press them, with a mouse, a finger, the keys or a gamepad.
+
+### Fixed
+- After an update, a trail no longer shows some of its ground in the wrong material, such as grass on World 1-1's copper pipes.
+- A tab left open since your first visit or a hard refresh now asks you to reload when there is a new version.
+- The picture you share of a run shows you at the finish even when the rider you beat was far above or below, with an arrow pointing to them.
+
 ## 0.8.8 — 2026-12-16
 
 ### Heads up
