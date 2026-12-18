@@ -112,6 +112,14 @@ const helmetColor = (id, name, [helmet, helmetLight, helmetShade], stripe, visor
 const outfit = (id, name, shape, blurb, colors, extra = {}) =>
   ({ id, slot: 'outfit', name, shape, blurb, colors, ...extra });
 
+/**
+ * How an outfit is drawn on a rider of a gender: its `shape`, or the one for
+ * that gender when it is cut differently for each.
+ * @param {LookItem} item
+ * @param {string} gender
+ */
+export const outfitShape = (item, gender) => (typeof item.shape === 'string' ? item.shape : item.shape[gender]);
+
 // Outfit colour: the jacket, and the panel that trims it.
 const outfitColor = (id, name, [jacket, jacketLight, jacketShade], panel, lean) =>
   ({ id, slot: 'outfitColor', name, lean, chip: [jacket, panel], colors: { jacket, jacketLight, jacketShade, panel } });
@@ -353,9 +361,11 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
     { colorless: true, accessory: 'corgi-tail' }),
   outfit('sweater', 'Nordic sweater', 'sweater', 'Knitted by somebody’s grandmother. Itches a bit.',
     { trousers: '#3f5d80', trousersLight: '#6587ad', gloves: '#6b4a32', boots: '#6b4a32', sole: '#3a2a1e' }),
-  // Bare skin in the rider's own colour, with briefs in the outfit colour.
-  outfit('underwear', 'Underwear', 'underwear', 'Nothing between you and the wind.', {},
-    { match: { trousers: 'jacket', trousersLight: 'jacketLight', briefsShade: 'jacketShade',
+  // Bare skin in the rider's own colour, with the suit in the outfit colour:
+  // a bikini or trunks, by the rider's gender.
+  outfit('swimwear', 'Swimwear', { female: 'bikini', male: 'trunks' }, 'Straight from the beach. Mind the sand.',
+    { trim: '#fff8e7', trimShade: '#d9d2bc' },
+    { match: { trousers: 'jacket', trousersLight: 'jacketLight', briefsShade: 'jacketShade', socks: 'skin',
       jacket: 'skin', jacketLight: 'skinLight', jacketShade: 'skinShade', gloves: 'skin', boots: 'skin', sole: 'skinShade' } }),
 
   outfitColor('white', 'White', ['#e8e5d9', '#fff8e7', '#b5bcae'], '#29464e', 'male'),
@@ -762,7 +772,7 @@ export function lookParts(look) {
     }),
     shapes: Object.freeze({
       hair: hairStyleItem.shape, beard: beardShape ?? 'none', helmet: bare ? 'none' : helmetItem.shape,
-      outfit: outfitItem.shape, accessory: accessory?.shape ?? null, bike: item('bike').shape
+      outfit: outfitShape(outfitItem, valid.gender), accessory: accessory?.shape ?? null, bike: item('bike').shape
     }),
     face: Object.freeze({ ...face }),
     hair: Object.freeze({ tail: null, ...hairStyleItem.style, beard: beardShape, strands: [hairShade, hairShade, hair], outline: hairDark, shine: hairLight }),

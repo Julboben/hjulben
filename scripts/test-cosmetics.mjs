@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {
   LOOK_SLOTS, IDENTITY_SLOTS, LOOK_PARTS, SLOT_LABELS, LOOK_ITEMS, DEFAULT_LOOK, STARTER_LOOKS, lookItem, itemsForSlot,
   isDefaultItem, starterLook, legacyLook, legacyRider, normalizeLook, keepIdentity, lookOf, isCompleteLook, lookKey,
-  sameLook, isColorless, partName, randomLook, lookParts, wetLookParts, ownsWith, ownedLook, shownItemsForSlot, newlyUnlockedItems,
+  sameLook, isColorless, partName, randomLook, lookParts, outfitShape, wetLookParts, ownsWith, ownedLook, shownItemsForSlot, newlyUnlockedItems,
   gearCard, extraHiddenBy, RECORD_LOOK, recordLook
 } from '../js/cosmetics.js';
 import { hasHairTail, hasTrailArt, hairRoot } from '../js/rider-hair.js';
@@ -60,7 +60,9 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   for (const item of itemsForSlot('bike')) assert.ok(BIKE_MODELS.includes(item.model), `bike ${item.id} has a model`);
   // Every outfit has art, and every one but the starter's is won rather than given.
   for (const item of itemsForSlot('outfit')) {
-    assert.ok(hasOutfitStyle(item.shape), `outfit ${item.id} has art`);
+    for (const gender of itemsForSlot('gender')) {
+      assert.ok(hasOutfitStyle(outfitShape(item, gender.id)), `outfit ${item.id} has art for a ${gender.id} rider`);
+    }
     if (item.id !== 'mx') assert.ok(lookUnlock('outfit', item.id), `outfit ${item.id} is won`);
   }
   // Beards: everyone's, drawn, only grown where the gender allows, and in the hair colour.
@@ -81,11 +83,14 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   assert.equal(suit.accessory.shape, 'cape');
   assert.equal(suit.accessory.fill, suit.palette.panel);
   assert.equal(lookParts(STARTER_LOOKS.male).accessory, null);
-  // Underwear is bare skin in the rider's own colour, with briefs in the outfit colour.
-  const bare = lookParts({ ...STARTER_LOOKS.male, skin: 'deep', outfit: 'underwear', outfitColor: 'blue' }).palette;
+  // Swimwear is bare skin in the rider's own colour, with the suit in the
+  // outfit colour: a bikini or trunks, by the rider's gender.
+  const swimmer = lookParts({ ...STARTER_LOOKS.male, skin: 'deep', outfit: 'swimwear', outfitColor: 'blue' });
   const deep = lookItem('skin', 'deep').colors, blue = lookItem('outfitColor', 'blue').colors;
-  for (const key of ['jacket', 'gloves', 'boots']) assert.equal(bare[key], deep.skin, `underwear ${key} is skin`);
-  assert.equal(bare.trousers, blue.jacket, 'the briefs are the trousers, in the outfit colour');
+  for (const key of ['jacket', 'gloves', 'boots', 'socks']) assert.equal(swimmer.palette[key], deep.skin, `swimwear ${key} is skin`);
+  assert.equal(swimmer.palette.trousers, blue.jacket, 'the suit is the trousers, in the outfit colour');
+  assert.equal(swimmer.shapes.outfit, 'trunks');
+  assert.equal(lookParts({ ...STARTER_LOOKS.female, outfit: 'swimwear' }).shapes.outfit, 'bikini');
   // Every helmet has art: a shell, or headwear drawn over the bare head, which shows under it.
   for (const item of LOOK_ITEMS.filter(item => item.slot === 'helmet' && !item.bare)) {
     assert.ok(isFullHelmet(item.shape) !== isHeadwear(item.shape), `helmet ${item.id} has art`);
@@ -444,13 +449,13 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   assert.deepEqual(soaked.wet, { boots: 1, legs: 1, body: 1, head: 1 });
   const balloon = lookParts({ ...STARTER_LOOKS.male, trail: 'balloon' });
   assert.equal(wetLookParts(balloon, { boots: 1, legs: 1, body: 1, head: 1 }).accessory, balloon.accessory, 'a balloon stays dry');
-  // In underwear the torso, hands and feet are bare skin, which stays as it
-  // is like the face; only the briefs soak.
-  const bare = lookParts({ ...STARTER_LOOKS.male, outfit: 'underwear' });
+  // In swimwear the torso, hands and feet are bare skin, which stays as it
+  // is like the face; only the suit soaks.
+  const bare = lookParts({ ...STARTER_LOOKS.male, outfit: 'swimwear' });
   const bareSoaked = wetLookParts(bare, { boots: 1, legs: 1, body: 1, head: 1 });
   for (const key of ['jacket', 'jacketLight', 'jacketShade', 'gloves', 'glovesLight', 'boots', 'bootsLight', 'sole'])
-    assert.equal(bareSoaked.palette[key], bare.palette[key], `bare skin (${key}) stays as it is in underwear`);
-  assert.ok(brightness(bareSoaked.palette.trousers) < brightness(bare.palette.trousers), 'soaked briefs are darker');
+    assert.equal(bareSoaked.palette[key], bare.palette[key], `bare skin (${key}) stays as it is in swimwear`);
+  assert.ok(brightness(bareSoaked.palette.trousers) < brightness(bare.palette.trousers), 'a soaked suit is darker');
 }
 
 // --- Seated pose, ragdoll alignment, ponytail root and drawing ------------------

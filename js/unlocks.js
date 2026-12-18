@@ -11,8 +11,6 @@
 //   achievement  an achievement (see achievements.js) earned
 //   title        a title (see TITLES) held online right now: the reward is
 //                only worn while it is held, and locks again once it is lost
-//   soon         nothing yet: the reward is in the game, but its way to win
-//                it comes later
 // Every part given must be met. Keeping every rule here shows the whole
 // progression in one place; scripts/test-achievements.mjs checks that each
 // key and rule points at something that exists.
@@ -58,7 +56,6 @@ export const UNLOCKS = Object.freeze({
   'look:outfit:prisoner': { achievement: 'never-give-up' }, // Secret: doing time
   'look:outfit:stunt': { achievement: 'frequent-flyer' },
   'look:outfit:sweater': { achievement: 'cold-snap' },
-  'look:outfit:underwear': { soon: true },
 
   // Outfits with headwear of their own, won together.
   'look:outfit:guard': { trail: 'official:copenhagen-rooftops' },
@@ -77,6 +74,8 @@ export const UNLOCKS = Object.freeze({
   'look:helmet:corgi-hood': { achievement: 'best-friends' },
   'look:outfit:pirate': { achievement: 'here-be-kraken' }, // Secret, with the eye patch
   'look:helmet:tricorn': { achievement: 'here-be-kraken' },
+
+  'look:outfit:swimwear': { trail: 'official:sandcastle' }, // The beach and its moat
 
   'look:hair:big-curls': { gold: 'bonus:the-bonny-tyler' },
   // Lakeland's finale, its longest ride: finishing it wins two things to go
@@ -114,7 +113,7 @@ export const TITLES = Object.freeze({
 });
 
 /**
- * @typedef {{ trails?: number, golds?: number, trail?: string, gold?: string, achievement?: string, title?: string, soon?: true }} UnlockRule
+ * @typedef {{ trails?: number, golds?: number, trail?: string, gold?: string, achievement?: string, title?: string }} UnlockRule
  * @typedef {{
  *   trails: number, golds: number,
  *   finished: (trailId: string) => boolean,
@@ -145,7 +144,6 @@ const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 'S'}`;
  */
 export function unlockStatus(rule, progress, trailName = () => 'a trail') {
   if (!rule) return { open: true, hint: '' };
-  if (rule.soon) return { open: false, hint: 'COMING SOON' };
   const parts = [];
   if (rule.trails) parts.push('FINISH ' + plural(rule.trails, 'TRAIL'));
   if (rule.golds) parts.push('WIN ' + plural(rule.golds, 'GOLD MEDAL'));

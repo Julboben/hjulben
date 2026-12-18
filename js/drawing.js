@@ -4099,17 +4099,20 @@ const OUTFIT_STYLES = {
     hem: "jacket",
     bands: { color: "piping", at: [0.5] },
   },
-  // Bare skin (the outfit's jacket, gloves and boots are the skin's colours)
-  // and briefs, the trousers' colour. The body is shaded a step darker than
-  // the near arm, so the arm stands out against it.
-  underwear: {
+  // Swimwear, bare skin (the outfit's jacket, gloves and boots are the
+  // skin's colours) with the suit in the trousers' colour. The body is shaded
+  // a step darker than the near arm, so the arm stands out against it. The
+  // arm hides most of the chest, so the bikini's top sits low on it, with
+  // bare skin between it and low bottoms to read as two pieces; across the
+  // ragdoll's back it is a band.
+  bikini: {
     torso: [
       "    OJJJdO ",
-      "   OjJJJddO",
-      "   OjJJdddO",
-      "  OjJJddddO",
-      " OjJJdddO  ",
-      " OBBBBbO   ",
+      "   OBBJJddO",
+      "   OjBBdddO",
+      "  OBBBBBbbO",
+      " OjjJJJJO  ",
+      " OjJJJdO   ",
       " OBBbbO    ",
     ],
     keys: { B: "trousers", b: "briefsShade" },
@@ -4119,6 +4122,28 @@ const OUTFIT_STYLES = {
     knee: "none",
     boots: "trainer",
     hem: "trousers",
+    bands: { color: "trousers", at: [0.7] },
+  },
+  // Swim trunks to mid-thigh, with a white waistband and a stripe down the side.
+  trunks: {
+    torso: [
+      "    OJJJdO ",
+      "   OjJJJddO",
+      "   OjJJdddO",
+      "  OjJJddddO",
+      " OjJJdddO  ",
+      " OWWWWwO   ",
+      " OBBBbbO   ",
+    ],
+    keys: { B: "trousers", b: "briefsShade", W: "trim", w: "trimShade" },
+    sleeve: "long",
+    cuff: null,
+    legs: "shorts",
+    legBands: { color: "trim", at: [0.3] },
+    knee: "none",
+    boots: "trainer",
+    hem: "trousers",
+    bands: { color: "trim", at: [0.2] },
   },
 };
 
