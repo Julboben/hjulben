@@ -2,6 +2,60 @@
 /** @type {{ version: string, date: string, changes: { type: 'new' | 'improved' | 'fixed', text: string }[] }[]} */
 export const RELEASES = [
   {
+    "version": "0.8.9",
+    "date": "2026-12-18",
+    "changes": [
+      {
+        "type": "heads-up",
+        "text": "The Total Eclipse curls (now always bleached blonde) require a gold medal on The Bonny Tyler (1:12). If you unlocked them by finishing it, they're locked until you beat that time."
+      },
+      {
+        "type": "heads-up",
+        "text": "Underground Spirals' medals are harder to win: gold is now 1:00, silver 1:18 and bronze 1:45."
+      },
+      {
+        "type": "new",
+        "text": "Hanging Gardens, a long ride through the palace gardens of Babylon, is the new Lakeland finale — with a hidden nisse high on a tower. Finish it for a flower wreath and Ishtar blue bike colour, or win gold for a Babylonian royal robe and flowering vine."
+      },
+      {
+        "type": "new",
+        "text": "Waterfalls! Water now pours over pool edges, splashes below and soaks you as you ride through."
+      },
+      {
+        "type": "new",
+        "text": "The Bonny Tyler and The Mining Cave now have gold, silver and bronze medals."
+      },
+      {
+        "type": "new",
+        "text": "Finish Sandcastle to win swimwear (bikini or swim trunks, in your outfit colour)."
+      },
+      {
+        "type": "new",
+        "text": "In the editor, water can spill over edges as flowing waterfalls, and you can build with new sandstone and glazed-tile materials plus palace, town and meadow props (hanging flowers, columns, wall torches, washing lines, a hot dog cart, neon signs, potted plants, wildflowers, butterflies and fireflies)."
+      },
+      {
+        "type": "new",
+        "text": "In the editor, press Cmd+Shift+G to pull a single item out of a group."
+      },
+      {
+        "type": "improved",
+        "text": "More life on existing trails: a hot dog cart, washing lines and geraniums on Copenhagen Rooftops; washing and geraniums on Hay Lane; butterflies in The Orchard; and fireflies in Kickback."
+      },
+      {
+        "type": "improved",
+        "text": "Menus feel more tactile: buttons and unlocked trail cards have shadows and sink when pressed, the logo wheel rolls in on launch, Random's die tumbles, and locked gear rattles when tapped."
+      },
+      {
+        "type": "fixed",
+        "text": "Updates apply more reliably: open tabs now prompt you to reload when a new version is out, and trails no longer show wrong ground materials after an update."
+      },
+      {
+        "type": "fixed",
+        "text": "Shared run pictures keep you framed at the finish even when the rider you beat is far above or below, with an arrow pointing to them."
+      }
+    ]
+  },
+  {
     "version": "0.8.8",
     "date": "2026-12-16",
     "changes": [
