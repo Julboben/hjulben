@@ -7,23 +7,19 @@ export const RELEASES = [
     "changes": [
       {
         "type": "heads-up",
-        "text": "The Total Eclipse curls are now won with a gold medal on The Bonny Tyler. If you won them by finishing it, they're locked until you ride it in 72 seconds."
+        "text": "The Total Eclipse curls (now always bleached blonde) require a gold medal on The Bonny Tyler (1:12). If you unlocked them by finishing it, they're locked until you beat that time."
       },
       {
         "type": "heads-up",
-        "text": "The medals on Underground Spirals are harder to win: gold is now 60 seconds, silver 78 and bronze 105."
+        "text": "Underground Spirals' medals are harder to win: gold is now 1:00, silver 1:18 and bronze 1:45."
       },
       {
         "type": "new",
-        "text": "Hanging Gardens, a long ride through the palace gardens of Babylon, is the new last trail in Lakeland. A nisse waits at the top of a tower for those who can climb it."
+        "text": "Hanging Gardens, a long ride through the palace gardens of Babylon, is the new Lakeland finale — with a hidden nisse high on a tower. Finish it for a flower wreath and Ishtar blue bike colour, or win gold for a Babylonian royal robe and flowering vine."
       },
       {
         "type": "new",
-        "text": "Finish Hanging Gardens to win a flower wreath and Ishtar blue, a bike colour with gold wheels. Win gold there for a Babylonian royal robe and a flowering vine that streams behind you."
-      },
-      {
-        "type": "new",
-        "text": "Waterfalls! Water pours over the edge of a pool, splashes into whatever is below and soaks you as you ride through."
+        "text": "Waterfalls! Water now pours over pool edges, splashes below and soaks you as you ride through."
       },
       {
         "type": "new",
@@ -31,75 +27,31 @@ export const RELEASES = [
       },
       {
         "type": "new",
-        "text": "Finish Sandcastle to win swimwear: a bikini or swim trunks, in your outfit colour."
+        "text": "Finish Sandcastle to win swimwear (bikini or swim trunks, in your outfit colour)."
       },
       {
         "type": "new",
-        "text": "In the Garage, the die on Random tumbles as it rolls a new look, and the lock on locked gear rattles when you pick it."
+        "text": "In the editor, water can spill over edges as flowing waterfalls, and you can build with new sandstone and glazed-tile materials plus palace, town and meadow props (hanging flowers, columns, wall torches, washing lines, a hot dog cart, neon signs, potted plants, wildflowers, butterflies and fireflies)."
       },
       {
         "type": "new",
-        "text": "The wheel in the logo rolls into the menu as the game opens, and brakes beside the title in a puff of dirt."
-      },
-      {
-        "type": "new",
-        "text": "In the editor, water can pour over its left side, its right side or down its front as a waterfall, and keep flowing where it lands: downhill, into puddles and from deck to deck until it reaches a pool."
-      },
-      {
-        "type": "new",
-        "text": "In the editor, there are two new materials for palaces and temples: sandstone in large cut blocks, and glazed blue tiles with a gold edge."
-      },
-      {
-        "type": "new",
-        "text": "In the editor, there are new props for a palace garden: hanging flowers in pink, purple and white, cypresses, columns, rosettes and wall torches that light up the dark."
-      },
-      {
-        "type": "new",
-        "text": "In the editor, there are new props for towns and gardens: a clothesline on posts or between two walls, a Danish hot dog cart, neon signs that light up the night, and a lemon tree, a box ball and geraniums in pots."
-      },
-      {
-        "type": "new",
-        "text": "In the editor, there are new props for meadows and mountainsides: heather, alpine flowers, butterflies, and fireflies that come out after dark."
-      },
-      {
-        "type": "new",
-        "text": "In the editor, a part of a group can be taken out of it with Cmd+Shift+G, leaving the rest grouped."
+        "text": "In the editor, press Cmd+Shift+G to pull a single item out of a group."
       },
       {
         "type": "improved",
-        "text": "Copenhagen Rooftops has a hot dog cart by the start, washing hung out to dry and geraniums on its balconies. Your times and the leaderboard carry on."
+        "text": "More life on existing trails: a hot dog cart, washing lines and geraniums on Copenhagen Rooftops; washing and geraniums on Hay Lane; butterflies in The Orchard; and fireflies in Kickback."
       },
       {
         "type": "improved",
-        "text": "Washing hangs out to dry by the farmhouse in Hay Lane, with geraniums at the door, and butterflies flutter in The Orchard."
-      },
-      {
-        "type": "improved",
-        "text": "Fireflies glow among the trees in Kickback."
-      },
-      {
-        "type": "improved",
-        "text": "The Total Eclipse curls are always bleached blonde, as they should be."
-      },
-      {
-        "type": "improved",
-        "text": "Back, Random, Undo and the menu's other small buttons stand on a shadow like the rest, and so do the cards of the trails you have opened, while locked ones lie flat."
-      },
-      {
-        "type": "improved",
-        "text": "Buttons sink into their shadow as you press them, with a mouse, a finger, the keys or a gamepad."
+        "text": "Menus feel more tactile: buttons and unlocked trail cards have shadows and sink when pressed, the logo wheel rolls in on launch, Random's die tumbles, and locked gear rattles when tapped."
       },
       {
         "type": "fixed",
-        "text": "After an update, a trail no longer shows some of its ground in the wrong material, such as grass on World 1-1's copper pipes."
+        "text": "Updates apply more reliably: open tabs now prompt you to reload when a new version is out, and trails no longer show wrong ground materials after an update."
       },
       {
         "type": "fixed",
-        "text": "A tab left open since your first visit or a hard refresh now asks you to reload when there is a new version."
-      },
-      {
-        "type": "fixed",
-        "text": "The picture you share of a run shows you at the finish even when the rider you beat was far above or below, with an arrow pointing to them."
+        "text": "Shared run pictures keep you framed at the finish even when the rider you beat is far above or below, with an arrow pointing to them."
       }
     ]
   },
