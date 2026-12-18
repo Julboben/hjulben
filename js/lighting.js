@@ -1,5 +1,5 @@
 // Scene lighting. Everything drawn is multiplied by a light map: the ambient
-// light field, baked once per trail and time of day (see light-field.js), plus
+// light field, baked when the trail loads (see light-field.js), plus
 // moving lights stamped on each frame in banded pixel-art steps (props, the
 // bike's headlight and tail light). Lights add to the ambient
 // light, only reach the skin of the rock, and saturate in daylight, so by day
@@ -415,20 +415,20 @@ export function createLighting() {
     raysCanvas = null,
     raysContext = null,
     raysKey = "",
-    glareEntry = null,
     glintCanvas = null,
     glintContext = null,
     shaftCanvas = null,
     shaftContext = null,
     shaftKey = "",
-    shaftEntry = null,
     headlights = true;
   // How used to the sun's glare the eyes are, for the ride and scene time
   // they last saw it (see drawDazzle).
   let adapted = 0,
     adaptedRide = null,
     adaptedTime = 0;
-  const bakes = new WeakMap();
+  // The catalog keeps every trail alive. Keep only this renderer's current
+  // bake so a restart can reuse it without retaining every trail's canvases.
+  let current = null;
   const sprites = new Map();
   // The rays' gradients, drawn from the origin, by colour (see rayGradients).
   const gradients = new Map();
@@ -461,20 +461,17 @@ export function createLighting() {
     const backWalls = backWallGeometry(trail);
     const { weather = {} } = trail;
     const key = `${trail.timeOfDay}|${weather.rain || 0}|${weather.snow || 0}|${weather.fog || 0}|${weather.lightning || 0}|${weather.sun}`;
-    let entry = bakes.get(trail);
-    if (!entry || entry.geometry !== geometry || entry.backWalls !== backWalls || entry.key !== key) {
+    if (!current || current.trail !== trail || current.geometry !== geometry || current.backWalls !== backWalls || current.key !== key) {
       const ambient = ambientFor(trail);
-      entry = bake(trail, ambient);
+      const entry = bake(trail, ambient);
       // Back walls use noon's light at every hour. When the two match, share
       // the light texels rather than baking them again on the first frame.
       if (backWalls && entry.field && ambient.soak === NOON_LIGHT.soak && ambient.reach === NOON_LIGHT.reach && ambient.open === NOON_LIGHT.open)
         daylightField(trail, entry.field);
-      entry.geometry = geometry;
-      entry.backWalls = backWalls;
-      entry.key = key;
-      bakes.set(trail, entry);
+      current = { trail, geometry, backWalls, key, entry };
+      glareKey = shaftKey = "";
     }
-    return entry;
+    return current.entry;
   }
 
   function bake(trail, ambient) {
@@ -1137,9 +1134,8 @@ export function createLighting() {
       shaftContext = shaftCanvas.getContext("2d");
     }
     const key = `${left}|${top}`;
-    if (key !== shaftKey || entry !== shaftEntry) {
+    if (key !== shaftKey) {
       shaftKey = key;
-      shaftEntry = entry;
       shaftContext.clearRect(0, 0, cols, rows);
       shaftContext.imageSmoothingEnabled = true;
       drawField(shaftContext, shafts.image, field, left, top);
@@ -1252,9 +1248,8 @@ export function createLighting() {
       glareContext = glareCanvas.getContext("2d");
     }
     const glareViewKey = `${key}|${left}|${top}`;
-    if (glareViewKey !== glareKey || entry !== glareEntry) {
+    if (glareViewKey !== glareKey) {
       glareKey = glareViewKey;
-      glareEntry = entry;
       const g = glareContext;
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.globalCompositeOperation = "source-over";

@@ -6,7 +6,7 @@ import { polygonBlock, rectangle, blockTrail } from './lib/terrain-fixtures.mjs'
 
 const { NOON_LIGHT, bakeLightField, bakeSunShafts, daylightField, lightFieldAt, lightFieldBlend, lightReach } = await import('../js/light-field.js');
 const { backWallShade } = await import('../js/terrain-render.js');
-const { adaptToGlare, headlightBounce, sunVisible } = await import('../js/lighting.js');
+const { adaptToGlare, createLighting, headlightBounce, sunVisible } = await import('../js/lighting.js');
 const { glareStrength, sunRays } = await import('../js/drawing.js');
 
 let failures = 0;
@@ -102,6 +102,15 @@ const sharedBake = bakeLightField(sharedTrail, NOON_LIGHT);
 daylightField(sharedTrail, sharedBake);
 const shared = daylightField(sharedTrail);
 check('back walls reuse the renderer\'s noon light without keeping its rock or cover', shared.light === sharedBake.light && !('rock' in shared) && !('cover' in shared));
+check('returning to an earlier trail rebuilds its daylight', daylightField(halfTrail) !== daylight);
+{
+  const lighting = createLighting();
+  const first = blockTrail([]), second = blockTrail([]);
+  const initial = lighting.prepare(first);
+  assert.equal(lighting.prepare(first), initial, 'restarting reuses the current lighting');
+  lighting.prepare(second);
+  assert.notEqual(lighting.prepare(first), initial, 'switching trails evicts the old lighting');
+}
 const shadeAt = (field, x, y) => backWallShade(lightFieldBlend(field, x, y));
 const closedDaylight = daylightField(blockTrail([...ring, backWall(420, -180, 980, 280)]));
 check('a back wall in a closed cave keeps the dark shade', shadeAt(closedDaylight, 700, 50).every((v, i) => v === backWallShade(0)[i]));

@@ -1,5 +1,5 @@
 // The ambient light field: how much sky light reaches each point of a trail,
-// baked once per trail and time of day, since terrain never moves.
+// baked for the current trail and time of day, since terrain never moves.
 //
 // Air open to the sky gets full light, which fades in through air only (so
 // rock blocks it) into cave mouths and under ledges. Rock takes the light of
@@ -523,15 +523,16 @@ export function lightFieldBlend(field, wx, wy) {
   return top + (bottom - top) * ty;
 }
 
-// Daylight bakes by the terrain they were baked for.
-const daylightBakes = new WeakMap();
+// Each back-wall renderer holds its own field while drawing. Share only the
+// latest one so the catalog doesn't keep every visited trail's light alive.
+let lastDaylight = null;
 
 /**
  * How much of noon's daylight reaches each point of a trail, whatever its time
  * of day: back walls are shaded by it (see terrain-render.js), so they look
  * the same at every hour, with the time of day's light laid over them as over
- * everything else. Cached while the trail's terrain and back walls are
- * unchanged. Null for a trail without terrain, else { x, y, unit, width,
+ * everything else. Reused for consecutive requests with the same terrain and
+ * back walls. Null for a trail without terrain, else { x, y, unit, width,
  * height, light } as bakeLightField gives.
  * @param {any} trail
  * @param {ReturnType<typeof bakeLightField>} [noonBake] The renderer's bake if it already used noon's settings.
@@ -540,12 +541,11 @@ export function daylightField(trail, noonBake = null) {
   const terrain = terrainGeometry(trail);
   if (!terrain) return null;
   const backWalls = backWallGeometry(trail);
-  const cached = daylightBakes.get(terrain);
-  if (cached?.backWalls === backWalls) return cached.field;
+  if (lastDaylight?.terrain === terrain && lastDaylight.backWalls === backWalls) return lastDaylight.field;
   const baked = noonBake ?? bakeLightField(trail, NOON_LIGHT);
   // Only the light is kept: the rest of a bake is for lighting.js.
   const field = baked && { x: baked.x, y: baked.y, unit: baked.unit, width: baked.width, height: baked.height, light: baked.light };
-  daylightBakes.set(terrain, { backWalls, field });
+  lastDaylight = { terrain, backWalls, field };
   return field;
 }
 
