@@ -462,8 +462,34 @@ const FLIGHT_REACH = { bird: () => 30, pigeon: () => 50, gull: () => 56, crow: (
 const HAZE_PROPS = new Set(["heat-haze"]);
 // Props that change once the rider rides past them (see watchHalfway).
 const PASS_PROPS = new Set(["halfway-flag", "mailbox"]);
-// Props that glow, and how far their light reaches either side, for culling.
-const GLOW_REACH = { lamp: 70, buoy: 60, "buoy-green": 60, crane: 180, lantern: 100, torch: 100, "wall-torch": 100, fireplace: 100, tent: 60, mushrooms: 40, "traffic-light": 40, "bus-stop": 100, "hot-dog-cart": 80, ...Object.fromEntries(Object.keys(NEON_SIGNS).map((type) => [type, 60])), fireflies: FIREFLY_RANGE.x, "glow-worms": 40, "goblins-gold": GOLD_REACH, "light-shaft": -shaftSpan(SHAFT_REACH)[0], "mine-lamp": 100, hut: 60, farmhouse: 100, "wind-turbine": 20, "camera-tower": 30, "halfway-flag": 30, watchtower: SEARCHLIGHT_BEAM.length + 20 };
+// Reach either side for culling, and where to sample the darkness around the light.
+const PROP_GLOWS = {
+  lamp: { reach: 70, head: [0, LAMP_HEAD.y], darkOnly: true },
+  buoy: { reach: 60, head: [0, BUOY_LAMP], darkOnly: true },
+  "buoy-green": { reach: 60, head: [0, BUOY_LAMP], darkOnly: true },
+  crane: { reach: 180, head: CRANE_LIGHTS[0], darkOnly: true },
+  lantern: { reach: 100 },
+  torch: { reach: 100, head: [TORCH_FLAME.x, TORCH_FLAME.y] },
+  "wall-torch": { reach: 100, head: [0, WALL_TORCH.flame], wallMounted: true },
+  fireplace: { reach: 100, head: [0, FIRE.y - 10] },
+  tent: { reach: 60, head: TENT_DOOR_CENTRE, darkOnly: true },
+  mushrooms: { reach: 40 },
+  "traffic-light": { reach: 40, head: TRAFFIC_LAMPS.yellow },
+  "bus-stop": { reach: 100, head: POSTER_CENTRE, darkOnly: true },
+  "hot-dog-cart": { reach: 80, head: HATCH_CENTRE, darkOnly: true },
+  ...Object.fromEntries(Object.keys(NEON_SIGNS).map((type) => [type, { reach: 60, head: [0, 0], wallMounted: true, darkOnly: true }])),
+  fireflies: { reach: FIREFLY_RANGE.x, darkOnly: true },
+  "glow-worms": { reach: 40 },
+  "goblins-gold": { reach: GOLD_REACH },
+  "light-shaft": { reach: -shaftSpan(SHAFT_REACH)[0] },
+  "mine-lamp": { reach: 100 },
+  hut: { reach: 60, head: HUT_WINDOW_CENTRE, darkOnly: true },
+  farmhouse: { reach: 100, head: farmhouseWindowCentre(2), darkOnly: true },
+  "wind-turbine": { reach: 20, head: [TURBINE.light.x, TURBINE.light.y], darkOnly: true },
+  "camera-tower": { reach: 30, head: [CAMERA_TALLY.x, CAMERA_TALLY.y] },
+  "halfway-flag": { reach: 30, head: [HALFWAY_BEACON.x, HALFWAY_BEACON.y] },
+  watchtower: { reach: SEARCHLIGHT_BEAM.length + 20, head: [SEARCHLIGHT.x, SEARCHLIGHT.y], darkOnly: true },
+};
 // How far a hair strand may sink into a floor and still be lifted back onto it.
 const HAIR_GROUND_ALLOWANCE = 8;
 // Markers for missing apples out of view keep this far (world units) inside
@@ -653,9 +679,12 @@ export function createRenderer(canvas, { still = false } = {}) {
     canvas.height = (H / ART_PIXEL) * pixelScale;
   }
 
-  function reset(nextTrail, facing) {
+  function reset(nextTrail, facing, { figureOnly = false } = {}) {
+    // A restart keeps the sorted props and their footings. They stand on the
+    // terrain, though, so they are worked out again when the trail's terrain
+    // has been compiled anew since (see invalidateTerrain).
+    if (buckets && (trail !== nextTrail || buckets.geometry !== terrainGeometry(nextTrail))) buckets = null;
     trail = nextTrail;
-    buckets = null;
     hair = null;
     ghostHair = null;
     flipVisual = facing;
@@ -663,6 +692,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     landing = null;
     appleHintUntil = 0;
     spotScene = null;
+    if (figureOnly) return;
     const { painted } = bucketProps();
     lighting.prepare(trail);
     // Clipping graffiti to the rock tests it pixel by pixel, which can take
@@ -680,6 +710,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     const layer = () => ({ all: [], wet: [], dry: [] });
     buckets = {
       props: trail?.props,
+      geometry: terrainGeometry(trail),
       footings: new Map(),
       // Drawn props by layer, and by whether they are water props; squirrels
       // come last, so one climbs up the front of its tree's trunk. What hangs
@@ -714,7 +745,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       if (prop.type === "palm") buckets.palms.push(prop);
       if (PASS_PROPS.has(prop.type)) buckets.passable.push(prop);
       if (PAINTED_PROPS.has(prop.type)) buckets.painted.push(prop);
-      if (GLOW_REACH[prop.type]) buckets.glowing.push(prop);
+      if (PROP_GLOWS[prop.type]) buckets.glowing.push(prop);
       if (INTERACTIONS[prop.type]) buckets.interactive.push(prop);
     }
     return buckets;
@@ -736,6 +767,12 @@ export function createRenderer(canvas, { still = false } = {}) {
     return footing;
   }
 
+  // Where an interactive prop stands. Over a gap, where the prop isn't drawn,
+  // it falls back to the trail's fall line, as terrainAt does.
+  function propAnchor(prop) {
+    return Number.isFinite(prop.y) ? prop.y : propFooting(prop).y ?? fallLine(trail);
+  }
+
   /** A hard landing at x, y, `strength` 0…1, for the props to react to. */
   function land(x, y, strength = 1) {
     landing = { x, y, time: frameNow / 1000, strength: clamp(strength, 0, 1) };
@@ -744,7 +781,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (reducedMotion) return;
     for (const palm of bucketProps().palms) {
       const knocked = coconuts.get(palm) ?? [];
-      const dir = coconutKnock(landing, palm.x, Number.isFinite(palm.y) ? palm.y : terrainAt(trail, palm.x).y);
+      const dir = coconutKnock(landing, palm.x, propAnchor(palm));
       if (dir === null || knocked.length >= COCONUTS.length) continue;
       coconuts.set(palm, [...knocked, { time: landing.time, dir }]);
     }
@@ -881,7 +918,7 @@ export function createRenderer(canvas, { still = false } = {}) {
         continue;
       }
       let x = prop.x,
-        y = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y,
+        y = propAnchor(prop),
         from;
       if (prop.type === "bats") y += propWallFit(trail, prop)?.ceiling ?? 0;
       if (WATER_PROPS.has(prop.type)) {
@@ -939,7 +976,7 @@ export function createRenderer(canvas, { still = false } = {}) {
   // startled animals; with reduced motion (time 0) he sits still.
   function walkCorgis(focus, dt) {
     for (const prop of bucketProps().corgis) {
-      const y = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
+      const y = propAnchor(prop);
       const state = corgiStep(corgis.get(prop) ?? corgiStart(prop.flip ? -1 : 1), {
         time: propScene.time,
         dt,
@@ -989,7 +1026,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     }
     const water = waterBodies(trail);
     for (const prop of props) {
-      const state = balls.get(prop) ?? ballStart(prop.x, Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y);
+      const state = balls.get(prop) ?? ballStart(prop.x, propAnchor(prop));
       const next = ballStep(state, {
         dt: step,
         pushers,
@@ -1016,7 +1053,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       find(prop) {
         const state = corgis.get(prop);
         if (!state) return null;
-        const anchor = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
+        const anchor = propAnchor(prop);
         const ready = state.mode !== "sit" || propScene.time - state.sitAt > CORGI_HEART;
         return { x: prop.x + state.dx, y: anchor + corgiGround(propWallFit(trail, prop), state.dx), hint: 62, ready };
       },
@@ -1028,7 +1065,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     stall: {
       // The honesty box, ready again once the last coin has dropped in.
       find(prop) {
-        const anchor = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
+        const anchor = propAnchor(prop);
         const paid = payments.get(prop);
         const ready = paid === undefined || !propScene.time || propScene.time - paid > STALL_COIN_DROP + 0.4;
         return { x: prop.x + STALL.slot.x, y: anchor, hint: -STALL.slot.y + 12, ready };
@@ -1117,7 +1154,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       }
       const phase = desertNoise(prop.x, 7);
       if (now - crashedAt < vultureNotice(phase) * 1000) continue;
-      const anchor = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
+      const anchor = propAnchor(prop);
       if (!Number.isFinite(anchor)) continue;
       const orbit = vultureOrbit(time, phase);
       const from = {
@@ -1144,7 +1181,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     for (const prop of bucketProps().passable) {
       if (passes.has(prop)) continue;
       if ((fromX - prop.x) * (focus.x - prop.x) > 0) continue;
-      const y = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
+      const y = propAnchor(prop);
       if (!Number.isFinite(y) || Math.abs(focus.y - y) > HALFWAY_REACH) continue;
       passes.set(prop, { split: ride.elapsed, start: now });
     }
@@ -1173,52 +1210,18 @@ export function createRenderer(canvas, { still = false } = {}) {
     const behind = [];
     for (const prop of bucketProps().glowing) {
       const rotation = propRotation(prop);
-      const reach = GLOW_REACH[prop.type] + (rotation ? PROP_RISE[prop.type] ?? 90 : 0);
+      const source = PROP_GLOWS[prop.type];
+      const reach = source.reach + (rotation ? PROP_RISE[prop.type] ?? 90 : 0);
       if (!inView(prop.x, reach)) continue;
       const { y, offset } = propFooting(prop);
       if (y === null) continue;
-      const [hx, hy] =
-        prop.type === "crane"
-          ? CRANE_LIGHTS[0]
-          : prop.type === "lamp"
-            ? [0, LAMP_HEAD.y]
-            : prop.type === "traffic-light"
-              ? TRAFFIC_LAMPS.yellow
-              : prop.type === "bus-stop"
-                ? POSTER_CENTRE
-              : prop.type === "hot-dog-cart"
-                ? HATCH_CENTRE
-              : NEON_SIGNS[prop.type]
-                ? [0, propWallFit(trail, prop)?.body ?? 0]
-                : prop.type === "buoy" || prop.type === "buoy-green"
-                ? [0, BUOY_LAMP]
-                : prop.type === "hut"
-              ? HUT_WINDOW_CENTRE
-              : prop.type === "camera-tower"
-                ? [CAMERA_TALLY.x, CAMERA_TALLY.y]
-                : prop.type === "halfway-flag"
-                  ? [HALFWAY_BEACON.x, HALFWAY_BEACON.y]
-                  : prop.type === "watchtower"
-                    ? [SEARCHLIGHT.x, SEARCHLIGHT.y]
-                    : prop.type === "torch"
-                      ? [TORCH_FLAME.x, TORCH_FLAME.y]
-                      : prop.type === "wall-torch"
-                        ? [0, (propWallFit(trail, prop)?.body ?? 0) + WALL_TORCH.flame]
-                      : prop.type === "tent"
-                        ? TENT_DOOR_CENTRE
-                        : prop.type === "fireplace"
-                          ? [0, FIRE.y - 10]
-                          : prop.type === "farmhouse"
-                            ? farmhouseWindowCentre(2)
-                            : prop.type === "wind-turbine"
-                              ? [TURBINE.light.x, TURBINE.light.y]
-                              : [0, -10];
-      const head = propPoint(prop, y, hx, hy);
+      const fit = propWallFit(trail, prop);
+      const [hx, hy] = source.head ?? [0, -10];
+      const head = propPoint(prop, y, hx, hy + (source.wallMounted ? fit?.body ?? 0 : 0));
       const dark = lighting.isDark(trail, head.x, head.y);
-      if (!dark && (prop.type === "lamp" || prop.type === "bus-stop" || prop.type === "hot-dog-cart" || NEON_SIGNS[prop.type] || prop.type === "fireflies" || prop.type === "buoy" || prop.type === "buoy-green" || prop.type === "crane" || prop.type === "hut" || prop.type === "farmhouse" || prop.type === "wind-turbine" || prop.type === "tent" || prop.type === "watchtower")) continue;
+      if (!dark && source.darkOnly) continue;
       const lit = passes.has(prop);
       if (prop.type === "halfway-flag" && !lit) continue;
-      const fit = propWallFit(trail, prop);
       let [rise, hang] = propSpan(prop.type, fit) || [PROP_RISE[prop.type] ?? 90, 0];
       if (rotation) rise = hang = Math.max(rise, hang);
       if (!inView(prop.x, reach, y + hang + reach, rise + hang + reach * 2)) continue;

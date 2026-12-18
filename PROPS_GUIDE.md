@@ -171,7 +171,7 @@ For each new prop type, follow the desert commit (`9dd7708`) and the mountain pr
 - `render.js`
   - `PROP_RISE`, `PROP_REACH` and `PROP_HANG` for culling
   - `SCENERY_SHADOWS`
-  - `GLOW_REACH` and the glow head point
+  - `PROP_GLOWS` for the glow's reach, light position and whether it needs darkness
   - any new `propScene` fields
 - `lighting.js`
   - `propLights` for props that cast light

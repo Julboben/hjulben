@@ -2232,7 +2232,6 @@ export const duckFlight = (age, dir) => ({ x: dir * (40 * age + 70 * age * age),
 // Sign boards wrap their text onto up to SIGN_MAX_LINES lines and grow taller.
 export const SIGN_LINE_CHARACTERS = 10;
 export const SIGN_MAX_LINES = 4;
-export const SIGN_MAX_CHARACTERS = SIGN_LINE_CHARACTERS * SIGN_MAX_LINES;
 
 /** A sign's text wrapped at word boundaries; overlong words are split. */
 export function signLines(text) {

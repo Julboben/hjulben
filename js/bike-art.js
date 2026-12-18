@@ -70,7 +70,7 @@ function riderAnkle(foot, pedalled = false) {
 // Selectable bike models drawn by createGameArt().drawBike. Every model keeps
 // the same seat, peg, and handlebar positions so any rider fits any bike.
 export const BIKE_MODELS = ["elasto", "classic", "scrambler"];
-export const DEFAULT_BIKE = "elasto";
+const DEFAULT_BIKE = "elasto";
 
 /** The bike model a look rides (or `bike`, when given), falling back to the default. */
 const bikeModel = (look, bike = null) => {
