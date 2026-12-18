@@ -226,11 +226,14 @@ await evaluate(PAGE_HELPERS);
 check('Continue has the focus once the page has loaded', await page(`return document.activeElement?.id === 'menu-continue'`));
 const flight = await page(`
   const screen = document.getElementById('menu-screen'), game = document.getElementById('game');
+  performance.clearResourceTimings();
   t.click('menu-continue'); await t.frames(2);
   const flying = 'flying' in screen.dataset;
   for (let i = 0; i < 180 && !screen.hidden; i++) await t.frames(1);
   return { flying, landed: screen.hidden, riding: !game.classList.contains('menu-open'), arrived: 'arrived' in game.dataset };`);
 check('Continue flies from the backdrop into the ride', flight.flying && flight.landed && flight.riding && flight.arrived, JSON.stringify(flight));
+check('Continue reuses the backdrop terrain workers', await page(`
+  return !performance.getEntriesByType('resource').some(entry => entry.name.endsWith('/terrain-worker.js'));`));
 const waitingGhost = await page(`${GHOST_LABEL}
   return { ...ghostLabel, said: document.getElementById('announcer').textContent };`);
 check('the ghost\'s label names it and its time before the rider sets off, and is read out', waitingGhost.shown && waitingGhost.text === 'You 0:42.5' && waitingGhost.said === 'Racing your best, 0:42.5.', JSON.stringify(waitingGhost));
