@@ -2,7 +2,7 @@
 import { clamp } from '../config.js';
 import { trails, officialTrailEntries, bonusTrailEntries, customTrailEntries, saveBrowserTrail, browserTrailSaved } from '../trails.js';
 import { createGameArt } from '../drawing.js';
-import { drawScene, drawTrailPreview, posedRide, findClimb, findJump, finishScene } from '../scene-preview.js';
+import { copyPreview, drawScene, drawTrailPreview, posedRide, findClimb, findJump, finishScene } from '../scene-preview.js';
 import {
   loadSaveSlots, loadActiveSlot, saveActiveSlot, createSave, deleteSave, readBest,
   readLeaderboard, LEADERBOARD_SIZE, loadPreferences, savePreferences, cleanRiderName,
@@ -31,7 +31,7 @@ import { RELEASES } from '../changelog.js';
 import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, statProgressText } from '../achievements.js';
 import { titleHoliday } from '../holidays.js';
 import {
-  $, session, reducedMotion, DEFAULT_BINDINGS, DEFAULT_PREFERENCES, sanitizePreferences,
+  $, session, reducedMotion, reducedMotionQuery, DEFAULT_BINDINGS, DEFAULT_PREFERENCES, sanitizePreferences,
   leaderboardTrails, trailKey, nisseKey, trailMarker, timeText, runTimeText, pointsText, trailPoints, bonusUnlock, isRankedSource, lookOwner, riderLook, wornLook, lookItemHint, progressOf, unlockedOf,
   lookItemProgress, unseenGear, markGearSeen, unseenTrails, markTrailsSeen, medalsLastSeen, garageRoom, ghostMode
 } from '../state.js';
@@ -331,14 +331,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       full: session.preferences.scenery === 'full',
       headlights: session.preferences.headlight !== 'off'
     };
-  }
-
-  function copyPreview(source, target) {
-    target.width = source.width;
-    target.height = source.height;
-    const context = target.getContext('2d');
-    context.imageSmoothingEnabled = false;
-    context.drawImage(source, 0, 0);
   }
 
   function renderPreview(key, render) {
@@ -972,6 +964,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   // frames in a hidden tab, so the loop pauses there too, and the frame after
   // a long pause steps on as little as any other.
   let backgroundFrame = 0;
+  reducedMotionQuery.addEventListener('change', () => {
+    if (isOpen() && !reducedMotion) animateBackground();
+  });
   function animateBackground() {
     if (backgroundFrame || reducedMotion) return;
     let last = performance.now();

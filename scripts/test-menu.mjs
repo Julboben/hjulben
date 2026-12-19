@@ -462,6 +462,32 @@ check('wide: the Garage\'s buttons sit in its head', wideScreens.garage.view ===
 check('wide: and Settings\' Reset and Credits, without the About heading', wideScreens.settings.view === 'settings' && wideScreens.settings.reset && wideScreens.settings.credits && !wideScreens.settings.about, JSON.stringify(wideScreens.settings));
 check('wide: a new rider\'s Next, with its status, and How to play\'s Let\'s Ride sit in their heads', wideScreens.leads.next && wideScreens.leads.status && wideScreens.leads.ride && !wideScreens.leads.pinned, JSON.stringify(wideScreens.leads));
 check('wide: the screens start on what they show, past those buttons', !wideScreens.garage.startsInHead && !wideScreens.settings.startsInHead, JSON.stringify(wideScreens));
+// The Garage and backdrop follow changes to reduced motion without reopening the menu.
+await page(`
+  t.click('menu-garage'); await t.frames(3);
+  const preview = document.querySelector('#garage-look .look-preview').getContext('2d');
+  const backdrop = document.getElementById('menu-background').getContext('2d');
+  const draw = preview.drawImage, transform = backdrop.setTransform;
+  preview.drawImage = function (...args) { t.previewDrawn = true; return draw.apply(this, args); };
+  backdrop.setTransform = function (...args) { t.backdropDrawn = true; return transform.apply(this, args); };
+  t.restoreDrawing = () => { delete preview.drawImage; delete backdrop.setTransform; };`);
+for (const reduce of [true, false]) {
+  await chrome.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduce ? 'reduce' : 'no-preference' }] }, session);
+  const motion = await page(`
+    const state = await import('/js/state.js');
+    for (let i = 0; i < 60 && state.reducedMotion !== ${reduce}; i++) await t.frames(1);
+    t.previewDrawn = t.backdropDrawn = false;
+    const start = await new Promise(requestAnimationFrame);
+    while (await new Promise(requestAnimationFrame) - start < 250) {
+      if (t.previewDrawn && t.backdropDrawn) break;
+    }
+    return { preview: t.previewDrawn, backdrop: t.backdropDrawn };`);
+  check(`the Garage and backdrop ${reduce ? 'stop' : 'restart'} when reduced motion changes`,
+    motion.preview === !reduce && motion.backdrop === !reduce, JSON.stringify(motion));
+}
+await page(`
+  t.restoreDrawing();
+  t.click('menu-garage'); await t.frames(2);`);
 // Random rolls its die once and leaves it as it was, and a locked item's lock
 // rattles; buttons sink as they are pressed, by a key or a gamepad too, and
 // come back up.

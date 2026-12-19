@@ -18,7 +18,7 @@ import { heldRecords, heldTitles } from './online-leaderboard.js';
 export const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
 // A live binding: importers see the system setting change while the game runs.
-const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+export const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 export let reducedMotion = reducedMotionQuery.matches;
 reducedMotionQuery.addEventListener('change', event => { reducedMotion = event.matches; });
 
