@@ -367,20 +367,39 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
     }
   }
 
+  function drawTyreAndRim(point, c, trim, inner, outer, polish) {
+    const spin = point.spin || 0;
+    const omega = point.angularVelocity || 0;
+    const speed = Math.abs(omega);
+    // The white stripe trails the wheel and fades into the rim's own sheen at speed.
+    const rimBlur = Math.min(1, Math.max(0, (speed - 14) / 16));
+    const stripeAngle = (spin - omega * 0.009) % TAU;
+    const stripeWidth = 0.37 + Math.min(speed, 23) * 0.015;
+    for (let y = -6; y <= 6; y++)
+      for (let x = -6; x <= 6; x++) {
+        const distance = Math.hypot(x, y);
+        if (distance <= 6.5 && distance >= outer) {
+          if (onTyre(x, y)) pixelRect(x * 2, y * 2, 2, 2, c.tire);
+        }
+        else if (distance < outer && distance >= inner) {
+          pixelRect(x * 2, y * 2, 2, 2, x + y > 1 && c.rimShade ? c.rimShade : c.rim);
+          const angle = Math.abs(Math.atan2(y, x) - stripeAngle);
+          const gap = Math.min(angle, Math.abs(TAU - angle));
+          const stripe = Math.min(1, Math.max(0, (stripeWidth - gap) / 0.18)) * (1 - rimBlur);
+          const sheen = polish * (0.17 + 0.33 * rimBlur - 0.024 * (x + y));
+          if (trim) withAlpha(sheen, () => pixelRect(x * 2, y * 2, 2, 2, trim.light));
+          const white = trim ? stripe : sheen + (1 - sheen) * stripe;
+          withAlpha(white, () => pixelRect(x * 2, y * 2, 2, 2, ELASTO_COLORS.white));
+        }
+      }
+    drawTyreBulge(c.tire);
+  }
+
   function drawElastoWheel(point, dirt, trim) {
     const c = trimmed(ELASTO_COLORS, trim, { rim: "base", hub: "dark", hubLight: "light" });
     ctx.save();
     translateToDevice(point.x, point.y);
-    for (let y = -6; y <= 6; y++)
-      for (let x = -6; x <= 6; x++) {
-        const distance = Math.hypot(x, y);
-        if (distance <= 6.5 && distance >= 4.9) {
-          if (onTyre(x, y)) pixelRect(x * 2, y * 2, 2, 2, c.tire);
-        }
-        else if (distance < 4.9 && distance >= 4)
-          pixelRect(x * 2, y * 2, 2, 2, c.rim);
-      }
-    drawTyreBulge(c.tire);
+    drawTyreAndRim(point, c, trim, 4, 4.9, 1);
     const spin = point.spin || 0;
     const blur = wheelBlur(point);
     const shimmer = wheelShimmer(point);
@@ -463,17 +482,7 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
     const c = trimmed(CLASSIC_COLORS, trim, { rim: "base", rimShade: "dark" });
     ctx.save();
     translateToDevice(point.x, point.y);
-    // A thin tire round a tall rim, lit from the top left and shaded below.
-    for (let y = -6; y <= 6; y++)
-      for (let x = -6; x <= 6; x++) {
-        const distance = Math.hypot(x, y);
-        if (distance <= 6.5 && distance >= 5.6) {
-          if (onTyre(x, y)) pixelRect(x * 2, y * 2, 2, 2, c.tire);
-        }
-        else if (distance < 5.6 && distance >= 4.6)
-          pixelRect(x * 2, y * 2, 2, 2, x + y > 1 ? c.rimShade : c.rim);
-      }
-    drawTyreBulge(c.tire);
+    drawTyreAndRim(point, c, trim, 4.6, 5.6, 0.65);
     const spin = point.spin || 0;
     const blur = wheelBlur(point);
     const shimmer = wheelShimmer(point);
@@ -502,17 +511,7 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
     const c = trimmed(SCRAMBLER_COLORS, trim, { rim: "base", rimShade: "dark" });
     ctx.save();
     translateToDevice(point.x, point.y);
-    // Tire, then a polished rim lit from the top left and shaded below.
-    for (let y = -6; y <= 6; y++)
-      for (let x = -6; x <= 6; x++) {
-        const distance = Math.hypot(x, y);
-        if (distance <= 6.5 && distance >= 4.7) {
-          if (onTyre(x, y)) pixelRect(x * 2, y * 2, 2, 2, c.tire);
-        }
-        else if (distance < 4.7 && distance >= 3.5)
-          pixelRect(x * 2, y * 2, 2, 2, x + y > 1 ? c.rimShade : c.rim);
-      }
-    drawTyreBulge(c.tire);
+    drawTyreAndRim(point, c, trim, 3.5, 4.7, 1.2);
     const spin = point.spin || 0;
     const blur = wheelBlur(point);
     const shimmer = wheelShimmer(point);
@@ -827,6 +826,15 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
     path([[half, 0], forkTop], c.silverDark, 2);
     path([forkSlider, forkTop], legs, 2);
     path([[half, 0], forkSlider], c.hubLight, 1);
+    // The rubber seal and its silver lip sit across the top of the lower leg.
+    const [x, y] = forkSlider;
+    const dx = (half - forkTop[0]) * ART_PIXEL / forkLength;
+    const dy = -forkTop[1] * ART_PIXEL / forkLength;
+    const lip = [x + dx, y + dy];
+    const lipFront = [lip[0] + dy, lip[1] - dx];
+    path([[x - dy, y + dx], [x + dy, y - dx]], c.black, 1);
+    path([[lip[0] - dy, lip[1] + dx], lipFront], c.silverDark, 1);
+    path([lip, lipFront], c.white, 1);
     // Top clamp, riser and handlebar, raised clear of the tank.
     bodyPath(
       [
