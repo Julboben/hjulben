@@ -5517,7 +5517,7 @@ kbd {
             outline: 2px solid var(--color-accent);
             outline-offset: -4px;
         }
-        &.invalid {
+        &[aria-invalid="true"] {
             border-color: var(--color-danger);
             outline-color: var(--color-danger);
         }

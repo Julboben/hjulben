@@ -241,12 +241,12 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (event.key === 'Enter') { event.preventDefault(); $('new-save-next').click(); }
   });
   // Says which characters won't be kept, instead of dropping them silently.
-  nameInput.addEventListener('input', () => {
-    nameInput.classList.remove('invalid');
+  function showNameFeedback() {
     const bad = disallowedNameChars(nameInput.value);
+    nameInput.ariaInvalid = String(bad.length > 0);
     setStatus('save-status', bad.length ? `Can’t use ${bad.join(' ')} in names. ${NAME_HINT}.` : '', bad.length > 0);
-    if (bad.length) nameInput.classList.add('invalid');
-  });
+  }
+  nameInput.addEventListener('input', showNameFeedback);
 
   /**
    * Whether there is a ride behind the menu to go back to: one opened since
@@ -535,7 +535,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (name && !bad) return name;
     if (!bad) setStatus('save-status', 'Name your rider first.', true);
     showSaveStep(1);
-    nameInput.classList.add('invalid');
+    nameInput.ariaInvalid = 'true';
     nameInput.focus();
     return null;
   }
@@ -2714,9 +2714,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   function showSaveCreator(slotIndex) {
     pendingSaveSlot = slotIndex;
     $('new-save-slot-label').textContent = 'SAVE SLOT ' + (slotIndex + 1);
-    $('new-save-name').value = '';
-    $('new-save-name').classList.remove('invalid');
-    setStatus('save-status', '');
+    nameInput.value = '';
+    showNameFeedback();
     setStatus('save-login-status', '');
     // A new rider starts online, on the world leaderboard with their progress
     // backed up; setSaveMode falls back to offline where passkeys aren't
@@ -2796,7 +2795,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       setStatus('save-status', accountErrorText(error), true);
       if (error.message === 'name taken' || error.message === 'name not allowed' || error.message === 'invalid name') {
         showSaveStep(1);
-        $('new-save-name').classList.add('invalid');
+        nameInput.ariaInvalid = 'true';
+        nameInput.focus();
       }
     } finally {
       setAccountBusy(false);
@@ -3124,7 +3124,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
   document.querySelectorAll('[data-save-mode]').forEach(button => button.addEventListener('click', () => {
     setSaveMode(button.dataset.saveMode);
-    setStatus('save-status', '');
+    showNameFeedback();
   }));
   document.querySelectorAll('[data-save-ghost]').forEach(button => button.addEventListener('click', () => setNewSaveGhost(button.dataset.saveGhost)));
   $('menu-trails').addEventListener('click', () => showTrails());
