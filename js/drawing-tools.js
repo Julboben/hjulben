@@ -10,6 +10,19 @@ export function createCanvas(width, height) {
   return element;
 }
 
+/** Prepare the visible part of a scratch layer, aligned with the scene it will cover. */
+export function prepareLayer({ canvas, context }, target, { width, height, transform, x0, y0 }) {
+  // A prop or glow sliding into view can grow its mask by a pixel every frame.
+  // Grow in small steps, never past the view, and copy only the requested box.
+  const step = 64;
+  if (canvas.width < width) canvas.width = Math.min(target.width, Math.ceil(width / step) * step);
+  if (canvas.height < height) canvas.height = Math.min(target.height, Math.ceil(height / step) * step);
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.globalCompositeOperation = "source-over";
+  context.clearRect(0, 0, width, height);
+  context.setTransform(transform.a, 0, 0, transform.d, transform.e - x0, transform.f - y0);
+}
+
 /**
  * Draws pixel art from `rows` of characters with its top left at (x, y), in
  * world units on a 2-unit pixel grid. Each character is a key of `colors`;

@@ -3171,6 +3171,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (!checkNewSaveName()) return;
     setStatus('save-status', '');
     showSaveStep(2);
+    selectControl($('new-save-look').querySelector('.look-tab[aria-selected="true"]'), { scroll: false });
     $('menu-save-view').scrollIntoView?.({ block: 'start' });
   }
   $('new-save-next').addEventListener('click', showStyleStep);

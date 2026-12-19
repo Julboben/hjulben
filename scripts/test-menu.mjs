@@ -256,6 +256,32 @@ await evaluate(`(async () => {
   storage.saveSeenHowTo();
   storage.saveGhost(state.trailKey(state.currentTrailEntry()), { time: 42.5, splits: [], startStep: 0, seed: 1, inputs: [], physics: RIDE_VERSION });
 })()`);
+
+// Send real touch sequences through Chrome so the buttons capture separate pointers.
+await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 }, session);
+const [gas, lean] = await page(`
+  t.click('menu-continue');
+  const screen = document.getElementById('menu-screen');
+  for (let i = 0; i < 180 && !screen.hidden; i++) await t.frames(1);
+  return ['up', 'forward'].map((action, index) => {
+    const box = document.querySelector('[data-action="' + action + '"]').getBoundingClientRect();
+    return { id: index + 1, x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  });`);
+const touch = (type, touchPoints) => chrome.send('Input.dispatchTouchEvent', { type, touchPoints }, session);
+const held = () => evaluate(`Array.from(document.querySelectorAll('[data-action].held'), button => button.dataset.action)`);
+await touch('touchStart', [gas]);
+await touch('touchStart', [gas, lean]);
+const together = await held();
+await touch('touchCancel', []);
+const cancelled = await held();
+await touch('touchStart', [gas]);
+const again = await held();
+await touch('touchEnd', []);
+check('phone: gas and lean work together', together.includes('up') && together.includes('forward'), JSON.stringify(together));
+check('phone: cancelling both touches releases them and gas responds to the next tap',
+  !cancelled.length && again.length === 1 && again[0] === 'up' && !(await held()).length);
+await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: false }, session);
+
 /** The ghost's label under the apple count, as shown. */
 const GHOST_LABEL = `
   const label = document.getElementById('ghost-label');
@@ -594,14 +620,17 @@ const steps = await page(`
   name.value = 'Tester';
   name.dispatchEvent(new Event('input', { bubbles: true }));
   const corrected = name.ariaInvalid === 'false' && !error?.textContent;
-  t.click('new-save-step-2'); await t.frames(1);
+  name.focus();
+  t.key('Enter'); await t.frames(1);
   const forward = step();
+  const tabFocused = document.activeElement.matches('#new-save-look .look-tab[aria-selected="true"]');
   const styled = Boolean(styleOption()) && document.querySelector('#new-save-look .look-preview').getAttribute('aria-label').includes(skin);
   t.click('new-save-step-1'); await t.frames(1);
   const backward = step();
   t.click('new-save-next'); await t.frames(1);
   document.querySelector('#menu-save-view [data-menu-back]').click(); await t.frames(2);
-  return { unnamed, focused, invalid, corrected, deferred, styled, forward, backward, left: t.view() };`);
+  return { unnamed, focused, invalid, corrected, deferred, styled, tabFocused, forward, backward, left: t.view() };`);
+check('Enter in the name field moves focus to the active style tab', steps.tabFocused);
 check('switching save mode keeps the name error linked until the rider corrects it', steps.invalid && steps.corrected);
 check('choosing gender and skin tone keeps focus on the selected option', steps.focused);
 check('the style options wait for step two and show the chosen skin tone', steps.deferred && steps.styled);

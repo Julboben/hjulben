@@ -5,7 +5,7 @@
 import { RADIUS, TAU, clamp, lerp } from "./config.js";
 import { bodyPose, riderMotion } from "./bike-lamps.js";
 import { createRiderFlex, riderFlexAirborne, stepRiderFlex } from "./rider-flex.js";
-import { ART_PIXEL, createCanvas, createDrawingTools } from "./drawing-tools.js";
+import { ART_PIXEL, createCanvas, createDrawingTools, prepareLayer } from "./drawing-tools.js";
 import {
   createGameArt,
   fogAmount,
@@ -558,7 +558,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (canvas.height !== deviceHeight || ratioChanged) canvas.height = deviceHeight;
     W = Math.ceil(deviceWidth / pixelScale) * ART_PIXEL;
     H = Math.ceil(deviceHeight / pixelScale) * ART_PIXEL;
-    // The scratch layers only grow as they are used (see fitLayer); one left
+    // The scratch layers only grow as they are used (see prepareLayer); one left
     // over from a much larger view is given back.
     for (const layer of [xrayMask, xrayRider, glowLayer, glowMask, ghostHairLayer]) {
       if (!layer) continue;
@@ -988,16 +988,6 @@ export function createRenderer(canvas, { still = false } = {}) {
     };
   }
 
-  function fitLayer(layer, width, height) {
-    if (layer.canvas.width < width || layer.canvas.height < height) {
-      layer.canvas.width = Math.max(layer.canvas.width, width);
-      layer.canvas.height = Math.max(layer.canvas.height, height);
-    }
-    layer.context.setTransform(1, 0, 0, 1, 0, 0);
-    layer.context.globalCompositeOperation = "source-over";
-    layer.context.clearRect(0, 0, width, height);
-  }
-
   // Clip the world-space mask to whole device pixels on the screen.
   function layerBox(area) {
     const transform = ctx.getTransform();
@@ -1009,10 +999,9 @@ export function createRenderer(canvas, { still = false } = {}) {
     return { x0, y0, width: x1 - x0, height: y1 - y0, transform };
   }
 
-  function placeLayer(layer, { x0, y0, width, height, transform }) {
-    layer ??= scratchLayer(width, height);
-    fitLayer(layer, width, height);
-    layer.context.setTransform(transform.a, 0, 0, transform.d, transform.e - x0, transform.f - y0);
+  function placeLayer(layer, box) {
+    layer ??= scratchLayer(box.width, box.height);
+    prepareLayer(layer, canvas, box);
     layer.context.imageSmoothingEnabled = false;
     return layer;
   }

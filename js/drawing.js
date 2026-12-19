@@ -5,6 +5,7 @@ import {
   mixHex,
   parseColor,
   pixelTextWidth,
+  prepareLayer,
   quantizeToPalette,
 } from "./drawing-tools.js";
 import {
@@ -4610,21 +4611,8 @@ export function createGameArt(ctx) {
       const context = canvas.getContext("2d");
       propLayer = { canvas, context, art: createGameArt(context) };
     }
-    const { canvas, context, art } = propLayer;
-    if (canvas.width < width || canvas.height < height) {
-      canvas.width = Math.max(canvas.width, width);
-      canvas.height = Math.max(canvas.height, height);
-    }
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.clearRect(0, 0, width, height);
-    context.setTransform(
-      transform.a,
-      0,
-      0,
-      transform.d,
-      transform.e - x0,
-      transform.f - y0,
-    );
+    const { canvas, art } = propLayer;
+    prepareLayer(propLayer, ctx.canvas, { width, height, transform, x0, y0 });
     art.drawProp(type, x, y, 1, slope, groundOffset, text, wall, flip, scene, rotation);
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
