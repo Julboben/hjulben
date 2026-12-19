@@ -5,7 +5,7 @@
 import { RADIUS, TAU, clamp, lerp } from "./config.js";
 import { bodyPose, riderMotion } from "./bike-lamps.js";
 import { createRiderFlex, riderFlexAirborne, stepRiderFlex } from "./rider-flex.js";
-import { ART_PIXEL, createCanvas, createDrawingTools } from "./drawing-tools.js";
+import { ART_PIXEL, createCanvas, createDrawingTools, prepareLayer } from "./drawing-tools.js";
 import {
   createGameArt,
   fogAmount,
@@ -558,7 +558,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (canvas.height !== deviceHeight || ratioChanged) canvas.height = deviceHeight;
     W = Math.ceil(deviceWidth / pixelScale) * ART_PIXEL;
     H = Math.ceil(deviceHeight / pixelScale) * ART_PIXEL;
-    // The scratch layers only grow as they are used (see fitLayer); one left
+    // The scratch layers only grow as they are used (see prepareLayer); one left
     // over from a much larger view is given back.
     for (const layer of [xrayMask, xrayRider, glowLayer, glowMask, ghostHairLayer]) {
       if (!layer) continue;
@@ -634,8 +634,16 @@ export function createRenderer(canvas, { still = false } = {}) {
         if ((prop.type === "squirrel") !== squirrels) continue;
         const drawn = buckets.layers[OVERHANGING_PROPS.has(prop.type) ? "overhang" : prop.layer];
         if (drawn && !isPaintOnly(prop.type)) {
-          drawn.all.push(prop);
-          (WATER_PROPS.has(prop.type) ? drawn.wet : drawn.dry).push(prop);
+          // Even off-screen props need a reach test in every pass. A rotated
+          // prop can reach as far as its longest side in any direction.
+          const rotation = propRotation(prop);
+          const reach = Math.max(
+            PROP_REACH[prop.type] ?? 70,
+            rotation ? Math.max(PROP_RISE[prop.type] ?? 90, PROP_HANG[prop.type] ?? 0) : 0,
+          );
+          const item = { prop, rotation, reach };
+          drawn.all.push(item);
+          (WATER_PROPS.has(prop.type) ? drawn.wet : drawn.dry).push(item);
         }
       }
     for (const prop of props) {
@@ -912,22 +920,16 @@ export function createRenderer(canvas, { still = false } = {}) {
     let drawn = 0;
     const drawnLayer = bucketProps().layers[layer];
     const props = wet === null ? drawnLayer.all : wet ? drawnLayer.wet : drawnLayer.dry;
-    for (const prop of props) {
-      const rotation = propRotation(prop);
-      // A rotated prop can reach as far as its longest side in any direction.
-      const reach = Math.max(
-        PROP_REACH[prop.type] ?? 70,
-        rotation ? Math.max(PROP_RISE[prop.type] ?? 90, PROP_HANG[prop.type] ?? 0) : 0,
-      );
+    for (const { prop, rotation, reach } of props) {
       // A beach ball is drawn wherever it has rolled to.
-      const ball = scenery.ball(prop);
+      const ball = prop.type === "beach-ball" && scenery.ball(prop);
       if (ball) {
         if (!inView(ball.x, BALL_RADIUS, ball.y + BALL_RADIUS, BALL_RADIUS * 2) || (area && (ball.x < area.left - BALL_RADIUS || ball.x > area.right + BALL_RADIUS))) continue;
         art.drawProp(prop.type, Math.round(ball.x / 2) * 2, Math.round((ball.y + BALL_RADIUS) / 2) * 2, 1, 0, () => 0, "", null, false, { ...propScene, ball });
         drawn++;
         continue;
       }
-      const swoop = scenery.swoop(prop);
+      const swoop = prop.type === "vulture" && scenery.swoop(prop);
       if (swoop) {
         const at = vultureSwoop(swoop.from, swoop.to, (frameNow - swoop.start) / 1000, swoop.duration, propScene.riderX);
         if (!inView(at.x, 40, at.y + 20, 50) || (area && (at.x < area.left - 40 || at.x > area.right + 40))) continue;
@@ -988,16 +990,6 @@ export function createRenderer(canvas, { still = false } = {}) {
     };
   }
 
-  function fitLayer(layer, width, height) {
-    if (layer.canvas.width < width || layer.canvas.height < height) {
-      layer.canvas.width = Math.max(layer.canvas.width, width);
-      layer.canvas.height = Math.max(layer.canvas.height, height);
-    }
-    layer.context.setTransform(1, 0, 0, 1, 0, 0);
-    layer.context.globalCompositeOperation = "source-over";
-    layer.context.clearRect(0, 0, width, height);
-  }
-
   // Clip the world-space mask to whole device pixels on the screen.
   function layerBox(area) {
     const transform = ctx.getTransform();
@@ -1009,10 +1001,9 @@ export function createRenderer(canvas, { still = false } = {}) {
     return { x0, y0, width: x1 - x0, height: y1 - y0, transform };
   }
 
-  function placeLayer(layer, { x0, y0, width, height, transform }) {
-    layer ??= scratchLayer(width, height);
-    fitLayer(layer, width, height);
-    layer.context.setTransform(transform.a, 0, 0, transform.d, transform.e - x0, transform.f - y0);
+  function placeLayer(layer, box) {
+    layer ??= scratchLayer(box.width, box.height);
+    prepareLayer(layer, canvas, box);
     layer.context.imageSmoothingEnabled = false;
     return layer;
   }

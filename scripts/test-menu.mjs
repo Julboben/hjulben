@@ -26,10 +26,12 @@ if (!chromePath) {
   process.exit(0);
 }
 
-let failures = 0;
+const failures = [];
 const check = (label, condition, detail = '') => {
-  if (!condition) { failures++; console.log('FAIL', label, detail); }
-  else console.log('ok  ', label);
+  if (!condition) {
+    failures.push(label);
+    console.log('FAIL', label, detail);
+  } else console.log('ok  ', label);
 };
 
 // The repo as it is; the API answers nothing, as offline.
@@ -86,17 +88,36 @@ await chrome.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 84
 await evaluate(PAGE_HELPERS);
 await page('await t.frames(3)');
 check('turning upright reveals the menu', await evaluate(`!document.getElementById('turn-upright').open && t.homeShown()`));
-const disconnected = await page(`
+const controller = await page(`
   const { PAD } = await import('/js/input.js');
   const gas = document.querySelector('[data-action="up"]');
+  const lean = document.querySelector('[data-action="forward"]');
+  const axes = [0, 0];
   const buttons = Array.from({ length: 16 }, (_, index) => ({ pressed: index === PAD.rt }));
-  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [{ connected: true, index: 0, id: 'Xbox', axes: [], buttons }] });
+  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [{ connected: true, index: 0, id: 'Xbox', axes, buttons }] });
   await t.frames(2);
   const pressed = gas.classList.contains('held');
+  axes[0] = .4;
+  await t.frames(2);
+  const leaning = lean.classList.contains('held');
+  let updates = 0;
+  const toggle = lean.classList.toggle.bind(lean.classList);
+  lean.classList.toggle = (...args) => {
+    if (args[0] === 'held') updates++;
+    return toggle(...args);
+  };
+  axes[0] = .5;
+  await t.frames(3);
+  delete lean.classList.toggle;
+  axes[0] = 0;
+  await t.frames(2);
+  const released = !lean.classList.contains('held') && gas.classList.contains('held');
   delete navigator.getGamepads;
   await t.frames(2);
-  return pressed && !gas.classList.contains('held');`);
-check('unplugging a controller releases its held on-screen buttons', disconnected);
+  return { leaning, updates, released, disconnected: pressed && !gas.classList.contains('held') };`);
+check('moving the stick within one direction leaves the button display alone', controller.leaning && !controller.updates);
+check('centering the stick releases lean without releasing gas', controller.released);
+check('unplugging a controller releases its held on-screen buttons', controller.disconnected);
 await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: false }, session);
 
 // A burst can arrive before the first gesture's deferred echo is ready.
@@ -256,6 +277,39 @@ await evaluate(`(async () => {
   storage.saveSeenHowTo();
   storage.saveGhost(state.trailKey(state.currentTrailEntry()), { time: 42.5, splits: [], startStep: 0, seed: 1, inputs: [], physics: RIDE_VERSION });
 })()`);
+
+// Send real touch sequences through Chrome so the buttons capture separate pointers.
+await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 }, session);
+const [gas, lean] = await page(`
+  t.click('menu-continue');
+  const screen = document.getElementById('menu-screen');
+  for (let i = 0; i < 180 && !screen.hidden; i++) await t.frames(1);
+  return ['up', 'forward'].map((action, index) => {
+    const box = document.querySelector('[data-action="' + action + '"]').getBoundingClientRect();
+    return { id: index + 1, x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  });`);
+const touch = (type, touchPoints) => chrome.send('Input.dispatchTouchEvent', { type, touchPoints }, session);
+const held = () => evaluate(`Array.from(document.querySelectorAll('[data-action].held'), button => button.dataset.action)`);
+await touch('touchStart', [gas]);
+await touch('touchStart', [gas, lean]);
+const together = await held();
+await touch('touchCancel', []);
+const cancelled = await held();
+await touch('touchStart', [gas]);
+const again = await held();
+await touch('touchEnd', []);
+check('phone: gas and lean work together', together.includes('up') && together.includes('forward'), JSON.stringify(together));
+check('phone: cancelling both touches releases them and gas responds to the next tap',
+  !cancelled.length && again.length === 1 && again[0] === 'up' && !(await held()).length);
+await touch('touchStart', [gas, lean]);
+await chrome.send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'ArrowUp', key: 'ArrowUp' }, session);
+await touch('touchCancel', []);
+const keyboardOnly = await held();
+await chrome.send('Input.dispatchKeyEvent', { type: 'keyUp', code: 'ArrowUp', key: 'ArrowUp' }, session);
+check('phone: cancelling touches leaves gas held until the keyboard lets go',
+  keyboardOnly.length === 1 && keyboardOnly[0] === 'up' && !(await held()).length);
+await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: false }, session);
+
 /** The ghost's label under the apple count, as shown. */
 const GHOST_LABEL = `
   const label = document.getElementById('ghost-label');
@@ -594,14 +648,17 @@ const steps = await page(`
   name.value = 'Tester';
   name.dispatchEvent(new Event('input', { bubbles: true }));
   const corrected = name.ariaInvalid === 'false' && !error?.textContent;
-  t.click('new-save-step-2'); await t.frames(1);
+  name.focus();
+  t.key('Enter'); await t.frames(1);
   const forward = step();
+  const tabFocused = document.activeElement.matches('#new-save-look .look-tab[aria-selected="true"]');
   const styled = Boolean(styleOption()) && document.querySelector('#new-save-look .look-preview').getAttribute('aria-label').includes(skin);
   t.click('new-save-step-1'); await t.frames(1);
   const backward = step();
   t.click('new-save-next'); await t.frames(1);
   document.querySelector('#menu-save-view [data-menu-back]').click(); await t.frames(2);
-  return { unnamed, focused, invalid, corrected, deferred, styled, forward, backward, left: t.view() };`);
+  return { unnamed, focused, invalid, corrected, deferred, styled, tabFocused, forward, backward, left: t.view() };`);
+check('Enter in the name field moves focus to the active style tab', steps.tabFocused);
 check('switching save mode keeps the name error linked until the rider corrects it', steps.invalid && steps.corrected);
 check('choosing gender and skin tone keeps focus on the selected option', steps.focused);
 check('the style options wait for step two and show the chosen skin tone', steps.deferred && steps.styled);
@@ -748,6 +805,57 @@ check('Settings opens on the tab it shows', starts.settings === 'settings-tab-co
 check('Controls builds its keys and controller diagram on first use and keeps the diagram', starts.controls);
 check('Achievements, with nothing to act on, opens on Back', starts.achievements, JSON.stringify(starts));
 
+const remap = await page(`
+  t.click('menu-settings'); await t.frames(3);
+  const { session } = await import('/js/state.js');
+  const left = document.getElementById('left-control');
+  const binding = () => [...document.querySelectorAll('.key-binding')].find(button => button.textContent.startsWith('Lean left'));
+  const original = session.preferences.bindings.back.join();
+  binding().click();
+  t.click('settings-tab-general'); await t.frames(2);
+  document.getElementById('settings-tab-general').focus();
+  t.key('KeyJ');
+  const abandoned = session.preferences.bindings.back.join() === original;
+  t.click('settings-tab-controls');
+  binding().click();
+  t.key('Escape');
+  const cancelled = document.activeElement === binding() && !binding().classList.contains('listening') && t.view() === 'settings';
+  binding().click();
+  t.key('KeyJ');
+  const changed = document.activeElement === binding() && binding().querySelector('kbd').textContent === 'J'
+    && left.getAttribute('aria-keyshortcuts') === 'J' && !left.getAttribute('aria-label').includes('arrow');
+  document.querySelector('.key-reset').click();
+  const reset = document.activeElement.matches('.key-reset') && session.preferences.bindings.back.join() === original;
+  t.click('menu-settings'); await t.frames(3);
+  return { abandoned, cancelled, changed, reset };`);
+check('leaving Controls stops a pending key change', remap.abandoned);
+check('Escape cancels remapping without leaving Settings', remap.cancelled);
+check('rebinding lean keeps focus and announces only the new shortcut', remap.changed);
+check('resetting keys restores the shortcuts and keeps focus on Reset', remap.reset);
+
+const diagram = await page(`
+  t.click('menu-settings'); await t.frames(3);
+  const figure = document.getElementById('gamepad-diagram');
+  figure.scrollIntoView();
+  const { PAD } = await import('/js/input.js');
+  const buttons = Array.from({ length: 16 }, (_, i) => ({ pressed: i === PAD.rt }));
+  const pad = { connected: true, index: 0, id: 'Xbox', axes: [.4, 0], buttons };
+  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] });
+  for (let i = 0; i < 60 && !figure.querySelector('svg.live'); i++) await t.frames(1);
+  const lit = Boolean(figure.querySelector('svg .pressed'));
+  let changes = 0;
+  const observer = new MutationObserver(records => changes += records.length);
+  observer.observe(figure, { subtree: true, attributes: true });
+  await t.frames(4);
+  observer.disconnect();
+  delete navigator.getGamepads;
+  await t.frames(3);
+  const cleared = !figure.querySelector('.pressed, .live, .connected');
+  t.click('menu-settings'); await t.frames(3);
+  return { lit, changes, cleared };`);
+check('the controller diagram stays still for held inputs and clears on disconnect',
+  diagram.lit && !diagram.changes && diagram.cleared, JSON.stringify(diagram));
+
 // --- A question asked over the Leaderboard keeps the arrows: they pick its
 // answer and leave the board's trail alone.
 const asking = await page(`
@@ -820,8 +928,8 @@ check('and news about the ranking opens it, by points', worldNews.view === 'lead
 clearTimeout(timer);
 await chrome.close();
 server.close();
-if (failures) {
-  console.error(`Menu test failed: ${failures} check${failures === 1 ? '' : 's'}.`);
+if (failures.length) {
+  console.error(`Menu test failed: ${failures.join('; ')}`);
   process.exit(1);
 }
 console.log('Menu test passed.');

@@ -2890,29 +2890,42 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   function buildKeyBindings() {
     const { bindings } = session.preferences;
-    const buttons = Object.entries(ACTION_LABELS).map(([action, label]) => {
+    const buttons = Object.entries(ACTION_LABELS).map(([action, label], index) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'key-binding';
       const name = document.createElement('span');
       name.textContent = label;
       const keys = document.createElement('kbd');
-      keys.textContent = bindings[action].map(keyLabel).join(' / ') || '—';
+      const shortcuts = bindings[action].map(keyLabel).join(' / ') || '—';
       button.append(name, keys);
-      button.setAttribute('aria-label', label + ': ' + keys.textContent + '. Select to change.');
+      // Only the focused binding may take a key, never a later screen.
+      function stopListening() {
+        button.classList.remove('listening');
+        keys.textContent = shortcuts;
+        button.setAttribute('aria-label', label + ': ' + shortcuts + '. Select to change.');
+      }
+      stopListening();
       button.addEventListener('click', () => {
+        selectControl(button, { scroll: false });
+        button.addEventListener('blur', stopListening, { once: true });
         button.classList.add('listening');
         keys.textContent = 'PRESS A KEY';
-        input.captureNextKey(code => {
-          if (code) {
-            const next = {};
-            for (const [other, codes] of Object.entries(bindings)) next[other] = codes.filter(existing => existing !== code);
-            next[action] = [code];
-            session.preferences.bindings = next;
-            persistPreferences();
-          } else buildKeyBindings();
-          requestAnimationFrame(() => selectControl($('key-bindings').children[Object.keys(ACTION_LABELS).indexOf(action)]));
-        });
+        button.setAttribute('aria-label', label + ': Press a key. Escape cancels.');
+      });
+      button.addEventListener('keydown', event => {
+        if (!button.classList.contains('listening')) return;
+        event.stopPropagation();
+        if (event.code === 'Tab') return;
+        event.preventDefault();
+        if (event.repeat || !event.code) return;
+        if (event.code === 'Escape') return stopListening();
+        const next = {};
+        for (const [other, codes] of Object.entries(bindings)) next[other] = codes.filter(code => code !== event.code);
+        next[action] = [event.code];
+        session.preferences.bindings = next;
+        persistPreferences();
+        selectControl($('key-bindings').children[index], { scroll: false });
       });
       return button;
     });
@@ -2924,6 +2937,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     reset.addEventListener('click', () => {
       session.preferences.bindings = structuredClone(DEFAULT_BINDINGS);
       persistPreferences();
+      selectControl($('key-bindings').querySelector('.key-reset'), { scroll: false });
     });
     $('key-bindings').replaceChildren(...buttons, reset);
   }
@@ -3040,7 +3054,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     tab.addEventListener('click', () => showSettingsTab(tab));
   });
   $('menu-screen').addEventListener('keydown', event => {
-    if (input.capturing) return;
     // Left and right adjust a focused slider instead of moving the selection.
     if (event.target.type === 'range' && (event.code === 'ArrowLeft' || event.code === 'ArrowRight')) return;
     const trailStep = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[event.code];
@@ -3171,6 +3184,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (!checkNewSaveName()) return;
     setStatus('save-status', '');
     showSaveStep(2);
+    selectControl($('new-save-look').querySelector('.look-tab[aria-selected="true"]'), { scroll: false });
     $('menu-save-view').scrollIntoView?.({ block: 'start' });
   }
   $('new-save-next').addEventListener('click', showStyleStep);

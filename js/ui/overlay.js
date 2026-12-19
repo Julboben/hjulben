@@ -91,7 +91,9 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   let rankTick = 0;
   // The next step of the rider's row climbing the ladder (see climbLadder).
   let climbStep = 0;
-  let lastTimer = "",
+  let lastSeconds = -1,
+    lastTimer = "",
+    lastFacing = 0,
     toastUntil = 0,
     splitUntil = 0,
     achievementUntil = 0;
@@ -118,7 +120,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     toastUntil = 0;
     splitUntil = 0;
     syncTimerDetail();
-    lastTimer = "";
+    lastSeconds = -1;
   }
 
   /** Marks the HUD while a recorded run plays back; null clears it. */
@@ -161,7 +163,9 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   }
 
   function setApples(collected, total) {
-    $("apple-count").textContent = collected + " / " + total;
+    const count = $("apple-count");
+    const text = collected + " / " + total;
+    if (count.textContent !== text) count.textContent = text;
   }
 
   /** An apple just picked up: the count goes up and its apple hops, and the last one sparkles. */
@@ -173,6 +177,8 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   }
 
   function setTimer(seconds) {
+    if (seconds === lastSeconds) return;
+    lastSeconds = seconds;
     const text = timeText(seconds);
     if (text !== lastTimer) {
       $("timer").textContent = text;
@@ -350,6 +356,8 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   }
 
   function setDirection(facing) {
+    if (facing === lastFacing) return;
+    lastFacing = facing;
     const left = $("left-control"),
       right = $("right-control");
     const facingRight = facing > 0;
@@ -357,14 +365,8 @@ export function createOverlay({ onDismiss, onCard } = {}) {
       facingRight ? "LEAN BACK" : "LEAN FWD";
     /** @type {HTMLElement} */ (right.querySelector(".caption")).textContent =
       facingRight ? "LEAN FWD" : "LEAN BACK";
-    left.setAttribute(
-      "aria-label",
-      (facingRight ? "Lean back" : "Lean forward") + ", left arrow",
-    );
-    right.setAttribute(
-      "aria-label",
-      (facingRight ? "Lean forward" : "Lean back") + ", right arrow",
-    );
+    left.setAttribute("aria-label", facingRight ? "Lean back" : "Lean forward");
+    right.setAttribute("aria-label", facingRight ? "Lean forward" : "Lean back");
   }
 
   /** @param {import("./key-text.js").KeyText} [hint] how to resume */

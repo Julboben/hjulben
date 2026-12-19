@@ -220,8 +220,11 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
    * within their reach of it.
    */
   function flyingOff(prop) {
-    const path = FLIGHT_PATHS[prop.type], flight = flights.get(prop);
-    if (!path || !flight || reducedMotion) return null;
+    if (!flights.size || reducedMotion) return null;
+    const flight = flights.get(prop);
+    if (!flight) return null;
+    const path = FLIGHT_PATHS[prop.type];
+    if (!path) return null;
     if (!flight.gone) {
       const age = (frameNow - flight.start) / 1000;
       const at = path(age, flight.dir, flight.haste);
