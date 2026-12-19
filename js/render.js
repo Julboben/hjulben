@@ -634,8 +634,16 @@ export function createRenderer(canvas, { still = false } = {}) {
         if ((prop.type === "squirrel") !== squirrels) continue;
         const drawn = buckets.layers[OVERHANGING_PROPS.has(prop.type) ? "overhang" : prop.layer];
         if (drawn && !isPaintOnly(prop.type)) {
-          drawn.all.push(prop);
-          (WATER_PROPS.has(prop.type) ? drawn.wet : drawn.dry).push(prop);
+          // Even off-screen props need a reach test in every pass. A rotated
+          // prop can reach as far as its longest side in any direction.
+          const rotation = propRotation(prop);
+          const reach = Math.max(
+            PROP_REACH[prop.type] ?? 70,
+            rotation ? Math.max(PROP_RISE[prop.type] ?? 90, PROP_HANG[prop.type] ?? 0) : 0,
+          );
+          const item = { prop, rotation, reach };
+          drawn.all.push(item);
+          (WATER_PROPS.has(prop.type) ? drawn.wet : drawn.dry).push(item);
         }
       }
     for (const prop of props) {
@@ -912,22 +920,16 @@ export function createRenderer(canvas, { still = false } = {}) {
     let drawn = 0;
     const drawnLayer = bucketProps().layers[layer];
     const props = wet === null ? drawnLayer.all : wet ? drawnLayer.wet : drawnLayer.dry;
-    for (const prop of props) {
-      const rotation = propRotation(prop);
-      // A rotated prop can reach as far as its longest side in any direction.
-      const reach = Math.max(
-        PROP_REACH[prop.type] ?? 70,
-        rotation ? Math.max(PROP_RISE[prop.type] ?? 90, PROP_HANG[prop.type] ?? 0) : 0,
-      );
+    for (const { prop, rotation, reach } of props) {
       // A beach ball is drawn wherever it has rolled to.
-      const ball = scenery.ball(prop);
+      const ball = prop.type === "beach-ball" && scenery.ball(prop);
       if (ball) {
         if (!inView(ball.x, BALL_RADIUS, ball.y + BALL_RADIUS, BALL_RADIUS * 2) || (area && (ball.x < area.left - BALL_RADIUS || ball.x > area.right + BALL_RADIUS))) continue;
         art.drawProp(prop.type, Math.round(ball.x / 2) * 2, Math.round((ball.y + BALL_RADIUS) / 2) * 2, 1, 0, () => 0, "", null, false, { ...propScene, ball });
         drawn++;
         continue;
       }
-      const swoop = scenery.swoop(prop);
+      const swoop = prop.type === "vulture" && scenery.swoop(prop);
       if (swoop) {
         const at = vultureSwoop(swoop.from, swoop.to, (frameNow - swoop.start) / 1000, swoop.duration, propScene.riderX);
         if (!inView(at.x, 40, at.y + 20, 50) || (area && (at.x < area.left - 40 || at.x > area.right + 40))) continue;

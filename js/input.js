@@ -14,9 +14,6 @@ export const ACTION_LABELS = {
   interact: 'Interact'
 };
 
-// Codes a player cannot bind: Escape always opens the menu, Tab moves focus.
-const RESERVED = new Set(['Escape', 'Tab']);
-
 const KEY_SYMBOLS = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: 'SPACE', Enter: 'ENTER', ShiftLeft: 'L-SHIFT', ShiftRight: 'R-SHIFT', ControlLeft: 'L-CTRL', ControlRight: 'R-CTRL', AltLeft: 'L-ALT', AltRight: 'R-ALT', Backspace: 'BKSP' };
 
 export function keyLabel(code) {
@@ -91,17 +88,14 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
   }
   window.addEventListener('keydown', event => { if (!typing(event.target)) useDevice('keys'); }, true);
   window.addEventListener('pointerdown', event => { if (event.pointerType === 'touch') useDevice('touch'); }, true);
-  /** @type {Record<string, string[]>} */
-  let bindings = DEFAULT_BINDINGS;
   /** @type {Map<string, string>} */
-  let codeActions = new Map();
-  /** @type {((code: string | null) => void) | null} */
-  let capture = null;
+  const codeActions = new Map();
 
-  function setBindings(next) {
-    bindings = next;
-    codeActions = new Map();
+  /** @param {Record<string, string[]>} bindings */
+  function setBindings(bindings) {
+    codeActions.clear();
     for (const [action, codes] of Object.entries(bindings)) for (const code of codes) codeActions.set(code, action);
+    if (keys.size || shownKeys.size) paint();
   }
   setBindings(DEFAULT_BINDINGS);
 
@@ -148,35 +142,26 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
   }
 
   function paint() {
-    const touched = new Set(touching.values());
-    for (const button of buttons) button.classList.toggle('held', touched.has(button) || down(button.dataset.action || ''));
+    for (const button of buttons) button.classList.toggle('held', down(button.dataset.action || ''));
     for (const button of indicators) button.classList.toggle('held', down(button.dataset.shows || ''));
   }
 
-  /** Routes the next key press to `callback` (used by key remapping). */
-  function captureNextKey(callback) { capture = callback; }
+  function pressKey(set, code) {
+    if (set.has(code)) return;
+    set.add(code);
+    paint();
+  }
 
   /** @returns {boolean} whether the event was a game action */
   function keyDown(event) {
-    if (capture) {
-      event.preventDefault();
-      const done = capture;
-      capture = null;
-      done(event.code === 'Escape' || RESERVED.has(event.code) ? null : event.code);
-      return true;
-    }
     if (letGoForCmd(event)) return false;
     const action = codeActions.get(event.code);
     if (!action) return false;
     event.preventDefault();
     if (PRESS_ACTIONS.includes(action)) {
       if (!event.repeat) onPress(action, 'key');
-      keys.add(event.code);
-      paint();
-      return true;
-    }
-    (isActive() ? keys : shownKeys).add(event.code);
-    paint();
+      pressKey(keys, event.code);
+    } else pressKey(isActive() ? keys : shownKeys, event.code);
     return true;
   }
 
@@ -201,10 +186,7 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
    */
   function holdKey(event) {
     if (letGoForCmd(event)) return;
-    if (HOLD_ACTIONS.includes(codeActions.get(event.code))) {
-      keys.add(event.code);
-      paint();
-    }
+    if (HOLD_ACTIONS.includes(codeActions.get(event.code))) pressKey(keys, event.code);
   }
 
   function keyUp(event) {
@@ -246,9 +228,9 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
       ? navigator.getGamepads().find(candidate => candidate?.connected) : null;
     if (!gamepad && pad.index < 0) return;
     pad.held.clear();
-    pad.shown.clear();
     pad.lean = 0;
     if (!gamepad) {
+      pad.shown.clear();
       pad.previous = []; pad.index = -1;
       pad.stickX = pad.stickY = 0;
       if (device === 'pad') useDevice(resting());
@@ -272,13 +254,27 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
     pad.previous = pressed;
     const active = isActive();
     const stick = gamepad.axes[0] || 0;
-    const shows = { up: [PAD.rt, PAD.a], down: [PAD.lt, PAD.x], back: [PAD.left], forward: [PAD.right], flip: [PAD.b], lights: [PAD.up], restart: [PAD.y], 'tab-prev': [PAD.lb] };
-    for (const [action, indexes] of Object.entries(shows)) if (indexes.some(index => pressed[index])) pad.shown.add(action);
-    if (stick < -STICK_DEADZONE) pad.shown.add('back');
-    if (stick > STICK_DEADZONE) pad.shown.add('forward');
+    // The stick can change the lean every frame without changing the buttons on screen.
+    let changed = false;
+    function show(action, on) {
+      if (pad.shown.has(action) === Boolean(on)) return;
+      if (on) pad.shown.add(action);
+      else pad.shown.delete(action);
+      changed = true;
+    }
+    const gas = pressed[PAD.rt] || pressed[PAD.a];
+    const brake = pressed[PAD.lt] || pressed[PAD.x];
+    show('up', gas);
+    show('down', brake);
+    show('back', pressed[PAD.left] || stick < -STICK_DEADZONE);
+    show('forward', pressed[PAD.right] || stick > STICK_DEADZONE);
+    show('flip', pressed[PAD.b]);
+    show('lights', pressed[PAD.up]);
+    show('restart', pressed[PAD.y]);
+    show('tab-prev', pressed[PAD.lb]);
     if (active) {
-      if (pressed[PAD.rt] || pressed[PAD.a]) pad.held.add('up');
-      if (pressed[PAD.lt] || pressed[PAD.x]) pad.held.add('down');
+      if (gas) pad.held.add('up');
+      if (brake) pad.held.add('down');
       if (pressed[PAD.left]) pad.held.add('back');
       if (pressed[PAD.right]) pad.held.add('forward');
       if (Math.abs(stick) > STICK_DEADZONE) pad.lean = clamp((stick - Math.sign(stick) * STICK_DEADZONE) / (1 - STICK_DEADZONE), -1, 1);
@@ -308,7 +304,7 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
     } else {
       pad.stickX = 0; pad.stickY = 0;
     }
-    paint();
+    if (changed) paint();
   }
 
   function connectedGamepad() {
@@ -317,7 +313,7 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
   }
 
   return {
-    held, down, leanInput, clear, clearTouches, paint, keyDown, holdKey, keyUp, pollGamepad, setBindings, captureNextKey,
+    held, down, leanInput, clear, clearTouches, paint, keyDown, holdKey, keyUp, pollGamepad, setBindings,
     /** Whose labels the last pad read carries, for prompts. */
     get padLayout() { return pad.layout; },
     /** What the player is using, for prompts. */
@@ -326,6 +322,5 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
     connectedGamepad,
     /** The gamepad being played with, or null when keys or touch took over. */
     activeGamepad: () => device === 'pad' ? connectedGamepad() : null,
-    get capturing() { return capture !== null; }
   };
 }

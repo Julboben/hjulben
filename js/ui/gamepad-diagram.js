@@ -138,6 +138,7 @@ export function showGamepadDiagram(figure, readGamepad) {
   let lit = new Set();
   let connected = /** @type {boolean | null} */ (null);
   function show(/** @type {Gamepad | null} */ gamepad) {
+    if (!gamepad && connected === false && drawn.layout === padLayout()) return;
     if (connected !== Boolean(gamepad)) {
       connected = Boolean(gamepad);
       status.textContent = connected ? 'CONTROLLER CONNECTED · WHAT YOU PRESS LIGHTS UP' : 'NO CONTROLLER CONNECTED';
@@ -155,14 +156,15 @@ export function showGamepadDiagram(figure, readGamepad) {
       if (down) for (const element of elements) next.add(element);
     }
     for (const element of lit) if (!next.has(element)) element.classList.remove('pressed');
-    for (const element of next) element.classList.add('pressed');
+    for (const element of next) if (!lit.has(element)) element.classList.add('pressed');
     lit = next;
     // Dim what isn't pressed, so what is stands out.
     svg.classList.toggle('live', next.size > 0);
     legend.classList.toggle('live', next.size > 0);
     sticks.forEach((cap, index) => {
       const x = (axes[2 * index] || 0) * STICK_TRAVEL, y = (axes[2 * index + 1] || 0) * STICK_TRAVEL;
-      cap.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      const position = `translate(${x.toFixed(1)} ${y.toFixed(1)})`;
+      if (cap.getAttribute('transform') !== position) cap.setAttribute('transform', position);
     });
   }
   show(null);

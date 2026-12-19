@@ -89,6 +89,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
   // The rider's hand on the grip, ahead of the physics' smoothed throttle.
   let gasHeld = false;
   const sounds = createAudio(() => {
+    if (session.state === 'paused') return { state: session.state };
     const ride = session.ride;
     return {
       state: session.state, rear: ride?.rear, front: ride?.front, facing: ride?.facing, engine: ride?.vehicle.engine, gas: gasHeld && session.state === 'running', started: ride?.started ?? false,
@@ -1573,6 +1574,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     });
     overlay.setTimer(ride.elapsed);
     overlay.setApples(ride.collected, ride.apples.length);
+    overlay.setDirection(ride.facing);
     return ride;
   }
 
@@ -1628,7 +1630,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
       sounds.spool(speed);
       goingBack.nextSpool = goingBack.held + SPOOL_INTERVAL;
     }
-    overlay.setDirection(drawKept(Math.round(goingBack.step), dt).facing);
+    drawKept(Math.round(goingBack.step), dt);
   }
 
   /** Cuts the run where going back has got to, and waits there for a ride control. */
@@ -1737,8 +1739,8 @@ export function startGame({ shared = null, challenge = null } = {}) {
       const stepping = session.state === 'running' || session.state === 'ragdoll';
       const alpha = stepping ? accumulator / STEP : 1;
       const ghostAlpha = stepping || ghostRiding() ? accumulator / STEP : 1;
-      overlay.setTimer(ride.elapsed);
       if (flourish) stepFlourish(dt, ride);
+      else overlay.setTimer(ride.elapsed);
       const still = session.state === 'paused' || (session.state === 'won' && renderer.settled() && !fireworks.active() && !ghostRiding());
       if (!still || redraw) {
         redraw = false;
@@ -1764,7 +1766,6 @@ export function startGame({ shared = null, challenge = null } = {}) {
   // --- Wiring ----------------------------------------------------------------
 
   game.addEventListener('keydown', event => {
-    if (input.capturing) { input.keyDown(event); return; }
     // Held controls pressed in the menu, or on the way back to the ride, are
     // held when it carries on.
     if (flying) { event.preventDefault(); input.holdKey(event); return; }
