@@ -12,7 +12,7 @@
 import { GRAVITY, RADIUS, STEP, clamp } from "./config.js";
 import { atan2, cos, hypot, sin } from "./det-math.js";
 import { FRAME_REACH, distanceToSegment } from "./finish.js";
-import { collideFreePoint, loosenWheel } from "./vehicle-physics.js";
+import { angularVelocity, collideFreePoint, loosenWheel } from "./vehicle-physics.js";
 import { applyWater, waterAt } from "./water.js";
 
 /** @typedef {import('./types.js').Ride} Ride */
@@ -58,9 +58,6 @@ const PART_WATER_RADIUS = 6;
 const PART_ROCK_SPEED = 60;
 const PART_STILL_SPEED = 8;
 const PART_SLEEP_STEPS = 40;
-
-// A wheel hops off away from the bike, never faster up than this.
-const WHEEL_HOP_MAX = 270;
 
 // How long the engine and the lights last under water, long enough for the
 // lights to be seen going down with the bike.
@@ -127,11 +124,16 @@ export function stepWreck(ride, events) {
     hit(ride, nearRear ? "rear" : "front", speed * FRAME_SHARE, events);
   }
   for (const part of wreck.parts) stepPart(part, trail, ride.water);
-  if (!ride.water.length) return;
+  if (wreck.diedAt !== null) return;
+  if (!ride.water.length) {
+    wreck.underWater = 0;
+    return;
+  }
   // Its axles too: on its back in a puddle, only the middle of the frame is wet.
   const { rear, front } = frameAxles(ride);
   const under = [frameMiddle(ride), rear, front].every(({ x, y }) => waterAt(ride.water, x, y));
-  if (under && ++wreck.underWater > DROWN_STEPS) wreck.diedAt ??= ride.steps;
+  wreck.underWater = under ? wreck.underWater + 1 : 0;
+  if (wreck.underWater > DROWN_STEPS) wreck.diedAt = ride.steps;
 }
 
 /** @param {Ride} ride @param {End} end @param {number} speed @param {RideEvent[]} events */
@@ -162,10 +164,13 @@ function breakPart(ride, kind, speed, events) {
   const x = (rear.x + front.x) / 2 + c * ahead * facing + s * above,
     y = (rear.y + front.y) / 2 + s * ahead * facing - c * above;
   const force = clamp(speed / 450, 0.6, 1.4);
-  // It leaves with most of the bike's speed, and always upwards, whichever
-  // way the bike is turned, so it is seen.
-  const vx = ((top.x - top.ox) / STEP) * 0.8 + throwAhead * facing * force,
-    vy = Math.min(40, ((top.y - top.oy) / STEP) * 0.4) - throwUp * force;
+  // Each part inherits the frame's velocity where it was attached. The
+  // break throws it out from the bike, even when the bike is upside down.
+  const spin = angularVelocity(ride.vehicle.chassisPoints);
+  const vx = (top.x - top.ox) / STEP - spin * (y - top.y) +
+      (c * throwAhead * facing + s * throwUp) * force,
+    vy = (top.y - top.oy) / STEP + spin * (x - top.x) +
+      (s * throwAhead * facing - c * throwUp) * force;
   wreck.lost[kind] = true;
   wreck.parts.push({
     kind,
@@ -178,7 +183,7 @@ function breakPart(ride, kind, speed, events) {
     oy: y - vy * STEP,
     radius: PART_RADIUS,
     spin: angle,
-    angularVelocity: turn * facing * force,
+    angularVelocity: spin + turn * facing * force,
     grounded: false,
     still: 0,
   });
@@ -192,13 +197,12 @@ function breakWheel(ride, end, speed, events) {
   loosenWheel(ride.vehicle, wheel);
   const away = end === "front" ? 1 : -1;
   const force = clamp(speed / 500, 0.7, 1.5);
-  const vx = (wheel.x - wheel.ox) / STEP,
-    vy = (wheel.y - wheel.oy) / STEP;
-  const nextVx = vx * 1.1 + away * 60 * force + Math.sign(vx || away) * 40,
-    nextVy = Math.max(Math.min(vy, 0) - 150 * force, -WHEEL_HOP_MAX);
-  wheel.ox = wheel.x - nextVx * STEP;
-  wheel.oy = wheel.y - nextVy * STEP;
-  wheel.angularVelocity = nextVx / RADIUS;
+  // The axle releases the wheel without changing its spin.
+  const { rearMount, frontMount } = ride.vehicle.chassis;
+  const angle = atan2(frontMount.y - rearMount.y, frontMount.x - rearMount.x);
+  const c = cos(angle), s = sin(angle);
+  wheel.ox -= (away * 60 * c + 150 * s) * force * STEP;
+  wheel.oy -= (away * 60 * s - 150 * c) * force * STEP;
   events.push({ type: "breakoff", part: "wheel", x: wheel.x, y: wheel.y, speed });
 }
 
@@ -218,14 +222,18 @@ function stepPart(part, trail, water) {
   part.x += vx;
   part.y += vy + GRAVITY * STEP * STEP;
   part.grounded = false;
-  collideFreePoint(trail, part, true, PART_SURFACE);
-  if (part.grounded) {
-    const slide = (part.x - part.ox) / STEP;
-    const flat = Math.round(part.spin / Math.PI) * Math.PI;
+  const contact = collideFreePoint(trail, part, true, PART_SURFACE);
+  if (contact) {
+    const slide = (-(part.x - part.ox) * contact.ny + (part.y - part.oy) * contact.nx) / STEP;
+    const slope = atan2(contact.nx, -contact.ny);
+    const flat = slope + Math.round((part.spin - slope) / Math.PI) * Math.PI;
     part.angularVelocity =
       Math.abs(slide) < PART_ROCK_SPEED ? (flat - part.spin) * 14 : part.angularVelocity * 0.8 + slide * 0.025;
-    part.still = hypot(part.x - part.ox, part.y - part.oy) / STEP < PART_STILL_SPEED ? part.still + 1 : 0;
   }
+  // Tiny rebounds can skip a contact, especially under water. Count only
+  // slow contacts, but reset the count if the part starts moving again.
+  if (hypot(part.x - part.ox, part.y - part.oy) / STEP >= PART_STILL_SPEED) part.still = 0;
+  else if (contact) part.still++;
   part.spin += part.angularVelocity * STEP;
 }
 

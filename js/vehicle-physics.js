@@ -478,7 +478,7 @@ function angularMomentum(points) {
 }
 
 // Rigid-body spin in rad/s, positive in the same sense as angularAccelerations.
-function angularVelocity(points, inertia) {
+export function angularVelocity(points, inertia = momentOfInertia(points)) {
   return angularMomentum(points) / inertia;
 }
 
@@ -681,12 +681,10 @@ function collideWheel(trail, point, wheelName, hooks, sweep = true) {
 // but stopped settles instead of creeping.
 const GRIP_PRESS_LIMIT = 0.05;
 
-function resolveFreeContact(
-  point,
-  contact,
-  { bounce, friction, grip = 0, slide = null, settle = 0 },
-) {
+function resolveFreeContact(point, contact, surface) {
   if (!contact || (contact.penetration <= 0 && !contact.swept)) return;
+  const { bounce, friction, grip = 0, slide = null, settle = 0 } =
+    typeof surface === "function" ? surface(contact.material) : surface;
   const { nx, ny, penetration } = contact;
   let vx = point.x - point.ox,
     vy = point.y - point.oy;
@@ -719,13 +717,8 @@ function resolveFreeContact(
   point.grounded = true;
 }
 
-export function collideFreePoint(
-  trail,
-  point,
-  sweep,
-  { bounce = 0.12, friction = 0.16, grip = 0, slide = null, settle = 0 } = {},
-) {
-  const surface = { bounce, friction, grip, slide, settle };
+export function collideFreePoint(trail, point, sweep, surface) {
+  let lastContact = null;
   if (sweep) {
     const swept = sweepPoint(trail, point, point.radius);
     const intendedVx = point.x - point.ox,
@@ -736,6 +729,7 @@ export function collideFreePoint(
       point.ox = point.x - intendedVx;
       point.oy = point.y - intendedVy;
       resolveFreeContact(point, swept, surface);
+      lastContact = swept;
       // Continue through the rest of the substep with the resolved velocity;
       // stopping at the time of impact would glue sliding points in place.
       advanceAfterTimeOfImpact(point, swept.time);
@@ -747,8 +741,11 @@ export function collideFreePoint(
     point.y,
     point.radius,
   ))
-    if (!passThroughGlass(trail, point, contact))
+    if (!passThroughGlass(trail, point, contact)) {
       resolveFreeContact(point, contact, surface);
+      lastContact = contact;
+    }
+  return lastContact;
 }
 
 // A probe is an affine blend of the chassis points; contact corrections are

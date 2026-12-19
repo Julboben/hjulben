@@ -193,7 +193,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     }
   }
 
-  let lastTime = 0, accumulator = 0, landingSoundCooldown = 0, splashSoundCooldown = 0, suspensionSoundCooldown = 0;
+  let lastTime = 0, accumulator = 0, landingSoundCooldown = 0, splashSoundCooldown = 0, frameSoundCooldown = 0;
   // A paused scene is still, as is the scene behind the results once it has
   // settled, so it is only redrawn when something changes it.
   let redraw = true;
@@ -652,7 +652,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     if (replay) rewindable.clear();
     else rewindable.start(ride, seed);
     recorded = []; startStep = 0; flips = 0; broken = false; ballAtFinish = false; wentBack = false; waitingHands = null; simulatedTime = 0; passedTime = 0;
-    accumulator = 0; landingSoundCooldown = 0; splashSoundCooldown = 0; suspensionSoundCooldown = 0;
+    accumulator = 0; landingSoundCooldown = 0; splashSoundCooldown = 0; frameSoundCooldown = 0;
     effects.reset(trail);
     renderer.reset(trail, ride.facing);
     camera.reset();
@@ -1307,6 +1307,11 @@ export function startGame({ shared = null, challenge = null } = {}) {
     redraw = true;
   }
 
+  function wreckNearness(ride, event) {
+    const { head } = ride.ragdoll.points;
+    return clamp(1 - Math.hypot(event.x - head.x, event.y - head.y) / 1000, 0, 1);
+  }
+
   function handleEvent(ride, event) {
     // How long the rider waited at the start, for Patience.
     if (!replay) trackAchievements(event.type === 'start' ? { ...event, wait: ride.time } : event);
@@ -1347,9 +1352,9 @@ export function startGame({ shared = null, challenge = null } = {}) {
         // Bottoming out thumps the gamepad, as hard as the clunk sounds; a
         // landing that bottoms out thumps once.
         if (event.end === 'bottom') haptics.play('thump', { strength: clamp((event.speed - 100) / 300, 0, 1), phone: false });
-        if (suspensionSoundCooldown > 0) break;
+        if (frameSoundCooldown > 0) break;
         sounds.suspension(event.end, event.speed);
-        suspensionSoundCooldown = .06;
+        frameSoundCooldown = .06;
         break;
       case 'splash':
         effects.splash(event.x, event.y, event.speed, event.rider);
@@ -1376,6 +1381,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
         const ground = event.cause === 'head' ? terrainCollisionsAt(ride.trail, event.x, event.y, HEAD_GROUND_REACH)[0] : null;
         if (ground) effects.crashDebris(ground);
         sounds.crash();
+        frameSoundCooldown = .12;
         if (session.preferences.shake === 'on') camera.kick(6);
         haptics.play('crash');
         setState('ragdoll');
@@ -1389,6 +1395,9 @@ export function startGame({ shared = null, challenge = null } = {}) {
       }
       case 'scrape':
         effects.sparks(event, reducedMotion ? 2 : Math.round(Math.min(10, event.speed / 45)));
+        if (frameSoundCooldown > 0) break;
+        sounds.scrape(event.speed, wreckNearness(ride, event));
+        frameSoundCooldown = .1;
         break;
       case 'breakoff': {
         const wheel = event.part === 'wheel';
@@ -1404,8 +1413,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
         if (landingSoundCooldown > 0) break;
         landingSoundCooldown = .12;
         // Heard from where the rider lies, as it bounces away.
-        const { head } = ride.ragdoll.points;
-        sounds.wheelBounce(event.speed, clamp(1 - Math.hypot(event.x - head.x, event.y - head.y) / 1000, 0, 1));
+        sounds.wheelBounce(event.speed, wreckNearness(ride, event));
         break;
       }
       case 'helmet':
@@ -1456,7 +1464,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     if (thunder) sounds.thunder(thunder.intensity, thunder.distance, thunder.x);
     landingSoundCooldown = Math.max(0, landingSoundCooldown - STEP);
     splashSoundCooldown = Math.max(0, splashSoundCooldown - STEP);
-    suspensionSoundCooldown = Math.max(0, suspensionSoundCooldown - STEP);
+    frameSoundCooldown = Math.max(0, frameSoundCooldown - STEP);
     physicsDebug.begin({ state: session.state, time: ride.elapsed, trail: session.trail.name, source: session.trailSource, facing: ride.facing, throttle: ride.throttle }, ride.rear, ride.front);
 
     // Holding restart keeps the bike on the start line with the clock stopped.

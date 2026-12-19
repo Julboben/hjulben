@@ -6,7 +6,7 @@ export const isSeeThrough = (name) => terrainMaterials[name]?.alpha !== undefine
 // much, `lift` times as high and `reach` times as far back, `chunks` of it in
 // big bits, which fall at `fall` times the usual pull and last `hang` times
 // as long, and a landing knocks up `landing` times as much. Loose ground
-// throws a lot, hard ground hardly anything. It is only drawn: grip is the
+// throws a lot, hard ground hardly anything. It is only drawn: tyre grip is the
 // same everywhere. On soft ground the tyres also press `tracks` into the
 // surface: a groove, darker at each knob of the tread.
 const HARD_ROOST = { amount: .1, lift: .5, reach: .7, chunks: 0, fall: 1, hang: .6, landing: .35 };

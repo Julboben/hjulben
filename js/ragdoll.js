@@ -18,6 +18,16 @@ const RAGDOLL_CONTACT = {
   slide: 0.62,
   settle: 0.25,
 };
+// Change the skid, not the grip that keeps a resting rider on a slope.
+const SNOW_CONTACT = { ...RAGDOLL_CONTACT, slide: 0.32, bounce: 0.06 };
+const SAND_CONTACT = { ...RAGDOLL_CONTACT, slide: 0.95, bounce: 0.04 };
+
+function riderSurface(material) {
+  if (material === "snow") return SNOW_CONTACT;
+  if (material === "sand") return SAND_CONTACT;
+  return RAGDOLL_CONTACT;
+}
+
 const SOLVER_ITERATIONS = 6;
 // Share of the relative swing between linked joints lost each step, so limbs
 // stop flailing once the body has landed.
@@ -457,6 +467,7 @@ function stepBody(ragdoll, trail, water, vehicle) {
     }
   }
   for (const p of ragdoll.list) {
+    p.grounded = false;
     const vx = (p.x - p.ox) * 0.996,
       vy = (p.y - p.oy) * 0.996;
     p.ox = p.x;
@@ -491,7 +502,7 @@ function stepBody(ragdoll, trail, water, vehicle) {
       headVY = head.y - head.oy;
     if (vehicle) collideRagdollWithBike(ragdoll, vehicle);
     for (const p of ragdoll.list)
-      collideFreePoint(trail, p, iteration === 0, RAGDOLL_CONTACT);
+      collideFreePoint(trail, p, iteration === 0, riderSurface);
     const passX = head.x - head.ox - headVX,
       passY = head.y - head.oy - headVY;
     if (passX * passX + passY * passY > kickX * kickX + kickY * kickY) {

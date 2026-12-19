@@ -295,6 +295,41 @@ for (const facing of [1, -1]) {
   assert.ok(rise < 40, `ragdoll stays down after a head-first landing (rose ${rise.toFixed(0)} px)`);
 }
 
+// A foot that rebounds off the ground is no longer in contact.
+{
+  const trail = flatTrail();
+  const wheel = x => ({ x, y: 270, ox: x - 3, oy: 266 });
+  const body = createRagdoll(wheel(150), wheel(200), 1, () => .5);
+  const { foot } = body.points;
+  let landed = false;
+  for (let step = 0; step < 120; step++) {
+    stepRagdoll(body, trail);
+    if (landed && foot.y + foot.radius < 319.9) break;
+    landed ||= foot.grounded;
+  }
+  assert.ok(landed && foot.y + foot.radius < 319.9, 'foot rebounds');
+  assert.equal(foot.grounded, false);
+}
+
+// The same fall skids farther on snow and digs into sand.
+{
+  const skid = material => {
+    const trail = flatTrail({ terrainBlocks: [rectangle(0, 320, 3000, 620, material)] });
+    const wheel = x => ({ x, y: 280, ox: x - 5, oy: 276 });
+    const body = createRagdoll(wheel(150), wheel(200), 1, () => .5);
+    let start;
+    for (let step = 0; step < 1200 && !body.asleep; step++) {
+      stepRagdoll(body, trail);
+      if (body.list.some(p => p.grounded)) start ??= body.points.hip.x;
+    }
+    assert.ok(body.asleep, `${material}: the rider settles`);
+    return body.points.hip.x - start;
+  };
+  const grass = skid('grass');
+  assert.ok(skid('sand') < grass * .9);
+  assert.ok(skid('snow') > grass * 1.1);
+}
+
 // A rider thrown onto flat ground still glides after landing: a hard impact
 // must not turn the ground grip into a dead stop.
 {

@@ -8,7 +8,7 @@ import { RADIUS, STEP } from '../js/config.js';
 import { createRide, stepRide } from '../js/ride.js';
 import { terrainCollisionsAt } from '../js/terrain.js';
 import { loosenWheel } from '../js/vehicle-physics.js';
-import { frameAxles, lightsLevel } from '../js/wreck.js';
+import { frameAxles, lightsLevel, startWreck, stepWreck } from '../js/wreck.js';
 import { blockTrail, polygonBlock, rectangle } from './lib/terrain-fixtures.mjs';
 
 const flat = (extra = {}) => blockTrail([rectangle(-3000, 320, 3000, 620)], { finish: { x: 2900, y: null }, ...extra });
@@ -67,6 +67,49 @@ function rideOn(ride, input, after = 0, limit = 2400) {
   rideOn(ride, () => ({ accelerating: true }));
   assert.equal(ride.crashCause, 'spike');
   assert.deepEqual(ride.wreck.damage, { rear: 0, front: 0 }, 'a spike in the rider leaves the bike whole');
+}
+
+// Rotate the whole crash half a turn: the pieces should leave in the
+// opposite direction, and a back-spinning wheel should keep its spin.
+{
+  const release = (direction, spin) => {
+    const ride = createRide(flat());
+    const { x, y } = ride.vehicle.chassis.top;
+    for (const p of ride.vehicle.bikePoints) {
+      p.x = x + (p.x - x) * direction;
+      p.y = y + (p.y - y) * direction;
+      p.ox = p.x + (p.y - y) * spin * STEP;
+      p.oy = p.y - (p.x - x) * spin * STEP;
+    }
+    ride.front.angularVelocity = -15;
+    ride.wreck.recent.push({ end: 'front', speed: 500, step: 0 });
+    startWreck(ride, 0, 0, []);
+    assert.equal(ride.front.angularVelocity, -15);
+    return [ride.front, ...ride.wreck.parts];
+  };
+  const upright = release(1, 0), inverted = release(-1, 0);
+  for (const [index, p] of upright.entries()) {
+    const q = inverted[index];
+    assert.ok(Math.abs(p.x - p.ox + q.x - q.ox) < 1e-8);
+    assert.ok(Math.abs(p.y - p.oy + q.y - q.oy) < 1e-8);
+  }
+  const [, trim] = release(1, 4);
+  assert.ok(trim.y - trim.oy > upright[1].y - upright[1].oy, 'forward rotation carries the fender down');
+  assert.ok(Math.abs(trim.angularVelocity - upright[1].angularVelocity - 4) < 1e-8);
+}
+
+// Broken trim rocks to rest parallel to the hillside.
+{
+  const slope = .25;
+  const ride = createRide(blockTrail([polygonBlock([[-400, 220], [1200, 620], [1200, 900], [-400, 900]])]));
+  ride.wreck.recent.push({ end: 'front', speed: 300, step: 0 });
+  startWreck(ride, 0, 0, []);
+  const [part] = ride.wreck.parts;
+  part.x = part.ox = 0;
+  part.y = part.oy = 300;
+  for (let step = 0; step < 600; step++) stepWreck(ride, []);
+  assert.equal(part.angularVelocity, 0);
+  assert.ok(Math.abs(Math.tan(part.spin) - slope) < .02, 'trim follows the slope');
 }
 
 // A wheel that comes off rolls away from the frame and stays on the ground,
@@ -137,6 +180,11 @@ function rideOn(ride, input, after = 0, limit = 2400) {
   const wait = seconds => { for (let step = 0; step < seconds / STEP; step++) stepRide(ride, {}); };
   wait(1.5);
   assert.equal(lightsLevel(ride), 1, 'the lights shine on under water at first');
+  ride.water[0].y = 310;
+  wait(.5);
+  ride.water[0].y = 100;
+  wait(1.5);
+  assert.equal(ride.wreck.diedAt, null, 'separate dips do not drown the engine');
   wait(2);
   assert.equal(lightsLevel(ride), 0, 'and then go out');
   assert.deepEqual(ride.wreck.lost, {}, 'with nothing broken');

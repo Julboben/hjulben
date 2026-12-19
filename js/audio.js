@@ -964,6 +964,15 @@ export function createAudio(getSnapshot) {
         playTone(note, .38 - index * .09, 'triangle', (.05 + strength * .03) / (index + 1), .005, note * .985);
       });
     },
+    /** A short scrape and the frame ringing as it tumbles. */
+    scrape(speed, nearness) {
+      const strength = clamp((speed - 90) / 310, 0, 1);
+      const volume = (.22 + .78 * strength) * nearness;
+      if (volume < .02) return;
+      playNoise(.08 + .09 * strength, .075 * volume, 1800 + 1500 * strength);
+      playTone(184, .1, 'triangle', .075 * volume, 0, 98);
+      playTone(712, .14, 'triangle', .028 * volume, .008, 680);
+    },
     /** The soft, hollow thud of a loose wheel's tyre, louder the harder it lands and the nearer (0…1) it is. */
     wheelBounce(speed, nearness) {
       const strength = clamp((speed - 40) / 360, 0, 1);

@@ -249,7 +249,7 @@ Each block sets its own material with its `material` property. Available presets
 | `copper` | Weathered green sheet metal with upright seams, for roofs and pipes |
 | `glass`  | See-through panes that let light in; can break |
 
-Material definitions live in `terrainMaterials` at the top of `js/materials.js`. Each preset controls fill, internal layers or pattern, edge colors, vegetation, and the wheel spray: its colors and how much the wheels throw up (`roost`), plenty on sand and snow, hardly any on hard ground, and on sand and snow the `tracks` the tyres press into the surface. It only changes how the ground looks; grip is the same on every material.
+Material definitions live in `terrainMaterials` at the top of `js/materials.js`. Each preset controls fill, internal layers or pattern, edge colors, vegetation, and the wheel spray: its colors and how much the wheels throw up (`roost`), plenty on sand and snow, hardly any on hard ground, and on sand and snow the `tracks` the tyres press into the surface. Tyre grip is the same on every material. After a crash the rider slides farther on snow and stops sooner on sand.
 Every material collides the same way except `glass`, which is judged by the block's shape. Its thickness and span are the short and long sides of the rectangle with the same area and perimeter as the block. That's exact for a rectangle at any angle, so a flat pane, an upright wall and a tilted plank all measure the same way. A bent or curved strip measures about as thick and as long as the strip itself, and a round or square blob measures as thick as it is wide:
 
 - **Thick** (16 units or more): never breaks, like any other terrain.
@@ -1787,7 +1787,7 @@ export const isSeeThrough = (name) => terrainMaterials[name]?.alpha !== undefine
 // much, `lift` times as high and `reach` times as far back, `chunks` of it in
 // big bits, which fall at `fall` times the usual pull and last `hang` times
 // as long, and a landing knocks up `landing` times as much. Loose ground
-// throws a lot, hard ground hardly anything. It is only drawn: grip is the
+// throws a lot, hard ground hardly anything. It is only drawn: tyre grip is the
 // same everywhere. On soft ground the tyres also press `tracks` into the
 // surface: a groove, darker at each knob of the tread.
 const HARD_ROOST = { amount: .1, lift: .5, reach: .7, chunks: 0, fall: 1, hang: .6, landing: .35 };

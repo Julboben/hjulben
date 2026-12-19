@@ -125,7 +125,7 @@
  * @property {Partial<Record<'rear' | 'front' | BikePart['kind'], boolean>>} lost
  * @property {BikePart[]} parts
  * @property {{ end: 'rear' | 'front', speed: number, step: number }[]} recent the last hard hits while riding
- * @property {number} underWater how many steps the crashed bike has been under water
+ * @property {number} underWater consecutive steps the crashed bike has been fully submerged
  * @property {number | null} diedAt the step the engine and the lights died at
  *
  * @typedef {object} RideInput

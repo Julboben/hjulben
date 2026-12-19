@@ -176,6 +176,11 @@ const echo = await page(`
   const scene = { state: 'running', underwater: false };
   const sounds = createAudio(() => scene);
   sounds.init();
+  const before = cutoffs.length;
+  sounds.scrape(300, 0);
+  const distant = cutoffs.length;
+  sounds.scrape(300, 1);
+  const scrape = distant === before && cutoffs.length > distant;
   const initial = echoes.length;
   sounds.fireworkBurst();
   const ready = Boolean(echoes[0]?.buffer);
@@ -188,7 +193,8 @@ const echo = await page(`
   sounds.update();
   const muffled = cutoffs.some(({ node, targets: [air, submerged, back] }) =>
     node.type === 'lowpass' && air > 10000 && submerged < 1500 && back === air);
-  return { initial, ready, total: echoes.length, muffled };`);
+  return { initial, ready, total: echoes.length, muffled, scrape };`);
+check('a frame scrape is audible nearby but silent out of earshot', echo.scrape);
 check('the first gesture leaves the echo for later', echo.initial === 0);
 check('an early firework and thunder share one ready echo', echo.ready && echo.total === 1);
 check('sound loses its high frequencies underwater and clears on resurfacing', echo.muffled);
