@@ -11,6 +11,7 @@ import { viewportSize } from "./view.js";
 
 /** The edge glow goes under the points; the highlight ring goes over them. */
 export function drawOverlays(drawHandles) {
+  drawLastRide();
   drawOutlineHover();
   drawHandles();
   drawListHover();
@@ -22,6 +23,56 @@ export function drawOverlays(drawHandles) {
   drawMarquee();
   drawSizeTag();
   drawMeasurement();
+}
+
+function drawLastRide() {
+  if (!editor.lastRide?.visible) return;
+  const { path, markers } = editor.lastRide;
+  const px = 1 / editor.zoom;
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#17262b";
+  ctx.lineWidth = 5 * px;
+  ctx.stroke(path);
+  ctx.strokeStyle = "#8df3e6";
+  ctx.lineWidth = 2.5 * px;
+  ctx.stroke(path);
+
+  // At low zoom the dots still show every jump, but labels need room.
+  const crashPoint = markers.at(-1);
+  const labels = crashPoint?.label === "Crash" ? [crashPoint] : [];
+  const { width, height } = viewportSize();
+  const { cameraX, cameraY } = editor;
+  ctx.textAlign = "center";
+  for (const { x, y, label } of markers) {
+    if (x < cameraX - 32 * px || x > cameraX + (width + 32) * px ||
+        y < cameraY - 10 * px || y > cameraY + (height + 32) * px) continue;
+    const crash = label === "Crash";
+    ctx.strokeStyle = "#17262b";
+    ctx.beginPath();
+    if (crash) {
+      const r = 7 * px;
+      ctx.moveTo(x - r, y - r);
+      ctx.lineTo(x + r, y + r);
+      ctx.moveTo(x + r, y - r);
+      ctx.lineTo(x - r, y + r);
+      ctx.lineWidth = 7 * px;
+      ctx.stroke();
+      ctx.strokeStyle = "#ff8952";
+      ctx.lineWidth = 4 * px;
+    } else {
+      ctx.arc(x, y, 5 * px, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff3be";
+      ctx.fill();
+      ctx.lineWidth = 2 * px;
+    }
+    ctx.stroke();
+    if (!crash && labels.some((p) => Math.abs(x - p.x) < 60 * px && Math.abs(y - p.y) < 18 * px)) continue;
+    drawTag(label, x, y - 18 * px, crash ? "#ffb28b" : "#fff3be");
+    labels.push({ x, y });
+  }
+  ctx.restore();
 }
 
 function drawMeasurement() {
@@ -247,13 +298,13 @@ function drawSnapLines() {
 }
 
 /** A short label beside a world point, readable over any background. */
-function drawTag(label, x, y) {
+function drawTag(label, x, y, color = "#fff3be") {
   ctx.save();
   ctx.font = `${12 / editor.zoom}px system-ui, sans-serif`;
   ctx.lineWidth = 3 / editor.zoom;
   ctx.strokeStyle = "#17262b";
   ctx.strokeText(label, x, y);
-  ctx.fillStyle = "#fff3be";
+  ctx.fillStyle = color;
   ctx.fillText(label, x, y);
   ctx.restore();
 }

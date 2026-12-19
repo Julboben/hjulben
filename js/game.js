@@ -1,6 +1,7 @@
 // The game loop and state machine: loads trails, steps the ride at a fixed
 // rate, turns ride events into sound, effects and UI, and saves results.
 import { STEP, MAX_STEPS_PER_FRAME, ENGINE, clamp } from './config.js';
+import { PLAYTEST_ROUTE_GLOBAL, recordRoute } from './playtest-route.js';
 import { trails, officialTrailEntries, bonusTrailEntries, customTrailEntries, readPlaytestTrail, reportEditorFeat, takeEditorFeats, EDITOR_FEATS_KEY, PLAYTEST_EXIT_MESSAGE, devServerWritable } from './trails.js';
 import { createAudio, skidAmount } from './audio.js';
 import { createPhysicsDebugger } from './physics-debug.js';
@@ -262,6 +263,8 @@ export function startGame({ shared = null, challenge = null } = {}) {
   let wakeLock = null;
   const playtestData = readPlaytestTrail();
   const playtestTrail = playtestData ? normalizeTrail(playtestData) : null;
+  const playtestRoute = playtestTrail ? [] : null;
+  if (playtestRoute) window[PLAYTEST_ROUTE_GLOBAL] = playtestRoute;
   /** Best playtest run; kept in memory so edited trails never reach saved ghosts or leaderboards. */
   let playtestBest = null;
 
@@ -1474,6 +1477,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     const speed = bikeSpeed(ride);
     const facingBefore = ride.facing;
     const events = stepRide(ride, stepInput, debugHooks);
+    if (playtestRoute && running && !replay) recordRoute(playtestRoute, ride);
     if (!replay) rewindable.note(ride, stepInput);
     if (ride.facing !== facingBefore) overlay.setDirection(ride.facing);
     physicsDebug.capture('afterVelocityConstraint', ride.rear, ride.front);
@@ -1643,6 +1647,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     const ride = rewindable.cut(step);
     session.ride = ride;
     recorded.length = step;
+    while (playtestRoute?.at(-1)?.step > step) playtestRoute.pop();
     accumulator = 0;
     feats.reset();
     effects.rewindTo(step);

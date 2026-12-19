@@ -51,6 +51,8 @@ Set the time of day by the hour, with Morning, Noon, Evening and Night help poin
 
 Playtest in place with `Cmd`/`Ctrl` + `Enter`; add `Shift` to start the bike where the mouse is, without moving the trail's start. The trail is validated as you edit: the **⋯** menu lists what it finds and shows a badge when there are errors or warnings. Click a message about a specific item to select it and see the issue in the inspector.
 
+When you return, **Last ride** shows the path halfway between the wheels, with dots for takeoffs and landings and an orange cross where the bike crashed. Brief hops under 0.2 seconds are left unmarked. Click **Last ride** to hide or show the path. It stays in place as you edit, so you can move a landing to meet it. The next ride replaces it and switching trails clears it. It isn't saved with the trail.
+
 ## Drafts and autosave
 
 - **Save draft** (`Cmd`/`Ctrl` + `S`) keeps up to 12 timestamped drafts per trail in the browser. The editor opens the newest draft unless the trail was saved after it.

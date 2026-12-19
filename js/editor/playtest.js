@@ -1,9 +1,11 @@
 // The in-editor playtest overlay.
 import { store } from "../local-store.js";
+import { PLAYTEST_ROUTE_GLOBAL, routeMarkers } from "../playtest-route.js";
 import { PLAYTEST_EXIT_MESSAGE, PLAYTEST_TRAIL_GLOBAL, PLAYTEST_TRAIL_KEY } from "../trails.js";
 import { offerUpdate } from "../update-prompt.js";
 import { $, canvas } from "./dom.js";
 import { cancelPendingShape, endPointer } from "./input.js";
+import { renderView } from "./render.js";
 import { editor } from "./state.js";
 import { validFor } from "./status.js";
 
@@ -35,6 +37,16 @@ export function openPlaytest(spawn = null) {
 
 export function closePlaytest() {
   if (!playtestOpen()) return;
+  const points = playtestFrame.contentWindow[PLAYTEST_ROUTE_GLOBAL];
+  if (points?.length) {
+    // Keep only editor-owned drawing data, not the discarded frame's objects.
+    const path = new Path2D();
+    for (const point of points) path.lineTo(point.x, point.y);
+    editor.lastRide = { path, markers: routeMarkers(points), visible: true };
+    $("last-ride").hidden = false;
+    $("last-ride").setAttribute("aria-pressed", "true");
+    renderView();
+  }
   $("playtest").hidden = true;
   playtestFrame.src = "about:blank";
   canvas.focus({ preventScroll: true });
@@ -43,6 +55,13 @@ export function closePlaytest() {
 }
 
 export function bindPlaytest() {
+  $("last-ride").addEventListener("click", () => {
+    const ride = editor.lastRide;
+    ride.visible = !ride.visible;
+    $("last-ride").setAttribute("aria-pressed", String(ride.visible));
+    canvas.focus({ preventScroll: true });
+    renderView();
+  });
   // Playtests used to hand the trail over in storage; a copy may be left there.
   try {
     store().removeItem(PLAYTEST_TRAIL_KEY);

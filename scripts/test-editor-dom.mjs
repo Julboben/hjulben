@@ -11,6 +11,7 @@
 // time, so two boots in one process would silently share a trail.
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
+import { recordRoute, routeMarkers } from '../js/playtest-route.js';
 
 const bootPath = join(import.meta.dirname, 'lib/editor-boot.mjs');
 
@@ -42,6 +43,29 @@ const reported = (report, label) => {
 };
 
 // ---------------------------------------------------------------------------
+// A small bump, a jump and a crash on the next jump.
+{
+  const points = [];
+  const record = (step, grounded, status = 'running') => recordRoute(points, {
+    steps: step, elapsedSteps: step, started: true, status,
+    rear: { x: step - 25, y: 100, grounded }, front: { x: step + 25, y: 80, grounded: false },
+  });
+  record(1, true);
+  record(2, false);
+  record(5, true);
+  record(6, false);
+  record(40, true);
+  record(41, false);
+  record(70, false, 'crashed');
+  const markers = routeMarkers(points);
+  check('Last ride marks real jumps but not bumps or a landing at the crash',
+    markers.map(point => point.label).join() === 'Takeoff,Landing,Takeoff,Crash');
+  check('the crash marker is at the midpoint between wheels',
+    markers.at(-1)?.x === 70 && markers.at(-1)?.y === 90);
+  record(1, true);
+  check('setting off again replaces the earlier route', points.length === 1 && !routeMarkers(points).length);
+}
+
 // Publishing while the author keeps editing or switches to another trail.
 {
   const report = await boot('publish');

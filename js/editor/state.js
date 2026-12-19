@@ -44,6 +44,7 @@ export const editor = {
   historyTrimmed: false,
   snapGuide: null,
   measurement: null,
+  lastRide: null,
   // The lines a drag has snapped along, drawn between what lined up.
   snapLines: [],
   gameArt: null,

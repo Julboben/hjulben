@@ -137,5 +137,32 @@ const editing = await evaluate(`import('/js/editor/state.js').then(module => mod
 assert.equal(playtest.name, editing, 'the playtest gets the trail being edited');
 assert.equal(playtest.stored, null, 'without storing it');
 
+const route = await inEditor(`
+  const { editor } = await import('/js/editor/state.js');
+  const { PLAYTEST_ROUTE_GLOBAL } = await import('/js/playtest-route.js');
+  const game = document.getElementById('playtest-frame').contentWindow;
+  const history = editor.history.length;
+  for (let i = 0; i < 100 && !(game[PLAYTEST_ROUTE_GLOBAL]?.length >= 3); i++) {
+    game.document.getElementById('game').dispatchEvent(new game.KeyboardEvent('keydown', {
+      key: 'ArrowUp', code: 'ArrowUp', bubbles: true, cancelable: true,
+    }));
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  document.getElementById('close-playtest').click();
+  await new Promise(requestAnimationFrame);
+  const button = document.getElementById('last-ride');
+  const shown = !button.hidden && editor.lastRide?.visible && editor.lastRide.path instanceof Path2D;
+  button.click();
+  const hidden = !editor.lastRide?.visible;
+  button.click();
+  const restored = editor.lastRide?.visible;
+  const unchanged = history === editor.history.length;
+  const { selectEntry } = await import('/js/editor/trails.js');
+  selectEntry(1);
+  return { shown, hidden, restored, unchanged, cleared: button.hidden && !editor.lastRide };
+`);
+assert.deepEqual(route, { shown: true, hidden: true, restored: true, unchanged: true, cleared: true },
+  'the live ride returns to the editor, can be hidden without editing and stays on its own trail');
+
 assert.deepEqual(problems, [], 'no exceptions');
 console.log('Editor storage tests passed.');

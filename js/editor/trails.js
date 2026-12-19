@@ -450,6 +450,9 @@ export function selectEntry(index) {
   editor.historyTrimmed = false;
   editor.trail = loadTrailData(editor.trailIndex);
   editor.measurement = null;
+  editor.lastRide = null;
+  $("last-ride").hidden = true;
+  $("last-ride").setAttribute("aria-pressed", "false");
   editor.selection = null;
   editor.focusPending = true;
   focusOnStart();
