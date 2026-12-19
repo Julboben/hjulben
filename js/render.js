@@ -575,8 +575,10 @@ export function createRenderer(canvas, { still = false } = {}) {
     pixelScale = Math.max(1, Math.round(scale));
     W = Math.ceil(width / ART_PIXEL) * ART_PIXEL;
     H = Math.ceil(height / ART_PIXEL) * ART_PIXEL;
-    canvas.width = (W / ART_PIXEL) * pixelScale;
-    canvas.height = (H / ART_PIXEL) * pixelScale;
+    const deviceWidth = (W / ART_PIXEL) * pixelScale;
+    const deviceHeight = (H / ART_PIXEL) * pixelScale;
+    if (canvas.width !== deviceWidth) canvas.width = deviceWidth;
+    if (canvas.height !== deviceHeight) canvas.height = deviceHeight;
   }
 
   function reset(nextTrail, facing, { figureOnly = false } = {}) {

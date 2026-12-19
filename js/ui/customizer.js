@@ -6,6 +6,7 @@
 // Gender and skin are the rider's identity: picked once, on the first step
 // of creating a rider (createIdentityPicker), and never changed here.
 import { trails } from '../trails.js';
+import { reducedMotionQuery as still } from '../state.js';
 import { RADIUS } from '../config.js';
 import { ART_PIXEL } from '../drawing-tools.js';
 import { drawFigure, posedRide } from '../scene-preview.js';
@@ -51,7 +52,6 @@ const FRAME_MS = 100;
 // every SETTLE_MS.
 const SETTLE_DROPS = [1, 2, 1, -1].map(pixels => pixels * ART_PIXEL);
 const SETTLE_MS = 70;
-const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 let pose = null;
 /** The rider at the first trail's start, which every preview and swatch shows. */
@@ -396,6 +396,10 @@ export function createCustomizer(root, {
     const petted = pettedAt === null || stamp - pettedAt > CODA_HAPPY * 1000 ? null : still.matches ? 0 : (stamp - pettedAt) / 1000;
     const seconds = still.matches ? 0 : (stamp - shownAt) / 1000;
     drawLook(preview, worn(look), 'full', { dark, room: furnished, time: { seconds, petted }, drop: drawnDrop });
+    if (still.matches && petted !== null) {
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => drawPreview(performance.now()), CODA_HAPPY * 1000 - (stamp - pettedAt) + 50);
+    }
   }
 
   function animate(stamp) {
@@ -417,12 +421,14 @@ export function createCustomizer(root, {
     pettedAt = now;
     onPet(calm);
     drawPreview(pettedAt);
-    if (still.matches) {
-      clearTimeout(settleTimer);
-      settleTimer = setTimeout(() => drawPreview(performance.now()), CODA_HAPPY * 1000 + 50);
-    }
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) startPreview(); });
+  still.addEventListener('change', () => {
+    cancelAnimationFrame(frameRequest);
+    frameRequest = 0;
+    clearTimeout(settleTimer);
+    if (preview.checkVisibility()) renderPreview();
+  });
 
   function renderPreview() {
     drawPreview(performance.now());

@@ -73,7 +73,7 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
     held: new Set(), lean: 0,
     // What the pad's buttons map to, held or not, so the on-screen buttons
     // press in with them even when the press does nothing.
-    shown: new Set(), previous: /** @type {boolean[]} */ ([]), connected: false, stickX: 0, stickY: 0,
+    shown: new Set(), previous: /** @type {boolean[]} */ ([]), stickX: 0, stickY: 0,
     // Which pad was read, and whose labels its buttons carry.
     index: -1, layout: /** @type {import('./ui/pad-names.js').PadLayout} */ ('xbox'),
   };
@@ -243,14 +243,16 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
   /** Reads the first gamepad; call once per animation frame. */
   function pollGamepad() {
     const gamepad = typeof navigator.getGamepads === 'function'
-      ? [...navigator.getGamepads()].find(candidate => candidate?.connected) : null;
+      ? navigator.getGamepads().find(candidate => candidate?.connected) : null;
+    if (!gamepad && pad.index < 0) return;
     pad.held.clear();
     pad.shown.clear();
     pad.lean = 0;
-    pad.connected = Boolean(gamepad);
     if (!gamepad) {
       pad.previous = []; pad.index = -1;
+      pad.stickX = pad.stickY = 0;
       if (device === 'pad') useDevice(resting());
+      paint();
       return;
     }
     pad.index = gamepad.index;
@@ -316,7 +318,6 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
 
   return {
     held, down, leanInput, clear, clearTouches, paint, keyDown, holdKey, keyUp, pollGamepad, setBindings, captureNextKey,
-    get gamepadConnected() { return pad.connected; },
     /** Whose labels the last pad read carries, for prompts. */
     get padLayout() { return pad.layout; },
     /** What the player is using, for prompts. */

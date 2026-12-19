@@ -24,6 +24,16 @@ function shared() {
   return scene;
 }
 
+/** Reuse the canvas between frames of the Garage, clearing even the transparent parts. */
+export function copyPreview(source, target) {
+  if (target.width !== source.width) target.width = source.width;
+  if (target.height !== source.height) target.height = source.height;
+  const context = target.getContext('2d');
+  context.imageSmoothingEnabled = false;
+  context.clearRect(0, 0, target.width, target.height);
+  context.drawImage(source, 0, 0);
+}
+
 /**
  * A ride standing still at `x` (the bike's midpoint). With `air` the bike
  * hovers that far above `ground` (the ground under it by default), wheels level.
@@ -78,11 +88,7 @@ export function drawScene(target, {
     ride, ghost: rival?.ride ?? null, ghostLook: rival?.look ?? null, ghostOpacity: 1,
     camera, effects, look, state: 'ready', full, dt: 0, debug: false
   });
-  target.width = canvas.width;
-  target.height = canvas.height;
-  const context = target.getContext('2d');
-  context.imageSmoothingEnabled = false;
-  context.drawImage(canvas, 0, 0);
+  copyPreview(canvas, target);
   return { ...view, worldToDevice: canvas.width / renderer.width };
 }
 
@@ -105,12 +111,7 @@ export function drawFigure(target, { ride, look = null, backdrop = null, width, 
   const point = focus || { x: (ride.rear.x + ride.front.x) / 2, y: (ride.rear.y + ride.front.y) / 2 };
   const view = { x: point.x - renderer.width * anchor[0], y: point.y - renderer.height * anchor[1] };
   renderer.drawFigure({ ride, look, view, backdrop, dark, glimmer });
-  target.width = canvas.width;
-  target.height = canvas.height;
-  const context = target.getContext('2d');
-  context.imageSmoothingEnabled = false;
-  context.clearRect(0, 0, target.width, target.height);
-  context.drawImage(canvas, 0, 0);
+  copyPreview(canvas, target);
 }
 
 /**

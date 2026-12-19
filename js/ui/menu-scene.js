@@ -45,6 +45,7 @@ export function createMenuScene(canvas) {
   const view = { x: 0, y: 0 };
   const camera = { follow() {}, view: () => view };
   let scene = null;
+  canvas.addEventListener('contextrestored', () => { if (scene) scene.resting = null; });
   let width = 0, height = 0, scale = 0;
   let time = 0;
   // Weather steps with the physics on a ride; here it keeps the same pace.
@@ -132,7 +133,7 @@ export function createMenuScene(canvas) {
         trail, ride, look, headlights, left, effects: left?.effects ?? effects,
         // The camera rests on a ride left for the menu, at the point the
         // ride's own camera follows, and glides along the ground otherwise.
-        held: left ? rideFocus(ride) : null,
+        held: left ? rideFocus(ride) : null, resting: null,
         ground: left ? null : smoothedGround(trail), riderX: (ride.rear.x + ride.front.x) / 2,
       };
       renderer.reset(trail, ride.facing);
@@ -203,8 +204,12 @@ export function createMenuScene(canvas) {
         height = viewHeight;
         scale = deviceScale;
         renderer.setViewport(width, height, scale);
+        scene.resting = null;
       }
       const { ride, held, left } = scene;
+      // Once the flight lands, the canvas already holds the paused ride.
+      if (!at && scene.resting && scene.resting.focus === focus && scene.resting.full === full) return;
+      scene.resting = left && !at ? { focus, full } : null;
       const step = left ? 0 : dt;
       // A flight holds the glide where it is, to carry on from there.
       if (!at) time += step * pace;

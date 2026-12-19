@@ -86,6 +86,17 @@ await chrome.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 84
 await evaluate(PAGE_HELPERS);
 await page('await t.frames(3)');
 check('turning upright reveals the menu', await evaluate(`!document.getElementById('turn-upright').open && t.homeShown()`));
+const disconnected = await page(`
+  const { PAD } = await import('/js/input.js');
+  const gas = document.querySelector('[data-action="up"]');
+  const buttons = Array.from({ length: 16 }, (_, index) => ({ pressed: index === PAD.rt }));
+  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [{ connected: true, index: 0, id: 'Xbox', axes: [], buttons }] });
+  await t.frames(2);
+  const pressed = gas.classList.contains('held');
+  delete navigator.getGamepads;
+  await t.frames(2);
+  return pressed && !gas.classList.contains('held');`);
+check('unplugging a controller releases its held on-screen buttons', disconnected);
 await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: false }, session);
 
 // A burst can arrive before the first gesture's deferred echo is ready.
@@ -309,12 +320,18 @@ const reopened = await page(`
   for (let i = 0; i < 180 && 'flying' in menu.dataset; i++) await t.frames(1);
   const screen = menu.getBoundingClientRect(), box = backdrop.getBoundingClientRect();
   const landed = backdrop.toDataURL();
+  const context = backdrop.getContext('2d');
+  let draws = 0;
+  const transform = context.setTransform;
+  context.setTransform = function (...args) { draws++; return transform.apply(this, args); };
   await t.frames(30);
+  delete context.setTransform;
   return { ...at, landed: !('flying' in menu.dataset), styled: backdrop.hasAttribute('style'), fits: box.width === screen.width && box.height === screen.height,
-    still: backdrop.toDataURL() === landed };`);
+    still: backdrop.toDataURL() === landed, draws };`);
 check('Escape opens the menu at once, Resume ride picked', reopened.open && reopened.usable && reopened.selected === 'menu-continue' && reopened.label === 'RESUME RIDE', JSON.stringify(reopened));
 check('while the backdrop flies out of the ride, to land over the whole menu', reopened.flying === 'out' && reopened.landed && !reopened.styled && reopened.fits, JSON.stringify(reopened));
 check('and the ride behind the menu holds still, as a paused ride does', reopened.still, JSON.stringify(reopened));
+check('the menu leaves the paused ride on the canvas without redrawing it', reopened.draws === 0, JSON.stringify(reopened));
 // Resume ride flies back into the ride the backdrop shows; Escape on the
 // way can't stop it. Gas pressed in the menu is held when the ride carries on.
 const resumed = await page(`
@@ -445,6 +462,32 @@ check('wide: the Garage\'s buttons sit in its head', wideScreens.garage.view ===
 check('wide: and Settings\' Reset and Credits, without the About heading', wideScreens.settings.view === 'settings' && wideScreens.settings.reset && wideScreens.settings.credits && !wideScreens.settings.about, JSON.stringify(wideScreens.settings));
 check('wide: a new rider\'s Next, with its status, and How to play\'s Let\'s Ride sit in their heads', wideScreens.leads.next && wideScreens.leads.status && wideScreens.leads.ride && !wideScreens.leads.pinned, JSON.stringify(wideScreens.leads));
 check('wide: the screens start on what they show, past those buttons', !wideScreens.garage.startsInHead && !wideScreens.settings.startsInHead, JSON.stringify(wideScreens));
+// The Garage and backdrop follow changes to reduced motion without reopening the menu.
+await page(`
+  t.click('menu-garage'); await t.frames(3);
+  const preview = document.querySelector('#garage-look .look-preview').getContext('2d');
+  const backdrop = document.getElementById('menu-background').getContext('2d');
+  const draw = preview.drawImage, transform = backdrop.setTransform;
+  preview.drawImage = function (...args) { t.previewDrawn = true; return draw.apply(this, args); };
+  backdrop.setTransform = function (...args) { t.backdropDrawn = true; return transform.apply(this, args); };
+  t.restoreDrawing = () => { delete preview.drawImage; delete backdrop.setTransform; };`);
+for (const reduce of [true, false]) {
+  await chrome.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduce ? 'reduce' : 'no-preference' }] }, session);
+  const motion = await page(`
+    const state = await import('/js/state.js');
+    for (let i = 0; i < 60 && state.reducedMotion !== ${reduce}; i++) await t.frames(1);
+    t.previewDrawn = t.backdropDrawn = false;
+    const start = await new Promise(requestAnimationFrame);
+    while (await new Promise(requestAnimationFrame) - start < 250) {
+      if (t.previewDrawn && t.backdropDrawn) break;
+    }
+    return { preview: t.previewDrawn, backdrop: t.backdropDrawn };`);
+  check(`the Garage and backdrop ${reduce ? 'stop' : 'restart'} when reduced motion changes`,
+    motion.preview === !reduce && motion.backdrop === !reduce, JSON.stringify(motion));
+}
+await page(`
+  t.restoreDrawing();
+  t.click('menu-garage'); await t.frames(2);`);
 // Random rolls its die once and leaves it as it was, and a locked item's lock
 // rattles; buttons sink as they are pressed, by a key or a gamepad too, and
 // come back up.
@@ -543,8 +586,14 @@ const steps = await page(`
   const skin = document.querySelector('#new-save-identity .look-skins [aria-checked="true"] small').textContent;
   const deferred = !styleOption();
   const name = document.getElementById('new-save-name');
+  name.value = 'Tester&';
+  name.dispatchEvent(new Event('input', { bubbles: true }));
+  document.querySelector('[data-save-mode="offline"]').click();
+  const error = document.getElementById(name.getAttribute('aria-errormessage'));
+  const invalid = name.ariaInvalid === 'true' && error?.textContent.includes('&');
   name.value = 'Tester';
   name.dispatchEvent(new Event('input', { bubbles: true }));
+  const corrected = name.ariaInvalid === 'false' && !error?.textContent;
   t.click('new-save-step-2'); await t.frames(1);
   const forward = step();
   const styled = Boolean(styleOption()) && document.querySelector('#new-save-look .look-preview').getAttribute('aria-label').includes(skin);
@@ -552,7 +601,8 @@ const steps = await page(`
   const backward = step();
   t.click('new-save-next'); await t.frames(1);
   document.querySelector('#menu-save-view [data-menu-back]').click(); await t.frames(2);
-  return { unnamed, focused, deferred, styled, forward, backward, left: t.view() };`);
+  return { unnamed, focused, invalid, corrected, deferred, styled, forward, backward, left: t.view() };`);
+check('switching save mode keeps the name error linked until the rider corrects it', steps.invalid && steps.corrected);
 check('choosing gender and skin tone keeps focus on the selected option', steps.focused);
 check('the style options wait for step two and show the chosen skin tone', steps.deferred && steps.styled);
 check('a new rider\'s Next without a name asks for one', steps.unnamed.step === 1 && steps.unnamed.status !== '', JSON.stringify(steps.unnamed));
