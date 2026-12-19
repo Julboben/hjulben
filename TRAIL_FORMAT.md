@@ -159,7 +159,7 @@ Draw what you need with terrain rather than looking for a prop that doesn't exis
 
 Terrain drawn as plain shapes looks built: straight walls, even spacing and the same shape repeated. These make it look natural (rule 15 in `TRAILS_GUIDE.md`), and none of them changes the riding line:
 
-- **A crust over rock:** draw each piece of ground twice, in its surface material (`sand`, `grass`, `snow`) and again just after it in the rock under it (`dirt` reads as red sandstone), with the same outline but the top moved down. Only move the top: moving the sides down too makes the rock stick out of a side that leans in. Sink the rock's top only a little at rims and lips, so the crust is thin there, and further in the hollows.
+- **A crust over rock:** draw each piece of ground twice, in its surface material (`sand`, `grass`, `snow`) and again just after it in the rock under it (`dirt` under grass, `redrock` under desert sand), with the same outline but the top moved down. Only move the top: moving the sides down too makes the rock stick out of a side that leans in. Sink the rock's top only a little at rims and lips, so the crust is thin there, and further in the hollows.
 - **Walls that wander:** give the sides of a gap or a pillar smooth points with their handles running up and down along the wall, a few at different heights, each a little further in or out. Handles laid sideways, as on a slope, make the outline cross itself.
 - **Depth:** a dark back wall behind each gap, its top just below the lips, shows a far wall in shade where the backdrop would otherwise show through. Keep its top below both lips, or it shows above the ground beside the gap.
 - **Floors:** a gap's floor is a block of its own that reaches into the walls either side and down to the bottom of the world. Put the floors first in `terrainBlocks`, so the walls drawn after them cover the parts inside the walls. A rider who lands on a floor survives unless something ends the fall: probe each gap by dropping the bike in, at rest and moving (`--probe X,Y,1,0 --script "coast 5"` with `Y` above the gap), and keep a floor the rider walks away from only on purpose. Water over a floor deeper than a ford ends the fall cleanly.
@@ -208,6 +208,7 @@ Each block sets its own material with its `material` property. Available presets
 | `concrete` | Grey, hard terrain                     |
 | `stone`  | Cobbled stone wall with a pale capstone edge |
 | `sandstone` | Large cut blocks of warm sandstone, for temples and terraces |
+| `redrock` | Natural red desert rock, for cliffs, canyons, hoodoos and arches |
 | `snow`   | Pale surface and cool subsurface         |
 | `brick`  | Brick pattern with a green rideable edge |
 | `glazed` | Small glossy blue tiles with a gold edge, for gates and palaces |

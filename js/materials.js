@@ -49,6 +49,12 @@ export const terrainMaterials = {
     spray: ['#b8935f','#d6b685','#f0dcb2'],
     roost: HARD_ROOST
   },
+  redrock: {
+    fill: '#c7744a', layers: ['#d98c62', '#a95d3b'], detail: '#7a3c2499',
+    edge: '#6a3324', surface: '#e3a273', vegetation: null,
+    spray: ['#a95d3b','#c7744a','#e3a273'],
+    roost: HARD_ROOST
+  },
   snow: {
     fill: '#aebbc0', layers: ['#cbd5d6', '#929fa5'], detail: '#74838a55',
     edge: '#687a7e', surface: '#eef3ed', vegetation: null,
