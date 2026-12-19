@@ -152,7 +152,7 @@ const CONTEXT_METHODS = new Set([
   'fill', 'stroke', 'clearRect', 'save', 'restore', 'beginPath', 'closePath',
   'moveTo', 'lineTo', 'arc', 'arcTo', 'ellipse', 'rect', 'fillRect', 'strokeRect',
   'bezierCurveTo', 'quadraticCurveTo', 'translate', 'scale', 'rotate', 'setTransform',
-  'resetTransform', 'clip', 'drawImage', 'putImageData',
+  'resetTransform', 'clip', 'drawImage', 'putImageData', 'fillText',
 ]);
 
 /**

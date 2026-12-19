@@ -356,10 +356,24 @@ if (kind === 'readonly') {
     draftHidden: hidden('save-draft') && hidden('versions-save-draft'),
     deleteHidden: hidden('delete-trail'),
     fieldsLocked: ['selection-fieldset', 'trail-fields'].every(id => document.getElementById(id).disabled === true),
-    toolsLocked: toolButton('block').disabled === true && toolButton('select').disabled === false,
+    toolsLocked: toolButton('block').disabled === true &&
+      ['select', 'pan', 'measure'].every(name => toolButton(name).disabled === false),
   };
   // Every way of changing the trail is tried, and none of them does.
   const before = current();
+  key('d');
+  const zoom = editorState.zoom;
+  editorState.zoom = 2;
+  fire('pointerdown', { clientX: 100, clientY: 300 });
+  fire('pointermove', { clientX: 580, clientY: 160, buttons: 1 });
+  fire('pointerup', { clientX: 580, clientY: 160 });
+  runFrames();
+  out.ruler = context.calls.filter(([name]) => name === 'fillText').map(([, label]) => label);
+  out.measured = editorState.history.length === 0 && !editorState.version.edited &&
+    JSON.stringify(current()) === JSON.stringify(before);
+  key('Escape');
+  out.cleared = !editorState.measurement && editorState.tool === 'select';
+  editorState.zoom = zoom;
   toolButton('apple').click();
   fire('pointerdown', { clientX: 300, clientY: 300 });
   fire('pointerup');

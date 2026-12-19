@@ -43,6 +43,7 @@ export const editor = {
   // back to where the session started.
   historyTrimmed: false,
   snapGuide: null,
+  measurement: null,
   // The lines a drag has snapped along, drawn between what lined up.
   snapLines: [],
   gameArt: null,

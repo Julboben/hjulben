@@ -608,6 +608,10 @@ export function bindInput() {
     // drawing is dropped, and from here the two zoom and pan together. (Safari
     // reports trackpad pinches as gesture events, handled above.)
     if (pointers.size === 2) {
+      if (editor.measurement?.pointerId != null) {
+        editor.measurement = null;
+        renderView();
+      }
       cancelPendingShape();
       resetPointerState();
       startPinch();
@@ -635,6 +639,12 @@ export function bindInput() {
     if (editingPreview()) {
       beginPreviewDrag(point);
       canvas.setPointerCapture(event.pointerId);
+      return;
+    }
+    if (editor.tool === "measure") {
+      editor.measurement = { from: point, to: point, pointerId: event.pointerId };
+      canvas.setPointerCapture(event.pointerId);
+      renderView();
       return;
     }
     // A tool that adds to, or cuts, a locked or hidden group does nothing until
@@ -809,6 +819,12 @@ export function bindInput() {
     }
     // The frame is all a press does while editing the preview.
     if (editingPreview()) return;
+    if (editor.measurement?.pointerId === event.pointerId) {
+      editor.measurement.to = pointerWorld(event);
+      if (event.buttons === 0) editor.measurement.pointerId = null;
+      renderView();
+      return;
+    }
     if (PLACING_TOOLS.has(editor.tool) && !dragging) {
       editor.hoverPoint = pointerWorld(event);
       renderView();
@@ -975,6 +991,12 @@ export function bindInput() {
 
   canvas.addEventListener("pointerup", (event) => {
     if (!releasePointer(event)) return;
+    if (editor.measurement?.pointerId === event.pointerId) {
+      editor.measurement.to = pointerWorld(event);
+      editor.measurement.pointerId = null;
+      renderView();
+      return;
+    }
     endPointer();
     // What a press would grab may have changed with the selection.
     updateOutlineHover(event);
@@ -983,6 +1005,11 @@ export function bindInput() {
   // A cancelled gesture discards a half-drawn shape instead of applying it.
   canvas.addEventListener("pointercancel", (event) => {
     if (!releasePointer(event)) return;
+    if (editor.measurement?.pointerId === event.pointerId) {
+      editor.measurement = null;
+      renderView();
+      return;
+    }
     if (!cancelPendingShape()) endPointer();
   });
 

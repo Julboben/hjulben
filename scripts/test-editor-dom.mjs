@@ -412,7 +412,10 @@ const reported = (report, label) => {
   check('and Save draft', report.draftHidden === true);
   check('and Delete', report.deleteHidden === true);
   check('and disables the selection and trail fields', report.fieldsLocked === true);
-  check('and every tool but Select and Pan', report.toolsLocked === true);
+  check('and every tool but Select, Pan and Measure', report.toolsLocked === true);
+  check('Measure reads world distances and slope at double zoom on a read-only trail',
+    report.ruler.includes('250 units · 3.4 bikes · 16.3°') && report.ruler.includes('240 across · 70 up'));
+  check('measuring leaves the trail and undo history alone and Escape clears it', report.measured && report.cleared);
   check('a tool shortcut leaves the Select tool on', report.toolRefused === true);
   check('things can still be selected', report.selectsAll === true);
   check('no drag, nudge, flip, rotate, delete or tool key changes it', report.unchanged === true);

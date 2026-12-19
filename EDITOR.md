@@ -6,6 +6,7 @@ Open the visual editor from **Trail Editor** on the game's dashboard, or go stra
 
 - **Objects** on the left lists the trail's blocks and objects. Press `/` to filter by name. Click a row to find it on the canvas.
 - The **toolbar** on the canvas shows settings for the tool you pick. New objects use those settings, which are remembered between sessions. `V` or `Escape` selects, and `H` pans. `Cmd`/`Ctrl` + `P` opens **Quick pick** to search tools, props, materials and actions.
+- Pick **Measure** (`D`) and drag across a gap or along a slope. The ruler shows the straight-line distance in trail units and bike lengths (tyre to tyre), the angle from horizontal, and the horizontal and vertical distances. Release to keep the measurement on screen. Drag again to replace it or switch tools to clear it. Measuring works on read-only trails and adds no undo step.
 - The **inspector** on the right edits the selection. With nothing selected it shows the trail's settings, including the name, finish, fall position and weather.
 
 ## Terrain

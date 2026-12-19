@@ -449,6 +449,7 @@ export function selectEntry(index) {
   editor.future = [];
   editor.historyTrimmed = false;
   editor.trail = loadTrailData(editor.trailIndex);
+  editor.measurement = null;
   editor.selection = null;
   editor.focusPending = true;
   focusOnStart();

@@ -1,4 +1,5 @@
 // Editor-only guides, selection frames and highlights in world coordinates.
+import { RADIUS, WHEELBASE } from "../config.js";
 import { edgeCurve } from "../terrain-geometry.js";
 import { blocks, boundaryEntries, traceBoundary } from "./blocks.js";
 import { ctx } from "./dom.js";
@@ -6,6 +7,7 @@ import { rotateHandle, rotationAngle } from "./rotate.js";
 import { scaleFrame, scaling } from "./scale.js";
 import { itemPosition, selectionBox } from "./selection.js";
 import { editor, waters } from "./state.js";
+import { viewportSize } from "./view.js";
 
 /** The edge glow goes under the points; the highlight ring goes over them. */
 export function drawOverlays(drawHandles) {
@@ -19,6 +21,54 @@ export function drawOverlays(drawHandles) {
   drawSnapLines();
   drawMarquee();
   drawSizeTag();
+  drawMeasurement();
+}
+
+function drawMeasurement() {
+  if (!editor.measurement) return;
+  const { from, to } = editor.measurement;
+  const across = Math.abs(to.x - from.x);
+  const rise = from.y - to.y;
+  const distance = Math.hypot(across, rise);
+  if (!distance) return;
+  const { zoom, cameraX, cameraY } = editor;
+  ctx.save();
+  ctx.strokeStyle = "#fff3be";
+  ctx.lineWidth = 1 / zoom;
+  ctx.setLineDash([5 / zoom, 4 / zoom]);
+  ctx.beginPath();
+  ctx.moveTo(from.x, from.y);
+  ctx.lineTo(to.x, from.y);
+  ctx.lineTo(to.x, to.y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.lineWidth = 2 / zoom;
+  ctx.beginPath();
+  ctx.moveTo(from.x, from.y);
+  ctx.lineTo(to.x, to.y);
+  ctx.stroke();
+  for (const point of [from, to]) {
+    ctx.beginPath();
+    ctx.arc(point.x, point.y, 7 / zoom, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  const bikes = distance / (WHEELBASE + 2 * RADIUS);
+  const slope = Math.atan2(Math.abs(rise), across) * 180 / Math.PI;
+  const length = `${Math.round(distance)} units · ${bikes.toFixed(1)} bikes · ${slope.toFixed(1)}°`;
+  const vertical = Math.round(Math.abs(rise));
+  const offsets = `${Math.round(across)} across · ${vertical} ${vertical === 0 ? "vertical" : rise < 0 ? "down" : "up"}`;
+  const { width, height } = viewportSize();
+  ctx.textAlign = "center";
+  ctx.font = `${12 / zoom}px system-ui, sans-serif`;
+  const pad = Math.max(ctx.measureText(length).width, ctx.measureText(offsets).width) / 2 + 8 / zoom;
+  const midX = (from.x + to.x) / 2;
+  const midY = (from.y + to.y) / 2;
+  const x = Math.max(cameraX + pad, Math.min(midX, cameraX + width / zoom - pad));
+  const y = Math.max(cameraY + 18 / zoom, Math.min(midY - 30 / zoom, cameraY + (height - 24) / zoom));
+  drawTag(length, x, y);
+  drawTag(offsets, x, y + 16 / zoom);
+  ctx.restore();
 }
 
 /** The node and the edge leaving it that a hover names, or null. */

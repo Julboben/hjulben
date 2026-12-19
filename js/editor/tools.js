@@ -3,11 +3,12 @@ import { store } from "../local-store.js";
 import { SPIKE_RADIUS } from "../trail-schema.js";
 import { terrainMaterials } from "../trails.js";
 import { $, canvas } from "./dom.js";
+import { renderView } from "./render.js";
 import { editor } from "./state.js";
 import { refuseEdit } from "./status.js";
 
 /** The tools that only look around, so they work on a read-only trail too. */
-export const NAVIGATION_TOOLS = new Set(["select", "pan"]);
+export const NAVIGATION_TOOLS = new Set(["select", "pan", "measure"]);
 
 const TOOL_SETTINGS_KEY = "hjulben-editor-tool-settings-v1";
 
@@ -40,6 +41,11 @@ export const TOOL_INFO = {
     icon: "pan",
     title: "Pan",
     hint: "Drag to move the view.",
+  },
+  measure: {
+    icon: "ruler",
+    title: "Measure",
+    hint: "Drag between two points to measure distance, height and slope.",
   },
   block: {
     icon: "block",
@@ -117,6 +123,7 @@ export const FACING_OPTIONS = [
 export const TOOL_KEYS = {
   v: "select",
   h: "pan",
+  d: "measure",
   b: "block",
   c: "cut",
   a: "apple",
@@ -211,6 +218,10 @@ export function setTool(next) {
     labelToolButtons();
   }
   editor.hoverPoint = null;
+  if (editor.measurement && next !== "measure") {
+    editor.measurement = null;
+    renderView();
+  }
   editor.tool = next;
   document.querySelectorAll("[data-tool]").forEach((button) => {
     const active = button.dataset.tool === editor.tool;
