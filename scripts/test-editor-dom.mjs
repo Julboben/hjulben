@@ -278,6 +278,8 @@ const reported = (report, label) => {
   check('a selection box around the start selects it', /START/i.test(report.boxTitle || ''), `("${report.boxTitle}")`);
   check('select all moves the start', report.selectAllMovesStart === true);
   check('select all moves the finish', report.selectAllMovesFinish === true);
+  check('rapid nudges group by selection and undo only the last selection', report.nudgeSteps === 2 && report.nudgeUndo);
+  check('a nudge immediately after undo starts a new branch', report.nudgeBranch);
   check('a ground prop pasted into a cave lands on the cave floor', report.props === 3 && report.pastedPropY === 500, `(${report.props}, ${report.pastedPropY})`);
 }
 

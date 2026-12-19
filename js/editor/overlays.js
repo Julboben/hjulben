@@ -3,6 +3,7 @@ import { RADIUS, WHEELBASE } from "../config.js";
 import { edgeCurve } from "../terrain-geometry.js";
 import { blocks, boundaryEntries, traceBoundary } from "./blocks.js";
 import { ctx } from "./dom.js";
+import { editingPreview, previewFrame } from "./preview.js";
 import { rotateHandle, rotationAngle } from "./rotate.js";
 import { scaleFrame, scaling } from "./scale.js";
 import { itemPosition, selectionBox } from "./selection.js";
@@ -23,6 +24,45 @@ export function drawOverlays(drawHandles) {
   drawMarquee();
   drawSizeTag();
   drawMeasurement();
+  drawPreviewFrame();
+}
+
+function drawRidePoint({ x, y }) {
+  ctx.beginPath();
+  ctx.arc(x, y, 7 / editor.zoom, 0, Math.PI * 2);
+  ctx.fillStyle = "#ff8952";
+  ctx.fill();
+  ctx.lineWidth = 3 / editor.zoom;
+  ctx.strokeStyle = "#17262b";
+  ctx.stroke();
+}
+
+/** Dim the area outside either viewfinder, with the canvas already in world coordinates. */
+function drawPreviewFrame() {
+  const editing = editingPreview();
+  const ride = editor.lastRide;
+  if (!editing && !ride?.frames) return;
+  const { width, height } = viewportSize();
+  const view = { x: editor.cameraX, y: editor.cameraY, width: width / editor.zoom, height: height / editor.zoom };
+  const frame = editing ? previewFrame() : ride.frames[ride.index];
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(view.x, view.y, view.width, view.height);
+  ctx.rect(frame.left, frame.top, frame.width, frame.height);
+  ctx.fillStyle = editing ? "#0b161acc" : "#102029a8";
+  ctx.fill("evenodd");
+  ctx.strokeStyle = "#fff3be";
+  ctx.lineWidth = 2 / editor.zoom;
+  if (editing) ctx.setLineDash([8 / editor.zoom, 5 / editor.zoom]);
+  ctx.strokeRect(frame.left, frame.top, frame.width, frame.height);
+  if (!editing) drawRidePoint(ride.points[ride.index]);
+  else {
+    ctx.fillStyle = "#fff3be";
+    ctx.font = `${12 / editor.zoom}px system-ui, sans-serif`;
+    ctx.textBaseline = "bottom";
+    ctx.fillText("TRAIL PREVIEW", frame.left, frame.top - 5 / editor.zoom);
+  }
+  ctx.restore();
 }
 
 function drawLastRide() {

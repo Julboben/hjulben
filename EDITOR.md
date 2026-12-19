@@ -53,7 +53,7 @@ Playtest in place with `Cmd`/`Ctrl` + `Enter`; add `Shift` to start the bike whe
 
 When you return, **Last ride** shows the path halfway between the wheels, with dots for takeoffs and landings and an orange cross where the bike crashed. Brief hops under 0.2 seconds are left unmarked. Click **Last ride** to hide or show the path. It stays in place as you edit, so you can move a landing to meet it. The next ride replaces it and switching trails clears it. It isn't saved with the trail.
 
-Click **Follow ride** (`K`) beside **Last ride** and drag the time slider. The orange dot tracks the bike. The bright frame shows what fits on screen, looking ahead in the direction you faced as you rode. Switch between Wide, Phone and Desktop to compare the same moment. The preview uses the game's camera movement without screen shake. Press `Escape` to edit at that spot or `K` to resume following. This doesn't change the trail list thumbnail.
+With **Select**, click the route to jump to that moment. If an object or terrain is in the way, press `K` first: **Follow ride** lets you click anywhere on the route or drag the time slider. The orange dot tracks the bike. The bright frame shows what fits on screen, looking ahead in the direction you faced as you rode. Switch between Wide, Phone and Desktop to compare the same moment. The preview uses the game's camera movement without screen shake. Press `Escape` to edit at that spot or `K` to resume following. This doesn't change the trail list thumbnail.
 
 ## Drafts and autosave
 

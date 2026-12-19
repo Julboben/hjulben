@@ -2,6 +2,7 @@
 import { cubicPoint, edgeCurve, isCurvedEdge, pointInRegion } from "../terrain-geometry.js";
 import { blockSelected, blocks, boundaryEntries, isBackWall } from "./blocks.js";
 import {
+  blockInView,
   finishY,
   groundY,
   isActiveNode,
@@ -45,6 +46,10 @@ import { NISSE_GROUND_LIFT } from "../nisse.js";
 export function hitTest(point, { wholeBoundary = false, preferEdges = false } = {}) {
   const isLocked = lockedItems();
   const hits = collectHits(point, isLocked, wholeBoundary, preferEdges);
+  return pickHit(point, hits, isLocked, wholeBoundary, preferEdges);
+}
+
+function pickHit(point, hits, isLocked, wholeBoundary, preferEdges) {
   // A lower rank wins outright; within a rank the nearer one, then the first.
   let best = null;
   for (const hit of hits)
@@ -71,7 +76,7 @@ export function hitTest(point, { wholeBoundary = false, preferEdges = false } = 
   if (selectedBody) return selectedBody;
   const water = openWaterAt(point, isLocked) ?? fallingWaterAt(point, isLocked);
   if (water !== null) return { kind: "water", index: water };
-  for (const blockIndex of frontToBack()) {
+  for (const blockIndex of frontToBack(point)) {
     if (pointInRegion(blocks()[blockIndex], point.x, point.y))
       return { kind: "block", blockIndex };
   }
@@ -79,14 +84,20 @@ export function hitTest(point, { wholeBoundary = false, preferEdges = false } = 
 }
 
 /**
- * Every point, handle and object within reach of a point, in the order
- * clicking there cycles through them: by priority, then nearest first.
+ * A press needs both the top hit and the items to cycle through. Only Alt
+ * needs a separate hit test, since it picks rings instead of points.
  */
-export function hitStack(point) {
-  return collectHits(point, lockedItems(), false)
+export function hitStack(point, wholeBoundary) {
+  const isLocked = lockedItems();
+  const hits = collectHits(point, isLocked, false);
+  const hit = wholeBoundary
+    ? hitTest(point, { wholeBoundary: true })
+    : pickHit(point, hits, isLocked, false, false);
+  const stack = hits
     .filter((hit) => hit.rank < 2)
     .sort((a, b) => a.rank - b.rank || a.distance - b.distance)
     .map((hit) => hit.selection);
+  return { hit, stack };
 }
 
 /** Do two hits pick the same thing? */
@@ -247,7 +258,7 @@ function grabsSelectedBody(best) {
 
 /** The frontmost selected block whose solid is under a point. */
 function selectedBodyAt(point) {
-  for (const blockIndex of frontToBack()) {
+  for (const blockIndex of frontToBack(point)) {
     if (!blockSelected(blockIndex)) continue;
     if (pointInRegion(blocks()[blockIndex], point.x, point.y))
       return { kind: "block", blockIndex };
@@ -259,8 +270,12 @@ function selectedBodyAt(point) {
  * Block indices from the frontmost down: a selected back wall, then the
  * terrain topmost first, then the other back walls. Locked blocks are left out.
  */
-function frontToBack() {
-  const order = [...blocks().keys()].reverse().filter((index) => !isBlockLocked(index));
+function frontToBack({ x, y }) {
+  // Only bodies use these bounds. A curve handle can sit outside its block.
+  const point = { left: x, right: x, top: y, bottom: y };
+  const order = [];
+  for (let index = blocks().length - 1; index >= 0; index--)
+    if (blockInView(index, point) && !isBlockLocked(index)) order.push(index);
   const rank = (index) =>
     isBackWall(blocks()[index]) ? (blockSelected(index) ? 0 : 2) : 1;
   return order.sort((a, b) => rank(a) - rank(b));
@@ -275,7 +290,7 @@ function ringAt(point) {
     pointInRegion({ outer: boundary, inner: [] }, point.x, point.y);
   const body = hitTest(point);
   // A block in front of the cave, such as an island inside it, wins.
-  for (const blockIndex of frontToBack()) {
+  for (const blockIndex of frontToBack(point)) {
     if (body?.kind === "block" && blockIndex === body.blockIndex) break;
     const entries = boundaryEntries(blocks()[blockIndex]);
     const hole = entries.findIndex(

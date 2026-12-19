@@ -20,6 +20,7 @@ import {
 } from "../trails.js";
 import { autosaveNow } from "./autosave.js";
 import { $ } from "./dom.js";
+import { clearLastRide } from "./follow-ride.js";
 import {
   addDraft,
   clearAutosave,
@@ -450,10 +451,7 @@ export function selectEntry(index) {
   editor.historyTrimmed = false;
   editor.trail = loadTrailData(editor.trailIndex);
   editor.measurement = null;
-  if (editor.lastRide?.frames) setTool("select");
-  editor.lastRide = null;
-  $("ride-guides").hidden = true;
-  $("last-ride").setAttribute("aria-pressed", "false");
+  clearLastRide();
   editor.selection = null;
   editor.focusPending = true;
   focusOnStart();

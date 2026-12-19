@@ -1,15 +1,13 @@
 // Pointer gestures and their keyboard modifiers on the canvas.
 import {
   addAt,
-  blocks,
-  boundaryAt,
   commitShape,
   insertBlockNode,
-  selectedBlocks,
   updateShapePoints,
 } from "./blocks.js";
-import { isCurvedEdge } from "../terrain-geometry.js";
 import { canvas } from "./dom.js";
+import { dragSelectionTo, startDragOrigin } from "./drag.js";
+import { routeIndexAt, seekRoute } from "./follow-ride.js";
 import { editTrail, pushHistory, restore, snapshot, updateHistoryButtons } from "./history.js";
 import { hitStack, hitTest, sameHit } from "./hit-test.js";
 import {
@@ -27,26 +25,18 @@ import {
   startRotate,
   updateRotate,
 } from "./rotate.js";
+import { flushInspector, syncInspector } from "./inspector.js";
+import { render, renderView } from "./render.js";
 import {
-  flushInspector,
-  selectedPosition,
-  syncInspector,
-  updateSelectedPosition,
-} from "./inspector.js";
-import { render, renderView, startY } from "./render.js";
-import {
-  blockNodes,
   duplicateTarget,
   finishMarquee,
   inGroup,
   itemFromHit,
-  itemPosition,
   makeSelection,
   sameItem,
   selectionItems,
 } from "./selection.js";
-import { lockDirection, snapToAngleAndGrid } from "./snap.js";
-import { snapLines, snapMove, snappingOn } from "./magnet.js";
+import { snappingOn } from "./magnet.js";
 import {
   enterGroup,
   groupOf,
@@ -54,7 +44,7 @@ import {
   selectionForHit,
   withWholeGroups,
 } from "./groups.js";
-import { clampZoom, editor, snapGridSpacing } from "./state.js";
+import { clampZoom, editor } from "./state.js";
 import { refuseEdit, showStatus } from "./status.js";
 import { PLACING_TOOLS, toolSettings } from "./tools.js";
 import { groupLabel, isGroupHidden, isGroupLocked, toolGroup } from "./locks.js";
@@ -73,6 +63,20 @@ let dragging = false;
 let panning = false;
 
 let pointerStart = null;
+
+// A route click waits for release so a drag can still pan or draw a marquee.
+let routePress = null;
+
+function rememberRoutePress(event, point) {
+  if (event.button !== 0 || editor.spaceHeld || event.shiftKey || event.altKey || event.metaKey || event.ctrlKey) return;
+  const index = routeIndexAt(point);
+  if (index !== null) routePress = { index, clientX: event.clientX, clientY: event.clientY };
+}
+
+function checkRoutePress(event) {
+  if (routePress && Math.hypot(event.clientX - routePress.clientX, event.clientY - routePress.clientY) >= DRAG_SLOP)
+    routePress = null;
+}
 
 let gestureStartZoom = 1;
 
@@ -266,133 +270,6 @@ function outlineUnderPointer() {
 let readOnlyPress = null;
 
 /**
- * The points a Shift-drag measures its angle from: the neighbours of a dragged
- * point along its ring, or the point a curve handle belongs to.
- */
-function snapAnchors() {
-  if (editor.selection?.kind !== "blockPoint" && editor.selection?.kind !== "blockHandle")
-    return null;
-  const boundary = boundaryAt(editor.selection);
-  const node = boundary?.nodes[editor.selection.index];
-  if (!boundary || !node) return null;
-  if (editor.selection.kind === "blockHandle") return [node];
-  const count = boundary.nodes.length;
-  return [
-    boundary.nodes[(editor.selection.index + count - 1) % count],
-    boundary.nodes[(editor.selection.index + 1) % count],
-  ].filter((other) => other !== node);
-}
-
-/**
- * Where a Shift-drag's direction guide starts: the point of the moving
- * selection nearest where it was grabbed, so the guide runs from the corner
- * you hold. A curved edge bends instead of moving its points, so it starts at
- * the grabbed spot itself.
- */
-function snapReference(pointer, position) {
-  const selection = editor.selection;
-  let candidates = [];
-  if (selection?.kind === "block")
-    candidates = selectedBlocks().flatMap((index) =>
-      blocks()[index] ? blockNodes(blocks()[index]) : [],
-    );
-  else if (selection?.kind === "blockBoundary")
-    candidates = boundaryAt(selection)?.nodes || [];
-  else if (selection?.kind === "blockEdge") {
-    const boundary = boundaryAt(selection);
-    const node = boundary?.nodes[selection.index];
-    const next = boundary?.nodes[(selection.index + 1) % boundary.nodes.length];
-    if (node && next && !isCurvedEdge(node, next)) candidates = [node, next];
-  } else if (selection?.kind === "items")
-    candidates = selection.items.flatMap((item) => {
-      if (item.type === "block")
-        return blocks()[item.index] ? blockNodes(blocks()[item.index]) : [];
-      const at = itemPosition(item);
-      return at ? [{ x: at[0], y: at[1] }] : [];
-    });
-  let best = position ? { x: position[0], y: position[1] } : null;
-  let nearest = Infinity;
-  for (const { x, y } of candidates) {
-    const distance = Math.hypot(x - pointer.x, y - pointer.y);
-    if (distance < nearest) {
-      nearest = distance;
-      best = { x, y };
-    }
-  }
-  return best;
-}
-
-function startDragOrigin(pointer) {
-  const position = selectedPosition();
-  return { pointer, position, reference: snapReference(pointer, position) };
-}
-
-/**
- * Move the dragged selection to where the pointer is. It snaps to other things
- * and to the grid as it comes close, unless snapping is off or Cmd/Ctrl is
- * held. Shift locks a point or curve handle to 15° steps from a neighbour and
- * to the grid, and anything else to moving across, up and down, or at 45°.
- */
-function dragSelectionTo(pointer, shift) {
-  // The selection moves by as much as the pointer has, so grabbing a block
-  // away from its centre does not make it jump.
-  const point = pointerWorld(pointer);
-  const origin = dragOrigin?.position;
-  let x = point.x,
-    y = point.y;
-  editor.snapGuide = null;
-  editor.snapLines = [];
-  const anchors = shift ? snapAnchors() : null;
-  if (anchors) {
-    const snapped = snapToAngleAndGrid(
-      { x: origin[0] + point.x - dragOrigin.pointer.x, y: origin[1] + point.y - dragOrigin.pointer.y },
-      anchors,
-      // With the grid hidden, the angle steps still hold, on whole units.
-      snapGridSpacing() || 1,
-    );
-    x = snapped.x;
-    y = snapped.y;
-    if (snapped.anchor)
-      editor.snapGuide = {
-        from: snapped.anchor,
-        to: { x, y },
-        angle: snapped.angle,
-        length: snapped.length,
-      };
-  } else if (origin) {
-    let dx = point.x - dragOrigin.pointer.x,
-      dy = point.y - dragOrigin.pointer.y;
-    const locked = shift && Math.hypot(dx, dy) > 1e-6 ? lockDirection(dx, dy) : null;
-    if (locked) ({ dx, dy } = locked);
-    // Along a diagonal the move snaps across, and goes up or down as far.
-    const diagonal = Boolean(locked?.dx && locked?.dy);
-    if (snappingOn() && !dragFree) {
-      dragOrigin.lines ??= snapLines();
-      const axes = locked ? { x: locked.dx !== 0, y: locked.dx === 0 } : { x: true, y: true };
-      const snapped = snapMove(dragOrigin.lines, dx, dy, axes);
-      dy = diagonal ? Math.sign(dy) * Math.abs(snapped.dx) : snapped.dy;
-      dx = snapped.dx;
-      editor.snapLines = diagonal ? [] : snapped.guides;
-    }
-    const reference = dragOrigin.reference;
-    if (locked && reference)
-      editor.snapGuide = {
-        from: reference,
-        to: { x: reference.x + dx, y: reference.y + dy },
-        angle: locked.angle,
-        length: Math.hypot(dx, dy),
-      };
-    x = origin[0] + dx;
-    y = origin[1] + dy;
-  }
-  // A start dragged close to the ground lands on it, unless Shift holds it level.
-  if (editor.selection?.kind === "start" && !shift) y = startY(x, y);
-  updateSelectedPosition(x, y);
-  syncInspector({ live: true });
-  render();
-}
-
-/**
  * Alt pressed or released mid-drag, as in Illustrator or Figma: the trail goes
  * back to how it was before the drag, and then either a copy follows the mouse
  * while the original stays put, or the copy is gone and the original follows
@@ -411,7 +288,7 @@ function setDragCopying(copying, shift) {
   if (copy) editor.selection = copy;
   copyable.copying = Boolean(copy);
   dragOrigin = startDragOrigin(copyable.point);
-  dragSelectionTo(lastDragPointer, shift);
+  dragSelectionTo(dragOrigin, lastDragPointer, shift, dragFree);
 }
 
 // Pressing or releasing Shift or Cmd/Ctrl mid-drag changes the snapping
@@ -437,7 +314,7 @@ const onShiftChange = (event) => {
   )
     return;
   if (free) dragFree = event.type === "keydown";
-  dragSelectionTo(lastDragPointer, event.shiftKey);
+  dragSelectionTo(dragOrigin, lastDragPointer, event.shiftKey, dragFree);
 };
 
 const SHAPE_KEYS = new Set(["Alt", "Shift", "Meta", "Control"]);
@@ -458,6 +335,7 @@ function resetPointerState() {
   dragging = false;
   panning = false;
   pointerStart = null;
+  routePress = null;
   dragOrigin = null;
   lastDragPointer = null;
   dragFree = false;
@@ -625,6 +503,7 @@ export function bindInput() {
     editor.hoverOutline = null;
     const point = pointerWorld(event);
     if (event.button === 1 || editor.tool === "pan" || editor.spaceHeld) {
+      if (editor.lastRide?.frames) rememberRoutePress(event, point);
       panning = true;
       pointerStart = {
         clientX: event.clientX,
@@ -712,16 +591,17 @@ export function bindInput() {
       canvas.setPointerCapture(event.pointerId);
       return;
     }
-    const hit = hitTest(point, { wholeBoundary: event.altKey });
+    const { hit, stack } = hitStack(point, event.altKey);
     const hitItem = itemFromHit(hit);
     // Dragging from empty space (or anywhere with Cmd/Ctrl) draws a selection box.
     if (!event.altKey && (!hit || event.metaKey || event.ctrlKey)) {
+      rememberRoutePress(event, point);
       editor.marquee = {
         from: point,
         to: point,
         base: event.shiftKey ? selectionItems() : [],
       };
-      if (!event.shiftKey) editor.selection = null;
+      if (!event.shiftKey && !routePress) editor.selection = null;
       canvas.setPointerCapture(event.pointerId);
       syncInspector({ selectionOnly: true });
       render();
@@ -748,7 +628,6 @@ export function bindInput() {
     }
     // Several things share this spot and one of them is selected: keep it
     // (so a drag moves it), and a plain click picks the next one.
-    const stack = hitStack(point);
     const current = stack.findIndex((entry) => sameHit(entry, editor.selection));
     if (stack.length > 1 && current >= 0) {
       cycleNext = stack[(current + 1) % stack.length];
@@ -794,6 +673,7 @@ export function bindInput() {
       return;
     }
     if (event.isPrimary === false || pinchEnded) return;
+    checkRoutePress(event);
     editor.pointerClient = { clientX: event.clientX, clientY: event.clientY };
     updateOutlineHover(event);
     // No button held: the release was missed, so end the drag here.
@@ -887,7 +767,7 @@ export function bindInput() {
       dragging = true;
       lastDragPointer = { clientX: event.clientX, clientY: event.clientY };
       dragFree = event.metaKey || event.ctrlKey;
-      dragSelectionTo(lastDragPointer, event.shiftKey);
+      dragSelectionTo(dragOrigin, lastDragPointer, event.shiftKey, dragFree);
       return;
     }
     if (scaling()) {
@@ -926,7 +806,7 @@ export function bindInput() {
       setDragCopying(Boolean(event.altKey), event.shiftKey);
       return;
     }
-    dragSelectionTo(lastDragPointer, event.shiftKey);
+    dragSelectionTo(dragOrigin, lastDragPointer, event.shiftKey, dragFree);
   });
 
   for (const type of ["keydown", "keyup"])
@@ -991,6 +871,13 @@ export function bindInput() {
 
   canvas.addEventListener("pointerup", (event) => {
     if (!releasePointer(event)) return;
+    checkRoutePress(event);
+    if (routePress && editor.lastRide?.visible) {
+      const { index } = routePress;
+      resetPointerState();
+      seekRoute(index);
+      return;
+    }
     if (editor.measurement?.pointerId === event.pointerId) {
       editor.measurement.to = pointerWorld(event);
       editor.measurement.pointerId = null;

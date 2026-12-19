@@ -32,7 +32,6 @@ import {
   traceBlock,
 } from "./blocks.js";
 import { $, art, canvas, ctx, terrainArt, tools } from "./dom.js";
-import { drawPreviewFrame } from "./preview.js";
 import { drawMinimap } from "./minimap.js";
 import { drawOverlays } from "./overlays.js";
 import { anyHidden, hiddenItems, hiddenSignature, isBlockHidden } from "./locks.js";
@@ -209,8 +208,8 @@ export function terrainBox() {
   return allBox && { ...allBox };
 }
 
-/** Whether block `index` reaches into the part of the world on screen. */
-function blockInView(index, view) {
+/** Whether a block's cached bounds overlap a world rectangle. */
+export function blockInView(index, view) {
   const box = boxes[index];
   return !box || (box.right >= view.left && box.left <= view.right && box.bottom >= view.top && box.top <= view.bottom);
 }
@@ -822,7 +821,6 @@ export function render() {
     isHidden,
   );
   drawOverlays(() => drawHandles(isHidden));
-  drawPreviewFrame();
   ctx.restore();
   drawMinimap();
 }

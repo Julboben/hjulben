@@ -40,7 +40,8 @@ import { centerOn } from "./view.js";
 import { moveWaterTo, waterHandle } from "./water.js";
 import { NISSE_GROUND_LIFT } from "../nisse.js";
 
-let lastNudge = 0;
+// Only consecutive nudges of the same selection share the current undo step.
+const nudges = new WeakMap();
 
 /** Move the selection with the arrow keys. Held or rapid presses are one undo step. */
 export function nudgeSelection(key, big) {
@@ -51,8 +52,9 @@ export function nudgeSelection(key, big) {
   const dy = key === "ArrowUp" ? -step : key === "ArrowDown" ? step : 0;
   if (!dx && !dy) return;
   const now = performance.now();
-  if (now - lastNudge > 600) pushHistory();
-  lastNudge = now;
+  const previous = nudges.get(editor.history.at(-1));
+  if (previous?.selection !== editor.selection || now - previous.time > 600) pushHistory();
+  nudges.set(editor.history.at(-1), { selection: editor.selection, time: now });
   updateSelectedPosition(position[0] + dx, position[1] + dy);
   syncInspector();
   render();

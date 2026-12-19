@@ -29,7 +29,8 @@ import { editor } from "./state.js";
 import { refuseEdit, showStatus, validFor } from "./status.js";
 import { materialThumbnail, propThumbnail } from "./thumbnails.js";
 import { segmentSelects } from "./segmented.js";
-import { editingPreview, fitRideFrame, resetPreview, startEditingPreview, stopEditingPreview } from "./preview.js";
+import { bindFollowRide, fitRideFrame } from "./follow-ride.js";
+import { editingPreview, resetPreview, startEditingPreview, stopEditingPreview } from "./preview.js";
 import { bindToolbar } from "./toolbar.js";
 import { labelToolButtons, materialLabel, setTool } from "./tools.js";
 import {
@@ -87,6 +88,7 @@ bindClipboard();
 bindAutosave();
 
 bindPlaytest();
+bindFollowRide();
 
 buildPicker();
 

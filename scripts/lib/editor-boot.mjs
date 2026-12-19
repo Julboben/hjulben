@@ -1443,6 +1443,17 @@ if (kind === 'covered') {
   const after = current();
   out.selectAllMovesStart = after.start.x === before.start.x + 1;
   out.selectAllMovesFinish = after.finish.x === before.finish.x + 1;
+  const depth = editorState.history.length;
+  editorState.selection = { kind: 'start' };
+  key('ArrowRight');
+  key('ArrowRight');
+  editorState.selection = { kind: 'finish' };
+  key('ArrowRight');
+  out.nudgeSteps = editorState.history.length - depth;
+  key('z', { ctrlKey: true });
+  out.nudgeUndo = current().start.x === after.start.x + 2 && current().finish.x === after.finish.x;
+  key('ArrowLeft');
+  out.nudgeBranch = editorState.future.length === 0 && current().finish.x === after.finish.x - 1;
   process.stdout.write(JSON.stringify(out));
   process.exit(0);
 }

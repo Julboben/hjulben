@@ -194,5 +194,36 @@ assert.deepEqual(route, {
 },
   'the live ride returns to the editor, can be hidden without editing and stays on its own trail');
 
+// A high jump in empty space so Select cannot grab a prop or terrain instead.
+const click = await inEditor(`
+  const { setLastRide } = await import('/js/editor/follow-ride.js');
+  const { centerOn } = await import('/js/editor/view.js');
+  const points = [0, 40, 80, 40, 0].map((x, index) => ({
+    x, y: -800, focus: { x, y: -800 }, facing: 1, step: index * 4, time: index / 30,
+  }));
+  setLastRide(points);
+  centerOn(40, -800);
+  await new Promise(requestAnimationFrame);
+  const box = document.getElementById('editor-canvas').getBoundingClientRect();
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+`);
+const mouse = (type, dx = 0) => chrome.send('Input.dispatchMouseEvent', {
+  type, x: click.x + dx, y: click.y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1,
+}, session);
+await mouse('mousePressed');
+await mouse('mouseMoved', 36);
+await mouse('mouseReleased', 36);
+assert.equal(await evaluate(`document.getElementById('ride-timeline').hidden`), true, 'a marquee starting on the route does not seek');
+await mouse('mousePressed');
+await mouse('mouseReleased');
+assert.deepEqual(await evaluate(`[
+  document.getElementById('ride-timeline').hidden, document.getElementById('ride-time').value,
+]`), [false, '1'], 'clicking the route opens Follow ride at the nearest sample');
+assert.equal(await inEditor(`
+  const { routeIndexAt, seekRoute } = await import('/js/editor/follow-ride.js');
+  seekRoute(4);
+  return routeIndexAt({ x: 40, y: -800 });
+`), 3, 'on a retraced segment, seeking stays on the pass closest to the current time');
+
 assert.deepEqual(problems, [], 'no exceptions');
 console.log('Editor storage tests passed.');

@@ -89,7 +89,7 @@ check('a too-small drag is rejected', /right - left < 8 \|\| bottom - top < 8/.t
 // 8. Clicking again where several things overlap selects the next one: the
 // press keeps the selected one (so a drag still moves it), and only a release
 // without a drag moves the selection on.
-check('the press looks for a stack of hits', /hitStack\(point\)/.test(down));
+check('the press looks for a stack of hits', /hitStack\(point,/.test(down));
 check('the press only remembers the next hit', /cycleNext = stack\[/.test(down) && !/editor\.selection = cycleNext/.test(down));
 const cycleAt = release.indexOf('cycleNext && !lastDragPointer');
 check('a release without a drag selects the next hit', cycleAt >= 0
