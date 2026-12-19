@@ -1,5 +1,5 @@
 // The selection and trail panels on the right.
-import { TEXT_PROPS, canRotate, glareStrength, hourPalette } from "../drawing.js";
+import { TEXT_PROPS, canRotate } from "../drawing.js";
 import {
   cubicPoint,
   edgeCurve,
@@ -11,14 +11,10 @@ import {
 } from "../terrain-geometry.js";
 import {
   SPIKE_RADIUS,
-  normalizeAuthor,
   normalizeRotation,
   validateTrail,
 } from "../trail-schema.js";
-import { store } from "../local-store.js";
-import { WEATHER_LEVELS, WEATHER_PRESETS, resolveWeather } from "../weather.js";
-import { startWindsock } from "./windsock.js";
-import { HOURS, TIME_MARKS, clockTime, hourName, isNight, normalizeHour } from "../time-of-day.js";
+import { bindTrailSlider, syncTrailFields } from "./trail-fields.js";
 import { terrainGeometry } from "../terrain.js";
 import { waterBodies } from "../water.js";
 import {
@@ -50,11 +46,11 @@ import {
   ungroupSelection,
 } from "./groups.js";
 import { canMirrorSelection, canOrderSelection, mirrorSelection, orderSelection } from "./arrange.js";
-import { pushHistory, snapshot, updateHistoryButtons } from "./history.js";
+import { editTrail, pushHistory, updateHistoryButtons } from "./history.js";
 import { scheduleAutosave } from "./autosave.js";
 import { updateVersionChip } from "./drafts.js";
 import { closeMenu, updateValidationBadge } from "./menu.js";
-import { setItemHidden, setItemLocked } from "./locks.js";
+import { setItemsHidden, setItemsLocked } from "./locks.js";
 import { objectName, renderObjects } from "./objects.js";
 import { refuseEdit, showStatus } from "./status.js";
 import {
@@ -71,9 +67,10 @@ import {
   moveItems,
   releaseLocked,
   revealItem,
-  sameItem,
   selectedOf,
   selectionBox,
+  setSelectedPropType,
+  faceProps,
   faceStart,
   flippableProps,
   selectionItems,
@@ -82,7 +79,7 @@ import { editor, waters } from "./state.js";
 import { rememberToolSetting } from "./tools.js";
 import { moveWaterTo, setWaterSpill, toggleWaterSpill, waterDepthHint, waterEndHint, waterFlowHint, waterHandle, waterSize } from "./water.js";
 import { NISSE_GROUND_LIFT } from "../nisse.js";
-import { stopEditingPreview, syncPreviewControls } from "./preview.js";
+import { stopEditingPreview } from "./preview.js";
 import { setMinimapIssues } from "./minimap.js";
 
 export function selectedPosition() {
@@ -199,20 +196,17 @@ function deleteLabel(selection) {
   return name ? `DELETE ${name.toUpperCase()}` : "DELETE SELECTION";
 }
 
-/**
- * What locking or hiding the selection would take: its blocks, whole or through a point,
- * edge or handle, and its objects. The start and finish can't be locked.
- */
-function lockTargets() {
-  const targets = selectionItems()
-    .map((item) => (item.type === "point" ? { type: "block", index: item.blockIndex } : item))
-    .filter((item) => item.type !== "start" && item.type !== "finish");
+/** A point, edge or handle shares its block's flags and validation issues. */
+function selectionTargets() {
+  const targets = selectionItems().map((item) =>
+    item.type === "point" ? { type: "block", index: item.blockIndex } : item,
+  );
   if (Number.isInteger(editor.selection?.blockIndex))
     targets.push({ type: "block", index: editor.selection.blockIndex });
-  return targets.filter(
-    (item, at) => targets.findIndex((other) => sameItem(other, item)) === at,
-  );
+  return targets;
 }
+
+const lockTargets = () => selectionTargets().filter((item) => item.type !== "start" && item.type !== "finish");
 
 /**
  * Lock or hide everything selected that can be. Either lets go of what it
@@ -222,16 +216,16 @@ function flagSelection(setFlag, message) {
   const targets = lockTargets();
   if (!targets.length) return;
   pushHistory();
-  for (const item of targets) setFlag(item.type, item.index, true);
+  setFlag(targets, true);
   showStatus("info", message);
-  syncInspector();
+  syncInspector({ selectionOnly: true });
   render();
 }
 
 export const lockSelection = () =>
-  flagSelection(setItemLocked, "Locked the selection. Unlock it in OBJECTS.");
+  flagSelection(setItemsLocked, "Locked the selection. Unlock it in OBJECTS.");
 const hideSelection = () =>
-  flagSelection(setItemHidden, "Hid the selection. Show it again in OBJECTS.");
+  flagSelection(setItemsHidden, "Hid the selection. Show it again in OBJECTS.");
 
 /** The selected blocks when only whole blocks are selected, which can be resized. */
 function resizableBlocks() {
@@ -276,8 +270,9 @@ function resizeBlocks(axis, size) {
  * progress: everything that follows from the trail as a whole (the version
  * chip, validation, the Objects list and autosave) waits until the drag is
  * released, so a drag counts as one edit and doesn't stutter on a big trail.
+ * Selection and visibility changes reuse the last validation results.
  */
-export function syncInspector({ live = false } = {}) {
+export function syncInspector({ live = false, selectionOnly = false } = {}) {
   releaseLocked();
   syncTerrain();
   // With nothing selected the panel holds the trail's own settings, as Figma
@@ -285,15 +280,7 @@ export function syncInspector({ live = false } = {}) {
   if (editor.selection) stopEditingPreview();
   $("trail-settings").hidden = Boolean(editor.selection);
   $("inspector-kind").textContent = editor.selection ? "INSPECTOR" : "TRAIL";
-  $("trail-name").value = editor.trail.name;
-  $("trail-author").value = editor.trail.author || "";
-  syncPreviewControls();
-  // Don't overwrite notes the author is typing.
-  if (document.activeElement !== $("trail-description"))
-    $("trail-description").value = editor.trail.description || "";
-  syncTimeOfDay();
-  $("backdrop").value = editor.trail.backdrop || "hills";
-  syncWeather();
+  if (!editor.selection) syncTrailFields();
   const position = selectedPosition();
   const group = selectedGroup();
   syncGroupFields(group);
@@ -439,12 +426,16 @@ export function syncInspector({ live = false } = {}) {
   if (editor.selection?.kind === "prop") {
     $("selection-prop-text").value = editor.trail.props[editor.selection.index].text || "";
   }
-  if (live) waiting = true;
-  else syncDetails();
+  if (live) deferDetails();
+  else if (selectionOnly && !waiting) {
+    renderObjects();
+    syncSelectionIssues(validationMessages);
+  } else syncDetails();
   updateHistoryButtons();
 }
 
 let waiting = false;
+let validationMessages = [];
 
 /** The name of a group selected whole, or a hint for a member of one selected alone. */
 function syncGroupFields(group) {
@@ -474,6 +465,7 @@ function syncDetails() {
   renderObjects();
   scheduleAutosave(json);
   const messages = validateTrail(editor.trail);
+  validationMessages = messages;
   $("validation-list").replaceChildren(
     ...messages.map((message) => {
       const item = document.createElement("li");
@@ -502,16 +494,9 @@ function syncDetails() {
 
 /** The errors and warnings about the selected items, shown above their fields. */
 function syncSelectionIssues(messages) {
-  // A point, edge or handle of a block shares its block's problems.
-  const targets = selectionItems().map((item) =>
-    item.type === "point" ? { type: "block", index: item.blockIndex } : item,
-  );
-  if (Number.isInteger(editor.selection?.blockIndex))
-    targets.push({ type: "block", index: editor.selection.blockIndex });
+  const targets = new Set(selectionTargets().map((item) => `${item.type}:${item.index}`));
   const issues = messages.filter(
-    ({ target }) =>
-      target &&
-      targets.some((item) => item.type === target.type && item.index === target.index),
+    ({ target }) => target && targets.has(`${target.type}:${target.index}`),
   );
   $("selection-issues").hidden = !issues.length;
   $("selection-issues").replaceChildren(
@@ -530,12 +515,17 @@ export function fillTrailJson() {
   $("trail-json").value = JSON.stringify(editor.trail, null, 2);
 }
 
-/** Finish any JSON and validation a live drag left waiting. */
+/** Live inputs mutate the trail before their change event, invalidating cached JSON. */
+export function deferDetails() {
+  waiting = true;
+}
+
+/** Finish any JSON and validation a live edit left waiting. */
 export function flushInspector() {
   if (waiting) syncDetails();
 }
 
-/** Is a live drag holding back the JSON and validation? */
+/** Is a live edit holding back the JSON and validation? */
 export const detailsWaiting = () => waiting;
 
 export function updateSelectedPosition(x, y) {
@@ -662,129 +652,9 @@ function putOnGround() {
   const object = groundable();
   if (!object || !Number.isFinite(object.y)) return;
   if (refuseEdit()) return;
-  pushHistory();
-  object.y = null;
-  syncInspector();
-  render();
-}
-
-// A weather level's meter has a cell for each step of its slider (5%).
-const METER_CELLS = 20;
-
-/** The pixel icon in front of each weather level's readout. */
-const WEATHER_ICONS = { sun: "sun", clouds: "cloud", fog: "fog", rain: "rain", snow: "snowflake", lightning: "bolt", wind: "wind" };
-
-/** A pixel icon for a readout, in `color` if given, else the text's. */
-function readoutIcon(name, color) {
-  const icon = document.createElement("span");
-  icon.dataset.icon = name;
-  icon.setAttribute("aria-hidden", "true");
-  if (color) icon.style.color = color;
-  return icon;
-}
-
-function showWeatherValue(key) {
-  const value = Number($(`weather-${key}`).value) || 0;
-  const filled = Math.round(value * METER_CELLS);
-  for (const [index, cell] of [...$(`weather-${key}-cells`).children].entries()) cell.classList.toggle("on", index < filled);
-  $(`weather-${key}-value`).replaceChildren(`${Math.round(value * 100)}%`, readoutIcon(WEATHER_ICONS[key]));
-  showSunGlare();
-}
-
-/**
- * Beside the sun's level, the glare the game gives it: a strong sun glares
- * and casts rays, which the level alone doesn't tell, as fog, rain and the
- * time of day all temper it. Clouds only dim it as they pass in front.
- */
-function showSunGlare() {
-  const sun = Number($("weather-sun").value) || 0;
-  const glare = glareStrength({ timeOfDay: editor.trail.timeOfDay, weather: resolveWeather(editor.trail.weather) });
-  const word = glare >= 0.9 ? "full glare" : glare >= 0.5 ? "strong glare" : glare > 0.05 ? "some glare" : "no glare";
-  $("weather-sun-value").replaceChildren(
-    `${Math.round(sun * 100)}% · ${word}`,
-    readoutIcon(WEATHER_ICONS.sun, "var(--color-weather-sun)"),
-  );
-}
-
-/**
- * The weather controls: each slider, which way the wind blows, and the preset
- * the weather matches, if any.
- */
-function syncWeather() {
-  const weather = resolveWeather(editor.trail.weather);
-  for (const key of WEATHER_LEVELS) {
-    $(`weather-${key}`).value = String(weather[key]);
-    showWeatherValue(key);
-  }
-  for (const direction of ["left", "right"]) {
-    const button = $(`wind-${direction}`);
-    const active = weather.windDirection === direction;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
-  }
-  for (const button of $("weather-presets").querySelectorAll("button")) {
-    const preset = WEATHER_PRESETS.find(({ id }) => id === button.dataset.preset);
-    const active = Boolean(preset) && Object.entries(preset.weather).every(([key, value]) => weather[key] === value);
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
-  }
-}
-
-/** The time of day slider, its readout, and the help point it is on, if any. */
-function syncTimeOfDay() {
-  const hour = normalizeHour(editor.trail.timeOfDay);
-  $("time-of-day").value = String(hour);
-  showTimeOfDay(hour);
-  for (const button of $("time-marks").querySelectorAll("button")) {
-    const active = Number(button.dataset.hour) === hour;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
-  }
-}
-
-function showTimeOfDay(hour) {
-  // The sun or the moon, in the colour the game draws it at this hour.
-  const body = readoutIcon(isNight(hour) ? "moon" : "sun", hourPalette(hour).sun);
-  $("time-of-day-value").replaceChildren(`${clockTime(hour)} · ${hourName(hour)}`, body);
-  showSunGlare();
-}
-
-/** Changes the trail's weather as one undoable step. */
-function setWeather(changes) {
-  pushHistory();
-  editor.trail.weather = { ...resolveWeather(editor.trail.weather), ...changes };
-  syncInspector();
-  render();
-}
-
-const AUTHOR_KEY = "hjulben-editor-author";
-
-/** The author last typed in, so new trails are credited to them too. */
-export function rememberedAuthor() {
-  try {
-    return normalizeAuthor(store().getItem(AUTHOR_KEY) || "");
-  } catch (_) {
-    return "";
-  }
-}
-
-function rememberAuthor(author) {
-  try {
-    if (author) store().setItem(AUTHOR_KEY, author);
-  } catch (_) {
-    // Storage can be full or blocked; the trail still keeps its author.
-  }
-}
-
-/** Give the trail a new name, as one undoable edit. */
-export function renameTrail(name) {
-  name = String(name).trim();
-  if (!name || name === editor.trail.name) return false;
-  pushHistory();
-  editor.trail.name = name;
-  syncInspector();
-  render();
-  return true;
+  editTrail(() => {
+    object.y = null;
+  });
 }
 
 /** Say where along the pool the waterfall in front is, as its slider stands. */
@@ -794,121 +664,10 @@ function showSpillPosition() {
     { 0: "Left", 50: "Middle", 100: "Right" }[position] ?? `${position}%`;
 }
 
-/**
- * A slider that changes the trail live while it is dragged (or stepped with
- * the arrow keys), as one undo step per drag. Its input events change the
- * trail as it goes, so by the change event that ends the drag the trail
- * already has the new value: the undo step is the trail from before the first
- * input instead, or undo would put back the value just set.
- */
-function bindTrailSlider(id, apply, show) {
-  let before = null;
-  $(id).addEventListener("input", (event) => {
-    before ??= snapshot();
-    apply(Number(event.target.value));
-    show();
-    render();
-  });
-  $(id).addEventListener("change", (event) => {
-    pushHistory(before ?? snapshot());
-    before = null;
-    apply(Number(event.target.value));
-    syncInspector();
-    render();
-  });
-}
-
-function bindTrailInput(id, apply) {
-  $(id).addEventListener("change", (event) => {
-    pushHistory();
-    apply(event.target.value);
-    syncInspector();
-    render();
-  });
-}
-
 let propTextPending = false;
 const SIGN_ARROW_KEYS = { "<": "←", ">": "→", "^": "↑" };
 
 export function bindInspector() {
-  // A blank name is refused, as the rename dialog refuses it: the field goes
-  // back to the name the trail has.
-  $("trail-name").addEventListener("change", (event) => {
-    if (!renameTrail(event.target.value)) syncInspector();
-  });
-
-  bindTrailInput("trail-author", (value) => {
-    const author = normalizeAuthor(value);
-    if (author) editor.trail.author = author;
-    else delete editor.trail.author;
-    rememberAuthor(author);
-  });
-
-  bindTrailInput("trail-description", (value) => {
-    editor.trail.description = value;
-  });
-
-  // The hour, dragged along a strip of the day's skies, with a help point
-  // for each of the classic times. Each hour's cell is its sky between the
-  // top and the horizon, as the game blends it.
-  const cells = Array.from({ length: HOURS }, (_, hour) => {
-    const { skyTop, sky } = hourPalette(hour);
-    return `color-mix(in srgb, ${skyTop}, ${sky}) ${(hour * 100) / HOURS}% ${((hour + 1) * 100) / HOURS}%`;
-  });
-  $("time-of-day").style.setProperty("--day-cells", `linear-gradient(to right, ${cells.join(", ")})`);
-  bindTrailSlider(
-    "time-of-day",
-    (hour) => { editor.trail.timeOfDay = normalizeHour(hour); },
-    () => showTimeOfDay(editor.trail.timeOfDay),
-  );
-  for (const mark of TIME_MARKS) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = mark.name;
-    button.dataset.hour = String(mark.hour);
-    button.title = clockTime(mark.hour);
-    button.addEventListener("click", () => {
-      if (normalizeHour(editor.trail.timeOfDay) === mark.hour) return;
-      pushHistory();
-      editor.trail.timeOfDay = mark.hour;
-      syncInspector();
-      render();
-    });
-    $("time-marks").append(button);
-  }
-
-  bindTrailInput("backdrop", (value) => {
-    if (value && value !== "hills") editor.trail.backdrop = value;
-    else delete editor.trail.backdrop;
-  });
-
-  for (const key of WEATHER_LEVELS) {
-    const cells = Array.from({ length: METER_CELLS }, () => document.createElement("span"));
-    $(`weather-${key}-cells`).append(...cells);
-  }
-  for (const key of WEATHER_LEVELS)
-    bindTrailSlider(
-      `weather-${key}`,
-      (value) => { editor.trail.weather[key] = value; },
-      () => showWeatherValue(key),
-    );
-  for (const direction of ["left", "right"])
-    $(`wind-${direction}`).addEventListener("click", () => {
-      if (resolveWeather(editor.trail.weather).windDirection !== direction)
-        setWeather({ windDirection: direction });
-    });
-  // A preset sets everything but the wind's direction, for the author to
-  // fine-tune from.
-  for (const preset of WEATHER_PRESETS) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = preset.name;
-    button.dataset.preset = preset.id;
-    button.addEventListener("click", () => setWeather(preset.weather));
-    $("weather-presets").append(button);
-  }
-  startWindsock($("windsock"), () => editor.trail.weather);
-
   // A cleared or unreadable coordinate leaves the selection where it is:
   // Number("") is 0, which would send it to the edge of the world.
   for (const [axis, id] of [[0, "selection-x"], [1, "selection-y"]])
@@ -920,10 +679,7 @@ export function bindInspector() {
         syncInspector();
         return;
       }
-      pushHistory();
-      updateSelectedPosition(axis === 0 ? value : position[0], axis === 1 ? value : position[1]);
-      syncInspector();
-      render();
+      editTrail(() => updateSelectedPosition(axis === 0 ? value : position[0], axis === 1 ? value : position[1]));
     });
 
   for (const [axis, id] of [[0, "selection-width"], [1, "selection-height"]])
@@ -984,20 +740,14 @@ export function bindInspector() {
   });
 
   $("selection-group").addEventListener("change", (event) => {
-    renameSelectedGroup(event.target.value);
-    syncInspector();
-    render();
+    if (!renameSelectedGroup(event.target.value)) syncInspector({ selectionOnly: true });
   });
   for (const [id, action] of [
     ["group-selection", groupSelection],
     ["ungroup-selection", ungroupSelection],
     ["remove-from-group", removeFromGroup],
   ])
-    $(id).addEventListener("click", () => {
-      action();
-      syncInspector();
-      render();
-    });
+    $(id).addEventListener("click", action);
 
   $("merge-blocks").addEventListener("click", () => {
     mergeSelectedBlocks();
@@ -1005,47 +755,27 @@ export function bindInspector() {
     render();
   });
 
-  $("selection-edge").addEventListener("change", (event) => {
-    if (!["blockPoint", "blockEdge"].includes(editor.selection?.kind)) return;
-    const boundary = boundaryAt(editor.selection);
-    if (!boundary) return;
-    pushHistory();
-    const updated = setBoundaryEdge(
-      boundary,
-      editor.selection.index,
-      event.target.value === "curve",
-    );
-    replaceBoundary(editor.selection.blockIndex, editor.selection.boundaryIndex, {
-      ...updated,
-      id: boundary.id,
+  for (const [id, update] of [
+    ["selection-edge", (boundary, index, value) => setBoundaryEdge(boundary, index, value === "curve")],
+    ["selection-node", setNodeMode],
+  ])
+    $(id).addEventListener("change", (event) => {
+      if (!["blockPoint", "blockEdge"].includes(editor.selection?.kind)) return;
+      const boundary = boundaryAt(editor.selection);
+      if (!boundary) return;
+      const { blockIndex, boundaryIndex, index } = editor.selection;
+      editTrail(() => {
+        const updated = update(boundary, index, event.target.value);
+        replaceBoundary(blockIndex, boundaryIndex, { ...updated, id: boundary.id });
+      });
     });
-    syncInspector();
-    render();
-  });
 
   // Splitting an edge adds a point halfway along it, as a double-click on it does.
   $("split-edge").addEventListener("click", () => {
     if (editor.selection?.kind !== "blockEdge" || refuseEdit()) return;
     const { blockIndex, boundaryIndex, index } = editor.selection;
     if (!boundaryAt(editor.selection)) return;
-    pushHistory();
-    insertBlockNode(boundaryIndex, index, 0.5, blockIndex);
-    syncInspector();
-    render();
-  });
-
-  $("selection-node").addEventListener("change", (event) => {
-    if (!["blockPoint", "blockEdge"].includes(editor.selection?.kind)) return;
-    const boundary = boundaryAt(editor.selection);
-    if (!boundary) return;
-    pushHistory();
-    const updated = setNodeMode(boundary, editor.selection.index, event.target.value);
-    replaceBoundary(editor.selection.blockIndex, editor.selection.boundaryIndex, {
-      ...updated,
-      id: boundary.id,
-    });
-    syncInspector();
-    render();
+    editTrail(() => insertBlockNode(boundaryIndex, index, 0.5, blockIndex));
   });
 
   for (const [id, flip] of [["face-left", true], ["face-right", false]])
@@ -1053,15 +783,9 @@ export function bindInspector() {
       const chosen = flippableProps().filter((prop) => Boolean(prop.flip) !== flip);
       if (editor.selection?.kind === "start") faceStart(flip ? -1 : 1);
       else if (chosen.length) {
-        pushHistory();
-        for (const prop of chosen) {
-          if (flip) prop.flip = true;
-          else delete prop.flip;
-        }
+        faceProps(chosen, flip);
         rememberToolSetting("prop", "flip", flip);
       }
-      syncInspector();
-      render();
       // Hand focus back so the canvas shortcuts keep working.
       canvas.focus({ preventScroll: true });
     });
@@ -1071,14 +795,15 @@ export function bindInspector() {
     const prop = editor.trail.props[editor.selection.index];
     if (!canRotate(prop.type)) return;
     const rotation = normalizeRotation(event.target.value);
-    if (rotation !== prop.rotation) {
-      pushHistory();
+    if (rotation === prop.rotation) {
+      syncInspector({ selectionOnly: true });
+      return;
+    }
+    editTrail(() => {
       if (rotation === undefined) delete prop.rotation;
       else prop.rotation = rotation;
       rememberToolSetting("prop", "rotation", rotation ?? 0);
-    }
-    syncInspector();
-    render();
+    });
   });
 
   $("mirror-horizontal").addEventListener("click", () => mirrorSelection(true));
@@ -1094,19 +819,8 @@ export function bindInspector() {
 
   $("selection-prop-type").addEventListener("change", (event) => {
     const type = event.target.value;
-    const chosen = selectedOf("prop")
-      .map((index) => editor.trail.props[index])
-      .filter((prop) => prop.type !== type);
-    if (type && chosen.length) {
-      pushHistory();
-      for (const prop of chosen) {
-        prop.type = type;
-        if (prop.type === "sign" && typeof prop.text !== "string") prop.text = "";
-      }
-      rememberToolSetting("prop", "type", type);
-    }
-    syncInspector();
-    render();
+    if (setSelectedPropType(type)) rememberToolSetting("prop", "type", type);
+    else syncInspector({ selectionOnly: true });
   });
 
   $("selection-layer").addEventListener("change", (event) => {
@@ -1114,13 +828,11 @@ export function bindInspector() {
     const chosen = selectedOf("prop")
       .map((index) => editor.trail.props[index])
       .filter((prop) => propLayer(prop) !== layer);
-    if (chosen.length) {
-      pushHistory();
+    if (!chosen.length) return;
+    editTrail(() => {
       for (const prop of chosen) prop.layer = layer;
       rememberToolSetting("prop", "layer", layer);
-    }
-    syncInspector();
-    render();
+    });
   });
 
   $("selection-prop-text").addEventListener("focus", () => {
@@ -1142,52 +854,42 @@ export function bindInspector() {
       field.setSelectionRange(caret, caret);
     }
     editor.trail.props[editor.selection.index].text = value;
+    deferDetails();
     render();
   });
 
   $("selection-prop-text").addEventListener("change", () => syncInspector());
 
   // Clearing a Mixed field leaves the spikes as they were.
-  $("selection-radius").addEventListener("change", (event) => {
-    const spikes = selectedOf("spike").map((index) => editor.trail.spikes[index]);
-    if (spikes.length && event.target.value !== "") {
-      pushHistory();
-      const radius = Math.max(
-        SPIKE_RADIUS.min,
-        Math.min(SPIKE_RADIUS.max, Number(event.target.value) || SPIKE_RADIUS.default),
-      );
-      for (const spike of spikes) spike.radius = radius;
-      rememberToolSetting("spike", "radius", radius);
-    }
-    syncInspector();
-    render();
-  });
-
-  $("selection-spin").addEventListener("change", (event) => {
-    const spikes = selectedOf("spike").map((index) => editor.trail.spikes[index]);
-    if (spikes.length && event.target.value !== "") {
-      pushHistory();
-      const spin = Number.isFinite(Number(event.target.value)) ? Number(event.target.value) : 0;
-      for (const spike of spikes) spike.spin = spin;
-      rememberToolSetting("spike", "spin", spin);
-    }
-    syncInspector();
-    render();
-  });
+  for (const key of ["radius", "spin"])
+    $(`selection-${key}`).addEventListener("change", (event) => {
+      const spikes = selectedOf("spike").map((index) => editor.trail.spikes[index]);
+      if (!spikes.length || event.target.value === "") {
+        syncInspector({ selectionOnly: true });
+        return;
+      }
+      const number = Number(event.target.value);
+      const value = key === "radius"
+        ? Math.max(SPIKE_RADIUS.min, Math.min(SPIKE_RADIUS.max, number || SPIKE_RADIUS.default))
+        : Number.isFinite(number) ? number : 0;
+      editTrail(() => {
+        for (const spike of spikes) spike[key] = value;
+        rememberToolSetting("spike", key, value);
+      });
+    });
 
   for (const key of ["width", "depth"])
     $(`selection-water-${key}`).addEventListener("change", (event) => {
       const body =
         editor.selection?.kind === "water" ? waters()[editor.selection.index] : null;
       if (!body) return;
-      pushHistory();
-      // A new width keeps the body centred where it was; a new depth keeps
-      // its surface and moves the bottom.
-      const centre = body.x + body.width / 2;
-      body[key] = waterSize(event.target.value, key);
-      if (key === "width") body.x = centre - body.width / 2;
-      syncInspector();
-      render();
+      editTrail(() => {
+        // A new width keeps the body centred where it was; a new depth keeps
+        // its surface and moves the bottom.
+        const centre = body.x + body.width / 2;
+        body[key] = waterSize(event.target.value, key);
+        if (key === "width") body.x = centre - body.width / 2;
+      });
     });
 
   const flag = (key) => (body, on) => { if (on) body[key] = true; else delete body[key]; };
@@ -1201,20 +903,14 @@ export function bindInspector() {
       const body =
         editor.selection?.kind === "water" ? waters()[editor.selection.index] : null;
       if (!body) return;
-      pushHistory();
-      set(body, event.target.checked);
-      syncInspector();
-      render();
+      editTrail(() => set(body, event.target.checked));
     });
 
   $("selection-water-spill-width").addEventListener("change", (event) => {
     const body =
       editor.selection?.kind === "water" ? waters()[editor.selection.index] : null;
     if (!body) return;
-    pushHistory();
-    setWaterSpill(body, "width", event.target.value);
-    syncInspector();
-    render();
+    editTrail(() => setWaterSpill(body, "width", event.target.value));
   });
 
   bindTrailSlider("selection-water-spill-position", (value) => {

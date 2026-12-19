@@ -9,8 +9,8 @@ import { blocks, replaceBlock, selectedBlocks } from "./blocks.js";
 import { pushHistory } from "./history.js";
 import { syncInspector } from "./inspector.js";
 import { render } from "./render.js";
-import { OBJECT_LISTS, selectionBox, selectionItems } from "./selection.js";
-import { editor } from "./state.js";
+import { selectionBox, selectionItems } from "./selection.js";
+import { editor, OBJECT_LISTS } from "./state.js";
 import { refuseEdit } from "./status.js";
 
 const round = (value) => Math.round(value * 100) / 100;

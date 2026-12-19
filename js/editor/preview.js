@@ -3,7 +3,7 @@
 // to drag where it should look. The zoom is the same on every trail.
 import { TRAIL_PREVIEW, trailPreviewCentre } from "../trail-preview.js";
 import { $, canvas, ctx } from "./dom.js";
-import { pushHistory, snapshot } from "./history.js";
+import { editTrail, pushHistory, snapshot } from "./history.js";
 import { syncInspector } from "./inspector.js";
 import { render } from "./render.js";
 import { editor } from "./state.js";
@@ -94,14 +94,12 @@ export function stopEditingPreview() {
 /** Back to the automatic framing. */
 export function resetPreview() {
   if (!editor.trail.preview || refuseEdit()) return;
-  pushHistory();
-  delete editor.trail.preview;
-  // The trail may have changed since the automatic framing was last worked out.
-  automatic = null;
+  editTrail(() => {
+    delete editor.trail.preview;
+    // The trail may have changed since the automatic framing was last worked out.
+    automatic = null;
+  });
   showStatus("info", "The preview is automatic again.");
-  // Like any edit: the trail's JSON, the save buttons and the autosave catch up.
-  syncInspector();
-  renderLater();
 }
 
 /**

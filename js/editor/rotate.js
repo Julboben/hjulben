@@ -7,17 +7,15 @@ import { canRotate } from "../drawing.js";
 import { rotateBlock, rotatePoint } from "../terrain-geometry.js";
 import { normalizeRotation } from "../trail-schema.js";
 import { blocks, boundaryAt, replaceBlock } from "./blocks.js";
-import { pushHistory } from "./history.js";
-import { syncInspector } from "./inspector.js";
+import { editTrail } from "./history.js";
 import { objectY, render } from "./render.js";
 import { scaleFrame } from "./scale.js";
 import {
-  OBJECT_LISTS,
   blockNodes,
   itemPosition,
   selectionItems,
 } from "./selection.js";
-import { HIT_REACH, editor } from "./state.js";
+import { HIT_REACH, editor, OBJECT_LISTS } from "./state.js";
 import { refuseEdit } from "./status.js";
 import { saveToolSettings, toolSettings } from "./tools.js";
 import { moveWaterTo } from "./water.js";
@@ -179,10 +177,7 @@ export function rotateSelection(degrees) {
 export function rotateSelected(degrees) {
   const found = target();
   if (!found) return false;
-  pushHistory();
-  apply({ ...found, originals: capture(found.items) }, degrees);
-  syncInspector();
-  render();
+  editTrail(() => apply({ ...found, originals: capture(found.items) }, degrees));
   return true;
 }
 

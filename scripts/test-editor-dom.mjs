@@ -42,6 +42,26 @@ const reported = (report, label) => {
 };
 
 // ---------------------------------------------------------------------------
+// Publishing while the author keeps editing or switches to another trail.
+{
+  const report = await boot('publish');
+  check('hiding the page keeps the latest slider value before release', report.liveSun === 0.25);
+  check('a slider drag is one undo step even after an urgent autosave', JSON.stringify(report.undoSun) === '[1,0]');
+  check('only the submitted snapshot becomes the published version', JSON.stringify(report.published) === '[100,100,100]');
+  check('edits during publishing stay dirty and autosaved', JSON.stringify(report.later) === '[110,true,true,110]');
+  // The harness has no IndexedDB: writes remain in memory but cannot reach disk.
+  check('a failed autosave still refreshes the published name', report.pickerName === 'TEST');
+  check('both trails report publication and the autosave error',
+    [report.publishNotice, report.departedNotice].every(text =>
+      text.includes('Published to trails/custom/test.json') && text.includes('Autosave failed')));
+  check('publishing does not replace another open trail’s version', report.untouched);
+  check('later edits reopen over the published snapshot after switching trails', JSON.stringify(report.reopened) === '[120,true]');
+  check('overwriting an official trail from a changed draft warns about a fresh leaderboard',
+    report.rideImpact[0] && report.rideImpact[1].includes('new leaderboard'));
+  check('restoring the published ride and changing only weather clears the warning on a bonus trail',
+    !report.sceneryImpact[0] && report.sceneryImpact[1].includes('stay the same'));
+}
+
 // The nisse: one per trail, placed with the Apple tool.
 // ---------------------------------------------------------------------------
 {
@@ -193,6 +213,9 @@ const reported = (report, label) => {
   check('L locks the selection', report.keyLocked);
   check('/ opens the Objects filter', report.filterKey);
   check('a new prop stays locked through undo and redo', report.placedLock === true);
+  check('bulk locks distinguish identical props in the list and on canvas',
+    JSON.stringify(report.duplicates) === '[[true,true],[false,false],[true,true]]');
+  check('a replacement prop does not inherit a removed duplicate’s lock', report.replacementLocked === false);
   check('undo frees a lock and selects again, redo locks again, and undo shows what was hidden',
     JSON.stringify(report.lockUndo) === '["false",true,true,true,"false"]', `(${JSON.stringify(report.lockUndo)})`);
   check('⌘\' hides the grid and its snapping, and again shows both',
@@ -296,7 +319,8 @@ const reported = (report, label) => {
   check('clearing a mixed Radius changes nothing', json(report.radiiCleared) === json([20, 30]), `(${json(report.radiiCleared)})`);
   check('Spin sets every selected spike', json(report.spins) === json([-0.5, -0.5]), `(${json(report.spins)})`);
   check('X flips the whole group, then unflips it', json(report.keyFlip) === json([true, true, false]) && json(report.keyUnflip) === json([false, false, false]), `(${json(report.keyFlip)}, ${json(report.keyUnflip)})`);
-  check('] gives the whole group one type', report.cycled === 1, `(${report.cycled})`);
+  check('] changes the group to the type after the ladder', report.cycled.every(type => type === 'wheelbarrow') &&
+    report.cycled.length === 3, `(${report.cycled})`);
   check('a plain click in the Objects tab selects one thing', json(report.listPlain) === json(['spike0']), `(${json(report.listPlain)})`);
   check('Cmd-click in the Objects tab adds to the selection', json(report.listAdded) === json(['spike0', 'spike1']), `(${json(report.listAdded)})`);
   check('Ctrl-click in the Objects tab takes a thing out again', json(report.listRemoved) === json(['spike1']), `(${json(report.listRemoved)})`);
@@ -400,6 +424,7 @@ const reported = (report, label) => {
 // ---------------------------------------------------------------------------
 {
   const report = await boot('warned');
+  check('selecting the affected prop keeps the existing validation list', report.sameWarning);
   check('a prop warning is clickable', report.clickable === true);
   check('clicking it selects the prop', report.selection?.kind === 'prop' && report.selection?.index === 0, `(${JSON.stringify(report.selection)})`);
   check('and centres the view on it', report.centredX === 600, `(${report.centredX})`);

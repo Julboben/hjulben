@@ -1,4 +1,5 @@
 // Button flashes and the toast over the canvas.
+import { validateTrail } from "../trail-schema.js";
 import { $ } from "./dom.js";
 import { showValidation } from "./menu.js";
 import { editor } from "./state.js";
@@ -23,18 +24,19 @@ export function flash(button, text) {
 }
 
 /**
- * Refuse an action, naming what has to be fixed.
+ * Check the exact trail the action will use, including a temporary playtest start.
  *
  * The message pops up over the canvas and is repeated on the button itself,
  * because a refusal that is only recorded at the bottom of a long sidebar reads
- * as the editor silently doing nothing. It returns false, so the caller can
- * decide not to continue.
+ * as the editor silently doing nothing.
  */
-export function refuse(action, errors) {
+export function validFor(action, trail = editor.trail) {
+  const errors = validateTrail(trail).filter((message) => message.type === "error");
+  if (!errors.length) return true;
   const reasons = errors.map((message) => message.text);
-  const first = reasons[0] || "the trail does not validate";
+  const first = reasons[0];
   const extra = reasons.length > 1 ? ` (+${reasons.length - 1} more)` : "";
-  const text = `Fix ${reasons.length || "the"} validation error${reasons.length === 1 ? "" : "s"} before ${action}: ${first}${extra}`;
+  const text = `Fix ${reasons.length} validation error${reasons.length === 1 ? "" : "s"} before ${action}: ${first}${extra}`;
   showStatus("error", text);
   flash(
     $("playtest-button"),
@@ -59,6 +61,18 @@ export function refuseEdit() {
 }
 
 let toastTimer = null;
+let publishNotice = "";
+
+export function showPublished(message, warning) {
+  publishNotice = warning ? `${message} ${warning}` : message;
+  showStatus(warning ? "warning" : "info", publishNotice);
+}
+
+// A database write can fail after the publish notice is already on screen.
+export function showAutosaveError(message) {
+  const prefix = publishNotice && statusShowing(publishNotice) ? `${publishNotice} ` : "";
+  showStatus("error", prefix + message);
+}
 
 /** How long an info toast stays up, in milliseconds. */
 export const NOTICE_TIME = 3500;

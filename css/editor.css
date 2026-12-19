@@ -385,6 +385,8 @@ html[data-sandbox] body::after {
 .confirm-dialog { width: min(480px, calc(100vw - 32px)); }
 .confirm-text { margin: 0 0 12px; color: var(--color-text-soft); font-size: var(--text-sm); line-height: 1.6; }
 .confirm-text code { color: var(--color-text); font: inherit; font-weight: var(--weight-heavy); }
+.publish-impact { padding: 7px 8px; border-left: 3px solid var(--color-green); background: var(--color-surface); color: var(--color-green); }
+.publish-impact.changed { border-color: var(--color-warning); background: var(--color-warning-surface); color: var(--color-warning-text); }
 .confirm-actions { grid-template-columns: 1fr 1fr; }
 /* The update prompt's Later only shows when reloading would lose edits. */
 .confirm-actions:has(> [hidden]) { grid-template-columns: 1fr; }

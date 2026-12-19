@@ -89,7 +89,7 @@ const byId = new Map();
 const byClass = new Map(); // class name -> elements, for querySelector('.name')
 const contexts = new Map();
 
-/** Parses ids and data-tool values out of the editor markup. */
+/** Parses ids, select options and data-tool values out of the editor markup. */
 export function buildDom(html) {
   byId.clear();
   byClass.clear();
@@ -105,6 +105,15 @@ export function buildDom(html) {
     const attributes = match[2];
     const id = /id="([^"]+)"/.exec(attributes)?.[1] || '';
     const element = new Element(name, id);
+    if (name === 'select') {
+      const contents = html.slice(match.index + match[0].length, html.indexOf('</select>', match.index));
+      for (const [, value, label] of contents.matchAll(/<option\b[^>]*\bvalue="([^"]*)"[^>]*>([^<]*)<\/option>/g)) {
+        const option = new Element('option');
+        option.value = value;
+        option.textContent = label.trim();
+        element.options.push(option);
+      }
+    }
     const tool = /data-tool="([^"]+)"/.exec(attributes)?.[1];
     // A tool button is found by querySelectorAll('[data-tool]'), and holds
     // the icon the editor sets.

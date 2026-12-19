@@ -131,7 +131,9 @@ export function readAutosave(id) {
  * is for the page being hidden or closed (see draft-store.js).
  */
 export function writeAutosave(id, trail, base, urgent = false) {
-  return write(AUTOSAVE_PREFIX + id, { at: Date.now(), trail, base }, { urgent });
+  // An edit made during publishing can be autosaved in the same tick as the save.
+  const at = Math.max(Date.now(), savedAt(id) + 1);
+  return write(AUTOSAVE_PREFIX + id, { at, trail, base }, { urgent });
 }
 
 export function clearAutosave(id) {

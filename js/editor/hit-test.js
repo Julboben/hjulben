@@ -12,7 +12,7 @@ import { terrainGeometry } from "../terrain.js";
 import { normalizeWater, waterBodies, waterColumns } from "../water.js";
 import { inWaterfall, waterfalls } from "../waterfall.js";
 import { DOT_REACH, EDGE_REACH, HIT_REACH, editor, waters } from "./state.js";
-import { isBlockLocked, isHitLocked, isLocked } from "./locks.js";
+import { isBlockLocked, lockedItems } from "./locks.js";
 import { waterHandle } from "./water.js";
 import { insideGroup } from "./groups.js";
 import { NISSE_GROUND_LIFT } from "../nisse.js";
@@ -43,7 +43,8 @@ import { NISSE_GROUND_LIFT } from "../nisse.js";
  * that adds a point to an edge.
  */
 export function hitTest(point, { wholeBoundary = false, preferEdges = false } = {}) {
-  const hits = collectHits(point, wholeBoundary, preferEdges);
+  const isLocked = lockedItems();
+  const hits = collectHits(point, isLocked, wholeBoundary, preferEdges);
   // A lower rank wins outright; within a rank the nearer one, then the first.
   let best = null;
   for (const hit of hits)
@@ -63,13 +64,12 @@ export function hitTest(point, { wholeBoundary = false, preferEdges = false } = 
   // Bodies: a spike's own disc, then the topmost solid block under the cursor.
   for (let index = editor.trail.spikes.length - 1; index >= 0; index--) {
     const spike = editor.trail.spikes[index];
-    if (isLocked("spike", index)) continue;
-    if (Math.hypot(point.x - spike.x, point.y - spike.y) <= spike.radius)
+    if (Math.hypot(point.x - spike.x, point.y - spike.y) <= spike.radius && !isLocked("spike", index))
       return { kind: "spike", index };
   }
   const selectedBody = preferEdges ? null : selectedBodyAt(point);
   if (selectedBody) return selectedBody;
-  const water = openWaterAt(point) ?? fallingWaterAt(point);
+  const water = openWaterAt(point, isLocked) ?? fallingWaterAt(point, isLocked);
   if (water !== null) return { kind: "water", index: water };
   for (const blockIndex of frontToBack()) {
     if (pointInRegion(blocks()[blockIndex], point.x, point.y))
@@ -83,7 +83,7 @@ export function hitTest(point, { wholeBoundary = false, preferEdges = false } = 
  * clicking there cycles through them: by priority, then nearest first.
  */
 export function hitStack(point) {
-  return collectHits(point, false)
+  return collectHits(point, lockedItems(), false)
     .filter((hit) => hit.rank < 2)
     .sort((a, b) => a.rank - b.rank || a.distance - b.distance)
     .map((hit) => hit.selection);
@@ -117,16 +117,17 @@ export function outlineOpen(blockIndex) {
 }
 
 /** Everything grabbable near a point, with its distance and priority rank. */
-function collectHits(point, wholeBoundary, preferEdges = false) {
+function collectHits(point, isLocked, wholeBoundary, preferEdges = false) {
   syncTerrain();
   const threshold = HIT_REACH / editor.zoom;
   const dotReach = DOT_REACH / editor.zoom;
   const edgeReach = EDGE_REACH / editor.zoom;
   const hits = [];
   const consider = (value, x, y, rank, reach = threshold) => {
-    if (isHitLocked(value)) return;
     const distance = Math.hypot(point.x - x, point.y - y);
-    if (distance <= reach) hits.push({ selection: value, distance, rank });
+    // Blocks are checked once below, before visiting any of their nodes.
+    if (distance <= reach && (value.blockIndex !== undefined || !isLocked(value.kind, value.index)))
+      hits.push({ selection: value, distance, rank });
   };
 
   for (const [blockIndex, block] of blocks().entries()) {
@@ -211,7 +212,7 @@ function collectHits(point, wholeBoundary, preferEdges = false) {
  * The topmost water body with open water under a point, or null. Terrain
  * inside a body stays the terrain's, so a click there picks the block.
  */
-function openWaterAt(point) {
+function openWaterAt(point, isLocked) {
   const compiled = terrainGeometry(editor.trail);
   for (let index = waters().length - 1; index >= 0; index--) {
     if (isLocked("water", index)) continue;
@@ -228,7 +229,7 @@ function openWaterAt(point) {
 }
 
 /** The topmost water body whose waterfall is under a point, or null. */
-function fallingWaterAt(point) {
+function fallingWaterAt(point, isLocked) {
   const bodies = waterBodies(editor.trail);
   const falls = waterfalls(terrainGeometry(editor.trail), bodies);
   for (let index = bodies.length - 1; index >= 0; index--)

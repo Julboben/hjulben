@@ -1125,7 +1125,7 @@
                 <button id="versions-save-draft" data-icon-before="save">SAVE CURRENT AS DRAFT</button>
             </div>
         </dialog>
-        <dialog class="shortcuts confirm-dialog" id="publish-confirm" aria-labelledby="publish-confirm-title">
+        <dialog class="shortcuts confirm-dialog" id="publish-confirm" aria-labelledby="publish-confirm-title" aria-describedby="publish-impact">
             <div class="shortcuts-head">
                 <strong id="publish-confirm-title">OVERWRITE <span id="publish-kind">OFFICIAL</span> TRAIL?</strong>
             </div>
@@ -1134,6 +1134,7 @@
                 Official and bonus trails ship to every player, and the editor cannot
                 bring the old file back (git can).
             </p>
+            <p class="confirm-text publish-impact" id="publish-impact"></p>
             <p class="confirm-text">
                 To keep working without touching the file, use Save draft, or
                 Duplicate to make your own copy.

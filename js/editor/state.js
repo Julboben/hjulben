@@ -73,6 +73,15 @@ export function waters() {
   return editor.trail.water;
 }
 
+/** The nisse selects and locks like an apple, but there can only be one. */
+export const OBJECT_LISTS = () => ({
+  apple: editor.trail.apples,
+  prop: editor.trail.props,
+  spike: editor.trail.spikes,
+  water: waters(),
+  nisse: editor.trail.nisse ? [editor.trail.nisse] : [],
+});
+
 /**
  * The spacing of the grid that dragged things snap to: the drawn grid's, or 0
  * while it is hidden, since snapping to lines that can't be seen would only

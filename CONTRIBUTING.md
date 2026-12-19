@@ -60,6 +60,10 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── physics.js      # Reusable bike-constraint physics helpers
 │   ├── physics-debug.js # Opt-in physics tracing and console export
 │   ├── editor/         # Trail editor modules (main.js is the entry, state.js the shared state)
+│   │   ├── input.js        # Canvas gestures and their modifiers; shortcuts.js handles commands
+│   │   ├── inspector.js    # Selection fields and validation; trail-fields.js handles trail settings
+│   │   ├── history.js      # editTrail for one undoable change, snapshots for multi-step gestures
+│   │   └── render.js       # Canvas drawing; overlays.js draws highlights, frames and guides
 │   ├── trail-schema.js # Trail defaults, normalization, and validation
 │   ├── audio.js        # Procedural Web Audio effects
 │   ├── music.js        # Procedural chiptune music, a mood per world and a tune per trail

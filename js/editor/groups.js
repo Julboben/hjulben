@@ -9,7 +9,7 @@
 // can be taken out of it, leaving the rest grouped.
 import { normalizeGroupName } from "../terrain-geometry.js";
 import { blocks } from "./blocks.js";
-import { pushHistory } from "./history.js";
+import { editTrail } from "./history.js";
 import { makeSelection, selectionItems } from "./selection.js";
 import { editor } from "./state.js";
 import { refuseEdit, showStatus } from "./status.js";
@@ -172,11 +172,12 @@ export const canRemoveFromGroup = () => partMembers().length > 0;
 export function groupSelection() {
   const items = groupable();
   if (!items.length || selectedGroup() || refuseEdit()) return false;
-  pushHistory();
   const name = freshGroupName();
-  for (const item of items) setGroup(item, name);
-  editor.openGroup = null;
-  editor.selection = makeSelection(items);
+  editTrail(() => {
+    for (const item of items) setGroup(item, name);
+    editor.openGroup = null;
+    editor.selection = makeSelection(items);
+  });
   showStatus("info", `Grouped as ${name}. Double-click a part to select it on its own.`);
   return true;
 }
@@ -185,9 +186,10 @@ export function groupSelection() {
 export function ungroupSelection() {
   const names = [...selectedGroups()].filter(([, whole]) => whole).map(([name]) => name);
   if (!names.length || refuseEdit()) return false;
-  pushHistory();
-  for (const name of names) for (const item of groupItems(name)) setGroup(item, null);
-  editor.openGroup = null;
+  editTrail(() => {
+    for (const name of names) for (const item of groupItems(name)) setGroup(item, null);
+    editor.openGroup = null;
+  });
   return true;
 }
 
@@ -195,11 +197,12 @@ export function ungroupSelection() {
 export function removeFromGroup() {
   const items = partMembers();
   if (!items.length || refuseEdit()) return false;
-  pushHistory();
   const names = new Set(items.map(groupOf));
-  for (const item of items) setGroup(item, null);
-  editor.openGroup = null;
-  editor.selection = makeSelection(items);
+  editTrail(() => {
+    for (const item of items) setGroup(item, null);
+    editor.openGroup = null;
+    editor.selection = makeSelection(items);
+  });
   showStatus("info", `Taken out of ${[...names].join(" and ")}.`);
   return true;
 }
@@ -214,8 +217,9 @@ export function renameSelectedGroup(text) {
     showStatus("warning", `There is already a group called ${to}.`);
     return false;
   }
-  pushHistory();
-  for (const item of groupItems(from)) setGroup(item, to);
+  editTrail(() => {
+    for (const item of groupItems(from)) setGroup(item, to);
+  });
   return true;
 }
 

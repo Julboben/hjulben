@@ -1,9 +1,10 @@
 // Loading, saving, drafts and the trail picker.
 import { store } from "../local-store.js";
+import { trailHash } from "../trail-hash.js";
 import {
+  cloneTrail,
   createBlankTrail,
   normalizeTrail,
-  validateTrail,
 } from "../trail-schema.js";
 import {
   browserTrailSaved,
@@ -34,13 +35,15 @@ import {
   savedAt,
   savedName,
   updateVersionChip,
+  writeAutosave,
 } from "./drafts.js";
 import { pushHistory, snapshot } from "./history.js";
+import { captureTrail } from "./trail-snapshot.js";
 import { flagsSnapshot, moveLocks } from "./locks.js";
 import { syncInspector } from "./inspector.js";
 import { render } from "./render.js";
 import { editor } from "./state.js";
-import { flash, refuse, refuseReadOnly, showStatus } from "./status.js";
+import { flash, refuseReadOnly, showAutosaveError, showPublished, showStatus, validFor } from "./status.js";
 import { NAVIGATION_TOOLS, setTool } from "./tools.js";
 import { focusOnStart } from "./view.js";
 import { stopEditingPreview } from "./preview.js";
@@ -120,7 +123,7 @@ export function loadTrailData(index) {
     if (JSON.stringify(restored, null, 2) === editor.version.base) return trail;
     editor.version.restoredAt = autosave.at;
     editor.history.push({
-      trail: JSON.stringify(trail),
+      trail: captureTrail(trail),
       selection: null,
       flags: flagsSnapshot(),
       label: "restored your unsaved changes",
@@ -224,7 +227,7 @@ function openVersion(kind, at, data) {
         : `reverted to the ${savedName(currentEntry()).toLowerCase()}`,
     ),
   );
-  editor.trail = normalizeTrail(JSON.parse(JSON.stringify(data)));
+  editor.trail = normalizeTrail(cloneTrail(data));
   setVersion(kind, at, editor.trail);
   editor.selection = null;
   syncInspector();
@@ -276,7 +279,7 @@ export function renderVersions() {
   const json = JSON.stringify(editor.trail, null, 2);
   const matches = (data) => {
     try {
-      return JSON.stringify(normalizeTrail(JSON.parse(JSON.stringify(data))), null, 2) === json;
+      return JSON.stringify(normalizeTrail(cloneTrail(data)), null, 2) === json;
     } catch (_) {
       return false;
     }
@@ -438,6 +441,8 @@ function saveStatusText(entry) {
 export function selectEntry(index) {
   // Keep unsaved edits to the trail being left; they come back when it is reopened.
   autosaveNow();
+  const pending = publishing.get(currentEntry());
+  if (pending) pending.departed = editor.trail;
   stopEditingPreview();
   editor.trailIndex = index;
   editor.history = [];
@@ -455,10 +460,16 @@ export function selectEntry(index) {
   announceVersion();
 }
 
-function confirmOverwrite(entry) {
+function confirmOverwrite(entry, submitted) {
   const dialog = /** @type {HTMLDialogElement} */ ($("publish-confirm"));
   $("publish-kind").textContent = entry.source.toUpperCase();
   $("publish-file").textContent = `trails/${entry.file}`;
+  const changed = trailHash(submitted) !== entry.hash;
+  const impact = $("publish-impact");
+  impact.classList.toggle("changed", changed);
+  impact.textContent = changed
+    ? "This starts a new leaderboard. Existing ghosts and best times won’t carry over."
+    : "The leaderboard, ghosts and best times stay the same.";
   dialog.returnValue = "";
   return new Promise((resolve) => {
     dialog.addEventListener("close", () => resolve(dialog.returnValue === "overwrite"), {
@@ -513,28 +524,39 @@ function notePublished(ids) {
   return first;
 }
 
+// A file rename can change the id while the request is in flight, but not the entry.
+const publishing = new Map();
+
 export async function saveTrail() {
   const entry = currentEntry();
   if (!canSave(entry)) return;
+  if (publishing.has(entry)) {
+    showStatus("info", "Already publishing this trail.");
+    return;
+  }
   if (editor.version && !editor.version.unpublished) {
     showStatus("info", "Nothing to publish: the trail matches the published version.");
     return;
   }
-  const errors = validateTrail(editor.trail).filter(
-    (message) => message.type === "error",
-  );
-  if (errors.length && !refuse("publishing", errors)) return;
-  if (isShipped(entry) && !(await confirmOverwrite(entry))) return;
+  if (!validFor("publishing")) return;
+  const submitted = cloneTrail(editor.trail);
+  const pending = { departed: null };
+  publishing.set(entry, pending);
   try {
+    if (isShipped(entry) && !(await confirmOverwrite(entry, submitted))) return;
     const firstId = entry.id;
-    const saved = await persist(entry, editor.trail);
+    const saved = await persist(entry, submitted);
     markSaved(entry.id);
     if (entry.source === "custom") {
       reportEditorFeat("publish");
       if (notePublished([firstId, entry.id])) reportEditorFeat("new-trail");
     }
-    setVersion("saved", null, editor.trail);
-    autosaveNow();
+    // Only the submitted snapshot was published. A later edit (even an undo
+    // back to the previous base) must survive switching trails and reloading.
+    if (currentEntry() === entry) {
+      setVersion("saved", null, submitted);
+      updateVersionChip(JSON.stringify(editor.trail, null, 2));
+    }
     buildPicker();
     updateTrailControls();
     const published =
@@ -546,12 +568,20 @@ export async function saveTrail() {
     // The file was written, but the dev server could not rebuild the catalog
     // (another trail file may be broken), so the game may not list it yet.
     const warning = saved?.warning;
-    if (warning) {
-      delete saved.warning;
-      showStatus("warning", `${published} ${warning}`);
-    } else showStatus("info", published);
+    if (warning) delete saved.warning;
+    showPublished(published, warning);
+    if (currentEntry() === entry) autosaveNow();
+    else if (pending.departed) {
+      const base = JSON.stringify(submitted, null, 2);
+      if (JSON.stringify(pending.departed, null, 2) === base) clearAutosave(entry.id);
+      else if (!writeAutosave(entry.id, pending.departed, hashText(base))) {
+        showAutosaveError("Could not autosave later edits to the previous trail.");
+      }
+    }
   } catch (error) {
     showStatus("error", `Could not publish: ${error.message}`);
+  } finally {
+    publishing.delete(entry);
   }
 }
 
@@ -583,6 +613,10 @@ function confirmDelete(entry) {
 
 export async function deleteTrail() {
   const entry = currentEntry();
+  if (publishing.has(entry)) {
+    showStatus("info", "Wait for publishing to finish before deleting this trail.");
+    return;
+  }
   if (!canDelete(entry) || !(await confirmDelete(entry))) return;
   try {
     if (entry.storage === "browser") {

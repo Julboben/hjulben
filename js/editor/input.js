@@ -1,4 +1,4 @@
-// Pointer, gesture and keyboard handling on the canvas.
+// Pointer gestures and their keyboard modifiers on the canvas.
 import {
   addAt,
   blocks,
@@ -9,10 +9,8 @@ import {
   updateShapePoints,
 } from "./blocks.js";
 import { isCurvedEdge } from "../terrain-geometry.js";
-import { updatePromptOpen } from "../update-prompt.js";
-import { typingInField } from "./clipboard.js";
-import { $, canvas } from "./dom.js";
-import { pushHistory, redo, restore, snapshot, undo, updateHistoryButtons } from "./history.js";
+import { canvas } from "./dom.js";
+import { editTrail, pushHistory, restore, snapshot, updateHistoryButtons } from "./history.js";
 import { hitStack, hitTest, sameHit } from "./hit-test.js";
 import {
   endScale,
@@ -23,60 +21,42 @@ import {
   updateScale,
 } from "./scale.js";
 import {
-  ROTATE_STEP,
   endRotate,
   rotateHandleAt,
-  rotateSelection,
   rotating,
   startRotate,
   updateRotate,
 } from "./rotate.js";
 import {
   flushInspector,
-  lockSelection,
   selectedPosition,
   syncInspector,
   updateSelectedPosition,
 } from "./inspector.js";
-import { closePlaytest, openPlaytest, playtestOpen } from "./playtest.js";
-import { openQuickPick } from "./quick-pick.js";
 import { render, renderView, startY } from "./render.js";
 import {
   blockNodes,
-  cyclePropType,
-  deleteSelection,
   duplicateTarget,
   finishMarquee,
   inGroup,
   itemFromHit,
   itemPosition,
   makeSelection,
-  nudgeSelection,
   sameItem,
-  selectAll,
   selectionItems,
-  toggleFlip,
 } from "./selection.js";
 import { lockDirection, snapToAngleAndGrid } from "./snap.js";
-import { setSnapping, snapLines, snapMove, snappingOn } from "./magnet.js";
-import { mirrorSelection, orderSelection } from "./arrange.js";
-import { toggleMinimap } from "./minimap.js";
+import { snapLines, snapMove, snappingOn } from "./magnet.js";
 import {
   enterGroup,
   groupOf,
-  groupSelection,
   insideGroup,
-  leaveGroup,
   selectionForHit,
-  removeFromGroup,
-  ungroupSelection,
   withWholeGroups,
 } from "./groups.js";
 import { clampZoom, editor, snapGridSpacing } from "./state.js";
-import { NOTICE_TIME, refuseEdit, refuseReadOnly, showStatus, statusShowing } from "./status.js";
-import { closeToolMenu, toolMenuOpen } from "./toolbar.js";
-import { PLACING_TOOLS, TOOL_KEYS, setTool, toolSettings } from "./tools.js";
-import { commandHeld, shortcutKey } from "./keys.js";
+import { refuseEdit, showStatus } from "./status.js";
+import { PLACING_TOOLS, toolSettings } from "./tools.js";
 import { groupLabel, isGroupHidden, isGroupLocked, toolGroup } from "./locks.js";
 import { commitWater } from "./water.js";
 import {
@@ -85,19 +65,8 @@ import {
   editingPreview,
   endPreviewDrag,
   movePreviewDrag,
-  stopEditingPreview,
 } from "./preview.js";
-import { canSave, saveDraft, saveTrail } from "./trails.js";
-import {
-  clampCamera,
-  pointerWorld,
-  toggleGameArt,
-  toggleGrid,
-  toggleSidePanels,
-  updateZoom,
-  zoomAtCenter,
-} from "./view.js";
-import { goToStart, zoomToActualSize, zoomToFit, zoomToSelection } from "./zoom-menu.js";
+import { clampCamera, pointerWorld, updateZoom } from "./view.js";
 
 let dragging = false;
 
@@ -151,10 +120,6 @@ function movePinch() {
   updateZoom();
 }
 
-// The trail as it was when a drag began. It becomes an undo step only once the
-// drag actually moves something, so a plain click never leaves an empty one.
-let dragSnapshot = null;
-
 let dragOrigin = null;
 
 let lastDragPointer = null;
@@ -162,9 +127,9 @@ let lastDragPointer = null;
 let dragFree = false;
 
 // A drag of something that can be copied, so Alt can switch it between moving
-// the original and moving a copy at any point in the drag: the trail before
-// the drag, what was grabbed and where, what the original drag moves, and
-// whether a copy is following the mouse now. Null for drags that can't be.
+// the original and moving a copy at any point in the drag: what was grabbed
+// and where, what the original drag moves, and whether a copy is following
+// the mouse now. Null for drags that can't be.
 let dragCopyable = null;
 
 let pendingKind = null;
@@ -179,54 +144,6 @@ const DRAG_SLOP = 3;
 // Where a press that may become a drag or scale began, until it has moved
 // further than DRAG_SLOP.
 let pressClient = null;
-
-// An Escape this soon after the one before is part of a run of presses.
-const ESCAPE_RUN = 500;
-let lastEscape = -Infinity;
-// When Escape last asked to leave the editor, and what it asked.
-let leaveAsked = -Infinity;
-const LEAVE_QUESTION = "Press Esc again to leave the editor.";
-
-/** Back out one step: a tool's menu, an unfinished shape, then the group, then the selection, then the tool. */
-function backOut() {
-  if (toolMenuOpen()) {
-    closeToolMenu();
-    return true;
-  }
-  if (cancelPendingShape()) return true;
-  if (editor.tool !== "select") setTool("select");
-  else if (leaveGroup()) syncInspector();
-  else if (editor.selection) {
-    editor.selection = null;
-    syncInspector();
-  } else return false;
-  render();
-  return true;
-}
-
-/**
- * Escape backs out one step. With nothing left to back out of it asks, and
- * another press while the question shows leaves the editor; the trail is
- * autosaved, so leaving loses nothing but the undo history. A press in a run
- * of them never asks, so pressing Escape a few times to deselect stays here.
- * Once another message has taken the question's place, it asks again.
- */
-function escape() {
-  const now = performance.now();
-  const inRun = now - lastEscape < ESCAPE_RUN;
-  lastEscape = now;
-  if (backOut()) {
-    leaveAsked = -Infinity;
-    return;
-  }
-  if (now - leaveAsked < NOTICE_TIME && statusShowing(LEAVE_QUESTION)) {
-    /** @type {HTMLAnchorElement} */ (document.querySelector(".back-game")).click();
-    return;
-  }
-  if (inRun) return;
-  leaveAsked = now;
-  showStatus("info", LEAVE_QUESTION);
-}
 
 /** Has the pointer moved far enough from the press to start dragging? */
 function pastSlop(event) {
@@ -274,7 +191,12 @@ let altPress = null;
 let dragStart = null;
 
 function rememberDragStart(state) {
-  dragStart = { state, history: editor.history.slice(), future: editor.future.slice() };
+  dragStart = {
+    state,
+    history: editor.history.slice(),
+    future: editor.future.slice(),
+    trimmed: editor.historyTrimmed,
+  };
 }
 
 /**
@@ -282,12 +204,14 @@ function rememberDragStart(state) {
  * and the drag leaves no undo step. The button is still held, but nothing
  * follows the mouse until the next press.
  */
-function cancelDrag() {
-  if (!dragStart || !dragging || editor.pendingShape) return false;
+export function cancelDrag() {
+  if (!dragging || editor.pendingShape) return false;
   const start = dragStart;
   resetPointerState();
+  if (!start) return true;
   editor.history = start.history;
   editor.future = start.future;
+  editor.historyTrimmed = start.trimmed;
   restore(start.state);
   updateHistoryButtons();
   return true;
@@ -410,10 +334,6 @@ function startDragOrigin(pointer) {
  * to the grid, and anything else to moving across, up and down, or at 45°.
  */
 function dragSelectionTo(pointer, shift) {
-  if (dragSnapshot) {
-    pushHistory(dragSnapshot);
-    dragSnapshot = null;
-  }
   // The selection moves by as much as the pointer has, so grabbing a block
   // away from its centre does not make it jump.
   const point = pointerWorld(pointer);
@@ -482,16 +402,16 @@ function setDragCopying(copying, shift) {
   const copyable = dragCopyable;
   if (!copyable || copyable.copying === copying || !dragging || scaling() || rotating())
     return;
-  restore(copyable.before, { live: true });
+  // A modifier alone must not make a copy or an undo step on a plain click.
+  if (!lastDragPointer) return;
+  restore(dragStart.state, { live: true });
   editor.selection = copyable.original;
   const copy = copying && duplicateTarget(copyable.hit);
   // Nothing to copy after all: the original goes on following the mouse.
   if (copy) editor.selection = copy;
   copyable.copying = Boolean(copy);
   dragOrigin = startDragOrigin(copyable.point);
-  // Not moved yet: the drag waits for the first move, which records the undo step.
-  if (lastDragPointer) dragSelectionTo(lastDragPointer, shift);
-  else render();
+  dragSelectionTo(lastDragPointer, shift);
 }
 
 // Pressing or releasing Shift or Cmd/Ctrl mid-drag changes the snapping
@@ -538,7 +458,6 @@ function resetPointerState() {
   dragging = false;
   panning = false;
   pointerStart = null;
-  dragSnapshot = null;
   dragOrigin = null;
   lastDragPointer = null;
   dragFree = false;
@@ -596,7 +515,7 @@ export const endPointer = () => {
   if (editor.marquee) {
     finishMarquee();
     resetPointerState();
-    syncInspector();
+    syncInspector({ selectionOnly: true });
     render();
     return;
   }
@@ -604,14 +523,14 @@ export const endPointer = () => {
     // Alt-click without a drag keeps its old meaning: select the whole ring.
     editor.selection = hitTest(altPress.point, { wholeBoundary: true });
     resetPointerState();
-    syncInspector();
+    syncInspector({ selectionOnly: true });
     render();
     return;
   }
   if (cycleNext && !lastDragPointer) {
     editor.selection = cycleNext;
     resetPointerState();
-    syncInspector();
+    syncInspector({ selectionOnly: true });
     render();
     return;
   }
@@ -629,20 +548,6 @@ export function cancelPendingShape() {
   resetPointerState();
   render();
   return true;
-}
-
-const shortcuts = /** @type {HTMLDialogElement} */ ($("shortcuts"));
-
-/**
- * Whether the canvas shortcuts should answer a key. Besides the canvas itself,
- * that is after a click on one of the editor's buttons, such as a tool or a
- * group's lock, which keeps focus and would otherwise swallow V, C and the
- * rest. Text fields, selects and open dialogs and menus keep their keys.
- */
-function shortcutsReach() {
-  const active = document.activeElement;
-  if (!active || active === canvas || active === document.body) return true;
-  return active.tagName === "BUTTON" && !active.closest("dialog, [role=menu]");
 }
 
 export function bindInput() {
@@ -767,21 +672,18 @@ export function bindInput() {
       addAt(point);
       return;
     }
-    if (rotateHandleAt(point) && startRotate(point, snapshot())) {
-      rememberDragStart(snapshot());
-      pressClient = { clientX: event.clientX, clientY: event.clientY };
-      dragging = true;
-      canvas.style.cursor = "grabbing";
-      canvas.setPointerCapture(event.pointerId);
-      return;
-    }
-    const scaleHandle = scaleHandleAt(point);
-    if (scaleHandle && startScale(scaleHandle, point, snapshot())) {
-      rememberDragStart(snapshot());
-      pressClient = { clientX: event.clientX, clientY: event.clientY };
-      dragging = true;
-      canvas.setPointerCapture(event.pointerId);
-      return;
+    const rotateHandle = rotateHandleAt(point);
+    const scaleHandle = !rotateHandle && scaleHandleAt(point);
+    if (rotateHandle || scaleHandle) {
+      const before = snapshot();
+      if (rotateHandle ? startRotate(point, before) : startScale(scaleHandle, point, before)) {
+        rememberDragStart(before);
+        pressClient = { clientX: event.clientX, clientY: event.clientY };
+        dragging = true;
+        if (rotateHandle) canvas.style.cursor = "grabbing";
+        canvas.setPointerCapture(event.pointerId);
+        return;
+      }
     }
     // Alt-press: a drag duplicates what's under the cursor; a plain click
     // (decided on release) still selects the whole ring.
@@ -811,7 +713,7 @@ export function bindInput() {
       };
       if (!event.shiftKey) editor.selection = null;
       canvas.setPointerCapture(event.pointerId);
-      syncInspector();
+      syncInspector({ selectionOnly: true });
       render();
       return;
     }
@@ -830,7 +732,7 @@ export function bindInput() {
           items.filter((item) => !group.some((member) => sameItem(member, item))),
         );
       else editor.selection = makeSelection([...items, ...group]);
-      syncInspector();
+      syncInspector({ selectionOnly: true });
       render();
       return;
     }
@@ -854,8 +756,6 @@ export function bindInput() {
       canvas.setPointerCapture(event.pointerId);
     } else if (editor.selection) {
       pressClient = { clientX: event.clientX, clientY: event.clientY };
-      dragSnapshot = snapshot();
-      rememberDragStart(dragSnapshot);
       dragOrigin = startDragOrigin(point);
       dragging = true;
       // What is really being dragged: the selection, which may be the next
@@ -865,7 +765,6 @@ export function bindInput() {
       // Start, finish and curve handles can't be duplicated, so Alt leaves their drag alone.
       if (draggedItem && draggedItem.type !== "start" && draggedItem.type !== "finish")
         dragCopyable = {
-          before: dragSnapshot,
           hit: dragged,
           point,
           original: editor.selection,
@@ -873,7 +772,7 @@ export function bindInput() {
         };
       canvas.setPointerCapture(event.pointerId);
     }
-    syncInspector();
+    syncInspector({ selectionOnly: true });
     render();
   });
 
@@ -964,10 +863,10 @@ export function bindInput() {
       const original = pressed && inGroup(pressed) ? editor.selection : press.hit;
       const copy = duplicateTarget(press.hit);
       if (!copy) return;
-      dragCopyable = { before, hit: press.hit, point: press.point, original, copying: true };
+      dragCopyable = { hit: press.hit, point: press.point, original, copying: true };
       rememberDragStart(before);
       editor.selection = copy;
-      dragSnapshot = before;
+      pushHistory(before);
       dragOrigin = startDragOrigin(press.point);
       dragging = true;
       lastDragPointer = { clientX: event.clientX, clientY: event.clientY };
@@ -997,6 +896,12 @@ export function bindInput() {
           : "default";
     }
     if (!dragging || !editor.selection || !pastSlop(event)) return;
+    // A click selects without ever serializing the trail for undo.
+    if (!dragStart) {
+      const before = snapshot();
+      rememberDragStart(before);
+      pushHistory(before);
+    }
     lastDragPointer = { clientX: event.clientX, clientY: event.clientY };
     dragFree = event.metaKey || event.ctrlKey;
     // Alt went down or up while the window didn't have the key events (or
@@ -1038,17 +943,14 @@ export function bindInput() {
     // A double-click on a group goes into it, selecting the part clicked.
     if (hit && groupOf(hit) && !insideGroup(groupOf(hit))) {
       enterGroup(hit);
-      syncInspector();
+      syncInspector({ selectionOnly: true });
       render();
       return;
     }
     // A double-click on an edge adds a point to it, keeping the edge's shape.
     if (hit?.kind === "blockEdge") {
       if (refuseEdit()) return;
-      pushHistory();
-      insertBlockNode(hit.boundaryIndex, hit.index, hit.t, hit.blockIndex);
-      syncInspector();
-      render();
+      editTrail(() => insertBlockNode(hit.boundaryIndex, hit.index, hit.t, hit.blockIndex));
     }
   });
 
@@ -1092,239 +994,8 @@ export function bindInput() {
     renderView();
   });
 
-  // The shortcuts list names only the modifier this machine uses: ⌘ on an
-  // Apple device, as written in the markup, and Ctrl everywhere else. Some
-  // browsers report an empty platform, so the user agent is asked as well.
-  const nav = /** @type {any} */ (globalThis.navigator);
-  const device = [nav?.userAgentData?.platform, nav?.platform, nav?.userAgent].join(" ");
-  if (!/Mac|iPhone|iPad/.test(device))
-    for (const key of document.querySelectorAll("kbd[data-mod]")) key.textContent = "Ctrl";
-  $("show-shortcuts").addEventListener("click", () => shortcuts.showModal());
-  $("open-quick-pick").addEventListener("click", openQuickPick);
-
-  // Clicking the backdrop closes the list too.
-  shortcuts.addEventListener("click", (event) => {
-    if (event.target === shortcuts) shortcuts.close();
-  });
-
-  shortcuts.addEventListener("close", () => canvas.focus({ preventScroll: true }));
-
   // A key can change what a press would grab: a modifier, or Escape or
   // undo changing the selection under a pointer that hasn't moved.
   for (const type of ["keydown", "keyup"])
     window.addEventListener(type, (event) => updateOutlineHover(event));
-
-  window.addEventListener("keydown", (event) => {
-    // The reload for a new release comes first; the trail is kept for it.
-    if (updatePromptOpen()) return;
-    const key = shortcutKey(event);
-    const command = commandHeld(event);
-    if (event.key === "Escape" && cancelDrag()) {
-      event.preventDefault();
-      return;
-    }
-    // Cmd/Ctrl+P opens the quick pick in place of printing, which the editor has no use for.
-    if (command && key === "p" && !event.shiftKey && !event.altKey) {
-      event.preventDefault();
-      if (!playtestOpen() && !document.querySelector("dialog[open]")) {
-        /** @type {HTMLElement} */ (document.activeElement)?.blur?.();
-        openQuickPick();
-      }
-      return;
-    }
-    if (shortcuts.open) return;
-    if (event.key === "?" && !typingInField() && !playtestOpen()) {
-      event.preventDefault();
-      shortcuts.showModal();
-      return;
-    }
-    if (playtestOpen()) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        closePlaytest();
-      }
-      return;
-    }
-    if (event.key === "Escape" && editingPreview() && !typingInField()) {
-      event.preventDefault();
-      stopEditingPreview();
-      return;
-    }
-    if (command && event.key === "Enter") {
-      // Blurring commits a field that is still being typed in through its change handler.
-      event.preventDefault();
-      /** @type {HTMLElement} */ (document.activeElement)?.blur?.();
-      if (!event.shiftKey) openPlaytest();
-      else {
-        // Shift spawns the bike where the mouse is.
-        const pointer = editor.pointerClient;
-        const bounds = canvas.getBoundingClientRect();
-        if (
-          pointer &&
-          pointer.clientX >= bounds.left &&
-          pointer.clientX <= bounds.right &&
-          pointer.clientY >= bounds.top &&
-          pointer.clientY <= bounds.bottom
-        )
-          openPlaytest(pointerWorld(pointer));
-        else showStatus("warning", "Point at the trail to choose where the bike starts.");
-      }
-      return;
-    }
-    // Undo and redo in a text field belong to the field.
-    if (command && key === "z" && !typingInField()) {
-      event.preventDefault();
-      event.shiftKey ? redo() : undo();
-      return;
-    }
-    if (command && key === "s") {
-      event.preventDefault();
-      /** @type {HTMLElement} */ (document.activeElement)?.blur?.();
-      if (!event.shiftKey) saveDraft();
-      else if (canSave()) saveTrail();
-      else refuseReadOnly();
-      return;
-    }
-    if (command && key === "y" && !typingInField()) {
-      event.preventDefault();
-      redo();
-      return;
-    }
-    if (command && (key === "a" || key === "d") && !typingInField()) {
-      event.preventDefault();
-      if (key === "a") selectAll();
-      else if (editor.selection) {
-        editor.selection = null;
-        syncInspector();
-        render();
-      }
-      return;
-    }
-
-    // As in Figma, ⌘\ hides both side panels for room to draw, and brings them back.
-    if (command && key === "\\") {
-      event.preventDefault();
-      toggleSidePanels();
-      return;
-    }
-
-    // ⌘', as in Photoshop and Illustrator, shows or hides the grid.
-    if (command && key === "'") {
-      event.preventDefault();
-      toggleGrid();
-      showStatus("info", editor.grid ? "Grid shown" : "Grid hidden: things snap only to each other");
-      return;
-    }
-
-    if (command && key === "g" && shortcutsReach()) {
-      event.preventDefault();
-      if (event.shiftKey ? ungroupSelection() || removeFromGroup() : groupSelection()) {
-        syncInspector();
-        render();
-      }
-      return;
-    }
-    // Shift turns the brackets into braces on most layouts.
-    if (command && event.shiftKey && "[]{}".includes(key) && shortcutsReach()) {
-      event.preventDefault();
-      orderSelection(key === "]" || key === "}");
-      return;
-    }
-    if (
-      (event.key === "Delete" || event.key === "Backspace") &&
-      shortcutsReach()
-    ) {
-      event.preventDefault();
-      deleteSelection();
-      return;
-    }
-    if (event.code === "Space" && document.activeElement === canvas) {
-      event.preventDefault();
-      editor.spaceHeld = true;
-    }
-    // Option, or AltGr, is how many layouts type characters such as [, so it
-    // may be held for a character but not for a key such as an arrow.
-    if (!shortcutsReach() || command || (event.altKey && key.length !== 1)) return;
-    if (event.key === "Escape") {
-      // A held key repeats, which would answer the question it just asked.
-      if (!event.repeat) escape();
-      return;
-    }
-    if (TOOL_KEYS[key] && !event.shiftKey) {
-      setTool(TOOL_KEYS[key]);
-      render();
-      return;
-    }
-    // Like search on many sites: / goes straight to the Objects filter.
-    if (event.key === "/") {
-      event.preventDefault();
-      $("objects-filter").focus();
-      $("objects-filter").select();
-      return;
-    }
-    if (event.key.startsWith("Arrow")) {
-      event.preventDefault();
-      nudgeSelection(event.key, event.shiftKey);
-      return;
-    }
-    if (event.key === "[" || event.key === "]") {
-      cyclePropType(event.key === "]" ? 1 : -1);
-      return;
-    }
-    // X flips a selection with blocks in it, Shift+X upside down; props alone
-    // flip where they stand.
-    if (key === "x") {
-      if (!mirrorSelection(!event.shiftKey) && !event.shiftKey) toggleFlip();
-      return;
-    }
-    if (key === "y") {
-      toggleGameArt();
-      return;
-    }
-    if (key === "l") {
-      lockSelection();
-      return;
-    }
-    if (key === "m") {
-      toggleMinimap();
-      return;
-    }
-    if (key === "n") {
-      const snapping = setSnapping(!snappingOn());
-      showStatus("info", snapping ? "Snapping on" : "Snapping off: N turns it back on");
-      return;
-    }
-    if (key === "r") {
-      rotateSelection(event.shiftKey ? -ROTATE_STEP : ROTATE_STEP);
-      return;
-    }
-    if (event.key === "=" || event.key === "+") {
-      zoomAtCenter(1.2);
-      return;
-    }
-    if (event.key === "-") {
-      zoomAtCenter(1 / 1.2);
-      return;
-    }
-    if (event.key === "0") {
-      zoomToActualSize();
-      return;
-    }
-    // By the key's place, as Shift+2 types a different character on each
-    // layout, while the digit row is in the same place on all of them.
-    if (event.shiftKey && event.code === "Digit2") {
-      zoomToSelection();
-      return;
-    }
-    if (event.key === "Home") {
-      // Shift fits the whole trail in the view; plain Home goes back to the start.
-      if (event.shiftKey) zoomToFit();
-      else goToStart();
-      return;
-    }
-  });
-
-  window.addEventListener("keyup", (event) => {
-    if (event.code === "Space") editor.spaceHeld = false;
-  });
 }

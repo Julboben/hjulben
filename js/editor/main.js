@@ -8,9 +8,8 @@ import {
   cloneTrail,
   createBlankTrail,
   normalizeTrail,
-  validateTrail,
 } from "../trail-schema.js";
-import { devServerWritable, reportEditorFeat, terrainMaterials, trailEntries } from "../trails.js";
+import { devServerWritable, reportEditorFeat, terrainMaterials } from "../trails.js";
 import { DISCORD_LINK_LENGTH, MAX_JSON_BYTES, trailShareUrl } from "../trail-link.js";
 import { autosaveFailing, autosaveNow, bindAutosave } from "./autosave.js";
 import { bindClipboard } from "./clipboard.js";
@@ -18,14 +17,16 @@ import { $, canvas, wrap } from "./dom.js";
 import { openDraftStore, whenWritten } from "./draft-store.js";
 import { bindHistoryButtons, pushHistory, snapshot, updateHistoryButtons } from "./history.js";
 import { bindInput } from "./input.js";
-import { bindInspector, rememberedAuthor, renameTrail, syncInspector } from "./inspector.js";
+import { bindInspector, syncInspector } from "./inspector.js";
+import { bindShortcuts } from "./shortcuts.js";
+import { bindTrailFields, rememberedAuthor, renameTrail } from "./trail-fields.js";
 import { bindMenu } from "./menu.js";
 import { bindObjects } from "./objects.js";
 import { pickerSelect } from "./picker.js";
 import { bindPlaytest, playtestOpen } from "./playtest.js";
 import { GAME_ART_KEY, render } from "./render.js";
 import { editor } from "./state.js";
-import { refuse, refuseEdit, showStatus } from "./status.js";
+import { refuseEdit, showStatus, validFor } from "./status.js";
 import { materialThumbnail, propThumbnail } from "./thumbnails.js";
 import { segmentSelects } from "./segmented.js";
 import { editingPreview, resetPreview, startEditingPreview, stopEditingPreview } from "./preview.js";
@@ -53,7 +54,6 @@ import {
   toggleGrid,
   updateGameArtButton,
   updateGridButton,
-  updateZoom,
   zoomAtCenter,
 } from "./view.js";
 import { bindZoomMenu } from "./zoom-menu.js";
@@ -172,8 +172,10 @@ $("zoom-in").addEventListener("click", () => zoomAtCenter(1.2));
 $("zoom-out").addEventListener("click", () => zoomAtCenter(1 / 1.2));
 
 bindInput();
+bindShortcuts();
 bindMinimap();
 
+bindTrailFields();
 bindInspector();
 
 bindMenu();
@@ -218,10 +220,7 @@ document.addEventListener("change", (event) => {
 $("save-draft").addEventListener("click", saveDraft);
 
 $("export-json").addEventListener("click", () => {
-  const errors = validateTrail(editor.trail).filter(
-    (message) => message.type === "error",
-  );
-  if (errors.length && !refuse("exporting", errors)) return;
+  if (!validFor("exporting")) return;
   download(
     `${editor.trail.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`,
     JSON.stringify(editor.trail, null, 2) + "\n",
@@ -231,10 +230,7 @@ $("export-json").addEventListener("click", () => {
 
 // The whole trail rides in the link's hash, so sharing needs no server.
 $("share-trail").addEventListener("click", async () => {
-  const errors = validateTrail(editor.trail).filter(
-    (message) => message.type === "error",
-  );
-  if (errors.length && !refuse("sharing", errors)) return;
+  if (!validFor("sharing")) return;
   // The game stops unpacking a link past MAX_JSON_BYTES, so a bigger trail
   // would make a link that can't be opened.
   const bytes = new TextEncoder().encode(JSON.stringify(editor.trail)).length;

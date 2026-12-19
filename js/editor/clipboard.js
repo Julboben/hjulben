@@ -14,14 +14,13 @@ import { syncInspector } from "./inspector.js";
 import { playtestOpen } from "./playtest.js";
 import { groundY, render, restingY, syncTerrain } from "./render.js";
 import {
-  OBJECT_LISTS,
   blockNodes,
   deleteItems,
   itemPosition,
   makeSelection,
   selectionItems,
 } from "./selection.js";
-import { editor } from "./state.js";
+import { editor, OBJECT_LISTS } from "./state.js";
 import { refuseEdit, showStatus } from "./status.js";
 import { setTool } from "./tools.js";
 import { pointerWorld, viewportSize } from "./view.js";

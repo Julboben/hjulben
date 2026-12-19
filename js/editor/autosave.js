@@ -6,11 +6,11 @@ import { onStoreFailure } from "./draft-store.js";
 import { clearAutosave, writeAutosave } from "./drafts.js";
 import { detailsWaiting, flushInspector } from "./inspector.js";
 import { editor } from "./state.js";
-import { showStatus } from "./status.js";
+import { showAutosaveError, showStatus } from "./status.js";
 
 const AUTOSAVE_DELAY = 1000;
 let timer = null;
-// What the autosave slot holds (trail id and JSON), so an unchanged trail is
+// What the autosave slot holds (open version and JSON), so an unchanged trail is
 // not written again; null once the slot is empty or the last write failed.
 let written = null;
 // The last write failed, so the edits exist only in this tab until one works.
@@ -29,26 +29,24 @@ export function autosaveNow(urgent = false) {
   timer = null;
   const entry = trailEntries[editor.trailIndex];
   if (!entry || !editor.trail || !editor.version) return;
-  // A drag still held waits: letting go brings the inspector up to date and
+  // A live edit waits: its change event brings the inspector up to date and
   // schedules another autosave. Only the page going stops it from waiting.
   if (!urgent && detailsWaiting()) return;
   flushInspector();
   const json = latest.trail === editor.trail ? latest.json : JSON.stringify(editor.trail, null, 2);
-  // A write as the page goes always runs: an earlier one with the same text
-  // may still be compressing, and is lost if the page goes first.
-  if (!urgent && written?.id === entry.id && written.json === json) return;
   if (json === editor.version.base) {
     clearAutosave(entry.id);
     written = null;
     failing = false;
     return;
   }
-  if (writeAutosave(entry.id, editor.trail, editor.version.baseHash, urgent)) {
-    written = { id: entry.id, json };
-    failing = false;
-    return;
-  }
-  autosaveFailed();
+  // A write as the page goes always runs: an earlier one with the same text
+  // may still be compressing, and is lost if the page goes first.
+  if (!urgent && written?.version === editor.version && written.json === json) return;
+  // The store can report failure immediately if it couldn't open the database.
+  written = { version: editor.version, json };
+  failing = false;
+  if (!writeAutosave(entry.id, editor.trail, editor.version.baseHash, urgent)) autosaveFailed();
 }
 
 function autosaveFailed() {
@@ -56,8 +54,7 @@ function autosaveFailed() {
   // Said every time it fails, not just the first: storage that fills up
   // later would otherwise lose edits in silence.
   failing = true;
-  showStatus(
-    "error",
+  showAutosaveError(
     "Autosave failed: browser storage is full or blocked. Save a draft or export to keep your changes.",
   );
 }

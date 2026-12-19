@@ -4,12 +4,9 @@ Open the visual editor from **Trail Editor** on the game's dashboard, or go stra
 
 ## Layout
 
-The left column has two tabs:
-
-- **Tools**: tools grouped into Navigate, Terrain, Objects, and Course. Picking a tool shows its settings (for example block material, spike radius and spin, or prop type) before anything is placed. New objects use those settings, which are remembered between sessions. `V` or `Escape` selects, and `H` pans.
-- **Trail**: trail name, finish and fall positions, and weather.
-
-The inspector on the right edits the current selection, and is hidden until something is selected.
+- **Objects** on the left lists the trail's blocks and objects. Press `/` to filter by name. Click a row to find it on the canvas.
+- The **toolbar** on the canvas shows settings for the tool you pick. New objects use those settings, which are remembered between sessions. `V` or `Escape` selects, and `H` pans. `Cmd`/`Ctrl` + `P` opens **Quick pick** to search tools, props, materials and actions.
+- The **inspector** on the right edits the selection. With nothing selected it shows the trail's settings, including the name, finish, fall position and weather.
 
 ## Terrain
 
@@ -33,13 +30,17 @@ The inspector on the right edits the current selection, and is hidden until some
 - Box-select picks up whole blocks along with points and objects. `Shift`-click adds or removes one (for example a prop inside a selected block), `Cmd`/`Ctrl` + `A` selects everything, and `Cmd`/`Ctrl` + `D` or `Esc` selects nothing.
 - Clicking again where points and objects overlap selects the next one there.
 - Copy, cut and paste (`Cmd`/`Ctrl` + `C`, `X`, `V`) work for blocks, apples, props, spikes and water. The copy goes to the system clipboard, so it can be pasted into another trail or tab; it lands under the cursor, or in the middle of the view.
-- Undo and redo, which restore the selection too.
+- Group blocks and props with `Cmd`/`Ctrl` + `G`. Double-click to work on one member, then `Esc` to select the whole group again. `Cmd`/`Ctrl` + `Shift` + `G` ungroups or removes the selected member.
+- Drag the round handle to rotate a selection, holding `Shift` for 15° steps. `R` and `Shift` + `R` turn it one step in either direction.
+- Lock the selection with `L` to avoid moving it by mistake. In **Objects**, lock or hide individual items or whole groups. Hiding something lets you work behind it and doesn't hide it in the game.
+- Undo and redo restore the selection, locks and visibility too. Open **Undo history** beside the buttons to jump several steps at once.
 
 ## Navigating
 
 - Trackpad: two-finger scrolling pans, and pinching zooms around the pointer.
 - Mouse: the wheel pans, `Ctrl`/`Cmd` + wheel zooms, and the middle button or `Space`-drag pans.
 - Zoom runs from 10% up to 600%, with a finer snap grid when zoomed in.
+- Click or drag on the minimap to move around the trail. `M` hides or shows it.
 
 ## Time of day and weather
 
@@ -47,7 +48,7 @@ Set the time of day by the hour, with Morning, Noon, Evening and Night help poin
 
 ## Testing
 
-Playtest in place with `Cmd`/`Ctrl` + `Enter`; add `Shift` to start the bike where the mouse is, without moving the trail's start. The trail is validated as you edit: the **⋯** menu lists what it finds and shows a badge when there are errors or warnings.
+Playtest in place with `Cmd`/`Ctrl` + `Enter`; add `Shift` to start the bike where the mouse is, without moving the trail's start. The trail is validated as you edit: the **⋯** menu lists what it finds and shows a badge when there are errors or warnings. Click a message about a specific item to select it and see the issue in the inspector.
 
 ## Drafts and autosave
 
@@ -67,7 +68,9 @@ Drafts and autosaves are kept compressed in the browser's IndexedDB, so even ver
 
 Official trails live in `trails/official/`, bonus trails in `trails/bonus/`, and locally authored trails in `trails/custom/`. Whether a trail is official, bonus or custom comes from its folder, not from anything inside the file.
 
-Best times, leaderboards and ghosts are keyed by a hash of what decides a run: terrain, start, finish, apples, spikes and water. Changing any of those starts them fresh, online and local, while renaming a trail or changing its props, weather or time of day keeps them.
+Publish saves the trail as it was when you started publishing. If you keep editing while it saves, those later changes are autosaved but not published.
+
+Before overwriting an official or bonus file, the confirmation tells you whether the leaderboard, ghosts and best times will carry over. It compares the ride with the published trail, not the last draft. Changes to the shape or material of a front block, the start, finish, apples, spikes or water geometry start fresh records. Renaming a trail or changing its props, back walls, weather or time of day keeps them.
 
 ## Import, export and sharing
 

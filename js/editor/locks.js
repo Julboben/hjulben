@@ -8,8 +8,9 @@
 // the next. An item is known by its block's id, or else by its content, which
 // can't change while it is locked or hidden.
 import { store } from "../local-store.js";
+import { canonical } from "../trail-hash.js";
 import { isBackWall } from "../trail-schema.js";
-import { editor, waters } from "./state.js";
+import { editor, OBJECT_LISTS } from "./state.js";
 import { currentEntry } from "./trails.js";
 
 /** The groups the Objects panel lists, in the order it lists them. */
@@ -94,14 +95,6 @@ export function moveLocks(from, to) {
 
 // ---- What an object is -----------------------------------------------------
 
-const LISTS = () => ({
-  apple: editor.trail.apples,
-  nisse: editor.trail.nisse ? [editor.trail.nisse] : [],
-  prop: editor.trail.props,
-  spike: editor.trail.spikes,
-  water: waters(),
-});
-
 /** The group a block, apple, prop, spike or water body belongs to. */
 export function groupOf(type, object) {
   if (type === "block") return isBackWall(object) ? "back" : "terrain";
@@ -109,110 +102,60 @@ export function groupOf(type, object) {
   return { water: "water", spike: "spikes", apple: "apples", nisse: "apples" }[type] || null;
 }
 
-/**
- * JSON with sorted keys, so the same content always reads the same. A field
- * set to undefined is left out, as JSON leaves it out: undo brings a trail
- * back normalized, with undefined optional fields a new prop never had.
- */
-function canonical(value) {
-  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
-  if (value && typeof value === "object")
-    return `{${Object.keys(value)
-      .filter((key) => value[key] !== undefined)
-      .sort()
-      .map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`)
-      .join(",")}}`;
-  return JSON.stringify(value);
+/** Number identical items in list order, counting each just once in bulk operations. */
+function itemKeys(type, list) {
+  const counts = new Map();
+  return list.map((object) => {
+    if (type === "block") return `block:${object.id}`;
+    const content = canonical(object);
+    const copy = counts.get(content) ?? 0;
+    counts.set(content, copy + 1);
+    return `${type}:${content}#${copy}`;
+  });
 }
 
-/**
- * What an item lock is stored under. Two identical props are told apart by
- * how many identical ones come before them in the list.
- */
-function itemKey(type, index) {
-  if (type === "block") {
-    const block = editor.trail.terrainBlocks?.[index];
-    return block ? `block:${block.id}` : null;
-  }
-  const list = LISTS()[type];
-  if (!list?.[index]) return null;
-  const content = canonical(list[index]);
-  let copy = 0;
-  for (let other = 0; other < index; other++)
-    if (canonical(list[other]) === content) copy++;
-  return `${type}:${content}#${copy}`;
-}
-
-function objectAt(type, index) {
-  if (type === "block") return editor.trail.terrainBlocks?.[index] || null;
-  return LISTS()[type]?.[index] || null;
-}
+const allLists = () => ({ block: editor.trail.terrainBlocks || [], ...OBJECT_LISTS() });
 
 // ---- Asking ----------------------------------------------------------------
 
 export const isGroupLocked = (key) => current().lock.groups.has(key);
 export const isGroupHidden = (key) => current().hide.groups.has(key);
 
-/**
- * Is this one item flagged on its own, apart from its group? This runs for
- * every object on every hover and redraw, so the full key, which counts
- * lookalikes, is only worked out when the content alone already matches.
- */
-function itemFlagged(kind, type, index) {
-  const keys = current()[kind].items;
-  if (!keys.size) return false;
-  if (type === "block") {
-    const block = editor.trail.terrainBlocks?.[index];
-    return Boolean(block) && keys.has(`block:${block.id}`);
-  }
-  const object = LISTS()[type]?.[index];
-  if (!object) return false;
-  const prefix = `${type}:${canonical(object)}#`;
-  for (const key of keys) if (key.startsWith(prefix)) return keys.has(itemKey(type, index));
-  return false;
+function blockFlagged(index, { groups, items }) {
+  const block = editor.trail.terrainBlocks?.[index];
+  return Boolean(block) && (groups.has(groupOf("block", block)) || items.has(`block:${block.id}`));
 }
 
-export const isItemLocked = (type, index) => itemFlagged("lock", type, index);
-export const isItemHidden = (type, index) => itemFlagged("hide", type, index);
-
-/** Isn't drawn in the editor: its group is hidden, or it is. */
-export function isHidden(type, index) {
-  const object = objectAt(type, index);
-  if (!object) return false;
-  return isGroupHidden(groupOf(type, object)) || isItemHidden(type, index);
-}
-
-/** Can't be picked or changed: it is locked or hidden, on its own or by its group. */
-export function isLocked(type, index) {
-  const object = objectAt(type, index);
-  if (!object) return false;
-  const group = groupOf(type, object);
-  return (
-    isGroupLocked(group) ||
-    isGroupHidden(group) ||
-    isItemLocked(type, index) ||
-    isItemHidden(type, index)
-  );
-}
-
-export const isBlockLocked = (blockIndex) => isLocked("block", blockIndex);
+export const isBlockHidden = (index) => blockFlagged(index, current().hide);
+export const isBlockLocked = (index) => isBlockHidden(index) || blockFlagged(index, current().lock);
 
 /**
- * Is a selection item ({ type, index }, or a block point) locked? The start
- * and finish never are, so there is always something to select.
+ * A lookup lasts for one draw, hit test or selection. Number lookalikes once
+ * per list, never across edits: a move can change their order or content.
  */
-export function isSelectionItemLocked(item) {
-  if (item.type === "point") return isBlockLocked(item.blockIndex);
-  if (item.type === "start" || item.type === "finish") return false;
-  return isLocked(item.type, item.index);
+function lookup(hide, lock) {
+  const lists = OBJECT_LISTS();
+  const keys = new Map();
+  return (type, index) => {
+    if (type === "block") return lock ? isBlockLocked(index) : isBlockHidden(index);
+    const list = lists[type];
+    const object = list?.[index];
+    if (!object) return false;
+    const group = groupOf(type, object);
+    if (hide.groups.has(group) || lock?.groups.has(group)) return true;
+    if (!hide.items.size && !lock?.items.size) return false;
+    if (!keys.has(type)) keys.set(type, itemKeys(type, list));
+    const key = keys.get(type)[index];
+    return hide.items.has(key) || Boolean(lock?.items.has(key));
+  };
 }
 
-/** Is a hit locked: anything on a block by its block, objects by themselves. */
-export function isHitLocked(hit) {
-  if (!hit) return false;
-  if (Number.isInteger(hit.blockIndex)) return isBlockLocked(hit.blockIndex);
-  if (LISTS()[hit.kind]) return isLocked(hit.kind, hit.index);
-  return false;
+export const hiddenItems = () => lookup(current().hide);
+
+/** Hidden items can't be picked or changed either. */
+export function lockedItems() {
+  const { hide, lock } = current();
+  return lookup(hide, lock);
 }
 
 /** Is anything locked at all, in any group or on this trail? */
@@ -256,27 +199,32 @@ function setGroupFlag(kind, key, on) {
   const { groups, items } = current()[kind];
   if (on) groups.add(key);
   else groups.delete(key);
-  const all = [["block", editor.trail.terrainBlocks || []], ...Object.entries(LISTS())];
-  for (const [type, list] of all)
-    list.forEach((object, index) => {
-      if (groupOf(type, object) === key) items.delete(itemKey(type, index));
-    });
+  if (items.size) {
+    for (const [type, list] of Object.entries(allLists()))
+      itemKeys(type, list).forEach((item, index) => {
+        if (groupOf(type, list[index]) === key) items.delete(item);
+      });
+  }
   save(kind);
 }
 
-function setItemFlag(kind, type, index, on) {
-  const key = itemKey(type, index);
-  if (!key) return;
+function setItemFlags(kind, targets, on) {
+  const lists = allLists();
   const keys = current()[kind].items;
-  if (on) keys.add(key);
-  else keys.delete(key);
-  pruneItemFlags();
+  for (const [type, items] of Map.groupBy(targets, (item) => item.type)) {
+    const byIndex = itemKeys(type, lists[type]);
+    for (const { index } of items) {
+      if (on) keys.add(byIndex[index]);
+      else keys.delete(byIndex[index]);
+    }
+  }
+  save(kind);
 }
 
 export const setGroupLocked = (key, locked) => setGroupFlag("lock", key, locked);
 export const setGroupHidden = (key, hidden) => setGroupFlag("hide", key, hidden);
-export const setItemLocked = (type, index, locked) => setItemFlag("lock", type, index, locked);
-export const setItemHidden = (type, index, hidden) => setItemFlag("hide", type, index, hidden);
+export const setItemsLocked = (items, locked) => setItemFlags("lock", items, locked);
+export const setItemsHidden = (items, hidden) => setItemFlags("hide", items, hidden);
 
 /**
  * Flag every group on this trail, or with `on` false, let go of every group
@@ -298,24 +246,31 @@ export const allLocked = () => LOCK_GROUPS.every(({ key }) => isGroupLocked(key)
 export const allHidden = () => LOCK_GROUPS.every(({ key }) => isGroupHidden(key));
 
 /**
- * Forget item locks and hides that match nothing on the trail any more, such
+ * Fill the Objects list and forget flags that match nothing on the trail, such
  * as after another version of it is opened, so a lookalike added later isn't
  * locked by surprise. Saves what is left.
  */
-export function pruneItemFlags() {
-  current();
-  if (flags.id === null) return;
+export function syncItemFlags(entries) {
+  const { lock, hide } = current();
+  const byType = new Map();
   const present = new Set();
-  const all = [
-    ["block", editor.trail.terrainBlocks || []],
-    ...Object.entries(LISTS()),
-  ];
-  for (const [type, list] of all)
-    list.forEach((_, index) => present.add(itemKey(type, index)));
+  if (lock.items.size || hide.items.size) {
+    for (const [type, list] of Object.entries(allLists()))
+      byType.set(type, itemKeys(type, list));
+  }
+  for (const entry of entries) {
+    const key = byType.get(entry.type)?.[entry.index];
+    if (key) present.add(key);
+    entry.locked = lock.items.has(key);
+    entry.hidden = hide.items.has(key);
+    entry.blocked = entry.locked || entry.hidden || lock.groups.has(entry.group) || hide.groups.has(entry.group);
+  }
+  if (flags.id === null) return;
   for (const kind of ["lock", "hide"]) {
     const keys = flags[kind].items;
+    const size = keys.size;
     for (const key of keys) if (!present.has(key)) keys.delete(key);
-    write(PREFIXES[kind].items + flags.id, keys);
+    if (keys.size !== size) write(PREFIXES[kind].items + flags.id, keys);
   }
 }
 

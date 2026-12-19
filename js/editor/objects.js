@@ -24,16 +24,14 @@ import {
   groupOf,
   isGroupHidden,
   isGroupLocked,
-  isItemHidden,
-  isItemLocked,
-  isLocked,
-  pruneItemFlags,
+  lockedItems,
+  syncItemFlags,
   setAllHidden,
   setAllLocked,
   setGroupHidden,
   setGroupLocked,
-  setItemHidden,
-  setItemLocked,
+  setItemsHidden,
+  setItemsLocked,
 } from "./locks.js";
 import { pushHistory } from "./history.js";
 import { syncInspector } from "./inspector.js";
@@ -122,10 +120,8 @@ export function objectName(type, index) {
  */
 function entries() {
   const list = names();
+  syncItemFlags(list);
   for (const entry of list) {
-    entry.locked = isItemLocked(entry.type, entry.index);
-    entry.hidden = isItemHidden(entry.type, entry.index);
-    entry.blocked = isLocked(entry.type, entry.index);
     const object = entry.type === "block" ? blocks()[entry.index] : entry.type === "prop" ? editor.trail.props[entry.index] : null;
     entry.named = object?.group || null;
   }
@@ -185,7 +181,7 @@ function select(items) {
   fromList(() => {
     editor.selection = makeSelection(items);
     setTool("select");
-    syncInspector();
+    syncInspector({ selectionOnly: true });
   });
   render();
 }
@@ -257,7 +253,7 @@ function revealNew(list, selected) {
 }
 
 function changed() {
-  syncInspector();
+  syncInspector({ selectionOnly: true });
   render();
 }
 
@@ -326,8 +322,11 @@ function namedGroup(name, list, selected) {
     if (open) expanded.delete(key);
     else expanded.add(key);
     editor.openGroup = null;
-    if (!blocked) select(groupItems(name).filter((member) => !isLocked(member.type, member.index)));
-    else renderObjects();
+    if (blocked) renderObjects();
+    else {
+      const isLocked = lockedItems();
+      select(groupItems(name).filter((member) => !isLocked(member.type, member.index)));
+    }
   });
   head.append(
     toggle,
@@ -336,7 +335,7 @@ function namedGroup(name, list, selected) {
       hideState,
       name,
       () => {
-        for (const entry of members) setItemHidden(entry.type, entry.index, hideState !== true);
+        setItemsHidden(members, hideState !== true);
         changed();
       },
       inherited("hide"),
@@ -346,7 +345,7 @@ function namedGroup(name, list, selected) {
       lockState,
       name,
       () => {
-        for (const entry of members) setItemLocked(entry.type, entry.index, lockState !== true);
+        setItemsLocked(members, lockState !== true);
         changed();
       },
       inherited("lock"),
@@ -433,7 +432,6 @@ export function renderObjects() {
   ]);
   if (signature === shown) return;
   shown = signature;
-  pruneItemFlags();
   // The rows are about to be replaced, and the new ones only learn of the
   // pointer when it next moves, so an outline would be left behind.
   if (editor.listHover) {
@@ -523,7 +521,7 @@ export function renderObjects() {
             groupHidden || entry.hidden,
             entry.name,
             () => {
-              setItemHidden(entry.type, entry.index, !entry.hidden);
+              setItemsHidden([entry], !entry.hidden);
               changed();
             },
             groupHidden,
@@ -533,7 +531,7 @@ export function renderObjects() {
             groupLocked || entry.locked,
             entry.name,
             () => {
-              setItemLocked(entry.type, entry.index, !entry.locked);
+              setItemsLocked([entry], !entry.locked);
               changed();
             },
             groupLocked,
