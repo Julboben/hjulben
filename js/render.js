@@ -103,8 +103,10 @@ const liveLighting = { current: null };
  */
 export function createRenderer(canvas, { still = false } = {}) {
   const ctx = canvas.getContext("2d");
-  const { pixelRect, pixelPath, drawPixelText } = createDrawingTools(ctx);
+  const tools = createDrawingTools(ctx);
+  const { pixelRect, pixelPath, drawPixelText } = tools;
   const gameArt = createGameArt(ctx);
+  const mainLayer = { art: gameArt, tools };
   const terrainRenderer = still ? createTerrainRenderer({ still }) : liveTerrain;
   const backWallRenderer = still ? createTerrainRenderer({ backWalls: true, still }) : liveBackWalls;
   const lighting = createLighting(liveLighting, { still });
@@ -500,10 +502,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       propScene.weather,
     );
     drawProps("front", full, glowMask.art, area);
-    if (hair) hair.draw(glowMask.tools.pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look));
-    glowMask.art.drawBike(bikeDrawing(ride, look, flipVisual, state));
-    for (const part of ride.wreck.parts) glowMask.art.drawBikePart(part, look);
-    if (ride.ragdoll) glowMask.art.drawRagdoll(drawnRagdoll(ride), look, riderWet, riderGlimmer());
+    drawRider(glowMask, ride, look, state);
     const context = glowLayer.context;
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.globalCompositeOperation = "destination-out";
@@ -634,10 +633,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (!drawProps("front", full, xrayMask.art, area)) return;
 
     xrayRider = placeLayer(xrayRider, box);
-    if (hair)
-      hair.draw(xrayRider.tools.pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look));
-    xrayRider.art.drawBike(bikeDrawing(ride, look, flipVisual, state));
-    if (ride.ragdoll) xrayRider.art.drawRagdoll(drawnRagdoll(ride), look, riderWet, riderGlimmer());
+    drawRider(xrayRider, ride, look, state);
 
     const context = xrayRider.context;
     context.setTransform(1, 0, 0, 1, 0, 0);
@@ -934,9 +930,22 @@ export function createRenderer(canvas, { still = false } = {}) {
     };
   }
 
-  function drawBike(ride, look, flip, state) {
+  function drawRider(layer, ride, look, state, debug = false) {
+    const { art, tools } = layer;
+    if (hair) hair.draw(tools.pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look));
     const geometry = bikeGeometry(ride);
-    const { mx, my } = geometry;
+    if (layer === mainLayer) drawBikeShadow(ride, geometry);
+    art.drawBike(bikeDrawing(ride, look, flipVisual, state, geometry));
+    // Loose parts block light but aren't part of the rider's silhouette.
+    if (layer !== xrayRider) {
+      for (const part of ride.wreck.parts) art.drawBikePart(part, look);
+    }
+    if (debug) drawPhysicsOverlay(ride.vehicle, ride);
+    if (ride.ragdoll) art.drawRagdoll(drawnRagdoll(ride), look, riderWet, riderGlimmer());
+    return geometry;
+  }
+
+  function drawBikeShadow(ride, { mx, my }) {
     const ground = terrainAt(ride.trail, mx, my);
     if (ground.solid) {
       const light = frameSun;
@@ -969,8 +978,6 @@ export function createRenderer(canvas, { still = false } = {}) {
         2,
       );
     }
-    gameArt.drawBike(bikeDrawing(ride, look, flip, state, geometry));
-    return geometry;
   }
 
   /** The rider and the bike, as rounded parts, for the water a fall pours onto them. */
@@ -1482,11 +1489,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     drawGhost(ghost, ghostLook ?? look, ghostDt, ghostOpacity);
     drawFalls(falls, "end", effects.water.offset);
     hair = updateHair(hair, ride, look, ride.status === "won" ? 0 : animationDt);
-    if (hair) hair.draw(pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look));
-    const geometry = drawBike(ride, look, flipVisual, ride.ragdoll ? "ragdoll" : state);
-    for (const part of ride.wreck.parts) gameArt.drawBikePart(part, look);
-    if (debug) drawPhysicsOverlay(ride.vehicle, ride);
-    if (ride.ragdoll) gameArt.drawRagdoll(drawnRagdoll(ride), look, riderWet, riderGlimmer());
+    const geometry = drawRider(mainLayer, ride, look, ride.ragdoll ? "ragdoll" : state, debug);
     const area = falls.length ? riderArea(ride, geometry) : null;
     if (area && falls.some(fall => fall.left < area.right && fall.right > area.left && fall.top < area.bottom && fall.bottom > area.top))
       drawFallOnRider(ctx, falls, riderOutline(ride, geometry), propScene.time, effects.water.offset, reducedMotion ? 0 : speed);
