@@ -30,6 +30,19 @@ const FLEX_PIXEL_SECONDS = 1 / 30,
 // Both wheels off the ground this long before the rider rises off the seat,
 // so a bump that bounces the bike for a moment doesn't lift them.
 const AIR_LIFT_SECONDS = 0.12;
+// The hips trail a quick lean back, but not small balance corrections.
+const LEAN_LAG_SECONDS = 0.125, LEAN_SWAY_THRESHOLD = 0.4;
+// The suspension sits near five at rest. Another ten units uses the full
+// landing pose, with the last pixel of knee bend reserved for hard impacts.
+const SAG = 5, LANDING_TRAVEL = 10;
+// Only a deep compression should carry the hips forward on its own.
+const BRACE_SWAY = 0.5;
+// Ease the elbows through brief changes in wheel contact before pixel rounding.
+const BRACE_EASE_SECONDS = 0.1;
+// Cross the half-pixel mark by a tenth of a pixel before changing the
+// drawn bend. This leaves a gap between engaging and releasing the brace.
+const BRACE_DEADBAND = 1.2;
+const compressionAt = (drop) => clamp((drop - SAG) / LANDING_TRAVEL, 0, 1);
 
 /**
  * How far the seated rider's hips sink, in world units, rising where
@@ -38,14 +51,33 @@ const AIR_LIFT_SECONDS = 0.12;
  * riderSeatedPose snaps it, and stepRiderFlex steps it a pixel at a time.
  */
 export function riderFlex({ drop = 0, airborne = false, absorb = 0 }) {
-  const landing = clamp((drop - 5) / 10, 0, 1) * 4;
+  const landing = compressionAt(drop) * 4;
   return clamp(landing + absorb - (airborne ? 4 : 0), RIDER_FLEX[0], RIDER_FLEX[1]);
 }
 
-/** A drawn rider's rise and sink, starting at rest with the suspension at `drop`. */
-export function createRiderFlex(drop) {
+function pixelMotion(level) {
+  return { level, held: Infinity, direction: 0 };
+}
+
+// Each offset advances one art pixel per step and waits before reversing.
+function stepPixel(axis, target, dt, deadband) {
+  axis.held += dt;
+  const direction = Math.sign(target - axis.level);
+  const wait = direction === -axis.direction ? FLEX_REVERSE_SECONDS : FLEX_PIXEL_SECONDS;
+  if (Math.abs(target - axis.level) > deadband && axis.held >= wait) {
+    axis.level += direction * 2;
+    axis.direction = direction;
+    axis.held = 0;
+  }
+}
+
+/** Start at the current suspension `drop` and visual `lean` so a rewind has no trailing motion. */
+export function createRiderFlex(drop, lean = 0) {
   const level = Math.round(riderFlex({ drop }) / 2) * 2;
-  return { drop, y: 0, v: 0, time: 0, air: 0, level, held: Infinity, direction: 0 };
+  return {
+    drop, y: 0, v: 0, time: 0, air: 0, ...pixelMotion(level),
+    lean, sway: pixelMotion(0), brace: { ...pixelMotion(0), eased: 0 },
+  };
 }
 
 /** Whether the drawn rider has been in the air long enough to rise off the seat. */
@@ -53,14 +85,16 @@ export const riderFlexAirborne = (flex) => flex.air >= AIR_LIFT_SECONDS;
 
 /**
  * Steps `flex` by `dt` seconds with the suspension at `drop` and the wheels
- * `airborne`. The spring steps at the physics rate and is kicked by the
- * suspension's travel since the last call, so it moves the same at any frame
- * rate; `follow` false leaves it out, for reduced motion. `flex.level` is
- * then the hips' drawn sink, a whole number of art pixels.
+ * `airborne`. `lean` is the drawn lean the hips follow. The spring steps
+ * at the physics rate and is kicked by suspension travel since the last
+ * call. Turning `follow` off omits the spring and extra limb motion for
+ * reduced motion. `flex.level` is the hips' drawn sink, `sway.level` their
+ * forward shift and `brace.level` the elbow bend after easing and snapping.
  */
-export function stepRiderFlex(flex, { drop, airborne }, dt, follow = true) {
+export function stepRiderFlex(flex, { drop, airborne, lean = 0 }, dt, follow = true) {
   if (dt <= 0) return;
   if (follow) flex.v += ABSORB_KICK * (drop - flex.drop);
+  else flex.v = flex.y = 0;
   flex.drop = drop;
   // A long frame, such as after the tab was hidden, steps a few times at most.
   flex.time = Math.min(flex.time + dt, 6 * STEP);
@@ -69,13 +103,24 @@ export function stepRiderFlex(flex, { drop, airborne }, dt, follow = true) {
     flex.y += flex.v * STEP;
   }
   flex.air = airborne ? flex.air + dt : 0;
-  const target = riderFlex({ drop, airborne: riderFlexAirborne(flex), absorb: flex.y });
-  flex.held += dt;
-  const direction = Math.sign(target - flex.level);
-  const wait = direction === -flex.direction ? FLEX_REVERSE_SECONDS : FLEX_PIXEL_SECONDS;
-  if (Math.abs(target - flex.level) > FLEX_DEADBAND && flex.held >= wait) {
-    flex.level += direction * 2;
-    flex.direction = direction;
-    flex.held = 0;
+  const flying = riderFlexAirborne(flex);
+  // Fold the extra knee bend into the sink before snapping. The spring
+  // supplies the rebound in proportion to the travel on impact.
+  const compression = follow ? compressionAt(drop) : 0;
+  const target = riderFlex({ drop, airborne: flying, absorb: flex.y + compression * 2 });
+  stepPixel(flex, target, dt, FLEX_DEADBAND);
+  flex.lean = follow ? lean + (flex.lean - lean) * Math.exp(-dt / LEAN_LAG_SECONDS) : lean;
+  // The jersey already ends at the back of the trousers. A rearward
+  // offset would draw the leg's square cap outside the hem.
+  const forward = flex.lean - lean > LEAN_SWAY_THRESHOLD || compression > BRACE_SWAY;
+  if (follow) stepPixel(flex.sway, forward ? 2 : 0, dt, 0);
+  else flex.sway.level = 0;
+  const { brace } = flex;
+  if (follow) {
+    const bend = Math.max(flying ? 2 : 0, Math.round(compression * 3));
+    brace.eased = bend + (brace.eased - bend) * Math.exp(-dt / BRACE_EASE_SECONDS);
+    stepPixel(brace, brace.eased, dt, BRACE_DEADBAND);
+  } else {
+    brace.eased = brace.level = 0;
   }
 }

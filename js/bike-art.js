@@ -927,6 +927,7 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
     brakePressure = 0,
     airborne = false,
     flex = undefined,
+    limbs = undefined,
     lights = false,
     state = "ready",
     leanVisual = 0,
@@ -996,23 +997,34 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
         thickness,
       );
     // A rigid pixel-art piece with its top left at (x, y), moved by its centre.
-    const bodyRows = (x, y, rows, colors) => {
+    const rowOrigin = (x, y, rows) => {
       const width = Math.max(...rows.map((row) => row.length)) * 2,
         height = rows.length * 2;
       const cx = x + width / 2,
         cy = y + height / 2;
-      drawPixelRows(
-        rect,
+      return [
         cx * pc - cy * ps - width / 2,
         cx * ps + cy * pc - height / 2 + drop,
-        rows,
-        colors,
-      );
+      ];
+    };
+    const bodyRows = (x, y, rows, colors) => {
+      const [left, top] = rowOrigin(x, y, rows);
+      drawPixelRows(rect, left, top, rows, colors);
     };
     const seated =
       state === "ragdoll"
         ? null
-        : riderSeatedPose({ leanVisual, drop: bodyDrop, brakePressure, airborne, flex });
+        : riderSeatedPose({ leanVisual, drop: bodyDrop, brakePressure, airborne, flex, limbs });
+    const style = outfitStyle(parts.shapes.outfit);
+    let hip, jersey;
+    if (seated) {
+      jersey = rowOrigin(style.torsoX + seated.torsoDX, style.torsoY + seated.torsoDY, style.torso);
+      // The jersey snaps as one sprite, but the thigh snaps after pitching.
+      // Tuck its square end (two pixels either side) under the hem.
+      const [x, y] = seated.hip;
+      const hemLeft = jersey[0] + style.torso.at(-1).search(/\S/) * ART_PIXEL;
+      hip = [Math.max(x, (hemLeft + 2 * ART_PIXEL + y * ps) / pc), y];
+    }
     // Places a boot's pieces, drawn round the peg, at `ankle` by whole art
     // pixels. With the heel dropped (`tilt` 1) the back of the boot sits an art
     // pixel lower and the toe a pixel higher, and the other way round with the
@@ -1044,11 +1056,9 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
       const colors = parts.palette;
       const outline = "#263b36";
       const shade = (color) => mixHex(color, outline, CLASSIC_FAR_LEG_SHADE);
-      const style = outfitStyle(parts.shapes.outfit);
-      const { hip } = seated;
       const pedal = classicPedal((foot?.crank ?? 0) + Math.PI);
       const ankle = [pedal[0] + CLASSIC_ANKLE_OVER_PEDAL[0], pedal[1] + CLASSIC_ANKLE_OVER_PEDAL[1]];
-      const knee = riderKnee(hip, ankle);
+      const knee = riderKnee(seated.hip, ankle);
       const legEnd = [ankle[0], ankle[1] - 4];
       bodyPath([hip, knee, legEnd], outline, 4);
       bodyPath([hip, knee, legEnd], shade(colors.trousers), 2);
@@ -1089,14 +1099,19 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
       const colors = parts.palette;
       const outline = "#263b36";
 
-      const { hip, shoulder, elbow } = seated;
+      const { shoulder } = seated;
       const ankle = riderAnkle(foot, modelId === "classic");
-      const knee = riderKnee(hip, ankle);
+      const knee = riderKnee(seated.hip, ankle);
       const bootRect = bootAt(ankle, heel);
 
       const hand = RIDER_HAND;
+      // At full reach the elbow must not cross above the shoulder-to-grip
+      // line. A small overshoot can round to a whole pixel of reverse bend.
+      const [ex, ey] = seated.elbow;
+      const reach = (ex - shoulder[0]) / (hand[0] - shoulder[0]);
+      const straightY = shoulder[1] + reach * (hand[1] - shoulder[1]);
+      const elbow = leanVisual < 0 && ey < straightY ? [ex, straightY] : seated.elbow;
 
-      const style = outfitStyle(parts.shapes.outfit);
       // A point `t` of the way along a limb's joints (0 at the first, 1 at
       // the last, each section an equal share), and the limb's direction there.
       const along = (joints, t) => {
@@ -1244,7 +1259,7 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
       const torsoKeys = { O: outline, J: colors.jacket, j: colors.jacketLight, d: colors.jacketShade, P: colors.panel };
       for (const [key, color] of Object.entries(style.keys)) torsoKeys[key] = colors[color];
       const torsoTop = style.torsoY + seated.torsoDY;
-      bodyRows(style.torsoX + seated.torsoDX, torsoTop, style.torso, torsoKeys);
+      drawPixelRows(rect, jersey[0], jersey[1], style.torso, torsoKeys);
       // A scarf worn as an accessory wraps the neck above the collar; its
       // loose end trails from there.
       if (parts.accessory?.wrap) {

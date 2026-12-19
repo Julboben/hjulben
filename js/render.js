@@ -4,7 +4,7 @@
 // device pixel so scrolling and riding stay smooth.
 import { RADIUS, TAU, clamp, lerp } from "./config.js";
 import { gameViewport } from "./camera.js";
-import { bodyPose, riderMotion } from "./bike-lamps.js";
+import { bodyPose, riderMotion, riderSeatedPose } from "./bike-lamps.js";
 import { createRiderFlex, riderFlexAirborne, stepRiderFlex } from "./rider-flex.js";
 import { ART_PIXEL, createCanvas, createDrawingTools, prepareLayer } from "./drawing-tools.js";
 import {
@@ -515,7 +515,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (hair) hair.draw(glowMask.tools.pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look));
     glowMask.art.drawBike(bikeDrawing(ride, look, flipVisual, state));
     for (const part of ride.wreck.parts) glowMask.art.drawBikePart(part, look);
-    if (ride.ragdoll) glowMask.art.drawRagdoll(ride.ragdoll, look, riderWet, riderGlimmer());
+    if (ride.ragdoll) glowMask.art.drawRagdoll(drawnRagdoll(ride), look, riderWet, riderGlimmer());
     const context = glowLayer.context;
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.globalCompositeOperation = "destination-out";
@@ -649,7 +649,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (hair)
       hair.draw(xrayRider.tools.pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look));
     xrayRider.art.drawBike(bikeDrawing(ride, look, flipVisual, state));
-    if (ride.ragdoll) xrayRider.art.drawRagdoll(ride.ragdoll, look, riderWet, riderGlimmer());
+    if (ride.ragdoll) xrayRider.art.drawRagdoll(drawnRagdoll(ride), look, riderWet, riderGlimmer());
 
     const context = xrayRider.context;
     context.setTransform(1, 0, 0, 1, 0, 0);
@@ -844,32 +844,71 @@ export function createRenderer(canvas, { still = false } = {}) {
     foot.kick = standing ? kick : null;
   }
 
+  // Ease the last drawn limb offsets out over the first few crash frames.
+  // The simulated ragdoll must never depend on the display frame rate.
+  const RELEASE_SECONDS = 0.08;
+  const releases = new WeakMap();
+  function releaseLimbs(ride, flex) {
+    const { drop, pitch } = bodyPose(ride.rear, ride.front, ride.facing);
+    const pose = { leanVisual: ride.leanVisual, drop, ...riderMotion(ride) };
+    const base = riderSeatedPose(pose);
+    const drawn = riderSeatedPose({ ...pose, flex: flex.level, limbs: flex });
+    const angle = bikeGeometry(ride).angle + pitch * ride.facing;
+    const c = Math.cos(angle), s = Math.sin(angle);
+    const offsets = {};
+    for (const joint of ["hip", "knee", "elbow"]) {
+      const x = (drawn[joint + "DX"] - base[joint + "DX"]) * ride.facing;
+      const y = drawn[joint + "DY"] - base[joint + "DY"];
+      offsets[joint] = { x: c * x - s * y, y: s * x + c * y };
+    }
+    releases.set(ride, { offsets, age: 0 });
+  }
+
+  function drawnRagdoll(ride) {
+    const release = releases.get(ride);
+    if (!release) return ride.ragdoll;
+    const points = { ...ride.ragdoll.points };
+    const weight = 1 - release.age / RELEASE_SECONDS;
+    for (const [name, offset] of Object.entries(release.offsets)) {
+      const p = points[name];
+      points[name] = { ...p, x: p.x + weight * offset.x, y: p.y + weight * offset.y };
+    }
+    return { ...ride.ragdoll, points };
+  }
+
   /**
    * Steps how the seated rider on `ride` rises and sinks, by `dt` seconds (see
    * rider-flex.js), starting afresh when the ride is rewound. Drawing only:
    * nothing here feeds the simulation.
    */
   function stepFlex(ride, dt) {
+    const flex = flexes.get(ride);
     if (ride.ragdoll) {
+      const release = releases.get(ride);
+      if (flex && !reducedMotion) releaseLimbs(ride, flex);
+      else if (release) {
+        release.age += dt;
+        if (release.age >= RELEASE_SECONDS) releases.delete(ride);
+      }
       flexes.delete(ride);
       return;
     }
     const drop = bodyPose(ride.rear, ride.front, ride.facing).drop;
-    const flex = flexes.get(ride);
     if (!flex || ride.steps < flex.steps) {
-      flexes.set(ride, { ...createRiderFlex(drop), steps: ride.steps });
+      releases.delete(ride);
+      flexes.set(ride, { ...createRiderFlex(drop, ride.leanVisual), steps: ride.steps });
       return;
     }
     flex.steps = ride.steps;
     const airborne = !ride.rear.grounded && !ride.front.grounded;
-    stepRiderFlex(flex, { drop, airborne }, dt, !reducedMotion);
+    stepRiderFlex(flex, { drop, airborne, lean: ride.leanVisual }, dt, !reducedMotion);
   }
 
   /** What the seated rider follows on `ride` besides its lean, as drawn. */
   function riderMotionDrawn(ride) {
     const flex = flexes.get(ride);
     if (!flex) return riderMotion(ride);
-    return { brakePressure: ride.brakePressure, airborne: riderFlexAirborne(flex), flex: flex.level };
+    return { brakePressure: ride.brakePressure, airborne: riderFlexAirborne(flex), flex: flex.level, limbs: flex };
   }
 
   /** The light sparks throw on what is round them, as one. */
@@ -1037,7 +1076,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       foot: feet.get(ghost) ?? null,
       glimmer: riderGlimmer(),
     });
-    if (ghost.ragdoll) gameArt.drawRagdoll(ghost.ragdoll, look, null, riderGlimmer());
+    if (ghost.ragdoll) gameArt.drawRagdoll(drawnRagdoll(ghost), look, null, riderGlimmer());
     ctx.globalAlpha = 1;
   }
 
@@ -1446,7 +1485,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     const geometry = drawBike(ride, look, flipVisual, ride.ragdoll ? "ragdoll" : state);
     for (const part of ride.wreck.parts) gameArt.drawBikePart(part, look);
     if (debug) drawPhysicsOverlay(ride.vehicle, ride);
-    if (ride.ragdoll) gameArt.drawRagdoll(ride.ragdoll, look, riderWet, riderGlimmer());
+    if (ride.ragdoll) gameArt.drawRagdoll(drawnRagdoll(ride), look, riderWet, riderGlimmer());
     const area = falls.length ? riderArea(ride, geometry) : null;
     if (area && falls.some(fall => fall.left < area.right && fall.right > area.left && fall.top < area.bottom && fall.bottom > area.top))
       drawFallOnRider(ctx, falls, riderOutline(ride, geometry), propScene.time, effects.water.offset, reducedMotion ? 0 : speed);
