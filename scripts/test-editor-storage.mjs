@@ -225,5 +225,23 @@ assert.equal(await inEditor(`
   return routeIndexAt({ x: 40, y: -800 });
 `), 3, 'on a retraced segment, seeking stays on the pass closest to the current time');
 
+const picker = await inEditor(`
+  const { openQuickPick } = await import('/js/editor/quick-pick.js');
+  openQuickPick();
+  const search = document.getElementById('picker-search');
+  const sign = () => document.querySelector('#picker-results [data-value="prop:sign"] img');
+  const focused = document.activeElement === search;
+  const deferred = !sign().src;
+  search.value = 'prop:sign';
+  search.dispatchEvent(new Event('input'));
+  for (let i = 0; i < 60 && !sign().src; i++) await new Promise(requestAnimationFrame);
+  await sign().decode();
+  const visible = sign().naturalWidth > 0;
+  document.getElementById('picker').close();
+  return { focused, deferred, visible };
+`);
+assert.deepEqual(picker, { focused: true, deferred: true, visible: true },
+  'Quick Pick accepts a search before drawing props and loads the matching thumbnail');
+
 assert.deepEqual(problems, [], 'no exceptions');
 console.log('Editor storage tests passed.');

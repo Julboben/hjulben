@@ -38,16 +38,46 @@ function matches(item, query) {
     .every((word) => haystack.includes(word));
 }
 
-function thumbnailImage(thumbnail, value, tile = false) {
-  const src = thumbnail?.(value, tile);
-  const image = document.createElement(src ? "img" : "span");
+function thumbnailImage(src = null) {
+  const image = document.createElement("img");
   image.className = "picker-thumb";
   image.setAttribute("aria-hidden", "true");
-  if (src) {
-    image.src = src;
-    image.alt = "";
-  }
+  image.alt = "";
+  if (src) image.src = src;
   return image;
+}
+
+// Drawing and cropping a whole catalogue of props would block the first
+// keystroke. Reserve their space now and draw only the rows near the viewport.
+function watchThumbnails(thumbnail, grid) {
+  const pending = new Set();
+  let frame = 0;
+  function draw() {
+    const until = performance.now() + 5;
+    for (const option of pending) {
+      pending.delete(option);
+      observer.unobserve(option);
+      const src = thumbnail(option.dataset.value, grid);
+      if (src) option.firstElementChild.src = src;
+      if (performance.now() >= until) break;
+    }
+    frame = pending.size ? requestAnimationFrame(draw) : 0;
+  }
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) pending.add(entry.target);
+      else pending.delete(entry.target);
+    }
+    if (pending.size && !frame) frame = requestAnimationFrame(draw);
+  }, { root: $("picker-results"), rootMargin: "80px 0px" });
+  return {
+    observe: (option) => observer.observe(option),
+    stop() {
+      observer.disconnect();
+      observer.takeRecords();
+      cancelAnimationFrame(frame);
+    },
+  };
 }
 
 /** An option's own icon, one of the editor's `data-icon` names. */
@@ -89,12 +119,16 @@ function setActive(value, scroll = true) {
 }
 
 function renderGroups() {
+  if (!session.filters) {
+    $("picker-groups").hidden = true;
+    return;
+  }
   const groups = [...new Set(session.items.map((item) => item.group).filter(Boolean))];
   const query = $("picker-search").value;
   const count = (group) =>
     session.items.filter((item) => (!group || item.group === group) && matches(item, query))
       .length;
-  $("picker-groups").hidden = !session.filters || groups.length < 2;
+  $("picker-groups").hidden = groups.length < 2;
   $("picker-groups").replaceChildren(
     ...[null, ...groups].map((group) => {
       const button = document.createElement("button");
@@ -120,6 +154,8 @@ function renderGroups() {
 }
 
 function renderResults() {
+  session.thumbnails?.stop();
+  if (session.thumbnail) session.thumbnails = watchThumbnails(session.thumbnail, session.grid);
   const query = $("picker-search").value;
   const shown = session.items.filter(
     (item) => (!session.group || item.group === session.group) && matches(item, query),
@@ -151,7 +187,10 @@ function renderResults() {
     option.setAttribute("role", "option");
     option.setAttribute("aria-selected", String(item.value === session.current));
     if (item.icon) option.append(iconImage(item.icon));
-    else if (session.thumbnail) option.append(thumbnailImage(session.thumbnail, item.value, session.grid));
+    else if (session.thumbnails) {
+      option.append(thumbnailImage());
+      session.thumbnails.observe(option);
+    }
     if (item.marker) option.append(markerLabel(item.marker));
     const label = document.createElement("span");
     label.textContent = item.text;
@@ -248,6 +287,8 @@ function bind() {
     if (event.target === dialog) dialog.close();
   });
   dialog.addEventListener("close", () => {
+    if (dialog.open) return;
+    session?.thumbnails?.stop();
     // The quick pick has no trigger button to hand focus back to, so closing
     // it without choosing returns to the canvas.
     if (session?.toggle && document.activeElement !== canvas)
@@ -272,6 +313,7 @@ function open(
   bind();
   const dialog = /** @type {HTMLDialogElement} */ ($("picker"));
   const current = selectValue.get.call(select);
+  session?.thumbnails?.stop();
   session = {
     select,
     thumbnail,
@@ -329,7 +371,7 @@ export function pickerSelect(select, { title, thumbnail = null, placeholder = ""
     label.className = "picker-trigger-label";
     label.textContent = option ? clean(option.textContent) : placeholder;
     trigger.replaceChildren(
-      ...(thumbnail && option ? [thumbnailImage(thumbnail, option.value)] : []),
+      ...(thumbnail && option ? [thumbnailImage(thumbnail(option.value))] : []),
       ...(option?.dataset.marker ? [markerLabel(option.dataset.marker)] : []),
       label,
     );
