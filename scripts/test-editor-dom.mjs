@@ -436,10 +436,17 @@ const reported = (report, label) => {
   check('and Save draft', report.draftHidden === true);
   check('and Delete', report.deleteHidden === true);
   check('and disables the selection and trail fields', report.fieldsLocked === true);
-  check('and every tool but Select, Pan and Measure', report.toolsLocked === true);
+  check('and every tool except the navigation tools', report.toolsLocked === true);
   check('Measure reads world distances and slope at double zoom on a read-only trail',
     report.ruler.includes('250 units · 3.4 bikes · 16.3°') && report.ruler.includes('240 across · 70 up'));
   check('measuring leaves the trail and undo history alone and Escape clears it', report.measured && report.cleared);
+  check('turning the rider shifts the wide frame ahead of the rider without changing its height',
+    report.right[2] === 640 && report.right[3] === 360 && report.right[0] - report.left[0] === 256 &&
+    report.right[1] === report.left[1]);
+  check('the phone frame is portrait and Escape leaves the thumbnail and history alone',
+    report.phone[2] === 390 && report.phone[3] === 844 && report.riderClosed);
+  check('the desktop frame uses the game’s pixel scaling rather than raw screen dimensions',
+    report.desktop[2] === 1024 && report.desktop[3] === 576);
   check('a tool shortcut leaves the Select tool on', report.toolRefused === true);
   check('things can still be selected', report.selectsAll === true);
   check('no drag, nudge, flip, rotate, delete or tool key changes it', report.unchanged === true);

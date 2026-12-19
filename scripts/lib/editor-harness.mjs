@@ -113,6 +113,7 @@ export function buildDom(html) {
         option.textContent = label.trim();
         element.options.push(option);
       }
+      if (element.options.length) element.value = element.options[0].value;
     }
     const tool = /data-tool="([^"]+)"/.exec(attributes)?.[1];
     // A tool button is found by querySelectorAll('[data-tool]'), and holds

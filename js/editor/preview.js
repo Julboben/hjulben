@@ -1,11 +1,13 @@
-// The trail's thumbnail in the game's trail list. The trail settings show it live;
-// Edit preview puts a frame on the canvas, the exact area the thumbnail shows,
-// to drag where it should look. The zoom is the same on every trail.
+// Two viewfinders: Edit preview changes the trail list thumbnail, while
+// Rider view only shows the area the game camera would cover.
+import { createCamera, gameViewport } from "../camera.js";
+import { ART_PIXEL } from "../drawing-tools.js";
+import { fallLine } from "../terrain.js";
 import { TRAIL_PREVIEW, trailPreviewCentre } from "../trail-preview.js";
 import { $, canvas, ctx } from "./dom.js";
 import { editTrail, pushHistory, snapshot } from "./history.js";
 import { syncInspector } from "./inspector.js";
-import { render } from "./render.js";
+import { render, renderView } from "./render.js";
 import { editor } from "./state.js";
 import { refuseEdit, showStatus } from "./status.js";
 import { centerOn, viewportSize } from "./view.js";
@@ -149,30 +151,79 @@ export const draggingPreview = () => drag !== null;
 
 const renderLater = () => render();
 
-/**
- * While editing: everything outside the frame is dimmed, like a camera's
- * viewfinder, with the frame and its name on top. In world units, drawn
- * with the canvas already moved to the camera.
- */
+const riderCamera = createCamera();
+let facing = 1;
+
+export function bindRiderView() {
+  const turn = $("rider-facing");
+  turn.addEventListener("click", () => {
+    facing = -facing;
+    turn.textContent = facing > 0 ? "Facing →" : "Facing ←";
+    canvas.focus({ preventScroll: true });
+    renderView();
+  });
+  $("rider-screen").addEventListener("change", () => {
+    canvas.focus({ preventScroll: true });
+    renderView();
+  });
+}
+
+function riderFrame(focus) {
+  const [w, h] = $("rider-screen").value.split("x").map(Number);
+  // Presets use a fixed pixel density so the same screen previews identically on every monitor.
+  const { width, height, pixelScale } = gameViewport(w, h, 2);
+  riderCamera.reset();
+  riderCamera.follow(focus, { facing, loose: false, width, height, dt: 0, fallY: fallLine(editor.trail) });
+  const scale = pixelScale / ART_PIXEL;
+  return {
+    left: Math.round(riderCamera.x * scale) / scale,
+    top: Math.round(riderCamera.y * scale) / scale,
+    width, height,
+  };
+}
+
+function drawFocus({ x, y }) {
+  const r = 10 / editor.zoom;
+  ctx.beginPath();
+  ctx.moveTo(x - r, y);
+  ctx.lineTo(x + r, y);
+  ctx.moveTo(x, y - r);
+  ctx.lineTo(x, y + r);
+  ctx.lineWidth = 4 / editor.zoom;
+  ctx.strokeStyle = "#17262b";
+  ctx.stroke();
+  ctx.lineWidth = 2 / editor.zoom;
+  ctx.strokeStyle = "#fff3be";
+  ctx.stroke();
+}
+
+/** Dim the area outside either viewfinder, with the canvas already in world coordinates. */
 export function drawPreviewFrame() {
-  if (!editing) return;
-  const frame = previewFrame();
+  const rider = editor.tool === "rider";
+  if (!editing && !rider) return;
   const { width, height } = viewportSize();
   const view = { x: editor.cameraX, y: editor.cameraY, width: width / editor.zoom, height: height / editor.zoom };
+  if (rider && !editor.guide) {
+    const point = { x: view.x + view.width * (facing > 0 ? 0.3 : 0.7), y: view.y + view.height * 0.67 };
+    editor.guide = { from: point, to: point, pointerId: null };
+  }
+  const frame = rider ? riderFrame(editor.guide.to) : previewFrame();
   ctx.save();
   ctx.beginPath();
   ctx.rect(view.x, view.y, view.width, view.height);
   ctx.rect(frame.left, frame.top, frame.width, frame.height);
-  ctx.fillStyle = "#0b161acc";
+  ctx.fillStyle = rider ? "#102029a8" : "#0b161acc";
   ctx.fill("evenodd");
   ctx.strokeStyle = "#fff3be";
   ctx.lineWidth = 2 / editor.zoom;
-  ctx.setLineDash([8 / editor.zoom, 5 / editor.zoom]);
+  if (!rider) ctx.setLineDash([8 / editor.zoom, 5 / editor.zoom]);
   ctx.strokeRect(frame.left, frame.top, frame.width, frame.height);
-  ctx.setLineDash([]);
-  ctx.fillStyle = "#fff3be";
-  ctx.font = `${12 / editor.zoom}px system-ui, sans-serif`;
-  ctx.textBaseline = "bottom";
-  ctx.fillText("TRAIL PREVIEW", frame.left, frame.top - 5 / editor.zoom);
+  if (rider) drawFocus(editor.guide.to);
+  else {
+    ctx.fillStyle = "#fff3be";
+    ctx.font = `${12 / editor.zoom}px system-ui, sans-serif`;
+    ctx.textBaseline = "bottom";
+    ctx.fillText("TRAIL PREVIEW", frame.left, frame.top - 5 / editor.zoom);
+  }
   ctx.restore();
 }

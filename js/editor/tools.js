@@ -3,12 +3,13 @@ import { store } from "../local-store.js";
 import { SPIKE_RADIUS } from "../trail-schema.js";
 import { terrainMaterials } from "../trails.js";
 import { $, canvas } from "./dom.js";
+import { stopEditingPreview } from "./preview.js";
 import { renderView } from "./render.js";
 import { editor } from "./state.js";
 import { refuseEdit } from "./status.js";
 
 /** The tools that only look around, so they work on a read-only trail too. */
-export const NAVIGATION_TOOLS = new Set(["select", "pan", "measure"]);
+export const NAVIGATION_TOOLS = new Set(["select", "pan", "measure", "rider"]);
 
 const TOOL_SETTINGS_KEY = "hjulben-editor-tool-settings-v1";
 
@@ -46,6 +47,11 @@ export const TOOL_INFO = {
     icon: "ruler",
     title: "Measure",
     hint: "Drag between two points to measure distance, height and slope.",
+  },
+  rider: {
+    icon: "camera",
+    title: "Rider view",
+    hint: "Drag to see what fits on screen from the rider's position.",
   },
   block: {
     icon: "block",
@@ -124,6 +130,7 @@ export const TOOL_KEYS = {
   v: "select",
   h: "pan",
   d: "measure",
+  k: "rider",
   b: "block",
   c: "cut",
   a: "apple",
@@ -218,8 +225,10 @@ export function setTool(next) {
     labelToolButtons();
   }
   editor.hoverPoint = null;
-  if (editor.measurement && next !== "measure") {
-    editor.measurement = null;
+  if (next === "rider" || next === "measure") stopEditingPreview();
+  if (next !== editor.tool && (editor.guide || next === "rider" || editor.tool === "rider")) {
+    editor.guide = null;
+    $("rider-view").hidden = next !== "rider";
     renderView();
   }
   editor.tool = next;

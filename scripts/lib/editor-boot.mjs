@@ -357,7 +357,7 @@ if (kind === 'readonly') {
     deleteHidden: hidden('delete-trail'),
     fieldsLocked: ['selection-fieldset', 'trail-fields'].every(id => document.getElementById(id).disabled === true),
     toolsLocked: toolButton('block').disabled === true &&
-      ['select', 'pan', 'measure'].every(name => toolButton(name).disabled === false),
+      ['select', 'pan', 'measure', 'rider'].every(name => toolButton(name).disabled === false),
   };
   // Every way of changing the trail is tried, and none of them does.
   const before = current();
@@ -372,8 +372,29 @@ if (kind === 'readonly') {
   out.measured = editorState.history.length === 0 && !editorState.version.edited &&
     JSON.stringify(current()) === JSON.stringify(before);
   key('Escape');
-  out.cleared = !editorState.measurement && editorState.tool === 'select';
+  out.cleared = !editorState.guide && editorState.tool === 'select';
   editorState.zoom = zoom;
+  key('k');
+  fire('pointerdown', { clientX: 150, clientY: 200 });
+  fire('pointermove', { clientX: 300, clientY: 240, buttons: 1 });
+  fire('pointerup', { clientX: 300, clientY: 240 });
+  const frame = () => {
+    runFrames();
+    return context.calls.findLast(([name]) => name === 'strokeRect')?.slice(1);
+  };
+  out.right = frame();
+  document.getElementById('rider-facing').click();
+  out.left = frame();
+  const screen = document.getElementById('rider-screen');
+  screen.value = '390x844';
+  screen.dispatch('change');
+  out.phone = frame();
+  screen.value = '1280x720';
+  screen.dispatch('change');
+  out.desktop = frame();
+  key('Escape');
+  out.riderClosed = hidden('rider-view') && !editorState.guide &&
+    editorState.history.length === 0 && JSON.stringify(before) === JSON.stringify(current());
   toolButton('apple').click();
   fire('pointerdown', { clientX: 300, clientY: 300 });
   fire('pointerup');

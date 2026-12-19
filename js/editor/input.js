@@ -608,8 +608,8 @@ export function bindInput() {
     // drawing is dropped, and from here the two zoom and pan together. (Safari
     // reports trackpad pinches as gesture events, handled above.)
     if (pointers.size === 2) {
-      if (editor.measurement?.pointerId != null) {
-        editor.measurement = null;
+      if (editor.guide?.pointerId != null) {
+        editor.guide = null;
         renderView();
       }
       cancelPendingShape();
@@ -641,8 +641,8 @@ export function bindInput() {
       canvas.setPointerCapture(event.pointerId);
       return;
     }
-    if (editor.tool === "measure") {
-      editor.measurement = { from: point, to: point, pointerId: event.pointerId };
+    if (editor.tool === "measure" || editor.tool === "rider") {
+      editor.guide = { from: point, to: point, pointerId: event.pointerId };
       canvas.setPointerCapture(event.pointerId);
       renderView();
       return;
@@ -819,9 +819,9 @@ export function bindInput() {
     }
     // The frame is all a press does while editing the preview.
     if (editingPreview()) return;
-    if (editor.measurement?.pointerId === event.pointerId) {
-      editor.measurement.to = pointerWorld(event);
-      if (event.buttons === 0) editor.measurement.pointerId = null;
+    if (editor.guide?.pointerId === event.pointerId) {
+      editor.guide.to = pointerWorld(event);
+      if (event.buttons === 0) editor.guide.pointerId = null;
       renderView();
       return;
     }
@@ -991,9 +991,9 @@ export function bindInput() {
 
   canvas.addEventListener("pointerup", (event) => {
     if (!releasePointer(event)) return;
-    if (editor.measurement?.pointerId === event.pointerId) {
-      editor.measurement.to = pointerWorld(event);
-      editor.measurement.pointerId = null;
+    if (editor.guide?.pointerId === event.pointerId) {
+      editor.guide.to = pointerWorld(event);
+      editor.guide.pointerId = null;
       renderView();
       return;
     }
@@ -1005,8 +1005,8 @@ export function bindInput() {
   // A cancelled gesture discards a half-drawn shape instead of applying it.
   canvas.addEventListener("pointercancel", (event) => {
     if (!releasePointer(event)) return;
-    if (editor.measurement?.pointerId === event.pointerId) {
-      editor.measurement = null;
+    if (editor.guide?.pointerId === event.pointerId) {
+      editor.guide = null;
       renderView();
       return;
     }

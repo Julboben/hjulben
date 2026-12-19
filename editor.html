@@ -243,7 +243,17 @@
                         tabindex="0"
                         aria-label="Editable trail canvas"
                     ></canvas>
-                    <button id="last-ride" data-icon-before="route" aria-pressed="false" hidden>Last ride</button>
+                    <div class="view-guides">
+                        <div id="rider-view" hidden>
+                            <select id="rider-screen" aria-label="Rider screen size" data-dropdown>
+                                <option value="640x360">Wide · 640 × 360</option>
+                                <option value="390x844">Phone · 390 × 844</option>
+                                <option value="1280x720">Desktop · 1280 × 720</option>
+                            </select>
+                            <button id="rider-facing" class="primary-action" title="Turn the rider around">Facing →</button>
+                        </div>
+                        <button id="last-ride" data-icon-before="route" aria-pressed="false" hidden>Last ride</button>
+                    </div>
                     <canvas
                         class="minimap"
                         id="minimap"
@@ -256,6 +266,7 @@
                         <button class="tool active" data-tool="select"><span aria-hidden="true"></span></button>
                         <button class="tool" data-tool="pan"><span aria-hidden="true"></span></button>
                         <button class="tool" data-tool="measure"><span aria-hidden="true"></span></button>
+                        <button class="tool" data-tool="rider"><span aria-hidden="true"></span></button>
                         <span class="toolbar-divider" aria-hidden="true"></span>
                         <button class="tool" data-tool="block"><span aria-hidden="true"></span></button>
                         <button class="tool-menu-toggle" id="tool-menu-block" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Block options" title="Block options"><span data-icon="caret-down" aria-hidden="true"></span></button>
@@ -1211,6 +1222,7 @@
                         <div><dt><kbd>V</kbd></dt><dd>Select</dd></div>
                         <div><dt><kbd>H</kbd></dt><dd>Pan</dd></div>
                         <div><dt><kbd>D</kbd></dt><dd>Measure</dd></div>
+                        <div><dt><kbd>K</kbd></dt><dd>Rider view</dd></div>
                         <div><dt><kbd>B</kbd></dt><dd>Block</dd></div>
                         <div><dt><kbd>C</kbd></dt><dd>Cut</dd></div>
                         <div><dt><kbd>A</kbd></dt><dd>Apple</dd></div>

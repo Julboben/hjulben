@@ -449,7 +449,7 @@ export function selectEntry(index) {
   editor.future = [];
   editor.historyTrimmed = false;
   editor.trail = loadTrailData(editor.trailIndex);
-  editor.measurement = null;
+  editor.guide = null;
   editor.lastRide = null;
   $("last-ride").hidden = true;
   $("last-ride").setAttribute("aria-pressed", "false");
