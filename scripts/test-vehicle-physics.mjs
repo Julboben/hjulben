@@ -8,7 +8,7 @@ import { bodyPose } from '../js/bike-lamps.js';
 import { createRide, stepRide } from '../js/ride.js';
 import { decodeInputs } from '../js/replay-codec.js';
 import { normalizeTrail } from '../js/trail-schema.js';
-import { createSimulation as createVehicleSimulation, createVehicle, vehicleMetrics } from '../js/vehicle-physics.js';
+import { collideWithBike, createSimulation as createVehicleSimulation, createVehicle, vehicleMetrics } from '../js/vehicle-physics.js';
 
 // The scenarios were tuned on cosine-eased ground lines, so each line is
 // sampled densely into a single ground block that keeps that shape.
@@ -61,6 +61,26 @@ function createSimulation(trail, { x = 180, y = null, facing = 1 } = {}) {
   const simulation = createVehicleSimulation({ vehicle, trail, facing });
   simulation.frames = [];
   return simulation;
+}
+
+// At the right edge of a clockwise tyre the tread moves down. It catches
+// an incoming joint, but cannot pull one already moving away.
+for (const incoming of [true, false]) {
+  const { vehicle } = createSimulation(flatTrail());
+  const wheel = vehicle.front;
+  wheel.angularVelocity = 20;
+  const x = wheel.x + RADIUS + 2, y = wheel.y;
+  const joint = { x, y, ox: x + (incoming ? 1 : -1), oy: y, radius: 3 };
+  assert.ok(collideWithBike(vehicle, joint, 1));
+  const drag = joint.y - joint.oy;
+  if (incoming) {
+    assert.ok(drag > 0 && drag < 1);
+    assert.ok(wheel.angularVelocity > 0 && wheel.angularVelocity < 20);
+    assert.ok(Math.abs(drag + (wheel.y - wheel.oy) / wheel.inverseMass) < 1e-9);
+  } else {
+    assert.equal(drag, 0);
+    assert.equal(wheel.angularVelocity, 20);
+  }
 }
 
 function assertStructure(simulation) {

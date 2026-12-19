@@ -358,6 +358,33 @@ function splash(ride, points, rider, events) {
   if (best) events.push({ type: "splash", ...best, rider });
 }
 
+// At walking pace the bike won't roll out from under the rider on its
+// own. Push off along the ground, giving the bike the opposite momentum.
+function pushOff(ride, ragdoll) {
+  const contact = ride.rear.contact ?? ride.front.contact;
+  if (!contact) return;
+  const { center, speedX, speedY, pitch } = vehicleMetrics(ride.vehicle);
+  const tx = -contact.ny, ty = contact.nx;
+  if (tx * cos(pitch) + ty * sin(pitch) < 0.8) return;
+  const speed = speedX * tx + speedY * ty;
+  const push = Math.min(75, 120 - Math.abs(speed));
+  if (push <= 0) return;
+  const direction = Math.abs(speed) < 1 ? ride.facing : Math.sign(speed);
+  const px = direction * push * STEP * tx, py = direction * push * STEP * ty;
+  for (const p of ragdoll.list) {
+    if (terrainSweepCollision(ride.trail, p.x, p.y, p.x - px, p.y - py, p.radius)) return;
+  }
+  for (const point of ride.vehicle.bikePoints) {
+    point.ox -= px;
+    point.oy -= py;
+  }
+  const ratio = center.mass / ragdoll.list.reduce((mass, p) => mass + 1 / p.inverseMass, 0);
+  for (const point of ragdoll.list) {
+    point.ox += px * ratio;
+    point.oy += py * ratio;
+  }
+}
+
 function crash(ride, cause, x, y, events) {
   // Capture the rider's lean before changing the crash state.
   const visual = {
@@ -372,6 +399,7 @@ function crash(ride, cause, x, y, events) {
     ride.facing,
     ride.random,
     visual,
+    ride.trail,
   );
   // The drawn rider reaches a little past the crash probes, more so with the
   // springs stretched, so a rider thrown as the head touches down can start
@@ -404,6 +432,7 @@ function crash(ride, cause, x, y, events) {
 
   events.push({ type: "crash", cause, x, y });
   startWreck(ride, x, y, events);
+  if (cause === "spike" && !ride.vehicle.looseWheels.length) pushOff(ride, ragdoll);
 }
 
 function bikeMidpoint(ride) {

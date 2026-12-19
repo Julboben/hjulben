@@ -889,7 +889,7 @@ const BIKE_BODY_CAPSULES = [
   { from: frameWeights(-5, -12), to: frameWeights(3, -12), radius: 6 },
 ];
 
-function nearestOnCapsule(chassisPoints, capsule, x, y) {
+function nearestOnCapsule(chassisPoints, capsule, x, y, reach) {
   let ax = 0,
     ay = 0,
     bx = 0,
@@ -908,9 +908,12 @@ function nearestOnCapsule(chassisPoints, capsule, x, y) {
     0,
     Math.min(1, ((x - ax) * dx + (y - ay) * dy) / lengthSq),
   );
+  const cx = ax + dx * t,
+    cy = ay + dy * t;
+  if ((x - cx) ** 2 + (y - cy) ** 2 >= reach * reach) return null;
   return {
-    x: ax + dx * t,
-    y: ay + dy * t,
+    x: cx,
+    y: cy,
     weights: capsule.from.map(
       (weight, index) => weight + (capsule.to[index] - weight) * t,
     ),
@@ -922,8 +925,8 @@ function nearestOnCapsule(chassisPoints, capsule, x, y) {
  * back from it, shared by inverse mass. With `apply` false it only reports
  * whether the point overlaps the bike.
  *
- * The overlap is undone without changing either body's speed, and only their
- * closing speed is then cancelled, as a dead hit. A joint caught between the
+ * The overlap is undone without changing either body's speed. Only closing
+ * contacts transfer impulses. A joint caught between the
  * bike and the ground is pushed both ways every iteration, so turning those
  * pushes into speed would fire the rider or the bike into the air.
  * @returns {boolean} whether the point overlapped the bike
@@ -937,7 +940,7 @@ export function collideWithBike(vehicle, point, inverseMass, apply = true) {
     target.ox += x;
     target.oy += y;
   };
-  const push = (cx, cy, reach, bikePoints, weights) => {
+  const push = (cx, cy, reach, bikePoints, weights, wheel = null) => {
     const dx = point.x - cx,
       dy = point.y - cy,
       distanceSq = dx * dx + dy * dy;
@@ -952,34 +955,46 @@ export function collideWithBike(vehicle, point, inverseMass, apply = true) {
       denominator += weights[index] * weights[index] * bikePoints[index].inverseMass;
     const lambda = (reach - length) / denominator;
     move(point, nx * lambda * inverseMass, ny * lambda * inverseMass);
-    let closing = (point.x - point.ox) * nx + (point.y - point.oy) * ny;
+    let vx = point.x - point.ox,
+      vy = point.y - point.oy;
     for (let index = 0; index < bikePoints.length; index++) {
       const bikePoint = bikePoints[index],
         share = lambda * weights[index] * bikePoint.inverseMass;
       move(bikePoint, -nx * share, -ny * share);
-      closing -=
-        weights[index] *
-        ((bikePoint.x - bikePoint.ox) * nx + (bikePoint.y - bikePoint.oy) * ny);
+      vx -= weights[index] * (bikePoint.x - bikePoint.ox);
+      vy -= weights[index] * (bikePoint.y - bikePoint.oy);
     }
+    const closing = vx * nx + vy * ny;
     if (closing >= 0) return;
     const impulse = -closing / denominator;
-    point.ox -= nx * impulse * inverseMass;
-    point.oy -= ny * impulse * inverseMass;
+    // A tyre drags the rider with its tread and loses spin in return.
+    // Limit friction by the normal impulse so grazing hits still slide.
+    const tread = wheel ? wheel.angularVelocity * RADIUS * STEP : 0;
+    const slip = vy * nx - vx * ny - tread;
+    const grip = impulse * (wheel ? 0.55 : 0.25);
+    const tangent = clamp(-slip / (denominator + (wheel ? 1 / WHEEL_INERTIA : 0)), -grip, grip);
+    if (wheel) wheel.angularVelocity -= tangent / (WHEEL_INERTIA * RADIUS * STEP);
+    const ix = nx * impulse - ny * tangent,
+      iy = ny * impulse + nx * tangent;
+    point.ox -= ix * inverseMass;
+    point.oy -= iy * inverseMass;
     for (let index = 0; index < bikePoints.length; index++) {
-      const share = impulse * weights[index] * bikePoints[index].inverseMass;
-      bikePoints[index].ox += nx * share;
-      bikePoints[index].oy += ny * share;
+      const share = weights[index] * bikePoints[index].inverseMass;
+      bikePoints[index].ox += ix * share;
+      bikePoints[index].oy += iy * share;
     }
   };
   for (const wheel of [rear, front])
-    push(wheel.x, wheel.y, RADIUS + point.radius, [wheel], [1]);
+    push(wheel.x, wheel.y, RADIUS + point.radius, [wheel], [1], wheel);
   if (!vehicle.framePassThrough)
     for (const capsule of BIKE_BODY_CAPSULES) {
-      const nearest = nearestOnCapsule(chassisPoints, capsule, point.x, point.y);
+      const reach = capsule.radius + point.radius;
+      const nearest = nearestOnCapsule(chassisPoints, capsule, point.x, point.y, reach);
+      if (!nearest) continue;
       push(
         nearest.x,
         nearest.y,
-        capsule.radius + point.radius,
+        reach,
         chassisPoints,
         nearest.weights,
       );

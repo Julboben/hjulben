@@ -166,6 +166,61 @@ for (const entry of [...loadCatalogTrails('official'), ...loadCatalogTrails('bon
   assert.ok(Math.abs(pitched.head.x - head.x) > 3, 'probes follow chassis pitch');
 }
 
+// A straight drop keeps its downward speed. Straightening a backwards elbow
+// in flight must not depend on how fast the whole rider is falling.
+{
+  const drop = dy => {
+    const wheel = x => ({ x, y: 100, ox: x, oy: 100 - dy });
+    const body = createRagdoll(wheel(150), wheel(200), 1, () => .5);
+    const { elbow } = body.points;
+    assert.equal(elbow.y - elbow.oy, dy);
+    elbow.y -= 2;
+    elbow.oy -= 2;
+    stepRagdoll(body, flatTrail());
+    return body.points;
+  };
+  const still = drop(0), falling = drop(4);
+  for (const axis of ['x', 'y']) {
+    const offset = points => points.elbow[axis] - points.shoulder[axis];
+    assert.ok(Math.abs(offset(still) - offset(falling)) < 1e-8, 'fall speed does not twist the arm');
+  }
+}
+
+// An inverted rider keeps the real fall speed, without an extra kick into
+// the ground. With room overhead the same rider can still leave the seat.
+{
+  const drop = y => {
+    const wheel = x => ({ x, y, ox: x - 5, oy: y - .5 });
+    const { head } = createRagdoll(wheel(250), wheel(200), 1, () => .5, {}, flatTrail()).points;
+    return head.y - head.oy;
+  };
+  assert.equal(drop(265), .5);
+  assert.ok(drop(200) > .5);
+}
+
+// Even from a standing start the bike rolls out from under the rider,
+// allowing later collisions without popping the rider into the air.
+for (const facing of [1, -1]) {
+  for (const distance of [35, 60, 75]) {
+    const ride = createRide(flatTrail({
+      start: { x: 500, y: null, facing },
+      spikes: [{ x: 500 + facing * distance, y: 300, radius: 18 }],
+    }), { seed: distance });
+    for (let step = 0; step < 300 && !ride.ragdoll; step++)
+      stepRide(ride, { facing, accelerating: true });
+    assert.equal(ride.crashCause, 'spike');
+    const { ragdoll } = ride;
+    const startY = ragdoll.points.hip.y;
+    for (let step = 0; step < 240 && !ragdoll.clearOfBike; step++) {
+      stepRide(ride, {});
+      assert.ok(ragdoll.points.hip.y >= startY - 5, 'slow fall stays low');
+    }
+    assert.ok(ragdoll.clearOfBike, 'rider clears the wreck');
+    for (let step = 0; step < 900 && !ragdoll.asleep; step++) stepRide(ride, {});
+    assert.ok(ragdoll.asleep, 'rider settles after separating');
+  }
+}
+
 // After a crash the ragdoll keeps knees and elbows bending the right way and
 // the riderless bike stays on top of the ground.
 {

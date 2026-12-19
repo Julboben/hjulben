@@ -122,8 +122,9 @@ const cross = (a, b, c) =>
  *   helmet?: boolean
  * }} [visual]  `helmet: false` throws a rider who wears none: a bare head
  *   from the start, and nothing to knock off.
+ * @param {import('./types.js').Trail} [trail]
  */
-export function createRagdoll(rear, front, facing, random, visual = {}) {
+export function createRagdoll(rear, front, facing, random, visual = {}, trail = null) {
   const helmeted = visual.helmet !== false;
   const mx = visual.mx ?? (rear.x + front.x) / 2;
   const my = visual.my ?? (rear.y + front.y) / 2;
@@ -173,6 +174,9 @@ export function createRagdoll(rear, front, facing, random, visual = {}) {
       axisY * (front.x - front.ox - (rear.x - rear.ox))) /
     (axisX * axisX + axisY * axisY || 1);
 
+  // A fast dismount clears the saddle along the bike's up axis. A slow
+  // tip-over or a straight drop gets no free launch back into the air.
+  let release = Math.min(Math.abs(vx * c + vy * s) * 0.22, 132 * STEP);
   const points = {};
 
   for (const [name, [lx, ly]] of Object.entries(pose)) {
@@ -185,17 +189,31 @@ export function createRagdoll(rear, front, facing, random, visual = {}) {
     const x = mx + c * localX - s * bodyY;
     const y = my + s * localX + c * bodyY;
 
-    const pvx = vx - spin * (y - centerY) + (random() - 0.5) * 0.35;
-    const pvy = vy + spin * (x - centerX) - 1.1 + (random() - 0.5) * 0.25;
-
     points[name] = {
       x,
       y,
-      ox: x - pvx,
-      oy: y - pvy,
+      ox: x - (vx - spin * (y - centerY)),
+      oy: y - (vy + spin * (x - centerX)),
       radius: name === "head" ? (helmeted ? HELMET_RADIUS : BARE_HEAD_RADIUS) : 3,
       inverseMass: 1 / MASS[name],
     };
+  }
+
+  const list = Object.values(points);
+  // Leave the actual impact velocity intact, but don't kick the rider into
+  // a nearby wall, low ceiling or the ground beneath an inverted bike.
+  if (trail && release) {
+    for (const p of list) {
+      const contacts = terrainCollisionsAt(trail, p.x, p.y, p.radius + HELMET_RADIUS);
+      if (contacts.some(({ nx, ny }) => s * nx - c * ny < 0)) {
+        release = 0;
+        break;
+      }
+    }
+  }
+  for (const p of list) {
+    p.ox -= release * (s + (random() - 0.5) * 0.3);
+    p.oy -= release * (-c + (random() - 0.5) * 0.2);
   }
 
   // Visual metadata only; it does not affect the constraint solver.
@@ -243,7 +261,7 @@ export function createRagdoll(rear, front, facing, random, visual = {}) {
     links,
     hinges,
     angleLimits,
-    list: Object.values(points),
+    list,
     still: 0,
     asleep: false,
     clearOfBike: false,
@@ -361,16 +379,17 @@ function enforceHinge(points, hinge) {
       (joint.x - footX) ** 2 + (joint.y - footY) ** 2 < HINGE_STRAIGHTEN ** 2;
     const mirroredX = straighten ? footX : 2 * footX - joint.x,
       mirroredY = straighten ? footY : 2 * footY - joint.y;
-    // Keep only the joint's speed along the limb; carrying its speed across
-    // would drive it back through the line every step.
-    const length = Math.sqrt(lengthSq);
-    const alongX = dx / length,
-      alongY = dy / length;
-    const along = (joint.x - joint.ox) * alongX + (joint.y - joint.oy) * alongY;
+    // Stop the joint crossing the limb, not the limb travelling through
+    // the air. The line itself moves and turns with its two ends.
+    const lineVX = footX - (a.ox + (b.ox - a.ox) * t),
+      lineVY = footY - (a.oy + (b.oy - a.oy) * t);
+    const along =
+      ((joint.x - joint.ox - lineVX) * dx + (joint.y - joint.oy - lineVY) * dy) /
+      lengthSq;
     joint.x = mirroredX;
     joint.y = mirroredY;
-    joint.ox = mirroredX - alongX * along;
-    joint.oy = mirroredY - alongY * along;
+    joint.ox = mirroredX - lineVX - dx * along;
+    joint.oy = mirroredY - lineVY - dy * along;
     keepMomentum(trio, before);
   }
   const dx = b.x - a.x,

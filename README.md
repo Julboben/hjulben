@@ -15,7 +15,7 @@ It runs in the browser with no build step and no runtime dependencies, built wit
 ## Features
 
 - Momentum-driven handling: throttle on the rear wheel, weight shifts, wheelies, stoppies and flips, on suspension that soaks up every landing
-- Crashes with a ragdoll rider who keeps the bike's spin
+- Crashes with a ragdoll rider who carries the bike's spin into the fall and can get caught by a spinning tyre
 - A career of trails that grow longer and harder, with gaps, caves, water and floating blocks, plus bonus trails outside it, often made by other riders
 - Gold, silver and bronze medal times on every trail
 - A ghost of your best run or the world's best, with split times at each apple, and the world rider just ahead of you to race
