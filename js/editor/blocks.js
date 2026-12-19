@@ -18,7 +18,7 @@ import { floorUnder, groundY, render, startY } from "./render.js";
 import { blocksSelection } from "./selection.js";
 import { editor, snapGridSpacing } from "./state.js";
 import { refuseEdit, showStatus } from "./status.js";
-import { placingNisse, setTool, toolLayer, toolMaterial, toolSettings } from "./tools.js";
+import { placingNisse, rememberToolSetting, setTool, toolLayer, toolMaterial, toolSettings } from "./tools.js";
 
 export { isBackWall };
 
@@ -185,6 +185,7 @@ export function addAt(point) {
     const rotation = normalizeRotation(toolSettings.prop.rotation);
     if (rotation && canRotate(prop.type)) prop.rotation = rotation;
     editor.trail.props.push(prop);
+    if (toolSettings.prop.recent[0] !== prop.type) rememberToolSetting("prop", "type", prop.type);
     editor.selection = { kind: "prop", index: editor.trail.props.length - 1 };
   } else if (editor.tool === "spike") {
     editor.trail.spikes.push({

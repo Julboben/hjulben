@@ -243,5 +243,38 @@ const picker = await inEditor(`
 assert.deepEqual(picker, { focused: true, deferred: true, visible: true },
   'Quick Pick accepts a search before drawing props and loads the matching thumbnail');
 
+await inEditor(`
+  const { openQuickPick } = await import('/js/editor/quick-pick.js');
+  for (const type of ['tree', 'pine', 'sign', 'corgi', 'palm', 'birch', 'pine']) {
+    openQuickPick();
+    document.querySelector('#picker-results [data-value="prop:' + type + '"]').click();
+  }
+`);
+await openEditor();
+const recent = await inEditor(`
+  const { openQuickPick } = await import('/js/editor/quick-pick.js');
+  const { chooseProp } = await import('/js/editor/toolbar.js');
+  const values = () => [...document.querySelectorAll('#picker-results .picker-option')].map(node => node.dataset.value);
+  const filter = text => {
+    const search = document.getElementById('picker-search');
+    search.value = text;
+    search.dispatchEvent(new Event('input'));
+    return values();
+  };
+  openQuickPick();
+  const first = values().slice(0, 5);
+  const unique = new Set(values()).size === values().length;
+  const trees = filter('tree small');
+  const category = document.querySelector('#picker-results h3').textContent;
+  document.getElementById('picker').close();
+  chooseProp();
+  const umbrellas = filter('blue umbrella');
+  document.getElementById('picker').close();
+  return { first, unique, trees, category, umbrellas };
+`);
+assert.deepEqual(recent.first, ['prop:pine', 'prop:birch', 'prop:palm', 'prop:corgi', 'prop:sign']);
+assert.ok(recent.unique && recent.category.startsWith('Props') && recent.trees.includes('prop:pine-small'));
+assert.deepEqual(recent.umbrellas, ['parasol-blue']);
+
 assert.deepEqual(problems, [], 'no exceptions');
 console.log('Editor storage tests passed.');

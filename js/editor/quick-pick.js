@@ -14,7 +14,7 @@ import {
   TOOL_INFO,
   TOOL_KEY_LABELS,
   materialLabel,
-  saveToolSettings,
+  rememberToolSetting,
   setTool,
   toolSettings,
 } from "./tools.js";
@@ -60,7 +60,7 @@ function quickPickSelect() {
       group(
         `Props · ${source.label}`,
         [...source.querySelectorAll("option")].map((prop) =>
-          option(`prop:${prop.value}`, prop.textContent.replace(/\s+/g, " ").trim()),
+          option(`prop:${prop.value}`, prop.textContent.replace(/\s+/g, " ").trim(), prop.dataset),
         ),
       ),
     ),
@@ -106,12 +106,10 @@ function choose(value) {
     return;
   }
   if (kind === "prop") {
-    toolSettings.prop.type = name;
-    saveToolSettings();
+    rememberToolSetting("prop", "type", name);
     setTool("prop");
   } else if (kind === "material") {
-    toolSettings.block.material = name;
-    saveToolSettings();
+    rememberToolSetting("block", "material", name);
     setTool("block");
   } else setTool(name);
   render();
@@ -121,6 +119,7 @@ export function openQuickPick() {
   openPicker(quickPickSelect(), {
     title: "item",
     heading: "QUICK PICK",
+    recent: toolSettings.prop.recent.map((type) => `prop:${type}`),
     thumbnail: (value) => {
       const [kind, name] = value.split(":");
       if (kind === "prop") return propThumbnail(name);

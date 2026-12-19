@@ -6,6 +6,7 @@ Open the visual editor from **Trail Editor** on the game's dashboard, or go stra
 
 - **Objects** on the left lists the trail's blocks and objects. Press `/` to filter by name. Click a row to find it on the canvas.
 - The **toolbar** on the canvas shows settings for the tool you pick. New objects use those settings, which are remembered between sessions. `V` or `Escape` selects, and `H` pans. `Cmd`/`Ctrl` + `P` opens **Quick pick** to search tools, props, materials and actions.
+- **Quick pick** shows your five most recent props first until you type. Both Quick pick and the prop picker understand alternative names: try `tree` for pines and palms, `dog` for Coda or `umbrella` for parasols.
 - Pick **Measure** (`D`) and drag across a gap or along a slope. The ruler shows the straight-line distance in trail units and bike lengths (tyre to tyre), the angle from horizontal, and the horizontal and vertical distances. Release to keep the measurement on screen. Drag again to replace it or switch tools to clear it. Measuring works on read-only trails and adds no undo step.
 - The **inspector** on the right edits the selection. With nothing selected it shows the trail's settings, including the name, finish, fall position and weather.
 
@@ -33,6 +34,7 @@ Open the visual editor from **Trail Editor** on the game's dashboard, or go stra
 - Copy, cut and paste (`Cmd`/`Ctrl` + `C`, `X`, `V`) work for blocks, apples, props, spikes and water. The copy goes to the system clipboard, so it can be pasted into another trail or tab; it lands under the cursor, or in the middle of the view.
 - Group blocks and props with `Cmd`/`Ctrl` + `G`. Double-click to work on one member, then `Esc` to select the whole group again. `Cmd`/`Ctrl` + `Shift` + `G` ungroups or removes the selected member.
 - Drag the round handle to rotate a selection, holding `Shift` for 15° steps. `R` and `Shift` + `R` turn it one step in either direction.
+- Select two or more things and use **Align → Row** or **Column** in the inspector to line up their anchors halfway between the extremes. With three or more, **Space evenly → Across** or **Down** keeps the outer anchors fixed and spaces the others between them. This spaces anchor points, not the gaps between pictures. A named group moves as one unless you're editing inside it. Each action is one undo step.
 - Lock the selection with `L` to avoid moving it by mistake. In **Objects**, lock or hide individual items or whole groups. Hiding something lets you work behind it and doesn't hide it in the game.
 - Undo and redo restore the selection, locks and visibility too. Open **Undo history** beside the buttons to jump several steps at once.
 

@@ -105,7 +105,7 @@ const DEFAULT_TOOL_SETTINGS = {
   cut: { layer: "terrain" },
   apple: { kind: "apple" },
   spike: { radius: SPIKE_RADIUS.default, spin: 1 },
-  prop: { type: "tree", layer: "back", flip: false, rotation: 0 },
+  prop: { type: "tree", layer: "back", flip: false, rotation: 0, recent: [] },
   start: { facing: "1" },
   // Which of the two the Start and Finish tools' shared button shows.
   marker: { tool: "start" },
@@ -153,6 +153,7 @@ export const toolSettings = (() => {
         { ...defaults, ...(stored[name] || {}) },
       ]),
     );
+    if (!Array.isArray(settings.prop.recent)) settings.prop.recent = [];
     return settings;
   } catch (_) {
     return structuredClone(DEFAULT_TOOL_SETTINGS);
@@ -187,6 +188,8 @@ export function toolMaterial(name) {
  */
 export function rememberToolSetting(tool, key, value) {
   toolSettings[tool][key] = value;
+  if (tool === "prop" && key === "type")
+    toolSettings.prop.recent = [value, ...toolSettings.prop.recent.filter((type) => type !== value)].slice(0, 5);
   saveToolSettings();
 }
 

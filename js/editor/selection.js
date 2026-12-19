@@ -418,12 +418,16 @@ export function moveItems(x, y) {
   const items = editor.selection.items;
   const centre = itemsCentre(items);
   if (!centre) return;
-  const dx = x - centre[0],
-    dy = y - centre[1];
+  const shift = [x - centre[0], y - centre[1]];
+  translateItems(items, () => shift);
+}
+
+export function translateItems(items, shiftFor) {
   // Every object's height is read before any point moves, so a ground-anchored
   // object doesn't jump when the ground under it moves in the same drag.
   const before = items.map(itemPosition);
   items.forEach((item, i) => {
+    const [dx, dy] = shiftFor(item);
     if (item.type === "block") {
       if (blocks()[item.index])
         replaceBlock(item.index, moveBlock(blocks()[item.index], dx, dy));

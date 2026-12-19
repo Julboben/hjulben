@@ -221,6 +221,8 @@ fieldset:disabled :is(input, select, textarea, button) { opacity: .55; cursor: n
 .inspector .field-pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6px; }
 .inspector .field-pair > label { min-width: 0; }
 .inspector fieldset label.checkbox-row { grid-template-columns: 1fr auto; align-items: center; }
+.inspector .layout-row { grid-template-columns: 1fr 118px; align-items: center; }
+.layout-row button { padding-inline: 4px; }
 .inspector fieldset input[type="checkbox"] { width: auto; min-height: 0; }
 .inspector fieldset { margin: 15px 0 0; padding: 13px; border: 1px solid var(--color-border); }
 .inspector legend { padding: 0 5px; }

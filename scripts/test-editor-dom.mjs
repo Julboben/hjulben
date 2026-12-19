@@ -341,6 +341,12 @@ const reported = (report, label) => {
 {
   const report = await boot('group');
   const json = JSON.stringify;
+  check('spacing orders anchors by position and leaves both ends fixed',
+    json(report.spaced) === '[[100,80],[20,20],[60,30]]' && json(report.spacedDown) === '[[100,80],[20,20],[40,50]]');
+  check('repeating spacing adds no undo step', json(report.spacingUndone) === '[[100,80],[20,20],[40,30]]');
+  check('a row lines up midway between outer anchors', json(report.aligned) === '[[100,50],[20,50],[40,50]]');
+  check('a named group aligns as one unit until entered', report.twoUnits &&
+    json(report.groupAligned) === '[[65,80],[55,20],[75,30]]' && json(report.insideAligned) === '[[100,80],[30,20],[30,30]]');
   check('a group of props and spikes shows their shared fields', report.rowsShown === true);
   check('fields that differ across the group show blank', json(report.mixed) === json(['', '', '', '']) && report.flipMixed === '', `(${json(report.mixed)}, ${json(report.flipMixed)})`);
   check('Prop layer moves every selected prop', json(report.layers) === json(['front', 'front', 'front']) && report.layerShared === 'front', `(${json(report.layers)})`);

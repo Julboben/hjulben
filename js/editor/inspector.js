@@ -45,7 +45,7 @@ import {
   removeFromGroup,
   ungroupSelection,
 } from "./groups.js";
-import { canMirrorSelection, canOrderSelection, mirrorSelection, orderSelection } from "./arrange.js";
+import { arrangeItems, canMirrorSelection, canOrderSelection, layoutUnits, mirrorSelection, orderSelection } from "./arrange.js";
 import { editTrail, pushHistory, updateHistoryButtons } from "./history.js";
 import { scheduleAutosave } from "./autosave.js";
 import { updateVersionChip } from "./drafts.js";
@@ -362,6 +362,9 @@ export function syncInspector({ live = false, selectionOnly = false } = {}) {
   }
   $("arrange-order").hidden = !canOrderSelection();
   $("selection-arrange-row").hidden = ["rotate", "mirror", "facing", "order"].every((group) => $(`arrange-${group}`).hidden);
+  const units = layoutUnits().length;
+  $("selection-align-row").hidden = units < 2;
+  $("selection-space-row").hidden = units < 3;
   const spikes = selectedOf("spike").map((index) => editor.trail.spikes[index]);
   for (const key of ["radius", "spin"]) {
     $(`selection-${key}-row`).hidden = !spikes.length;
@@ -814,6 +817,17 @@ export function bindInspector() {
     $(id).addEventListener("click", () => {
       rotateSelected(degrees);
       // Hand focus back so the canvas shortcuts keep working.
+      canvas.focus({ preventScroll: true });
+    });
+
+  for (const [id, axis, distribute] of [
+    ["align-row", 1, false],
+    ["align-column", 0, false],
+    ["space-across", 0, true],
+    ["space-down", 1, true],
+  ])
+    $(id).addEventListener("click", () => {
+      arrangeItems(axis, distribute);
       canvas.focus({ preventScroll: true });
     });
 

@@ -24,13 +24,14 @@ function itemsOf(select) {
     text: clean(option.textContent),
     marker: option.dataset.marker ?? "",
     icon: option.dataset.icon ?? "",
+    aliases: option.dataset.aliases ?? "",
     group: option.parentElement?.tagName === "OPTGROUP" ? option.parentElement.label : "",
   }));
 }
 
 // Every word typed has to appear in the name, the marker, the value or the group.
 function matches(item, query) {
-  const haystack = `${item.text} ${item.marker} ${item.value} ${item.group}`.toLowerCase();
+  const haystack = `${item.text} ${item.marker} ${item.value} ${item.group} ${item.aliases}`.toLowerCase();
   return query
     .toLowerCase()
     .split(/\s+/)
@@ -157,9 +158,18 @@ function renderResults() {
   session.thumbnails?.stop();
   if (session.thumbnail) session.thumbnails = watchThumbnails(session.thumbnail, session.grid);
   const query = $("picker-search").value;
-  const shown = session.items.filter(
+  let shown = session.items.filter(
     (item) => (!session.group || item.group === session.group) && matches(item, query),
   );
+  // Promote recent props rather than duplicating them. A search always uses
+  // the original categories, so it finds the same things in the same order.
+  if (!query.trim() && session.recent.length) {
+    const recent = session.recent.map((value) => shown.find((item) => item.value === value)).filter(Boolean);
+    shown = [
+      ...recent.map((item) => ({ ...item, group: "Recent props" })),
+      ...shown.filter((item) => !recent.includes(item)),
+    ];
+  }
   const sections = [];
   for (const [index, item] of shown.entries()) {
     let section = sections.at(-1);
@@ -305,6 +315,7 @@ function open(
     grid = Boolean(thumbnail),
     heading = `CHOOSE ${title.toUpperCase()}`,
     filters = true,
+    recent = [],
     toggle = false,
     onChoose = null,
   },
@@ -319,6 +330,7 @@ function open(
     thumbnail,
     grid,
     filters,
+    recent,
     toggle,
     onChoose,
     items: itemsOf(select),
@@ -335,6 +347,7 @@ function open(
   search.placeholder = `Search ${session.items.length} ${title.toLowerCase()}s`;
   dialog.style.height = "";
   dialog.showModal();
+  $("picker-results").scrollTop = 0;
   render();
   // As tall as the whole list needs, and no shorter while a search narrows it.
   dialog.style.height = `${dialog.offsetHeight}px`;
@@ -345,7 +358,8 @@ function open(
  * Open the picker on `select` straight away, with no trigger button; choosing
  * an option sets it and fires its change event. Besides pickerSelect's
  * options, `grid` lays the options out as tiles, `heading` replaces the
- * "CHOOSE ..." title, `filters: false` hides the group buttons, `toggle` lets Cmd/Ctrl+P close it again,
+ * "CHOOSE ..." title, `recent` promotes prop values before searching,
+ * `filters: false` hides the group buttons, `toggle` lets Cmd/Ctrl+P close it again,
  * and `onChoose` is told every choice, even of the value already set.
  */
 export const openPicker = open;
