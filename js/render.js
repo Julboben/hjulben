@@ -28,7 +28,7 @@ import { fallLine, terrainAt, groundShadowSamples, terrainGeometry } from "./ter
 import { FINISH_FLOWER_RADIUS } from "./finish.js";
 import { finishHeight } from "./trail-schema.js";
 import { waterColumns } from "./water.js";
-import { drawFallOnRider, drawStream, drawWaterfall, drawWaterfallFoot, drawWaterfallMist, waterStreams, waterfalls } from "./waterfall.js";
+import { drawFallOnRider, drawStream, drawWaterfall, drawWaterfallFoot, drawWaterfallMist, waterfallFrame, waterStreams, waterfalls } from "./waterfall.js";
 import { riderJoints } from "./effects.js";
 import { drawWeather } from "./weather-render.js";
 import { createTerrainRenderer } from "./terrain-render.js";
@@ -87,8 +87,8 @@ const GHOST_HAIR_REACH = 56;
 const XRAY_COLOR = "#fff3be";
 const SPARK_LIGHT = [255, 196, 110];
 const XRAY_ALPHA = 0.25;
-// World units around the bike and rider that the x-ray layer covers.
-const XRAY_REACH = 70;
+// Room around the axles and joints for the whole rider at any angle.
+const RIDER_REACH = 70;
 // Heat haze shimmers the scene behind it, so it stays out of the x-ray mask,
 // and it is left out with reduced motion and in the lighter graphics mode.
 const HAZE_PROPS = new Set(["heat-haze"]);
@@ -621,21 +621,24 @@ export function createRenderer(canvas, { still = false } = {}) {
     return layer;
   }
 
-  // Redraws the bike and rider into a scratch layer, keeps only the pixels a
-  // front prop covers, and lays them over the scene as a flat silhouette.
-  function drawXray(ride, look, state, full) {
+  function riderArea(ride, { rear, front }) {
     // Round the frame: a wheel that has come off may be rolling far away.
-    const { rear, front } = frameAxles(ride);
     const points = [rear, front];
     if (ride.ragdoll) points.push(...ride.ragdoll.list);
     if (ride.ragdoll?.helmet) points.push(ride.ragdoll.helmet);
     const area = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
     for (const point of points) {
-      area.left = Math.min(area.left, point.x - XRAY_REACH);
-      area.right = Math.max(area.right, point.x + XRAY_REACH);
-      area.top = Math.min(area.top, point.y - XRAY_REACH);
-      area.bottom = Math.max(area.bottom, point.y + XRAY_REACH);
+      area.left = Math.min(area.left, point.x - RIDER_REACH);
+      area.right = Math.max(area.right, point.x + RIDER_REACH);
+      area.top = Math.min(area.top, point.y - RIDER_REACH);
+      area.bottom = Math.max(area.bottom, point.y + RIDER_REACH);
     }
+    return area;
+  }
+
+  // Redraws the bike and rider into a scratch layer, keeps only the pixels a
+  // front prop covers, and lays them over the scene as a flat silhouette.
+  function drawXray(ride, look, state, full, area) {
     const box = layerBox(area);
     if (!box) return;
     const { x0, y0, width, height } = box;
@@ -885,6 +888,9 @@ export function createRenderer(canvas, { still = false } = {}) {
   function bikeGeometry(ride) {
     const { rear, front } = frameAxles(ride);
     return {
+      rear, front,
+      wheels: { rear: ride.rear, front: ride.front },
+      lost: ride.wreck.lost,
       mx: (rear.x + front.x) / 2,
       my: (rear.y + front.y) / 2,
       angle: Math.atan2(front.y - rear.y, front.x - rear.x),
@@ -928,28 +934,22 @@ export function createRenderer(canvas, { still = false } = {}) {
       );
     }
     gameArt.drawBike(bikeDrawing(ride, look, flip, state, geometry));
+    return geometry;
   }
 
   /** The rider and the bike, as rounded parts, for the water a fall pours onto them. */
-  function riderOutline(ride) {
+  function riderOutline(ride, geometry) {
     const { foot, knee, hip, shoulder, hand, head } = riderJoints(ride);
-    const axles = frameAxles(ride);
-    const lift = (point) => ({ x: point.x, y: point.y - 8 });
     const parts = [
       { a: head, b: head, r: 8 },
       { a: hip, b: shoulder, r: 6 },
       { a: shoulder, b: hand, r: 3 },
       { a: hip, b: knee, r: 4 },
       { a: knee, b: foot, r: 3 },
-      { a: lift(axles.rear), b: lift(axles.front), r: 7 },
+      waterfallFrame(geometry),
     ];
     for (const end of ["rear", "front"]) if (!ride.wreck.lost[end]) parts.push({ a: ride[end], b: ride[end], r: RADIUS });
     return parts;
-  }
-
-  /** What of the bike is where, for drawBike: the frame's axles, the wheels, and what has come off it. */
-  function wreckDrawn(ride) {
-    return { ...frameAxles(ride), wheels: { rear: ride.rear, front: ride.front }, lost: ride.wreck.lost };
   }
 
   function bikeDrawing(
@@ -960,7 +960,6 @@ export function createRenderer(canvas, { still = false } = {}) {
     geometry = bikeGeometry(ride),
   ) {
     return {
-      ...wreckDrawn(ride),
       ...geometry,
       flipVisual: flip,
       facing: ride.facing,
@@ -1028,7 +1027,6 @@ export function createRenderer(canvas, { still = false } = {}) {
     ctx.globalAlpha = opacity;
     for (const part of ghost.wreck.parts) gameArt.drawBikePart(part, look);
     gameArt.drawBike({
-      ...wreckDrawn(ghost),
       ...bikeGeometry(ghost),
       flipVisual: ghost.facing,
       facing: ghost.facing,
@@ -1287,8 +1285,8 @@ export function createRenderer(canvas, { still = false } = {}) {
         drawStream(ctx, stream, propScene.time);
   }
 
-  function drawFalls(falls, kind) {
-    for (const fall of falls) if (fall.kind === kind) drawWaterfall(ctx, fall, propScene.time, cameraY - 2, cameraY + H + 2);
+  function drawFalls(falls, kind, offset) {
+    for (const fall of falls) if (fall.kind === kind) drawWaterfall(ctx, fall, propScene.time, cameraY - 2, cameraY + H + 2, offset);
   }
 
   /**
@@ -1424,7 +1422,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     // Down the front of what holds the pool, but behind the rider, so a wide
     // curtain never hides them.
     const falls = fallsInView(ride);
-    drawFalls(falls, "front");
+    drawFalls(falls, "front", effects.water.offset);
     drawGlassCracks(ride.trail);
     lighting.drawGlass(ctx, glassView, "terrain");
     drawWallPaint();
@@ -1438,27 +1436,29 @@ export function createRenderer(canvas, { still = false } = {}) {
     drawApples(ride);
     drawNisseInRide(ride);
     // The mist where falls land rises behind the rider, so it never clouds them.
-    for (const fall of falls) drawWaterfallMist(ctx, fall, propScene.time);
+    for (const fall of falls) drawWaterfallMist(ctx, fall, propScene.time, effects.water.offset);
     if (fog) drawFog(fog, focus, ride.facing);
     drawGhost(ghost, ghostLook ?? look, ghostDt, ghostOpacity);
+    drawFalls(falls, "end", effects.water.offset);
     hair = updateHair(hair, ride, look, ride.status === "won" ? 0 : animationDt);
     if (hair) hair.draw(pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look));
-    drawBike(ride, look, flipVisual, ride.ragdoll ? "ragdoll" : state);
+    const geometry = drawBike(ride, look, flipVisual, ride.ragdoll ? "ragdoll" : state);
     for (const part of ride.wreck.parts) gameArt.drawBikePart(part, look);
     if (debug) drawPhysicsOverlay(ride.vehicle, ride);
     if (ride.ragdoll) gameArt.drawRagdoll(ride.ragdoll, look, riderWet, riderGlimmer());
-    if (falls.some((fall) => fall.kind === "front")) drawFallOnRider(ctx, falls, riderOutline(ride), propScene.time);
+    const area = falls.length ? riderArea(ride, geometry) : null;
+    if (area && falls.some(fall => fall.left < area.right && fall.right > area.left && fall.top < area.bottom && fall.bottom > area.top))
+      drawFallOnRider(ctx, falls, riderOutline(ride, geometry), propScene.time, effects.water.offset);
     // Water props in front are drawn before the water, so what is under the
     // surface looks wet.
     const wetProps = drawProps("front", full, gameArt, null, true);
     drawWater(ride, effects.water);
     drawStreams(ride);
-    drawFalls(falls, "end");
-    for (const fall of falls) drawWaterfallFoot(ctx, fall, propScene.time);
+    for (const fall of falls) drawWaterfallFoot(ctx, fall, propScene.time, effects.water.offset);
     // Over the water's tint, not under it: the air in a bubble catches the light.
     drawBubbles({ pixelRect }, effects.bubbles);
     const dryProps = drawProps("front", full, gameArt, null, false);
-    if (wetProps || dryProps) drawXray(ride, look, ride.ragdoll ? "ragdoll" : state, full);
+    if (wetProps || dryProps) drawXray(ride, look, ride.ragdoll ? "ragdoll" : state, full, area ?? riderArea(ride, geometry));
     drawParticles(effects.particles, false);
     // Light the scene, then the glowing parts of props on top.
     lighting.draw(ctx, {

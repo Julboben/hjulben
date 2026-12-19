@@ -6,7 +6,7 @@ import { bikeSpeed, createRide, simulateRun, stepRide } from '../js/ride.js';
 import { createBlankTrail, normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { trailHash } from '../js/trail-hash.js';
 import { WATER_SIZE, WATER_WIPEOUT_DEPTH, createWaterSurface, deepWater, normalizeWater, waterAt, wheelImmersion, windWaves } from '../js/water.js';
-import { drawFallOnRider, drawStream, drawWaterfall, drawWaterfallFoot, drawWaterfallMist, flowEnds, inWaterfall, poolEnd, waterStreams, waterfallDistance, waterfalls } from '../js/waterfall.js';
+import { drawFallOnRider, drawStream, drawWaterfall, drawWaterfallFoot, drawWaterfallMist, flowEnds, inWaterfall, poolEnd, waterStreams, waterfallDistance, waterfallFrame, waterfalls } from '../js/waterfall.js';
 import { resolveWeather } from '../js/weather.js';
 import { terrainGeometry } from '../js/terrain.js';
 import { polygonBlock, rectangle } from './lib/terrain-fixtures.mjs';
@@ -317,10 +317,59 @@ const errors = trail => validateTrail(trail).filter(message => message.type === 
     drawWaterfall(ctx, one, time, 230, 300);
     assert.ok(drawn.length > 0);
     assert.ok(drawn.every(([x, , width]) => x >= one.left - 2 && x + width <= one.right + 2), 'inside the fall');
-    assert.ok(drawn.slice(0, -1).every(([, y, , height]) => y >= 228 && y + height <= 302), 'inside the view');
+    assert.ok(drawn.every(([, y, , height]) => y >= 230 && y + height <= 300), 'inside the view');
     drawWaterfallMist(ctx, one, time);
     drawWaterfallFoot(ctx, one, time);
     assert.ok(drawn.flat().every(Number.isFinite));
+  }
+
+  // Both kinds of fall meet the moving pool, including the foam and spray.
+  const curtain = fallsOf(trough([{ ...still, spill: { width: 60, position: 50 } }, { x: 600, y: 290, width: 200, depth: 30 }]))[0];
+  const wave = x => x < 700 ? -4 : 6;
+  drawn.length = 0;
+  drawWaterfall(ctx, curtain, 0, 180, 230, wave);
+  const lipAt = x => Math.min(...drawn.filter(rect => rect[0] === x).map(([, y]) => y));
+  assert.equal(lipAt(690), 202, 'the lip rises with the upper pool');
+  assert.equal(lipAt(710), 212, 'the lip dips with the upper pool');
+  for (const one of [curtain, below]) {
+    drawn.length = 0;
+    drawWaterfall(ctx, one, 0, 230, 320, wave);
+    const endAt = x => Math.max(...drawn.filter(rect => rect[0] === x).map(([, y, , height]) => y + height));
+    if (one === curtain) {
+      assert.equal(endAt(690), 286, 'the curtain stops at a crest');
+      assert.equal(endAt(710), 296, 'the curtain reaches a trough');
+    } else assert.equal(Math.max(...drawn.map(([, y, , height]) => y + height)), 296, 'the curved sheet reaches a trough');
+    drawn.length = 0;
+    drawWaterfallFoot(ctx, one, 0);
+    const expected = drawn.map(([x, y, w, h]) => [x, y + wave(x), w, h]);
+    drawn.length = 0;
+    drawWaterfallFoot(ctx, one, 0, wave);
+    assert.deepEqual(drawn, expected);
+
+    drawn.length = 0;
+    drawWaterfallMist(ctx, one, 0);
+    const mist = drawn.map(([x, y, w, h]) => [x, y + wave(x + w / 2), w, h]);
+    drawn.length = 0;
+    drawWaterfallMist(ctx, one, 0, wave);
+    assert.deepEqual(drawn, mist);
+
+    const wheel = { x: one === curtain ? 710 : 832, y: 300 };
+    const tyre = [{ a: wheel, b: wheel, r: 12 }];
+    drawn.length = 0;
+    drawFallOnRider(ctx, [one], tyre, 0, () => -4);
+    assert.equal(drawn.length, 0, 'a crest covers the wheel completely');
+    drawFallOnRider(ctx, [one], tyre, 0, () => 6);
+    assert.ok(drawn.some(([, y]) => y === 288), 'a trough exposes the top of the wheel to the fall');
+  }
+
+  // The frame's offset turns with the axles, even when the wheels are on top.
+  for (const [dx, dy, liftX, liftY] of [[40, 0, 0, -8], [24, 32, 6.4, -4.8], [0, 40, 8, 0], [-40, 0, 0, 8]]) {
+    const rear = { x: 700, y: 260 }, front = { x: 700 + dx, y: 260 + dy };
+    const { a, b } = waterfallFrame({ rear, front, angle: Math.atan2(dy, dx) });
+    for (const [point, axle] of [[a, rear], [b, front]]) {
+      assert.ok(Math.abs(point.x - axle.x - liftX) < 1e-9);
+      assert.ok(Math.abs(point.y - axle.y - liftY) < 1e-9);
+    }
   }
 
   // A curtain pours onto a rider standing in it, from where it strikes the top
@@ -335,6 +384,21 @@ const errors = trail => validateTrail(trail).filter(message => message.type === 
   drawn.length = 0;
   drawFallOnRider(ctx, [fall, front], rider(600), 0);
   assert.equal(drawn.length, 0, 'beside it, nothing');
+
+  // On either side the sheet curves away from the lip before it hits the wheel.
+  const [leftFall] = fallsOf(flatTrail({
+    terrainBlocks: [rectangle(0, 320, 3000, 620), rectangle(600, 220, 800, 240, 'stone', 'trough')],
+    water: [{ ...still, pourLeft: true }],
+  }));
+  for (const sheet of [leftFall, fall]) {
+    const wheel = { x: sheet.edge + sheet.side * 30, y: 282 };
+    drawn.length = 0;
+    drawFallOnRider(ctx, [sheet], [{ a: wheel, b: wheel, r: 12 }], 0);
+    assert.ok(drawn.some(([x, y]) => Math.abs(x - wheel.x) <= 2 && y === 270), 'foam on the tyre');
+    drawn.length = 0;
+    drawFallOnRider(ctx, [sheet], rider(sheet.edge + sheet.side * 8), 0);
+    assert.equal(drawn.length, 0, 'dry under the arch');
+  }
 }
 
 // Water that flows on runs downhill into a pool or over an edge, and from

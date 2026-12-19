@@ -25,7 +25,7 @@ import { WATER_COLORS, surfaceGlint, waterAt, waterColumns } from "./water.js";
  * @property {number} edge the x it leaves at (`end`)
  * @property {-1 | 0 | 1} side which way it leaves: 0 falls straight down the front
  * @property {number} thick how thick the sheet is as it leaves (`end`)
- * @property {{ x: number, bottom: number }[]} columns where each art pixel of it lands (`front`)
+ * @property {{ x: number, top: number, bottom: number, pool: boolean }[]} columns the vertical span of falling water at each art pixel, from left to right
  * @property {{ left: number, right: number, ground: number[], pool: boolean }[]} landings where it hits ground or water: the height of each art pixel across, or one for all of it when it is level
  */
 /**
@@ -144,6 +144,9 @@ function sheetFall(compiled, bodies, body, edge, top, side, thick) {
       left: Math.min(edge, left), right: Math.max(edge, right),
       landings: [{ left, right, ground: [bottom], pool: Boolean(pool) }],
     });
+    fall.columns = sheetColumns(fall);
+    fall.left = Math.min(fall.left, fall.columns[0].x);
+    fall.right = Math.max(fall.right, fall.columns.at(-1).x + PIXEL);
     return { state: "pours", drop: bottom - top, fall };
   }
   return { state: "nowhere" };
@@ -176,7 +179,7 @@ function curtainFall(compiled, bodies, body, from, to, top, depth) {
     const pool = poolBelow(bodies, body, middle, holder?.bottom ?? top, floor);
     const bottom = pool ? pool.y : floor;
     if (bottom - top < FALL_MIN_DROP || bottom - top > FALL_REACH) continue;
-    columns.push({ x, bottom, pool: Boolean(pool) });
+    columns.push({ x, top, bottom, pool: Boolean(pool) });
   }
   if (!columns.length) return null;
   // Neighbouring columns that land on the same level or slope foam as one.
@@ -416,6 +419,25 @@ function sheetAt(fall, drop) {
   return { near, far: Math.max(near + 8, reachAt(drop) + 4) };
 }
 
+const sheetX = (fall, out) => snap(fall.edge) + (fall.side > 0 ? out : -out - PIXEL);
+
+/** Trace the curved sheet once, so a rider can meet its side as well as its underside. */
+function sheetColumns(fall) {
+  const columns = [];
+  for (let y = snap(fall.top); y < snap(fall.bottom); y += PIXEL) {
+    const { near, far } = sheetAt(fall, y - fall.top);
+    for (let out = snap(near); out < snap(far); out += PIXEL) {
+      const column = columns[out / PIXEL] ??= { x: sheetX(fall, out), top: y, bottom: y, pool: false };
+      column.bottom = y + PIXEL;
+      if (fall.landings[0].pool && column.bottom === snap(fall.bottom)) {
+        column.pool = true;
+        column.bottom = fall.bottom;
+      }
+    }
+  }
+  return fall.side > 0 ? columns : columns.reverse();
+}
+
 /** Whether a point is in falling water. */
 export function inWaterfall(falls, x, y) {
   return falls.some((fall) => {
@@ -466,60 +488,86 @@ function streaks(seed, top, bottom, time, bright, paint) {
   }
 }
 
+/** The pool is drawn on the pixel grid but its waves are indexed by the original water level. */
+function surfaceY(x, y, offset) {
+  return snap(y) + (offset ? offset(snap(x), y) : 0);
+}
+
+// Only curtains leaving a pool have waves at the lip. The ends of a pool
+// are pinned, and a curtain fed by a stream starts at the bed it spills over.
+function curtainLip(fall, x, offset) {
+  return surfaceY(x, fall.top, fall.top === fall.body.y && offset);
+}
+
 /**
  * A fall, between world heights `viewTop` and `viewBottom`, at `time` (0 holds
  * it still).
  * @param {CanvasRenderingContext2D} ctx in world space
  * @param {Waterfall} fall
  */
-export function drawWaterfall(ctx, fall, time, viewTop = -Infinity, viewBottom = Infinity) {
+export function drawWaterfall(ctx, fall, time, viewTop = -Infinity, viewBottom = Infinity, offset = null) {
+  const start = snap(viewTop), limit = snap(viewBottom);
   if (fall.kind === "front") {
-    fall.columns.forEach(({ x, bottom }, index) => {
+    fall.columns.forEach(({ x, bottom, pool }, index) => {
+      const lip = curtainLip(fall, x, offset);
+      if (lip >= start && lip < limit) {
+        ctx.fillStyle = STREAKS[3];
+        ctx.fillRect(x, lip, PIXEL, PIXEL);
+      }
       const edge = Math.min(index, fall.columns.length - 1 - index);
       // The sides of the curtain are ragged.
       if (edge < 3 && noise(x, 77) > 0.6) return;
-      streaks(x / PIXEL, Math.max(snap(fall.top), snap(viewTop)), Math.min(snap(bottom), snap(viewBottom)), time, edge < 3 ? 0.15 : 0, (y, height, color) => {
+      const end = surfaceY(x, bottom, pool && offset);
+      streaks(x / PIXEL, Math.max(lip + PIXEL, start), Math.min(end, limit), time, edge < 3 ? 0.15 : 0, (y, height, color) => {
         ctx.fillStyle = color;
         ctx.fillRect(x, y, PIXEL, height);
       });
     });
-    // A bright lip where it tips over the edge.
-    ctx.fillStyle = STREAKS[3];
-    ctx.fillRect(fall.left, snap(fall.top), fall.right - fall.left, PIXEL);
     return;
   }
-  const top = Math.max(snap(fall.top), snap(viewTop)), bottom = Math.min(snap(fall.bottom), snap(viewBottom));
+  const top = Math.max(snap(fall.top), start);
+  const bottom = snap(fall.bottom);
+  const waves = fall.landings[0].pool && offset;
   // Streak by streak along the sheet, each bent the way the sheet bends.
-  for (let strand = 0; strand * PIXEL < fall.thick + 8; strand++)
-    streaks(strand + 400, top, bottom, time, strand ? 0 : 0.2, (from, height, color) => {
+  for (let strand = 0; strand * PIXEL < fall.thick + 8; strand++) {
+    let lastX, end = bottom;
+    streaks(strand + 400, top, Math.min(bottom, limit), time, strand ? 0 : 0.2, (from, height, color) => {
       ctx.fillStyle = color;
       for (let y = from; y < from + height; y += PIXEL) {
         const { near, far } = sheetAt(fall, y - fall.top);
         const out = snap(far) - (strand + 1) * PIXEL;
         if (out < snap(near)) continue;
-        ctx.fillRect(snap(fall.edge) + (fall.side > 0 ? out : -out - PIXEL), y, PIXEL, PIXEL);
+        const x = sheetX(fall, out);
+        if (waves && x !== lastX) {
+          lastX = x;
+          end = Math.min(limit, surfaceY(x, fall.bottom, waves));
+        }
+        // Clip at a crest or carry the last pixel down into a trough.
+        if (y < end) ctx.fillRect(x, y, PIXEL, y + PIXEL === bottom ? end - y : PIXEL);
       }
     });
+  }
 }
 
 /**
  * The mist rising where a fall lands, at `time` (0 holds it still). Drawn
  * behind the rider, so it never clouds them.
  */
-export function drawWaterfallMist(ctx, fall, time) {
+export function drawWaterfallMist(ctx, fall, time, offset = null) {
   ctx.save();
   ctx.fillStyle = FOAM;
   const total = fall.landings.reduce((sum, { left, right }) => sum + right - left, 0);
-  for (const { left, right, ground } of fall.landings) {
+  for (const { left, right, ground, pool } of fall.landings) {
     const width = right - left, seed = Math.round(left), share = width / total;
     for (let index = 0; index < 4 * share + width / 12; index++) {
       const life = (time * 0.28 + noise(index, seed + 21)) % 1;
       const size = snap(12 + life * 26), half = size / 2;
       const x = left + noise(index, seed + 22) * width + (noise(index, seed + 23) - 0.5) * 40 * life;
+      const y = groundBelow(ground, left, x, pool && offset) - snap(6 + life * 24);
       ctx.globalAlpha = 0.16 * Math.sin(life * Math.PI);
       for (let row = -half; row < half; row += PIXEL) {
         const across = snap(Math.sqrt(half * half - row * row));
-        ctx.fillRect(snap(x) - across, groundBelow(ground, left, x) - snap(6 + life * 24) + snap(row * 0.6), across * 2, PIXEL);
+        ctx.fillRect(snap(x) - across, y + snap(row * 0.6), across * 2, PIXEL);
       }
     }
   }
@@ -527,10 +575,11 @@ export function drawWaterfallMist(ctx, fall, time) {
 }
 
 /** The foam and spray where a fall lands, at `time` (0 holds it still). Drawn over the water it lands in. */
-export function drawWaterfallFoot(ctx, fall, time) {
+export function drawWaterfallFoot(ctx, fall, time, offset = null) {
   ctx.save();
   const total = fall.landings.reduce((sum, { left, right }) => sum + right - left, 0);
-  for (const { left, right, ground } of fall.landings) {
+  for (const { left, right, ground, pool } of fall.landings) {
+    const below = x => groundBelow(ground, left, x, pool && offset);
     const width = right - left, seed = Math.round(left), share = width / total;
     for (let index = 0; index < 8 * share + width / 2.5; index++) {
       const life = (time * (0.9 + noise(index, seed + 5)) + noise(index, seed + 2)) % 1;
@@ -539,19 +588,19 @@ export function drawWaterfallFoot(ctx, fall, time) {
       const x = left - 10 + noise(index, seed + 1) * (width + 20) + (noise(index, seed + 6) - 0.5) * 34 * life;
       ctx.globalAlpha = (1 - life) * 0.8;
       ctx.fillStyle = noise(index, seed + 7) > 0.4 ? FOAM : SPRAY;
-      ctx.fillRect(snap(x), groundBelow(ground, left, x) - snap(rise), size, size);
+      ctx.fillRect(snap(x), below(x) - snap(rise), size, size);
     }
     ctx.globalAlpha = 1;
     ctx.fillStyle = FOAM;
     for (let x = snap(left - 10); x < right + 10; x += PIXEL)
-      if (noise(x, Math.floor(time * 8)) > 0.3) ctx.fillRect(x, groundBelow(ground, left, x) - PIXEL, PIXEL, noise(x, 5) > 0.5 ? 4 : 2);
+      if (noise(x, Math.floor(time * 8)) > 0.3) ctx.fillRect(x, below(x) - PIXEL, PIXEL, noise(x, 5) > 0.5 ? 4 : 2);
   }
   ctx.restore();
 }
 
 /** The height of a landing's ground at `x`, on the art pixel grid. */
-function groundBelow(ground, left, x) {
-  return snap(ground[clamp(Math.floor((x - left) / PIXEL), 0, ground.length - 1)]);
+function groundBelow(ground, left, x, offset = null) {
+  return surfaceY(x, ground[clamp(Math.floor((x - left) / PIXEL), 0, ground.length - 1)], offset);
 }
 
 /**
@@ -560,8 +609,15 @@ function groundBelow(ground, left, x) {
  * all round.
  */
 
+/** The frame sits eight units above the axles in the bike's own coordinates. */
+export function waterfallFrame({ rear, front, angle }) {
+  const dx = 8 * Math.sin(angle), dy = -8 * Math.cos(angle);
+  const lift = ({ x, y }) => ({ x: x + dx, y: y + dy });
+  return { a: lift(rear), b: lift(front), r: 7 };
+}
+
 /**
- * The water the curtains of `falls` pour onto the rider, at `time` (0 holds it
+ * The water `falls` pour onto the rider, at `time` (0 holds it
  * still): a crown of foam where it strikes the top of them, a few rivulets
  * running down over them, and spray flung off to either side. The rest of
  * them stays clear, so they can still be told apart from the water.
@@ -569,15 +625,28 @@ function groundBelow(ground, left, x) {
  * @param {Waterfall[]} falls
  * @param {RoundedPart[]} parts the rider and bike
  */
-export function drawFallOnRider(ctx, falls, parts, time) {
+export function drawFallOnRider(ctx, falls, parts, time, offset = null) {
   const flicker = Math.floor(time * 12);
+  let left = Infinity, right = -Infinity, highest = Infinity, lowest = -Infinity;
+  for (const { a, b, r } of parts) {
+    left = Math.min(left, Math.min(a.x, b.x) - r);
+    right = Math.max(right, Math.max(a.x, b.x) + r);
+    highest = Math.min(highest, Math.min(a.y, b.y) - r);
+    lowest = Math.max(lowest, Math.max(a.y, b.y) + r);
+  }
   ctx.save();
   for (const fall of falls) {
-    if (fall.kind !== "front") continue;
+    if (fall.right <= left || fall.left >= right) continue;
     const struck = [];
-    for (const { x, bottom } of fall.columns) {
-      const span = partsSpan(parts, x + PIXEL / 2);
-      if (span && span.top > fall.top && span.top < bottom) struck.push({ x, top: snap(span.top), bottom: Math.min(snap(span.bottom), snap(bottom)) });
+    for (const { x, top, bottom, pool } of fall.columns) {
+      if (x >= right) break;
+      if (x + PIXEL <= left) continue;
+      const start = fall.kind === "front" ? curtainLip(fall, x, offset) : top;
+      if (start >= lowest) continue;
+      const end = surfaceY(x, bottom, pool && offset);
+      if (end <= highest) continue;
+      const span = partsSpan(parts, x + PIXEL / 2, start, end);
+      if (span && span.top > (fall.kind === "front" ? start : fall.top)) struck.push({ x, top: snap(span.top), bottom: snap(span.bottom) });
     }
     if (!struck.length) continue;
     for (const { x, top, bottom } of struck) {
@@ -613,16 +682,17 @@ export function drawFallOnRider(ctx, falls, parts, time) {
   ctx.restore();
 }
 
-/** How far up and down the rider and bike reach at `x`, or null where they don't. */
-function partsSpan(parts, x) {
+/** Where falling water overlaps the rider and bike at `x`, or null where it misses. */
+function partsSpan(parts, x, start, end) {
   let top = Infinity, bottom = -Infinity;
   for (const { a, b, r } of parts)
-    for (let step = 0; step <= 8; step++) {
+    for (let step = 0; step <= (a === b ? 0 : 8); step++) {
       const across = x - (a.x + (b.x - a.x) * step / 8);
       if (Math.abs(across) > r) continue;
       const y = a.y + (b.y - a.y) * step / 8, reach = Math.sqrt(r * r - across * across);
-      top = Math.min(top, y - reach);
-      bottom = Math.max(bottom, y + reach);
+      if (y + reach <= start || y - reach >= end) continue;
+      top = Math.min(top, Math.max(start, y - reach));
+      bottom = Math.max(bottom, Math.min(end, y + reach));
     }
   return top < bottom ? { top, bottom } : null;
 }
