@@ -3,7 +3,7 @@
 // with them, keeping their own shape and settings. A single prop turns about
 // its anchor; anything else about the middle of the selection. R and Shift+R
 // turn it a step at a time.
-import { canRotate } from "../drawing.js";
+import { canRotate } from "../prop-rules.js";
 import { rotateBlock, rotatePoint } from "../terrain-geometry.js";
 import { normalizeRotation } from "../trail-schema.js";
 import { blocks, boundaryAt, replaceBlock } from "./blocks.js";

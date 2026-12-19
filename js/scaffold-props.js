@@ -1,6 +1,6 @@
 // Scaffolds and trestles: timber and steel built around and under things.
 //
-// A scaffold fits itself to where it stands (see the fit in drawing.js). Copies
+// A scaffold fits itself to where it stands (see the fit in prop-placement.js). Copies
 // placed side by side, a frame apart, measure as one scaffold, so their lifts
 // line up. Its lifts sit on any level terrain planks laid across that row, so
 // the rider can ride them; the highest plank sets its height, with a guard rail

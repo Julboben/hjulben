@@ -4,7 +4,7 @@
 // cairn, ski lift, hut and big snowy pine are in mountain-props.js.
 //
 // Like every prop they sit on the 2-unit art grid, have no outlines, and are
-// lit from the right: shaded on the left and underneath. drawing.js caches the
+// lit from the right: shaded on the left and underneath. prop-sprites.js caches the
 // rocks, the tree above its foot and the goat's poses as sprites; the
 // snowdrifts, the piste pole, the tree's foot and a standing goat's legs are
 // drawn live so they follow the ground.

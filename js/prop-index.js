@@ -1,5 +1,5 @@
 // Static scenery grouped by rendering pass and by the reactions a ride can trigger.
-import { OVERHANGING_PROPS, PAINTED_PROPS, isPaintOnly, propRotation } from "./drawing.js";
+import { OVERHANGING_PROPS, PAINTED_PROPS, isPaintOnly, propRotation } from "./prop-rules.js";
 import { terrainGeometry } from "./terrain.js";
 import { PASS_PROPS, STARTLE } from "./scenery.js";
 import { CRANE_LIGHTS, LAMP_HEAD } from "./city-props.js";

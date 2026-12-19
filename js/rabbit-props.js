@@ -9,7 +9,7 @@
 // from the right: shaded on the left and underneath. It faces right; drawing.js
 // turns it to face left. It is drawn live every frame, since it never stays
 // still for long. It hops along the ground the same way Coda the corgi walks:
-// drawing.js traces `fit` = { left, right } for it, the ground's y every
+// prop-placement.js traces `fit` = { left, right } for it, the ground's y every
 // RABBIT_STEP units each way from its anchor, and corgiGround and corgiReach
 // read it.
 //

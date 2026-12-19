@@ -1,7 +1,7 @@
 // Street and building-site props, and a parked Christiania bike and a
 // Copenhagen bench. Like every prop they sit on the 2-unit art
 // grid, have no outlines, and are lit from the right: shaded on the left and
-// underneath. Static parts are drawn once into sprites by drawing.js; the parts
+// underneath. Static parts are drawn once into sprites by prop-sprites.js; the parts
 // that move, light up or follow the ground are drawn live from the constants
 // exported here.
 

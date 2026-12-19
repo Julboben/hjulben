@@ -7,23 +7,11 @@ import { gameViewport } from "./camera.js";
 import { bodyPose, riderMotion, riderSeatedPose } from "./bike-lamps.js";
 import { createRiderFlex, riderFlexAirborne, stepRiderFlex } from "./rider-flex.js";
 import { ART_PIXEL, createCanvas, createDrawingTools, prepareLayer } from "./drawing-tools.js";
-import {
-  createGameArt,
-  fogAmount,
-  fogColor,
-  graffitiSprite,
-  graffitiTurnedBounds,
-  paintedBounds,
-  paintedPropY,
-  propAlignmentSlope,
-  propGroundOffset,
-  propPlacement,
-  propPoint,
-  propRotation,
-  propSpan,
-  sunLight,
-  sunShadowOffset,
-} from "./drawing.js";
+import { createGameArt } from "./drawing.js";
+import { fogAmount, fogColor, sunLight, sunShadowOffset } from "./scene-palette.js";
+import { graffitiSprite, graffitiTurnedBounds, paintedBounds, paintedPropY } from "./painted-props.js";
+import { propAlignmentSlope, propGroundOffset, propPlacement, propPoint, propSpan } from "./prop-placement.js";
+import { propRotation } from "./prop-rules.js";
 import { fallLine, terrainAt, groundShadowSamples, terrainGeometry } from "./terrain.js";
 import { FINISH_FLOWER_RADIUS } from "./finish.js";
 import { finishHeight } from "./trail-schema.js";

@@ -69,7 +69,7 @@ Write functions as `export function drawThing({ pixelRect, pixelPath }, …)` an
 
 ## Split static from live
 
-- **Static art goes in a sprite.** Draw everything that never changes into a function `drawThing(tools)` that draws down to y = 0 (or to its body's bottom). `drawing.js` caches it once, so export its bounds as `[left, top, right, bottom]`.
+- **Static art goes in a sprite.** Draw everything that never changes into a function `drawThing(tools)` that draws down to y = 0 (or to its body's bottom). `prop-sprites.js` caches it once, so export its bounds as `[left, top, right, bottom]`.
 - **Ground contact is drawn live.** Feet, footings and drifts follow the slope through `groundOffset(localX)`, which gives the ground's y at a local x, relative to the anchor. Put these in a separate `drawThingFoot(tools, groundOffset)`.
 - **Moving parts are drawn live** from pure functions of time. For example, `liftChair(time, phase)` returns `{ x, y, alpha }` and `drawChair(tools, swing)` draws it.
 - **Logic goes in pure, exported functions.** Positions, timing and whether something reacts should be pure functions, so they can be unit-tested without a canvas.
@@ -162,12 +162,15 @@ For each new prop type, follow the desert commit (`9dd7708`) and the mountain pr
 - `drawing.js`
   - imports
   - a `drawProp` branch
-  - `CANOPY_SPRITES` and `PROP_EXTENTS`
+  - `PROP_EXTENTS` and `drawPropGlow` for lights
+- `prop-sprites.js`
+  - `CANOPY_SPRITES` for cached art
+- `prop-rules.js`
   - `CEILING_PROPS` or `UNROTATABLE_PROPS` if needed
+- `prop-placement.js`
+  - `propSpan` for props that move or hang
 - `trail-schema.js`
   - `FACING_PROPS`, if it faces a way
-  - `propSpan` for props that move or hang
-  - `drawPropGlow` for lights
 - `prop-index.js`
   - `PROP_RISE`, `PROP_REACH` and `PROP_HANG` for culling
   - `SCENERY_SHADOWS`

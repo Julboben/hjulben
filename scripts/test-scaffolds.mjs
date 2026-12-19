@@ -5,7 +5,8 @@
 import assert from 'node:assert/strict';
 import { normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
-import { canRotate, propSpan, propWallFit } from '../js/drawing.js';
+import { canRotate } from '../js/prop-rules.js';
+import { propSpan, propWallFit } from '../js/prop-placement.js';
 import {
   SCAFFOLDS,
   TRESTLE_BAY,

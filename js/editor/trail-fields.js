@@ -1,5 +1,5 @@
 // Trail settings shown when nothing is selected.
-import { glareStrength, hourPalette } from "../drawing.js";
+import { glareStrength, hourPalette } from "../scene-palette.js";
 import { store } from "../local-store.js";
 import { HOURS, TIME_MARKS, clockTime, hourName, isNight, normalizeHour } from "../time-of-day.js";
 import { normalizeAuthor } from "../trail-schema.js";

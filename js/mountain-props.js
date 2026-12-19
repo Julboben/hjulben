@@ -4,7 +4,7 @@
 // underneath. Floor props stand on y = 0; icicles hang down from y = 0, which
 // drawing.js moves onto the overhang or cave roof it found above the anchor.
 //
-// Static parts are drawn once into sprites by drawing.js; the parts that move
+// Static parts are drawn once into sprites by prop-sprites.js; the parts that move
 // or follow the ground are drawn live from the functions exported here. Props
 // whose base must follow the slope (the pylon, the hut) are split like the
 // trees: a cached body that stops at a *_BODY_BOTTOM line, and a live base

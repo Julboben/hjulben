@@ -7,7 +7,7 @@
 // Like every prop it sits on the 2-unit art grid, has no outlines, and is lit
 // from the right: shaded on the left and underneath. It faces right; drawing.js
 // turns it to face left. It walks the ground the same way Coda the corgi does:
-// drawing.js traces `fit` = { left, right } for it, the ground's y every
+// prop-placement.js traces `fit` = { left, right } for it, the ground's y every
 // CAT_STEP units each way from its anchor, and corgiGround and corgiReach read
 // it.
 //

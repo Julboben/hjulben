@@ -3,11 +3,11 @@
 // beach toys: a pail and spade, pennants, shells pressed into a wall and a
 // beach ball. Like every prop they sit on the 2-unit art grid, have no
 // outlines, and are lit from the right: shaded on the left and underneath.
-// The driftwood and the shipwreck are drawn once into sprites by drawing.js,
+// The driftwood and the shipwreck are drawn once into sprites by prop-sprites.js,
 // with the sand drifted against them, and tilt with the slope they lie on,
 // like the car wreck; the rest are drawn live.
 //
-// The crab scuttles about its anchor along the ground drawing.js traces for it
+// The crab scuttles about its anchor along the ground prop-placement.js traces for it
 // (`fit`, read with corgiGround and corgiReach, as the rabbit does). When the
 // rider comes close it raises its claws and burrows into the sand; a wheel
 // that gets to it first bowls it over, and it lies on its back waving its

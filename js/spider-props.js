@@ -1,7 +1,7 @@
 // @ts-check
 // Spiders and their silk: an orb web with its spider, a dusty cobweb, a
 // spider dangling on a thread and a silk-wrapped cocoon. All four hang from
-// the rock above them (see CEILING_PROPS in drawing.js), or from their own
+// the rock above them (see CEILING_PROPS in prop-rules.js), or from their own
 // anchor, under a branch say, when there is no roof. Like every prop they sit
 // on the 2-unit art grid, have no outlines and are lit from the right. They
 // are drawn live, from the roof at y = 0 downwards, sized to the `room`

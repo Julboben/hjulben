@@ -345,7 +345,7 @@ for (const [what, fail] of [
 
 // Props must survive a trail that has no ground line at all.
 {
-  const { propAlignmentSlope, propGroundOffset } = await import('../js/drawing.js');
+  const { propAlignmentSlope, propGroundOffset } = await import('../js/prop-placement.js');
   const carved = cutBlock(rectangle(0, 300, 1200, 800), [[400, 340], [700, 340], [700, 460], [400, 460]]);
   const trail = normalizeTrail(blockTrail([carved.blocks[0]]));
   assert.equal(trail.points, undefined, 'the trail really has no ground line');
@@ -370,7 +370,7 @@ for (const [what, fail] of [
 
 // A floating prop keeps a trail base, so it reads as floating.
 {
-  const { propAlignmentSlope, propGroundOffset } = await import('../js/drawing.js');
+  const { propAlignmentSlope, propGroundOffset } = await import('../js/prop-placement.js');
   const trail = normalizeTrail(blockTrail([rectangle(0, 400, 600, 700)]));
   const floating = { x: 300, y: 200, type: 'tree' };
   assert.equal(propAlignmentSlope(trail, floating), 0, 'a floating prop is not tilted');

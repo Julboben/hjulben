@@ -6,16 +6,10 @@ import {
   terrainAt,
   groundShadowSamples,
 } from "../js/terrain.js";
-import { sunLight, sunShadowOffset } from "../js/drawing.js";
+import { sunLight, sunShadowOffset } from "../js/scene-palette.js";
 import { normalizeTrail } from "../js/trail-schema.js";
-import {
-  propAlignmentSlope,
-  propDrawAngle,
-  propGroundOffset,
-  propRotation,
-  propPoint,
-  canRotate,
-} from "../js/drawing.js";
+import { propAlignmentSlope, propDrawAngle, propGroundOffset, propPoint } from "../js/prop-placement.js";
+import { propRotation, canRotate } from "../js/prop-rules.js";
 import { polygonBlock, rectangle, blockTrail } from "./lib/terrain-fixtures.mjs";
 
 const trailOf = (blocks, extra = {}) => normalizeTrail(blockTrail(blocks, extra));

@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
-import { propSpan, propWallFit } from '../js/drawing.js';
+import { propSpan, propWallFit } from '../js/prop-placement.js';
 import {
   COCONUT_REACH, COCONUTS, PALMS, PALM_BOUNDS, PALM_SWAY_MAX, coconutFall, coconutKnock, palmFrondBounds, palmFrondSway,
   TUMBLEWEED_RUN, TUMBLEWEED_STEP, VULTURE_HEIGHT, hazeShift, hazeStreaks,

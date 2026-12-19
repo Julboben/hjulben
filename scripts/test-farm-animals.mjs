@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict';
 import { canFlip, normalizeTrail } from '../js/trail-schema.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
-import { canRotate, propWallFit } from '../js/drawing.js';
+import { canRotate } from '../js/prop-rules.js';
+import { propWallFit } from '../js/prop-placement.js';
 import { LIZARD_BOUNDS, LIZARD_FLEE, LIZARD_RANGE, drawLizard, lizardFlee, lizardPose } from '../js/dry-props.js';
 import {
   FARM_ANIMALS,

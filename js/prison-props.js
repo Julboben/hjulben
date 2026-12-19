@@ -3,7 +3,7 @@
 // a searchlight, a jail cell with its prisoner, an escape tunnel, a ball and
 // chain, a wanted poster and tally marks scratched into the rock. Like every
 // prop they sit on the 2-unit art grid, have no outlines and are lit from the
-// right. Static parts are drawn once into sprites by drawing.js; the parts
+// right. Static parts are drawn once into sprites by prop-sprites.js; the parts
 // that move, react or follow the ground are drawn live from the functions
 // here. The poster's lettering is left to drawing.js, which draws it the
 // right way round.
