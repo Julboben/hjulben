@@ -844,7 +844,7 @@ const board = await page(`
   button.click();
   for (let i = 0; i < 180 && !screen.hidden; i++) await t.frames(1);
   const { session } = await import('/js/state.js');
-  return { current, locked, first, rode: screen.hidden && session.trailSource === 'official' && session.trailIndex === 0 };`);
+  return { current, locked, first, rode: screen.hidden && session.activeTrail.source === 'official' && session.activeTrail.index === 0 };`);
 check('the board of the current trail has RIDE', board.current.shown && !board.current.disabled && board.current.label === 'RIDE', JSON.stringify(board.current));
 check('a locked trail\'s RIDE is off and says what unlocks it', board.locked.shown && board.locked.disabled && board.locked.label.endsWith('TO UNLOCK'), JSON.stringify(board.locked));
 check('the first trail\'s board shows the silver won among its medals', board.first.won === 'silver', JSON.stringify(board.first));

@@ -41,7 +41,7 @@ import { createTurnUpright } from './ui/turn-upright.js';
 import { keyChoices, keyTextNodes, keyTextWords } from './ui/key-text.js';
 import { setPadLayout } from './ui/pad-names.js';
 import { createMenu, loadStoredState, showSwitch } from './ui/menu.js';
-import { $, session, currentTrailEntry, trailKey, nisseKey, timeText, runTimeText, trailMarker, isRankedSource, bonusUnlock, riderLook, wornLook, holdsRecordLook, progressOf, debugMode, ghostMode, newlyOpenedBonusTrails, reducedMotion } from './state.js';
+import { $, session, currentTrailEntry, trailKey, nisseKey, timeText, runTimeText, trailMarker, activeTrailIndex, isRankedSource, bonusUnlock, riderLook, wornLook, holdsRecordLook, progressOf, debugMode, ghostMode, newlyOpenedBonusTrails, reducedMotion } from './state.js';
 import { notify } from './notifications.js';
 import { isNight } from './time-of-day.js';
 import { waterAt } from './water.js';
@@ -401,7 +401,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
       // Esc (or the browser's own UI) left fullscreen: treat it like Esc in-game.
       if (!requested && !menu.isOpen() && session.gameLoopStarted) {
         // A playtest ride only pauses; showMainMenu() would exit to the editor.
-        if (session.trailSource === 'playtest') pauseGame();
+        if (session.activeTrail.source === 'playtest') pauseGame();
         else { sounds.escape(); showMainMenu(); }
       }
     }
@@ -474,7 +474,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
    */
   function earn(ids, gains = {}, before = progressOf(session.saveGame)) {
     const { saveGame } = session;
-    if (!saveGame || !before || session.trailSource === 'playtest' || replay || wentBack) return;
+    if (!saveGame || !before || session.activeTrail.source === 'playtest' || replay || wentBack) return;
     const fresh = ids.filter(id => !before.has(id));
     if (fresh.length || Object.keys(gains).length) {
       const updated = recordAchievements(session.activeSaveSlot, trails.length, fresh, gains);
@@ -519,14 +519,14 @@ export function startGame({ shared = null, challenge = null } = {}) {
    */
   /** Whether the active rider has already found this trail's nisse. A playtest always shows it. */
   function nisseFound() {
-    if (session.trailSource === 'playtest') return false;
+    if (session.activeTrail.source === 'playtest') return false;
     const entry = currentTrailEntry();
     return Boolean(entry && session.saveGame?.nisse?.[nisseKey(entry)]);
   }
 
   function findNisse() {
     const { saveGame } = session;
-    if (!saveGame || session.trailSource === 'playtest' || replay || wentBack) return;
+    if (!saveGame || session.activeTrail.source === 'playtest' || replay || wentBack) return;
     const entry = currentTrailEntry();
     if (!entry) return;
     const before = progressOf(saveGame);
@@ -552,8 +552,8 @@ export function startGame({ shared = null, challenge = null } = {}) {
       flips, time: ride.elapsed, medal: medalFor(medals, ride.elapsed), gold: medals?.gold ?? null,
       helmet: lookParts(session.look).helmet, bike: session.look.bike,
       night: isNight(timeOfDay), rain: (weather?.rain ?? 0) > 0, snow: (weather?.snow ?? 0) > 0,
-      attempts, previousBest, worldBest, custom: session.trailSource === 'custom',
-      shared: session.trailSource === 'custom' && currentTrailEntry()?.shared === true,
+      attempts, previousBest, worldBest, custom: session.activeTrail.source === 'custom',
+      shared: session.activeTrail.source === 'custom' && currentTrailEntry()?.shared === true,
       christmas: isChristmas()
     };
   }
@@ -580,14 +580,14 @@ export function startGame({ shared = null, challenge = null } = {}) {
 
   function saveProgress() {
     const { saveGame } = session;
-    if (!saveGame || session.trailSource !== 'official') return;
+    if (!saveGame || session.activeTrail.source !== 'official') return;
     // The open trails, and the next one Continue leads to, are worked out
     // from the finished ones (unlockedOf in state.js); the place and the
     // trail last opened are still saved for clients from before that.
-    saveGame.trail = session.trailIndex;
+    saveGame.trail = session.activeTrail.index;
     saveGame.unlocked = session.unlockedTrail;
     session.saveSlots[session.activeSaveSlot] = saveGame;
-    persistProgress(session.activeSaveSlot, session.trailIndex, session.unlockedTrail, trails.length);
+    persistProgress(session.activeSaveSlot, session.activeTrail.index, session.unlockedTrail, trails.length);
     queueSaveSync(saveGame);
   }
 
@@ -599,12 +599,12 @@ export function startGame({ shared = null, challenge = null } = {}) {
    */
   function loadGhost(trail) {
     ghost = null;
-    if (rival && !(isRankedSource(session.trailSource) && trailKey(currentTrailEntry()) === rival.key)) rival = null;
+    if (rival && !(isRankedSource(session.activeTrail.source) && trailKey(currentTrailEntry()) === rival.key)) rival = null;
     if (rival) { useGhost(trail, rival.data, 'rival'); return; }
     const mode = ghostMode();
     if (mode === 'off') return;
-    useGhost(trail, session.trailSource === 'playtest' ? playtestBest : readGhost(trailKey(currentTrailEntry())), 'own');
-    if (mode !== 'world' || !isRankedSource(session.trailSource)) return;
+    useGhost(trail, session.activeTrail.source === 'playtest' ? playtestBest : readGhost(trailKey(currentTrailEntry())), 'own');
+    if (mode !== 'world' || !isRankedSource(session.activeTrail.source)) return;
     const ride = session.ride;
     fetchWorldGhost(trailKey(currentTrailEntry())).then(world => {
       // The player may have restarted, switched trail or changed the setting meanwhile.
@@ -638,7 +638,10 @@ export function startGame({ shared = null, challenge = null } = {}) {
     return ghost !== null && ghost.ride.status === 'running' && ghost.index < ghost.inputs.length;
   }
 
-  function initializeTrail(trail, marker) {
+  function initializeTrail(source, index) {
+    session.activeTrail = { source, index };
+    const trail = source === 'playtest' ? playtestTrail : currentTrailEntry().trail;
+    const marker = source === 'playtest' ? 'TEST' : trailMarker(activeTrailIndex());
     kick = openingTrail && !replay ? 0 : null;
     idleSmokeTimer = nextSmokeDelay(IDLE_SMOKE_INTERVAL);
     if (openingTrail) attempts = 0;
@@ -662,7 +665,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     if (replay) ghost = null;
     else loadGhost(trail);
     // The world board's best time, ready for Ghostbuster when the run finishes.
-    if (isRankedSource(session.trailSource)) refreshOnlineBoard(trailKey(currentTrailEntry()));
+    if (isRankedSource(session.activeTrail.source)) refreshOnlineBoard(trailKey(currentTrailEntry()));
     // Keys and buttons still held carry over, so gas held through a restart
     // sets off at once, and restart held keeps the bike on the line.
     input.paint();
@@ -675,8 +678,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
 
   function loadTrail(index) {
     index = clamp(index, 0, session.unlockedTrail);
-    session.trailSource = 'official'; session.bonusTrailIndex = -1; session.customTrailIndex = -1; session.trailIndex = index;
-    initializeTrail(trails[index], String(index + 1).padStart(2, '0'));
+    initializeTrail('official', index);
     saveProgress();
   }
 
@@ -684,15 +686,13 @@ export function startGame({ shared = null, challenge = null } = {}) {
     const entry = bonusTrailEntries[index];
     // A locked bonus trail stays shut, even if the menu was bypassed.
     if (!entry || !bonusUnlock(entry).open) return;
-    session.trailSource = 'bonus'; session.bonusTrailIndex = index; session.customTrailIndex = -1;
-    initializeTrail(entry.trail, `B${String(index + 1).padStart(2, '0')}`);
+    initializeTrail('bonus', index);
   }
 
   function loadCustomTrail(index) {
     const entry = customTrailEntries[index];
     if (!entry) return;
-    session.trailSource = 'custom'; session.bonusTrailIndex = -1; session.customTrailIndex = index;
-    initializeTrail(entry.trail, `C${String(index + 1).padStart(2, '0')}`);
+    initializeTrail('custom', index);
   }
 
   // --- Replays --------------------------------------------------------------
@@ -704,8 +704,8 @@ export function startGame({ shared = null, challenge = null } = {}) {
    */
   function watchReplay({ entry = null, data, name }) {
     if (!data || data.physics !== RIDE_VERSION) return;
-    const source = entry ? entry.source : session.trailSource;
-    const index = !entry ? currentIndex()
+    const source = entry ? entry.source : session.activeTrail.source;
+    const index = !entry ? session.activeTrail.index
       : source === 'official' ? officialTrailEntries.indexOf(entry)
         : source === 'bonus' ? bonusTrailEntries.indexOf(entry)
           : customTrailEntries.indexOf(entry);
@@ -720,24 +720,8 @@ export function startGame({ shared = null, challenge = null } = {}) {
     restartReplay();
   }
 
-  function currentIndex() {
-    return session.trailSource === 'bonus' ? session.bonusTrailIndex
-      : session.trailSource === 'custom' ? session.customTrailIndex
-        : session.trailSource === 'playtest' ? 0 : session.trailIndex;
-  }
-
   function restartReplay() {
-    const { source, index } = replay;
-    session.trailSource = source;
-    session.bonusTrailIndex = source === 'bonus' ? index : -1;
-    session.customTrailIndex = source === 'custom' ? index : -1;
-    if (source === 'official') session.trailIndex = index;
-    const trail = source === 'official' ? trails[index]
-      : source === 'bonus' ? bonusTrailEntries[index].trail
-        : source === 'custom' ? customTrailEntries[index].trail : playtestTrail;
-    const marker = source === 'playtest' ? 'TEST'
-      : (source === 'bonus' ? 'B' : source === 'custom' ? 'C' : '') + String(index + 1).padStart(2, '0');
-    initializeTrail(trail, marker);
+    initializeTrail(replay.source, replay.index);
     // Skip the wait before the rider set off.
     replay.step = 0;
     const lead = Math.min(replay.data.startStep || 0, replay.inputs.length);
@@ -782,8 +766,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
   }
 
   function loadPlaytestTrail() {
-    session.trailSource = 'playtest'; session.bonusTrailIndex = -1; session.customTrailIndex = -1;
-    initializeTrail(playtestTrail, 'TEST');
+    initializeTrail('playtest', 0);
   }
 
   function exitPlaytest() {
@@ -833,10 +816,10 @@ export function startGame({ shared = null, challenge = null } = {}) {
     flourish = null;
     delete game.dataset.rewinding;
     delete game.dataset.rewound;
-    if (session.trailSource === 'playtest') loadPlaytestTrail();
-    else if (session.trailSource === 'bonus') loadBonusTrail(session.bonusTrailIndex);
-    else if (session.trailSource === 'custom') loadCustomTrail(session.customTrailIndex);
-    else loadTrail(session.trailIndex);
+    if (session.activeTrail.source === 'playtest') loadPlaytestTrail();
+    else if (session.activeTrail.source === 'bonus') loadBonusTrail(session.activeTrail.index);
+    else if (session.activeTrail.source === 'custom') loadCustomTrail(session.activeTrail.index);
+    else loadTrail(session.activeTrail.index);
     setState('running'); focusGame();
   }
 
@@ -864,7 +847,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
   }
 
   function showMainMenu() {
-    if (session.trailSource === 'playtest') { exitPlaytest(); return; }
+    if (session.activeTrail.source === 'playtest') { exitPlaytest(); return; }
     stopGoingBack();
     // The menu opens over the new run, not the old one going back.
     if (rewind) restartRide();
@@ -1005,7 +988,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
   function showSaveReference() {
     const button = $('save-reference');
     // Run from the local dev server, finished runs can be saved for the replay bot.
-    button.hidden = !devServerWritable || !lastRun ||!['official', 'playtest'].includes(session.trailSource);
+    button.hidden = !devServerWritable || !lastRun ||!['official', 'playtest'].includes(session.activeTrail.source);
     button.disabled = false;
   }
 
@@ -1161,7 +1144,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
    */
   async function runLink() {
     const game = gameUrl();
-    if (session.trailSource !== 'custom') return game;
+    if (session.activeTrail.source !== 'custom') return game;
     const link = await trailShareUrl(session.trail, game).catch(() => null);
     return link && link.length <= DISCORD_LINK_LENGTH ? link : game;
   }
@@ -1169,13 +1152,13 @@ export function startGame({ shared = null, challenge = null } = {}) {
   function finishRun(ride) {
     chase = null;
     if (wentBack) { finishPatchedRun(ride); return; }
-    if (session.trailSource === 'playtest') { finishPlaytestRun(ride); return; }
+    if (session.activeTrail.source === 'playtest') { finishPlaytestRun(ride); return; }
     const entry = currentTrailEntry();
     const key = trailKey(entry);
     const time = ride.elapsed;
-    const official = session.trailSource === 'official';
+    const official = session.activeTrail.source === 'official';
     // Official and bonus times are save bests and go online; only official ones progress the career.
-    const ranked = isRankedSource(session.trailSource);
+    const ranked = isRankedSource(session.activeTrail.source);
     const { saveGame } = session;
     // Taken before this run counts, so career achievements it completes are announced.
     const before = progressOf(saveGame);
@@ -1192,7 +1175,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
       slot: saveGame ? session.activeSaveSlot : null, saveId: saveGame?.createdAt
     });
     if (official) {
-      session.unlockedTrail = Math.max(session.unlockedTrail, Math.min(session.trailIndex + 1, trails.length - 1));
+      session.unlockedTrail = Math.max(session.unlockedTrail, Math.min(session.activeTrail.index + 1, trails.length - 1));
       saveProgress();
     }
     if (ranked) {
@@ -1218,7 +1201,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     const raced = ghost && ghost.kind !== 'own' ? { name: ghost.data.name ?? null, time: ghost.data.time, run: ghost.data, look: ghost.look } : null;
     earn(finishAchievements(finished), finishGains(finished), before);
     const medals = session.trail.medals;
-    const last = session.trailIndex === trails.length - 1;
+    const last = session.activeTrail.index === trails.length - 1;
     // Beating the last official trail for the first time ends the career: the
     // results' main button rolls the credits.
     creditsAfterResults = official && last && Boolean(saveGame) && previousBest === null;
@@ -1240,7 +1223,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
       overlay.toast('Not posted to the world board: the game ran in slow motion · Try Performance mode in Settings', 6000);
     }
     overlay.showResults({
-      official, bonus: session.trailSource === 'bonus', time, previousBest, standing: localStanding, rider: saveGame?.name, worldPending: !!submission,
+      official, bonus: session.activeTrail.source === 'bonus', time, previousBest, standing: localStanding, rider: saveGame?.name, worldPending: !!submission,
       medals, medal: medalFor(medals, time),
       apples: ride.apples.length, author: session.trail.author,
       primaryLabel: official && !last ? 'Next Trail' : creditsAfterResults ? 'Roll Credits' : 'Play Again',
@@ -1471,7 +1454,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     landingSoundCooldown = Math.max(0, landingSoundCooldown - STEP);
     splashSoundCooldown = Math.max(0, splashSoundCooldown - STEP);
     frameSoundCooldown = Math.max(0, frameSoundCooldown - STEP);
-    physicsDebug.begin({ state: session.state, time: ride.elapsed, trail: session.trail.name, source: session.trailSource, facing: ride.facing, throttle: ride.throttle }, ride.rear, ride.front);
+    physicsDebug.begin({ state: session.state, time: ride.elapsed, trail: session.trail.name, source: session.activeTrail.source, facing: ride.facing, throttle: ride.throttle }, ride.rear, ride.front);
 
     // Holding restart keeps the bike on the start line with the clock stopped.
     const holding = input.held('restart');
@@ -1882,9 +1865,9 @@ export function startGame({ shared = null, challenge = null } = {}) {
       return;
     }
     // On the last trail the button reads Play Again, so it falls through to a retry.
-    if (session.state === 'won' && !wentBack && session.trailSource === 'official' && session.trailIndex < trails.length - 1) {
+    if (session.state === 'won' && !wentBack && session.activeTrail.source === 'official' && session.activeTrail.index < trails.length - 1) {
       openingTrail = true;
-      loadTrail(session.trailIndex + 1);
+      loadTrail(session.activeTrail.index + 1);
       setState('running'); focusGame();
     } else startFresh();
   });
