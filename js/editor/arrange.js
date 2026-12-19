@@ -1,4 +1,4 @@
-// Mirroring a selection with blocks in it, and changing what is drawn on top.
+// Aligning, spacing and mirroring a selection, and changing what is drawn on top.
 // A mirror carries apples, props, spikes, water, the start and the finish
 // across with the blocks, as a rotation does. Order is the order of the
 // trail's lists: a later block or prop is drawn over an earlier one, so
@@ -6,14 +6,45 @@
 import { mirrorBlock } from "../terrain-geometry.js";
 import { canFlip, normalizeRotation } from "../trail-schema.js";
 import { blocks, replaceBlock, selectedBlocks } from "./blocks.js";
-import { pushHistory } from "./history.js";
+import { groupOf, insideGroup } from "./groups.js";
+import { editTrail, pushHistory } from "./history.js";
 import { syncInspector } from "./inspector.js";
 import { render } from "./render.js";
-import { OBJECT_LISTS, selectionBox, selectionItems } from "./selection.js";
-import { editor } from "./state.js";
+import { itemsCentre, selectionBox, selectionItems, translateItems } from "./selection.js";
+import { editor, OBJECT_LISTS } from "./state.js";
 import { refuseEdit } from "./status.js";
 
 const round = (value) => Math.round(value * 100) / 100;
+
+/** A closed named group moves as one, even in a larger selection. */
+export function layoutUnits() {
+  if (editor.selection?.kind !== "items") return [];
+  const items = editor.selection.items;
+  const first = groupOf(items[0]);
+  if (first && insideGroup(first)) return items.map((item) => [item]);
+  return [...Map.groupBy(items, (item) => groupOf(item) || item).values()];
+}
+
+export function arrangeItems(axis, distribute) {
+  if (refuseEdit()) return;
+  const units = layoutUnits();
+  if (units.length < (distribute ? 3 : 2)) return;
+  const anchors = units.map((items) => ({ items, at: itemsCentre(items)[axis] }));
+  anchors.sort((a, b) => a.at - b.at);
+  const first = anchors[0].at, last = anchors.at(-1).at;
+  const shifts = new Map();
+  anchors.forEach(({ items, at }, index) => {
+    if (distribute && (index === 0 || index === anchors.length - 1)) return;
+    const target = distribute
+      ? first + (last - first) * index / (anchors.length - 1)
+      : (first + last) / 2;
+    const delta = target - at;
+    if (Math.abs(delta) < 1e-9) return;
+    const shift = axis === 0 ? [delta, 0] : [0, delta];
+    for (const item of items) shifts.set(item, shift);
+  });
+  if (shifts.size) editTrail(() => translateItems([...shifts.keys()], (item) => shifts.get(item)));
+}
 
 /** The selected items when the selection has a whole block in it, or null. */
 function mirrorTargets() {

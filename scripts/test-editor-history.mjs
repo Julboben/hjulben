@@ -1,5 +1,6 @@
 // The words undo and redo use for a step: what changed between two snapshots.
 import { describeStep } from '../js/editor/describe-step.js';
+import { captureTrail, readTrail } from '../js/editor/trail-snapshot.js';
 import { createBlankTrail, normalizeTrail } from '../js/trail-schema.js';
 
 let failures = 0;
@@ -11,7 +12,7 @@ const check = (name, ok, detail = '') => {
 // Names as the editor's prop list gives them.
 const PROP_NAMES = new Map([['pine-tree', 'Pine tree'], ['rock', 'Rock'], ['flowers', 'Flowers'], ['moss', 'Moss'], ['corgi', 'Coda (corgi)'], ['bench', 'Copenhagen bench']]);
 const noFlags = () => ({ lock: { groups: [], items: [] }, hide: { groups: [], items: [] } });
-const state = (trail, flags = noFlags()) => ({ trail: JSON.stringify(normalizeTrail(trail)), flags });
+const state = (trail, flags = noFlags()) => ({ trail: captureTrail(normalizeTrail(trail)), flags });
 const base = () => {
   const trail = normalizeTrail(createBlankTrail());
   trail.props = [{ x: 100, y: null, type: 'pine-tree' }, { x: 200, y: null, type: 'rock' }];
@@ -23,7 +24,8 @@ const words = (edit, flags) => {
   const before = base();
   const after = structuredClone(before);
   edit(after);
-  return describeStep(state(before), state(after, flags), PROP_NAMES);
+  const first = state(before);
+  return describeStep(first, { trail: captureTrail(normalizeTrail(after), first.trail), flags }, PROP_NAMES);
 };
 const says = (name, edit, expected, flags) => {
   const got = words(edit, flags);
@@ -34,6 +36,24 @@ const shift = (block, dx, dy) => {
     for (const node of ring.nodes) { node.x += dx; node.y += dy; }
 };
 
+{
+  const trail = base();
+  const initial = JSON.stringify(trail);
+  const first = captureTrail(trail);
+  trail.props[1].x += 8;
+  const second = captureTrail(trail, first);
+  check('moving a prop shares the unchanged terrain', first.terrainBlocks === second.terrainBlocks);
+  const moved = JSON.stringify(trail);
+  shift(trail.terrainBlocks[0], 3, 0);
+  trail.props.reverse();
+  const last = captureTrail(trail, second);
+  const restored = readTrail(second);
+  check('undo restores nested geometry and object order', JSON.stringify(restored) === moved);
+  restored.props.pop();
+  check('editing a restored trail leaves older and newer steps intact',
+    JSON.stringify(readTrail(first)) === initial && JSON.stringify(readTrail(last)) === JSON.stringify(trail));
+}
+
 says('nothing changed is null', () => {}, null);
 says('a moved prop is named by its type', (t) => { t.props[0].x += 40; }, 'moved the pine tree');
 says('several moved props are counted', (t) => { t.props[0].x += 40; t.props[1].y = 300; }, 'moved 2 props');
@@ -42,6 +62,9 @@ says('a new prop is "a", a new apple "an"', (t) => {
   t.apples.push({ x: 60, y: null });
 }, 'added an apple and a rock');
 says('a deleted prop is found wherever it was in the list', (t) => { t.props.shift(); }, 'deleted the pine tree');
+says('adding a second identical prop counts just the extra copy', (t) => {
+  t.props.unshift({ ...t.props[1] });
+}, 'added a rock');
 says('a block slid along is moved', (t) => { shift(t.terrainBlocks[0], 30, -10); }, 'moved the block');
 says('a block with one point dragged is reshaped', (t) => { t.terrainBlocks[0].outer.nodes[0].x += 30; }, 'reshaped the block');
 says('a back wall is called one', (t) => { shift(t.terrainBlocks[1], 5, 0); }, 'moved the back wall');

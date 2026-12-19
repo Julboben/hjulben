@@ -1,14 +1,12 @@
-// The trail's thumbnail in the game's trail list. The trail settings show it live;
-// Edit preview puts a frame on the canvas, the exact area the thumbnail shows,
-// to drag where it should look. The zoom is the same on every trail.
+// Edit the trail list thumbnail by dragging its frame on the canvas.
 import { TRAIL_PREVIEW, trailPreviewCentre } from "../trail-preview.js";
-import { $, canvas, ctx } from "./dom.js";
-import { pushHistory, snapshot } from "./history.js";
+import { $, canvas } from "./dom.js";
+import { editTrail, pushHistory, snapshot } from "./history.js";
 import { syncInspector } from "./inspector.js";
 import { render } from "./render.js";
 import { editor } from "./state.js";
 import { refuseEdit, showStatus } from "./status.js";
-import { centerOn, viewportSize } from "./view.js";
+import { centerOn } from "./view.js";
 
 let editing = false;
 
@@ -88,20 +86,18 @@ export function stopEditingPreview() {
   drag = null;
   canvas.style.cursor = editor.tool === "pan" ? "grab" : editor.tool === "select" ? "default" : "crosshair";
   syncPreviewControls();
-  renderLater();
+  render();
 }
 
 /** Back to the automatic framing. */
 export function resetPreview() {
   if (!editor.trail.preview || refuseEdit()) return;
-  pushHistory();
-  delete editor.trail.preview;
-  // The trail may have changed since the automatic framing was last worked out.
-  automatic = null;
+  editTrail(() => {
+    delete editor.trail.preview;
+    // The trail may have changed since the automatic framing was last worked out.
+    automatic = null;
+  });
   showStatus("info", "The preview is automatic again.");
-  // Like any edit: the trail's JSON, the save buttons and the autosave catch up.
-  syncInspector();
-  renderLater();
 }
 
 /**
@@ -133,7 +129,7 @@ export function movePreviewDrag(point) {
   };
   // Like any edit, so Save sees the change; live, as the rest waits for the drag to end.
   syncInspector({ live: true });
-  renderLater();
+  render();
   return true;
 }
 
@@ -148,33 +144,3 @@ export function endPreviewDrag() {
 }
 
 export const draggingPreview = () => drag !== null;
-
-const renderLater = () => render();
-
-/**
- * While editing: everything outside the frame is dimmed, like a camera's
- * viewfinder, with the frame and its name on top. In world units, drawn
- * with the canvas already moved to the camera.
- */
-export function drawPreviewFrame() {
-  if (!editing) return;
-  const frame = previewFrame();
-  const { width, height } = viewportSize();
-  const view = { x: editor.cameraX, y: editor.cameraY, width: width / editor.zoom, height: height / editor.zoom };
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(view.x, view.y, view.width, view.height);
-  ctx.rect(frame.left, frame.top, frame.width, frame.height);
-  ctx.fillStyle = "#0b161acc";
-  ctx.fill("evenodd");
-  ctx.strokeStyle = "#fff3be";
-  ctx.lineWidth = 2 / editor.zoom;
-  ctx.setLineDash([8 / editor.zoom, 5 / editor.zoom]);
-  ctx.strokeRect(frame.left, frame.top, frame.width, frame.height);
-  ctx.setLineDash([]);
-  ctx.fillStyle = "#fff3be";
-  ctx.font = `${12 / editor.zoom}px system-ui, sans-serif`;
-  ctx.textBaseline = "bottom";
-  ctx.fillText("TRAIL PREVIEW", frame.left, frame.top - 5 / editor.zoom);
-  ctx.restore();
-}

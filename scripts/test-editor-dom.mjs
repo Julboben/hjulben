@@ -11,6 +11,7 @@
 // time, so two boots in one process would silently share a trail.
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
+import { recordRoute, routeFrames, routeMarkers } from '../js/playtest-route.js';
 
 const bootPath = join(import.meta.dirname, 'lib/editor-boot.mjs');
 
@@ -42,6 +43,55 @@ const reported = (report, label) => {
 };
 
 // ---------------------------------------------------------------------------
+// A small bump, a jump and a crash on the next jump.
+{
+  const points = [];
+  const record = (step, grounded, status = 'running', facing = 1) => recordRoute(points, {
+    steps: step, elapsedSteps: step, elapsed: step / 120, status, facing,
+    rear: { x: step - 25, y: 100, grounded }, front: { x: step + 25, y: 80, grounded: false },
+  }, () => ({ x: 500, y: 100 }));
+  record(1, true);
+  record(2, false);
+  record(5, true);
+  record(6, false);
+  record(40, true);
+  record(41, false);
+  record(70, false, 'crashed');
+  const markers = routeMarkers(points);
+  check('Last ride marks real jumps but not bumps or a landing at the crash',
+    markers.map(point => point.label).join() === 'Takeoff,Landing,Takeoff,Crash');
+  check('the crash marker is at the midpoint between wheels',
+    markers.at(-1)?.x === 70 && markers.at(-1)?.y === 90);
+  record(1, true);
+  check('setting off again replaces the earlier route', points.length === 1 && !routeMarkers(points).length);
+  record(2, true, 'running', -1);
+  record(122, true, 'running', -1);
+  const frames = routeFrames(points, 640, 360, 1000);
+  check('a turn between samples moves the camera ahead of the rider with the game’s lag',
+    frames.length === 3 && frames[0].left === 308 && frames[2].left === 52 &&
+    frames[1].left < frames[0].left && frames[1].left > frames[2].left);
+}
+
+// Publishing while the author keeps editing or switches to another trail.
+{
+  const report = await boot('publish');
+  check('hiding the page keeps the latest slider value before release', report.liveSun === 0.25);
+  check('a slider drag is one undo step even after an urgent autosave', JSON.stringify(report.undoSun) === '[1,0]');
+  check('only the submitted snapshot becomes the published version', JSON.stringify(report.published) === '[100,100,100]');
+  check('edits during publishing stay dirty and autosaved', JSON.stringify(report.later) === '[110,true,true,110]');
+  // The harness has no IndexedDB: writes remain in memory but cannot reach disk.
+  check('a failed autosave still refreshes the published name', report.pickerName === 'TEST');
+  check('both trails report publication and the autosave error',
+    [report.publishNotice, report.departedNotice].every(text =>
+      text.includes('Published to trails/custom/test.json') && text.includes('Autosave failed')));
+  check('publishing does not replace another open trail’s version', report.untouched);
+  check('later edits reopen over the published snapshot after switching trails', JSON.stringify(report.reopened) === '[120,true]');
+  check('overwriting an official trail from a changed draft warns about a fresh leaderboard',
+    report.rideImpact[0] && report.rideImpact[1].includes('new leaderboard'));
+  check('restoring the published ride and changing only weather clears the warning on a bonus trail',
+    !report.sceneryImpact[0] && report.sceneryImpact[1].includes('stay the same'));
+}
+
 // The nisse: one per trail, placed with the Apple tool.
 // ---------------------------------------------------------------------------
 {
@@ -193,6 +243,9 @@ const reported = (report, label) => {
   check('L locks the selection', report.keyLocked);
   check('/ opens the Objects filter', report.filterKey);
   check('a new prop stays locked through undo and redo', report.placedLock === true);
+  check('bulk locks distinguish identical props in the list and on canvas',
+    JSON.stringify(report.duplicates) === '[[true,true],[false,false],[true,true]]');
+  check('a replacement prop does not inherit a removed duplicate’s lock', report.replacementLocked === false);
   check('undo frees a lock and selects again, redo locks again, and undo shows what was hidden',
     JSON.stringify(report.lockUndo) === '["false",true,true,true,"false"]', `(${JSON.stringify(report.lockUndo)})`);
   check('⌘\' hides the grid and its snapping, and again shows both',
@@ -225,6 +278,8 @@ const reported = (report, label) => {
   check('a selection box around the start selects it', /START/i.test(report.boxTitle || ''), `("${report.boxTitle}")`);
   check('select all moves the start', report.selectAllMovesStart === true);
   check('select all moves the finish', report.selectAllMovesFinish === true);
+  check('rapid nudges group by selection and undo only the last selection', report.nudgeSteps === 2 && report.nudgeUndo);
+  check('a nudge immediately after undo starts a new branch', report.nudgeBranch);
   check('a ground prop pasted into a cave lands on the cave floor', report.props === 3 && report.pastedPropY === 500, `(${report.props}, ${report.pastedPropY})`);
 }
 
@@ -286,6 +341,12 @@ const reported = (report, label) => {
 {
   const report = await boot('group');
   const json = JSON.stringify;
+  check('spacing orders anchors by position and leaves both ends fixed',
+    json(report.spaced) === '[[100,80],[20,20],[60,30]]' && json(report.spacedDown) === '[[100,80],[20,20],[40,50]]');
+  check('repeating spacing adds no undo step', json(report.spacingUndone) === '[[100,80],[20,20],[40,30]]');
+  check('a row lines up midway between outer anchors', json(report.aligned) === '[[100,50],[20,50],[40,50]]');
+  check('a named group aligns as one unit until entered', report.twoUnits &&
+    json(report.groupAligned) === '[[65,80],[55,20],[75,30]]' && json(report.insideAligned) === '[[100,80],[30,20],[30,30]]');
   check('a group of props and spikes shows their shared fields', report.rowsShown === true);
   check('fields that differ across the group show blank', json(report.mixed) === json(['', '', '', '']) && report.flipMixed === '', `(${json(report.mixed)}, ${json(report.flipMixed)})`);
   check('Prop layer moves every selected prop', json(report.layers) === json(['front', 'front', 'front']) && report.layerShared === 'front', `(${json(report.layers)})`);
@@ -296,7 +357,8 @@ const reported = (report, label) => {
   check('clearing a mixed Radius changes nothing', json(report.radiiCleared) === json([20, 30]), `(${json(report.radiiCleared)})`);
   check('Spin sets every selected spike', json(report.spins) === json([-0.5, -0.5]), `(${json(report.spins)})`);
   check('X flips the whole group, then unflips it', json(report.keyFlip) === json([true, true, false]) && json(report.keyUnflip) === json([false, false, false]), `(${json(report.keyFlip)}, ${json(report.keyUnflip)})`);
-  check('] gives the whole group one type', report.cycled === 1, `(${report.cycled})`);
+  check('] changes the group to the type after the ladder', report.cycled.every(type => type === 'wheelbarrow') &&
+    report.cycled.length === 3, `(${report.cycled})`);
   check('a plain click in the Objects tab selects one thing', json(report.listPlain) === json(['spike0']), `(${json(report.listPlain)})`);
   check('Cmd-click in the Objects tab adds to the selection', json(report.listAdded) === json(['spike0', 'spike1']), `(${json(report.listAdded)})`);
   check('Ctrl-click in the Objects tab takes a thing out again', json(report.listRemoved) === json(['spike1']), `(${json(report.listRemoved)})`);
@@ -388,7 +450,11 @@ const reported = (report, label) => {
   check('and Save draft', report.draftHidden === true);
   check('and Delete', report.deleteHidden === true);
   check('and disables the selection and trail fields', report.fieldsLocked === true);
-  check('and every tool but Select and Pan', report.toolsLocked === true);
+  check('and every tool except the navigation tools', report.toolsLocked === true);
+  check('Measure reads world distances and slope at double zoom on a read-only trail',
+    report.ruler.includes('250 units · 3.4 bikes · 16.3°') && report.ruler.includes('240 across · 70 up'));
+  check('measuring leaves the trail and undo history alone and Escape clears it', report.measured && report.cleared);
+  check('before the first ride K explains how to start without changing tools', report.noRide);
   check('a tool shortcut leaves the Select tool on', report.toolRefused === true);
   check('things can still be selected', report.selectsAll === true);
   check('no drag, nudge, flip, rotate, delete or tool key changes it', report.unchanged === true);
@@ -400,6 +466,7 @@ const reported = (report, label) => {
 // ---------------------------------------------------------------------------
 {
   const report = await boot('warned');
+  check('selecting the affected prop keeps the existing validation list', report.sameWarning);
   check('a prop warning is clickable', report.clickable === true);
   check('clicking it selects the prop', report.selection?.kind === 'prop' && report.selection?.index === 0, `(${JSON.stringify(report.selection)})`);
   check('and centres the view on it', report.centredX === 600, `(${report.centredX})`);

@@ -78,6 +78,77 @@ const drag = (from, to, extra = {}) => {
   fire('pointerup');
 };
 
+if (kind === 'publish') {
+  const { currentEntry, saveDraft, saveTrail, selectEntry } = await import('../../js/editor/trails.js');
+  const { registerTrailEntry } = await import('../../js/trails.js');
+  const { syncInspector } = await import('../../js/editor/inspector.js');
+  const { readAutosave } = await import('../../js/editor/drafts.js');
+  const entry = currentEntry();
+  Object.assign(entry, { source: 'custom', file: 'custom/test.json' });
+  const other = registerTrailEntry({ ...entry, id: 'other', file: 'custom/other.json', name: 'Other' });
+  const out = {};
+  // Hiding the page can precede the slider's change event.
+  const sun = document.getElementById('weather-sun');
+  for (const value of ['0.75', '0.25']) {
+    sun.value = value;
+    sun.dispatch('input');
+  }
+  const { autosaveNow } = await import('../../js/editor/autosave.js');
+  autosaveNow(true);
+  out.liveSun = readAutosave(entry.id)?.trail.weather.sun;
+  sun.dispatch('change');
+  key('z', { ctrlKey: true });
+  out.undoSun = [editorState.trail.weather.sun, editorState.history.length];
+  const edit = x => {
+    editorState.trail.start.x = x;
+    syncInspector();
+  };
+  let release;
+  globalThis.fetch = async (_, { body }) => {
+    out.sent = JSON.parse(body).start.x;
+    await new Promise(resolve => { release = resolve; });
+    return { ok: true, json: async () => ({ entry: { id: entry.id, source: 'custom' } }) };
+  };
+  editorState.trail.name = 'TEST';
+  edit(100);
+  const first = saveTrail();
+  edit(110);
+  release();
+  await first;
+  out.publishNotice = document.getElementById('editor-toast').textContent;
+  out.pickerName = document.getElementById('trail-picker').children[0].children[0].textContent;
+  out.published = [out.sent, entry.trail.start.x, JSON.parse(editorState.version.published).start.x];
+  out.later = [editorState.trail.start.x, editorState.version.edited, editorState.version.unpublished, readAutosave(entry.id)?.trail.start.x];
+  const second = saveTrail();
+  edit(120);
+  selectEntry(1);
+  const version = editorState.version;
+  release();
+  await second;
+  out.departedNotice = document.getElementById('editor-toast').textContent;
+  out.untouched = currentEntry() === other && editorState.version === version;
+  selectEntry(0);
+  out.reopened = [editorState.trail.start.x, editorState.version.unpublished];
+
+  // A draft can differ from the shipped ride even before the next edit.
+  const { trailHash } = await import('../../js/trail-hash.js');
+  entry.source = 'official';
+  entry.hash = trailHash(entry.trail);
+  const dialog = document.getElementById('publish-confirm');
+  const impact = document.getElementById('publish-impact');
+  dialog.showModal = () => dialog.dispatch('close');
+  saveDraft();
+  await saveTrail();
+  out.rideImpact = [impact.classList.contains('changed'), impact.textContent];
+  entry.source = 'bonus';
+  editorState.trail.weather.sun = 0.5;
+  edit(entry.trail.start.x);
+  await saveTrail();
+  out.sceneryImpact = [impact.classList.contains('changed'), impact.textContent];
+  process.stdout.write(JSON.stringify(out));
+  process.exit(0);
+}
+
 // Precise interactions on a plain slab, reported on their own because the
 // generic gestures below scramble the trail.
 if (kind === 'interact') {
@@ -285,10 +356,26 @@ if (kind === 'readonly') {
     draftHidden: hidden('save-draft') && hidden('versions-save-draft'),
     deleteHidden: hidden('delete-trail'),
     fieldsLocked: ['selection-fieldset', 'trail-fields'].every(id => document.getElementById(id).disabled === true),
-    toolsLocked: toolButton('block').disabled === true && toolButton('select').disabled === false,
+    toolsLocked: toolButton('block').disabled === true &&
+      ['select', 'pan', 'measure'].every(name => toolButton(name).disabled === false),
   };
   // Every way of changing the trail is tried, and none of them does.
   const before = current();
+  key('d');
+  const zoom = editorState.zoom;
+  editorState.zoom = 2;
+  fire('pointerdown', { clientX: 100, clientY: 300 });
+  fire('pointermove', { clientX: 580, clientY: 160, buttons: 1 });
+  fire('pointerup', { clientX: 580, clientY: 160 });
+  runFrames();
+  out.ruler = context.calls.filter(([name]) => name === 'fillText').map(([, label]) => label);
+  out.measured = editorState.history.length === 0 && !editorState.version.edited &&
+    JSON.stringify(current()) === JSON.stringify(before);
+  key('Escape');
+  out.cleared = !editorState.measurement && editorState.tool === 'select';
+  editorState.zoom = zoom;
+  key('k');
+  out.noRide = editorState.tool === 'select' && document.getElementById('editor-toast').textContent.includes('Playtest');
   toolButton('apple').click();
   fire('pointerdown', { clientX: 300, clientY: 300 });
   fire('pointerup');
@@ -322,6 +409,7 @@ if (kind === 'warned') {
     .find(child => child.tagName?.toLowerCase() === 'button');
   out.clickable = Boolean(button);
   button?.click();
+  out.sameWarning = document.getElementById('validation-list').children.some(item => item.children.includes(button));
   out.selection = editor.selection;
   out.centredX = editor.cameraX + 1200 / 2 / editor.zoom;
   const issues = document.getElementById('selection-issues');
@@ -586,7 +674,7 @@ if (kind === 'group') {
   key('x', { code: 'KeyX' });
   out.keyUnflip = current().props.map(prop => Boolean(prop.flip));
   key(']');
-  out.cycled = new Set(current().props.map(prop => prop.type)).size;
+  out.cycled = current().props.map(prop => prop.type);
   undo.click();
   undo.click();
   undo.click();
@@ -796,6 +884,33 @@ if (kind === 'group') {
   out.minimap.push(field('minimap').hidden);
   key('m', { code: 'KeyM' });
   out.minimap.push(field('minimap').hidden);
+  editor.trail.props = [[100, 80], [20, 20], [40, 30]].map(([x, y]) => ({ type: 'pine', x, y, layer: 'back' }));
+  const props = [0, 1, 2].map(index => ({ type: 'prop', index }));
+  editor.selection = { kind: 'items', items: props };
+  syncInspector();
+  const positions = () => editor.trail.props.map(({ x, y }) => [x, y]);
+  field('space-across').click();
+  out.spaced = positions();
+  field('space-across').click();
+  undo.click();
+  out.spacingUndone = positions();
+  field('space-down').click();
+  out.spacedDown = positions();
+  undo.click();
+  field('align-row').click();
+  out.aligned = positions();
+  undo.click();
+  editor.trail.props[1].group = editor.trail.props[2].group = 'Trees';
+  syncInspector();
+  out.twoUnits = !field('selection-align-row').hidden && field('selection-space-row').hidden;
+  field('align-column').click();
+  out.groupAligned = positions();
+  undo.click();
+  groups.enterGroup({ kind: 'prop', index: 1 });
+  editor.selection = { kind: 'items', items: props.slice(1) };
+  syncInspector();
+  field('align-column').click();
+  out.insideAligned = positions();
   process.stdout.write(JSON.stringify(out));
   process.exit(0);
 }
@@ -1050,14 +1165,14 @@ if (kind === 'locks') {
   // A prop is known by its content. Placed, it has no optional fields; undo
   // brings the trail back normalized, with them undefined. Its lock must
   // survive that: lock, undo, redo and it is locked again.
-  const { isItemLocked } = await import('../../js/editor/locks.js');
+  const { lockedItems } = await import('../../js/editor/locks.js');
   toolButton('prop').click();
   drag([700, 300], [700, 300]);
   const placed = current().props.length - 1;
   key('l', { code: 'KeyL' });
   document.getElementById('undo').click();
   document.getElementById('redo').click();
-  out.placedLock = isItemLocked('prop', placed);
+  out.placedLock = lockedItems()('prop', placed);
   letGo('lock');
   toolButton('select').click();
 
@@ -1170,6 +1285,17 @@ if (kind === 'locks') {
   fire('pointerup');
   out.cutRefused = JSON.stringify(current().terrainBlocks[0]) === slab && current().terrainBlocks.length === 2;
   groupLock('terrain').click();
+  const { setItemsLocked, syncItemFlags } = await import('../../js/editor/locks.js');
+  editor.trail.props = Array.from({ length: 3 }, () => ({ type: 'tree', x: 400, y: null }));
+  const rows = editor.trail.props.map((_, index) => ({ type: 'prop', index, group: 'backProps' }));
+  setItemsLocked([rows[0], rows[2]], true);
+  syncItemFlags(rows);
+  const isLocked = lockedItems();
+  out.duplicates = rows.map(row => [row.locked, isLocked('prop', row.index)]);
+  editor.trail.props.pop();
+  syncItemFlags(rows.slice(0, 2));
+  editor.trail.props.push({ ...editor.trail.props[0] });
+  out.replacementLocked = lockedItems()('prop', 2);
   process.stdout.write(JSON.stringify(out));
   process.exit(0);
 }
@@ -1344,6 +1470,17 @@ if (kind === 'covered') {
   const after = current();
   out.selectAllMovesStart = after.start.x === before.start.x + 1;
   out.selectAllMovesFinish = after.finish.x === before.finish.x + 1;
+  const depth = editorState.history.length;
+  editorState.selection = { kind: 'start' };
+  key('ArrowRight');
+  key('ArrowRight');
+  editorState.selection = { kind: 'finish' };
+  key('ArrowRight');
+  out.nudgeSteps = editorState.history.length - depth;
+  key('z', { ctrlKey: true });
+  out.nudgeUndo = current().start.x === after.start.x + 2 && current().finish.x === after.finish.x;
+  key('ArrowLeft');
+  out.nudgeBranch = editorState.future.length === 0 && current().finish.x === after.finish.x - 1;
   process.stdout.write(JSON.stringify(out));
   process.exit(0);
 }

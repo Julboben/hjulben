@@ -1,12 +1,14 @@
 // The in-editor playtest overlay.
 import { store } from "../local-store.js";
-import { validateTrail } from "../trail-schema.js";
+import { PLAYTEST_ROUTE_GLOBAL } from "../playtest-route.js";
 import { PLAYTEST_EXIT_MESSAGE, PLAYTEST_TRAIL_GLOBAL, PLAYTEST_TRAIL_KEY } from "../trails.js";
 import { offerUpdate } from "../update-prompt.js";
 import { $, canvas } from "./dom.js";
 import { cancelPendingShape, endPointer } from "./input.js";
+import { setLastRide } from "./follow-ride.js";
 import { editor } from "./state.js";
-import { refuse } from "./status.js";
+import { validFor } from "./status.js";
+import { setTool } from "./tools.js";
 
 const playtestFrame = /** @type {HTMLIFrameElement} */ ($("playtest-frame"));
 
@@ -21,10 +23,8 @@ export function openPlaytest(spawn = null) {
   const trail = spawn
     ? { ...editor.trail, start: { ...editor.trail.start, x: spawn.x, y: spawn.y } }
     : editor.trail;
-  const errors = validateTrail(trail).filter(
-    (message) => message.type === "error",
-  );
-  if (errors.length && !refuse("playtesting", errors)) return;
+  if (!validFor("playtesting", trail)) return;
+  if (editor.lastRide?.frames) setTool("select");
   window[PLAYTEST_TRAIL_GLOBAL] = JSON.stringify(trail);
   cancelPendingShape();
   endPointer();
@@ -39,6 +39,11 @@ export function openPlaytest(spawn = null) {
 
 export function closePlaytest() {
   if (!playtestOpen()) return;
+  const recorded = playtestFrame.contentWindow[PLAYTEST_ROUTE_GLOBAL];
+  if (recorded?.length) {
+    // Copy the samples so the editor doesn't keep the discarded frame alive.
+    setLastRide(structuredClone(recorded));
+  }
   $("playtest").hidden = true;
   playtestFrame.src = "about:blank";
   canvas.focus({ preventScroll: true });

@@ -18,16 +18,16 @@ import {
   selectedBlocks,
   withBoundary,
 } from "./blocks.js";
-import { pushHistory } from "./history.js";
+import { editTrail, pushHistory } from "./history.js";
 import { regroupCopies, withWholeGroups } from "./groups.js";
-import { isBlockLocked, isHitLocked, isSelectionItemLocked } from "./locks.js";
+import { isBlockLocked, lockedItems } from "./locks.js";
 import {
   selectedPosition,
   syncInspector,
   updateSelectedPosition,
 } from "./inspector.js";
 import { finishY, groundY, objectY, render } from "./render.js";
-import { editor, waters } from "./state.js";
+import { editor, OBJECT_LISTS, waters } from "./state.js";
 import { refuseEdit, showStatus } from "./status.js";
 import {
   propTypeOptions,
@@ -40,7 +40,8 @@ import { centerOn } from "./view.js";
 import { moveWaterTo, waterHandle } from "./water.js";
 import { NISSE_GROUND_LIFT } from "../nisse.js";
 
-let lastNudge = 0;
+// Only consecutive nudges of the same selection share the current undo step.
+const nudges = new WeakMap();
 
 /** Move the selection with the arrow keys. Held or rapid presses are one undo step. */
 export function nudgeSelection(key, big) {
@@ -51,8 +52,9 @@ export function nudgeSelection(key, big) {
   const dy = key === "ArrowUp" ? -step : key === "ArrowDown" ? step : 0;
   if (!dx && !dy) return;
   const now = performance.now();
-  if (now - lastNudge > 600) pushHistory();
-  lastNudge = now;
+  const previous = nudges.get(editor.history.at(-1));
+  if (previous?.selection !== editor.selection || now - previous.time > 600) pushHistory();
+  nudges.set(editor.history.at(-1), { selection: editor.selection, time: now });
   updateSelectedPosition(position[0] + dx, position[1] + dy);
   syncInspector();
   render();
@@ -142,27 +144,43 @@ export function cyclePropType(direction) {
   if (editor.tool === "prop") {
     toolSettings.prop.type = next(toolSettings.prop.type);
     saveToolSettings();
-  } else if (selectedOf("prop").length) {
-    const props = selectedOf("prop").map((index) => editor.trail.props[index]);
-    const type = next(props[0].type);
-    pushHistory();
+    render();
+    return;
+  }
+  const first = selectedOf("prop")[0];
+  if (first !== undefined) setSelectedPropType(next(editor.trail.props[first].type));
+}
+
+export function setSelectedPropType(type) {
+  const props = selectedOf("prop")
+    .map((index) => editor.trail.props[index])
+    .filter((prop) => prop.type !== type);
+  if (!type || !props.length) return false;
+  editTrail(() => {
     for (const prop of props) {
       prop.type = type;
-      if (prop.type === "sign" && typeof prop.text !== "string") prop.text = "";
+      if (type === "sign" && typeof prop.text !== "string") prop.text = "";
     }
-    syncInspector();
-  } else return;
-  render();
+  });
+  return true;
 }
 
 /** Turn the start to face `facing` (1 right, -1 left), as the next one will. */
 export function faceStart(facing) {
   if (refuseEdit() || editor.trail.start.facing === facing) return;
-  pushHistory();
-  editor.trail.start.facing = facing;
-  rememberToolSetting("start", "facing", String(facing));
-  syncInspector();
-  render();
+  editTrail(() => {
+    editor.trail.start.facing = facing;
+    rememberToolSetting("start", "facing", String(facing));
+  });
+}
+
+export function faceProps(props, flip) {
+  editTrail(() => {
+    for (const prop of props) {
+      if (flip) prop.flip = true;
+      else delete prop.flip;
+    }
+  });
 }
 
 /**
@@ -175,33 +193,16 @@ export function toggleFlip() {
   if (editor.tool === "prop") {
     toolSettings.prop.flip = !toolSettings.prop.flip;
     saveToolSettings();
+    render();
   } else if (editor.selection?.kind === "start") {
     faceStart(-editor.trail.start.facing);
-    return;
-  } else if (flippableProps().length) {
+  } else {
     const props = flippableProps();
-    const flip = !props.every((prop) => prop.flip);
-    pushHistory();
-    for (const prop of props) {
-      if (flip) prop.flip = true;
-      else delete prop.flip;
-    }
-    syncInspector();
-  } else return;
-  render();
+    if (props.length) faceProps(props, !props.every((prop) => prop.flip));
+  }
 }
 
 // ---- Mixed selection: block points, apples, props, spikes and water -------
-
-export const OBJECT_LISTS = () => ({
-  apple: editor.trail.apples,
-  prop: editor.trail.props,
-  spike: editor.trail.spikes,
-  water: waters(),
-  // The trail's one nisse, as a list of at most one so it selects, moves and
-  // locks like an apple. Deleting it clears the trail's field instead.
-  nisse: editor.trail.nisse ? [editor.trail.nisse] : [],
-});
 
 /** Indices of the selected objects of one type: a lone one, or each one in a group. */
 export function selectedOf(type) {
@@ -264,13 +265,17 @@ export function makeSelection(list) {
   const whole = new Set(
     list.filter((item) => item.type === "block").map((item) => item.index),
   );
+  const seen = new Set();
   const items = [];
-  for (const item of list)
-    if (
-      !(item.type === "point" && whole.has(item.blockIndex)) &&
-      !items.some((other) => sameItem(other, item))
-    )
-      items.push(item);
+  for (const item of list) {
+    if (item.type === "point" && whole.has(item.blockIndex)) continue;
+    const key = item.type === "point"
+      ? `point:${item.blockIndex}:${item.boundaryIndex}:${item.index}`
+      : `${item.type}:${item.index}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    items.push(item);
+  }
   if (!items.length) return null;
   if (items.length > 1) return { kind: "items", items };
   const [item] = items;
@@ -284,6 +289,13 @@ export function makeSelection(list) {
   return { kind: item.type, index: item.index };
 }
 
+function unlockedItems(items) {
+  const isLocked = lockedItems();
+  return items.filter((item) =>
+    item.type === "point" ? !isBlockLocked(item.blockIndex) : !isLocked(item.type, item.index),
+  );
+}
+
 /**
  * Let go of anything locked: after locking it, or when undo, a paste or a
  * layer change brings a locked thing back into the selection.
@@ -292,10 +304,13 @@ export function releaseLocked() {
   const selection = editor.selection;
   if (!selection) return;
   if (selection.kind !== "items") {
-    if (isHitLocked(selection)) editor.selection = null;
+    const locked = Number.isInteger(selection.blockIndex)
+      ? isBlockLocked(selection.blockIndex)
+      : lockedItems()(selection.kind, selection.index);
+    if (locked) editor.selection = null;
     return;
   }
-  const items = selection.items.filter((item) => !isSelectionItemLocked(item));
+  const items = unlockedItems(selection.items);
   if (items.length !== selection.items.length) editor.selection = makeSelection(items);
 }
 
@@ -403,12 +418,16 @@ export function moveItems(x, y) {
   const items = editor.selection.items;
   const centre = itemsCentre(items);
   if (!centre) return;
-  const dx = x - centre[0],
-    dy = y - centre[1];
+  const shift = [x - centre[0], y - centre[1]];
+  translateItems(items, () => shift);
+}
+
+export function translateItems(items, shiftFor) {
   // Every object's height is read before any point moves, so a ground-anchored
   // object doesn't jump when the ground under it moves in the same drag.
   const before = items.map(itemPosition);
   items.forEach((item, i) => {
+    const [dx, dy] = shiftFor(item);
     if (item.type === "block") {
       if (blocks()[item.index])
         replaceBlock(item.index, moveBlock(blocks()[item.index], dx, dy));
@@ -473,11 +492,12 @@ function itemsInBox(from, to) {
       });
     });
   }
+  const isLocked = lockedItems();
   for (const [type, list] of Object.entries(OBJECT_LISTS())) {
     list.forEach((_, index) => {
       const item = { type, index };
       const position = itemPosition(item);
-      if (position && inside(position) && !isSelectionItemLocked(item)) found.push(item);
+      if (position && inside(position) && !isLocked(type, index)) found.push(item);
     });
   }
   for (const item of [{ type: "start" }, { type: "finish" }])
@@ -486,11 +506,9 @@ function itemsInBox(from, to) {
 }
 
 export function finishMarquee() {
-  const items = [...editor.marquee.base];
   // A box takes whole groups, unless it is drawn inside one.
-  for (const item of withWholeGroups(itemsInBox(editor.marquee.from, editor.marquee.to)))
-    if (!items.some((other) => sameItem(other, item))) items.push(item);
-  editor.selection = makeSelection(items);
+  const picked = withWholeGroups(itemsInBox(editor.marquee.from, editor.marquee.to));
+  editor.selection = makeSelection(editor.marquee.base.concat(picked));
 }
 
 /**
@@ -588,17 +606,16 @@ export function deleteSelection() {
   if (!editor.selection || ["finish", "start"].includes(editor.selection.kind)) return;
   if (refuseEdit()) return;
   const kind = editor.selection.kind;
-  if (kind === "items") {
-    if (removesLastTerrain(blocksRemovedBy(editor.selection.items))) {
+  if (kind === "items" || OBJECT_LISTS()[kind]) {
+    const items = selectionItems();
+    if (kind === "items" && removesLastTerrain(blocksRemovedBy(items))) {
       refuseLastTerrain();
       return;
     }
-    pushHistory();
-    deleteItems(editor.selection.items);
-    editor.selection = null;
-    syncInspector();
-    render();
-    return;
+    return editTrail(() => {
+      deleteItems(items);
+      editor.selection = null;
+    });
   }
   if (kind === "blockHandle") {
     // Deleting a curve handle straightens that side of the point.
@@ -659,26 +676,6 @@ export function deleteSelection() {
     const removed = new Set(selectedBlocks());
     editor.trail.terrainBlocks = blocks().filter((_, index) => !removed.has(index));
     editor.selection = null;
-  } else if (kind === "apple") {
-    pushHistory();
-    editor.trail.apples.splice(editor.selection.index, 1);
-    editor.selection = null;
-  } else if (kind === "nisse") {
-    pushHistory();
-    delete editor.trail.nisse;
-    editor.selection = null;
-  } else if (kind === "prop") {
-    pushHistory();
-    editor.trail.props.splice(editor.selection.index, 1);
-    editor.selection = null;
-  } else if (kind === "spike") {
-    pushHistory();
-    editor.trail.spikes.splice(editor.selection.index, 1);
-    editor.selection = null;
-  } else if (kind === "water") {
-    pushHistory();
-    waters().splice(editor.selection.index, 1);
-    editor.selection = null;
   } else return;
   syncInspector();
   render();
@@ -690,7 +687,7 @@ export function revealItem(item) {
   if (!position) return;
   editor.selection = makeSelection([item]);
   setTool("select");
-  syncInspector();
+  syncInspector({ selectionOnly: true });
   if (position.every(Number.isFinite)) centerOn(...position);
   render();
 }
@@ -704,8 +701,8 @@ export function selectAll() {
   for (const [type, list] of Object.entries(OBJECT_LISTS()))
     list.forEach((_, index) => items.push({ type, index }));
   items.push({ type: "start" }, { type: "finish" });
-  editor.selection = makeSelection(items.filter((item) => !isSelectionItemLocked(item)));
+  editor.selection = makeSelection(unlockedItems(items));
   setTool("select");
-  syncInspector();
+  syncInspector({ selectionOnly: true });
   render();
 }

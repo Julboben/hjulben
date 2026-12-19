@@ -43,6 +43,8 @@ export const editor = {
   // back to where the session started.
   historyTrimmed: false,
   snapGuide: null,
+  measurement: null,
+  lastRide: null,
   // The lines a drag has snapped along, drawn between what lined up.
   snapLines: [],
   gameArt: null,
@@ -72,6 +74,15 @@ export function waters() {
   if (!Array.isArray(editor.trail.water)) editor.trail.water = [];
   return editor.trail.water;
 }
+
+/** The nisse selects and locks like an apple, but there can only be one. */
+export const OBJECT_LISTS = () => ({
+  apple: editor.trail.apples,
+  prop: editor.trail.props,
+  spike: editor.trail.spikes,
+  water: waters(),
+  nisse: editor.trail.nisse ? [editor.trail.nisse] : [],
+});
 
 /**
  * The spacing of the grid that dragged things snap to: the drawn grid's, or 0

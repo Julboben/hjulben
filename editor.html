@@ -243,6 +243,21 @@
                         tabindex="0"
                         aria-label="Editable trail canvas"
                     ></canvas>
+                    <div class="view-guides" id="ride-guides" hidden>
+                        <div class="ride-actions">
+                            <button id="last-ride" data-icon-before="route" aria-pressed="false">Last ride</button>
+                            <button id="follow-ride" aria-pressed="false" aria-controls="ride-timeline" title="Follow the camera along your last ride (K)">Follow ride</button>
+                        </div>
+                        <div id="ride-timeline" hidden>
+                            <select id="rider-screen" aria-label="Rider screen size" data-dropdown>
+                                <option value="640x360">Wide · 640 × 360</option>
+                                <option value="390x844">Phone · 390 × 844</option>
+                                <option value="1280x720">Desktop · 1280 × 720</option>
+                            </select>
+                            <input type="range" id="ride-time" aria-label="Time in last ride" min="0" value="0" step="1">
+                            <output id="ride-clock" for="ride-time"></output>
+                        </div>
+                    </div>
                     <canvas
                         class="minimap"
                         id="minimap"
@@ -254,6 +269,7 @@
                     <div class="toolbar" id="toolbar" role="toolbar" aria-label="Tools">
                         <button class="tool active" data-tool="select"><span aria-hidden="true"></span></button>
                         <button class="tool" data-tool="pan"><span aria-hidden="true"></span></button>
+                        <button class="tool" data-tool="measure"><span aria-hidden="true"></span></button>
                         <span class="toolbar-divider" aria-hidden="true"></span>
                         <button class="tool" data-tool="block"><span aria-hidden="true"></span></button>
                         <button class="tool-menu-toggle" id="tool-menu-block" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Block options" title="Block options"><span data-icon="caret-down" aria-hidden="true"></span></button>
@@ -640,17 +656,17 @@
                                 <select id="selection-prop-type">
                                     <optgroup label="Trees">
                                         <option value="tree">Tree</option>
-                                        <option value="pine">Pine</option>
-                                        <option value="pine-small">Pine (small)</option>
-                                        <option value="birch">Birch</option>
-                                        <option value="cypress">Cypress</option>
-                                        <option value="cypress-small">Small cypress</option>
-                                        <option value="sapling">Sapling</option>
-                                        <option value="snow-pine">Snowy pine</option>
-                                        <option value="snow-pine-small">Snowy pine (small)</option>
+                                        <option value="pine" data-aliases="tree evergreen">Pine</option>
+                                        <option value="pine-small" data-aliases="tree evergreen">Pine (small)</option>
+                                        <option value="birch" data-aliases="tree">Birch</option>
+                                        <option value="cypress" data-aliases="tree evergreen">Cypress</option>
+                                        <option value="cypress-small" data-aliases="tree evergreen">Small cypress</option>
+                                        <option value="sapling" data-aliases="tree">Sapling</option>
+                                        <option value="snow-pine" data-aliases="tree evergreen">Snowy pine</option>
+                                        <option value="snow-pine-small" data-aliases="tree evergreen">Snowy pine (small)</option>
                                         <option value="bent-tree">Wind-bent tree</option>
-                                        <option value="palm">Palm</option>
-                                        <option value="palm-small">Palm (small)</option>
+                                        <option value="palm" data-aliases="tree">Palm</option>
+                                        <option value="palm-small" data-aliases="tree">Palm (small)</option>
                                         <option value="stump">Stump</option>
                                         <option value="fallen-log">Fallen log</option>
                                         <option value="log-pile">Log pile</option>
@@ -664,7 +680,7 @@
                                         <option value="bulrushes">Bulrushes</option>
                                         <option value="bulrushes-small">Bulrushes (narrow)</option>
                                         <option value="fern">Fern</option>
-                                        <option value="toadstools">Toadstools</option>
+                                        <option value="toadstools" data-aliases="mushrooms">Toadstools</option>
                                         <option value="cactus">Cactus</option>
                                         <option value="cactus-small">Cactus (small)</option>
                                         <option value="prickly-pear">Prickly pear</option>
@@ -681,8 +697,8 @@
                                     </optgroup>
                                     <optgroup label="Rocks">
                                         <option value="rock">Rock</option>
-                                        <option value="boulder">Boulder</option>
-                                        <option value="pebbles">Pebbles</option>
+                                        <option value="boulder" data-aliases="rock stone">Boulder</option>
+                                        <option value="pebbles" data-aliases="rocks stones">Pebbles</option>
                                         <option value="crystal">Crystal</option>
                                         <option value="cairn">Cairn</option>
                                         <option value="snow-rock">Snowy rock</option>
@@ -723,7 +739,7 @@
                                     </optgroup>
                                     <optgroup label="Animals">
                                         <option value="squirrel">Squirrel</option>
-                                        <option value="corgi">Coda (corgi)</option>
+                                        <option value="corgi" data-aliases="dog">Coda (corgi)</option>
                                         <option value="rabbit">Rabbit</option>
                                         <option value="cat">Cat</option>
                                         <option value="deer">Deer</option>
@@ -753,7 +769,7 @@
                                         <option value="wheelbarrow">Wheelbarrow</option>
                                         <option value="scarecrow">Scarecrow</option>
                                         <option value="beehive">Beehive</option>
-                                        <option value="tyre">Tractor tyre</option>
+                                        <option value="tyre" data-aliases="tire">Tractor tyre</option>
                                         <option value="tent">Tent</option>
                                         <option value="fireplace">Fireplace</option>
                                         <option value="flagpole">Dannebrog flagpole</option>
@@ -778,12 +794,12 @@
                                         <option value="crab">Crab</option>
                                         <option value="bunting">Bunting</option>
                                         <option value="shipwreck">Shipwreck</option>
-                                        <option value="pail">Pail and spade</option>
+                                        <option value="pail" data-aliases="bucket shovel">Pail and spade</option>
                                         <option value="pennant">Pennant</option>
                                         <option value="beach-ball">Beach ball</option>
-                                        <option value="parasol">Red parasol</option>
-                                        <option value="parasol-blue">Blue parasol</option>
-                                        <option value="parasol-yellow">Yellow parasol</option>
+                                        <option value="parasol" data-aliases="umbrella">Red parasol</option>
+                                        <option value="parasol-blue" data-aliases="umbrella">Blue parasol</option>
+                                        <option value="parasol-yellow" data-aliases="umbrella">Yellow parasol</option>
                                         <option value="bathing-hut">Red bathing hut</option>
                                         <option value="bathing-hut-blue">Blue bathing hut</option>
                                         <option value="bathing-hut-yellow">Yellow bathing hut</option>
@@ -799,7 +815,7 @@
                                         <option value="icicles">Icicles</option>
                                     </optgroup>
                                     <optgroup label="City">
-                                        <option value="lamp">Street lamp</option>
+                                        <option value="lamp" data-aliases="light streetlight">Street lamp</option>
                                         <option value="bench">Copenhagen bench</option>
                                         <option value="cone">Traffic cone</option>
                                         <option value="barrier">Barrier</option>
@@ -874,7 +890,7 @@
                                         <option value="tally-marks">Tally marks</option>
                                     </optgroup>
                                     <optgroup label="Trials event">
-                                        <option value="tyre-wall">Tyre wall</option>
+                                        <option value="tyre-wall" data-aliases="tire">Tyre wall</option>
                                         <option value="hay-bales">Hay bales</option>
                                         <option value="course-tape">Course tape</option>
                                         <option value="banner">Sponsor banner</option>
@@ -948,6 +964,20 @@
                                         <button type="button" id="order-back" title="Send behind the others of its kind (⌘⇧[)"><span data-icon="order-back" aria-hidden="true"></span></button>
                                         <button type="button" id="order-front" title="Bring in front of the others of its kind (⌘⇧])"><span data-icon="order-front" aria-hidden="true"></span></button>
                                     </span>
+                                </span>
+                            </div>
+                            <div class="field-row layout-row" id="selection-align-row" hidden>
+                                Align
+                                <span class="segmented">
+                                    <button type="button" id="align-row" title="Move anchors to the same height, halfway between the highest and lowest">Row</button>
+                                    <button type="button" id="align-column" title="Move anchors to the same X, halfway between the leftmost and rightmost">Column</button>
+                                </span>
+                            </div>
+                            <div class="field-row layout-row" id="selection-space-row" hidden>
+                                Space evenly
+                                <span class="segmented">
+                                    <button type="button" id="space-across" title="Space anchors evenly from left to right, keeping both ends fixed">Across</button>
+                                    <button type="button" id="space-down" title="Space anchors evenly from top to bottom, keeping both ends fixed">Down</button>
                                 </span>
                             </div>
                             <label id="selection-radius-row" hidden
@@ -1125,7 +1155,7 @@
                 <button id="versions-save-draft" data-icon-before="save">SAVE CURRENT AS DRAFT</button>
             </div>
         </dialog>
-        <dialog class="shortcuts confirm-dialog" id="publish-confirm" aria-labelledby="publish-confirm-title">
+        <dialog class="shortcuts confirm-dialog" id="publish-confirm" aria-labelledby="publish-confirm-title" aria-describedby="publish-impact">
             <div class="shortcuts-head">
                 <strong id="publish-confirm-title">OVERWRITE <span id="publish-kind">OFFICIAL</span> TRAIL?</strong>
             </div>
@@ -1134,6 +1164,7 @@
                 Official and bonus trails ship to every player, and the editor cannot
                 bring the old file back (git can).
             </p>
+            <p class="confirm-text publish-impact" id="publish-impact"></p>
             <p class="confirm-text">
                 To keep working without touching the file, use Save draft, or
                 Duplicate to make your own copy.
@@ -1207,6 +1238,8 @@
                     <dl class="tools">
                         <div><dt><kbd>V</kbd></dt><dd>Select</dd></div>
                         <div><dt><kbd>H</kbd></dt><dd>Pan</dd></div>
+                        <div><dt><kbd>D</kbd></dt><dd>Measure</dd></div>
+                        <div><dt><kbd>K</kbd></dt><dd>Follow last ride</dd></div>
                         <div><dt><kbd>B</kbd></dt><dd>Block</dd></div>
                         <div><dt><kbd>C</kbd></dt><dd>Cut</dd></div>
                         <div><dt><kbd>A</kbd></dt><dd>Apple</dd></div>

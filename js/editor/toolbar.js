@@ -15,7 +15,7 @@ import {
   TOOL_INFO,
   TOOL_KEY_LABELS,
   materialLabel,
-  saveToolSettings,
+  rememberToolSetting,
   setTool,
   toolSettings,
 } from "./tools.js";
@@ -31,8 +31,7 @@ export const toolMenuOpen = () => openFor !== null;
 
 /** Choose a setting for `tool`, and take the tool up, ready to place. */
 function choose(tool, key, value) {
-  toolSettings[tool][key] = value;
-  saveToolSettings();
+  rememberToolSetting(tool, key, value);
   closeToolMenu();
   setTool(tool);
   render();

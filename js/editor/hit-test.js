@@ -2,6 +2,7 @@
 import { cubicPoint, edgeCurve, isCurvedEdge, pointInRegion } from "../terrain-geometry.js";
 import { blockSelected, blocks, boundaryEntries, isBackWall } from "./blocks.js";
 import {
+  blockInView,
   finishY,
   groundY,
   isActiveNode,
@@ -12,7 +13,7 @@ import { terrainGeometry } from "../terrain.js";
 import { normalizeWater, waterBodies, waterColumns } from "../water.js";
 import { inWaterfall, waterfalls } from "../waterfall.js";
 import { DOT_REACH, EDGE_REACH, HIT_REACH, editor, waters } from "./state.js";
-import { isBlockLocked, isHitLocked, isLocked } from "./locks.js";
+import { isBlockLocked, lockedItems } from "./locks.js";
 import { waterHandle } from "./water.js";
 import { insideGroup } from "./groups.js";
 import { NISSE_GROUND_LIFT } from "../nisse.js";
@@ -43,7 +44,12 @@ import { NISSE_GROUND_LIFT } from "../nisse.js";
  * that adds a point to an edge.
  */
 export function hitTest(point, { wholeBoundary = false, preferEdges = false } = {}) {
-  const hits = collectHits(point, wholeBoundary, preferEdges);
+  const isLocked = lockedItems();
+  const hits = collectHits(point, isLocked, wholeBoundary, preferEdges);
+  return pickHit(point, hits, isLocked, wholeBoundary, preferEdges);
+}
+
+function pickHit(point, hits, isLocked, wholeBoundary, preferEdges) {
   // A lower rank wins outright; within a rank the nearer one, then the first.
   let best = null;
   for (const hit of hits)
@@ -63,15 +69,14 @@ export function hitTest(point, { wholeBoundary = false, preferEdges = false } = 
   // Bodies: a spike's own disc, then the topmost solid block under the cursor.
   for (let index = editor.trail.spikes.length - 1; index >= 0; index--) {
     const spike = editor.trail.spikes[index];
-    if (isLocked("spike", index)) continue;
-    if (Math.hypot(point.x - spike.x, point.y - spike.y) <= spike.radius)
+    if (Math.hypot(point.x - spike.x, point.y - spike.y) <= spike.radius && !isLocked("spike", index))
       return { kind: "spike", index };
   }
   const selectedBody = preferEdges ? null : selectedBodyAt(point);
   if (selectedBody) return selectedBody;
-  const water = openWaterAt(point) ?? fallingWaterAt(point);
+  const water = openWaterAt(point, isLocked) ?? fallingWaterAt(point, isLocked);
   if (water !== null) return { kind: "water", index: water };
-  for (const blockIndex of frontToBack()) {
+  for (const blockIndex of frontToBack(point)) {
     if (pointInRegion(blocks()[blockIndex], point.x, point.y))
       return { kind: "block", blockIndex };
   }
@@ -79,14 +84,20 @@ export function hitTest(point, { wholeBoundary = false, preferEdges = false } = 
 }
 
 /**
- * Every point, handle and object within reach of a point, in the order
- * clicking there cycles through them: by priority, then nearest first.
+ * A press needs both the top hit and the items to cycle through. Only Alt
+ * needs a separate hit test, since it picks rings instead of points.
  */
-export function hitStack(point) {
-  return collectHits(point, false)
+export function hitStack(point, wholeBoundary) {
+  const isLocked = lockedItems();
+  const hits = collectHits(point, isLocked, false);
+  const hit = wholeBoundary
+    ? hitTest(point, { wholeBoundary: true })
+    : pickHit(point, hits, isLocked, false, false);
+  const stack = hits
     .filter((hit) => hit.rank < 2)
     .sort((a, b) => a.rank - b.rank || a.distance - b.distance)
     .map((hit) => hit.selection);
+  return { hit, stack };
 }
 
 /** Do two hits pick the same thing? */
@@ -117,16 +128,17 @@ export function outlineOpen(blockIndex) {
 }
 
 /** Everything grabbable near a point, with its distance and priority rank. */
-function collectHits(point, wholeBoundary, preferEdges = false) {
+function collectHits(point, isLocked, wholeBoundary, preferEdges = false) {
   syncTerrain();
   const threshold = HIT_REACH / editor.zoom;
   const dotReach = DOT_REACH / editor.zoom;
   const edgeReach = EDGE_REACH / editor.zoom;
   const hits = [];
   const consider = (value, x, y, rank, reach = threshold) => {
-    if (isHitLocked(value)) return;
     const distance = Math.hypot(point.x - x, point.y - y);
-    if (distance <= reach) hits.push({ selection: value, distance, rank });
+    // Blocks are checked once below, before visiting any of their nodes.
+    if (distance <= reach && (value.blockIndex !== undefined || !isLocked(value.kind, value.index)))
+      hits.push({ selection: value, distance, rank });
   };
 
   for (const [blockIndex, block] of blocks().entries()) {
@@ -211,7 +223,7 @@ function collectHits(point, wholeBoundary, preferEdges = false) {
  * The topmost water body with open water under a point, or null. Terrain
  * inside a body stays the terrain's, so a click there picks the block.
  */
-function openWaterAt(point) {
+function openWaterAt(point, isLocked) {
   const compiled = terrainGeometry(editor.trail);
   for (let index = waters().length - 1; index >= 0; index--) {
     if (isLocked("water", index)) continue;
@@ -228,7 +240,7 @@ function openWaterAt(point) {
 }
 
 /** The topmost water body whose waterfall is under a point, or null. */
-function fallingWaterAt(point) {
+function fallingWaterAt(point, isLocked) {
   const bodies = waterBodies(editor.trail);
   const falls = waterfalls(terrainGeometry(editor.trail), bodies);
   for (let index = bodies.length - 1; index >= 0; index--)
@@ -246,7 +258,7 @@ function grabsSelectedBody(best) {
 
 /** The frontmost selected block whose solid is under a point. */
 function selectedBodyAt(point) {
-  for (const blockIndex of frontToBack()) {
+  for (const blockIndex of frontToBack(point)) {
     if (!blockSelected(blockIndex)) continue;
     if (pointInRegion(blocks()[blockIndex], point.x, point.y))
       return { kind: "block", blockIndex };
@@ -258,8 +270,12 @@ function selectedBodyAt(point) {
  * Block indices from the frontmost down: a selected back wall, then the
  * terrain topmost first, then the other back walls. Locked blocks are left out.
  */
-function frontToBack() {
-  const order = [...blocks().keys()].reverse().filter((index) => !isBlockLocked(index));
+function frontToBack({ x, y }) {
+  // Only bodies use these bounds. A curve handle can sit outside its block.
+  const point = { left: x, right: x, top: y, bottom: y };
+  const order = [];
+  for (let index = blocks().length - 1; index >= 0; index--)
+    if (blockInView(index, point) && !isBlockLocked(index)) order.push(index);
   const rank = (index) =>
     isBackWall(blocks()[index]) ? (blockSelected(index) ? 0 : 2) : 1;
   return order.sort((a, b) => rank(a) - rank(b));
@@ -274,7 +290,7 @@ function ringAt(point) {
     pointInRegion({ outer: boundary, inner: [] }, point.x, point.y);
   const body = hitTest(point);
   // A block in front of the cave, such as an island inside it, wins.
-  for (const blockIndex of frontToBack()) {
+  for (const blockIndex of frontToBack(point)) {
     if (body?.kind === "block" && blockIndex === body.blockIndex) break;
     const entries = boundaryEntries(blocks()[blockIndex]);
     const hole = entries.findIndex(

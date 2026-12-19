@@ -1,5 +1,24 @@
 // @ts-check
 import { clamp, lerp } from './config.js';
+import { ART_PIXEL } from './drawing-tools.js';
+
+/** Size the game's view in whole art pixels, including for the editor's screen presets. */
+export function gameViewport(width, height, dpr) {
+  const worldScale = clamp(width / 760, 1, 1.45);
+  const targetWidth = Math.max(320, width / worldScale);
+  const targetHeight = Math.max(340, height / worldScale);
+  const deviceWidth = Math.round(width * dpr);
+  const deviceHeight = Math.round(height * dpr);
+  const pixelScale = Math.max(1, Math.min(
+    Math.floor(deviceWidth / (targetWidth / ART_PIXEL)),
+    Math.floor(deviceHeight / (targetHeight / ART_PIXEL)),
+  ));
+  return {
+    deviceWidth, deviceHeight, pixelScale,
+    width: Math.ceil(deviceWidth / pixelScale) * ART_PIXEL,
+    height: Math.ceil(deviceHeight / pixelScale) * ART_PIXEL,
+  };
+}
 
 export function createCamera() {
   const camera = {

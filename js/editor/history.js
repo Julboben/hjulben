@@ -8,6 +8,7 @@ import { render } from "./render.js";
 import { editor } from "./state.js";
 import { showStatus } from "./status.js";
 import { propTypeOptions } from "./tools.js";
+import { captureTrail, readTrail } from "./trail-snapshot.js";
 
 /** How many steps undo keeps. */
 const HISTORY_LIMIT = 80;
@@ -24,7 +25,7 @@ const TOAST_STEPS = 3;
  */
 export function snapshot(label) {
   return {
-    trail: JSON.stringify(editor.trail),
+    trail: captureTrail(editor.trail, (editor.history.at(-1) ?? editor.future.at(-1))?.trail),
     selection: structuredClone(editor.selection),
     flags: flagsSnapshot(),
     label,
@@ -41,12 +42,20 @@ export function pushHistory(state = snapshot()) {
   updateHistoryButtons();
 }
 
+/** Record one edit. Live controls supply the snapshot from before their first input. */
+export function editTrail(apply, before) {
+  pushHistory(before);
+  apply();
+  syncInspector();
+  render();
+}
+
 /**
  * Put the trail, selection and flags back as they were in `state`, without an
  * undo step. `live` is for a drag in progress: see syncInspector.
  */
 export function restore(state, { live = false } = {}) {
-  editor.trail = normalizeTrail(JSON.parse(state.trail));
+  editor.trail = normalizeTrail(readTrail(state.trail));
   editor.selection = state.selection;
   restoreFlags(state.flags);
   syncInspector({ live });
@@ -87,17 +96,20 @@ function travel(count, back) {
   showStatus("info", `${verb} ${said.length} steps: ${named.slice(0, -1).join(", ")} and ${named.at(-1)}`);
 }
 
-// Words already worked out for a state and the one after it, since the list
-// asks again each time it opens.
+// Neither side of a cached description should keep a discarded redo branch alive.
 const wordsCache = new WeakMap();
 
 /** What the step from `before` to `after` did, in words; null when it changed nothing. */
 function stepWords(before, after, label) {
   if (label) return label;
-  const cached = wordsCache.get(before);
-  if (cached?.after === after) return cached.words;
+  let cached = wordsCache.get(before);
+  if (!cached) {
+    cached = new WeakMap();
+    wordsCache.set(before, cached);
+  }
+  if (cached.has(after)) return cached.get(after);
   const words = describeStep(before, after, new Map(propTypeOptions()));
-  wordsCache.set(before, { after, words });
+  cached.set(after, words);
   return words;
 }
 

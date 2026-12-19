@@ -3,6 +3,7 @@
 // rather than from each edit naming itself, so every edit is covered, including
 // ones added later, and the words can't drift from what the edit really did.
 import { isBackWall } from "../trail-schema.js";
+import { readTrail } from "./trail-snapshot.js";
 
 /** At most this many kinds of change are named; the rest are "more". */
 const MAX_PHRASES = 3;
@@ -71,8 +72,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
  * are all the same. `propNames` holds the editor's name for each prop type.
  */
 export function describeStep(before, after, propNames = new Map()) {
-  const from = JSON.parse(before.trail);
-  const to = JSON.parse(after.trail);
+  const from = readTrail(before.trail, after.trail);
+  const to = readTrail(after.trail, before.trail);
   const changes = new Changes();
   compareMarkers(changes, from, to);
   compareBlocks(changes, from.terrainBlocks || [], to.terrainBlocks || []);
@@ -203,11 +204,16 @@ function groupVerb(from, to) {
 function compareList(changes, key, name, from, to) {
   if (from.length !== to.length) {
     const unmatched = (items, others) => {
-      const left = others.map((item) => JSON.stringify(item));
+      const left = new Map();
+      for (const item of others) {
+        const text = JSON.stringify(item);
+        left.set(text, (left.get(text) ?? 0) + 1);
+      }
       return items.filter((item) => {
-        const at = left.indexOf(JSON.stringify(item));
-        if (at < 0) return true;
-        left.splice(at, 1);
+        const text = JSON.stringify(item);
+        const count = left.get(text);
+        if (!count) return true;
+        left.set(text, count - 1);
         return false;
       });
     };
@@ -249,7 +255,8 @@ function compareFlags(changes, from, to, propName) {
     ]) {
       for (const group of a.groups)
         if (!b.groups.includes(group)) changes.add(verb, FLAG_GROUPS[group] || "group", "groups");
-      for (const item of a.items) if (!b.items.includes(item)) changes.add(verb, ...flaggedName(item, propName));
+      const existing = new Set(b.items);
+      for (const item of a.items) if (!existing.has(item)) changes.add(verb, ...flaggedName(item, propName));
     }
   }
 }

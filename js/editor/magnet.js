@@ -6,9 +6,9 @@ import { store } from "../local-store.js";
 import { flattenBoundary, isCurvedEdge } from "../terrain-geometry.js";
 import { blocks, boundariesOf, boundaryAt, selectedBlocks } from "./blocks.js";
 import { selectedPosition } from "./inspector.js";
-import { OBJECT_LISTS, itemPosition, sameItem, selectionBox, selectionItems } from "./selection.js";
+import { itemPosition, sameItem, selectionBox, selectionItems } from "./selection.js";
 import { SNAP_DISTANCE, snapAxis } from "./snap.js";
-import { editor, snapGridSpacing } from "./state.js";
+import { editor, OBJECT_LISTS, snapGridSpacing } from "./state.js";
 import { viewportSize } from "./view.js";
 
 const OFF_KEY = "hjulben-editor-snapping";

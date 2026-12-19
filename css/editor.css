@@ -173,6 +173,15 @@ fieldset:disabled :is(input, select, textarea, button) { opacity: .55; cursor: n
    doesn't show through the playtest, which has a dot of its own. */
 .canvas-wrap { position: relative; isolation: isolate; min-width: 0; min-height: 460px; overflow: hidden; background: var(--color-paper); }
 #editor-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+.view-guides { position: absolute; top: 12px; left: 12px; max-width: calc(100% - 24px); z-index: 2; display: grid; justify-items: start; gap: 6px; pointer-events: none; }
+.view-guides > * { pointer-events: auto; }
+.view-guides button { min-height: 34px; padding: 0 12px; font-size: var(--text-xs); }
+.ride-actions { display: flex; gap: 5px; }
+#ride-timeline { display: flex; flex-wrap: wrap; align-items: center; max-width: 100%; gap: 6px; padding: 4px; background: var(--color-shell); box-shadow: 2px 2px 0 var(--color-shadow); }
+#ride-time { flex: 1 1 155px; min-width: 90px; }
+#ride-clock { padding-right: 6px; font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+#rider-screen { font-size: var(--text-sm); }
+.ride-actions [aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-accent-ink); }
 .shortcuts { width: min(920px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 18px 20px 22px; border: 1px solid var(--color-border); background: var(--color-shell); color: var(--color-text); box-shadow: 6px 6px 0 var(--color-shadow); }
 .shortcuts::backdrop { background: var(--color-dim-menu); }
 .shortcuts-head { margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -212,6 +221,8 @@ fieldset:disabled :is(input, select, textarea, button) { opacity: .55; cursor: n
 .inspector .field-pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6px; }
 .inspector .field-pair > label { min-width: 0; }
 .inspector fieldset label.checkbox-row { grid-template-columns: 1fr auto; align-items: center; }
+.inspector .layout-row { grid-template-columns: 1fr 118px; align-items: center; }
+.layout-row button { padding-inline: 4px; }
 .inspector fieldset input[type="checkbox"] { width: auto; min-height: 0; }
 .inspector fieldset { margin: 15px 0 0; padding: 13px; border: 1px solid var(--color-border); }
 .inspector legend { padding: 0 5px; }
@@ -385,6 +396,8 @@ html[data-sandbox] body::after {
 .confirm-dialog { width: min(480px, calc(100vw - 32px)); }
 .confirm-text { margin: 0 0 12px; color: var(--color-text-soft); font-size: var(--text-sm); line-height: 1.6; }
 .confirm-text code { color: var(--color-text); font: inherit; font-weight: var(--weight-heavy); }
+.publish-impact { padding: 7px 8px; border-left: 3px solid var(--color-green); background: var(--color-surface); color: var(--color-green); }
+.publish-impact.changed { border-color: var(--color-warning); background: var(--color-warning-surface); color: var(--color-warning-text); }
 .confirm-actions { grid-template-columns: 1fr 1fr; }
 /* The update prompt's Later only shows when reloading would lose edits. */
 .confirm-actions:has(> [hidden]) { grid-template-columns: 1fr; }

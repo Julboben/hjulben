@@ -137,5 +137,144 @@ const editing = await evaluate(`import('/js/editor/state.js').then(module => mod
 assert.equal(playtest.name, editing, 'the playtest gets the trail being edited');
 assert.equal(playtest.stored, null, 'without storing it');
 
+const route = await inEditor(`
+  const { editor } = await import('/js/editor/state.js');
+  const { PLAYTEST_ROUTE_GLOBAL } = await import('/js/playtest-route.js');
+  const game = document.getElementById('playtest-frame').contentWindow;
+  const history = editor.history.length;
+  for (let i = 0; i < 100 && !(game[PLAYTEST_ROUTE_GLOBAL]?.length >= 3); i++) {
+    game.document.getElementById('game').dispatchEvent(new game.KeyboardEvent('keydown', {
+      key: 'ArrowUp', code: 'ArrowUp', bubbles: true, cancelable: true,
+    }));
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  document.getElementById('close-playtest').click();
+  await new Promise(requestAnimationFrame);
+  const button = document.getElementById('last-ride');
+  const guides = document.getElementById('ride-guides');
+  const shown = !guides.hidden && editor.lastRide?.visible && editor.lastRide.path instanceof Path2D;
+  button.click();
+  const hidden = !editor.lastRide?.visible;
+  document.getElementById('follow-ride').click();
+  const restored = editor.lastRide?.visible;
+  const slider = document.getElementById('ride-time');
+  const clock = document.getElementById('ride-clock');
+  const start = clock.textContent;
+  slider.value = slider.max;
+  slider.dispatchEvent(new Event('input'));
+  await new Promise(requestAnimationFrame);
+  const ride = editor.lastRide;
+  const scrubbed = ride.index > 0 && ride.index === ride.points.length - 1 && clock.textContent !== start &&
+    Number.isFinite(ride.frames[ride.index].left) && ride.frames[ride.index].width === 640;
+  const screen = document.getElementById('rider-screen');
+  screen.value = '390x844';
+  screen.dispatchEvent(new Event('change'));
+  const frame = ride.frames[ride.index];
+  const top = document.getElementById('editor-canvas').getBoundingClientRect().top +
+    (frame.top - editor.cameraY) * editor.zoom;
+  const phone = frame.height === 844 && ride.index === ride.points.length - 1 &&
+    top >= guides.getBoundingClientRect().bottom &&
+    top + frame.height * editor.zoom <= document.getElementById('toolbar').getBoundingClientRect().top;
+  screen.value = '1280x720';
+  screen.dispatchEvent(new Event('change'));
+  const desktop = ride.frames[ride.index].width === 1024;
+  slider.focus();
+  slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  const closed = document.getElementById('ride-timeline').hidden && !ride.frames;
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', code: 'KeyK' }));
+  const resumed = !!ride.frames && ride.index === ride.points.length - 1;
+  const unchanged = history === editor.history.length;
+  const { selectEntry } = await import('/js/editor/trails.js');
+  selectEntry(1);
+  return { shown, hidden, restored, scrubbed, phone, desktop, closed, resumed, unchanged, cleared: guides.hidden && !editor.lastRide };
+`);
+assert.deepEqual(route, {
+  shown: true, hidden: true, restored: true, scrubbed: true, phone: true, desktop: true,
+  closed: true, resumed: true, unchanged: true, cleared: true,
+},
+  'the live ride returns to the editor, can be hidden without editing and stays on its own trail');
+
+// A high jump in empty space so Select cannot grab a prop or terrain instead.
+const click = await inEditor(`
+  const { setLastRide } = await import('/js/editor/follow-ride.js');
+  const { centerOn } = await import('/js/editor/view.js');
+  const points = [0, 40, 80, 40, 0].map((x, index) => ({
+    x, y: -800, focus: { x, y: -800 }, facing: 1, step: index * 4, time: index / 30,
+  }));
+  setLastRide(points);
+  centerOn(40, -800);
+  await new Promise(requestAnimationFrame);
+  const box = document.getElementById('editor-canvas').getBoundingClientRect();
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+`);
+const mouse = (type, dx = 0) => chrome.send('Input.dispatchMouseEvent', {
+  type, x: click.x + dx, y: click.y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1,
+}, session);
+await mouse('mousePressed');
+await mouse('mouseMoved', 36);
+await mouse('mouseReleased', 36);
+assert.equal(await evaluate(`document.getElementById('ride-timeline').hidden`), true, 'a marquee starting on the route does not seek');
+await mouse('mousePressed');
+await mouse('mouseReleased');
+assert.deepEqual(await evaluate(`[
+  document.getElementById('ride-timeline').hidden, document.getElementById('ride-time').value,
+]`), [false, '1'], 'clicking the route opens Follow ride at the nearest sample');
+assert.equal(await inEditor(`
+  const { routeIndexAt, seekRoute } = await import('/js/editor/follow-ride.js');
+  seekRoute(4);
+  return routeIndexAt({ x: 40, y: -800 });
+`), 3, 'on a retraced segment, seeking stays on the pass closest to the current time');
+
+const picker = await inEditor(`
+  const { openQuickPick } = await import('/js/editor/quick-pick.js');
+  openQuickPick();
+  const search = document.getElementById('picker-search');
+  const sign = () => document.querySelector('#picker-results [data-value="prop:sign"] img');
+  const focused = document.activeElement === search;
+  const deferred = !sign().src;
+  search.value = 'prop:sign';
+  search.dispatchEvent(new Event('input'));
+  for (let i = 0; i < 60 && !sign().src; i++) await new Promise(requestAnimationFrame);
+  await sign().decode();
+  const visible = sign().naturalWidth > 0;
+  document.getElementById('picker').close();
+  return { focused, deferred, visible };
+`);
+assert.deepEqual(picker, { focused: true, deferred: true, visible: true },
+  'Quick Pick accepts a search before drawing props and loads the matching thumbnail');
+
+await inEditor(`
+  const { openQuickPick } = await import('/js/editor/quick-pick.js');
+  for (const type of ['tree', 'pine', 'sign', 'corgi', 'palm', 'birch', 'pine']) {
+    openQuickPick();
+    document.querySelector('#picker-results [data-value="prop:' + type + '"]').click();
+  }
+`);
+await openEditor();
+const recent = await inEditor(`
+  const { openQuickPick } = await import('/js/editor/quick-pick.js');
+  const { chooseProp } = await import('/js/editor/toolbar.js');
+  const values = () => [...document.querySelectorAll('#picker-results .picker-option')].map(node => node.dataset.value);
+  const filter = text => {
+    const search = document.getElementById('picker-search');
+    search.value = text;
+    search.dispatchEvent(new Event('input'));
+    return values();
+  };
+  openQuickPick();
+  const first = values().slice(0, 5);
+  const unique = new Set(values()).size === values().length;
+  const trees = filter('tree small');
+  const category = document.querySelector('#picker-results h3').textContent;
+  document.getElementById('picker').close();
+  chooseProp();
+  const umbrellas = filter('blue umbrella');
+  document.getElementById('picker').close();
+  return { first, unique, trees, category, umbrellas };
+`);
+assert.deepEqual(recent.first, ['prop:pine', 'prop:birch', 'prop:palm', 'prop:corgi', 'prop:sign']);
+assert.ok(recent.unique && recent.category.startsWith('Props') && recent.trees.includes('prop:pine-small'));
+assert.deepEqual(recent.umbrellas, ['parasol-blue']);
+
 assert.deepEqual(problems, [], 'no exceptions');
 console.log('Editor storage tests passed.');

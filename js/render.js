@@ -3,6 +3,7 @@
 // pixel grid, while the camera and moving sprites are placed to the nearest
 // device pixel so scrolling and riding stay smooth.
 import { RADIUS, TAU, clamp, lerp } from "./config.js";
+import { gameViewport } from "./camera.js";
 import { bodyPose, riderMotion } from "./bike-lamps.js";
 import { createRiderFlex, riderFlexAirborne, stepRiderFlex } from "./rider-flex.js";
 import { ART_PIXEL, createCanvas, createDrawingTools, prepareLayer } from "./drawing-tools.js";
@@ -212,23 +213,14 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (!rect.width || !rect.height) return;
     const ratioChanged = dpr !== lastPixelRatio;
     lastPixelRatio = dpr;
-    const worldScale = clamp(rect.width / 760, 1, 1.45);
-    const targetWidth = Math.max(320, rect.width / worldScale);
-    const targetHeight = Math.max(340, rect.height / worldScale);
-    const deviceWidth = Math.round(rect.width * dpr),
-      deviceHeight = Math.round(rect.height * dpr);
-    pixelScale = Math.max(
-      1,
-      Math.min(
-        Math.floor(deviceWidth / (targetWidth / ART_PIXEL)),
-        Math.floor(deviceHeight / (targetHeight / ART_PIXEL)),
-      ),
-    );
+    const view = gameViewport(rect.width, rect.height, dpr);
+    const { deviceWidth, deviceHeight } = view;
+    pixelScale = view.pixelScale;
     // Setting a size, even the same one, reallocates and clears the canvas.
     if (canvas.width !== deviceWidth || ratioChanged) canvas.width = deviceWidth;
     if (canvas.height !== deviceHeight || ratioChanged) canvas.height = deviceHeight;
-    W = Math.ceil(deviceWidth / pixelScale) * ART_PIXEL;
-    H = Math.ceil(deviceHeight / pixelScale) * ART_PIXEL;
+    W = view.width;
+    H = view.height;
     // The scratch layers only grow as they are used (see prepareLayer); one left
     // over from a much larger view is given back.
     for (const layer of [xrayMask, xrayRider, glowLayer, glowMask, ghostHairLayer]) {
