@@ -2,7 +2,7 @@
 // so one art pixel covers a whole number of device pixels. Art stays on its
 // pixel grid, while the camera and moving sprites are placed to the nearest
 // device pixel so scrolling and riding stay smooth.
-import { RADIUS, TAU, clamp, lerp } from "./config.js";
+import { ENGINE, RADIUS, TAU, clamp, lerp } from "./config.js";
 import { gameViewport } from "./camera.js";
 import { bodyPose, riderMotion, riderSeatedPose } from "./bike-lamps.js";
 import { createRiderFlex, riderFlexAirborne, stepRiderFlex } from "./rider-flex.js";
@@ -126,8 +126,8 @@ export function createRenderer(canvas, { still = false } = {}) {
   let W = 380,
     H = 410,
     pixelScale = 1;
-  /** Each rider's foot, by ride; see stepFoot. */
-  const feet = new WeakMap();
+  /** Foot and drivetrain animation for each ride, including the ghost. */
+  const drives = new WeakMap();
   /** How each seated rider rises and sinks, by ride; see stepFlex. */
   const flexes = new WeakMap();
   /** The player's tyre dirt and wet clothes from the effects; the ghost stays clean and dry. */
@@ -811,29 +811,38 @@ export function createRenderer(canvas, { still = false } = {}) {
   }
 
   /**
-   * Steps the foot of the rider on `ride`: a tap on the gear lever as the bike
-   * sets off from standing at the start, and the cranks a pedalled bike turns
+   * Steps the engine tremor, a tap on the gear lever as the bike sets off
+   * from standing at the start, and the cranks a pedalled bike turns
    * (`crank`, in radians, 0 level with the near pedal forward). `kick` is how
    * far through kick-starting the engine the rider is, 0 to 1, or null.
    * Drawing only: nothing here feeds the simulation.
    */
-  function stepFoot(ride, dt, kick = null) {
+  function stepDrive(ride, dt, kick = null) {
     const standing =
       !ride.started && !ride.ragdoll && ride.rear.grounded && ride.front.grounded;
-    let foot = feet.get(ride);
-    if (!foot) {
-      foot = { standing, kick: null, tap: null, crank: 0 };
-      feet.set(ride, foot);
+    let drive = drives.get(ride);
+    if (!drive || ride.steps < drive.steps) {
+      drive = { foot: { standing, kick: null, tap: null, crank: 0, linkVisibility: 0 }, phase: 0, vibration: 0, steps: ride.steps };
+      drives.set(ride, drive);
     }
+    drive.steps = ride.steps;
+    const { foot } = drive;
+    // Slow the engine pulses down to a visible tremor, even with the clutch in.
+    const rev = reducedMotion || ride.wreck.diedAt !== null || ride.ragdoll ? 0
+      : clamp((ride.vehicle.engine.rev - ENGINE.idle) / (ENGINE.redline - ENGINE.idle), 0, 1);
+    drive.phase = (drive.phase + TAU * (3 + 5 * rev) * dt) % TAU;
+    drive.vibration = 0.47 * rev * Math.sin(drive.phase);
     // On the gas the cranks follow the driven wheel, which is the front one
     // facing left; off it the freewheel lets the wheel run on under still feet.
     const driven = ride.facing > 0 ? ride.rear : ride.front;
     if (ride.throttle > 0.05 && !ride.ragdoll) {
       const turns = clamp((ride.facing * driven.angularVelocity) / TAU / CRANK_GEARING, CRANK_TURNS_MIN, CRANK_TURNS_MAX);
       foot.crank = (foot.crank + turns * TAU * dt) % TAU;
+      if (dt > 0) foot.linkVisibility = clamp((0.48 - turns * 6 * dt) / 0.18, 0, 1);
     } else {
       const level = Math.round(foot.crank / Math.PI) * Math.PI;
       foot.crank += (level - foot.crank) * (1 - Math.exp(-CRANK_LEVEL_RATE * dt));
+      foot.linkVisibility = 0;
     }
     if (foot.standing && ride.started && !ride.ragdoll) foot.tap = 0;
     else if (foot.tap !== null) {
@@ -1009,7 +1018,9 @@ export function createRenderer(canvas, { still = false } = {}) {
       look,
       dirt: wheelDirt,
       squish: wheelSquish,
-      foot: feet.get(ride) ?? null,
+      foot: drives.get(ride)?.foot ?? null,
+      vibration: drives.get(ride)?.vibration ?? 0,
+      reducedMotion,
       wet: riderWet,
       glimmer: riderGlimmer(),
     };
@@ -1073,7 +1084,9 @@ export function createRenderer(canvas, { still = false } = {}) {
       state: ghost.ragdoll ? "ragdoll" : "running",
       leanVisual: ghost.leanVisual,
       look,
-      foot: feet.get(ghost) ?? null,
+      foot: drives.get(ghost)?.foot ?? null,
+      vibration: drives.get(ghost)?.vibration ?? 0,
+      reducedMotion,
       glimmer: riderGlimmer(),
     });
     if (ghost.ragdoll) gameArt.drawRagdoll(drawnRagdoll(ghost), look, null, riderGlimmer());
@@ -1373,10 +1386,10 @@ export function createRenderer(canvas, { still = false } = {}) {
     // Posed scenes for the menu ("ready") hold the rider still, and the
     // rider's feet stop on the pedals at the finish, as the hair does.
     if (state !== "ready") {
-      stepFoot(ride, ride.status === "won" ? 0 : animationDt, kick);
+      stepDrive(ride, ride.status === "won" ? 0 : animationDt, kick);
       stepFlex(ride, ride.status === "won" ? 0 : animationDt);
       if (ghost) {
-        stepFoot(ghost, ghostDt);
+        stepDrive(ghost, ghostDt);
         stepFlex(ghost, ghostDt);
       }
     }

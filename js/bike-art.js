@@ -181,6 +181,9 @@ const ELASTO_MID = [
   "     KKKKKK   ",
 ];
 
+// Only the cylinder and cases tremble, not the frame spar or radiator.
+const ELASTO_ENGINE = ELASTO_MID.map(row => row.slice(6, 12));
+
 // The Pocket Classic: a sprung bicycle, pedalled, with gold springs, hubs
 // and chainring.
 const CLASSIC_COLORS = {
@@ -581,9 +584,7 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
     const seat = bodyPoint(-8, -19),
       head = bodyPoint(13, -18);
 
-    // Chain, from the chainring round the gold cog on the rear hub.
-    path([bodyPoint(-3, -7), [-half, -3]], c.chain, 1);
-    path([bodyPoint(-3, 5), [-half, 3]], c.chain, 1);
+    // The gold cog on the rear hub.
     path([[-half, -1], [-half, 1]], c.gold, 3);
 
     // Rear rack under the tail light, braced to the rear axle.
@@ -877,9 +878,9 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
   }
 
   const BIKES = {
-    elasto: { wheel: drawElastoWheel, frame: drawElastoFrame },
-    classic: { wheel: drawClassicWheel, frame: drawClassicFrame },
-    scrambler: { wheel: drawScramblerWheel, frame: drawScramblerFrame },
+    elasto: { wheel: drawElastoWheel, frame: drawElastoFrame, chain: ELASTO_COLORS.spoke, link: ELASTO_COLORS.silver },
+    classic: { wheel: drawClassicWheel, frame: drawClassicFrame, chain: CLASSIC_COLORS.chain, link: CLASSIC_COLORS.steel },
+    scrambler: { wheel: drawScramblerWheel, frame: drawScramblerFrame, chain: SCRAMBLER_COLORS.caseDark, link: SCRAMBLER_COLORS.chrome },
   };
 
   let partSprite = null;
@@ -919,6 +920,29 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
     ctx.restore();
   }
 
+  function drawChain(sprite, half, bodyPoint, modelId, phase, visibility) {
+    const { context, tools: { pixelRect } } = sprite;
+    const { chain, link } = BIKES[modelId];
+    const classic = modelId === "classic";
+    // The two runs travel in opposite directions.
+    for (const side of [-1, 1]) {
+      const rearY = side * (classic ? 3 : 5);
+      const [x, y] = classic ? bodyPoint(-3, -1 + side * 6) : bodyPoint(-7, -2 + side * 3);
+      const endY = classic ? y : Math.min(5, y);
+      sprite.tools.pixelPath([[x, endY], [-half, rearY]], chain, 1);
+      if (!visibility) continue;
+      const span = Math.max(ART_PIXEL, x + half);
+      const shift = ((-side * phase) % 6 + 6) % 6;
+      for (let p = 0; p <= span; p += ART_PIXEL) {
+        const height = rearY + (endY - rearY) * p / span;
+        const distance = Math.abs((p + 6 - shift) % 6 - 3);
+        context.globalAlpha = Math.max(0, 1 - distance / 2.4) * visibility;
+        pixelRect(p - half, height, 2, 2, link);
+        context.globalAlpha = 1;
+      }
+    }
+  }
+
   // `glimmer` is the moment, in seconds, of a glimmering cut (see
   // drawBareHead), or null to hold it still. `rear` and `front` are the
   // frame's axles; `wheels` are where the wheels are, if they have come off
@@ -944,6 +968,8 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
     dirt = null,
     squish = null,
     foot = null,
+    vibration = 0,
+    reducedMotion = false,
     wet = null,
     glimmer = null,
     wheels = { rear, front },
@@ -1018,6 +1044,18 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
     const bodyRows = (x, y, rows, colors) => {
       const [left, top] = rowOrigin(x, y, rows);
       drawPixelRows(rect, left, top, rows, colors);
+      if (vibration && (rows === ELASTO_MID || rows === SCRAMBLER_ENGINE)) {
+        // Blend a neighbouring pixel row into the casing instead of shaking the bike.
+        const engine = rows === ELASTO_MID ? ELASTO_ENGINE : rows;
+        const offset = Math.sign(vibration) * ART_PIXEL;
+        context.save();
+        context.beginPath();
+        context.rect(left, top, rows[0].length * ART_PIXEL, rows.length * ART_PIXEL);
+        context.clip();
+        context.globalAlpha = Math.abs(vibration);
+        drawPixelRows(rect, left + (rows === ELASTO_MID ? 6 * ART_PIXEL : 0), top + offset, engine, colors);
+        context.restore();
+      }
     };
     const seated =
       state === "ragdoll"
@@ -1084,6 +1122,18 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
       bootRect(3, -5, 2, 2, outline);
       bootRect(5, -3, 2, 2, outline);
       bootRect(-5, -3, 2, 2, outline);
+    }
+    const driven = facing > 0 ? "rear" : "front";
+    if (!lost[driven]) {
+      const wheel = wheels[driven];
+      const classic = modelId === "classic";
+      // Six full link spacings per crank turn keep the chain continuous at the wrap.
+      const phase = classic ? (foot?.crank ?? 0) * 36 / TAU : facing * (wheel.spin ?? 0) * 3;
+      // At 30 fps a wheel turning at 30 rad/s moves the chain half a link
+      // per frame. Lose the highlights before they appear to run backwards.
+      const speed = Math.abs(wheel.angularVelocity ?? 0);
+      const visibility = classic ? foot?.linkVisibility ?? 0 : Math.min(1, speed / 3, Math.max(0, (28 - speed) / 16));
+      drawChain(sprite, half, bodyPoint, modelId, phase, reducedMotion ? 0 : visibility);
     }
     model.frame({
       crank: foot?.crank ?? 0,
