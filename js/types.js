@@ -133,8 +133,8 @@
  * @typedef {object} RideInput
  * @property {number} [facing] 1 or -1; omitted keeps the current facing
  * @property {number} [leanInput] -1 left … 1 right, in screen direction
- * @property {boolean} [accelerating]
- * @property {boolean} [braking]
+ * @property {boolean | number} [accelerating] Digital gas or trigger pressure from 0 to 1.
+ * @property {boolean | number} [braking] Digital brake or trigger pressure from 0 to 1.
  *
  * @typedef {{ type: 'start' }
  *   | { type: 'airTurn', full: boolean }

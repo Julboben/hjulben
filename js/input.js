@@ -36,8 +36,23 @@ export const STICK_DEADZONE = .25;
 const SONY_PAD = /\b0?54c\b|dualsense|dualshock|playstation/i;
 const DUALSHOCK = /dualshock|\b0?(5c4|9cc)\b/i;
 
-/** A gamepad button counts as down when pressed, or a trigger half-way in. */
-export const buttonDown = (/** @type {GamepadButton | undefined} */ button) => Boolean(button && (button.pressed || button.value > .5));
+const TRIGGER_STEPS = 20;
+
+/** @param {GamepadButton | undefined} button @param {number} index */
+export function buttonPressure(button, index, previous = 0) {
+  if (!button) return 0;
+  if (index !== PAD.rt && index !== PAD.lt) return Number(button.pressed || button.value > .5);
+  // Even the lightest braking disengages the clutch.
+  const deadzone = index === PAD.lt ? .15 : .05;
+  if (button.value <= deadzone) return 0;
+  if (button.value >= 1) return 1;
+  const travel = (button.value - deadzone) / (1 - deadzone);
+  const pressure = index === PAD.rt ? travel ** 1.5 : travel;
+  // Hold a step past its midpoint so a shaky finger doesn't fill the replay
+  // with alternating inputs. Never delay the first press or release.
+  if (previous && Math.abs(pressure - previous) < .04) return previous;
+  return Math.max(1, Math.round(pressure * TRIGGER_STEPS)) / TRIGGER_STEPS;
+}
 
 /** What the player is using, which prompts name: a gamepad, the keyboard, or the on-screen buttons. @typedef {'pad' | 'keys' | 'touch'} InputDevice */
 
@@ -54,7 +69,7 @@ const typing = target => target instanceof HTMLElement && target.matches('input,
  *   buttons: HTMLElement[],
  *   indicators?: HTMLElement[],
  *   isActive: () => boolean,
- *   onPress: (action: string, source: 'key' | 'pointer' | 'pad') => void,
+ *   onPress: (action: string, source: InputDevice) => void,
  *   onDevice: (device: InputDevice) => void,
  * }} options
  */
@@ -67,14 +82,14 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
   /** Every pointer down on a button, so it presses in even when it does nothing. */
   const touching = new Map();
   const pad = {
-    held: new Set(), lean: 0,
+    held: /** @type {Map<string, number>} */ (new Map()), lean: 0,
     // What the pad's buttons map to, held or not, so the on-screen buttons
     // press in with them even when the press does nothing.
-    shown: new Set(), previous: /** @type {boolean[]} */ ([]), stickX: 0, stickY: 0,
+    shown: new Set(), previous: /** @type {number[]} */ ([]), stickX: 0, stickY: 0,
     // Which pad was read, and whose labels its buttons carry.
     index: -1, layout: /** @type {import('./ui/pad-names.js').PadLayout} */ ('xbox'),
   };
-  /** @type {boolean[]} */
+  /** @type {number[]} */
   let pressed = [];
   // The prompts follow what the player last used: a key, a touch, or a pad
   // button (see pollGamepad). A mouse goes with either a keyboard or a pad, so
@@ -101,10 +116,22 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
   }
   setBindings(DEFAULT_BINDINGS);
 
+  function pressure(action) {
+    for (const code of keys) if (codeActions.get(code) === action) return 1;
+    for (const value of pointers.values()) if (value === action) return 1;
+    return pad.held.get(action) ?? 0;
+  }
+
   function held(action) {
-    for (const code of keys) if (codeActions.get(code) === action) return true;
-    for (const value of pointers.values()) if (value === action) return true;
-    return pad.held.has(action);
+    return pressure(action) > 0;
+  }
+
+  /** Only controls sampled during the ride count, not the device showing prompts.
+   * @param {Set<InputDevice>} used */
+  function noteRideDevices(used) {
+    for (const code of keys) if (HOLD_ACTIONS.includes(codeActions.get(code))) used.add('keys');
+    if (pointers.size) used.add('touch');
+    if (pad.lean || HOLD_ACTIONS.some(action => pad.held.has(action))) used.add('pad');
   }
 
   /**
@@ -121,7 +148,7 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
 
   /** Lean in screen direction: −1 left … 1 right. */
   function leanInput() {
-    const digital = Number(held('forward')) - Number(held('back'));
+    const digital = pressure('forward') - pressure('back');
     return digital || pad.lean;
   }
 
@@ -161,7 +188,7 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
     if (!action) return false;
     event.preventDefault();
     if (PRESS_ACTIONS.includes(action)) {
-      if (!event.repeat) onPress(action, 'key');
+      if (!event.repeat) onPress(action, 'keys');
       pressKey(keys, event.code);
     } else pressKey(isActive() ? keys : shownKeys, event.code);
     return true;
@@ -205,7 +232,7 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
       touching.set(event.pointerId, button);
       const action = button.dataset.action || '';
       if (isActive()) {
-        if (PRESS_ACTIONS.includes(action)) onPress(action, 'pointer');
+        if (PRESS_ACTIONS.includes(action)) onPress(action, 'touch');
         else pointers.set(event.pointerId, action);
       }
       paint();
@@ -253,7 +280,7 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
     const previous = pad.previous;
     pressed.length = gamepad.buttons.length;
     for (let i = 0; i < pressed.length; i++) {
-      pressed[i] = buttonDown(gamepad.buttons[i]);
+      pressed[i] = buttonPressure(gamepad.buttons[i], i, previous[i]);
       if (pressed[i] && !previous[i]) useDevice('pad');
     }
     const edge = index => pressed[index] && !previous[index];
@@ -267,8 +294,8 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
       else pad.shown.delete(action);
       changed = true;
     }
-    const gas = pressed[PAD.rt] || pressed[PAD.a];
-    const brake = pressed[PAD.lt] || pressed[PAD.x];
+    const gas = pressed[PAD.a] || pressed[PAD.rt];
+    const brake = pressed[PAD.x] || pressed[PAD.lt];
     show('up', gas);
     show('down', brake);
     show('back', pressed[PAD.left] || stick < -STICK_DEADZONE);
@@ -278,13 +305,13 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
     show('restart', pressed[PAD.y]);
     show('tab-prev', pressed[PAD.lb]);
     if (active) {
-      if (gas) pad.held.add('up');
-      if (brake) pad.held.add('down');
-      if (pressed[PAD.left]) pad.held.add('back');
-      if (pressed[PAD.right]) pad.held.add('forward');
+      if (gas) pad.held.set('up', gas);
+      if (brake) pad.held.set('down', brake);
+      if (pressed[PAD.left]) pad.held.set('back', 1);
+      if (pressed[PAD.right]) pad.held.set('forward', 1);
       if (Math.abs(stick) > STICK_DEADZONE) pad.lean = clamp((stick - Math.sign(stick) * STICK_DEADZONE) / (1 - STICK_DEADZONE), -1, 1);
     }
-    if (pressed[PAD.y]) pad.held.add('restart');
+    if (pressed[PAD.y]) pad.held.set('restart', 1);
     if (edge(PAD.b)) onPress(active ? 'flip' : 'cancel', 'pad');
     // The game decides when these do anything, the same for keys and touch.
     if (edge(PAD.up)) onPress('lights', 'pad');
@@ -320,7 +347,7 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
   }
 
   return {
-    held, down, leanInput, clear, clearTouches, paint, keyDown, holdKey, keyUp, pollGamepad, setBindings,
+    held, pressure, down, leanInput, noteRideDevices, clear, clearTouches, paint, keyDown, holdKey, keyUp, pollGamepad, setBindings,
     /** Whose labels the last pad read carries, for prompts. */
     get padLayout() { return pad.layout; },
     /** What the player is using, for prompts. */

@@ -17,6 +17,23 @@ const hold = (steps, input) => Array.from({ length: steps }, () => ({ facing: 1,
 const deepestPenetration = (trail, points, radius) => Math.max(0, ...points.flatMap(point =>
   terrainCollisionsAt(trail, point.x, point.y, radius ?? point.radius).map(contact => contact.penetration)));
 
+// Trigger pressure must reach the bike unchanged on a ghost or a server replay.
+{
+  const inputs = [...hold(90, { accelerating: .33 }), ...hold(30, { braking: .47 })];
+  const rows = encodeInputs(inputs);
+  assert.deepEqual(rows, [[90, 1, 0, .33, 0], [30, 1, 0, 0, .47]]);
+  const live = createRide(flatTrail()), ghost = createRide(flatTrail());
+  for (const [index, input] of decodeInputs(rows).entries()) {
+    stepRide(live, inputs[index]);
+    stepRide(ghost, input);
+    assert.equal(ghost.rear.x, live.rear.x);
+    assert.equal(ghost.throttle, live.throttle);
+    assert.equal(ghost.brakePressure, live.brakePressure);
+    if (index === 89) assert.ok(live.throttle > .3 && live.throttle <= .33);
+  }
+  assert.ok(live.brakePressure > .4 && live.brakePressure <= .47);
+}
+
 // Recorded runs through every official trail must reproduce their outcome.
 const entries = loadCatalogTrails('official');
 const expectedFixtures = new Set(entries.map(replayFile));

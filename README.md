@@ -50,7 +50,9 @@ Restart with your hands off the controls and the run rewinds back to the start l
 
 Phones play upright with the touch controls. With a controller, a phone or a gaming handheld plays sideways too: press any button on the "Turn your phone upright" screen.
 
-Gamepads use the standard mapping: `RT` or `A` for gas, `LT` or `X` for brake, the left stick or d-pad to lean, `B` to turn around, d-pad up for the headlight, d-pad down to interact, `Y` to restart, and `Start` to pause. In menus, the d-pad or stick moves the selection, `A` confirms, `B` goes back, and `LB` / `RB` switch tabs. On the volume slider, left and right adjust the volume and up and down move on. With a PlayStation controller, the game names its own buttons instead: ✕ for `A`, `R2` for `RT` and so on.
+Gamepads use the standard mapping. Squeeze `RT` for gas and `LT` to brake. A light squeeze of `RT` gives finer control on tricky climbs. `A` and `X` give full gas and full braking, just like the keyboard and touch controls.
+
+Use the left stick or d-pad to lean, `B` to turn around, d-pad up for the headlight, d-pad down to interact, `Y` to restart, and `Start` to pause. In menus, the d-pad or stick moves the selection, `A` confirms, `B` goes back, and `LB` / `RB` switch tabs. On the volume slider, left and right adjust the volume and up and down move on. With a PlayStation controller, the game names its own buttons instead: ✕ for `A`, `R2` for `RT` and so on.
 
 ## Trails
 
@@ -65,7 +67,9 @@ Every apple must be collected before the finish flower opens, and finishing a tr
 
 When creating a rider, players choose **Online** (the default) or **Offline**. Online riders sign up with a **passkey** (fingerprint, face or device PIN), with no email or password. Their name is reserved on the world leaderboard, and their progress is backed up, so logging in with the same passkey brings it back after clearing site data or on another device. Offline riders stay in the browser and can go online later.
 
-The world board doesn't trust times sent by the browser: the server replays every run through the same simulation and uses its own time.
+On local and world trail boards, an icon beside a time shows whether the rider used a keyboard, controller or touch controls. Runs with mixed or unknown controls have no icon.
+
+The world board doesn't trust times sent by the browser: the server replays every run through the same simulation and uses its own time. The controls icon is reported by the game and doesn't affect ranking.
 
 ## Running locally
 

@@ -58,10 +58,11 @@ const ghost = (time, physics = RIDE_VERSION) => ({ time, splits: [], startStep: 
 {
   storage.recordLeaderboardRun('trail:ladder', { time: 5, name: 'A' });
   storage.recordLeaderboardRun('trail:ladder', { time: 7, name: 'B' });
-  assert.deepEqual(storage.recordLeaderboardRun('trail:ladder', { time: 6, name: 'C' }),
+  assert.deepEqual(storage.recordLeaderboardRun('trail:ladder', { time: 6, name: 'C', device: 'touch' }),
     { rank: 2, total: 3, best: 6, ahead: { name: 'A', time: 5, rank: 1 }, behind: { name: 'B', time: 7, rank: 3 } });
   assert.deepEqual(storage.recordLeaderboardRun('trail:ladder', { time: 9, name: 'C' })?.best, 6,
     'a slower run stands on the rider\'s best');
+  assert.equal(storage.readLeaderboard('trail:ladder').find(row => row.name === 'C').device, 'touch');
   assert.deepEqual(storage.recordLeaderboardRun('trail:ladder', { time: 5, name: 'D' })?.behind, { name: 'A', time: 5, rank: 1 },
     'a rider on the same time is behind, not ahead');
   assert.deepEqual(storage.recordLeaderboardRun('trail:alone', { time: 5, name: 'A' }),

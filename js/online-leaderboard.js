@@ -60,6 +60,7 @@ function toRuns(runs) {
   return (Array.isArray(runs) ? runs : [])
     .map(r => ({
       time: Number(r.time),
+      device: r.device,
       look: lookOf(r),
       rider: r.rider === 'female' ? 'female' : 'male',
       name: cleanName(r.name) || null,
@@ -447,7 +448,7 @@ export function fetchRiderGhost(trail, name, time) {
 }
 
 /**
- * @typedef {{ inputs: number[][], seed: number, physics: number }} RunInputs
+ * @typedef {{ inputs: number[][], seed: number, physics: number, device?: import('./input.js').InputDevice }} RunInputs
  * @typedef {{rank:number,total:number,time:number,best:number,improved:boolean,record:boolean,ahead?:{name:string,time:number,replay:boolean}|null,behind?:{name:string,time:number}|null,ranking?:RankingMove|null}} Standing
  */
 

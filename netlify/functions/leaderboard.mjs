@@ -29,7 +29,8 @@
 // them in the ranking, and `trailPoints` and `trailWas` the points the trail
 // scores them now and before it (null for a first finish), and is null when
 // the run didn't better their best.
-// `run` is the ride's recorded inputs ({ inputs, seed, physics }). The server
+// `run` is the ride's recorded inputs ({ inputs, seed, physics, device? }).
+// The optional device is a client-reported label, not part of scoring. The server
 // replays them and takes the time from its own simulation, never the client's.
 import { db } from '../lib/db.mjs';
 import { HttpError, json, respond, readBody, requireSession, optionalPlayer, renewedToken } from '../lib/auth.mjs';
@@ -58,13 +59,15 @@ async function board(sql, trail, keys, playerId = null) {
       from runs r join players p on p.id = r.player_id
       where r.trail = ${trail}
     ), mine as (select place from ranked where player_id = ${playerId} and place > ${TOP})
-    select * from ranked
+    select ranked.*,
+      (select r.replay->>'device' from runs r where r.trail = ${trail} and r.player_id = ranked.player_id) as device
+    from ranked
     where place <= ${TOP} or place between (select place from mine) - 1 and (select place from mine) + 1
     order by place`;
   const holders = await lookHolders(sql, keys, rows);
   const row = r => ({
     name: r.name, rider: r.rider, look: shownLook(r, r.player_id, holders), time: r.time_ms / 1000, date: new Date(r.updated_at).getTime(),
-    rank: r.rank, replay: r.replay,
+    rank: r.rank, replay: r.replay, device: r.device,
   });
   return {
     runs: rows.filter(r => r.place <= TOP).map(row),

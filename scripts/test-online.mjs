@@ -249,13 +249,14 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   assert.equal((await submit({ body: { trail: firstKey, run: run() }, token: otherPlayer })).status, 401, 'tokens signed with another key are refused');
 
   // A client claiming a time gets the simulated one instead.
-  const { status, body } = await submit({ body: { trail: firstKey, rider: 'female', run: run(), time: 1 }, token: julianToken });
+  const { status, body } = await submit({ body: { trail: firstKey, rider: 'female', run: { ...run(), device: 'pad' }, time: 1 }, token: julianToken });
   assert.equal(status, 200, JSON.stringify(body));
   assert.ok(Math.abs(body.time - firstTrailRun.outcome.elapsed) < 0.001, `server time ${body.time} matches the replay`);
   assert.equal(body.rank, 1);
   assert.equal(body.total, 1);
   assert.equal(body.runs[0].name, 'Freja');
   assert.equal(body.runs[0].rider, 'female');
+  assert.equal(body.runs[0].device, 'pad');
   assert.equal(body.ahead, null, 'nobody is ahead of the only rider');
   assert.equal(body.behind, null, 'nor behind');
 
@@ -267,21 +268,26 @@ const run = (replay = firstTrailRun) => ({ inputs: replay.inputs, seed: replay.s
   assert.equal((await submit({ body: { trail: firstKey.replace(/@.*/, '@00000000'), run: run() }, token: julianToken })).status, 409, 'stale trail versions are refused');
   assert.equal((await submit({ body: { trail: firstKey, run: { ...run(), physics: RIDE_VERSION - 1 } }, token: julianToken })).status, 409, 'old physics versions are refused');
   assert.equal((await submit({ body: { trail: keyOf(secondTrail.id), run: run() }, token: julianToken })).status, 422, 'inputs from another trail do not finish it');
-  for (const inputs of [[], [[1, 1, 2, 1, 0]], [[0, 1, 0, 1, 0]], [[1.5, 1, 0, 1, 0]], [[1, 0, 0, 1, 0]], [[1, 1, 0, 2, 0]], [[72001, 1, 0, 0, 0]], 'x']) {
+  const partial = [[10, 1, 0, .33, .47]];
+  assert.equal((await submit({ body: { trail: firstKey, run: { ...run(), inputs: partial } }, token: julianToken })).status, 422, 'partial triggers are valid but this run is unfinished');
+  for (const inputs of [[], [[1, 1, 2, 1, 0]], [[0, 1, 0, 1, 0]], [[1.5, 1, 0, 1, 0]], [[1, 0, 0, 1, 0]], [[1, 1, 0, 2, 0]],
+    [[1, 1, 0, 0, -.01]], [[1, 1, 0, .333, 0]], [[1, 1, 0, 0, '0.5']], [[72001, 1, 0, 0, 0]], 'x']) {
     assert.equal((await submit({ body: { trail: firstKey, run: { ...run(), inputs } }, token: julianToken })).status, 400, `malformed inputs ${JSON.stringify(inputs)}`);
   }
 
   // A slower run keeps the best one and its ghost; a faster one replaces it.
-  await sql`update runs set time_ms = 5000, replay = '{"marker":1}'::jsonb where trail = ${firstKey}`;
+  await sql`update runs set time_ms = 5000, replay = replay || '{"marker":1}'::jsonb where trail = ${firstKey}`;
   const slower = await submit({ body: { trail: firstKey, rider: 'male', run: run() }, token: julianToken });
   assert.equal(slower.status, 200, JSON.stringify(slower.body));
   assert.equal(slower.body.best, 5);
   assert.equal(slower.body.improved, false);
   assert.equal(slower.body.runs[0].rider, 'female', 'the best run keeps its rider');
+  assert.equal(slower.body.runs[0].device, 'pad', 'the best run keeps its controls');
   assert.equal((await sql`select replay from runs where trail = ${firstKey}`)[0].replay.marker, 1);
   await sql`update runs set time_ms = 60000 where trail = ${firstKey}`;
   const faster = await submit({ body: { trail: firstKey, rider: 'female', run: run() }, token: julianToken });
   assert.equal(faster.body.improved, true);
+  assert.equal(faster.body.runs[0].device, null, 'a new best without a device clears the previous icon');
   assert.equal(faster.body.runs.length, 1, 'one row per rider');
   assert.deepEqual(faster.body.runs[0].look, legacyLook('female'), 'rows from rider-only clients show that rider');
 

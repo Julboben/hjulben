@@ -4059,6 +4059,11 @@ button[aria-busy="true"]:disabled {
         white-space: nowrap;
     }
 }
+.leaderboard-device {
+    --px: 1.5px;
+    margin-right: 6px;
+    color: var(--color-text-muted);
+}
 .leaderboard-time {
     color: var(--color-text);
     font-size: var(--text-2xl);
