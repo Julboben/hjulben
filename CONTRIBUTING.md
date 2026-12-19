@@ -49,7 +49,7 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── effects.js      # Particles, skid marks, and weather
 │   ├── fps-meter.js    # Frame-rate readout for ?debug=1
 │   ├── debug-hud.js    # On-screen ride readout for ?debug=1
-│   ├── input.js        # Keyboard, touch, and gamepad input with remapping
+│   ├── input.js        # Keyboard, touch and gamepad input; ui/key-bindings.js handles remapping
 │   ├── state.js        # Shared session state and preferences
 │   ├── unlocks.js      # Every unlock rule for bonus trails and rider items (a rule can ask for an achievement)
 │   ├── easter-eggs.js  # Easter eggs for riders who open their dev tools (spoilers)

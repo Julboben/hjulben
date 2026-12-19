@@ -279,7 +279,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     const { bindings } = session.preferences;
     return {
       confirm: { key: 'Enter' },
-      restart: { key: keyLabel(bindings.restart[0] || 'KeyR') },
+      restart: bindings.restart.length ? { key: keyLabel(bindings.restart[0]) } : null,
       pause: [...bindings.pause.slice(0, 1).map(code => ({ key: keyLabel(code) })), { key: 'Esc' }],
     };
   }

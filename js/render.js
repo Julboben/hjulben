@@ -663,12 +663,16 @@ export function createRenderer(canvas, { still = false } = {}) {
 
   // Scenery stands on the original trail, not the ride's breakable copy.
   // Share its footing across frames and the foreground and glow masks.
+  // Fitting can scan the whole trail for neighbouring trees or scaffolds.
   function propFooting(prop) {
     const { footings } = bucketProps();
     let footing = footings.get(prop);
     if (!footing) {
+      const y = propGroundHeight(trail, prop);
+      const fit = y === null ? null : propWallFit(trail, prop);
       footing = {
-        y: propGroundHeight(trail, prop),
+        y, fit,
+        span: y === null ? null : propSpan(prop.type, fit),
         slope: propAlignmentSlope(trail, prop),
         offset: propGroundOffset(trail, prop),
       };
@@ -830,16 +834,15 @@ export function createRenderer(canvas, { still = false } = {}) {
       const source = PROP_GLOWS[prop.type];
       const reach = source.reach + (rotation ? PROP_RISE[prop.type] ?? 90 : 0);
       if (!inView(prop.x, reach)) continue;
-      const { y, offset } = propFooting(prop);
+      const { y, offset, fit, span } = propFooting(prop);
       if (y === null) continue;
-      const fit = propWallFit(trail, prop);
       const [hx, hy] = source.head ?? [0, -10];
       const head = propPoint(prop, y, hx, hy + (source.wallMounted ? fit?.body ?? 0 : 0));
       const dark = lighting.isDark(trail, head.x, head.y);
       if (!dark && source.darkOnly) continue;
       const lit = scenery.passed(prop);
       if (prop.type === "halfway-flag" && !lit) continue;
-      let [rise, hang] = propSpan(prop.type, fit) || [PROP_RISE[prop.type] ?? 90, 0];
+      let [rise, hang] = span || [PROP_RISE[prop.type] ?? 90, 0];
       if (rotation) rise = hang = Math.max(rise, hang);
       if (!inView(prop.x, reach, y + hang + reach, rise + hang + reach * 2)) continue;
       const glow = [
@@ -950,10 +953,8 @@ export function createRenderer(canvas, { still = false } = {}) {
           (area && (prop.x < area.left - reach || prop.x > area.right + reach)))
       )
         continue;
-      const { y, slope, offset } = propFooting(prop);
+      const { y, slope, offset, fit, span } = propFooting(prop);
       if (y === null) continue;
-      const fit = propWallFit(trail, prop);
-      const span = propSpan(prop.type, fit);
       let rise = span ? span[0] : PROP_RISE[prop.type] ?? 90;
       let hang = span ? span[1] : PROP_HANG[prop.type] ?? 0;
       if (rotation) rise = hang = Math.max(rise, hang, reach);

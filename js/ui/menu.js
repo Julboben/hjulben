@@ -23,6 +23,7 @@ import { playAgain, sparkleBurst, springLock } from './flourish.js';
 import { rollLogoIn } from './logo-roll.js';
 import { ACTION_LABELS, keyLabel } from '../input.js';
 import { showGamepadDiagram } from './gamepad-diagram.js';
+import { createKeyBindings } from './key-bindings.js';
 import { createMenuScene } from './menu-scene.js';
 import { keyChoices, keyTextNodes } from './key-text.js';
 import { canRumble } from '../haptics.js';
@@ -31,7 +32,7 @@ import { RELEASES } from '../changelog.js';
 import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, statProgressText } from '../achievements.js';
 import { titleHoliday } from '../holidays.js';
 import {
-  $, session, reducedMotion, reducedMotionQuery, DEFAULT_BINDINGS, DEFAULT_PREFERENCES, sanitizePreferences,
+  $, session, reducedMotion, reducedMotionQuery, DEFAULT_PREFERENCES, sanitizePreferences,
   leaderboardTrails, trailKey, nisseKey, trailMarker, timeText, runTimeText, pointsText, trailPoints, bonusUnlock, isRankedSource, lookOwner, riderLook, wornLook, lookItemHint, progressOf, unlockedOf,
   lookItemProgress, unseenGear, markGearSeen, unseenTrails, markTrailsSeen, medalsLastSeen, garageRoom, ghostMode
 } from '../state.js';
@@ -1219,14 +1220,16 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     selectControl(next);
   }
 
+  let refreshBindings;
   /** Settings tabs; the one picked stays picked for the next visit. */
   function showSettingsTab(picked) {
+    cancelSettingsReset();
     document.querySelectorAll('#menu-settings-view [role="tab"]').forEach(tab => {
       tab.setAttribute('aria-selected', String(tab === picked));
       $(tab.getAttribute('aria-controls')).hidden = tab !== picked;
     });
     if (!$('settings-controls').hidden) {
-      buildKeyBindings();
+      refreshBindings ??= createKeyBindings($('key-bindings'), persistPreferences);
       // The diagram follows the connected pad itself once it has been drawn.
       const figure = $('gamepad-diagram');
       if (!figure.firstElementChild) showGamepadDiagram(figure, input.connectedGamepad);
@@ -1285,6 +1288,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
 
   function showView(view) {
+    if (currentView === 'settings') cancelSettingsReset();
     setTrailPicker(false);
     setLookConfirm(false);
     if (askDialog.open) askDialog.close();
@@ -1382,6 +1386,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
 
   function close() {
+    cancelSettingsReset();
     cancelAnimationFrame(backgroundFrame);
     backgroundFrame = 0;
     setLookConfirm(false);
@@ -2888,60 +2893,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     syncSettings();
   }
 
-  function buildKeyBindings() {
-    const { bindings } = session.preferences;
-    const buttons = Object.entries(ACTION_LABELS).map(([action, label], index) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'key-binding';
-      const name = document.createElement('span');
-      name.textContent = label;
-      const keys = document.createElement('kbd');
-      const shortcuts = bindings[action].map(keyLabel).join(' / ') || '—';
-      button.append(name, keys);
-      // Only the focused binding may take a key, never a later screen.
-      function stopListening() {
-        button.classList.remove('listening');
-        keys.textContent = shortcuts;
-        button.setAttribute('aria-label', label + ': ' + shortcuts + '. Select to change.');
-      }
-      stopListening();
-      button.addEventListener('click', () => {
-        selectControl(button, { scroll: false });
-        button.addEventListener('blur', stopListening, { once: true });
-        button.classList.add('listening');
-        keys.textContent = 'PRESS A KEY';
-        button.setAttribute('aria-label', label + ': Press a key. Escape cancels.');
-      });
-      button.addEventListener('keydown', event => {
-        if (!button.classList.contains('listening')) return;
-        event.stopPropagation();
-        if (event.code === 'Tab') return;
-        event.preventDefault();
-        if (event.repeat || !event.code) return;
-        if (event.code === 'Escape') return stopListening();
-        const next = {};
-        for (const [other, codes] of Object.entries(bindings)) next[other] = codes.filter(code => code !== event.code);
-        next[action] = [event.code];
-        session.preferences.bindings = next;
-        persistPreferences();
-        selectControl($('key-bindings').children[index], { scroll: false });
-      });
-      return button;
-    });
-    const reset = document.createElement('button');
-    reset.type = 'button';
-    reset.className = 'menu-back key-reset';
-    reset.textContent = 'RESET KEYS';
-    reset.dataset.iconBefore = 'undo';
-    reset.addEventListener('click', () => {
-      session.preferences.bindings = structuredClone(DEFAULT_BINDINGS);
-      persistPreferences();
-      selectControl($('key-bindings').querySelector('.key-reset'), { scroll: false });
-    });
-    $('key-bindings').replaceChildren(...buttons, reset);
-  }
-
   // Vibration is offered on a phone that can vibrate, and while a gamepad that
   // can rumble is connected. Desktop browsers have navigator.vibrate too, but
   // no motor to run.
@@ -2966,7 +2917,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     document.querySelectorAll('.setting-switch[data-setting]').forEach(button => showSwitch(button, session.preferences[button.dataset.setting]));
     $('setting-volume').value = String(session.preferences.volume);
     $('setting-volume-value').textContent = String(session.preferences.volume);
-    if (!$('settings-controls').hidden) buildKeyBindings();
   }
 
   /** What scrolls the open screen: its body beside the column, the whole menu otherwise. */
@@ -3221,23 +3171,27 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   $('setting-volume').addEventListener('input', event => {
     session.preferences.volume = Number(event.target.value);
     $('setting-volume-value').textContent = event.target.value;
-    onPreferences();
+    sounds.setVolume(session.preferences.volume / 100);
   });
   $('setting-volume').addEventListener('change', () => { savePreferences(session.preferences); sounds.menuMove(); });
 
-  let resetArmed = false, resetTimer = 0;
+  let resetTimer = 0;
+  function cancelSettingsReset() {
+    if (!resetTimer) return;
+    clearTimeout(resetTimer);
+    resetTimer = 0;
+    $('reset-settings').textContent = 'RESET ALL SETTINGS';
+  }
   $('reset-settings').addEventListener('click', event => {
     const button = event.currentTarget;
-    if (!resetArmed) {
-      resetArmed = true;
+    if (!resetTimer) {
       button.textContent = { pad: 'PRESS', touch: 'TAP', keys: 'CLICK' }[input.device] + ' AGAIN TO RESET';
-      resetTimer = setTimeout(() => { resetArmed = false; button.textContent = 'RESET ALL SETTINGS'; }, 2500);
+      resetTimer = setTimeout(cancelSettingsReset, 2500);
       return;
     }
-    clearTimeout(resetTimer);
-    resetArmed = false;
-    button.textContent = 'RESET ALL SETTINGS';
+    cancelSettingsReset();
     session.preferences = sanitizePreferences({});
+    refreshBindings?.();
     setGhostMode(session.preferences.ghost);
     setTheme('system');
     persistPreferences();
