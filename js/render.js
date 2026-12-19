@@ -2,9 +2,9 @@
 // so one art pixel covers a whole number of device pixels. Art stays on its
 // pixel grid, while the camera and moving sprites are placed to the nearest
 // device pixel so scrolling and riding stay smooth.
-import { RADIUS, TAU, clamp, lerp } from "./config.js";
+import { ENGINE, RADIUS, TAU, clamp, lerp } from "./config.js";
 import { gameViewport } from "./camera.js";
-import { bodyPose, riderMotion } from "./bike-lamps.js";
+import { bodyPose, riderMotion, riderSeatedPose } from "./bike-lamps.js";
 import { createRiderFlex, riderFlexAirborne, stepRiderFlex } from "./rider-flex.js";
 import { ART_PIXEL, createCanvas, createDrawingTools, prepareLayer } from "./drawing-tools.js";
 import {
@@ -126,8 +126,8 @@ export function createRenderer(canvas, { still = false } = {}) {
   let W = 380,
     H = 410,
     pixelScale = 1;
-  /** Each rider's foot, by ride; see stepFoot. */
-  const feet = new WeakMap();
+  /** Foot and drivetrain animation for each ride, including the ghost. */
+  const drives = new WeakMap();
   /** How each seated rider rises and sinks, by ride; see stepFlex. */
   const flexes = new WeakMap();
   /** The player's tyre dirt and wet clothes from the effects; the ghost stays clean and dry. */
@@ -515,7 +515,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (hair) hair.draw(glowMask.tools.pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look));
     glowMask.art.drawBike(bikeDrawing(ride, look, flipVisual, state));
     for (const part of ride.wreck.parts) glowMask.art.drawBikePart(part, look);
-    if (ride.ragdoll) glowMask.art.drawRagdoll(ride.ragdoll, look, riderWet, riderGlimmer());
+    if (ride.ragdoll) glowMask.art.drawRagdoll(drawnRagdoll(ride), look, riderWet, riderGlimmer());
     const context = glowLayer.context;
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.globalCompositeOperation = "destination-out";
@@ -649,7 +649,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (hair)
       hair.draw(xrayRider.tools.pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look));
     xrayRider.art.drawBike(bikeDrawing(ride, look, flipVisual, state));
-    if (ride.ragdoll) xrayRider.art.drawRagdoll(ride.ragdoll, look, riderWet, riderGlimmer());
+    if (ride.ragdoll) xrayRider.art.drawRagdoll(drawnRagdoll(ride), look, riderWet, riderGlimmer());
 
     const context = xrayRider.context;
     context.setTransform(1, 0, 0, 1, 0, 0);
@@ -811,29 +811,38 @@ export function createRenderer(canvas, { still = false } = {}) {
   }
 
   /**
-   * Steps the foot of the rider on `ride`: a tap on the gear lever as the bike
-   * sets off from standing at the start, and the cranks a pedalled bike turns
+   * Steps the engine tremor, a tap on the gear lever as the bike sets off
+   * from standing at the start, and the cranks a pedalled bike turns
    * (`crank`, in radians, 0 level with the near pedal forward). `kick` is how
    * far through kick-starting the engine the rider is, 0 to 1, or null.
    * Drawing only: nothing here feeds the simulation.
    */
-  function stepFoot(ride, dt, kick = null) {
+  function stepDrive(ride, dt, kick = null) {
     const standing =
       !ride.started && !ride.ragdoll && ride.rear.grounded && ride.front.grounded;
-    let foot = feet.get(ride);
-    if (!foot) {
-      foot = { standing, kick: null, tap: null, crank: 0 };
-      feet.set(ride, foot);
+    let drive = drives.get(ride);
+    if (!drive || ride.steps < drive.steps) {
+      drive = { foot: { standing, kick: null, tap: null, crank: 0, linkVisibility: 0 }, phase: 0, vibration: 0, steps: ride.steps };
+      drives.set(ride, drive);
     }
+    drive.steps = ride.steps;
+    const { foot } = drive;
+    // Slow the engine pulses down to a visible tremor, even with the clutch in.
+    const rev = reducedMotion || ride.wreck.diedAt !== null || ride.ragdoll ? 0
+      : clamp((ride.vehicle.engine.rev - ENGINE.idle) / (ENGINE.redline - ENGINE.idle), 0, 1);
+    drive.phase = (drive.phase + TAU * (3 + 5 * rev) * dt) % TAU;
+    drive.vibration = 0.47 * rev * Math.sin(drive.phase);
     // On the gas the cranks follow the driven wheel, which is the front one
     // facing left; off it the freewheel lets the wheel run on under still feet.
     const driven = ride.facing > 0 ? ride.rear : ride.front;
     if (ride.throttle > 0.05 && !ride.ragdoll) {
       const turns = clamp((ride.facing * driven.angularVelocity) / TAU / CRANK_GEARING, CRANK_TURNS_MIN, CRANK_TURNS_MAX);
       foot.crank = (foot.crank + turns * TAU * dt) % TAU;
+      if (dt > 0) foot.linkVisibility = clamp((0.48 - turns * 6 * dt) / 0.18, 0, 1);
     } else {
       const level = Math.round(foot.crank / Math.PI) * Math.PI;
       foot.crank += (level - foot.crank) * (1 - Math.exp(-CRANK_LEVEL_RATE * dt));
+      foot.linkVisibility = 0;
     }
     if (foot.standing && ride.started && !ride.ragdoll) foot.tap = 0;
     else if (foot.tap !== null) {
@@ -844,32 +853,71 @@ export function createRenderer(canvas, { still = false } = {}) {
     foot.kick = standing ? kick : null;
   }
 
+  // Ease the last drawn limb offsets out over the first few crash frames.
+  // The simulated ragdoll must never depend on the display frame rate.
+  const RELEASE_SECONDS = 0.08;
+  const releases = new WeakMap();
+  function releaseLimbs(ride, flex) {
+    const { drop, pitch } = bodyPose(ride.rear, ride.front, ride.facing);
+    const pose = { leanVisual: ride.leanVisual, drop, ...riderMotion(ride) };
+    const base = riderSeatedPose(pose);
+    const drawn = riderSeatedPose({ ...pose, flex: flex.level, limbs: flex });
+    const angle = bikeGeometry(ride).angle + pitch * ride.facing;
+    const c = Math.cos(angle), s = Math.sin(angle);
+    const offsets = {};
+    for (const joint of ["hip", "knee", "elbow"]) {
+      const x = (drawn[joint + "DX"] - base[joint + "DX"]) * ride.facing;
+      const y = drawn[joint + "DY"] - base[joint + "DY"];
+      offsets[joint] = { x: c * x - s * y, y: s * x + c * y };
+    }
+    releases.set(ride, { offsets, age: 0 });
+  }
+
+  function drawnRagdoll(ride) {
+    const release = releases.get(ride);
+    if (!release) return ride.ragdoll;
+    const points = { ...ride.ragdoll.points };
+    const weight = 1 - release.age / RELEASE_SECONDS;
+    for (const [name, offset] of Object.entries(release.offsets)) {
+      const p = points[name];
+      points[name] = { ...p, x: p.x + weight * offset.x, y: p.y + weight * offset.y };
+    }
+    return { ...ride.ragdoll, points };
+  }
+
   /**
    * Steps how the seated rider on `ride` rises and sinks, by `dt` seconds (see
    * rider-flex.js), starting afresh when the ride is rewound. Drawing only:
    * nothing here feeds the simulation.
    */
   function stepFlex(ride, dt) {
+    const flex = flexes.get(ride);
     if (ride.ragdoll) {
+      const release = releases.get(ride);
+      if (flex && !reducedMotion) releaseLimbs(ride, flex);
+      else if (release) {
+        release.age += dt;
+        if (release.age >= RELEASE_SECONDS) releases.delete(ride);
+      }
       flexes.delete(ride);
       return;
     }
     const drop = bodyPose(ride.rear, ride.front, ride.facing).drop;
-    const flex = flexes.get(ride);
     if (!flex || ride.steps < flex.steps) {
-      flexes.set(ride, { ...createRiderFlex(drop), steps: ride.steps });
+      releases.delete(ride);
+      flexes.set(ride, { ...createRiderFlex(drop, ride.leanVisual), steps: ride.steps });
       return;
     }
     flex.steps = ride.steps;
     const airborne = !ride.rear.grounded && !ride.front.grounded;
-    stepRiderFlex(flex, { drop, airborne }, dt, !reducedMotion);
+    stepRiderFlex(flex, { drop, airborne, lean: ride.leanVisual }, dt, !reducedMotion);
   }
 
   /** What the seated rider follows on `ride` besides its lean, as drawn. */
   function riderMotionDrawn(ride) {
     const flex = flexes.get(ride);
     if (!flex) return riderMotion(ride);
-    return { brakePressure: ride.brakePressure, airborne: riderFlexAirborne(flex), flex: flex.level };
+    return { brakePressure: ride.brakePressure, airborne: riderFlexAirborne(flex), flex: flex.level, limbs: flex };
   }
 
   /** The light sparks throw on what is round them, as one. */
@@ -970,7 +1018,9 @@ export function createRenderer(canvas, { still = false } = {}) {
       look,
       dirt: wheelDirt,
       squish: wheelSquish,
-      foot: feet.get(ride) ?? null,
+      foot: drives.get(ride)?.foot ?? null,
+      vibration: drives.get(ride)?.vibration ?? 0,
+      reducedMotion,
       wet: riderWet,
       glimmer: riderGlimmer(),
     };
@@ -1034,10 +1084,12 @@ export function createRenderer(canvas, { still = false } = {}) {
       state: ghost.ragdoll ? "ragdoll" : "running",
       leanVisual: ghost.leanVisual,
       look,
-      foot: feet.get(ghost) ?? null,
+      foot: drives.get(ghost)?.foot ?? null,
+      vibration: drives.get(ghost)?.vibration ?? 0,
+      reducedMotion,
       glimmer: riderGlimmer(),
     });
-    if (ghost.ragdoll) gameArt.drawRagdoll(ghost.ragdoll, look, null, riderGlimmer());
+    if (ghost.ragdoll) gameArt.drawRagdoll(drawnRagdoll(ghost), look, null, riderGlimmer());
     ctx.globalAlpha = 1;
   }
 
@@ -1334,10 +1386,10 @@ export function createRenderer(canvas, { still = false } = {}) {
     // Posed scenes for the menu ("ready") hold the rider still, and the
     // rider's feet stop on the pedals at the finish, as the hair does.
     if (state !== "ready") {
-      stepFoot(ride, ride.status === "won" ? 0 : animationDt, kick);
+      stepDrive(ride, ride.status === "won" ? 0 : animationDt, kick);
       stepFlex(ride, ride.status === "won" ? 0 : animationDt);
       if (ghost) {
-        stepFoot(ghost, ghostDt);
+        stepDrive(ghost, ghostDt);
         stepFlex(ghost, ghostDt);
       }
     }
@@ -1446,7 +1498,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     const geometry = drawBike(ride, look, flipVisual, ride.ragdoll ? "ragdoll" : state);
     for (const part of ride.wreck.parts) gameArt.drawBikePart(part, look);
     if (debug) drawPhysicsOverlay(ride.vehicle, ride);
-    if (ride.ragdoll) gameArt.drawRagdoll(ride.ragdoll, look, riderWet, riderGlimmer());
+    if (ride.ragdoll) gameArt.drawRagdoll(drawnRagdoll(ride), look, riderWet, riderGlimmer());
     const area = falls.length ? riderArea(ride, geometry) : null;
     if (area && falls.some(fall => fall.left < area.right && fall.right > area.left && fall.top < area.bottom && fall.bottom > area.top))
       drawFallOnRider(ctx, falls, riderOutline(ride, geometry), propScene.time, effects.water.offset, reducedMotion ? 0 : speed);

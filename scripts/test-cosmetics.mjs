@@ -20,6 +20,7 @@ import {
 import { BIKE_LAMPS, RIDER_PEG, RIDER_SHIN, RIDER_THIGH, riderSeatedPose } from '../js/bike-lamps.js';
 import { RIDER_FLEX, RIDER_UPPER_FLEX, createRiderFlex, riderFlex, stepRiderFlex } from '../js/rider-flex.js';
 import { createEffects } from '../js/effects.js';
+import { RADIUS, STEP } from '../js/config.js';
 import { createRagdoll } from '../js/ragdoll.js';
 
 let seed = 7;
@@ -519,20 +520,72 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
     let seed = 3;
     const noise = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const flex = createRiderFlex(8);
-    let last = flex.level, lastMove = { at: -1, direction: 0 };
+    const axes = [flex, flex.sway, flex.brace].map(axis => ({ axis, last: axis.level, at: -1, direction: 0 }));
     for (let frame = 0, time = 0; frame < 6000; frame++) {
       const dt = [1 / 60, 1 / 144, 1 / 30][frame % 3];
       time += dt;
       const drop = 8 + (noise() - 0.5) * 12 + (frame % 400 < 40 ? 10 : 0);
-      stepRiderFlex(flex, { drop, airborne: noise() < 0.3 }, dt);
-      if (flex.level === last) continue;
-      const direction = Math.sign(flex.level - last);
-      assert.equal(Math.abs(flex.level - last), 2, 'one art pixel at a time');
-      assert.ok(direction === lastMove.direction || time - lastMove.at >= 0.15 - 1e-9, `no flicker at ${time.toFixed(3)} s`);
+      stepRiderFlex(flex, { drop, airborne: noise() < 0.3, lean: noise() * 2 - 1 }, dt);
       assert.ok(flex.level >= RIDER_FLEX[0] && flex.level <= RIDER_FLEX[1]);
-      lastMove = { at: time, direction };
-      last = flex.level;
+      assert.ok(flex.sway.level >= 0 && flex.sway.level <= 2, 'the thigh stays under the jersey');
+      for (const move of axes) {
+        const delta = move.axis.level - move.last;
+        if (!delta) continue;
+        const direction = Math.sign(delta);
+        assert.equal(Math.abs(delta), 2, 'one art pixel at a time');
+        const wait = direction === -move.direction ? 0.15 : 1 / 30;
+        assert.ok(time - move.at >= wait - 1e-9, `no flicker at ${time.toFixed(3)} s`);
+        Object.assign(move, { last: move.axis.level, at: time, direction });
+      }
     }
+  }
+  // Landing flex changes the limbs without stretching the neck.
+  for (const fps of [30, 60, 120]) {
+    const bump = createRiderFlex(0);
+    stepRiderFlex(bump, { drop: 15, airborne: false }, 1 / fps);
+    const peak = bump.brace.eased;
+    assert.ok(peak > 0 && peak < 1, 'a one-frame bump adds less than half an art pixel');
+    const unbraced = () => riderSeatedPose({ flex: bump.level }).elbow;
+    const drawn = () => riderSeatedPose({ flex: bump.level, limbs: bump }).elbow;
+    assert.deepEqual(drawn(), unbraced(), 'a one-frame bump cannot move the drawn elbow');
+    stepRiderFlex(bump, { drop: 0, airborne: false }, 1 / fps);
+    assert.ok(bump.brace.eased > 0 && bump.brace.eased < peak, 'the elbow eases back rather than snapping straight');
+    assert.deepEqual(drawn(), unbraced(), 'the easing tail cannot move the elbow on the next frame');
+
+    const limbs = createRiderFlex(0);
+    const step = (airborne, drop = 0) => stepRiderFlex(limbs, { drop, airborne }, 1 / fps);
+    const pose = () => riderSeatedPose({ flex: limbs.level, limbs });
+    for (let i = 0; i < fps / 2; i++) step(true);
+    const air = pose();
+    const reaching = { leanVisual: -0.6, flex: limbs.level };
+    assert.deepEqual(riderSeatedPose({ ...reaching, limbs }).elbow, riderSeatedPose(reaching).elbow,
+      'an outstretched arm keeps its original reach in flight');
+    assert.ok(air.elbow[1] > riderSeatedPose({ flex: limbs.level }).elbow[1], 'a relaxed arm still bends in flight');
+    let previous = air.elbow;
+    for (let i = 1; i <= 100; i++) {
+      const elbow = riderSeatedPose({ leanVisual: -i / 100, flex: limbs.level, limbs }).elbow;
+      assert.ok(elbow[0] <= previous[0], 'the elbow never kicks forward while leaning back in flight');
+      assert.ok(Math.abs(elbow[1] - previous[1]) < 0.1, 'the elbow does not jump at a shoulder pixel boundary');
+      previous = elbow;
+    }
+    const soft = structuredClone(limbs);
+    for (let i = 0; i < fps / 10; i++) {
+      step(false, 15);
+      stepRiderFlex(soft, { drop: 4, airborne: false }, 1 / fps);
+    }
+    assert.ok(limbs.level > soft.level && limbs.brace.eased > soft.brace.eased, 'compression determines landing strength');
+    const impact = pose();
+    const base = riderSeatedPose({ flex: limbs.level });
+    assert.ok(impact.elbow[1] > base.elbow[1] && impact.hip[1] > air.hip[1]);
+    assert.deepEqual(impact.shoulder, base.shoulder);
+    assert.equal(impact.headDX, base.headDX);
+    assert.equal(impact.headDY, base.headDY);
+    stepRiderFlex(limbs, { drop: 0, airborne: false }, 0);
+    assert.deepEqual(pose(), impact, 'pausing holds the landing pose');
+    for (let i = 0; i < fps / 2; i++) step(false);
+    assert.deepEqual(pose(), riderSeatedPose({ flex: limbs.level }), 'the limbs settle after landing');
+    stepRiderFlex(limbs, { drop: 12, airborne: false, lean: 1 }, 1 / fps, false);
+    assert.deepEqual(pose(), riderSeatedPose({ flex: limbs.level }), 'reduced motion leaves out the extra flex');
   }
   // At the highest rise, leaning forward, the legs still reach the pegs.
   const highest = riderSeatedPose({ leanVisual: 1, drop: 0, airborne: true, flex: RIDER_FLEX[0] });
@@ -725,6 +778,41 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
     // Water beads (glint + drop) stay on painted shell pixels.
     for (const [x, y] of [[-3, -2], [-3, 0], [-1, -6], [-1, -4], [1, 0], [1, 2]]) {
       assert.ok(pixels.has(`${x},${y}`), `helmet bead pixel (${x},${y}) sits on painted shell for ${color.id}`);
+    }
+  }
+
+  // At crawling speed only powered wheelspin should throw loose ground.
+  {
+    function spray({ facing = 1, material = 'sand', grounded = true, braking = false, throttle = 1, spin = 110 } = {}) {
+      const fx = createEffects();
+      const wheel = {
+        grounded, material, angularVelocity: facing * spin / RADIUS,
+        x: facing * 12 * STEP, y: -16 * STEP, ox: 0, oy: 0,
+        contact: { nx: -facing * .8, ny: -.6, pointX: 0, pointY: 0 }
+      };
+      const ride = { status: 'running', facing, throttle, rear: facing > 0 ? wheel : {}, front: facing < 0 ? wheel : {} };
+      for (let i = 0; i < 60; i++) fx.terrainSpray(ride, facing * 12, braking);
+      return fx.particles;
+    }
+    const sand = spray();
+    const originalRandom = Math.random;
+    try {
+      Math.random = () => .2;
+      const stone = spray({ material: 'stone' }), snow = spray({ material: 'snow' });
+      assert.ok(stone.length && sand.length > stone.length, 'sand throws more than stone');
+      assert.ok(stone.every(p => p.size === 2), 'hard ground never throws chunks');
+      assert.ok(snow[0].size > stone[0].size && snow[0].life > stone[0].life && snow[0].gravity < stone[0].gravity,
+        'snow throws larger flakes that float longer');
+      const loose = spray().at(-1), hard = stone.at(-1);
+      assert.ok(loose.vx < hard.vx && loose.vy < hard.vy, 'sand flies farther back and higher than stone');
+    } finally {
+      Math.random = originalRandom;
+    }
+    assert.ok(sand.every(p => p.vx < 0));
+    const reversed = spray({ facing: -1 });
+    assert.ok(reversed.length && reversed.every(p => p.vx > 0), 'turning swaps the driven wheel and spray direction');
+    for (const options of [{ spin: 20 }, { grounded: false }, { braking: true }, { throttle: 0 }]) {
+      assert.equal(spray(options).length, 0, 'no extra spray when rolling, airborne, braking or coasting');
     }
   }
 

@@ -191,14 +191,14 @@ export function riderMotion(ride) {
  * the arms tucked over the bars; leaning back shifts over the rear fender with
  * braced legs and taut arms; braking slides the hips back too. `flex`, from
  * riderFlex unless the renderer gives its own (see rider-flex.js), sinks or
- * lifts the hips, and the shoulders, head and elbows within RIDER_UPPER_FLEX
- * of their hitbox, the knees taking up the rest. Everything moves by whole art
- * pixels, so the art keeps its shape.
+ * lifts the hips, keeping the shoulders and head within RIDER_UPPER_FLEX
+ * of their hitbox. The renderer's optional `limbs` adds a gated forward
+ * shift at the hips and bends the elbows without moving the collar.
  * `heel` is 1 with the heel dropped (braking, leaning back or flexed deep), -1
  * with the toes pointed down in the air, and 0 level.
  */
 export function riderSeatedPose(
-  { leanVisual = 0, drop = 0, brakePressure = 0, airborne = false, flex = riderFlex({ drop, airborne }) },
+  { leanVisual = 0, drop = 0, brakePressure = 0, airborne = false, flex = riderFlex({ drop, airborne }), limbs = undefined },
   exact = false,
 ) {
   const snap = (value) => (exact ? value : Math.round(value / 2) * 2);
@@ -211,14 +211,17 @@ export function riderSeatedPose(
   const upper = clamp(sink, RIDER_UPPER_FLEX[0], RIDER_UPPER_FLEX[1]);
   // Braking slides the hips back three art pixels but the head, over its
   // hitbox, only one.
-  const hipDX = snap(fwd * 6 - back * 6 - brake * 6);
+  const hipDX = snap(fwd * 6 - back * 6 - brake * 6) + (limbs?.sway.level ?? 0);
   const hipDY = snap(-fwd * 2 + back * 2) + sink;
   const torsoDX = snap(fwd * 8 - back * 6 - brake * 2);
   const torsoDY = snap(-fwd * 2 + back * 2) + upper;
   const headDX = torsoDX + snap(fwd * 2);
   const headDY = snap(back * 2) + upper;
-  const elbowDX = fwd * 3 - back * 4.5 - brake * 2;
-  const elbowDY = -fwd * 3 + back * 0.5 + upper * 0.5;
+  // Fade the bend with continuous lean, not the snapped shoulder. Otherwise
+  // the elbow jumps towards the grip for one frame as the rider leans back.
+  const brace = (limbs?.brace.level ?? 0) * Math.max(0, 1 - 2 * back - brake / 2);
+  const elbowDX = fwd * 3 - back * 4.5 - brake * 2 - brace;
+  const elbowDY = -fwd * 3 + back * 0.5 + upper * 0.5 + brace;
   const heel = back > 0.5 || brake > 0.5 || sink >= 4 ? 1 : airborne && fwd < 0.5 ? -1 : 0;
   const hip = [RIDER_REST_HIP[0] + hipDX, RIDER_REST_HIP[1] + hipDY];
   const pegKnee = riderKnee(hip, RIDER_PEG);

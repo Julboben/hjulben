@@ -181,6 +181,9 @@ const ELASTO_MID = [
   "     KKKKKK   ",
 ];
 
+// Only the cylinder and cases tremble, not the frame spar or radiator.
+const ELASTO_ENGINE = ELASTO_MID.map(row => row.slice(6, 12));
+
 // The Pocket Classic: a sprung bicycle, pedalled, with gold springs, hubs
 // and chainring.
 const CLASSIC_COLORS = {
@@ -367,20 +370,39 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
     }
   }
 
+  function drawTyreAndRim(point, c, trim, inner, outer, polish) {
+    const spin = point.spin || 0;
+    const omega = point.angularVelocity || 0;
+    const speed = Math.abs(omega);
+    // The white stripe trails the wheel and fades into the rim's own sheen at speed.
+    const rimBlur = Math.min(1, Math.max(0, (speed - 14) / 16));
+    const stripeAngle = (spin - omega * 0.009) % TAU;
+    const stripeWidth = 0.37 + Math.min(speed, 23) * 0.015;
+    for (let y = -6; y <= 6; y++)
+      for (let x = -6; x <= 6; x++) {
+        const distance = Math.hypot(x, y);
+        if (distance <= 6.5 && distance >= outer) {
+          if (onTyre(x, y)) pixelRect(x * 2, y * 2, 2, 2, c.tire);
+        }
+        else if (distance < outer && distance >= inner) {
+          pixelRect(x * 2, y * 2, 2, 2, x + y > 1 && c.rimShade ? c.rimShade : c.rim);
+          const angle = Math.abs(Math.atan2(y, x) - stripeAngle);
+          const gap = Math.min(angle, Math.abs(TAU - angle));
+          const stripe = Math.min(1, Math.max(0, (stripeWidth - gap) / 0.18)) * (1 - rimBlur);
+          const sheen = polish * (0.17 + 0.33 * rimBlur - 0.024 * (x + y));
+          if (trim) withAlpha(sheen, () => pixelRect(x * 2, y * 2, 2, 2, trim.light));
+          const white = trim ? stripe : sheen + (1 - sheen) * stripe;
+          withAlpha(white, () => pixelRect(x * 2, y * 2, 2, 2, ELASTO_COLORS.white));
+        }
+      }
+    drawTyreBulge(c.tire);
+  }
+
   function drawElastoWheel(point, dirt, trim) {
     const c = trimmed(ELASTO_COLORS, trim, { rim: "base", hub: "dark", hubLight: "light" });
     ctx.save();
     translateToDevice(point.x, point.y);
-    for (let y = -6; y <= 6; y++)
-      for (let x = -6; x <= 6; x++) {
-        const distance = Math.hypot(x, y);
-        if (distance <= 6.5 && distance >= 4.9) {
-          if (onTyre(x, y)) pixelRect(x * 2, y * 2, 2, 2, c.tire);
-        }
-        else if (distance < 4.9 && distance >= 4)
-          pixelRect(x * 2, y * 2, 2, 2, c.rim);
-      }
-    drawTyreBulge(c.tire);
+    drawTyreAndRim(point, c, trim, 4, 4.9, 1);
     const spin = point.spin || 0;
     const blur = wheelBlur(point);
     const shimmer = wheelShimmer(point);
@@ -463,17 +485,7 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
     const c = trimmed(CLASSIC_COLORS, trim, { rim: "base", rimShade: "dark" });
     ctx.save();
     translateToDevice(point.x, point.y);
-    // A thin tire round a tall rim, lit from the top left and shaded below.
-    for (let y = -6; y <= 6; y++)
-      for (let x = -6; x <= 6; x++) {
-        const distance = Math.hypot(x, y);
-        if (distance <= 6.5 && distance >= 5.6) {
-          if (onTyre(x, y)) pixelRect(x * 2, y * 2, 2, 2, c.tire);
-        }
-        else if (distance < 5.6 && distance >= 4.6)
-          pixelRect(x * 2, y * 2, 2, 2, x + y > 1 ? c.rimShade : c.rim);
-      }
-    drawTyreBulge(c.tire);
+    drawTyreAndRim(point, c, trim, 4.6, 5.6, 0.65);
     const spin = point.spin || 0;
     const blur = wheelBlur(point);
     const shimmer = wheelShimmer(point);
@@ -502,17 +514,7 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
     const c = trimmed(SCRAMBLER_COLORS, trim, { rim: "base", rimShade: "dark" });
     ctx.save();
     translateToDevice(point.x, point.y);
-    // Tire, then a polished rim lit from the top left and shaded below.
-    for (let y = -6; y <= 6; y++)
-      for (let x = -6; x <= 6; x++) {
-        const distance = Math.hypot(x, y);
-        if (distance <= 6.5 && distance >= 4.7) {
-          if (onTyre(x, y)) pixelRect(x * 2, y * 2, 2, 2, c.tire);
-        }
-        else if (distance < 4.7 && distance >= 3.5)
-          pixelRect(x * 2, y * 2, 2, 2, x + y > 1 ? c.rimShade : c.rim);
-      }
-    drawTyreBulge(c.tire);
+    drawTyreAndRim(point, c, trim, 3.5, 4.7, 1.2);
     const spin = point.spin || 0;
     const blur = wheelBlur(point);
     const shimmer = wheelShimmer(point);
@@ -582,9 +584,7 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
     const seat = bodyPoint(-8, -19),
       head = bodyPoint(13, -18);
 
-    // Chain, from the chainring round the gold cog on the rear hub.
-    path([bodyPoint(-3, -7), [-half, -3]], c.chain, 1);
-    path([bodyPoint(-3, 5), [-half, 3]], c.chain, 1);
+    // The gold cog on the rear hub.
     path([[-half, -1], [-half, 1]], c.gold, 3);
 
     // Rear rack under the tail light, braced to the rear axle.
@@ -827,6 +827,15 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
     path([[half, 0], forkTop], c.silverDark, 2);
     path([forkSlider, forkTop], legs, 2);
     path([[half, 0], forkSlider], c.hubLight, 1);
+    // The rubber seal and its silver lip sit across the top of the lower leg.
+    const [x, y] = forkSlider;
+    const dx = (half - forkTop[0]) * ART_PIXEL / forkLength;
+    const dy = -forkTop[1] * ART_PIXEL / forkLength;
+    const lip = [x + dx, y + dy];
+    const lipFront = [lip[0] + dy, lip[1] - dx];
+    path([[x - dy, y + dx], [x + dy, y - dx]], c.black, 1);
+    path([[lip[0] - dy, lip[1] + dx], lipFront], c.silverDark, 1);
+    path([lip, lipFront], c.white, 1);
     // Top clamp, riser and handlebar, raised clear of the tank.
     bodyPath(
       [
@@ -869,9 +878,9 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
   }
 
   const BIKES = {
-    elasto: { wheel: drawElastoWheel, frame: drawElastoFrame },
-    classic: { wheel: drawClassicWheel, frame: drawClassicFrame },
-    scrambler: { wheel: drawScramblerWheel, frame: drawScramblerFrame },
+    elasto: { wheel: drawElastoWheel, frame: drawElastoFrame, chain: ELASTO_COLORS.spoke, link: ELASTO_COLORS.silver },
+    classic: { wheel: drawClassicWheel, frame: drawClassicFrame, chain: CLASSIC_COLORS.chain, link: CLASSIC_COLORS.steel },
+    scrambler: { wheel: drawScramblerWheel, frame: drawScramblerFrame, chain: SCRAMBLER_COLORS.caseDark, link: SCRAMBLER_COLORS.chrome },
   };
 
   let partSprite = null;
@@ -911,6 +920,29 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
     ctx.restore();
   }
 
+  function drawChain(sprite, half, bodyPoint, modelId, phase, visibility) {
+    const { context, tools: { pixelRect } } = sprite;
+    const { chain, link } = BIKES[modelId];
+    const classic = modelId === "classic";
+    // The two runs travel in opposite directions.
+    for (const side of [-1, 1]) {
+      const rearY = side * (classic ? 3 : 5);
+      const [x, y] = classic ? bodyPoint(-3, -1 + side * 6) : bodyPoint(-7, -2 + side * 3);
+      const endY = classic ? y : Math.min(5, y);
+      sprite.tools.pixelPath([[x, endY], [-half, rearY]], chain, 1);
+      if (!visibility) continue;
+      const span = Math.max(ART_PIXEL, x + half);
+      const shift = ((-side * phase) % 6 + 6) % 6;
+      for (let p = 0; p <= span; p += ART_PIXEL) {
+        const height = rearY + (endY - rearY) * p / span;
+        const distance = Math.abs((p + 6 - shift) % 6 - 3);
+        context.globalAlpha = Math.max(0, 1 - distance / 2.4) * visibility;
+        pixelRect(p - half, height, 2, 2, link);
+        context.globalAlpha = 1;
+      }
+    }
+  }
+
   // `glimmer` is the moment, in seconds, of a glimmering cut (see
   // drawBareHead), or null to hold it still. `rear` and `front` are the
   // frame's axles; `wheels` are where the wheels are, if they have come off
@@ -927,6 +959,7 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
     brakePressure = 0,
     airborne = false,
     flex = undefined,
+    limbs = undefined,
     lights = false,
     state = "ready",
     leanVisual = 0,
@@ -935,6 +968,8 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
     dirt = null,
     squish = null,
     foot = null,
+    vibration = 0,
+    reducedMotion = false,
     wet = null,
     glimmer = null,
     wheels = { rear, front },
@@ -996,23 +1031,46 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
         thickness,
       );
     // A rigid pixel-art piece with its top left at (x, y), moved by its centre.
-    const bodyRows = (x, y, rows, colors) => {
+    const rowOrigin = (x, y, rows) => {
       const width = Math.max(...rows.map((row) => row.length)) * 2,
         height = rows.length * 2;
       const cx = x + width / 2,
         cy = y + height / 2;
-      drawPixelRows(
-        rect,
+      return [
         cx * pc - cy * ps - width / 2,
         cx * ps + cy * pc - height / 2 + drop,
-        rows,
-        colors,
-      );
+      ];
+    };
+    const bodyRows = (x, y, rows, colors) => {
+      const [left, top] = rowOrigin(x, y, rows);
+      drawPixelRows(rect, left, top, rows, colors);
+      if (vibration && (rows === ELASTO_MID || rows === SCRAMBLER_ENGINE)) {
+        // Blend a neighbouring pixel row into the casing instead of shaking the bike.
+        const engine = rows === ELASTO_MID ? ELASTO_ENGINE : rows;
+        const offset = Math.sign(vibration) * ART_PIXEL;
+        context.save();
+        context.beginPath();
+        context.rect(left, top, rows[0].length * ART_PIXEL, rows.length * ART_PIXEL);
+        context.clip();
+        context.globalAlpha = Math.abs(vibration);
+        drawPixelRows(rect, left + (rows === ELASTO_MID ? 6 * ART_PIXEL : 0), top + offset, engine, colors);
+        context.restore();
+      }
     };
     const seated =
       state === "ragdoll"
         ? null
-        : riderSeatedPose({ leanVisual, drop: bodyDrop, brakePressure, airborne, flex });
+        : riderSeatedPose({ leanVisual, drop: bodyDrop, brakePressure, airborne, flex, limbs });
+    const style = outfitStyle(parts.shapes.outfit);
+    let hip, jersey;
+    if (seated) {
+      jersey = rowOrigin(style.torsoX + seated.torsoDX, style.torsoY + seated.torsoDY, style.torso);
+      // The jersey snaps as one sprite, but the thigh snaps after pitching.
+      // Tuck its square end (two pixels either side) under the hem.
+      const [x, y] = seated.hip;
+      const hemLeft = jersey[0] + style.torso.at(-1).search(/\S/) * ART_PIXEL;
+      hip = [Math.max(x, (hemLeft + 2 * ART_PIXEL + y * ps) / pc), y];
+    }
     // Places a boot's pieces, drawn round the peg, at `ankle` by whole art
     // pixels. With the heel dropped (`tilt` 1) the back of the boot sits an art
     // pixel lower and the toe a pixel higher, and the other way round with the
@@ -1044,11 +1102,9 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
       const colors = parts.palette;
       const outline = "#263b36";
       const shade = (color) => mixHex(color, outline, CLASSIC_FAR_LEG_SHADE);
-      const style = outfitStyle(parts.shapes.outfit);
-      const { hip } = seated;
       const pedal = classicPedal((foot?.crank ?? 0) + Math.PI);
       const ankle = [pedal[0] + CLASSIC_ANKLE_OVER_PEDAL[0], pedal[1] + CLASSIC_ANKLE_OVER_PEDAL[1]];
-      const knee = riderKnee(hip, ankle);
+      const knee = riderKnee(seated.hip, ankle);
       const legEnd = [ankle[0], ankle[1] - 4];
       bodyPath([hip, knee, legEnd], outline, 4);
       bodyPath([hip, knee, legEnd], shade(colors.trousers), 2);
@@ -1066,6 +1122,18 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
       bootRect(3, -5, 2, 2, outline);
       bootRect(5, -3, 2, 2, outline);
       bootRect(-5, -3, 2, 2, outline);
+    }
+    const driven = facing > 0 ? "rear" : "front";
+    if (!lost[driven]) {
+      const wheel = wheels[driven];
+      const classic = modelId === "classic";
+      // Six full link spacings per crank turn keep the chain continuous at the wrap.
+      const phase = classic ? (foot?.crank ?? 0) * 36 / TAU : facing * (wheel.spin ?? 0) * 3;
+      // At 30 fps a wheel turning at 30 rad/s moves the chain half a link
+      // per frame. Lose the highlights before they appear to run backwards.
+      const speed = Math.abs(wheel.angularVelocity ?? 0);
+      const visibility = classic ? foot?.linkVisibility ?? 0 : Math.min(1, speed / 3, Math.max(0, (28 - speed) / 16));
+      drawChain(sprite, half, bodyPoint, modelId, phase, reducedMotion ? 0 : visibility);
     }
     model.frame({
       crank: foot?.crank ?? 0,
@@ -1089,14 +1157,19 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
       const colors = parts.palette;
       const outline = "#263b36";
 
-      const { hip, shoulder, elbow } = seated;
+      const { shoulder } = seated;
       const ankle = riderAnkle(foot, modelId === "classic");
-      const knee = riderKnee(hip, ankle);
+      const knee = riderKnee(seated.hip, ankle);
       const bootRect = bootAt(ankle, heel);
 
       const hand = RIDER_HAND;
+      // At full reach the elbow must not cross above the shoulder-to-grip
+      // line. A small overshoot can round to a whole pixel of reverse bend.
+      const [ex, ey] = seated.elbow;
+      const reach = (ex - shoulder[0]) / (hand[0] - shoulder[0]);
+      const straightY = shoulder[1] + reach * (hand[1] - shoulder[1]);
+      const elbow = leanVisual < 0 && ey < straightY ? [ex, straightY] : seated.elbow;
 
-      const style = outfitStyle(parts.shapes.outfit);
       // A point `t` of the way along a limb's joints (0 at the first, 1 at
       // the last, each section an equal share), and the limb's direction there.
       const along = (joints, t) => {
@@ -1244,7 +1317,7 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
       const torsoKeys = { O: outline, J: colors.jacket, j: colors.jacketLight, d: colors.jacketShade, P: colors.panel };
       for (const [key, color] of Object.entries(style.keys)) torsoKeys[key] = colors[color];
       const torsoTop = style.torsoY + seated.torsoDY;
-      bodyRows(style.torsoX + seated.torsoDX, torsoTop, style.torso, torsoKeys);
+      drawPixelRows(rect, jersey[0], jersey[1], style.torso, torsoKeys);
       // A scarf worn as an accessory wraps the neck above the collar; its
       // loose end trails from there.
       if (parts.accessory?.wrap) {
