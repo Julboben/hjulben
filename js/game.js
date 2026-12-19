@@ -313,8 +313,9 @@ export function startGame({ shared = null, challenge = null } = {}) {
 
   // The on-screen buttons tell assistive technology their keys, which follow the bindings.
   function syncButtonShortcuts() {
-    for (const button of document.querySelectorAll('#control-area [data-action]')) {
-      const codes = session.preferences.bindings[/** @type {HTMLElement} */ (button).dataset.action || ''] ?? [];
+    for (const button of document.querySelectorAll('#control-area [data-action], #control-area [data-shows]')) {
+      const { action, shows } = /** @type {HTMLElement} */ (button).dataset;
+      const codes = session.preferences.bindings[action || shows || ''] ?? [];
       if (codes.length) button.setAttribute('aria-keyshortcuts', codes.map(shortcutName).join(' '));
       else button.removeAttribute('aria-keyshortcuts');
     }

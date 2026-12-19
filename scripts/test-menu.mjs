@@ -107,7 +107,9 @@ const controller = await page(`
   const lean = document.querySelector('[data-action="forward"]');
   const axes = [0, 0];
   const buttons = Array.from({ length: 16 }, (_, index) => ({ pressed: index === PAD.rt }));
-  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [{ connected: true, index: 0, id: 'Xbox', axes, buttons }] });
+  const pad = { connected: true, index: 0, id: 'Xbox', axes, buttons };
+  let pads = [pad];
+  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => pads });
   await t.frames(2);
   const pressed = gas.classList.contains('held');
   axes[0] = .4;
@@ -125,11 +127,27 @@ const controller = await page(`
   axes[0] = 0;
   await t.frames(2);
   const released = !lean.classList.contains('held') && gas.classList.contains('held');
+  const retry = document.getElementById('retry-key');
+  window.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
+  await t.frames(3);
+  const touch = retry.hidden && gas.classList.contains('held');
+  buttons[PAD.lt].pressed = true;
+  await t.frames(2);
+  const reclaimed = !retry.hidden;
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyJ' }));
+  await t.frames(2);
+  const keys = retry.textContent === 'R';
+  pads = [null, { ...pad, index: 1 }];
+  await t.frames(2);
+  const switched = !retry.hidden && retry.textContent !== 'R';
   delete navigator.getGamepads;
   await t.frames(2);
-  return { leaning, updates, released, disconnected: pressed && !gas.classList.contains('held') };`);
+  return { leaning, updates, released, touch, reclaimed, keys, switched, disconnected: pressed && !gas.classList.contains('held') };`);
 check('moving the stick within one direction leaves the button display alone', controller.leaning && !controller.updates);
 check('centering the stick releases lean without releasing gas', controller.released);
+check('a held trigger leaves touch and keyboard prompts alone until a new press',
+  controller.touch && controller.reclaimed && controller.keys, JSON.stringify(controller));
+check('a second controller does not inherit held buttons from the first', controller.switched);
 check('unplugging a controller releases its held on-screen buttons', controller.disconnected);
 await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: false }, session);
 
@@ -848,14 +866,16 @@ const remap = await page(`
     t.key('KeyJ');
   };
   keyboardPrompts();
-  const unbound = retry.hidden && !retry.textContent;
+  const restart = document.getElementById('restart-control');
+  const unbound = retry.hidden && !retry.textContent && !restart.hasAttribute('aria-keyshortcuts');
   t.click('reset-settings');
   t.click('settings-tab-general');
   const disarmed = document.getElementById('reset-settings').textContent.trim() === 'RESET ALL SETTINGS';
   t.click('settings-tab-controls');
   document.querySelector('.key-reset').click();
   keyboardPrompts();
-  const restored = !retry.hidden && retry.textContent === 'R';
+  const restored = !retry.hidden && retry.textContent === 'R' && restart.getAttribute('aria-keyshortcuts') === 'R'
+    && document.getElementById('headlight').getAttribute('aria-keyshortcuts') === 'L';
   const reset = document.activeElement.matches('.key-reset') && session.preferences.bindings.back.join() === original;
   t.click('menu-settings'); await t.frames(3);
   return { abandoned, cancelled, listening, changed, moved, unbound, restored, disarmed, reset };`);
@@ -890,6 +910,48 @@ const diagram = await page(`
   return { lit, changes, cleared };`);
 check('the controller diagram stays still for held inputs and clears on disconnect',
   diagram.lit && !diagram.changes && diagram.cleared, JSON.stringify(diagram));
+
+const navigation = await page(`
+  const { PAD } = await import('/js/input.js');
+  const { session, DEFAULT_PREFERENCES } = await import('/js/state.js');
+  const { loadPreferences } = await import('/js/storage.js');
+  const buttons = Array.from({ length: 16 }, () => ({ pressed: false }));
+  const pad = { connected: true, index: 0, id: 'Xbox', axes: [0, 0], buttons };
+  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] });
+  const press = async index => {
+    buttons[index].pressed = true;
+    await t.frames(2);
+    buttons[index].pressed = false;
+    await t.frames(2);
+  };
+  const question = document.getElementById('ask-confirm');
+  question.showModal();
+  await press(PAD.b);
+  const dismissed = !question.open && t.view() === 'home';
+  if (question.open) question.close();
+  t.click('menu-settings'); await t.frames(3);
+  t.click('settings-tab-general');
+  const slider = document.getElementById('setting-volume');
+  slider.focus();
+  t.key('ArrowLeft');
+  const noLean = !document.getElementById('left-control').classList.contains('held');
+  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowLeft' }));
+  const original = slider.valueAsNumber;
+  await press(PAD.left);
+  const lower = original - Number(slider.step);
+  const adjusted = slider.valueAsNumber === lower && session.preferences.volume === lower
+    && loadPreferences(DEFAULT_PREFERENCES).volume === lower && document.activeElement === slider;
+  await press(PAD.right);
+  const restored = slider.valueAsNumber === original && document.activeElement === slider;
+  await press(PAD.down);
+  const moved = document.activeElement !== slider && t.view() === 'settings';
+  delete navigator.getGamepads;
+  t.click('menu-settings'); await t.frames(3);
+  return { dismissed, noLean, adjusted, restored, moved };`);
+check('controller Back dismisses a question on home', navigation.dismissed);
+check('adjusting volume with the keyboard does not hold a lean control', navigation.noLean);
+check('controller left and right adjust and save volume without losing focus', navigation.adjusted && navigation.restored);
+check('controller down leaves the volume slider', navigation.moved);
 
 // --- A question asked over the Leaderboard keeps the arrows: they pick its
 // answer and leave the board's trail alone.

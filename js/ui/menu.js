@@ -610,12 +610,15 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   function setLookConfirm(open) {
     if (open && !lookConfirm.open) lookConfirm.showModal();
     else if (!open && lookConfirm.open) lookConfirm.close();
-    if (open) requestAnimationFrame(() => selectControl($('look-confirm-save')));
+    if (open) requestAnimationFrame(() => {
+      if (lookConfirm.open) selectControl($('look-confirm-save'));
+    });
   }
 
   const askDialog = /** @type {HTMLDialogElement} */ ($('ask-confirm'));
-  /** The menu's question on show, if any: the Garage's or askConfirm's. */
-  const openConfirm = () => (lookConfirm.open ? lookConfirm : askDialog.open ? askDialog : null);
+  const panel = /** @type {HTMLDialogElement} */ ($('notification-panel'));
+  const dialogs = [lookConfirm, askDialog, panel];
+  const openDialog = () => dialogs.find(dialog => dialog.open);
 
   /**
    * Asks before something that can't be undone, in the menu's own dialog,
@@ -641,7 +644,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('ask-confirm-no').textContent = keep.toUpperCase();
     askDialog.returnValue = '';
     askDialog.showModal();
-    requestAnimationFrame(() => selectControl($('ask-confirm-no')));
+    requestAnimationFrame(() => {
+      if (askDialog.open) selectControl($('ask-confirm-no'));
+    });
     return new Promise(resolve => {
       askDialog.addEventListener('close', () => {
         // Back where the question came from, unless what was asked about has gone.
@@ -1139,9 +1144,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     .filter(control => !control.closest('[hidden]') && control.getClientRects().length > 0);
 
   function controls() {
-    const question = openConfirm();
-    if (question) return [...question.querySelectorAll('button')];
-    if (panel.open) return [...panel.querySelectorAll('button')];
+    const dialog = openDialog();
+    if (dialog) return pickable(dialog);
     const list = pickable(viewElement(currentView));
     // The bell sits above the home view's buttons, so up from the first reaches it.
     return $('notification-bell').hidden ? list : [$('notification-bell'), ...list];
@@ -1195,7 +1199,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   /** Crosses to the column (`toColumn`) or to the open screen; false when the selection is already there. */
   function crossOver(toColumn) {
-    if (!columnLayout() || onHome() || openConfirm() || panel.open) return false;
+    if (!columnLayout() || onHome() || openDialog()) return false;
     if (inColumn(selectedControl()) === toColumn) return false;
     const opener = viewButton(currentView);
     const target = toColumn
@@ -1209,7 +1213,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   /** LB / RB on a gamepad: the previous or next tab of the open view's tab bar, wrapping round. */
   function stepTab(direction) {
-    if (openConfirm()) return;
+    if (openDialog()) return;
     const tablist = [...document.querySelectorAll('.menu-view:not([hidden]) [role="tablist"]')]
       .find(list => !list.closest('[hidden]'));
     if (!tablist) return;
@@ -1270,10 +1274,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (!isOpen()) { if (session.gameLoopStarted) onBack?.(); return; }
     fromHistory = true;
     try {
-      if (closeNotifications()) return;
-      if (closeTrailPicker(true)) return;
-      if (!onHome()) goBack();
-      else onClose();
+      if (!back()) onClose();
     } finally {
       fromHistory = false;
     }
@@ -1459,7 +1460,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   // The bell in the home view's corner counts what the rider hasn't seen, and
   // drops down a panel with the log (see notifications.js). Opening it reads all.
 
-  const panel = /** @type {HTMLDialogElement} */ ($('notification-panel'));
   const riderId = () => session.saveGame?.playerId ?? null;
   // What was unread when it came into the panel: still marked new while it is
   // open, though opening it has read it.
@@ -1527,7 +1527,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     pushView('notifications');
     // Read once shown: the bell clears, while the list still marks what was new.
     markRead(riderId());
-    requestAnimationFrame(() => selectControl(controls().find(button => button.id !== 'notification-close') ?? $('notification-close')));
+    requestAnimationFrame(() => {
+      if (panel.open) selectControl(controls().find(button => button.id !== 'notification-close') ?? $('notification-close'));
+    });
   }
 
   function closeNotifications() {
@@ -1873,8 +1875,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
 
   // Views with only a Back button, where the arrow keys scroll instead.
-  // Not while a question is open over them: the arrows pick its answer then.
-  const scrollsWithArrows = () => !openConfirm() && (!$('menu-changelog-view').hidden || !$('menu-achievements-view').hidden);
+  // A dialog over the view keeps the arrows for its own buttons.
+  const scrollsWithArrows = () => !openDialog() && (!$('menu-changelog-view').hidden || !$('menu-achievements-view').hidden);
 
   function menuSection(title, description) {
     const heading = document.createElement('h4');
@@ -2923,9 +2925,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   const scroller = () => (columnLayout() && viewElement(currentView).querySelector('.menu-view-body')) || $('menu-scroll');
 
   /** Whether left and right step the leaderboard's trail: on its screen, unless the selection is in the column. */
-  const stepsLeaderboard = () => !$('menu-leaderboard-view').hidden && showsTrailBoard() && !isTrailPickerOpen() && !openConfirm() && !inColumn(selectedControl());
+  const stepsLeaderboard = () => !$('menu-leaderboard-view').hidden && showsTrailBoard() && !isTrailPickerOpen() && !openDialog() && !inColumn(selectedControl());
 
-  /** Gamepad navigation while the menu is open. */
   /**
    * Focuses the selected control again: picked while the page was still
    * hidden as it loaded, it couldn't take the focus, so Enter did nothing.
@@ -2934,7 +2935,21 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (isOpen()) selectedControl()?.focus({ preventScroll: true });
   }
 
+  /** Gamepad navigation while the menu is open. */
   function handlePad(action) {
+    if (action === 'nav-left' || action === 'nav-right') {
+      const slider = selectedControl();
+      if (slider instanceof HTMLInputElement && slider.type === 'range' && !openDialog()) {
+        const before = slider.value;
+        if (action === 'nav-left') slider.stepDown();
+        else slider.stepUp();
+        if (slider.value !== before) {
+          slider.dispatchEvent(new Event('input', { bubbles: true }));
+          slider.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        return;
+      }
+    }
     if (scrollsWithArrows() && (action === 'nav-up' || action === 'nav-down')) {
       scroller().scrollBy({ top: action === 'nav-up' ? -160 : 160, behavior: reducedMotion ? 'auto' : 'smooth' });
       return;
@@ -2956,8 +2971,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     } else if (action === 'tab-prev' || action === 'tab-next') {
       stepTab(action === 'tab-prev' ? -1 : 1);
     } else if (action === 'cancel') {
-      if (closeNotifications() || closeTrailPicker(true)) sounds.menuBack();
-      else if (!onHome()) { sounds.menuBack(); goBack(); } else onClose();
+      if (back()) sounds.menuBack();
+      else onClose();
     }
   }
 
@@ -3005,7 +3020,10 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   });
   $('menu-screen').addEventListener('keydown', event => {
     // Left and right adjust a focused slider instead of moving the selection.
-    if (event.target.type === 'range' && (event.code === 'ArrowLeft' || event.code === 'ArrowRight')) return;
+    if (event.target.type === 'range' && (event.code === 'ArrowLeft' || event.code === 'ArrowRight')) {
+      event.stopPropagation();
+      return;
+    }
     const trailStep = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[event.code];
     if (trailStep && stepRecordStrip(trailStep)) {
       event.preventDefault();
@@ -3200,6 +3218,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   const back = () => {
     if (closeNotifications()) return true;
+    if (openDialog()) { goBack(); return true; }
     if (closeTrailPicker(true)) return true;
     if (!onHome()) { goBack(); return true; }
     return false;
