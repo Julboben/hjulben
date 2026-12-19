@@ -27,7 +27,6 @@ globalThis.OffscreenCanvas = class {
     return bitmap;
   }
 };
-globalThis.ImageData ??= class { constructor(data, width, height) { Object.assign(this, { data, width, height }); } };
 
 const { chunkPainterThread, createTerrainRenderer, rasterizeTerrainChunk } = await import('../js/terrain-render.js');
 const { normalizeTrail } = await import('../js/trail-schema.js');
@@ -449,6 +448,30 @@ for (const [what, fail] of [
   globalThis.OffscreenCanvas = Offscreen;
 }
 
+// A tall window only needs reflection strips for the rows inside the view.
+{
+  const { createLighting } = await import('../js/lighting.js');
+  const lighting = createLighting({ current: null });
+  const trail = blockTrail([rectangle(200, -400, 280, 400, 'glass')], { timeOfDay: 12 });
+  lighting.prepare(trail);
+  const view = createContextStub();
+  const draw = (cameraX, clouded) => {
+    context.calls.length = view.calls.length = 0;
+    lighting.drawGlass(view, {
+      trail, cameraX, cameraY: -11, width: 120, height: 60, sun: { x: 40, y: 10, clouded },
+    }, 'terrain');
+  };
+  draw(0, 0);
+  assert.equal(context.calls.length, 0, 'no glass canvas work for offscreen windows');
+  draw(180, 0.5);
+  assert.ok(view.calls.some(([op]) => op === 'drawImage'), 'partly cloudy glass still reflects');
+  const strips = context.calls.filter(([op]) => op === 'fillRect');
+  assert.ok(strips.length && strips.every(([, , y]) => y >= -12 && y < 52), 'reflections stay inside the snapped canvas');
+  draw(180, 1);
+  assert.equal(context.calls.length, 0, 'full cloud cover skips the glass pass');
+  assert.equal(view.calls.length, 0, 'no reflection left over from the previous frame');
+}
+
 // The clouds drift downwind on the scene's clock, as far as the wind's
 // strength takes them, and stand still in still air.
 {
@@ -540,6 +563,27 @@ for (const [what, fail] of [
     check(`a sun above the view is as covered as in sight (${clouds} cloud)`, seenFrom(3000, clouds) === seenFrom(0, clouds), `${seenFrom(3000, clouds)} ${seenFrom(0, clouds)}`);
   const passing = Array.from({ length: 120 }, (_, second) => cover(0.32, second));
   check('broken cloud passes over the sun and off it again', passing.includes(0) && Math.max(...passing) > 0.4, Math.max(...passing));
+
+  // Start with scratch canvases from this recorder, not one from an earlier sky.
+  const { drawCloudGlow } = await import('../js/clouds.js?glow');
+  const layer = new OffscreenCanvas(400, 200);
+  const glow = (radius, color, strength, scale, drift = 0) => {
+    view.getTransform = () => ({ a: scale });
+    drawCloudGlow(view, layer, drift, 0, { x: 200, y: 80, radius }, color, strength);
+    const [mask] = view.images.at(-1);
+    const [disc] = mask.context.images.at(-2);
+    assert.equal(mask.context.images.at(-1)[1], drift - 200, 'the mask follows the moving clouds');
+    return disc;
+  };
+  const noon = glow(36, '#fffedd', 1, 2);
+  assert.equal(glow(36, '#fffedd', 1, 2, 8), noon, 'drift reuses the same disc');
+  const overcast = glow(36, '#fffedd', 0.5, 2);
+  assert.ok(overcast.context.globalAlpha < noon.context.globalAlpha, 'overcast dims the glow');
+  const dusk = glow(36, '#ffccaa', 0.5, 2);
+  assert.equal(dusk.context.fillStyle, '#ffccaa', 'the glow takes the sunset colour');
+  const moon = glow(22, '#ffccaa', 0.5, 2);
+  assert.ok(moon.width < dusk.width, 'a smaller light shrinks the disc');
+  assert.equal(glow(22, '#ffccaa', 0.5, 4).width, moon.width * 2, 'the disc follows device scale');
   globalThis.OffscreenCanvas = Offscreen;
 }
 

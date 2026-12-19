@@ -41,6 +41,7 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── wreck.js        # What a hard crash breaks off the bike, up to its wheels
 │   ├── det-math.js     # Deterministic sin/cos/atan2/exp/log, identical in every JS engine
 │   ├── render.js       # Canvas rendering of the world, bike, ghost, and effects
+│   ├── prop-index.js   # Scenery layers, culling bounds, shadows and glow sources
 │   ├── scenery.js      # Prop reactions and rider interactions for each run
 │   ├── weather-render.js # Rain, snow, gusts, fog haze and lightning
 │   ├── lighting.js     # Light map: baked ambient light plus moving lights, multiplied over the scene
@@ -49,7 +50,7 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── effects.js      # Particles, skid marks, and weather
 │   ├── fps-meter.js    # Frame-rate readout for ?debug=1
 │   ├── debug-hud.js    # On-screen ride readout for ?debug=1
-│   ├── input.js        # Keyboard, touch, and gamepad input with remapping
+│   ├── input.js        # Keyboard, touch and gamepad input; ui/key-bindings.js handles remapping
 │   ├── state.js        # Shared session state and preferences
 │   ├── unlocks.js      # Every unlock rule for bonus trails and rider items (a rule can ask for an achievement)
 │   ├── easter-eggs.js  # Easter eggs for riders who open their dev tools (spoilers)

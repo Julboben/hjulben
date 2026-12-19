@@ -74,6 +74,8 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
     // Which pad was read, and whose labels its buttons carry.
     index: -1, layout: /** @type {import('./ui/pad-names.js').PadLayout} */ ('xbox'),
   };
+  /** @type {boolean[]} */
+  let pressed = [];
   // The prompts follow what the player last used: a key, a touch, or a pad
   // button (see pollGamepad). A mouse goes with either a keyboard or a pad, so
   // it never switches them. A pad lying idle after a key or a touch never rumbles.
@@ -229,29 +231,32 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
     if (!gamepad && pad.index < 0) return;
     pad.held.clear();
     pad.lean = 0;
+    if (pad.index !== (gamepad?.index ?? -1)) {
+      pad.previous.length = 0;
+      pad.stickX = pad.stickY = 0;
+      pad.index = gamepad?.index ?? -1;
+    }
     if (!gamepad) {
       pad.shown.clear();
-      pad.previous = []; pad.index = -1;
-      pad.stickX = pad.stickY = 0;
       if (device === 'pad') useDevice(resting());
       paint();
       return;
     }
-    pad.index = gamepad.index;
     // Prompts name the buttons as the pad in hand labels them.
     const layout = !SONY_PAD.test(gamepad.id) ? 'xbox' : DUALSHOCK.test(gamepad.id) ? 'dualshock' : 'dualsense';
     if (layout !== pad.layout) {
       pad.layout = layout;
       onDevice(device);
     }
-    const pressed = gamepad.buttons.map(buttonDown);
-    // Only a button claims the pad: an idle stick can drift past the deadzone,
-    // which must not switch the prompts over to pad buttons.
-    if (pressed.some(Boolean)) useDevice('pad');
-    // Compared with the last frame's buttons, kept before they're replaced.
+    // Only a new press claims the pad. A held trigger or a drifting stick
+    // must not take the prompts back after the player switches to touch.
     const previous = pad.previous;
+    pressed.length = gamepad.buttons.length;
+    for (let i = 0; i < pressed.length; i++) {
+      pressed[i] = buttonDown(gamepad.buttons[i]);
+      if (pressed[i] && !previous[i]) useDevice('pad');
+    }
     const edge = index => pressed[index] && !previous[index];
-    pad.previous = pressed;
     const active = isActive();
     const stick = gamepad.axes[0] || 0;
     // The stick can change the lean every frame without changing the buttons on screen.
@@ -304,6 +309,8 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
     } else {
       pad.stickX = 0; pad.stickY = 0;
     }
+    pad.previous = pressed;
+    pressed = previous;
     if (changed) paint();
   }
 

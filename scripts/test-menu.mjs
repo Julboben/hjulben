@@ -52,10 +52,16 @@ const { session, evaluate } = await chrome.openTab();
 /** Loads the game at `width` × `height` CSS pixels, `pixelRatio` device pixels each, and waits for the menu. */
 async function load(width, height, pixelRatio = 1) {
   await chrome.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: pixelRatio, mobile: false }, session);
-  await chrome.send('Page.navigate', { url: base }, session);
+  // The previous document can still have a fully loaded menu as navigation starts.
+  const previous = await evaluate('performance.timeOrigin');
+  const { errorText } = await chrome.send('Page.navigate', { url: base }, session);
+  if (errorText) throw new Error(`Loading ${base}: ${errorText}`);
   const started = Date.now();
   while (Date.now() - started < BOOT_TIMEOUT_MS) {
-    const ready = await evaluate(`document.readyState === 'complete' && !document.querySelector('[data-booting]') && !document.getElementById('menu-screen').hidden`).catch(() => false);
+    const ready = await evaluate(`performance.timeOrigin !== ${previous} && document.readyState === 'complete' && !document.querySelector('[data-booting]') && document.getElementById('menu-screen')?.hidden === false`).catch(error => {
+      if (/Execution context was destroyed|Cannot find context with specified id/.test(error.message)) return false;
+      throw error;
+    });
     if (ready) return;
     await sleep(100);
   }
@@ -74,6 +80,13 @@ const PAGE_HELPERS = `
     key: code => document.activeElement
       .dispatchEvent(new KeyboardEvent('keydown', { code, key: code, bubbles: true, cancelable: true })),
     frames: n => new Promise(resolve => { const step = () => (--n <= 0 ? resolve() : requestAnimationFrame(step)); requestAnimationFrame(step); }),
+    until: async (ready, label) => {
+      const end = performance.now() + 5000;
+      while (!ready()) {
+        if (performance.now() >= end) throw new Error('Timed out waiting for ' + label + ' in ' + t.view());
+        await t.frames(1);
+      }
+    },
     // A canvas is clear until a preview, opaque sky and all, is painted into it.
     painted: canvas => canvas.getContext('2d').getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data[3] > 0,
     howArt: () => [...document.querySelectorAll('[data-how-art]')],
@@ -94,7 +107,9 @@ const controller = await page(`
   const lean = document.querySelector('[data-action="forward"]');
   const axes = [0, 0];
   const buttons = Array.from({ length: 16 }, (_, index) => ({ pressed: index === PAD.rt }));
-  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [{ connected: true, index: 0, id: 'Xbox', axes, buttons }] });
+  const pad = { connected: true, index: 0, id: 'Xbox', axes, buttons };
+  let pads = [pad];
+  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => pads });
   await t.frames(2);
   const pressed = gas.classList.contains('held');
   axes[0] = .4;
@@ -112,11 +127,27 @@ const controller = await page(`
   axes[0] = 0;
   await t.frames(2);
   const released = !lean.classList.contains('held') && gas.classList.contains('held');
+  const retry = document.getElementById('retry-key');
+  window.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
+  await t.frames(3);
+  const touch = retry.hidden && gas.classList.contains('held');
+  buttons[PAD.lt].pressed = true;
+  await t.frames(2);
+  const reclaimed = !retry.hidden;
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyJ' }));
+  await t.frames(2);
+  const keys = retry.textContent === 'R';
+  pads = [null, { ...pad, index: 1 }];
+  await t.frames(2);
+  const switched = !retry.hidden && retry.textContent !== 'R';
   delete navigator.getGamepads;
   await t.frames(2);
-  return { leaning, updates, released, disconnected: pressed && !gas.classList.contains('held') };`);
+  return { leaning, updates, released, touch, reclaimed, keys, switched, disconnected: pressed && !gas.classList.contains('held') };`);
 check('moving the stick within one direction leaves the button display alone', controller.leaning && !controller.updates);
 check('centering the stick releases lean without releasing gas', controller.released);
+check('a held trigger leaves touch and keyboard prompts alone until a new press',
+  controller.touch && controller.reclaimed && controller.keys, JSON.stringify(controller));
+check('a second controller does not inherit held buttons from the first', controller.switched);
 check('unplugging a controller releases its held on-screen buttons', controller.disconnected);
 await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: false }, session);
 
@@ -211,6 +242,24 @@ check('wide: its trails show their thumbnails, drawn ahead', await page(`
   for (let i = 0; i < 300 && !(image.complete && image.naturalWidth); i++) await t.frames(1);
   return image.tagName === 'IMG' && image.naturalWidth === 576 && image.naturalHeight === 192;`));
 
+check('the editor thumbnail follows in-place scenery edits', await page(`
+  const { drawTrailPreview } = await import('/js/scene-preview.js');
+  const { trails } = await import('/js/trails.js');
+  const trail = { ...trails[0], preview: { x: 500, y: -200 }, props: [], timeOfDay: 12, weather: { clouds: 0 } };
+  const canvas = document.createElement('canvas');
+  const snapshot = () => {
+    drawTrailPreview(canvas, trail);
+    return canvas.toDataURL();
+  };
+  const empty = snapshot();
+  const crystal = { type: 'crystal', layer: 'front', x: 500, y: -160 };
+  trail.props.push(crystal);
+  const added = snapshot();
+  crystal.y -= 60;
+  const moved = snapshot();
+  trail.props.splice(0, 1);
+  return added !== empty && moved !== added && moved !== empty && snapshot() === empty;`));
+
 const crossing = await page(`
   t.key('ArrowLeft'); await t.frames(1);
   const left = t.selected();
@@ -283,7 +332,7 @@ await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouc
 const [gas, lean] = await page(`
   t.click('menu-continue');
   const screen = document.getElementById('menu-screen');
-  for (let i = 0; i < 180 && !screen.hidden; i++) await t.frames(1);
+  await t.until(() => screen.hidden, 'touch controls after Continue');
   return ['up', 'forward'].map((action, index) => {
     const box = document.querySelector('[data-action="' + action + '"]').getBoundingClientRect();
     return { id: index + 1, x: box.left + box.width / 2, y: box.top + box.height / 2 };
@@ -391,12 +440,12 @@ check('the menu leaves the paused ride on the canvas without redrawing it', reop
 const resumed = await page(`
   const screen = document.getElementById('menu-screen'), game = document.getElementById('game');
   const { session } = await import('/js/state.js');
+  const start = session.ride.elapsed;
   t.key('ArrowUp');
   t.click('menu-continue'); await t.frames(2);
   const flying = 'flying' in screen.dataset;
   t.key('Escape');
-  for (let i = 0; i < 180 && !screen.hidden; i++) await t.frames(1);
-  await t.frames(20);
+  await t.until(() => screen.hidden && session.ride.elapsed >= start + .3, 'riding after Resume');
   const throttle = session.ride.throttle;
   window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowUp', key: 'ArrowUp' }));
   return { flying, landed: screen.hidden, riding: !game.classList.contains('menu-open'), throttle };`);
@@ -407,13 +456,13 @@ check('gas pressed in the menu is held in the ride', resumed.throttle > 0.5, JSO
 const letGo = await page(`
   const screen = document.getElementById('menu-screen');
   const { session } = await import('/js/state.js');
+  const start = session.ride.elapsed;
   t.key('Escape');
-  for (let i = 0; i < 180 && 'flying' in screen.dataset; i++) await t.frames(1);
+  await t.until(() => !('flying' in screen.dataset), 'menu to settle');
   t.key('ArrowUp');
   document.getElementById('new-save-name').dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowUp', key: 'ArrowUp', bubbles: true }));
   t.click('menu-continue');
-  for (let i = 0; i < 180 && !screen.hidden; i++) await t.frames(1);
-  await t.frames(30);
+  await t.until(() => screen.hidden && session.ride.elapsed >= start + .3, 'riding after leaving the name field');
   return { throttle: session.ride.throttle };`);
 check('gas let go of in the name field is let go of in the ride', letGo.throttle < 0.5, JSON.stringify(letGo));
 // Reduced motion turned on mid-flight lands the flight rather than leave the
@@ -821,16 +870,40 @@ const remap = await page(`
   t.key('Escape');
   const cancelled = document.activeElement === binding() && !binding().classList.contains('listening') && t.view() === 'settings';
   binding().click();
+  window.dispatchEvent(new StorageEvent('storage', { key: null }));
+  const listening = document.activeElement === binding() && binding().classList.contains('listening');
   t.key('KeyJ');
   const changed = document.activeElement === binding() && binding().querySelector('kbd').textContent === 'J'
     && left.getAttribute('aria-keyshortcuts') === 'J' && !left.getAttribute('aria-label').includes('arrow');
+  binding().click();
+  t.key('KeyR');
+  const moved = !session.preferences.bindings.restart.length && session.preferences.bindings.back[0] === 'KeyR';
+  const retry = document.getElementById('retry-key');
+  const keyboardPrompts = () => {
+    window.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
+    t.key('KeyJ');
+  };
+  keyboardPrompts();
+  const restart = document.getElementById('restart-control');
+  const unbound = retry.hidden && !retry.textContent && !restart.hasAttribute('aria-keyshortcuts');
+  t.click('reset-settings');
+  t.click('settings-tab-general');
+  const disarmed = document.getElementById('reset-settings').textContent.trim() === 'RESET ALL SETTINGS';
+  t.click('settings-tab-controls');
   document.querySelector('.key-reset').click();
+  keyboardPrompts();
+  const restored = !retry.hidden && retry.textContent === 'R' && restart.getAttribute('aria-keyshortcuts') === 'R'
+    && document.getElementById('headlight').getAttribute('aria-keyshortcuts') === 'L';
   const reset = document.activeElement.matches('.key-reset') && session.preferences.bindings.back.join() === original;
   t.click('menu-settings'); await t.frames(3);
-  return { abandoned, cancelled, changed, reset };`);
+  return { abandoned, cancelled, listening, changed, moved, unbound, restored, disarmed, reset };`);
 check('leaving Controls stops a pending key change', remap.abandoned);
 check('Escape cancels remapping without leaving Settings', remap.cancelled);
+check('a theme refresh leaves the selected binding listening', remap.listening);
 check('rebinding lean keeps focus and announces only the new shortcut', remap.changed);
+check('taking a shortcut removes it from its previous action', remap.moved);
+check('Retry drops its badge when unbound and gets it back on reset', remap.unbound && remap.restored, JSON.stringify(remap));
+check('changing settings tabs cancels a pending reset', remap.disarmed);
 check('resetting keys restores the shortcuts and keeps focus on Reset', remap.reset);
 
 const diagram = await page(`
@@ -841,7 +914,7 @@ const diagram = await page(`
   const buttons = Array.from({ length: 16 }, (_, i) => ({ pressed: i === PAD.rt }));
   const pad = { connected: true, index: 0, id: 'Xbox', axes: [.4, 0], buttons };
   Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] });
-  for (let i = 0; i < 60 && !figure.querySelector('svg.live'); i++) await t.frames(1);
+  await t.until(() => figure.querySelector('svg.live'), 'controller diagram to light up');
   const lit = Boolean(figure.querySelector('svg .pressed'));
   let changes = 0;
   const observer = new MutationObserver(records => changes += records.length);
@@ -849,12 +922,54 @@ const diagram = await page(`
   await t.frames(4);
   observer.disconnect();
   delete navigator.getGamepads;
-  await t.frames(3);
+  await t.until(() => !figure.querySelector('.connected'), 'controller disconnect');
   const cleared = !figure.querySelector('.pressed, .live, .connected');
   t.click('menu-settings'); await t.frames(3);
   return { lit, changes, cleared };`);
 check('the controller diagram stays still for held inputs and clears on disconnect',
   diagram.lit && !diagram.changes && diagram.cleared, JSON.stringify(diagram));
+
+const navigation = await page(`
+  const { PAD } = await import('/js/input.js');
+  const { session, DEFAULT_PREFERENCES } = await import('/js/state.js');
+  const { loadPreferences } = await import('/js/storage.js');
+  const buttons = Array.from({ length: 16 }, () => ({ pressed: false }));
+  const pad = { connected: true, index: 0, id: 'Xbox', axes: [0, 0], buttons };
+  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] });
+  const press = async index => {
+    buttons[index].pressed = true;
+    await t.frames(2);
+    buttons[index].pressed = false;
+    await t.frames(2);
+  };
+  const question = document.getElementById('ask-confirm');
+  question.showModal();
+  await press(PAD.b);
+  const dismissed = !question.open && t.view() === 'home';
+  if (question.open) question.close();
+  t.click('menu-settings'); await t.frames(3);
+  t.click('settings-tab-general');
+  const slider = document.getElementById('setting-volume');
+  slider.focus();
+  t.key('ArrowLeft');
+  const noLean = !document.getElementById('left-control').classList.contains('held');
+  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowLeft' }));
+  const original = slider.valueAsNumber;
+  await press(PAD.left);
+  const lower = original - Number(slider.step);
+  const adjusted = slider.valueAsNumber === lower && session.preferences.volume === lower
+    && loadPreferences(DEFAULT_PREFERENCES).volume === lower && document.activeElement === slider;
+  await press(PAD.right);
+  const restored = slider.valueAsNumber === original && document.activeElement === slider;
+  await press(PAD.down);
+  const moved = document.activeElement !== slider && t.view() === 'settings';
+  delete navigator.getGamepads;
+  t.click('menu-settings'); await t.frames(3);
+  return { dismissed, noLean, adjusted, restored, moved };`);
+check('controller Back dismisses a question on home', navigation.dismissed);
+check('adjusting volume with the keyboard does not hold a lean control', navigation.noLean);
+check('controller left and right adjust and save volume without losing focus', navigation.adjusted && navigation.restored);
+check('controller down leaves the volume slider', navigation.moved);
 
 // --- A question asked over the Leaderboard keeps the arrows: they pick its
 // answer and leave the board's trail alone.

@@ -484,8 +484,30 @@ export function cloudSky({ width, height, cameraX, cameraY, drift, cover, colors
   return { layers, sunCover: 1 - clear };
 }
 
-// A scratch canvas for the glow, kept from frame to frame.
+// All layers share the same stepped disc. Only the cloud mask moves over it.
+let disc = null;
 let glowCanvas = null;
+
+function glowDisc(scale, radius, color, strength) {
+  if (disc && disc.scale === scale && disc.radius === radius && disc.color === color && disc.strength === strength)
+    return disc;
+  const half = (Math.round((radius * 1.9) / CLOUD_CELL) + 1) * CLOUD_CELL;
+  const size = Math.ceil(half * 2 * scale);
+  const canvas = new OffscreenCanvas(size, size);
+  const g = canvas.getContext("2d");
+  g.setTransform(scale, 0, 0, scale, half * scale, half * scale);
+  g.fillStyle = color;
+  for (const [share, alpha] of [[1.9, 0.27], [1.4, 0.36], [0.95, 0.57]]) {
+    const cells = Math.round((radius * share) / CLOUD_CELL);
+    g.globalAlpha = alpha * strength;
+    for (let dy = -cells; dy <= cells; dy++) {
+      const run = Math.floor(Math.sqrt(cells * cells - dy * dy));
+      g.fillRect((-run - 0.5) * CLOUD_CELL, (dy - 0.5) * CLOUD_CELL, (run * 2 + 1) * CLOUD_CELL, CLOUD_CELL);
+    }
+  }
+  disc = { scale, radius, color, strength, half, size, canvas };
+  return disc;
+}
 
 /**
  * Draws the pale glow of the sun or moon, `light` on screen, through a layer
@@ -497,27 +519,14 @@ let glowCanvas = null;
  */
 export function drawCloudGlow(ctx, layer, x, y, light, color, strength) {
   const scale = ctx.getTransform().a;
-  const reach = Math.round((light.radius * 1.9) / CLOUD_CELL);
-  const half = (reach + 1) * CLOUD_CELL;
-  const size = Math.ceil(half * 2 * scale);
+  const { half, size, canvas } = glowDisc(scale, light.radius, color, strength);
   if (!glowCanvas || glowCanvas.width < size) glowCanvas = new OffscreenCanvas(size, size);
   const g = glowCanvas.getContext("2d");
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.globalCompositeOperation = "source-over";
-  g.clearRect(0, 0, size, size);
-  // Cells are centred on the light, in units from the canvas's corner.
-  g.setTransform(scale, 0, 0, scale, half * scale, half * scale);
-  g.fillStyle = color;
-  for (const [share, alpha] of [[1.9, 0.27], [1.4, 0.36], [0.95, 0.57]]) {
-    const radius = Math.round((light.radius * share) / CLOUD_CELL);
-    g.globalAlpha = alpha * strength;
-    for (let dy = -radius; dy <= radius; dy++) {
-      const run = Math.floor(Math.sqrt(radius * radius - dy * dy));
-      g.fillRect((-run - 0.5) * CLOUD_CELL, (dy - 0.5) * CLOUD_CELL, (run * 2 + 1) * CLOUD_CELL, CLOUD_CELL);
-    }
-  }
+  g.globalCompositeOperation = "copy";
+  g.drawImage(canvas, 0, 0);
   // Only where the layer has cloud.
-  g.globalAlpha = 1;
+  g.setTransform(scale, 0, 0, scale, half * scale, half * scale);
   g.globalCompositeOperation = "destination-in";
   g.imageSmoothingEnabled = false;
   g.drawImage(layer, x - light.x, y - light.y, layer.width * CLOUD_CELL, layer.height * CLOUD_CELL);

@@ -50,7 +50,7 @@ Restart with your hands off the controls and the run rewinds back to the start l
 
 Phones play upright with the touch controls. With a controller, a phone or a gaming handheld plays sideways too: press any button on the "Turn your phone upright" screen.
 
-Gamepads use the standard mapping: `RT` or `A` for gas, `LT` or `X` for brake, the left stick or d-pad to lean, `B` to turn around, d-pad up for the headlight, d-pad down to interact, `Y` to restart, and `Start` to pause. In menus, the d-pad or stick moves the selection, `A` confirms, `B` goes back, and `LB` / `RB` switch tabs. With a PlayStation controller, the game names its own buttons instead: ✕ for `A`, `R2` for `RT` and so on.
+Gamepads use the standard mapping: `RT` or `A` for gas, `LT` or `X` for brake, the left stick or d-pad to lean, `B` to turn around, d-pad up for the headlight, d-pad down to interact, `Y` to restart, and `Start` to pause. In menus, the d-pad or stick moves the selection, `A` confirms, `B` goes back, and `LB` / `RB` switch tabs. On the volume slider, left and right adjust the volume and up and down move on. With a PlayStation controller, the game names its own buttons instead: ✕ for `A`, `R2` for `RT` and so on.
 
 ## Trails
 

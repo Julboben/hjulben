@@ -279,7 +279,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     const { bindings } = session.preferences;
     return {
       confirm: { key: 'Enter' },
-      restart: { key: keyLabel(bindings.restart[0] || 'KeyR') },
+      restart: bindings.restart.length ? { key: keyLabel(bindings.restart[0]) } : null,
       pause: [...bindings.pause.slice(0, 1).map(code => ({ key: keyLabel(code) })), { key: 'Esc' }],
     };
   }
@@ -313,8 +313,9 @@ export function startGame({ shared = null, challenge = null } = {}) {
 
   // The on-screen buttons tell assistive technology their keys, which follow the bindings.
   function syncButtonShortcuts() {
-    for (const button of document.querySelectorAll('#control-area [data-action]')) {
-      const codes = session.preferences.bindings[/** @type {HTMLElement} */ (button).dataset.action || ''] ?? [];
+    for (const button of document.querySelectorAll('#control-area [data-action], #control-area [data-shows]')) {
+      const { action, shows } = /** @type {HTMLElement} */ (button).dataset;
+      const codes = session.preferences.bindings[action || shows || ''] ?? [];
       if (codes.length) button.setAttribute('aria-keyshortcuts', codes.map(shortcutName).join(' '));
       else button.removeAttribute('aria-keyshortcuts');
     }
