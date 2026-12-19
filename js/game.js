@@ -2,29 +2,24 @@
 // rate, turns ride events into sound, effects and UI, and saves results.
 import { STEP, MAX_STEPS_PER_FRAME, ENGINE, clamp } from './config.js';
 import { PLAYTEST_ROUTE_GLOBAL, recordRoute } from './playtest-route.js';
-import { trails, officialTrailEntries, bonusTrailEntries, customTrailEntries, readPlaytestTrail, reportEditorFeat, takeEditorFeats, EDITOR_FEATS_KEY, PLAYTEST_EXIT_MESSAGE, devServerWritable } from './trails.js';
+import { trails, officialTrailEntries, bonusTrailEntries, customTrailEntries, readPlaytestTrail, reportEditorFeat, EDITOR_FEATS_KEY, PLAYTEST_EXIT_MESSAGE, devServerWritable } from './trails.js';
 import { createAudio, skidAmount } from './audio.js';
 import { createPhysicsDebugger } from './physics-debug.js';
 import { createFpsMeter } from './fps-meter.js';
 import { terrainAt, terrainCollisionsAt, terrainGeometry } from './terrain.js';
 import { waterfallLevel, waterfalls } from './waterfall.js';
 import { createRide, stepRide, bikeSpeed, interpolateRide, rideFocus, RIDE_VERSION } from './ride.js';
-import { encodeInputs, decodeInputs } from './replay-codec.js';
+import { encodeInputs } from './replay-codec.js';
 import { medalFor, normalizeTrail } from './trail-schema.js';
 import { DISCORD_LINK_LENGTH, trailShareUrl } from './trail-link.js';
 import { challengeUrl } from './challenge-link.js';
-import { cleanRiderName } from './rider-name.js';
-import {
-  readBest, saveBest, readLeaderboard, recordLeaderboardRun, readGhost, saveGhost,
-  saveProgress as persistProgress, savePreferences, clearSaveToken, renewSaveToken, recordAchievements, recordNisse,
-  pruneStaleTrailData, STORAGE_FAILED_EVENT
-} from './storage.js';
-import { ballAtFlag, bikeBroken, createFeatTracker, editorProgress, eggAchievements, eventAchievements, finishAchievements, finishGains, interactAchievements, interactGains, newlyEarned, statGains } from './achievements.js';
+import { readBest, saveBest, readLeaderboard, recordLeaderboardRun, readGhost, saveGhost, saveProgress as persistProgress, savePreferences, clearSaveToken, renewSaveToken, pruneStaleTrailData, STORAGE_FAILED_EVENT } from './storage.js';
+import { ballAtFlag, bikeBroken, createFeatTracker, finishAchievements, finishGains, interactAchievements, interactGains } from './achievements.js';
 import { createLimWatcher, installConsoleCheats } from './easter-eggs.js';
-import { submitOnlineRun, fetchWorldGhost, fetchRiderGhost, refreshOnlineBoard, cachedOnlineBoard, queuePendingRun, dropPendingRun, flushPendingRuns, useBoardViewer } from './online-leaderboard.js';
+import { submitOnlineRun, fetchRiderGhost, refreshOnlineBoard, cachedOnlineBoard, queuePendingRun, dropPendingRun, flushPendingRuns, useBoardViewer } from './online-leaderboard.js';
 import { queueSaveSync, SIGNED_OUT_EVENT, SESSION_RENEWED_EVENT } from './account.js';
 import { createInput, HOLD_ACTIONS, keyLabel, shortcutName } from './input.js';
-import { createRewindRecorder, FLOURISH_SECONDS, GO_BACK_TAP, GO_BACK_TUMBLE, REWIND_SECONDS, SHORTEST_REWIND, goBackSpeed, rewindStep } from './rewind.js';
+import { createRewindRecorder } from './rewind.js';
 import { createHaptics } from './haptics.js';
 import { createCamera } from './camera.js';
 import { frameAxles } from './wreck.js';
@@ -35,16 +30,18 @@ import { createRenderer } from './render.js';
 import { createDebugHud } from './debug-hud.js';
 import { bikeExhaustPoint, riderPalette } from './bike-art.js';
 import { isChristmas } from './holidays.js';
-import { RECORD_LOOK, gearCard, legacyRider, lookItem, lookOf, lookParts, newlyUnlockedItems } from './cosmetics.js';
+import { RECORD_LOOK, legacyRider, lookItem, lookParts } from './cosmetics.js';
 import { createOverlay } from './ui/overlay.js';
-import { createTurnUpright } from './ui/turn-upright.js';
 import { keyChoices, keyTextNodes, keyTextWords } from './ui/key-text.js';
 import { setPadLayout } from './ui/pad-names.js';
-import { createMenu, loadStoredState, showSwitch } from './ui/menu.js';
-import { $, session, currentTrailEntry, trailKey, nisseKey, timeText, runTimeText, trailMarker, activeTrailIndex, isRankedSource, bonusUnlock, riderLook, wornLook, holdsRecordLook, progressOf, debugMode, ghostMode, newlyOpenedBonusTrails, reducedMotion } from './state.js';
-import { notify } from './notifications.js';
+import { createMenu, loadStoredState } from './ui/menu.js';
+import { $, session, currentTrailEntry, trailKey, trailMarker, activeTrailIndex, isRankedSource, bonusUnlock, riderLook, wornLook, holdsRecordLook, progressOf, debugMode, ghostMode, reducedMotion } from './state.js';
 import { isNight } from './time-of-day.js';
 import { waterAt } from './water.js';
+import { createGameDisplay } from './game-display.js';
+import { createRideRewards } from './ride-rewards.js';
+import { createReplay, startPlayback, createGhostRace } from './ride-playback.js';
+import { createRideRecovery } from './ride-recovery.js';
 
 /** @typedef {import('./ui/key-text.js').KeyPart} KeyPart */
 
@@ -169,7 +166,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     // Reaching in from the console is an easter egg (see achievements.js).
     window.hjulbenGame = {
       get ride() { egg('debug-console'); return session.ride; },
-      get ghost() { egg('debug-console'); return ghost; },
+      get ghost() { egg('debug-console'); return race.ghost; },
       get state() { return session.state; },
       // Copies the current attempt (trail, seed and every step's input) so it
       // can be replayed exactly outside the browser.
@@ -231,11 +228,6 @@ export function startGame({ shared = null, challenge = null } = {}) {
   /** Time in the air and on one wheel during the current attempt, for achievements. */
   const feats = createFeatTracker(STEP);
   /**
-   * The ghost riding along: the player's own best, the world's best or a rival's.
-   * @type {{ ride: any, inputs: any[], index: number, data: any, look: any, kind: 'own' | 'world' | 'rival' } | null}
-   */
-  let ghost = null;
-  /**
    * A recorded run being played back instead of the player's input: its
    * trail, inputs and rider. Nothing a replay does is saved or earned.
    * @type {{ source: string, index: number, data: any, inputs: any[], step: number, look: any, name: string } | null}
@@ -249,22 +241,13 @@ export function startGame({ shared = null, challenge = null } = {}) {
     return exhaust && !waterAt(ride.water, exhaust.x, exhaust.y) ? exhaust : null;
   };
   /** The ride as the renderer draws it: the rider, the ghost and their looks, and the effects around them. */
-  const rideScene = () => ({ ride: session.ride, ghost: ghost?.ride ?? null, look: shownLook(), ghostLook: ghost?.look, effects });
+  const rideScene = () => ({ ride: session.ride, ghost: race.ghost?.ride ?? null, look: shownLook(), ghostLook: race.ghost?.look, effects });
   /** Where the ride is drawn, for the menu to fly from or to: the game's canvas, its last view and the scene's clock. */
   const rideView = () => ({ canvas: $('canvas'), view: renderer.lastView(), clock: renderer.clock });
   /** The last finished run, for Watch Replay on the results. */
   let lastRun = null;
-  /** The world rider just ahead of the last finished run, for Race on the results. @type {{ key: string, name: string, time: number } | null} */
-  let chase = null;
-  /**
-   * A world rider the player chose to race on a trail: their ghost replaces
-   * the usual one on every ride there, until the player leaves the trail.
-   * @type {{ key: string, name: string, data: any } | null}
-   */
-  let rival = null;
   // Set when this run ended the career, until its results' Roll Credits button is used.
   let creditsAfterResults = false;
-  let wakeLock = null;
   const playtestData = readPlaytestTrail();
   const playtestTrail = playtestData ? normalizeTrail(playtestData) : null;
   const playtestRoute = playtestTrail ? [] : null;
@@ -334,81 +317,6 @@ export function startGame({ shared = null, challenge = null } = {}) {
     gamepad: () => input.activeGamepad(),
   });
 
-  async function holdWakeLock(wanted) {
-    if (!('wakeLock' in navigator)) return;
-    if (wanted && !wakeLock && document.visibilityState === 'visible') {
-      try {
-        wakeLock = await navigator.wakeLock.request('screen');
-        wakeLock.addEventListener('release', () => { wakeLock = null; });
-      } catch (_) { wakeLock = null; }
-    } else if (!wanted && wakeLock) {
-      const lock = wakeLock;
-      wakeLock = null;
-      lock.release().catch(() => {});
-    }
-  }
-
-  const fullscreenElement = () => document.fullscreenElement;
-  const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
-
-  // A controller counts once one of its buttons is pressed, the first moment
-  // the browser shows it, and stops counting when it goes away or the touch
-  // controls are used instead.
-  window.addEventListener('gamepaddisconnected', () => {
-    if (![...navigator.getGamepads()].some(gamepad => gamepad?.connected)) turnUpright.setController(false);
-  });
-  $('control-area').addEventListener('pointerdown', () => turnUpright.setController(false));
-
-  // Phones are played upright, so the touch controls fit under the trail,
-  // unless a controller is in hand. Locking only works while fullscreen.
-  function lockOrientation() {
-    if (!coarsePointer || !screen.orientation) return;
-    try {
-      if (fullscreenElement() && !turnUpright.controller) screen.orientation.lock?.('portrait').catch(() => {});
-      else screen.orientation.unlock?.();
-    } catch (_) {}
-  }
-
-  // True only while an in-game action (F, Settings) is turning fullscreen off.
-  let fullscreenExitRequested = false;
-
-  function toggleFullscreen() {
-    if (!menu.isOpen()) sounds.menuSelect();
-    const leaving = Boolean(fullscreenElement());
-    fullscreenExitRequested = leaving;
-    (leaving ? document.exitFullscreen() : game.requestFullscreen()).catch(() => { fullscreenExitRequested = false; });
-  }
-
-  function syncFullscreenSetting() {
-    showSwitch($('setting-fullscreen'), fullscreenElement() ? 'on' : 'off');
-  }
-
-  function setEscapeLock(on) {
-    // Keyboard Lock API (Chromium only). Without it, Esc always exits fullscreen.
-    const keyboard = /** @type {any} */ (navigator).keyboard;
-    if (!keyboard?.lock) return;
-    if (on) keyboard.lock(['Escape']).catch(() => {});
-    else keyboard.unlock();
-  }
-
-  function handleFullscreenChange() {
-    const on = Boolean(fullscreenElement());
-    syncFullscreenSetting();
-    setEscapeLock(on);
-    if (!on) {
-      const requested = fullscreenExitRequested;
-      fullscreenExitRequested = false;
-      // Esc (or the browser's own UI) left fullscreen: treat it like Esc in-game.
-      if (!requested && !menu.isOpen() && session.gameLoopStarted) {
-        // A playtest ride only pauses; showMainMenu() would exit to the editor.
-        if (session.activeTrail.source === 'playtest') pauseGame();
-        else { sounds.escape(); showMainMenu(); }
-      }
-    }
-    lockOrientation();
-    requestAnimationFrame(() => { resize(); menu.drawBackground(); });
-  }
-
   // --- Preferences and progress --------------------------------------------
 
   function applyPreferences() {
@@ -421,7 +329,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     input.setBindings(preferences.bindings);
     syncInteractKey();
     syncButtonShortcuts();
-    if (ghostMode() === 'off' && ghost?.kind !== 'rival') { ghost = null; overlay.setGhost(null); }
+    if (ghostMode() === 'off' && race.ghost?.kind !== 'rival') { race.clearGhost(); overlay.setGhost(null); }
     syncHeadlight();
   }
 
@@ -441,105 +349,10 @@ export function startGame({ shared = null, challenge = null } = {}) {
     if (result.type) earn(interactAchievements(result.type), interactGains(result.type));
   }
 
-  /** Achievements from an easter egg (see easter-eggs.js). */
-  function egg(name) {
-    earn(eggAchievements(name));
-  }
-
-  /**
-   * Gives the active rider the Trail Maker achievements for what the editor
-   * did since. They wait for a rider, and playtests leave them for the game.
-   */
-  function claimEditorFeats() {
-    if (!session.saveGame || playtestTrail) return;
-    const { ids, gains } = editorProgress(takeEditorFeats());
-    earn(ids, gains);
-  }
-
-  /** Lifetime stats and achievements from a ride event or feat. */
-  function trackAchievements(event) {
-    const gains = statGains(event), ids = eventAchievements(event);
-    if (gains || ids.length) earn(ids, gains ?? {});
-  }
-
-  /**
-   * Gives the active save the achievements in `ids` and adds `gains` to its
-   * lifetime stats, then announces every achievement that is new since
-   * `before`, including career and stat ones the change completed, and the
-   * gear the run or those achievements won. Without a
-   * save nothing is kept: achievements belong to a rider. Editor playtests
-   * never count, like their times.
-   * @param {string[]} ids
-   * @param {Record<string, number>} [gains]
-   */
-  function earn(ids, gains = {}, before = progressOf(session.saveGame)) {
-    const { saveGame } = session;
-    if (!saveGame || !before || session.activeTrail.source === 'playtest' || replay || wentBack) return;
-    const fresh = ids.filter(id => !before.has(id));
-    if (fresh.length || Object.keys(gains).length) {
-      const updated = recordAchievements(session.activeSaveSlot, trails.length, fresh, gains);
-      if (updated) Object.assign(saveGame, updated);
-    }
-    const after = progressOf(saveGame);
-    const earned = newlyEarned(before, after);
-    const { playerId } = saveGame;
-    for (const achievement of earned) {
-      overlay.achievement(achievement);
-      notify({
-        key: `achievement:${playerId}:${achievement.id}`, playerId, label: 'ACHIEVEMENT UNLOCKED',
-        title: achievement.name, text: achievement.blurb, icon: achievement.icon, opens: { view: 'achievements' },
-      });
-    }
-    // The gear the run or those achievements won (see unlocks.js), for the Garage.
-    const won = newlyUnlockedItems(before, after);
-    for (const item of won) {
-      const card = gearCard(item);
-      overlay.gear(card);
-      notify({
-        key: `gear:${playerId}:${item.slot}:${item.id}`, playerId, label: 'NEW GEAR',
-        title: card.name, text: card.blurb, icon: card.icon, opens: { view: 'garage' },
-      });
-    }
-    // Bonus trails have no card of their own; the trail list shows them open.
-    for (const entry of newlyOpenedBonusTrails(before, after)) {
-      notify({
-        key: `bonus:${playerId}:${entry.id}`, playerId, label: 'BONUS TRAIL OPEN',
-        title: entry.name, text: 'Ride it from the Bonus tab in Trails.', icon: 'unlock', opens: { view: 'trails', tab: 'bonus' },
-      });
-    }
-    // Earned in the menu: its "earned" count is on screen.
-    if ((earned.length || won.length) && menu.isOpen()) menu.updateDashboard();
-    if (fresh.length || Object.keys(gains).length || earned.length) queueSaveSync(saveGame);
-  }
-
-  /**
-   * Remembers that the rider found this trail's nisse, then gives them any
-   * career achievement that completes (finding every official one). Like
-   * achievements it belongs to a rider, and playtests and replays don't count.
-   */
-  /** Whether the active rider has already found this trail's nisse. A playtest always shows it. */
-  function nisseFound() {
-    if (session.activeTrail.source === 'playtest') return false;
-    const entry = currentTrailEntry();
-    return Boolean(entry && session.saveGame?.nisse?.[nisseKey(entry)]);
-  }
-
-  function findNisse() {
-    const { saveGame } = session;
-    if (!saveGame || session.activeTrail.source === 'playtest' || replay || wentBack) return;
-    const entry = currentTrailEntry();
-    if (!entry) return;
-    const before = progressOf(saveGame);
-    const key = nisseKey(entry);
-    if (!recordNisse(session.activeSaveSlot, trails.length, key)) return;
-    saveGame.nisse = { ...saveGame.nisse, [key]: Date.now() };
-    notify({
-      key: `nisse:${saveGame.playerId}:${key}`, playerId: saveGame.playerId, label: 'NISSE FOUND',
-      title: entry.name, text: `You found the nisse hiding on ${entry.name}.`, icon: 'nisse', opens: { view: 'trails', tab: entry.source },
-    });
-    earn([], {}, before);
-    queueSaveSync(saveGame);
-  }
+  const { egg, claimEditorFeats, trackAchievements, earn, nisseFound, findNisse } = createRideRewards({
+    menu, overlay, playtestTrail,
+    canEarn: () => session.activeTrail.source !== 'playtest' && !replay && !wentBack,
+  });
 
   /**
    * What a run that just reached the finish did (see FinishedRun in
@@ -593,50 +406,11 @@ export function startGame({ shared = null, challenge = null } = {}) {
 
   // --- Trails ----------------------------------------------------------------
 
-  /**
-   * 'on' races your own best run; 'world' the fastest of that and the world's
-   * best. A rival chosen from the results is raced whatever the setting.
-   */
-  function loadGhost(trail) {
-    ghost = null;
-    if (rival && !(isRankedSource(session.activeTrail.source) && trailKey(currentTrailEntry()) === rival.key)) rival = null;
-    if (rival) { useGhost(trail, rival.data, 'rival'); return; }
-    const mode = ghostMode();
-    if (mode === 'off') return;
-    useGhost(trail, session.activeTrail.source === 'playtest' ? playtestBest : readGhost(trailKey(currentTrailEntry())), 'own');
-    if (mode !== 'world' || !isRankedSource(session.activeTrail.source)) return;
-    const ride = session.ride;
-    fetchWorldGhost(trailKey(currentTrailEntry())).then(world => {
-      // The player may have restarted, switched trail or changed the setting meanwhile.
-      if (!world || session.ride !== ride || ghostMode() !== 'world') return;
-      if (ghost && ghost.data.time <= world.time) return;
-      // Steps the ghost would already have taken alongside the player.
-      useGhost(trail, world, 'world', ride.started ? recorded.length - startStep : 0);
-      overlay.setGhost(ghostLabel(), ride.started);
-    });
-  }
-
-  function useGhost(trail, data, kind, catchUp = 0) {
-    if (!data || data.physics !== RIDE_VERSION) return;
-    const inputs = decodeInputs(data.inputs);
-    // Ghosts from before looks existed were always drawn as the player.
-    const look = data.look || data.rider ? lookOf(data) : session.look;
-    const ride = createRide(trail, { seed: data.seed, helmet: lookParts(look).helmet });
-    // Play the idle lead-in now so the ghost sets off with the player.
-    const lead = Math.min(data.startStep + catchUp, inputs.length);
-    for (let index = 0; index < lead; index++) stepRide(ride, inputs[index]);
-    ghost = { ride, inputs, index: lead, data, look, kind };
-  }
-
-  /** Which ghost rides along, who rode it and their time, for the HUD. */
-  function ghostLabel() {
-    return ghost && { kind: ghost.kind, name: ghost.data.name ?? null, time: ghost.data.time };
-  }
-
-  /** Whether the ghost is still on its way to the finish, with inputs left to play. */
-  function ghostRiding() {
-    return ghost !== null && ghost.ride.status === 'running' && ghost.index < ghost.inputs.length;
-  }
+  const race = createGhostRace({
+    menu, overlay, startFresh, riddenSteps: () => recorded.length - startStep,
+    startChallenge: (official, index) => startSelectedTrail(() => (official ? loadTrail(index) : loadBonusTrail(index)), official),
+  });
+  const { ghostLabel, ghostRiding, raceRival, openChallenge } = race;
 
   function initializeTrail(source, index) {
     session.activeTrail = { source, index };
@@ -662,8 +436,8 @@ export function startGame({ shared = null, challenge = null } = {}) {
     effects.reset(trail);
     renderer.reset(trail, ride.facing);
     camera.reset();
-    if (replay) ghost = null;
-    else loadGhost(trail);
+    if (replay) race.clearGhost();
+    else race.loadGhost(trail, playtestBest);
     // The world board's best time, ready for Ghostbuster when the run finishes.
     if (isRankedSource(session.activeTrail.source)) refreshOnlineBoard(trailKey(currentTrailEntry()));
     // Keys and buttons still held carry over, so gas held through a restart
@@ -702,30 +476,16 @@ export function startGame({ shared = null, challenge = null } = {}) {
    * on one of the trails. `entry` is the trail's catalog entry; without one,
    * the trail being ridden now.
    */
-  function watchReplay({ entry = null, data, name }) {
-    if (!data || data.physics !== RIDE_VERSION) return;
-    const source = entry ? entry.source : session.activeTrail.source;
-    const index = !entry ? session.activeTrail.index
-      : source === 'official' ? officialTrailEntries.indexOf(entry)
-        : source === 'bonus' ? bonusTrailEntries.indexOf(entry)
-          : customTrailEntries.indexOf(entry);
-    if (index < 0 && source !== 'playtest') return;
-    // Ghosts from before looks existed were always drawn as the player.
-    const look = data.look || data.rider ? lookOf(data) : session.look;
-    replay = { source, index, data, inputs: decodeInputs(data.inputs), step: 0, look, name: name || 'Replay' };
+  function watchReplay(options) {
+    const run = createReplay(options);
+    if (!run) return;
+    replay = run;
     menu.close();
     setMenuOpen(false);
     session.rideSaveId = session.saveGame?.createdAt ?? null;
     session.gameLoopStarted = true;
-    restartReplay();
-  }
-
-  function restartReplay() {
     initializeTrail(replay.source, replay.index);
-    // Skip the wait before the rider set off.
-    replay.step = 0;
-    const lead = Math.min(replay.data.startStep || 0, replay.inputs.length);
-    while (replay.step < lead) stepRide(session.ride, replay.inputs[replay.step++]);
+    replay.step = startPlayback(session.ride, replay);
     setState('running');
     focusGame();
   }
@@ -799,23 +559,12 @@ export function startGame({ shared = null, challenge = null } = {}) {
     // Retry means riding: during or after a replay it starts the rider's own run.
     if (replay) { rideAfterReplay(); return; }
     stopGoingBack();
-    // Pressed again during a rewind, it skips to the run.
-    if (rewind) { restartRewound(rewind.shown); return; }
-    if (reducedMotion || session.ride.elapsed < SHORTEST_REWIND) { restartRide(); return; }
-    // A run worth rewinding is played back to the start first, unless a
-    // hand is on the controls, ready to go again: then it starts at once.
-    if (HOLD_ACTIONS.some(action => input.down(action))) {
-      sounds.rewind(FLOURISH_SECONDS);
-      restartRewound(session.ride.elapsed);
-    } else startRewind();
+    recovery.retry();
   }
 
   /** Starts the run again from the start line, after its rewind if it had one. */
   function restartRide() {
-    rewind = null;
-    flourish = null;
-    delete game.dataset.rewinding;
-    delete game.dataset.rewound;
+    recovery.reset();
     if (session.activeTrail.source === 'playtest') loadPlaytestTrail();
     else if (session.activeTrail.source === 'bonus') loadBonusTrail(session.activeTrail.index);
     else if (session.activeTrail.source === 'custom') loadCustomTrail(session.activeTrail.index);
@@ -850,7 +599,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     if (session.activeTrail.source === 'playtest') { exitPlaytest(); return; }
     stopGoingBack();
     // The menu opens over the new run, not the old one going back.
-    if (rewind) restartRide();
+    if (recovery.rewinding) restartRide();
     if (session.state !== 'menu') session.stateBeforeMenu = session.state;
     session.state = 'menu';
     // Keys still held carry on when the ride does, so gas held through the
@@ -1048,91 +797,6 @@ export function startGame({ shared = null, challenge = null } = {}) {
     setState('won');
   }
 
-  /** Rides the trail again against the ghost of the world rider just ahead. */
-  async function raceRival() {
-    const button = $('race-rival');
-    if (session.state !== 'won' || !chase || button.disabled) return;
-    const { key, name, time } = chase;
-    // While the ghost downloads the button says so, with the wheel for its flag.
-    const label = [...button.childNodes];
-    button.disabled = true;
-    button.setAttribute('aria-busy', 'true');
-    button.dataset.iconBefore = 'wheel-spin';
-    button.replaceChildren('Loading ghost');
-    const data = await fetchRiderGhost(key, name, time);
-    button.disabled = false;
-    button.removeAttribute('aria-busy');
-    button.dataset.iconBefore = 'flag';
-    button.replaceChildren(...label);
-    // The player may have moved on while the run was on its way.
-    if (session.state !== 'won' || chase?.key !== key || chase.name !== name) return;
-    if (data?.physics !== RIDE_VERSION) {
-      overlay.toast('Couldn’t load ' + name + '’s run · Try again', 4000);
-      return;
-    }
-    rival = { key, name, data };
-    startFresh();
-  }
-
-  /**
-   * Asks whether to race the rider a challenge link names on its trail, once
-   * their run has arrived, and races their ghost as the results' Race button
-   * does. A player without a rider is sent to make one: a new rider starts
-   * on the first trail, so a challenge there waits on it with the ghost, and
-   * one further on says the trail is locked. A trail still locked for a
-   * rider stays locked.
-   * @param {{ trail: string, rider: string }} link
-   */
-  async function openChallenge(link) {
-    const shipped = [...officialTrailEntries, ...bonusTrailEntries];
-    const at = shipped.findIndex(entry => entry.id === link.trail);
-    const rider = cleanRiderName(link.rider);
-    if (at < 0 || !rider) {
-      overlay.toast('That challenge is for a trail this version of the game doesn’t have', 5000);
-      return;
-    }
-    const entry = shipped[at];
-    const key = trailKey(entry);
-    // Not known until the run arrives, so nothing for the cache to compare.
-    const data = await fetchRiderGhost(key, rider, 0);
-    // The player may have set off on a ride meanwhile.
-    if (session.state !== 'menu') return;
-    const official = entry.source === 'official';
-    const index = official ? at : at - officialTrailEntries.length;
-    const name = data?.name ?? rider;
-    const where = `${trailMarker(at)} ${entry.name}`;
-    /** @param {{ text: string, confirm: string }} question */
-    const ask = question => menu.askConfirm({ icon: 'flag', badge: 'CHALLENGE', title: `${name} dares you`, keep: 'Not now', ...question });
-    if (data?.physics !== RIDE_VERSION) {
-      const text = `Couldn’t load ${name}’s run on ${where}. Check your connection, or ask for a new link.`;
-      if (await ask({ text, confirm: 'Try Again' })) openChallenge(link);
-      return;
-    }
-    const target = `Beat ${runTimeText(data.time)} on ${where}.`;
-    if (official && !session.saveGame) {
-      // Any trail but the first is still locked for a new rider, and riding
-      // another trail drops the ghost, so only the first can wait for them.
-      const text = index === 0 ? `${target} Make a rider first, and their ghost rides with you there.`
-        : `${target} Make a rider first: it opens after ${officialTrailEntries[index - 1].name} in the career.`;
-      if (!await ask({ text, confirm: 'Pick a Rider' })) return;
-      if (index === 0) rival = { key, name, data };
-      menu.showView('riders');
-      return;
-    }
-    const bonus = official ? null : bonusUnlock(entry);
-    if (official ? index > session.unlockedTrail : !bonus.open) {
-      const text = official ? `${target} It opens after ${officialTrailEntries[index - 1].name} in the career.` : `${target} It’s still locked: ${bonus.hint.toLowerCase()}.`;
-      if (await ask({ text, confirm: 'See Trails' })) menu.showTrails(entry.source);
-      return;
-    }
-    if (!await ask({ text: `${target} Their run rides beside you as a ghost.`, confirm: `Race ${name}` }) || session.state !== 'menu') return;
-    rival = { key, name, data };
-    // The ride belongs to this rider, as one started from the menu does, so
-    // the menu offers to resume it.
-    session.rideSaveId = session.saveGame?.createdAt ?? null;
-    startSelectedTrail(() => (official ? loadTrail(index) : loadBonusTrail(index)), official);
-  }
-
   /** The game's own address, which links to it start from. */
   const gameUrl = () => new URL('./', window.location.href).href;
 
@@ -1150,7 +814,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
   }
 
   function finishRun(ride) {
-    chase = null;
+    race.setChase(null);
     if (wentBack) { finishPatchedRun(ride); return; }
     if (session.activeTrail.source === 'playtest') { finishPlaytestRun(ride); return; }
     const entry = currentTrailEntry();
@@ -1196,6 +860,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
       saveGhost(key, { ...lastRun, splits: ride.splits.slice(), ...(slowMotion ? { slow: true } : {}) });
     }
     const finished = finishedRun(ride, previousBest, worldBest);
+    const { ghost } = race;
     const racedGhost = ghost?.kind ?? null;
     // A rider's ghost raced, for the share card; the player's own isn't news.
     const raced = ghost && ghost.kind !== 'own' ? { name: ghost.data.name ?? null, time: ghost.data.time, run: ghost.data, look: ghost.look } : null;
@@ -1237,7 +902,6 @@ export function startGame({ shared = null, challenge = null } = {}) {
     });
     showSaveReference();
     if (submission) {
-      const slot = session.activeSaveSlot;
       const shown = overlay.currentResults();
       submission.then(result => {
         // Settled, one way or the other; a signed-out rider's run waits for their login.
@@ -1261,10 +925,10 @@ export function startGame({ shared = null, challenge = null } = {}) {
         // The rider just ahead can be raced, unless this run already raced the
         // world's best, which is ahead of them, or raced that very rider.
         const ahead = standing?.ahead;
-        const raceable = ahead?.replay && racedGhost !== 'world' && !(racedGhost === 'rival' && rival?.name === ahead.name);
+        const raceable = ahead?.replay && racedGhost !== 'world' && !(racedGhost === 'rival' && race.rivalName === ahead.name);
         // Riders who have already moved on still hear how the run placed.
         // Results behind the dashboard come back with Continue, Race button and all.
-        if (shown === overlay.currentResults()) chase = raceable ? { key, name: ahead.name, time: ahead.time } : null;
+        if (shown === overlay.currentResults()) race.setChase(raceable ? { key, name: ahead.name, time: ahead.time } : null);
         const onResults = overlay.showWorldStanding(shown, standing, raceable ? ahead.name : null);
         if (!onResults && standing) {
           overlay.toast(`WORLD RANK #${standing.rank} OF ${standing.total}`, 4000);
@@ -1416,7 +1080,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
         sounds.apple();
         overlay.collectApple(event.collected, event.total);
         overlay.announce(event.collected + ' of ' + event.total + ' apples collected.');
-        const ghostSplit = ghost?.data.splits?.[event.collected - 1];
+        const ghostSplit = race.ghost?.data.splits?.[event.collected - 1];
         if (Number.isFinite(ghostSplit)) overlay.split(event.split - ghostSplit);
         if (event.collected === event.total) overlay.toast('All apples collected! Finish flower unlocked', undefined, 'flag');
         break;
@@ -1486,8 +1150,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     physicsDebug.setIteration(-1);
     physicsDebug.finish(ride.rear, ride.front);
 
-    if (ghost && ride.started && ghost.index < ghost.inputs.length) stepRide(ghost.ride, ghost.inputs[ghost.index++]);
-    else if (ghost && ghost.index >= ghost.inputs.length && ghost.ride.status === 'crashed') stepRide(ghost.ride, {});
+    race.stepGhost(ride.started);
 
     const braking = Boolean(stepInput.braking);
     effects.terrainSpray(ride, speed, braking);
@@ -1513,58 +1176,15 @@ export function startGame({ shared = null, challenge = null } = {}) {
 
   // --- Rewind ----------------------------------------------------------------
 
-  // Restarting with the hands off the controls plays the run back to the
-  // start first (see js/rewind.js): the run as kept, and the rewind under
-  // way, with how far it has got and the time it shows. With a hand on them,
-  // or once one is pressed, the run starts again at once under the flourish:
-  // how far it has got, and the time the timer spins down from.
   const rewindable = createRewindRecorder();
-  /** @type {{ time: number, shown: number } | null} */
-  let rewind = null;
-  /** @type {{ time: number, from: number } | null} */
-  let flourish = null;
-  // The tape look keeps the rewind's time, and the flourish's.
-  game.style.setProperty('--rewind-seconds', `${REWIND_SECONDS}s`);
-  game.style.setProperty('--flourish-seconds', `${FLOURISH_SECONDS}s`);
-
-  function startRewind() {
-    rewind = { time: 0, shown: session.ride.elapsed };
-    idleSmokeTimer = nextSmokeDelay(IDLE_SMOKE_INTERVAL);
-    setState('rewinding');
-    // The rider is getting back on: no more `Rider down`.
-    overlay.clearToast();
-    game.dataset.rewinding = '';
-    sounds.rewind(REWIND_SECONDS);
-    focusGame();
-  }
-
-  /**
-   * Starts the run again at once, under the flourish of the tape look, the
-   * timer spinning down from `from`.
-   */
-  function restartRewound(from) {
-    restartRide();
-    flourish = { time: 0, from };
-    game.dataset.rewound = '';
-  }
-
-  /** Spins the timer down with the flourish `dt` seconds on, over `ride`, the new run, and ends it. */
-  function stepFlourish(dt, ride) {
-    flourish.time += dt;
-    const left = Math.max(0, 1 - flourish.time / FLOURISH_SECONDS);
-    overlay.setTimer(Math.max(ride.elapsed, flourish.from * left ** 2));
-    if (left) return;
-    flourish = null;
-    delete game.dataset.rewound;
-  }
-
-  /** Draws the rewind `dt` seconds on, and starts the run once it is back at the start or a ride control is pressed. */
-  function stepRewind(dt) {
-    rewind.time += dt;
-    if (rewind.time >= REWIND_SECONDS) { restartRide(); return; }
-    if (HOLD_ACTIONS.some(action => input.down(action))) { restartRewound(rewind.shown); return; }
-    rewind.shown = drawKept(rewindStep(rewindable.setOff, rewindable.steps, rewind.time / REWIND_SECONDS), dt).elapsed;
-  }
+  const recovery = createRideRecovery({
+    game, input, sounds, overlay, rewindable, restartRide, drawKept, focusGame, onCut: restoreRide,
+    onRewind() {
+      idleSmokeTimer = nextSmokeDelay(IDLE_SMOKE_INTERVAL);
+      setState('rewinding');
+    },
+  });
+  const { stopGoingBack } = recovery;
 
   /** Draws the run as it was after `step` steps, `dt` seconds after the last one drawn, and returns that ride. */
   function drawKept(step, dt) {
@@ -1588,66 +1208,24 @@ export function startGame({ shared = null, challenge = null } = {}) {
 
   // --- Going back --------------------------------------------------------------
 
-  /**
-   * Going back, under way: the step it has reached, the step it must reach
-   * (a tap's worth, and before any crash), how long it has been going and
-   * when the tape is next heard.
-   * @type {{ step: number, least: number, held: number, nextSpool: number } | null}
-   */
-  let goingBack = null;
   let backKeyHeld = false;
-  const SPOOL_INTERVAL = .1;
 
-  /**
-   * Plays the run backwards for as long as the key is held, from mid-ride or
-   * after a crash, then waits there for the rider to carry on. It makes a bot
-   * reference of a long, hard trail possible to ride, so only the dev server
-   * has it. What is left is one run from the start, which replays as any
-   * other does.
-   */
   function startGoingBack() {
     if (!devServerWritable || replay || !['running', 'ragdoll', 'paused'].includes(session.state)) return;
     // `recorded` ends at a crash, unlike the steps kept for the rewind.
-    const ridden = recorded.length;
-    if (ridden <= rewindable.setOff) return;
-    goingBack = {
-      step: Math.min(rewindable.steps, ridden + Math.round(GO_BACK_TUMBLE / STEP)),
-      least: Math.max(rewindable.setOff, ridden - Math.round(GO_BACK_TAP / STEP)),
-      held: 0, nextSpool: 0,
-    };
+    if (!recovery.startGoingBack(recorded.length)) return;
     wentBack = true;
     waitingHands = null;
     // The ghost would have to go back as well, and this run races nobody.
-    ghost = null;
+    race.clearGhost();
     overlay.setGhost(null);
     overlay.clearToast();
     haptics.stop();
     setState('rewinding');
-    game.dataset.goingBack = '';
     focusGame();
   }
 
-  /** Draws the run `dt` seconds further back, and stops once the key is let go of or the start is reached. */
-  function stepGoingBack(dt) {
-    const speed = goBackSpeed(goingBack.held);
-    goingBack.held += dt;
-    goingBack.step = Math.max(rewindable.setOff, goingBack.step - speed * dt / STEP);
-    const holding = backKeyHeld || input.down('tab-prev');
-    if (goingBack.step <= rewindable.setOff || (!holding && goingBack.step <= goingBack.least)) { stopGoingBack(); return; }
-    if (goingBack.held >= goingBack.nextSpool) {
-      sounds.spool(speed);
-      goingBack.nextSpool = goingBack.held + SPOOL_INTERVAL;
-    }
-    drawKept(Math.round(goingBack.step), dt);
-  }
-
-  /** Cuts the run where going back has got to, and waits there for a ride control. */
-  function stopGoingBack() {
-    if (!goingBack) return;
-    const step = Math.min(Math.round(goingBack.step), goingBack.least);
-    goingBack = null;
-    delete game.dataset.goingBack;
-    const ride = rewindable.cut(step);
+  function restoreRide(ride, step) {
     session.ride = ride;
     recorded.length = step;
     while (playtestRoute?.at(-1)?.step > step) playtestRoute.pop();
@@ -1699,8 +1277,8 @@ export function startGame({ shared = null, challenge = null } = {}) {
     overlay.tick(now);
     if (waitingHands && session.state === 'paused' && !menu.isOpen()) waitForHands();
     const ride = session.ride;
-    if (ride && !menu.isOpen() && rewind) stepRewind(dt);
-    else if (ride && !menu.isOpen() && goingBack) stepGoingBack(dt);
+    if (ride && !menu.isOpen() && recovery.rewinding) recovery.stepRewind(dt);
+    else if (ride && !menu.isOpen() && recovery.goingBack) recovery.stepGoingBack(dt, backKeyHeld);
     else if (ride && !menu.isOpen()) {
       const { state } = session;
       if (state === 'running' || state === 'ragdoll') {
@@ -1742,7 +1320,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
         // A ghost the player beat rides on to the finish while all else stays frozen.
         accumulator += dt;
         for (let steps = 0; accumulator >= STEP && steps < MAX_STEPS_PER_FRAME && ghostRiding(); steps++) {
-          stepRide(ghost.ride, ghost.inputs[ghost.index++]);
+          race.stepGhost(true);
           accumulator -= STEP;
         }
         accumulator = Math.min(accumulator, STEP);
@@ -1750,7 +1328,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
       const stepping = session.state === 'running' || session.state === 'ragdoll';
       const alpha = stepping ? accumulator / STEP : 1;
       const ghostAlpha = stepping || ghostRiding() ? accumulator / STEP : 1;
-      if (flourish) stepFlourish(dt, ride);
+      if (recovery.flourishing) recovery.stepFlourish(dt, ride);
       else overlay.setTimer(ride.elapsed);
       const still = session.state === 'paused' || (session.state === 'won' && renderer.settled() && !fireworks.active() && !ghostRiding());
       if (!still || redraw) {
@@ -1886,10 +1464,6 @@ export function startGame({ shared = null, challenge = null } = {}) {
   // and restart is wanted most after a crash.
   $('restart-control').addEventListener('click', () => handlePress('restart'));
   $('menu').addEventListener('click', () => { sounds.menuBack(); showMainMenu(); });
-  $('setting-fullscreen').addEventListener('click', toggleFullscreen);
-  $('setting-fullscreen-group').hidden = !document.fullscreenEnabled;
-  syncFullscreenSetting();
-  document.addEventListener('fullscreenchange', handleFullscreenChange);
   function resize() {
     renderer.resize();
     redraw = true;
@@ -1934,7 +1508,8 @@ export function startGame({ shared = null, challenge = null } = {}) {
 
   // Starting sideways can open the prompt immediately, so the ride and
   // rewind state that pauseGame reads must already be initialised.
-  const turnUpright = createTurnUpright({ onOpen: pauseGame, onControllerChange: lockOrientation });
+  const { holdWakeLock, toggleFullscreen, handleFullscreenChange, turnUpright } =
+    createGameDisplay({ game, menu, sounds, pauseGame, showMainMenu, resize });
   loadStoredState();
   // Ghosts and local boards of trail versions that are gone only take up room.
   pruneStaleTrailData([...officialTrailEntries, ...bonusTrailEntries].map(trailKey));

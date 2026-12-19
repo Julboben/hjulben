@@ -13,7 +13,7 @@ import { medalFor } from './trail-schema.js';
 import { heldRecords, heldTitles } from './online-leaderboard.js';
 
 /** @typedef {import('./types.js').Ride} Ride */
-/** @typedef {'menu' | 'running' | 'paused' | 'ragdoll' | 'won'} GameState */
+/** @typedef {'menu' | 'running' | 'paused' | 'ragdoll' | 'rewinding' | 'won'} GameState */
 
 export const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 

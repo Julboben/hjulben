@@ -35,6 +35,10 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 ├── js/
 │   ├── main.js         # Entry point and service worker registration
 │   ├── game.js         # State machine, fixed-step loop, and event handling
+│   ├── game-display.js # Fullscreen, orientation and wake locks
+│   ├── ride-playback.js # Replays, ghost races and challenge links
+│   ├── ride-recovery.js # Retry transitions and going back mid-ride
+│   ├── ride-rewards.js # Achievements, gear, bonus unlocks and nisse finds
 │   ├── ride.js         # DOM-free ride simulation: rider probes, spikes, apples, goal, crash
 │   ├── rewind.js       # Keeps a run to rewind on restart, and its speed
 │   ├── ragdoll.js      # Jointed post-crash rider ragdoll
