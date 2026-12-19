@@ -1317,6 +1317,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     fireworks = null,
     kick = null,
     run = ride,
+    speed = 0,
   }) {
     const paused = state === "paused";
     wonFor = state === "won" ? wonFor + dt : 0;
@@ -1448,7 +1449,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (ride.ragdoll) gameArt.drawRagdoll(ride.ragdoll, look, riderWet, riderGlimmer());
     const area = falls.length ? riderArea(ride, geometry) : null;
     if (area && falls.some(fall => fall.left < area.right && fall.right > area.left && fall.top < area.bottom && fall.bottom > area.top))
-      drawFallOnRider(ctx, falls, riderOutline(ride, geometry), propScene.time, effects.water.offset);
+      drawFallOnRider(ctx, falls, riderOutline(ride, geometry), propScene.time, effects.water.offset, reducedMotion ? 0 : speed);
     // Water props in front are drawn before the water, so what is under the
     // surface looks wet.
     const wetProps = drawProps("front", full, gameArt, null, true);

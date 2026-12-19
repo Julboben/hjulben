@@ -1672,11 +1672,13 @@ export function startGame({ shared = null, challenge = null } = {}) {
   /** Draws the ride `dt` seconds on, the ride and the ghost each `alpha` of the way to their next step. */
   function drawRide(dt, alpha = 1, ghostAlpha = 1) {
     const scene = rideScene();
+    // Interpolation moves the wheels but not their previous positions.
+    const speed = bikeSpeed(scene.ride);
     const restore = interpolateRide(scene.ride, alpha);
     // A finished ghost is no longer stepped: hold it where it stopped.
     const restoreGhost = scene.ghost ? interpolateRide(scene.ghost, scene.ghost.status === 'won' ? 1 : ghostAlpha) : null;
     renderer.draw({
-      ...scene, camera, state: session.state,
+      ...scene, camera, speed, state: session.state,
       full: session.preferences.scenery === 'full', dt, debug: debugEnabled, fireworks,
       kick: kick === null ? null : kick / KICK_SECONDS
     });

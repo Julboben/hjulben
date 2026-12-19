@@ -341,6 +341,7 @@ const errors = trail => validateTrail(trail).filter(message => message.type === 
     } else assert.equal(Math.max(...drawn.map(([, y, , height]) => y + height)), 296, 'the curved sheet reaches a trough');
     drawn.length = 0;
     drawWaterfallFoot(ctx, one, 0);
+    assert.ok(drawn.some(([, y]) => y > 294), 'bubbles below the foam');
     const expected = drawn.map(([x, y, w, h]) => [x, y + wave(x), w, h]);
     drawn.length = 0;
     drawWaterfallFoot(ctx, one, 0, wave);
@@ -361,6 +362,12 @@ const errors = trail => validateTrail(trail).filter(message => message.type === 
     drawFallOnRider(ctx, [one], tyre, 0, () => 6);
     assert.ok(drawn.some(([, y]) => y === 288), 'a trough exposes the top of the wheel to the fall');
   }
+
+  const [shallow] = fallsOf(trough([{ ...still, spill: { width: 60, position: 50 } }, { x: 600, y: 290, width: 200, depth: 30 }],
+    [rectangle(680, 298, 720, 320, 'stone', 'shelf')]));
+  drawn.length = 0;
+  drawWaterfallFoot(ctx, shallow, 0.5);
+  assert.ok(drawn.every(([x, y, , h]) => x < 680 || x >= 720 || y + h <= 298), 'churn stops at a submerged shelf');
 
   // The frame's offset turns with the axles, even when the wheels are on top.
   for (const [dx, dy, liftX, liftY] of [[40, 0, 0, -8], [24, 32, 6.4, -4.8], [0, 40, 8, 0], [-40, 0, 0, 8]]) {
@@ -384,6 +391,16 @@ const errors = trail => validateTrail(trail).filter(message => message.type === 
   drawn.length = 0;
   drawFallOnRider(ctx, [fall, front], rider(600), 0);
   assert.equal(drawn.length, 0, 'beside it, nothing');
+
+  const head = { x: 700, y: 270 };
+  const sprayReach = speed => {
+    drawn.length = 0;
+    drawFallOnRider(ctx, [front], [{ a: head, b: head, r: 8 }], 0.5, null, speed);
+    return Math.max(...drawn.map(([x]) => Math.abs(x - head.x)));
+  };
+  const slow = sprayReach(40);
+  assert.ok(drawn.some(([x, y]) => x < 692 && y === 266) && drawn.some(([x, y]) => x >= 708 && y === 266), 'water splits around the helmet');
+  assert.ok(sprayReach(400) > slow && sprayReach(-400) > slow, 'fast entries spread spray in either direction');
 
   // On either side the sheet curves away from the lip before it hits the wheel.
   const [leftFall] = fallsOf(flatTrail({
