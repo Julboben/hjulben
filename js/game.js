@@ -199,6 +199,8 @@ export function startGame({ shared = null, challenge = null } = {}) {
   let redraw = true;
   /** Inputs of the current attempt, one per step, for saving a ghost. */
   let recorded = [], startStep = 0, flips = 0;
+  /** @type {Set<import('./input.js').InputDevice>} */
+  const rideDevices = new Set();
   /** Whether the current attempt's physics has come apart, for Here Be Kraken. */
   let broken = false;
   // Whether a beach ball has been brought to the flag this run (see king-of-the-castle).
@@ -652,6 +654,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     if (replay) rewindable.clear();
     else rewindable.start(ride, seed);
     recorded = []; startStep = 0; flips = 0; broken = false; ballAtFinish = false; wentBack = false; waitingHands = null; simulatedTime = 0; passedTime = 0;
+    rideDevices.clear();
     accumulator = 0; landingSoundCooldown = 0; splashSoundCooldown = 0; frameSoundCooldown = 0;
     effects.reset(trail);
     renderer.reset(trail, ride.facing);
@@ -961,7 +964,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     session.gameLoopStarted = true;
   }
 
-  function handlePress(action) {
+  function handlePress(action, source = null) {
     if (flying) return;
     // A new release waits for its reload; a pad confirms it, or puts it off when it may be.
     if (updatePromptOpen()) {
@@ -979,7 +982,10 @@ export function startGame({ shared = null, challenge = null } = {}) {
     else if (action === 'tab-prev') startGoingBack();
     else if (action === 'pause') { if (state === 'running' || state === 'paused') togglePause(); }
     else if (action === 'menu') { sounds.menuBack(); showMainMenu(); }
-    else if (action === 'flip') { if (state === 'running' && !replay) flipDirection(); }
+    else if (action === 'flip' && state === 'running' && !replay) {
+      if (source) rideDevices.add(source);
+      flipDirection();
+    }
     // The rider is off the bike after a crash, so the lamp and interacting only work mid-ride.
     else if (action === 'lights') { if (state === 'running') toggleHeadlight(); }
     else if (action === 'fullscreen') toggleFullscreen();
@@ -1180,8 +1186,9 @@ export function startGame({ shared = null, challenge = null } = {}) {
         ? readBest(session.activeSaveSlot, key, trails.length)
         // An open bonus trail can be ridden without a save, like a custom one.
         : readLeaderboard(key)[0]?.time ?? null;
+    const device = rideDevices.size === 1 ? rideDevices.values().next().value : undefined;
     const localStanding = recordLeaderboardRun(key, {
-      time, look: session.look, rider: legacyRider(session.look), name: saveGame?.name,
+      time, device, look: session.look, rider: legacyRider(session.look), name: saveGame?.name,
       slot: saveGame ? session.activeSaveSlot : null, saveId: saveGame?.createdAt
     });
     if (official) {
@@ -1196,14 +1203,14 @@ export function startGame({ shared = null, challenge = null } = {}) {
       }
     }
     const storedGhost = readGhost(key);
-    const inputs = encodeInputs(recorded);
+    const run = { inputs: encodeInputs(recorded), seed: ride.seed, physics: RIDE_VERSION, device };
     // A device too slow for the fixed step drops time (see frame()), which
     // plays in slow motion: more time to react per simulated second. Such a
     // run counts here, but is never posted to the world board, now or later.
     const slowMotion = passedTime > 0 && simulatedTime / passedTime < SLOW_MOTION_RATIO;
-    lastRun = { time, startStep, seed: ride.seed, inputs, physics: RIDE_VERSION, look: session.look };
+    lastRun = { ...run, time, startStep, look: session.look };
     if (!storedGhost || storedGhost.physics !== RIDE_VERSION || time < storedGhost.time) {
-      saveGhost(key, { time, splits: ride.splits.slice(), startStep, seed: ride.seed, inputs, physics: RIDE_VERSION, look: session.look, ...(slowMotion ? { slow: true } : {}) });
+      saveGhost(key, { ...lastRun, splits: ride.splits.slice(), ...(slowMotion ? { slow: true } : {}) });
     }
     const finished = finishedRun(ride, previousBest, worldBest);
     const racedGhost = ghost?.kind ?? null;
@@ -1220,7 +1227,6 @@ export function startGame({ shared = null, challenge = null } = {}) {
     // inputs to time the run. The run is kept as waiting before it is sent,
     // so closing the tab mid-upload, or a refused session, doesn't lose it;
     // the server's answer settles it.
-    const run = { inputs, seed: ride.seed, physics: RIDE_VERSION };
     const eligible = ranked && session.state === 'running' && Boolean(saveGame?.token) && !slowMotion;
     const queued = eligible ? queuePendingRun(key, { look: session.look, playerId: saveGame.playerId, run, time }) : null;
     // Taking the record that changes the holder's look is told on the results,
@@ -1477,13 +1483,16 @@ export function startGame({ shared = null, challenge = null } = {}) {
       // Rounded like the replay codec, so the recorded run is exactly the run
       // that was simulated and replays (ghost, server check) match it.
       leanInput: holding ? 0 : Math.round(input.leanInput() * 100) / 100,
-      accelerating: !holding && input.held('up'),
-      braking: !holding && input.held('down')
+      accelerating: holding ? 0 : input.pressure('up'),
+      braking: holding ? 0 : input.pressure('down')
     };
     const running = ride.status === 'running';
-    gasHeld = running && stepInput.accelerating;
+    gasHeld = running && Boolean(stepInput.accelerating);
     physicsDebug.recordInput({ ...stepInput, accelerating: running && stepInput.accelerating, braking: running && stepInput.braking });
-    if (running && !replay) recorded.push(stepInput);
+    if (running && !replay) {
+      if (!holding && rideDevices.size < 2) input.noteRideDevices(rideDevices);
+      recorded.push(stepInput);
+    }
     const speed = bikeSpeed(ride);
     const facingBefore = ride.facing;
     const events = stepRide(ride, stepInput, debugHooks);
@@ -1497,13 +1506,14 @@ export function startGame({ shared = null, challenge = null } = {}) {
     if (ghost && ride.started && ghost.index < ghost.inputs.length) stepRide(ghost.ride, ghost.inputs[ghost.index++]);
     else if (ghost && ghost.index >= ghost.inputs.length && ghost.ride.status === 'crashed') stepRide(ghost.ride, {});
 
-    effects.terrainSpray(ride, speed, stepInput.braking);
+    const braking = Boolean(stepInput.braking);
+    effects.terrainSpray(ride, speed, braking);
     effects.waterWake(ride, speed);
     // A pedalled bike has no engine to smoke.
     if (ride.wreck.diedAt !== null && !reducedMotion && smokingExhaust(ride)) effects.engineSmoke(ride);
-    effects.brakeMarks(ride, speed, stepInput.braking);
+    effects.brakeMarks(ride, speed, braking);
     effects.layTracks(ride);
-    effects.wheelGrime(ride, stepInput.braking);
+    effects.wheelGrime(ride, braking);
     effects.squishTyres(ride);
     effects.riderWetness(ride);
     // A crash throws away the feat in progress; reaching the finish completes it.

@@ -541,6 +541,7 @@ function normalizeRun(run) {
   const slot = run.slot === null || run.slot === undefined ? null : Number(run.slot);
   return {
     time,
+    device: run.device,
     look: lookOf(run),
     rider: run.rider === 'female' ? 'female' : 'male',
     name: cleanRiderName(run.name) || null,

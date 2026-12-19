@@ -5,7 +5,7 @@
 // and its buttons carry the pad's own names (see pad-names.js).
 // The mapping mirrors pollGamepad in ../input.js; gamepad buttons can't be remapped.
 
-import { PAD, STICK_DEADZONE, buttonDown } from '../input.js';
+import { PAD, STICK_DEADZONE, buttonPressure } from '../input.js';
 import { keyTextNodes } from './key-text.js';
 import { padFamily, padLayout, padName, padSymbol } from './pad-names.js';
 
@@ -152,7 +152,7 @@ export function showGamepadDiagram(figure, readGamepad) {
     for (const [part, elements] of lights) {
       const down = part === 'stick'
         ? Math.abs(axes[0] || 0) > STICK_DEADZONE
-        : Boolean(gamepad && buttonDown(gamepad.buttons[PAD[part]]));
+        : gamepad && buttonPressure(gamepad.buttons[PAD[part]], PAD[part]) > 0;
       if (down) for (const element of elements) next.add(element);
     }
     for (const element of lit) if (!next.has(element)) element.classList.remove('pressed');

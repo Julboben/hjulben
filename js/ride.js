@@ -553,8 +553,10 @@ function advanceRide(ride, input, hooks, events) {
   if (!running && wreckSleeping(ride)) return;
   if (Number(input.facing)) ride.facing = input.facing < 0 ? -1 : 1;
   const leanInput = running ? clamp(Number(input.leanInput) || 0, -1, 1) : 0;
-  const accelerating = running && Boolean(input.accelerating);
-  const braking = running && Boolean(input.braking);
+  const throttleTarget = running ? clamp(Number(input.accelerating) || 0, 0, 1) : 0;
+  const brakeTarget = running ? clamp(Number(input.braking) || 0, 0, 1) : 0;
+  const accelerating = throttleTarget > 0;
+  const braking = brakeTarget > 0;
   // The clock starts on any input, lean included: rocking the rider back and
   // forth moves the bike, so a free lean would be a free head start.
   if (running && !ride.started && (accelerating || braking || leanInput)) {
@@ -583,7 +585,6 @@ function advanceRide(ride, input, hooks, events) {
   // The throttle opens while braking too. The rider has the clutch in then,
   // so the engine revs against the brakes, and letting them go drops the
   // clutch at high revs for a harder launch or pop.
-  const throttleTarget = accelerating ? 1 : 0;
   const throttleRate =
     throttleTarget > ride.throttle
       ? XPBD_THROTTLE_INPUT_RESPONSE
@@ -595,7 +596,7 @@ function advanceRide(ride, input, hooks, events) {
   );
   ride.brakePressure = lerp(
     ride.brakePressure,
-    braking ? 1 : 0,
+    brakeTarget,
     1 - exp(-(braking ? 10 : 14) * STEP),
   );
 

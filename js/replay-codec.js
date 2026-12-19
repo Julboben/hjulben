@@ -4,6 +4,8 @@
 
 /** @typedef {import('./types.js').RideInput} RideInput */
 
+const hundredths = value => Math.round((Number(value) || 0) * 100) / 100;
+
 /**
  * @param {RideInput[]} inputs
  * @returns {number[][]} rows of [count, facing, leanInput, accelerating, braking]
@@ -12,7 +14,7 @@ export function encodeInputs(inputs) {
   const rows = [];
   let last = null;
   for (const input of inputs) {
-    const row = [1, input.facing < 0 ? -1 : 1, Math.round((Number(input.leanInput) || 0) * 100) / 100, input.accelerating ? 1 : 0, input.braking ? 1 : 0];
+    const row = [1, input.facing < 0 ? -1 : 1, hundredths(input.leanInput), hundredths(input.accelerating), hundredths(input.braking)];
     if (last && last[1] === row[1] && last[2] === row[2] && last[3] === row[3] && last[4] === row[4]) last[0]++;
     else rows.push(last = row);
   }
@@ -23,7 +25,7 @@ export function encodeInputs(inputs) {
 export function decodeInputs(rows) {
   const inputs = [];
   for (const [count, facing, leanInput, accelerating, braking] of rows || []) {
-    const input = { facing, leanInput, accelerating: Boolean(accelerating), braking: Boolean(braking) };
+    const input = { facing, leanInput, accelerating, braking };
     for (let index = 0; index < count; index++) inputs.push(input);
   }
   return inputs;

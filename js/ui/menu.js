@@ -2236,6 +2236,18 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     const time = document.createElement('span');
     time.className = 'leaderboard-time';
     time.textContent = runTimeText(run.time);
+    const control = run.device === 'keys' ? ['keyboard', 'Keyboard']
+      : run.device === 'pad' ? ['gamepad', 'Controller']
+      : run.device === 'touch' ? ['phone', 'Touch controls'] : null;
+    if (control) {
+      const icon = document.createElement('span');
+      icon.className = 'leaderboard-device';
+      icon.dataset.icon = control[0];
+      icon.title = control[1];
+      icon.setAttribute('role', 'img');
+      icon.setAttribute('aria-label', control[1]);
+      time.prepend(icon);
+    }
     markMedal(time, entry?.trail?.medals, run.time);
     // Beside the medal drawn after the time, so the points go under both.
     const score = document.createElement('span');
@@ -2851,7 +2863,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
         // one that set this save's best time, and never one the game ran in
         // slow motion for.
         if (!ghost || ghost.physics !== RIDE_VERSION || ghost.slow || ghost.time !== linked.bestTimes[key]) continue;
-        if (queuePendingRun(key, { look: linked.look, playerId: linked.playerId, time: ghost.time, run: { inputs: ghost.inputs, seed: ghost.seed, physics: ghost.physics } })) queued++;
+        if (queuePendingRun(key, { look: linked.look, playerId: linked.playerId, time: ghost.time, run: { inputs: ghost.inputs, seed: ghost.seed, physics: ghost.physics, device: ghost.device } })) queued++;
       }
       const sent = await flushPendingRuns(id => session.saveSlots.find(save => save?.playerId === id)?.token ?? null);
       const waiting = queued - sent;

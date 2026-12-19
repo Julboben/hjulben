@@ -10,6 +10,7 @@ import { shippedTrail } from './shipped-trails.mjs';
 export const TRAIL_RE = /^(official|bonus):[a-z0-9][a-z0-9-]{0,55}@[0-9a-f]{8}$/;
 const MAX_STEPS = 600 * 120;      // ten minutes at 120 steps per second
 const MAX_ROWS = 20_000;
+const validPressure = value => typeof value === 'number' && value >= 0 && value <= 1 && Math.round(value * 100) / 100 === value;
 
 /** Whether `rows` are well-formed encoded inputs no longer than MAX_STEPS, checked before decoding them. */
 export function validRows(rows) {
@@ -21,7 +22,7 @@ export function validRows(rows) {
     if (!Number.isInteger(count) || count < 1) return false;
     if (facing !== 1 && facing !== -1) return false;
     if (typeof lean !== 'number' || !(lean >= -1 && lean <= 1)) return false;
-    if ((accelerating !== 0 && accelerating !== 1) || (braking !== 0 && braking !== 1)) return false;
+    if (!validPressure(accelerating) || !validPressure(braking)) return false;
     steps += count;
     if (steps > MAX_STEPS) return false;
   }
@@ -30,7 +31,7 @@ export function validRows(rows) {
 
 /**
  * @param {string} trailKey  'official:<id>@<hash>' or 'bonus:<id>@<hash>'
- * @param {{ inputs: number[][], seed: number, physics: number }} run
+ * @param {{ inputs: number[][], seed: number, physics: number, device?: string }} run
  * @param {string} origin  the site to load the trail from
  * @returns {Promise<{ timeMs: number, replay: object }>}
  */
@@ -64,6 +65,7 @@ export async function verifyRun(trailKey, run, origin) {
     replay: {
       time: ride.elapsed, splits: ride.splits.slice(), startStep, seed,
       inputs: encodeInputs(inputs.slice(0, ride.steps)), physics: RIDE_VERSION,
+      ...(['keys', 'pad', 'touch'].includes(run.device) && { device: run.device }),
     },
   };
 }

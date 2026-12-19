@@ -106,7 +106,7 @@ const controller = await page(`
   const gas = document.querySelector('[data-action="up"]');
   const lean = document.querySelector('[data-action="forward"]');
   const axes = [0, 0];
-  const buttons = Array.from({ length: 16 }, (_, index) => ({ pressed: index === PAD.rt }));
+  const buttons = Array.from({ length: 16 }, (_, index) => ({ pressed: false, value: index === PAD.rt ? .25 : 0 }));
   const pad = { connected: true, index: 0, id: 'Xbox', axes, buttons };
   let pads = [pad];
   Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => pads });
@@ -131,7 +131,7 @@ const controller = await page(`
   window.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
   await t.frames(3);
   const touch = retry.hidden && gas.classList.contains('held');
-  buttons[PAD.lt].pressed = true;
+  buttons[PAD.lt].value = .2;
   await t.frames(2);
   const reclaimed = !retry.hidden;
   window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyJ' }));
@@ -149,6 +149,41 @@ check('a held trigger leaves touch and keyboard prompts alone until a new press'
   controller.touch && controller.reclaimed && controller.keys, JSON.stringify(controller));
 check('a second controller does not inherit held buttons from the first', controller.switched);
 check('unplugging a controller releases its held on-screen buttons', controller.disconnected);
+const pressures = await page(`
+  const { createInput, PAD } = await import('/js/input.js');
+  const buttons = Array.from({ length: 16 }, () => ({ pressed: false, value: 0 }));
+  const pad = { connected: true, index: 0, id: 'Xbox', axes: [0, 0], buttons };
+  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] });
+  const input = createInput({ element: document.body, buttons: [], isActive: () => true, onDevice() {}, onPress() {} });
+  function read(value) {
+    buttons[PAD.rt].value = buttons[PAD.lt].value = value;
+    input.pollGamepad();
+    return [input.pressure('up'), input.pressure('down')];
+  }
+  const curve = [0, .05, .15, .25, .5, .75, 1].map(read);
+  const steady = [.5, .49, .51, .49, .51].map(read);
+  const endpoints = [1, 0].map(read);
+  buttons[PAD.a].pressed = buttons[PAD.x].pressed = true;
+  const full = read(.5);
+  const devices = new Set();
+  input.noteRideDevices(devices);
+  const padOnly = [...devices].join();
+  buttons[PAD.a].pressed = buttons[PAD.x].pressed = false;
+  input.keyDown(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
+  const mixed = read(.5);
+  input.noteRideDevices(devices);
+  input.keyUp(new KeyboardEvent('keyup', { code: 'ArrowUp' }));
+  const released = read(.5);
+  delete navigator.getGamepads;
+  return { curve, steady, endpoints, full, mixed, released, padOnly, devices: [...devices] };`);
+check('the ride counts the controls used, including mixed inputs', pressures.padOnly === 'pad' && pressures.devices.join() === 'pad,keys');
+check('triggers give finer low throttle and a wider deadzone before braking',
+  JSON.stringify(pressures.curve) === JSON.stringify([[0, 0], [0, 0], [.05, 0], [.1, .1], [.35, .4], [.65, .7], [1, 1]]), JSON.stringify(pressures));
+check('small trigger movements hold a single replay input without delaying full pressure or release',
+  pressures.steady.every(([gas, brake]) => gas === .35 && brake === .4)
+  && JSON.stringify(pressures.endpoints) === '[[1,1],[0,0]]', JSON.stringify(pressures));
+check('digital controls override partial triggers only while held',
+  pressures.full.join() === '1,1' && pressures.mixed.join() === '1,0.4' && pressures.released.join() === '0.35,0.4', JSON.stringify(pressures));
 await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: false }, session);
 
 // A burst can arrive before the first gesture's deferred echo is ready.
@@ -201,11 +236,22 @@ check('sound loses its high frequencies underwater and clears on resurfacing', e
 
 // --- A first visit leads to Start riding: Trails waits for a rider.
 await load(1280, 800, 2);
+await evaluate(PAGE_HELPERS);
 check('a first visit leaves Trails for when there is a rider', await evaluate(`document.getElementById('menu-trails').hidden`));
+await page(`
+  const { recordLeaderboardRun } = await import('/js/storage.js');
+  const { trailKey, leaderboardTrails } = await import('/js/state.js');
+  const key = trailKey(leaderboardTrails()[0]);
+  ['keys', 'pad', 'touch', undefined].forEach((device, i) => recordLeaderboardRun(key, { time: 40 + i, name: 'Rider' + i, device }));`);
 check('and the board has no RIDE without one, but its trail\'s medal times', await evaluate(`(() => {
   document.getElementById('menu-leaderboard').click();
   return document.getElementById('leaderboard-ride-bar').hidden && document.querySelectorAll('#leaderboard-trail-pick .trail-medals li').length === 3;
 })()`));
+const boardControls = await page(`
+  await t.until(() => document.querySelector('.leaderboard-time'), 'local leaderboard times');
+  return [...document.querySelectorAll('.leaderboard-time')].map(time => time.querySelector('.leaderboard-device')?.getAttribute('aria-label'));`);
+check('the board labels each control type and leaves older times unmarked',
+  boardControls.join() === 'Keyboard,Controller,Touch controls,', JSON.stringify(boardControls));
 // From here on there is a rider.
 await evaluate(`(async () => {
   const storage = await import('/js/storage.js'), { trails } = await import('/js/trails.js');
@@ -937,7 +983,7 @@ const diagram = await page(`
   const figure = document.getElementById('gamepad-diagram');
   figure.scrollIntoView();
   const { PAD } = await import('/js/input.js');
-  const buttons = Array.from({ length: 16 }, (_, i) => ({ pressed: i === PAD.rt }));
+  const buttons = Array.from({ length: 16 }, (_, i) => ({ pressed: false, value: i === PAD.rt ? .25 : 0 }));
   const pad = { connected: true, index: 0, id: 'Xbox', axes: [.4, 0], buttons };
   Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] });
   await t.until(() => figure.querySelector('svg.live'), 'controller diagram to light up');
@@ -959,7 +1005,7 @@ const navigation = await page(`
   const { PAD } = await import('/js/input.js');
   const { session, DEFAULT_PREFERENCES } = await import('/js/state.js');
   const { loadPreferences } = await import('/js/storage.js');
-  const buttons = Array.from({ length: 16 }, () => ({ pressed: false }));
+  const buttons = Array.from({ length: 16 }, () => ({ pressed: false, value: 0 }));
   const pad = { connected: true, index: 0, id: 'Xbox', axes: [0, 0], buttons };
   Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] });
   const press = async index => {
