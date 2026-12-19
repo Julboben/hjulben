@@ -1,9 +1,8 @@
 // @ts-check
 // What a crash does to the bike. How hard the bike itself is hit decides it,
 // never what happens to the rider, and nothing breaks before the rider is off:
-// from then on every hard hit on a wheel or the frame adds up at that end of
-// the bike, and its parts come off as it has had enough. First the trim, then
-// the wheel, which rolls on by itself and takes the engine and the lights
+// knocks can shake the trim loose, but only a single hard blow tears off
+// a wheel, which rolls on by itself and takes the engine and the lights
 // with it. Water breaks nothing, but a bike left lying in it drowns.
 //
 // All of it is part of the ride and stepped with it, so a ghost's bike breaks
@@ -12,7 +11,7 @@
 import { GRAVITY, RADIUS, STEP, clamp } from "./config.js";
 import { atan2, cos, hypot, sin } from "./det-math.js";
 import { FRAME_REACH, distanceToSegment } from "./finish.js";
-import { angularVelocity, collideFreePoint, loosenWheel } from "./vehicle-physics.js";
+import { angularVelocity, collideFreePoint, frameOverlapsTerrain, loosenWheel } from "./vehicle-physics.js";
 import { applyWater, waterAt } from "./water.js";
 
 /** @typedef {import('./types.js').Ride} Ride */
@@ -21,13 +20,12 @@ import { applyWater, waterAt } from "./water.js";
 /** @typedef {import('./types.js').BikePart} BikePart */
 /** @typedef {'rear' | 'front'} End */
 
-// Speeds into the surface, in units/s. A hit up to HIT_FLOOR does nothing, and
-// what is over it adds up. Chosen from recorded runs gone wrong at random
-// moments: about one crash in five costs only trim, and one in fifteen a wheel,
-// so losing one stays a treat, and losing both a rare one.
+// Speeds into the surface, in units/s. Only the excess over HIT_FLOOR
+// adds to trim damage. A wheel pressing against a wall for several steps
+// must not count as a harder impact than hitting it once.
 const HIT_FLOOR = 130;
 const TRIM_STRENGTH = 100;
-const WHEEL_STRENGTH = 300;
+const WHEEL_BREAK_SPEED = 430;
 // The frame takes the edge off a hit before it reaches the nearest end.
 const FRAME_SHARE = 0.75;
 // The bike often lands just before the rider's head does, so the hits of the
@@ -58,6 +56,7 @@ const PART_WATER_RADIUS = 6;
 const PART_ROCK_SPEED = 60;
 const PART_STILL_SPEED = 8;
 const PART_SLEEP_STEPS = 40;
+const WRECK_SLEEP_STEPS = Math.round(.5 / STEP);
 
 // How long the engine and the lights last under water, long enough for the
 // lights to be seen going down with the bike.
@@ -70,7 +69,50 @@ const DYING_LIGHTS = [
 
 /** @returns {Wreck} a whole bike */
 export function createWreck() {
-  return { damage: { rear: 0, front: 0 }, lost: {}, parts: [], recent: [], underWater: 0, diedAt: null };
+  return {
+    damage: { rear: 0, front: 0 }, lost: {}, parts: [], recent: [],
+    underWater: 0, diedAt: null, still: 0, asleep: false,
+  };
+}
+
+// Only skip the whole solver when nothing can come back and hit the bike.
+// Use actual travel as well as velocity: contact corrections can move a
+// point without changing its velocity. Water can keep a still wheel afloat.
+/** @param {Ride} ride */
+export function wreckSleeping(ride) {
+  const { wreck, ragdoll, vehicle, rear, front } = ride;
+  if (ride.water.length ||
+      Math.abs(rear.angularVelocity) > .1 || Math.abs(front.angularVelocity) > .1 ||
+      vehicle.bikePoints.some(p =>
+        Math.abs(p.x - p.px) > .01 || Math.abs(p.y - p.py) > .01 ||
+        Math.abs(p.x - p.ox) > .01 || Math.abs(p.y - p.oy) > .01)) {
+    wreck.still = 0;
+    wreck.asleep = false;
+    return false;
+  }
+  if (wreck.still < WRECK_SLEEP_STEPS) wreck.still++;
+  if (wreck.still < WRECK_SLEEP_STEPS) return false;
+  if (!ragdoll.asleep || (ragdoll.helmet && !ragdoll.helmet.asleep) ||
+      wreck.parts.some(part => part.still <= PART_SLEEP_STEPS)) {
+    wreck.asleep = false;
+    return false;
+  }
+  if (wreck.asleep) return true;
+  wreck.asleep = true;
+  const points = [...vehicle.bikePoints, ...ragdoll.list, ...wreck.parts];
+  if (ragdoll.helmet) points.push(ragdoll.helmet);
+  for (const p of points) {
+    p.ox = p.px = p.x;
+    p.oy = p.py = p.y;
+  }
+  for (const part of wreck.parts) part.angularVelocity = 0;
+  for (const wheel of [rear, front]) {
+    wheel.angularVelocity = 0;
+    wheel.pcompression = wheel.compression;
+    wheel.impactSpeed = 0;
+  }
+  vehicle.frameHit = null;
+  return true;
 }
 
 /** While riding: keeps the last hard hits on the wheels, in case a crash follows. @param {Ride} ride */
@@ -88,6 +130,9 @@ export function rememberHits({ wreck, rear, front, steps }) {
  */
 export function startWreck(ride, x, y, events) {
   const { wreck, rear, front } = ride;
+  // The frame didn't collide while riding. Pushing an embedded fork out
+  // on the first step would turn the overlap into a second, much harder hit.
+  ride.vehicle.framePassThrough = frameOverlapsTerrain(ride.vehicle, ride.trail);
   for (const { end, speed } of wreck.recent) hit(ride, end, speed, events);
   wreck.recent = [];
   if (ride.crashCause !== "spike") return;
@@ -145,7 +190,7 @@ function hit(ride, end, speed, events) {
   const leading = (end === "front") === ride.facing > 0;
   const trim = leading ? "frontTrim" : "rearTrim";
   if (damage[end] > TRIM_STRENGTH && !lost[trim]) breakPart(ride, trim, speed, events);
-  if (damage[end] <= WHEEL_STRENGTH || lost[end]) return;
+  if (speed <= WHEEL_BREAK_SPEED || lost[end]) return;
   breakWheel(ride, end, speed, events);
   // The lamp sits on the fork, and goes with it.
   if (leading) breakPart(ride, "lamp", speed, events);

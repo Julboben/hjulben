@@ -29,9 +29,11 @@ function riderSurface(material) {
 }
 
 const SOLVER_ITERATIONS = 6;
-// Share of the relative swing between linked joints lost each step, so limbs
-// stop flailing once the body has landed.
-const LINK_DAMPING = 0.025;
+// A limb swings freely in flight but absorbs more of its relative motion
+// when either end hits a surface. A skid alone is not a hard landing.
+const AIR_DAMPING = 0.016;
+const CONTACT_DAMPING = 0.025;
+const IMPACT_DAMPING = 0.12;
 // The body sleeps once every joint has moved less than this (px per step)
 // for SLEEP_STEPS steps, and wakes when the bike runs into it.
 const SLEEP_SPEED = 0.02;
@@ -358,8 +360,9 @@ function dampLinks(ragdoll) {
     const dvx = b.x - b.ox - (a.x - a.ox),
       dvy = b.y - b.oy - (a.y - a.oy);
     const total = a.inverseMass + b.inverseMass;
-    const shareA = (LINK_DAMPING * a.inverseMass) / total,
-      shareB = (LINK_DAMPING * b.inverseMass) / total;
+    const damping = Math.max(a.damping, b.damping);
+    const shareA = (damping * a.inverseMass) / total,
+      shareB = (damping * b.inverseMass) / total;
     a.ox -= dvx * shareA;
     a.oy -= dvy * shareA;
     b.ox += dvx * shareB;
@@ -442,7 +445,14 @@ function collideRagdollWithBike(ragdoll, vehicle) {
  */
 export function stepRagdoll(ragdoll, trail, water = [], vehicle = null) {
   if (ragdoll.helmet) stepHelmet(ragdoll.helmet, trail, water, vehicle);
-  return stepBody(ragdoll, trail, water, vehicle);
+  const knock = stepBody(ragdoll, trail, water, vehicle);
+  // While the frame passes through a ledge, only the wheels are solid.
+  // Check clearance again before the frame can push on the rider.
+  if (vehicle?.framePassThrough) {
+    ragdoll.clearOfBike = false;
+    if (ragdoll.helmet) ragdoll.helmet.clearOfBike = false;
+  }
+  return knock;
 }
 
 function stepBody(ragdoll, trail, water, vehicle) {
@@ -468,6 +478,7 @@ function stepBody(ragdoll, trail, water, vehicle) {
   }
   for (const p of ragdoll.list) {
     p.grounded = false;
+    p.damping = AIR_DAMPING;
     const vx = (p.x - p.ox) * 0.996,
       vy = (p.y - p.oy) * 0.996;
     p.ox = p.x;
@@ -501,8 +512,14 @@ function stepBody(ragdoll, trail, water, vehicle) {
     const headVX = head.x - head.ox,
       headVY = head.y - head.oy;
     if (vehicle) collideRagdollWithBike(ragdoll, vehicle);
-    for (const p of ragdoll.list)
-      collideFreePoint(trail, p, iteration === 0, riderSurface);
+    for (const p of ragdoll.list) {
+      const vx = p.x - p.ox, vy = p.y - p.oy;
+      const contact = collideFreePoint(trail, p, iteration === 0, riderSurface);
+      if (!contact) continue;
+      const impact = Math.max(0, -(vx * contact.nx + vy * contact.ny));
+      p.damping = Math.max(p.damping, CONTACT_DAMPING +
+        IMPACT_DAMPING * Math.min(1, impact / (300 * STEP)));
+    }
     const passX = head.x - head.ox - headVX,
       passY = head.y - head.oy - headVY;
     if (passX * passX + passY * passY > kickX * kickX + kickY * kickY) {

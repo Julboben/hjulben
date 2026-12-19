@@ -5,7 +5,7 @@
 //   node scripts/test-wreck.mjs
 import assert from 'node:assert/strict';
 import { RADIUS, STEP } from '../js/config.js';
-import { createRide, stepRide } from '../js/ride.js';
+import { createRide, ridePoints, stepRide } from '../js/ride.js';
 import { terrainCollisionsAt } from '../js/terrain.js';
 import { loosenWheel } from '../js/vehicle-physics.js';
 import { frameAxles, lightsLevel, startWreck, stepWreck } from '../js/wreck.js';
@@ -40,6 +40,24 @@ function rideOn(ride, input, after = 0, limit = 2400) {
   assert.equal(ride.status, 'crashed');
   assert.deepEqual(ride.wreck.lost, {}, 'a soft fall breaks nothing');
   assert.equal(lightsLevel(ride), 1, 'and leaves the lights on');
+}
+
+// A settled crash keeps its clock but no longer creeps. A fresh impulse
+// must wake it, even if the rider is still asleep.
+{
+  const ride = createRide(flat({ spikes: [{ x: 400, y: 305, radius: 18 }] }));
+  rideOn(ride, () => ({ accelerating: true }), 2400);
+  assert.ok(ride.wreck.asleep);
+  const positions = () => ridePoints(ride).map(p => [p.x, p.y, p.px, p.py]);
+  const rest = positions(), steps = ride.steps;
+  assert.ok(rest.every(([x, y, px, py]) => x === px && y === py));
+  for (let step = 0; step < 120; step++) assert.deepEqual(stepRide(ride, {}), []);
+  assert.deepEqual(positions(), rest);
+  assert.equal(ride.steps, steps + 120);
+  ride.front.oy += 2;
+  stepRide(ride, {});
+  assert.ok(!ride.wreck.asleep);
+  assert.notDeepEqual(positions(), rest);
 }
 
 // What hits the rider doesn't hurt the bike: a beam takes the rider by the

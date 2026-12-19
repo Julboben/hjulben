@@ -384,6 +384,25 @@ for (const facing of [1, -1]) {
   assert.ok(hill > flat + 50, `and further down a hill (${hill.toFixed(0)} px vs ${flat.toFixed(0)} px)`);
 }
 
+// A short run from the courtyard lip can leave the fork inside the far
+// wall, or the rider in the frame as it comes clear of the corner.
+{
+  const { trail } = entries.find(entry => entry.id === 'official:hanging-gardens');
+  for (const [x, delay, leanInput] of [[165, 80, -1], [162, 100, 1], [170, 96, 1]]) {
+    const ride = createRide(trail, { start: { x, y: 288, facing: 1 } });
+    for (let i = 0; i < 120; i++) stepRide(ride, { braking: true });
+    for (let i = 0; i < 300 && !ride.ragdoll; i++)
+      stepRide(ride, { accelerating: true, leanInput: i < delay ? 0 : leanInput });
+    assert.equal(ride.crashCause, 'head');
+    assert.ok(Math.hypot(ride.front.x - 323, ride.front.y - 340) < 16, 'front wheel beside the wall');
+    for (let i = 0; i < 150; i++) {
+      stepRide(ride, {});
+      assert.ok(!ride.wreck.lost.front, 'the wall and landing leave the wheel attached');
+      if (i < 30) assert.ok((ride.front.oy - ride.front.y) / STEP < 150, 'the corner does not launch the wheel');
+    }
+  }
+}
+
 // A bike tumbling over the rider it has just thrown must not fling them: the
 // body only collides with the bike once all of it is clear, so a free arm
 // caught on the bike can't drag the rest along. This crash used to launch the

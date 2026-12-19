@@ -1013,7 +1013,7 @@ const overlapsTerrain = (trail, x, y, radius) =>
     (contact) => contact.penetration > 0,
   );
 
-function frameOverlapsTerrain(vehicle, trail) {
+export function frameOverlapsTerrain(vehicle, trail) {
   const { rearMount, frontMount } = vehicle.chassis;
   return (
     [rearMount, frontMount].some((point) =>

@@ -121,7 +121,9 @@
  * @property {number} still steps it has been lying all but still
  *
  * @typedef {object} Wreck
- * @property {{ rear: number, front: number }} damage what each end has taken so far
+ * @property {number} still consecutive quiet steps before the whole wreck sleeps
+ * @property {boolean} asleep whether the whole crash has settled
+ * @property {{ rear: number, front: number }} damage accumulated trim damage at each end
  * @property {Partial<Record<'rear' | 'front' | BikePart['kind'], boolean>>} lost
  * @property {BikePart[]} parts
  * @property {{ end: 'rear' | 'front', speed: number, step: number }[]} recent the last hard hits while riding

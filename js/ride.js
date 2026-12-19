@@ -30,7 +30,7 @@ import { playerTouchesApple } from "./apple.js";
 import { NISSE_GROUND_LIFT, playerTouchesNisse } from "./nisse.js";
 import { playerTouch } from "./player-shape.js";
 import { spikeShape } from "./spike.js";
-import { createWreck, rememberHits, startWreck, stepWreck } from "./wreck.js";
+import { createWreck, rememberHits, startWreck, stepWreck, wreckSleeping } from "./wreck.js";
 import { createRagdoll, ragdollCenter, stepRagdoll } from "./ragdoll.js";
 import { riderMotion } from "./bike-lamps.js";
 import { atan2, cos, exp, hypot, sin } from "./det-math.js";
@@ -547,6 +547,10 @@ function movingAway(ride) {
 function advanceRide(ride, input, hooks, events) {
   const { trail, rear, front } = ride;
   const running = ride.status === "running";
+  ride.steps++;
+  ride.time = ride.steps * STEP;
+  ride.spikeTime = ride.time;
+  if (!running && wreckSleeping(ride)) return;
   if (Number(input.facing)) ride.facing = input.facing < 0 ? -1 : 1;
   const leanInput = running ? clamp(Number(input.leanInput) || 0, -1, 1) : 0;
   const accelerating = running && Boolean(input.accelerating);
@@ -568,9 +572,6 @@ function advanceRide(ride, input, hooks, events) {
       point.px = point.x;
       point.py = point.y;
     }
-  ride.steps++;
-  ride.time = ride.steps * STEP;
-  ride.spikeTime = ride.time;
   if (running && ride.started) ride.elapsed = ++ride.elapsedSteps * STEP;
 
   ride.leanControl = lerp(
