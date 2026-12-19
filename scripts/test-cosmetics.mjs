@@ -20,6 +20,7 @@ import {
 import { BIKE_LAMPS, RIDER_PEG, RIDER_SHIN, RIDER_THIGH, riderSeatedPose } from '../js/bike-lamps.js';
 import { RIDER_FLEX, RIDER_UPPER_FLEX, createRiderFlex, riderFlex, stepRiderFlex } from '../js/rider-flex.js';
 import { createEffects } from '../js/effects.js';
+import { RADIUS, STEP } from '../js/config.js';
 import { createRagdoll } from '../js/ragdoll.js';
 
 let seed = 7;
@@ -777,6 +778,41 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
     // Water beads (glint + drop) stay on painted shell pixels.
     for (const [x, y] of [[-3, -2], [-3, 0], [-1, -6], [-1, -4], [1, 0], [1, 2]]) {
       assert.ok(pixels.has(`${x},${y}`), `helmet bead pixel (${x},${y}) sits on painted shell for ${color.id}`);
+    }
+  }
+
+  // At crawling speed only powered wheelspin should throw loose ground.
+  {
+    function spray({ facing = 1, material = 'sand', grounded = true, braking = false, throttle = 1, spin = 110 } = {}) {
+      const fx = createEffects();
+      const wheel = {
+        grounded, material, angularVelocity: facing * spin / RADIUS,
+        x: facing * 12 * STEP, y: -16 * STEP, ox: 0, oy: 0,
+        contact: { nx: -facing * .8, ny: -.6, pointX: 0, pointY: 0 }
+      };
+      const ride = { status: 'running', facing, throttle, rear: facing > 0 ? wheel : {}, front: facing < 0 ? wheel : {} };
+      for (let i = 0; i < 60; i++) fx.terrainSpray(ride, facing * 12, braking);
+      return fx.particles;
+    }
+    const sand = spray();
+    const originalRandom = Math.random;
+    try {
+      Math.random = () => .2;
+      const stone = spray({ material: 'stone' }), snow = spray({ material: 'snow' });
+      assert.ok(stone.length && sand.length > stone.length, 'sand throws more than stone');
+      assert.ok(stone.every(p => p.size === 2), 'hard ground never throws chunks');
+      assert.ok(snow[0].size > stone[0].size && snow[0].life > stone[0].life && snow[0].gravity < stone[0].gravity,
+        'snow throws larger flakes that float longer');
+      const loose = spray().at(-1), hard = stone.at(-1);
+      assert.ok(loose.vx < hard.vx && loose.vy < hard.vy, 'sand flies farther back and higher than stone');
+    } finally {
+      Math.random = originalRandom;
+    }
+    assert.ok(sand.every(p => p.vx < 0));
+    const reversed = spray({ facing: -1 });
+    assert.ok(reversed.length && reversed.every(p => p.vx > 0), 'turning swaps the driven wheel and spray direction');
+    for (const options of [{ spin: 20 }, { grounded: false }, { braking: true }, { throttle: 0 }]) {
+      assert.equal(spray(options).length, 0, 'no extra spray when rolling, airborne, braking or coasting');
     }
   }
 

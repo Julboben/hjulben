@@ -83,6 +83,7 @@ export function createEffects() {
   const trackFrom = { rear: /** @type {number | null} */ (null), front: /** @type {number | null} */ (null) };
   const weather = { time: 0, nextLightning: Infinity, flash: 0, x: .5, distance: .5 };
   let trail = null, sprayAccumulator = 0, skidAccumulator = 0, wakeAccumulator = 0, smokeAccumulator = 0, fallAccumulator = 0;
+  let wheelSlip = 0, spinAccumulator = 0;
   /** Clumps stuck to each tyre, at angles fixed to the tyre so they turn with it. */
   const wheelDirt = { rear: /** @type {any[]} */ ([]), front: /** @type {any[]} */ ([]) };
   const dirtAccumulator = { rear: 0, front: 0 };
@@ -118,6 +119,7 @@ export function createEffects() {
     particles.length = 0; skidMarks.length = 0; tyreTracks.length = 0;
     trackFrom.rear = null; trackFrom.front = null;
     sprayAccumulator = 0; skidAccumulator = 0; wakeAccumulator = 0; smokeAccumulator = 0; fallAccumulator = 0;
+    wheelSlip = spinAccumulator = 0;
     wheelDirt.rear.length = 0; wheelDirt.front.length = 0;
     dirtAccumulator.rear = 0; dirtAccumulator.front = 0;
     for (const squish of [tyreSquish.rear, tyreSquish.front]) { squish.level = 0; squish.hold = 0; }
@@ -282,10 +284,43 @@ export function createEffects() {
     }
   }
 
+  // A climbing bike can be nearly stationary while the driven tyre digs in.
+  // Measure travel along the slope so suspension movement doesn't count as slip.
+  function wheelspinSpray(wheel, facing, powered) {
+    const contact = wheel.contact;
+    const spin = facing * wheel.angularVelocity * RADIUS;
+    if (!powered || !wheel.grounded || !contact || spin <= 0) {
+      wheelSlip = spinAccumulator = 0;
+      return;
+    }
+    const { nx, ny, pointX, pointY } = contact;
+    const tx = -ny * facing, ty = nx * facing;
+    const travel = ((wheel.x - wheel.ox) * tx + (wheel.y - wheel.oy) * ty) / STEP;
+    wheelSlip = lerp(wheelSlip, Math.max(0, spin - travel), .17);
+    const strength = clamp((wheelSlip - 12) / 75, 0, 1);
+    if (!strength) return;
+    const { spray, roost, edge } = terrainMaterials[wheel.material];
+    spinAccumulator += strength * roost.amount * STEP * 39;
+    while (spinAccumulator >= 1) {
+      spinAccumulator--;
+      const back = roost.reach * (30 + strength * 42 + Math.random() * 35);
+      const lift = roost.lift * (32 + Math.random() * 50 + strength * 24);
+      const life = (.18 + Math.random() * .23) * roost.hang;
+      particles.push({
+        x: pointX - tx * 8 + nx * 3, y: pointY - ty * 8 + ny * 3,
+        vx: -tx * back + nx * lift, vy: -ty * back + ny * lift - roost.lift * 16 * strength,
+        life, max: life, color: Math.random() < .23 ? edge : spray[Math.floor(Math.random() * spray.length)],
+        size: Math.random() < roost.chunks ? 4 : 2, drag: 1.5,
+        gravity: PARTICLE_GRAVITY * roost.fall, splatter: true
+      });
+    }
+  }
+
   function terrainSpray(ride, speed, braking) {
     if (ride.status !== 'running') return;
     const magnitude = Math.abs(speed);
     const wheel = ride.facing > 0 ? ride.rear : ride.front;
+    wheelspinSpray(wheel, ride.facing, !braking && ride.throttle > .12);
     if (!wheel.grounded || magnitude < 28 || (!braking && ride.throttle < .12)) {
       sprayAccumulator = Math.min(sprayAccumulator, .8);
       return;
@@ -769,6 +804,7 @@ export function createEffects() {
       marks.splice(0, marks.length, ...kept);
     }
     particles.length = 0;
+    wheelSlip = spinAccumulator = 0;
     bikeDrips.rear = bikeDrips.front = bikeDrips.frame = 0;
   }
 
