@@ -76,8 +76,8 @@ function drawLastRide() {
 }
 
 function drawMeasurement() {
-  if (editor.tool !== "measure" || !editor.guide) return;
-  const { from, to } = editor.guide;
+  if (!editor.measurement) return;
+  const { from, to } = editor.measurement;
   const across = Math.abs(to.x - from.x);
   const rise = from.y - to.y;
   const distance = Math.hypot(across, rise);

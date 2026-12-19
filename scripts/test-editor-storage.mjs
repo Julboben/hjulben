@@ -151,17 +151,47 @@ const route = await inEditor(`
   document.getElementById('close-playtest').click();
   await new Promise(requestAnimationFrame);
   const button = document.getElementById('last-ride');
-  const shown = !button.hidden && editor.lastRide?.visible && editor.lastRide.path instanceof Path2D;
+  const guides = document.getElementById('ride-guides');
+  const shown = !guides.hidden && editor.lastRide?.visible && editor.lastRide.path instanceof Path2D;
   button.click();
   const hidden = !editor.lastRide?.visible;
-  button.click();
+  document.getElementById('follow-ride').click();
   const restored = editor.lastRide?.visible;
+  const slider = document.getElementById('ride-time');
+  const clock = document.getElementById('ride-clock');
+  const start = clock.textContent;
+  slider.value = slider.max;
+  slider.dispatchEvent(new Event('input'));
+  await new Promise(requestAnimationFrame);
+  const ride = editor.lastRide;
+  const scrubbed = ride.index > 0 && ride.index === ride.points.length - 1 && clock.textContent !== start &&
+    Number.isFinite(ride.frames[ride.index].left) && ride.frames[ride.index].width === 640;
+  const screen = document.getElementById('rider-screen');
+  screen.value = '390x844';
+  screen.dispatchEvent(new Event('change'));
+  const frame = ride.frames[ride.index];
+  const top = document.getElementById('editor-canvas').getBoundingClientRect().top +
+    (frame.top - editor.cameraY) * editor.zoom;
+  const phone = frame.height === 844 && ride.index === ride.points.length - 1 &&
+    top >= guides.getBoundingClientRect().bottom &&
+    top + frame.height * editor.zoom <= document.getElementById('toolbar').getBoundingClientRect().top;
+  screen.value = '1280x720';
+  screen.dispatchEvent(new Event('change'));
+  const desktop = ride.frames[ride.index].width === 1024;
+  slider.focus();
+  slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  const closed = document.getElementById('ride-timeline').hidden && !ride.frames;
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', code: 'KeyK' }));
+  const resumed = !!ride.frames && ride.index === ride.points.length - 1;
   const unchanged = history === editor.history.length;
   const { selectEntry } = await import('/js/editor/trails.js');
   selectEntry(1);
-  return { shown, hidden, restored, unchanged, cleared: button.hidden && !editor.lastRide };
+  return { shown, hidden, restored, scrubbed, phone, desktop, closed, resumed, unchanged, cleared: guides.hidden && !editor.lastRide };
 `);
-assert.deepEqual(route, { shown: true, hidden: true, restored: true, unchanged: true, cleared: true },
+assert.deepEqual(route, {
+  shown: true, hidden: true, restored: true, scrubbed: true, phone: true, desktop: true,
+  closed: true, resumed: true, unchanged: true, cleared: true,
+},
   'the live ride returns to the editor, can be hidden without editing and stays on its own trail');
 
 assert.deepEqual(problems, [], 'no exceptions');

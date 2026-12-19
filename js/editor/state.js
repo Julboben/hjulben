@@ -43,8 +43,7 @@ export const editor = {
   // back to where the session started.
   historyTrimmed: false,
   snapGuide: null,
-  // Measure uses both ends of the drag; Rider view follows its tip.
-  guide: null,
+  measurement: null,
   lastRide: null,
   // The lines a drag has snapped along, drawn between what lined up.
   snapLines: [],

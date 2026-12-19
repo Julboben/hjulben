@@ -8,7 +8,7 @@ import { createPhysicsDebugger } from './physics-debug.js';
 import { createFpsMeter } from './fps-meter.js';
 import { terrainAt, terrainCollisionsAt, terrainGeometry } from './terrain.js';
 import { waterfallDistance, waterfalls } from './waterfall.js';
-import { createRide, stepRide, bikeSpeed, interpolateRide, RIDE_VERSION } from './ride.js';
+import { createRide, stepRide, bikeSpeed, interpolateRide, rideFocus, RIDE_VERSION } from './ride.js';
 import { encodeInputs, decodeInputs } from './replay-codec.js';
 import { medalFor, normalizeTrail } from './trail-schema.js';
 import { DISCORD_LINK_LENGTH, trailShareUrl } from './trail-link.js';
@@ -1477,7 +1477,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     const speed = bikeSpeed(ride);
     const facingBefore = ride.facing;
     const events = stepRide(ride, stepInput, debugHooks);
-    if (playtestRoute && running && !replay) recordRoute(playtestRoute, ride);
+    if (playtestRoute && running && !replay && ride.started) recordRoute(playtestRoute, ride, rideFocus);
     if (!replay) rewindable.note(ride, stepInput);
     if (ride.facing !== facingBefore) overlay.setDirection(ride.facing);
     physicsDebug.capture('afterVelocityConstraint', ride.rear, ride.front);

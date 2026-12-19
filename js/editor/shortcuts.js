@@ -10,7 +10,7 @@ import { lockSelection, syncInspector } from "./inspector.js";
 import { commandHeld, shortcutKey } from "./keys.js";
 import { setSnapping, snappingOn } from "./magnet.js";
 import { toggleMinimap } from "./minimap.js";
-import { closePlaytest, openPlaytest, playtestOpen } from "./playtest.js";
+import { closePlaytest, openPlaytest, playtestOpen, toggleFollow } from "./playtest.js";
 import { editingPreview, stopEditingPreview } from "./preview.js";
 import { openQuickPick } from "./quick-pick.js";
 import { render } from "./render.js";
@@ -133,6 +133,13 @@ export function bindShortcuts() {
         event.preventDefault();
         closePlaytest();
       }
+      return;
+    }
+    const onTimeline = document.activeElement === $("ride-time");
+    if ((key === "k" && !command && !event.altKey && !event.shiftKey && (shortcutsReach() || onTimeline)) ||
+        (onTimeline && event.key === "Escape")) {
+      event.preventDefault();
+      if (!event.repeat) toggleFollow();
       return;
     }
     if (event.key === "Escape" && editingPreview() && !typingInField()) {

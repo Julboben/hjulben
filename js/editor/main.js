@@ -29,7 +29,7 @@ import { editor } from "./state.js";
 import { refuseEdit, showStatus, validFor } from "./status.js";
 import { materialThumbnail, propThumbnail } from "./thumbnails.js";
 import { segmentSelects } from "./segmented.js";
-import { bindRiderView, editingPreview, resetPreview, startEditingPreview, stopEditingPreview } from "./preview.js";
+import { editingPreview, fitRideFrame, resetPreview, startEditingPreview, stopEditingPreview } from "./preview.js";
 import { bindToolbar } from "./toolbar.js";
 import { labelToolButtons, materialLabel, setTool } from "./tools.js";
 import {
@@ -182,7 +182,6 @@ bindMenu();
 
 bindObjects();
 bindToolbar();
-bindRiderView();
 
 bindVersions();
 
@@ -192,7 +191,7 @@ updateGridButton();
 $("edit-preview").addEventListener("click", () => {
   if (editingPreview()) stopEditingPreview();
   else {
-    if (editor.tool === "rider" || editor.tool === "measure") setTool("select");
+    if (editor.lastRide?.frames || editor.tool === "measure") setTool("select");
     startEditingPreview();
   }
   // Hand focus back so Esc and the canvas shortcuts keep working.
@@ -291,7 +290,10 @@ $("import-json").addEventListener("click", () => {
   }
 });
 
-new ResizeObserver(resize).observe(wrap);
+new ResizeObserver(() => {
+  resize();
+  fitRideFrame();
+}).observe(wrap);
 
 setTool("select");
 

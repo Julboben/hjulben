@@ -7,7 +7,6 @@ Open the visual editor from **Trail Editor** on the game's dashboard, or go stra
 - **Objects** on the left lists the trail's blocks and objects. Press `/` to filter by name. Click a row to find it on the canvas.
 - The **toolbar** on the canvas shows settings for the tool you pick. New objects use those settings, which are remembered between sessions. `V` or `Escape` selects, and `H` pans. `Cmd`/`Ctrl` + `P` opens **Quick pick** to search tools, props, materials and actions.
 - Pick **Measure** (`D`) and drag across a gap or along a slope. The ruler shows the straight-line distance in trail units and bike lengths (tyre to tyre), the angle from horizontal, and the horizontal and vertical distances. Release to keep the measurement on screen. Drag again to replace it or switch tools to clear it. Measuring works on read-only trails and adds no undo step.
-- Pick **Rider view** (`K`) and drag the cross to where the rider will be. Choose Wide, Phone or Desktop and switch **Facing** to check whether a landing or an apple will be in view. Zoom out if the frame is larger than the canvas. The frame shows the settled camera at twice the screen's CSS pixel density, without motion or shake. It doesn't change the trail list thumbnail. Press `Escape` to return to Select.
 - The **inspector** on the right edits the selection. With nothing selected it shows the trail's settings, including the name, finish, fall position and weather.
 
 ## Terrain
@@ -53,6 +52,8 @@ Set the time of day by the hour, with Morning, Noon, Evening and Night help poin
 Playtest in place with `Cmd`/`Ctrl` + `Enter`; add `Shift` to start the bike where the mouse is, without moving the trail's start. The trail is validated as you edit: the **⋯** menu lists what it finds and shows a badge when there are errors or warnings. Click a message about a specific item to select it and see the issue in the inspector.
 
 When you return, **Last ride** shows the path halfway between the wheels, with dots for takeoffs and landings and an orange cross where the bike crashed. Brief hops under 0.2 seconds are left unmarked. Click **Last ride** to hide or show the path. It stays in place as you edit, so you can move a landing to meet it. The next ride replaces it and switching trails clears it. It isn't saved with the trail.
+
+Click **Follow ride** (`K`) beside **Last ride** and drag the time slider. The orange dot tracks the bike. The bright frame shows what fits on screen, looking ahead in the direction you faced as you rode. Switch between Wide, Phone and Desktop to compare the same moment. The preview uses the game's camera movement without screen shake. Press `Escape` to edit at that spot or `K` to resume following. This doesn't change the trail list thumbnail.
 
 ## Drafts and autosave
 

@@ -1,13 +1,16 @@
 // The in-editor playtest overlay.
 import { store } from "../local-store.js";
 import { PLAYTEST_ROUTE_GLOBAL, routeMarkers } from "../playtest-route.js";
+import { fallLine } from "../terrain.js";
 import { PLAYTEST_EXIT_MESSAGE, PLAYTEST_TRAIL_GLOBAL, PLAYTEST_TRAIL_KEY } from "../trails.js";
 import { offerUpdate } from "../update-prompt.js";
 import { $, canvas } from "./dom.js";
 import { cancelPendingShape, endPointer } from "./input.js";
+import { seekRide, startFollowing, stopEditingPreview } from "./preview.js";
 import { renderView } from "./render.js";
 import { editor } from "./state.js";
-import { validFor } from "./status.js";
+import { showStatus, validFor } from "./status.js";
+import { setTool } from "./tools.js";
 
 const playtestFrame = /** @type {HTMLIFrameElement} */ ($("playtest-frame"));
 
@@ -23,6 +26,7 @@ export function openPlaytest(spawn = null) {
     ? { ...editor.trail, start: { ...editor.trail.start, x: spawn.x, y: spawn.y } }
     : editor.trail;
   if (!validFor("playtesting", trail)) return;
+  if (editor.lastRide?.frames) setTool("select");
   window[PLAYTEST_TRAIL_GLOBAL] = JSON.stringify(trail);
   cancelPendingShape();
   endPointer();
@@ -37,15 +41,17 @@ export function openPlaytest(spawn = null) {
 
 export function closePlaytest() {
   if (!playtestOpen()) return;
-  const points = playtestFrame.contentWindow[PLAYTEST_ROUTE_GLOBAL];
-  if (points?.length) {
-    // Keep only editor-owned drawing data, not the discarded frame's objects.
+  const recorded = playtestFrame.contentWindow[PLAYTEST_ROUTE_GLOBAL];
+  if (recorded?.length) {
+    // Copy the samples so the editor doesn't keep the discarded frame alive.
+    const points = structuredClone(recorded);
     const path = new Path2D();
     for (const point of points) path.lineTo(point.x, point.y);
-    editor.lastRide = { path, markers: routeMarkers(points), visible: true };
-    $("last-ride").hidden = false;
-    $("last-ride").setAttribute("aria-pressed", "true");
-    renderView();
+    editor.lastRide = { path, points, markers: routeMarkers(points), fallY: fallLine(editor.trail), index: 0 };
+    $("ride-time").max = String(points.length - 1);
+    $("ride-time").value = "0";
+    $("ride-guides").hidden = false;
+    showRoute(true);
   }
   $("playtest").hidden = true;
   playtestFrame.src = "about:blank";
@@ -54,13 +60,38 @@ export function closePlaytest() {
   offerUpdate();
 }
 
+function showRoute(visible) {
+  editor.lastRide.visible = visible;
+  $("last-ride").setAttribute("aria-pressed", String(visible));
+  renderView();
+}
+
+export function toggleFollow() {
+  if (!editor.lastRide) {
+    showStatus("info", "Playtest the trail first, then press K to follow your ride.");
+    return;
+  }
+  if (editor.lastRide.frames) setTool("select");
+  else {
+    stopEditingPreview();
+    setTool("pan");
+    showRoute(true);
+    startFollowing();
+  }
+  canvas.focus({ preventScroll: true });
+}
+
 export function bindPlaytest() {
-  $("last-ride").addEventListener("click", () => {
-    const ride = editor.lastRide;
-    ride.visible = !ride.visible;
-    $("last-ride").setAttribute("aria-pressed", String(ride.visible));
+  $("follow-ride").addEventListener("click", toggleFollow);
+  $("ride-time").addEventListener("input", seekRide);
+  $("rider-screen").addEventListener("change", () => {
+    startFollowing();
     canvas.focus({ preventScroll: true });
-    renderView();
+  });
+  $("last-ride").addEventListener("click", () => {
+    if (editor.lastRide.frames) setTool("select");
+    showRoute(!editor.lastRide.visible);
+    canvas.focus({ preventScroll: true });
   });
   // Playtests used to hand the trail over in storage; a copy may be left there.
   try {

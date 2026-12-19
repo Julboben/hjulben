@@ -11,7 +11,7 @@
 // time, so two boots in one process would silently share a trail.
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
-import { recordRoute, routeMarkers } from '../js/playtest-route.js';
+import { recordRoute, routeFrames, routeMarkers } from '../js/playtest-route.js';
 
 const bootPath = join(import.meta.dirname, 'lib/editor-boot.mjs');
 
@@ -46,10 +46,10 @@ const reported = (report, label) => {
 // A small bump, a jump and a crash on the next jump.
 {
   const points = [];
-  const record = (step, grounded, status = 'running') => recordRoute(points, {
-    steps: step, elapsedSteps: step, started: true, status,
+  const record = (step, grounded, status = 'running', facing = 1) => recordRoute(points, {
+    steps: step, elapsedSteps: step, elapsed: step / 120, status, facing,
     rear: { x: step - 25, y: 100, grounded }, front: { x: step + 25, y: 80, grounded: false },
-  });
+  }, () => ({ x: 500, y: 100 }));
   record(1, true);
   record(2, false);
   record(5, true);
@@ -64,6 +64,12 @@ const reported = (report, label) => {
     markers.at(-1)?.x === 70 && markers.at(-1)?.y === 90);
   record(1, true);
   check('setting off again replaces the earlier route', points.length === 1 && !routeMarkers(points).length);
+  record(2, true, 'running', -1);
+  record(122, true, 'running', -1);
+  const frames = routeFrames(points, 640, 360, 1000);
+  check('a turn between samples moves the camera ahead of the rider with the game’s lag',
+    frames.length === 3 && frames[0].left === 308 && frames[2].left === 52 &&
+    frames[1].left < frames[0].left && frames[1].left > frames[2].left);
 }
 
 // Publishing while the author keeps editing or switches to another trail.
@@ -440,13 +446,7 @@ const reported = (report, label) => {
   check('Measure reads world distances and slope at double zoom on a read-only trail',
     report.ruler.includes('250 units · 3.4 bikes · 16.3°') && report.ruler.includes('240 across · 70 up'));
   check('measuring leaves the trail and undo history alone and Escape clears it', report.measured && report.cleared);
-  check('turning the rider shifts the wide frame ahead of the rider without changing its height',
-    report.right[2] === 640 && report.right[3] === 360 && report.right[0] - report.left[0] === 256 &&
-    report.right[1] === report.left[1]);
-  check('the phone frame is portrait and Escape leaves the thumbnail and history alone',
-    report.phone[2] === 390 && report.phone[3] === 844 && report.riderClosed);
-  check('the desktop frame uses the game’s pixel scaling rather than raw screen dimensions',
-    report.desktop[2] === 1024 && report.desktop[3] === 576);
+  check('before the first ride K explains how to start without changing tools', report.noRide);
   check('a tool shortcut leaves the Select tool on', report.toolRefused === true);
   check('things can still be selected', report.selectsAll === true);
   check('no drag, nudge, flip, rotate, delete or tool key changes it', report.unchanged === true);
