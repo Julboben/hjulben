@@ -7,7 +7,7 @@
 //
 // Like every prop they sit on the 2-unit art grid, have no outlines, and are
 // lit from the right: shaded on the left and underneath. What stays still is
-// cached as a sprite by drawing.js, and what turns or flutters as one sprite for
+// cached as a sprite by prop-sprites.js, and what turns or flutters as one sprite for
 // each of its FRAMES.
 //
 // Decoration only: nothing here touches the simulation, and all of it is still

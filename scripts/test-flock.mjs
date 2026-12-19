@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
-import { propSpan, propWallFit } from '../js/drawing.js';
+import { propSpan, propWallFit } from '../js/prop-placement.js';
 import {
   FLOCK, GEESE_COUNT, GEESE_HEIGHT, GEESE_SPAN, flockBird, flockFlight, flockSpread, flockTakeoff, geeseFlight, geeseFormation,
 } from '../js/flock-props.js';

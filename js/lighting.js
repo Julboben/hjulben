@@ -5,19 +5,10 @@
 // light, only reach the skin of the rock, and saturate in daylight, so by day
 // open ground looks just as it is drawn while caves stay dark.
 import { ART_PIXEL, createCanvas } from "./drawing-tools.js";
-import {
-  craneLightOn,
-  lanternFlicker,
-  mushroomPulse,
-  propPlacement,
-  propPoint,
-  propRotation,
-  glareStrength,
-  RAY_WARM,
-  sunLight,
-  sunRays,
-  timeOfDayPalette,
-} from "./drawing.js";
+import { craneLightOn, lanternFlicker, mushroomPulse } from "./drawing.js";
+import { propPlacement, propPoint } from "./prop-placement.js";
+import { propRotation } from "./prop-rules.js";
+import { glareStrength, RAY_WARM, sunLight, sunRays, timeOfDayPalette } from "./scene-palette.js";
 import { bikeLampPoints } from "./bike-art.js";
 import { NOON_LIGHT, bakeLightField, bakeSunShafts, daylightField, lightFieldAt, lightReach } from "./light-field.js";
 import { dayBlend, normalizeHour } from "./time-of-day.js";

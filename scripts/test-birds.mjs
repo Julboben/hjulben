@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { canFlip, normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
-import { canRotate } from '../js/drawing.js';
+import { canRotate } from '../js/prop-rules.js';
 import {
   BIRD_BOUNDS,
   PIGEON_STRUT,

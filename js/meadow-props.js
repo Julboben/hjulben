@@ -3,7 +3,7 @@
 // tuft of alpine flowers, edelweiss, blue gentian and globeflowers.
 //
 // Drawn on a 2-unit art grid in local coordinates and lit from the right. Every
-// stem stands on the ground under it, which propWallFit in drawing.js samples.
+// stem stands on the ground under it, which propWallFit in prop-placement.js samples.
 
 import { cellSheet } from "./cell-sheet.js";
 import { desertNoise } from "./desert-props.js";

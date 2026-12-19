@@ -1,5 +1,5 @@
 // The selection and trail panels on the right.
-import { TEXT_PROPS, canRotate } from "../drawing.js";
+import { TEXT_PROPS, canRotate } from "../prop-rules.js";
 import {
   cubicPoint,
   edgeCurve,

@@ -1,5 +1,5 @@
 // Terrain block geometry: boundaries, points, drawn shapes and cuts.
-import { canRotate } from "../drawing.js";
+import { canRotate } from "../prop-rules.js";
 import { canFlip, isBackWall, normalizeRotation } from "../trail-schema.js";
 import {
   cutBlock,

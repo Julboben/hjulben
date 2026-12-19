@@ -4,7 +4,9 @@
 import assert from 'node:assert/strict';
 import { normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
-import { canRotate, propSpan, propWallFit, riderGaze } from '../js/drawing.js';
+import { canRotate } from '../js/prop-rules.js';
+import { propSpan, propWallFit } from '../js/prop-placement.js';
+import { riderGaze } from '../js/drawing.js';
 import { canFlip } from '../js/trail-schema.js';
 import {
   CABLE_HALF, HUT_CHIMNEY, ICICLE_REACH, SNOW_PINE_REACH, SNOW_PUFF_TIME, chimneySmoke, icicleLengths,

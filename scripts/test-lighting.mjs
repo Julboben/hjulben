@@ -7,7 +7,7 @@ import { polygonBlock, rectangle, blockTrail } from './lib/terrain-fixtures.mjs'
 const { NOON_LIGHT, bakeLightField, bakeSunShafts, daylightField, lightFieldAt, lightFieldBlend, lightReach } = await import('../js/light-field.js');
 const { backWallShade } = await import('../js/terrain-render.js');
 const { adaptToGlare, createLighting, headlightBounce, sunVisible } = await import('../js/lighting.js');
-const { glareStrength, sunRays } = await import('../js/drawing.js');
+const { glareStrength, sunRays } = await import('../js/scene-palette.js');
 
 let failures = 0;
 const backWall = (left, top, right, bottom) => ({ ...rectangle(left, top, right, bottom, 'concrete', `back-${left}`), layer: 'back' });

@@ -10,7 +10,7 @@ import { drawFallOnRider, drawStream, drawWaterfall, drawWaterfallFoot, drawWate
 import { resolveWeather } from '../js/weather.js';
 import { terrainGeometry } from '../js/terrain.js';
 import { polygonBlock, rectangle } from './lib/terrain-fixtures.mjs';
-import { propSpan, propWallFit, waterPropAt } from '../js/drawing.js';
+import { propSpan, propWallFit, waterPropAt } from '../js/prop-placement.js';
 import { DRAGONFLY_RANGE, FISH_HALF, FISH_RANGE, FROG_LEAP, SURFACE_PROPS, WATER_PROPS, dragonflyAt, fishDart, fishSwim, frogLeap, risingBubbles } from '../js/water-props.js';
 
 const flatTrail = (overrides = {}) => ({

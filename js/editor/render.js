@@ -1,14 +1,7 @@
 // Drawing the trail, selection handles and live previews onto the canvas.
 import { NEON_SIGNS } from "../neon-props.js";
-import {
-  OVERHANGING_PROPS,
-  PAINTED_PROPS,
-  isPaintOnly,
-  propAlignmentSlope,
-  propGroundOffset,
-  propRotation,
-  propWallFit,
-} from "../drawing.js";
+import { OVERHANGING_PROPS, PAINTED_PROPS, isPaintOnly, propRotation } from "../prop-rules.js";
+import { propAlignmentSlope, propGroundOffset, propWallFit } from "../prop-placement.js";
 import { RADIUS, WHEELBASE } from "../config.js";
 import { FINISH_FLOWER_RADIUS } from "../finish.js";
 import { NISSE_GROUND_LIFT, drawNisse } from "../nisse.js";

@@ -4,7 +4,7 @@
 // wings, a stencil of a rider on the back wheel, and a tag for Coda the corgi.
 //
 // Each is painted onto the rock and cut off where the rock ends (see
-// PAINTED_PROPS in drawing.js), so it is spray paint in flat colours, with
+// PAINTED_PROPS in prop-rules.js), so it is spray paint in flat colours, with
 // drips, rather than lit like a prop. It sits on the 2-unit art grid.
 
 import { cellSheet } from "./cell-sheet.js";

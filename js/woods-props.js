@@ -3,7 +3,7 @@
 // log, a stack of logs and a red deer stag.
 //
 // Like every prop they sit on the 2-unit art grid, have no outlines, and are
-// lit from the right: shaded on the left and underneath. drawing.js caches the
+// lit from the right: shaded on the left and underneath. prop-sprites.js caches the
 // birch's crown, the logs, each fern frond and the deer's poses as sprites; the
 // birch's lower trunk, the toadstools and a standing deer's legs are drawn live
 // so they follow the ground.

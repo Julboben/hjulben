@@ -5,7 +5,8 @@
 import assert from 'node:assert/strict';
 import { normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
-import { CEILING_PROPS, canRotate, propSpan, propWallFit } from '../js/drawing.js';
+import { CEILING_PROPS, canRotate } from '../js/prop-rules.js';
+import { propSpan, propWallFit } from '../js/prop-placement.js';
 import { canFlip } from '../js/trail-schema.js';
 import {
   BAR_XS, BARS, CHATTER, JOLT, PORTCULLIS, TORCH_TONGUES, barLayout, hangingSwing, portcullisDrop, skeletonJaw,

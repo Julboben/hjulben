@@ -7,7 +7,8 @@ import { canFlip, normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { polygonBlock, rectangle } from './lib/terrain-fixtures.mjs';
 import { terrainCollisionsAt } from '../js/terrain.js';
 import { RADIUS } from '../js/config.js';
-import { canRotate, crabPropAt, propSpan, propWallFit } from '../js/drawing.js';
+import { canRotate } from '../js/prop-rules.js';
+import { crabPropAt, propSpan, propWallFit } from '../js/prop-placement.js';
 import {
   BALL_RADIUS,
   BUNTING,
