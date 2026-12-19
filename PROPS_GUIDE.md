@@ -168,10 +168,11 @@ For each new prop type, follow the desert commit (`9dd7708`) and the mountain pr
   - `FACING_PROPS`, if it faces a way
   - `propSpan` for props that move or hang
   - `drawPropGlow` for lights
-- `render.js`
+- `prop-index.js`
   - `PROP_RISE`, `PROP_REACH` and `PROP_HANG` for culling
   - `SCENERY_SHADOWS`
   - `PROP_GLOWS` for the glow's reach, light position and whether it needs darkness
+- `render.js`
   - any new frame-wide `propScene` fields
 - `scenery.js`
   - reactions, interactions and per-prop scene fields
