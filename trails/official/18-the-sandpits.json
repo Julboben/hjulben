@@ -863,7 +863,7 @@
     },
     {
       "id": "arch",
-      "material": "dirt",
+      "material": "redrock",
       "layer": "back",
       "group": "Arch",
       "outer": {
@@ -871,8 +871,8 @@
         "nodes": [
           {
             "id": "arch-0",
-            "x": 4135,
-            "y": 600,
+            "x": 4010,
+            "y": 620,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -880,83 +880,236 @@
           },
           {
             "id": "arch-1",
-            "x": 4160,
-            "y": 330,
+            "x": 4020,
+            "y": 470,
             "mode": "smooth",
             "in": [
-              4120,
-              490
+              4016,
+              513
             ],
             "out": [
-              4200,
-              170
+              4024,
+              427
             ],
             "edge": "curve"
           },
           {
             "id": "arch-2",
-            "x": 4220,
-            "y": 235,
+            "x": 4036,
+            "y": 360,
             "mode": "smooth",
             "in": [
-              4180,
-              259
+              4031,
+              390
             ],
             "out": [
-              4270,
-              205
+              4041,
+              330
             ],
             "edge": "curve"
           },
           {
             "id": "arch-3",
-            "x": 4330,
-            "y": 212,
+            "x": 4052,
+            "y": 290,
             "mode": "smooth",
             "in": [
-              4275,
-              212
+              4047,
+              308
             ],
             "out": [
-              4385,
-              212
+              4057,
+              272
             ],
             "edge": "curve"
           },
           {
             "id": "arch-4",
-            "x": 4445,
-            "y": 240,
-            "mode": "smooth",
-            "in": [
-              4395,
-              210
-            ],
-            "out": [
-              4485,
-              264
-            ],
-            "edge": "curve"
+            "x": 4064,
+            "y": 250,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
           },
           {
             "id": "arch-5",
-            "x": 4500,
-            "y": 340,
+            "x": 4058,
+            "y": 240,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "arch-6",
+            "x": 4080,
+            "y": 222,
             "mode": "smooth",
             "in": [
-              4460,
-              180
+              4068,
+              227
             ],
             "out": [
-              4540,
-              500
+              4092,
+              217
             ],
             "edge": "curve"
           },
           {
-            "id": "arch-6",
+            "id": "arch-7",
+            "x": 4130,
+            "y": 212,
+            "mode": "smooth",
+            "in": [
+              4113,
+              213
+            ],
+            "out": [
+              4147,
+              211
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "arch-8",
+            "x": 4180,
+            "y": 218,
+            "mode": "smooth",
+            "in": [
+              4158,
+              218
+            ],
+            "out": [
+              4202,
+              218
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "arch-9",
+            "x": 4260,
+            "y": 214,
+            "mode": "smooth",
+            "in": [
+              4230,
+              215
+            ],
+            "out": [
+              4290,
+              213
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "arch-10",
+            "x": 4360,
+            "y": 212,
+            "mode": "smooth",
+            "in": [
+              4328,
+              211
+            ],
+            "out": [
+              4392,
+              213
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "arch-11",
+            "x": 4450,
+            "y": 220,
+            "mode": "smooth",
+            "in": [
+              4423,
+              215
+            ],
+            "out": [
+              4477,
+              225
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "arch-12",
             "x": 4520,
-            "y": 600,
+            "y": 240,
+            "mode": "smooth",
+            "in": [
+              4500,
+              232
+            ],
+            "out": [
+              4540,
+              248
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "arch-13",
+            "x": 4572,
+            "y": 270,
+            "mode": "smooth",
+            "in": [
+              4558,
+              258
+            ],
+            "out": [
+              4586,
+              282
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "arch-14",
+            "x": 4604,
+            "y": 312,
+            "mode": "smooth",
+            "in": [
+              4597,
+              294
+            ],
+            "out": [
+              4611,
+              330
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "arch-15",
+            "x": 4616,
+            "y": 380,
+            "mode": "smooth",
+            "in": [
+              4613,
+              354
+            ],
+            "out": [
+              4619,
+              406
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "arch-16",
+            "x": 4622,
+            "y": 470,
+            "mode": "smooth",
+            "in": [
+              4618,
+              430
+            ],
+            "out": [
+              4626,
+              510
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "arch-17",
+            "x": 4640,
+            "y": 620,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -969,63 +1122,153 @@
           "id": "arch-opening-boundary",
           "nodes": [
             {
-              "id": "arch-opening-4",
-              "x": 4425,
-              "y": 570,
+              "id": "arch-opening-0",
+              "x": 4562,
+              "y": 600,
               "mode": "corner",
               "in": null,
               "out": null,
               "edge": "straight"
             },
             {
-              "id": "arch-opening-3",
-              "x": 4415,
-              "y": 390,
+              "id": "arch-opening-1",
+              "x": 4558,
+              "y": 420,
               "mode": "smooth",
               "in": [
-                4445,
-                480
+                4561,
+                462
               ],
               "out": [
-                4375,
-                270
+                4555,
+                378
               ],
               "edge": "curve"
             },
             {
               "id": "arch-opening-2",
-              "x": 4325,
-              "y": 300,
+              "x": 4544,
+              "y": 346,
               "mode": "smooth",
               "in": [
-                4375,
-                300
+                4552,
+                367
               ],
               "out": [
-                4275,
-                300
+                4536,
+                325
               ],
               "edge": "curve"
             },
             {
-              "id": "arch-opening-1",
-              "x": 4240,
-              "y": 390,
+              "id": "arch-opening-3",
+              "x": 4510,
+              "y": 292,
               "mode": "smooth",
               "in": [
-                4280,
+                4526,
+                306
+              ],
+              "out": [
+                4494,
+                278
+              ],
+              "edge": "curve"
+            },
+            {
+              "id": "arch-opening-4",
+              "x": 4450,
+              "y": 262,
+              "mode": "smooth",
+              "in": [
+                4475,
+                269
+              ],
+              "out": [
+                4425,
+                255
+              ],
+              "edge": "curve"
+            },
+            {
+              "id": "arch-opening-5",
+              "x": 4360,
+              "y": 250,
+              "mode": "smooth",
+              "in": [
+                4388,
+                251
+              ],
+              "out": [
+                4332,
+                249
+              ],
+              "edge": "curve"
+            },
+            {
+              "id": "arch-opening-6",
+              "x": 4280,
+              "y": 256,
+              "mode": "smooth",
+              "in": [
+                4302,
+                251
+              ],
+              "out": [
+                4258,
+                261
+              ],
+              "edge": "curve"
+            },
+            {
+              "id": "arch-opening-7",
+              "x": 4228,
+              "y": 282,
+              "mode": "smooth",
+              "in": [
+                4241,
                 270
               ],
               "out": [
-                4210,
-                480
+                4215,
+                294
               ],
               "edge": "curve"
             },
             {
-              "id": "arch-opening-0",
-              "x": 4230,
-              "y": 570,
+              "id": "arch-opening-8",
+              "x": 4204,
+              "y": 330,
+              "mode": "smooth",
+              "in": [
+                4210,
+                305
+              ],
+              "out": [
+                4198,
+                355
+              ],
+              "edge": "curve"
+            },
+            {
+              "id": "arch-opening-9",
+              "x": 4194,
+              "y": 430,
+              "mode": "smooth",
+              "in": [
+                4194,
+                385
+              ],
+              "out": [
+                4194,
+                475
+              ],
+              "edge": "curve"
+            },
+            {
+              "id": "arch-opening-10",
+              "x": 4205,
+              "y": 600,
               "mode": "corner",
               "in": null,
               "out": null,
@@ -1272,7 +1515,7 @@
       "layer": "back"
     },
     {
-      "x": 4500,
+      "x": 4700,
       "y": null,
       "type": "cactus",
       "layer": "back"
@@ -1341,6 +1584,18 @@
       "x": 6200,
       "y": null,
       "type": "cactus-small",
+      "layer": "back"
+    },
+    {
+      "x": 4540,
+      "y": null,
+      "type": "boulder",
+      "layer": "back"
+    },
+    {
+      "x": 4090,
+      "y": null,
+      "type": "pebbles",
       "layer": "back"
     }
   ],
