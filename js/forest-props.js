@@ -3,7 +3,7 @@
 // outlines, and are lit from the right: shaded on the left and underneath.
 // A squirrel sits on the ground until the rider comes close, then runs along
 // the ground to the nearest tree it can reach, up the trunk and into the crown,
-// where it hides (see drawing.js for how it finds its tree and path). With no
+// where it hides (see prop-placement.js for how it finds its tree and path). With no
 // tree in reach it dashes off and is gone. A tent glows from the lantern inside
 // it after dark, a fireplace burns in its ring of stones, and a tuft of grass
 // or a clump of flowers sways downwind and bends flat as the rider brushes

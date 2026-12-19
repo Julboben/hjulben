@@ -33,7 +33,7 @@ import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, statProgressText } from '../achieveme
 import { titleHoliday } from '../holidays.js';
 import {
   $, session, reducedMotion, reducedMotionQuery, DEFAULT_PREFERENCES, sanitizePreferences,
-  leaderboardTrails, trailKey, nisseKey, trailMarker, timeText, runTimeText, pointsText, trailPoints, bonusUnlock, isRankedSource, lookOwner, riderLook, wornLook, lookItemHint, progressOf, unlockedOf,
+  leaderboardTrails, trailKey, nisseKey, trailMarker, activeTrailIndex, timeText, runTimeText, pointsText, trailPoints, bonusUnlock, isRankedSource, lookOwner, riderLook, wornLook, lookItemHint, progressOf, unlockedOf,
   lookItemProgress, unseenGear, markGearSeen, unseenTrails, markTrailsSeen, medalsLastSeen, garageRoom, ghostMode
 } from '../state.js';
 
@@ -256,7 +256,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
    */
   function rideBehind() {
     if (!session.gameLoopStarted) return false;
-    if (session.trailSource === 'official' && !session.saveGame) return false;
+    if (session.activeTrail.source === 'official' && !session.saveGame) return false;
     return (session.saveGame?.createdAt ?? null) === session.rideSaveId;
   }
 
@@ -2718,11 +2718,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
 
   function currentLeaderboardTrail() {
-    if (session.trailSource === 'bonus' && session.bonusTrailIndex >= 0) return officialTrailEntries.length + session.bonusTrailIndex;
-    if (session.trailSource === 'custom' && session.customTrailIndex >= 0) {
-      return officialTrailEntries.length + bonusTrailEntries.length + session.customTrailIndex;
-    }
-    return session.gameLoopStarted ? session.trailIndex : session.unlockedTrail;
+    return session.gameLoopStarted ? activeTrailIndex() : session.unlockedTrail;
   }
 
   function showSaveCreator(slotIndex) {

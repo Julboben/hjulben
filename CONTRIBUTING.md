@@ -35,6 +35,10 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 ├── js/
 │   ├── main.js         # Entry point and service worker registration
 │   ├── game.js         # State machine, fixed-step loop, and event handling
+│   ├── game-display.js # Fullscreen, orientation and wake locks
+│   ├── ride-playback.js # Replays, ghost races and challenge links
+│   ├── ride-recovery.js # Retry transitions and going back mid-ride
+│   ├── ride-rewards.js # Achievements, gear, bonus unlocks and nisse finds
 │   ├── ride.js         # DOM-free ride simulation: rider probes, spikes, apples, goal, crash
 │   ├── rewind.js       # Keeps a run to rewind on restart, and its speed
 │   ├── ragdoll.js      # Jointed post-crash rider ragdoll
@@ -70,7 +74,12 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── music.js        # Procedural chiptune music, a mood per world and a tune per trail
 │   ├── config.js       # Shared constants and math helpers
 │   ├── drawing-tools.js # Canvas primitives, pixel lettering and colour helpers
-│   ├── drawing.js      # Reusable game art, scenery and prop placement
+│   ├── drawing.js      # Reusable game art and scenery drawing
+│   ├── scene-palette.js # Sky, backdrop, fog and sunlight
+│   ├── prop-rules.js   # Prop categories, rotation and sign layout
+│   ├── prop-placement.js # Terrain fitting, movement paths and spans
+│   ├── prop-sprites.js # Sprite definitions and caches
+│   ├── painted-props.js # Paint clipped to terrain and back walls
 │   ├── bike-art.js     # Bikes, riders and loose parts during crashes
 │   ├── rider-head.js   # Faces, hair, helmets and headwear
 │   ├── rider-outfits.js # Outfit styles shared by riding and crashed riders

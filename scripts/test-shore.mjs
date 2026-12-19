@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { canFlip, normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
-import { propWallFit } from '../js/drawing.js';
+import { propWallFit } from '../js/prop-placement.js';
 import {
   BATHING_HUTS,
   BATHING_HUT_BOUNDS,

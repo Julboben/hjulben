@@ -7,7 +7,7 @@
 // Like every prop they sit on the 2-unit art grid, have no outlines, and are
 // lit from the right: shaded on the left and underneath. The rock they are made
 // of is whatever they stand on or hang from, so those take its `colors` (`dark`, `base` and
-// `light`, see rockColors in drawing.js), where each is cached as a sprite. The
+// `light`, see rockColors in prop-placement.js), where each is cached as a sprite. The
 // winch's bucket, the lamp and the glints on the gold are drawn live.
 //
 // Decoration only: nothing here touches the simulation, and all of it is still

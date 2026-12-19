@@ -1,7 +1,7 @@
 // @ts-check
 // Desert props. Like every prop they sit on the 2-unit art grid, have no
 // outlines, and are lit from the right: shaded on the left and underneath.
-// Static parts are drawn once into sprites by drawing.js; the parts that move
+// Static parts are drawn once into sprites by prop-sprites.js; the parts that move
 // or follow the ground are drawn live from the functions exported here. The
 // motion is decoration only and never touches the simulation, and with reduced
 // motion (time 0) everything stands still.
@@ -953,7 +953,7 @@ export function palmFrondBounds(palm, index, sway) {
   return [Math.min(...xs) - 2, Math.min(...ys) - 2, Math.max(...xs) + 4, Math.max(...ys) + 4];
 }
 
-/** Frond `index` of `palm` (an entry in PALMS) pushed `sway` at its tip, in its layer's greens. drawing.js caches it. */
+/** Frond `index` of `palm` (an entry in PALMS) pushed `sway` at its tip, in its layer's greens. prop-sprites.js caches it. */
 export function drawPalmFrond({ pixelPath }, palm, index, sway) {
   const colors = PALM_GREEN[palm.fronds[index].layer];
   const { rib, leaflets } = palmFrond(palm, index, sway);

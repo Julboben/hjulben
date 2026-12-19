@@ -1,1025 +1,614 @@
+import { terrainGeometry, terrainSurfacesAt } from "./terrain.js";
 import {
   ART_PIXEL,
   createCanvas,
   createDrawingTools,
+  quantizeToPalette,
   mixHex,
   parseColor,
-  pixelTextWidth,
   prepareLayer,
-  quantizeToPalette,
 } from "./drawing-tools.js";
+import { resolveWeather, windSign } from "./weather.js";
 import {
-  PLANT_SPRITES,
-  TREE_CANOPY_BOTTOM,
-  PINE_CANOPY_BOTTOM,
-  TREE_LEAF_CROWN,
-  SAPLING_CANOPY_BOTTOM,
-  SMALL_PINE_CANOPY_BOTTOM,
-  SMALL_CACTUS_BOTTOM,
-  CACTUS_BODY_BOTTOM,
-  cactusStemColor,
-} from "./plant-props.js";
-import { createBikeArt } from "./bike-art.js";
-import { backdropLayers } from "./backdrop-layers.js";
+  BIRCH_BOUNDS,
+  TOADSTOOLS_BOUNDS,
+  DEER_BOUNDS,
+  FALLEN_LOG_BOUNDS,
+  LOG_PILE_BOUNDS,
+  drawBirchFoot,
+  fernSize,
+  FERN_FRONDS,
+  frondLean,
+  FERN_STIFFNESS,
+  drawToadstools,
+  toadstoolKind,
+} from "./woods-props.js";
 import {
-  backWallGeometry,
-  terrainAt,
-  terrainCollisionsAt,
-  terrainGeometry,
-  terrainRaycastAt,
-  terrainSurfacesAt,
-} from "./terrain.js";
-import { terrainSolidAt } from "./terrain-runtime.js";
-import { terrainMaterials } from "./materials.js";
-import { FINISH_FLOWER_LIFT } from "./finish.js";
-import { canFlip } from "./trail-schema.js";
-import { APPLE_SPRITE } from "./apple.js";
-import { SPIKE_CORE, SPIKE_TIP, spikePoints } from "./spike.js";
-import { TAU } from "./config.js";
-import { WATER_COLORS, surfaceGlint, waterBodies } from "./water.js";
+  CYPRESSES,
+  cypressBounds,
+  HANGING_FLOWERS,
+  HANGING_FLOWERS_BOUNDS,
+  PILLAR_SIDES,
+  PILLAR,
+  ROSETTE_BOUNDS,
+  WALL_TORCH,
+  WALL_TORCH_BOUNDS,
+  drawCypressFoot,
+  FLOWERS_HANG,
+  FLOWERS_SWAY_MAX,
+} from "./garden-props.js";
 import {
-  WATER_PROPS,
-  SURFACE_PROPS,
-  SURFACE_REACH,
-  FISH_RANGE,
-  FISH_CLEARANCE,
-  FISH_HALF,
-  REED_MAX,
-  SEAWEED_MAX,
-  waterPropBody,
-  waterPropNoise,
-  fishSwimY,
-  fishSwim,
-  fishDart,
-  seaweedHeight,
-  reedHeight,
-  drawLily,
-  drawReeds,
-  drawSeaweed,
-  drawFish,
-  drawDuckFloating,
-  drawDuckFlying,
-  FISH_DART,
-  DRAGONFLY_RANGE,
-  drawBoat,
-  drawBubbles,
-  drawDragonfly,
-  drawFrog,
-  drawFrogPad,
-  dragonflyAt,
-  frogLeap,
-  risingBubbles,
-} from "./water-props.js";
+  PALM_BOUNDS,
+  TUMBLEWEED_RUN,
+  TUMBLEWEED_RADIUS,
+  ROTOR,
+  HAZE_HALF,
+  HAZE_RISE,
+  VULTURE_ORBIT,
+  VULTURE_HEIGHT,
+  WRECK_SINK,
+  hazeShift,
+  hazeStreaks,
+  HAZE,
+  PALMS,
+  drawPalmFoot,
+  palmFrondSway,
+  drawCoconuts,
+  coconutFall,
+  drawCoconut,
+  tumbleweedRoll,
+  drawTumbleweed,
+  TOWER_PLATFORM,
+  TOWER_LEGS,
+  TOWER_LADDER,
+  WINDMILL_FEET,
+  WINDMILL_BODY_BOTTOM,
+  drawWindmillRotor,
+  windmillAngle,
+  drawVultureStanding,
+  drawVultureLanding,
+  drawVultureSoaring,
+  vultureOrbit,
+  drawVultureBanking,
+} from "./desert-props.js";
 import {
-  BAT_ROOSTS,
-  BEAM_HALF,
-  CART_WHEELS,
-  LANTERN_CENTRE,
-  LANTERN_LIGHT,
-  LANTERN_TOP,
-  RAIL_TOP,
-  TOOL_BOUNDS,
-  drawBatFlying,
-  drawBatHanging,
-  drawBeams,
-  drawDrip,
-  drawHangingRoots,
-  drawLantern,
-  lanternSway,
-  drawLanternGlass,
-  drawMinecart,
-  drawMushroomSpots,
-  drawMushrooms,
-  drawRails,
-  drawStalactites,
-  drawTool,
-  mushroomCaps,
-  drawGlowWormLights,
-  drawGlowWormSilk,
-  GLOW_WORM_XS,
-  WORM_SILK,
-  WATER,
-} from "./cave-props.js";
+  AMBER_EXTENTS,
+  GOLD_REACH,
+  shaftSpan,
+  SHAFT_REACH,
+  AMBER_SHARD_BOUNDS,
+  amberKind,
+  amberShardXs,
+  drawGoldGlints,
+  drawLightShaft,
+} from "./cave-light-props.js";
 import {
-  STEEL,
+  TYRE,
+  TYRE_SINK,
+  drawFarmRects,
+  SCARECROW_STRAW,
+  strawSway,
+  SCARECROW_OX,
+  SCARECROW_OY,
+  SCARECROW_BODY_BOTTOM,
+  FARM_WOOD,
+  SCARECROW_EYES,
+  SCARECROW_FACES,
+  BEES,
+} from "./farm-props.js";
+import {
   LAMP_HEAD,
-  LAMP_BODY_BOTTOM,
-  LAMP_LIGHT,
-  CRANE_BODY_BOTTOM,
-  CRANE_FOOTING,
   CRANE_LIGHTS,
   GRAFFITI_BOUNDS,
-  drawCone,
-  drawBarrier,
-  drawDumpster,
-  drawLamp,
-  drawLampGlass,
-  drawBirdPerched,
-  drawBirdFlying,
-  drawCrane,
+  LAMP_BODY_BOTTOM,
+  STEEL,
+  CRANE_FOOTING,
+  CRANE_BODY_BOTTOM,
   drawCraneLoad,
   loadSway,
-  drawGraffiti,
-  CHRISTIANIA_WHEELS,
-  BENCH_ENDS,
-  drawBench,
-  drawChristianiaBike,
+  drawBirdFlying,
+  drawBirdPerched,
+  LAMP_LIGHT,
+  drawLampGlass,
 } from "./city-props.js";
+import { TRESTLE_BAY, SCAFFOLDS, scaffoldTop, drawScaffoldBucket } from "./scaffold-props.js";
 import {
-  SCAFFOLDS,
-  SCAFFOLD_REACH,
-  TRESTLE_BAY,
-  TRESTLE_REACH,
-  scaffoldLifts,
-  scaffoldTop,
-  drawScaffolding,
-  drawScaffoldingTimber,
-  drawScaffoldBucket,
-  drawTrestle,
-} from "./scaffold-props.js";
+  FLOCK_HALF,
+  GEESE_HEIGHT,
+  GEESE_SPAN,
+  FLOCK,
+  flockBird,
+  geeseFlight,
+  geeseFormation,
+  drawGoose,
+} from "./flock-props.js";
+import { CORGI_BOUNDS, corgiGround, corgiStart, corgiPose, corgiPhase, drawCorgi } from "./corgi-props.js";
 import {
-  SQUIRREL_RANGE,
-  SQUIRREL_STEP,
-  SQUIRREL_STEP_UP,
-  SQUIRREL_LENGTH,
-  squirrelDash,
-  drawSquirrelSitting,
-  drawSquirrelRunning,
-  FIRE,
-  TENT,
-  TENT_DOOR_CENTRE,
-  drawTentFlaps,
-  drawFireplace,
-  drawFlowers,
-  drawGrass,
-  drawTent,
-  drawTentDoorGlow,
-  drawTentRopes,
-  FIRE_TONGUES,
-  FLOWER_STIFFNESS,
-  grassLean,
-  tentFlapSway,
+  GOAT_BOUNDS,
+  SNOW_ROCK_BOUNDS,
+  SNOW_CRAG_BOUNDS,
+  SNOWDRIFTS,
+  BENT_TREE_BOUNDS,
+  PISTE_POLE_BOUNDS,
+  drawSnowdrift,
+  snowdriftCrest,
+  spindrift,
+  drawBentTreeFoot,
+  drawPistePole,
+} from "./alpine-props.js";
+import { RABBIT_BOUNDS, rabbitFlee, rabbitIdle, rabbitPhase, drawRabbit } from "./rabbit-props.js";
+import { GRAFFITI_PIECES } from "./graffiti-props.js";
+import {
+  chimneyBounds,
+  ROOF_FAN_BOUNDS,
+  AIR_CONDITIONER_BOUNDS,
+  VENT_PIPES_BOUNDS,
+  AERIAL_BOUNDS,
+  DISH_BOUNDS,
+  CAFE_BOUNDS,
+  TRAFFIC_BOUNDS,
+  BUS_STOP_BOUNDS,
+  CHIMNEYS,
+  CHIMNEY_DEPTH,
+  parasolFrame,
+  drawChimneyLead,
+  roofFanFrame,
+  airConditionerFrame,
+  drawAerialFoot,
+  drawTrafficFoot,
+  drawTrafficLamps,
+  trafficLit,
+  drawPoster,
+} from "./street-props.js";
+import { CAT_BOUNDS, catFlee, catIdle, catPhase, drawCat } from "./cat-props.js";
+import { BIRD_BOUNDS, wingbeat, pigeonIdle, birdPhase } from "./bird-props.js";
+import {
+  FARM_BOUNDS,
+  FARM_ANIMALS,
+  farmPhase,
+  sheepFlee,
+  farmPose,
+  isLevel,
+  tailSwings,
+  lambSkip,
+  farmStance,
+  drawFarmLegs,
+} from "./farm-animal-props.js";
+import {
+  AGAVE_BOUNDS,
+  SCRUBS,
+  SCRUB_BOUNDS,
+  DEAD_TREE_BOUNDS,
+  PRICKLY_PEAR_BOUNDS,
+  LIZARD_BOUNDS,
+  ROOT_DEPTH,
+  lizardFlee,
+  lizardPose,
+  lizardPhase,
+} from "./dry-props.js";
+import { BULRUSH_BOUNDS, LYME_GRASS_BOUNDS, BULRUSHES, drawLymeGrass, drawBulrushes } from "./shore-plants.js";
+import {
+  MOORING_BOUNDS,
+  FISHING_BOUNDS,
+  ROD_FLOAT_X,
+  UPTURNED_BOAT_BOUNDS,
+  MOORING_DEPTH,
+  ROD_REACH,
+  FISHING_PARTS,
+  drawFishingLine,
+  ROD_TIP,
+  floatDip,
+} from "./lake-props.js";
+import {
+  SURFACE_REACH,
+  DRAGONFLY_RANGE,
+  FISH_RANGE,
+  SEAWEED_MAX,
+  REED_MAX,
+  SURFACE_PROPS,
+  drawLily,
+  drawFrogPad,
+  frogLeap,
+  drawFrog,
+  waterPropNoise,
+  drawBoat,
+  dragonflyAt,
+  drawDragonfly,
+  drawDuckFlying,
+  drawDuckFloating,
+  fishDart,
+  FISH_DART,
+  drawFish,
+  fishSwim,
+  drawBubbles,
+  risingBubbles,
+  reedHeight,
+  seaweedHeight,
+  drawReeds,
+  drawSeaweed,
+  WATER_PROPS,
+} from "./water-props.js";
+import {
+  LOBSTER_POTS_BOUNDS,
+  BATHING_HUTS,
+  BATHING_HUT_BOUNDS,
+  PARASOLS,
+  PARASOL_BOUNDS,
+  BUOYS,
+  BUOY_BOUNDS,
+  BATHING_HUT_DEPTH,
+  buoyTilt,
+  PARASOL_FOOT,
+  drawTowel,
+  buoyLit,
+  drawBuoyLamp,
+} from "./beach-props.js";
+import {
   IVY,
+  TENT,
+  FIRE,
+  tentFlapSway,
+  treeSway,
   TREE_SWAY_MAX,
   fallingLeaves,
-  treeSway,
-  drawIvy,
+  grassLean,
+  drawFlowers,
+  FLOWER_STIFFNESS,
+  squirrelDash,
+  SQUIRREL_RANGE,
+  drawSquirrelRunning,
+  drawSquirrelSitting,
+  drawTentRopes,
+  drawTentFlaps,
+  drawGrass,
   drawMoss,
   mossCushions,
   ivyLayout,
+  drawIvy,
   ivyRustle,
+  FIRE_TONGUES,
+  TENT_DOOR_CENTRE,
+  drawTentDoorGlow,
 } from "./forest-props.js";
 import {
-  HAZE,
-  HAZE_HALF,
-  HAZE_RISE,
-  PALMS,
-  PALM_BOUNDS,
-  ROTOR,
-  TOWER_BODY_BOTTOM,
-  TOWER_LADDER,
-  TOWER_LEGS,
-  TOWER_PLATFORM,
-  TUMBLEWEED_RADIUS,
-  TUMBLEWEED_RUN,
-  TUMBLEWEED_STEP,
-  TUMBLEWEED_STEP_UP,
-  VULTURE_HEIGHT,
-  VULTURE_ORBIT,
-  WINDMILL_BODY_BOTTOM,
-  WINDMILL_FEET,
-  WRECK_SINK,
-  coconutFall,
-  drawCarWreck,
-  drawCoconut,
-  drawCoconuts,
-  drawCowSkull,
-  drawPalmFoot,
-  drawPalmFrond,
-  drawPalmTrunk,
-  drawTumbleweed,
-  drawVultureBanking,
-  drawVultureLanding,
-  drawVultureSoaring,
-  drawVultureStanding,
-  drawWaterTower,
-  drawWindmillRotor,
-  drawWindmillTower,
-  hazeShift,
-  hazeStreaks,
-  palmFrondBounds,
-  palmFrondSway,
-  tumbleweedRoll,
-  vultureOrbit,
-  windmillAngle,
-} from "./desert-props.js";
-import { FLOCK, FLOCK_HALF, GEESE_HEIGHT, GEESE_SPAN, drawGoose, flockBird, geeseFlight, geeseFormation } from "./flock-props.js";
+  CEILING_REACH,
+  ROOF_STEP,
+  RAIL_REACH,
+  BEAM_REACH,
+  propSpan,
+  washingExtent,
+  VINE_MAX,
+  duckFlight,
+  BED_HALF,
+  propDrawAngle,
+  birdFlight,
+  rockColors,
+  BEAM_HEIGHT,
+  BEAM_PACKING,
+  propAlignmentSlope,
+} from "./prop-placement.js";
+import {
+  BEAM_HALF,
+  TOOL_BOUNDS,
+  WORM_SILK,
+  BAT_ROOSTS,
+  drawBatHanging,
+  drawBatFlying,
+  LANTERN_TOP,
+  drawLantern,
+  drawHangingRoots,
+  drawStalactites,
+  drawGlowWormSilk,
+  GLOW_WORM_XS,
+  drawDrip,
+  drawMushrooms,
+  drawRails,
+  CART_WHEELS,
+  RAIL_TOP,
+  drawBeams,
+  LANTERN_LIGHT,
+  LANTERN_CENTRE,
+  lanternSway,
+  drawLanternGlass,
+  mushroomCaps,
+  WATER,
+  drawMushroomSpots,
+  drawGlowWormLights,
+} from "./cave-props.js";
+import {
+  SHELLS_BOUNDS,
+  DRIFTWOOD_BOUNDS,
+  CRAB_RANGE,
+  CRAB_HEIGHT,
+  BUNTING,
+  SHIPWRECK_BOUNDS,
+  PAIL_BOUNDS,
+  PENNANT,
+  DECOR_BOUNDS,
+  BALL_RADIUS,
+  crabFlee,
+  crabIdle,
+  crabPhase,
+  drawCrabDig,
+  drawCrab,
+  crabColors,
+  drawShells,
+  shellsLayout,
+  drawPail,
+  pailColors,
+  drawPennant,
+  pennantCloth,
+  drawShellDecor,
+  decorLayout,
+  drawBeachBall,
+  drawBunting,
+  buntingSwing,
+} from "./coast-props.js";
+import {
+  STALAGMITE_BOUNDS,
+  COLUMN_HALF,
+  COLUMN_REACH,
+  RUBBLE_BOUNDS,
+  VEIN_BOUNDS,
+  MINE_LAMP_BOUNDS,
+  MINE_LAMP_HEIGHT,
+  BARREL_BOUNDS,
+  BARRELS_BOUNDS,
+  WINCH_BOUNDS,
+  WINCH_REACH,
+  LONG_STALACTITE_REACH,
+  dripstoneKind,
+  longStalactiteXs,
+  longStalactiteLength,
+  LONG_STALACTITE_BOUNDS,
+  drawLongStalactite,
+  STALAGMITE_XS,
+  drawStalagmite,
+  drawRubble,
+  drawMineLamp,
+  WINCH_ROPE,
+  drawWinchRope,
+  drawGlint,
+  drawMineLampBulb,
+} from "./mine-props.js";
 import {
   CABLE_HALF,
-  CABLE_TOP,
-  HUT_BOUNDS,
-  HUT_CHIMNEY,
-  HUT_LIGHT,
-  HUT_WINDOW,
-  ICE,
-  ICICLE_REACH,
-  PYLON_BODY_BOTTOM,
-  PYLON_NUMBER,
   PYLON_TOP,
-  SMOKE,
-  SNOW,
-  SNOWMAN_EYE_HEIGHT,
-  chimneySmoke,
-  drawCable,
-  drawCairn,
-  drawCairnFoot,
-  drawChair,
-  drawHut,
-  drawHutFoundation,
-  drawHutWindowGlass,
-  drawIcicles,
-  drawPineDrift,
-  drawSmallPineDrift,
-  drawPylon,
-  drawPylonFooting,
-  drawSnowman,
-  drawSnowmanDrift,
-  drawSnowmanFace,
-  liftChair,
-  pineShake,
+  CABLE_TOP,
+  HUT_CHIMNEY,
   pineSnowFall,
   pineSnowPuffs,
+  SNOW,
+  SMOKE,
+  drawSmallPineDrift,
+  drawCairnFoot,
+  PYLON_NUMBER,
+  drawPylonFooting,
+  drawCable,
+  liftChair,
+  drawChair,
+  pineShake,
   pineSway,
+  drawPineDrift,
+  drawHutFoundation,
+  chimneySmoke,
+  drawSnowmanDrift,
+  drawSnowmanFace,
+  SNOWMAN_EYE_HEIGHT,
+  drawIcicles,
+  ICE,
+  HUT_LIGHT,
+  HUT_WINDOW,
+  drawHutWindowGlass,
 } from "./mountain-props.js";
 import {
-  BANNER_BOTTOM,
+  TAPE_STAKES,
   BANNER_TOP,
-  CAMERA_EYE,
-  CAMERA_TALLY,
-  CAMERA_TOWER_BODY_BOTTOM,
-  CAMERA_TOWER_LEGS,
+  PIT_BOARD,
+  HALFWAY_CLOTH,
   HALFWAY_BEACON,
   HALFWAY_BOARD,
-  HALFWAY_CLOTH,
-  HALFWAY_LIGHT,
-  HAY_BALES_BOUNDS,
-  PIT_BOARD,
-  PIT_BOARD_BOTTOM,
-  PERSON_EYES,
-  SPECTATORS,
-  TAPE_STAKES,
   TUTORIAL_BOUNDS,
-  TYRE_WALL_BOUNDS,
-  bannerLayout,
-  bannerRipple,
-  bannerRuns,
-  bannerStyle,
-  cameraTallyOn,
-  drawArrowSign,
-  drawBanner,
-  drawBannerCloth,
-  drawCameraCrew,
-  drawCameraRail,
-  drawCameraTower,
   drawCourseTape,
-  drawHalfwayFlag,
-  drawHayBales,
-  drawMarshal,
-  drawPerson,
-  drawPetrolCan,
-  drawPitBoard,
-  drawSignPost,
-  drawTutorialBrake,
-  drawTutorialFlip,
-  drawTutorialGas,
-  drawTutorialLean,
-  drawTutorialLeanForward,
-  drawTutorialLedge,
-  drawTutorialLight,
-  drawTutorialRestart,
-  drawTutorialRotate,
-  drawTyreWall,
-  drawWarningBang,
-  drawWarningSkull,
-  drawWarningTriangle,
-  halfwayFlash,
-  halfwayTextColor,
-  crashMood,
-  marshalFlag,
-  pitBoardText,
-  spectatorHop,
+  bannerStyle,
+  drawBanner,
+  bannerLayout,
+  bannerRuns,
+  bannerRipple,
+  BANNER_BOTTOM,
+  drawBannerCloth,
   spectatorMood,
+  SPECTATORS,
+  spectatorHop,
+  PERSON_EYES,
+  drawPerson,
+  PIT_BOARD_BOTTOM,
+  pitBoardText,
+  marshalFlag,
+  drawMarshal,
+  crashMood,
+  CAMERA_TOWER_LEGS,
+  CAMERA_TOWER_BODY_BOTTOM,
+  CAMERA_EYE,
+  drawCameraCrew,
+  cameraTallyOn,
+  drawCameraRail,
+  drawSignPost,
+  drawHalfwayFlag,
   splitText,
+  halfwayTextColor,
+  halfwayFlash,
+  HALFWAY_LIGHT,
+  CAMERA_TALLY,
 } from "./event-props.js";
 import {
-  CELL_BUNK,
-  CELL_EYES,
-  PRISONER_SKINS,
+  TALLY_BOUNDS,
   PRISON_FENCE_BOUNDS,
   SEARCHLIGHT,
-  SEARCHLIGHT_LIGHT,
-  TALLY_BOUNDS,
-  TUNNEL_DEPTH,
   WANTED,
-  WANTED_POST_TOP,
-  WATCHTOWER_BODY_BOTTOM,
-  WATCHTOWER_EYES,
-  WATCHTOWER_LEGS,
-  cellPrisoner,
-  drawBallAndChain,
-  drawCellBack,
-  drawCellBars,
-  drawPrisonFence,
-  drawPrisoner,
-  drawPrisonerBust,
-  drawPrisonerHands,
-  drawSearchlight,
-  drawTallyMarks,
-  drawTunnelLip,
-  drawTunnelMound,
-  drawWantedPoster,
-  drawWatchtower,
-  drawWatchtowerGuard,
   searchlightAim,
-  searchlightBeam,
+  WATCHTOWER_LEGS,
+  WATCHTOWER_BODY_BOTTOM,
+  drawWatchtowerGuard,
+  WATCHTOWER_EYES,
+  drawSearchlight,
+  PRISONER_SKINS,
+  cellPrisoner,
+  CELL_EYES,
+  CELL_BUNK,
+  drawPrisoner,
+  drawCellBars,
+  drawPrisonerHands,
   tunnelPeek,
+  TUNNEL_DEPTH,
+  drawPrisonerBust,
+  drawTunnelLip,
+  WANTED_POST_TOP,
+  searchlightBeam,
+  SEARCHLIGHT_LIGHT,
 } from "./prison-props.js";
 import {
-  COBWEB_HANG,
-  COCOON_HANG,
-  SPIDER_DROP,
-  WEB_HANG,
-  cocoonMotion,
-  danglingSpider,
-  drawCobweb,
-  drawCocoon,
-  drawDanglingSpider,
-  drawSpider,
-  drawSpiderweb,
-  webSize,
-  webState,
-} from "./spider-props.js";
-import {
-  BAR_XS,
   BARS,
+  PORTCULLIS,
+  TORCH_FLAME,
   CHAINS_HANG,
   GIBBET_HANG,
-  PORTCULLIS,
-  TORCH_BODY_BOTTOM,
-  TORCH_FLAME,
-  barLayout,
-  drawDungeonBars,
-  drawGibbetCage,
-  drawGibbetChain,
-  drawHangingChains,
-  drawPortcullis,
-  drawSkeletonBody,
-  drawSkeletonSkull,
-  drawTorchFeet,
-  drawTorchStand,
   hangingSwing,
+  drawPortcullis,
   portcullisDrop,
+  drawHangingChains,
+  drawGibbetChain,
+  drawGibbetCage,
+  barLayout,
+  BAR_XS,
+  drawDungeonBars,
+  drawTorchFeet,
+  drawSkeletonSkull,
   SKELETON_EYES,
   skeletonJaw,
   TORCH_TONGUES,
 } from "./dungeon-props.js";
-import { FLAME, drawFire, fireFrame } from "./fire.js";
+import { HOT_DOG_CART_BOUNDS, HATCH_CENTRE } from "./hot-dog-props.js";
+import { NEON_SIGNS, NEON_HEIGHT } from "./neon-props.js";
+import { POTS, POT_DEPTH } from "./pot-props.js";
+import { MEADOW_PLANTS, MEADOW_BOUNDS } from "./meadow-props.js";
+import { CLOTHESLINE, WALL_LINE, washingFrame } from "./washing-props.js";
 import {
-  FARMHOUSE,
-  FARMHOUSE_BOUNDS,
+  BUTTERFLY_RANGE,
+  FIREFLY_RANGE,
+  insectsOut,
+  BUTTERFLIES,
+  butterflyAt,
+  drawButterfly,
+  FIREFLIES,
+  fireflyAt,
+  FIREFLY_LIGHT,
+} from "./insect-props.js";
+import {
   FLAGPOLE,
   MILL,
-  STALL,
+  FARMHOUSE,
   STALL_BOUNDS,
   TURBINE,
-  TURBINE_BOUNDS,
-  drawFarmhouse,
-  drawFarmhouseBase,
-  drawFarmhouseWindowGlass,
-  drawFlagpole,
-  drawMailbox,
   drawMillBase,
   drawMillSails,
-  drawMillTower,
-  drawStall,
-  drawStallCoin,
+  millAngle,
+  drawFarmhouseBase,
+  drawMailbox,
+  mailboxFlagLift,
   drawStallLegs,
-  drawTurbineBlades,
+  stallSignLines,
+  STALL,
+  stallCoin,
+  drawStallCoin,
   drawTurbineFoot,
-  drawTurbineTower,
+  turbineAngle,
+  drawTurbineBlades,
+  drawFlagpole,
   farmhouseLitWindows,
   farmhouseWindowCentre,
-  mailboxFlagLift,
-  millAngle,
-  stallCoin,
-  stallSignLines,
-  turbineAngle,
+  drawFarmhouseWindowGlass,
 } from "./countryside-props.js";
-import { WEATHER_DEFAULTS, resolveWeather, windSign } from "./weather.js";
-import { CLOUD_CELL, cloudSky, drawCloudGlow } from "./clouds.js";
-import { dayBlend, isNight, normalizeHour } from "./time-of-day.js";
 import {
-  CORGI_BOUNDS,
-  CORGI_RANGE,
-  CORGI_STEP,
-  CORGI_STEP_UP,
-  corgiGround,
-  corgiPhase,
-  corgiPose,
-  corgiStart,
-  drawCorgi,
-} from "./corgi-props.js";
+  WEB_HANG,
+  COBWEB_HANG,
+  SPIDER_DROP,
+  COCOON_HANG,
+  webSize,
+  webState,
+  drawSpiderweb,
+  drawSpider,
+  drawCobweb,
+  danglingSpider,
+  drawDanglingSpider,
+  drawCocoon,
+  cocoonMotion,
+} from "./spider-props.js";
 import {
-  RABBIT_BOUND_HEIGHT,
-  RABBIT_BOUNDS,
-  RABBIT_HEIGHT,
-  RABBIT_RANGE,
-  RABBIT_STEP,
-  RABBIT_STEP_UP,
-  drawRabbit,
-  rabbitFlee,
-  rabbitIdle,
-  rabbitPhase,
-} from "./rabbit-props.js";
+  unfittedScaffold,
+  UNFITTED_TRESTLE,
+  canopySprite,
+  flowersSprite,
+  frondSprite,
+  palmFrondSprite,
+  amberSprite,
+  scaffoldSprite,
+  trestleSprite,
+  BIRDS,
+  posedSprite,
+  HOOFED_PROPS,
+  rockSprite,
+  columnSprite,
+  pillarSprite,
+  washingSprite,
+  meadowSprite,
+  goldSprite,
+} from "./prop-sprites.js";
 import {
-  BIRCH_BOUNDS,
-  DEER_BOUNDS,
-  DEER_BOUND_HEIGHT,
-  DEER_HEIGHT,
-  DEER_RANGE,
-  DEER_STEP,
-  DEER_STEP_UP,
-  FALLEN_LOG_BOUNDS,
-  FERN_FRONDS,
-  FERN_STIFFNESS,
-  LOG_PILE_BOUNDS,
-  TOADSTOOLS_BOUNDS,
-  deerFlee,
-  deerPhase,
-  deerPose,
-  deerStance,
-  drawBirchFoot,
-  drawDeer,
-  drawDeerLegs,
-  drawFallenLog,
-  drawFrond,
-  drawLogPile,
-  drawToadstools,
-  fernSize,
-  frondBounds,
-  frondLean,
-  toadstoolKind,
-} from "./woods-props.js";
+  signBoard,
+  OVERHANGING_PROPS,
+  PAINTED_PROPS,
+  WALL_PROPS,
+  isStartSign,
+  canRotate,
+  isPaintOnly,
+  CEILING_PROPS,
+} from "./prop-rules.js";
+import { paintedBounds, graffitiSprite } from "./painted-props.js";
+import { APPLE_SPRITE } from "./apple.js";
+import { TAU } from "./config.js";
+import { FINISH_FLOWER_LIFT } from "./finish.js";
+import { spikePoints, SPIKE_CORE, SPIKE_TIP } from "./spike.js";
+import { WATER_COLORS, surfaceGlint } from "./water.js";
 import {
-  BENT_TREE_BOUNDS,
-  GOAT_BOUNDS,
-  GOAT_HEIGHT,
-  GOAT_LEAP_HEIGHT,
-  GOAT_RANGE,
-  GOAT_STEP,
-  GOAT_STEP_UP,
-  PISTE_POLE_BOUNDS,
-  SNOWDRIFTS,
-  SNOW_CRAG_BOUNDS,
-  SNOW_ROCK_BOUNDS,
-  drawBentTree,
-  drawBentTreeFoot,
-  drawGoat,
-  drawGoatLegs,
-  drawPistePole,
-  drawSnowCrag,
-  drawSnowRock,
-  drawSnowdrift,
-  goatFlee,
-  goatPhase,
-  goatPose,
-  goatStance,
-  snowdriftCrest,
-  spindrift,
-} from "./alpine-props.js";
+  timeOfDayPalette,
+  sunLight,
+  fogAmount,
+  fogColor,
+  SUN_CLIMB_LIMIT,
+  SUN_LIGHTEN,
+  glareStrength,
+  CLOUD_DRIFT,
+  LOW_SUN_DROP,
+  BACKDROPS,
+  backdropColors,
+  BACKDROP_SINK_LIMIT,
+} from "./scene-palette.js";
+import { cloudSky, CLOUD_CELL, drawCloudGlow } from "./clouds.js";
+import { backdropLayers } from "./backdrop-layers.js";
+import { canFlip } from "./trail-schema.js";
 import {
-  BARRELS_BOUNDS,
-  BARREL_BOUNDS,
-  COLUMN_HALF,
-  COLUMN_HEIGHT,
-  COLUMN_REACH,
-  KIBBLE_BOUNDS,
-  LONG_STALACTITE_BOUNDS,
-  LONG_STALACTITE_REACH,
-  MINE_LAMP_BOUNDS,
-  MINE_LAMP_HEIGHT,
-  RUBBLE_BOUNDS,
-  STALAGMITE_BOUNDS,
-  STALAGMITE_XS,
-  VEIN_BOUNDS,
-  WINCH_BOUNDS,
-  WINCH_REACH,
-  WINCH_ROPE,
-  dripstoneKind,
-  drawBarrel,
-  drawBarrels,
-  drawGlint,
-  drawGoldVein,
-  drawKibble,
-  drawLongStalactite,
-  drawMineLamp,
-  drawMineLampBulb,
-  drawRockColumn,
-  drawRubble,
-  drawStalagmite,
-  drawWinch,
-  drawWinchRope,
-  longStalactiteLength,
-  longStalactiteXs,
-  veinGlints,
-} from "./mine-props.js";
-import {
-  AMBER_EXTENTS,
-  AMBER_SHARD_BOUNDS,
-  GOLD_REACH,
-  SHAFT_REACH,
-  SHAFT_SLANT,
-  amberKind,
-  amberShardXs,
-  drawAmberShard,
-  drawGoblinsGold,
-  drawGoldGlints,
-  drawLightShaft,
-  goldSurface,
-  shaftSpan,
-} from "./cave-light-props.js";
-import { GRAFFITI_PIECES } from "./graffiti-props.js";
-import {
-  CYPRESSES,
-  FLOWERS_HALF,
-  FLOWERS_HANG,
-  FLOWERS_SLOPE,
-  FLOWERS_SWAY_MAX,
-  HANGING_FLOWERS,
-  HANGING_FLOWERS_BOUNDS,
-  PILLAR,
-  PILLAR_SIDES,
-  ROSETTE_BOUNDS,
-  WALL_TORCH,
-  WALL_TORCH_BOUNDS,
-  cypressBounds,
-  drawColumn,
-  drawCypressFoot,
-  drawHangingFlowers,
-  drawRosette,
-  drawWallTorch,
-} from "./garden-props.js";
-import { HATCH_CENTRE, HOT_DOG_CART_BOUNDS, HOT_DOG_CART_WHEELS, drawHotDogCart, drawHotDogCartLights } from "./hot-dog-props.js";
-import { BUTTERFLIES, BUTTERFLY_RANGE, FIREFLIES, FIREFLY_LIGHT, FIREFLY_RANGE, butterflyAt, drawButterfly, fireflyAt, insectsOut } from "./insect-props.js";
-import { MEADOW_BOUNDS, MEADOW_HALF, MEADOW_PLANTS, drawMeadowPlant } from "./meadow-props.js";
-import { NEON_HEIGHT, NEON_SIGNS, drawNeonHalo, drawNeonSign, drawNeonTubes } from "./neon-props.js";
-import { POTS, POT_DEPTH } from "./pot-props.js";
-import { CLOTHESLINE, WALL_LINE, drawClothesline, drawWallLine, washingBounds, washingFrame, washingLean } from "./washing-props.js";
-import {
-  AERIAL_BOUNDS,
-  AIR_CONDITIONER_BOUNDS,
-  BUS_STOP_BOUNDS,
-  CAFE_BOUNDS,
-  CHIMNEYS,
-  CHIMNEY_DEPTH,
-  DISH_BOUNDS,
-  ROOF_FAN_BOUNDS,
-  TRAFFIC_BOUNDS,
-  VENT_PIPES_BOUNDS,
-  airConditionerFrame,
-  chimneyBounds,
-  drawAerial,
-  drawAerialFoot,
-  drawAirConditioner,
-  drawBusStop,
-  drawCafeTable,
-  drawChimney,
-  drawChimneyLead,
-  drawDish,
-  drawPoster,
-  drawRoofFan,
-  drawTrafficFoot,
-  drawTrafficLamps,
-  drawTrafficLight,
-  drawVentPipes,
-  parasolFrame,
-  roofFanFrame,
-  trafficLit,
-} from "./street-props.js";
-import { BIRD_BOUNDS, birdPhase, crowPose, drawCrow, drawGull, drawHeron, drawPigeon, gullPose, heronFlight, heronPose, pigeonIdle, wingbeat } from "./bird-props.js";
-import {
-  FARM_ANIMALS,
-  FARM_BOUNDS,
-  FARM_RANGE,
-  FARM_STEP,
-  FARM_STEP_UP,
-  drawCow,
-  drawFarmLegs,
-  drawLamb,
-  drawSheep,
-  farmPhase,
-  farmPose,
-  farmStance,
-  isLevel,
-  lambSkip,
-  sheepFlee,
-  tailSwings,
-} from "./farm-animal-props.js";
-import { BULRUSHES, BULRUSH_BOUNDS, LYME_GRASS_BOUNDS, drawBulrushes, drawLymeGrass } from "./shore-plants.js";
-import {
-  FISHING_BOUNDS,
-  FISHING_PARTS,
-  MOORING_BOUNDS,
-  MOORING_DEPTH,
-  MOORING_POSTS,
-  ROD_FLOAT_X,
-  ROD_REACH,
-  ROD_TIP,
-  UPTURNED_BOAT_BOUNDS,
-  drawFishingLine,
-  drawFishingPart,
-  drawMooringPosts,
-  drawUpturnedBoat,
-  floatDip,
-} from "./lake-props.js";
-import {
-  BATHING_HUTS,
-  BATHING_HUT_BOUNDS,
-  BATHING_HUT_DEPTH,
-  BUOYS,
-  BUOY_BOUNDS,
-  LOBSTER_POTS_BOUNDS,
-  PARASOLS,
-  PARASOL_BOUNDS,
-  PARASOL_FOOT,
-  buoyLit,
-  buoyTilt,
-  drawBathingHut,
-  drawBuoy,
-  drawBuoyLamp,
-  drawLobsterPots,
-  drawParasol,
-  drawTowel,
-} from "./beach-props.js";
-import {
-  AGAVE_BOUNDS,
-  DEAD_TREE_BOUNDS,
-  LIZARD_BOUNDS,
-  LIZARD_RANGE,
-  LIZARD_STEP_UP,
-  PRICKLY_PEAR_BOUNDS,
-  ROOT_DEPTH,
-  SCRUBS,
-  SCRUB_BOUNDS,
-  drawAgave,
-  drawDeadTree,
-  drawLizard,
-  drawPricklyPear,
-  drawScrub,
-  lizardFlee,
-  lizardPhase,
-  lizardPose,
-} from "./dry-props.js";
-import { CAT_BOUNDS, CAT_HEIGHT, CAT_RANGE, CAT_STEP, CAT_STEP_UP, catFlee, catIdle, catPhase, drawCat } from "./cat-props.js";
-import {
-  BALL_RADIUS,
-  BUNTING,
-  CRAB_HEIGHT,
-  CRAB_RANGE,
-  CRAB_STEP,
-  CRAB_STEP_UP,
-  DECOR_BOUNDS,
-  DRIFTWOOD_BOUNDS,
-  PAIL_BOUNDS,
-  PENNANT,
-  SHELLS_BOUNDS,
-  SHIPWRECK_BOUNDS,
-  buntingSwing,
-  crabColors,
-  crabFlee,
-  crabIdle,
-  crabPhase,
-  decorLayout,
-  drawBeachBall,
-  drawBunting,
-  drawCrab,
-  drawCrabDig,
-  drawDriftwood,
-  drawPail,
-  drawPennant,
-  drawShellDecor,
-  drawShells,
-  drawShipwreck,
-  pailColors,
-  pennantCloth,
-  shellsLayout,
-} from "./coast-props.js";
-
-const GROUND_ALIGNED_PROP_SPANS = {
-  bush: [-28, 28],
-  fence: [-33, 33],
-  rock: [-16, 18],
-  boulder: [-22, 22],
-  crates: [-40, 40],
-  wheelbarrow: [-8, 20],
-  beehive: [-16, 16],
-  tyre: [-26, 26],
-  cone: [-8, 8],
-  barrier: [-32, 32],
-  dumpster: [-26, 26],
-  "roof-fan": [-10, 10],
-  "air-conditioner": [-20, 20],
-  "vent-pipes": [-18, 32],
-  "satellite-dish": [-8, 8],
-  "cafe-table": [-40, 40],
-  "bus-stop": [-84, 62],
-  "hot-dog-cart": HOT_DOG_CART_WHEELS,
-  skull: [-14, 14],
-  "car-wreck": [-48, 48],
-  driftwood: [-30, 30],
-  "fallen-log": [-48, 48],
-  "log-pile": [-40, 40],
-  "snow-rock": [-28, 28],
-  "snow-crag": [-28, 28],
-  rubble: [-56, 60],
-  scrub: [-24, 24],
-  "scrub-dry": [-24, 24],
-  "upturned-boat": [-35, 33],
-  "lobster-pots": [-48, 66],
-  barrel: [-12, 12],
-  barrels: [-44, 48],
-  winch: [-48, 14],
-  shipwreck: [-90, 90],
-  "tyre-wall": [-44, 44],
-  "hay-bales": [-34, 34],
-  "petrol-can": [-10, 10],
-  bucket: [-6, 6],
-  "prison-fence": [-44, 44],
-  "ball-and-chain": [-18, 18],
-  "escape-tunnel": [-20, 20],
-  skeleton: [-14, 22],
-  tent: [-30, 30],
-  "christiania-bike": CHRISTIANIA_WHEELS,
-  bench: [BENCH_ENDS[0], BENCH_ENDS[1] + 4],
-  fireplace: [-18, 18],
-};
-
-/**
- * The surface a prop is resting on, at an x.
- *
- * The search runs from `referenceY` downwards and takes the highest solid
- * surface at or below it. That is what makes a prop follow the ground it stands
- * on rather than a surface above it: a fence on a hillside follows the hillside,
- * not an island floating over it, and a prop on a cave floor follows that
- * floor rather than the ceiling.
- */
-function surfaceAt(trail, x, referenceY) {
-  const surface = terrainAt(trail, x, referenceY);
-  return surface?.solid ? surface.y : null;
-}
-
-/**
- * The height a prop stands at: its own y when it has one, otherwise the surface
- * directly beneath it.
- */
-export function propGroundHeight(trail, prop) {
-  if (Number.isFinite(prop.y)) return prop.y;
-  return surfaceAt(trail, prop.x, null);
-}
-
-// A light and the artwork it comes from must agree on both the anchor and
-// the adjustment that fits it to a wall, ceiling or water surface.
-export function propPlacement(trail, prop) {
-  const y = propGroundHeight(trail, prop);
-  return { y, fit: y === null ? null : propWallFit(trail, prop) };
-}
-
-/**
- * Whether a prop is planted on the terrain or deliberately floating.
- *
- * A prop the author dragged onto a surface is planted and follows the slope
- * under it. A prop left in mid-air keeps a trail base, which is what makes a
- * floating prop read as floating.
- */
-function isPlanted(trail, prop) {
-  if (!Number.isFinite(prop.y)) return true;
-  const below = surfaceAt(trail, prop.x, prop.y);
-  if (below === null) return false;
-  return Math.abs(below - prop.y) <= PLANTED_TOLERANCE;
-}
-
-// How close the ground has to be to a hand-placed prop for it to count as
-// resting on it rather than floating. Generous, because a prop is placed by
-// hand and usually sits a few units off the surface it is meant to be on, and
-// because the alternative is a whole hillside of scenery that has silently
-// stopped following the ground.
-const PLANTED_TOLERANCE = 24;
-
-/**
- * How far above a prop the search for its ground may reach.
- *
- * A prop's footprint can straddle a slope, so its uphill end sits higher than
- * the prop's own anchor. Searching strictly downwards would find nothing there
- * and the prop would read as flat, so the search starts a little above the prop
- * and walks down to the surface it stands on.
- */
-const PROP_SLOPE_WINDOW = 90;
-
-/**
- * The ground under one end of a prop standing at `standing`. Where the rock
- * there is solid at the prop's own height, it is that rock's top, uphill of
- * the prop, but no further than PROP_SLOPE_WINDOW above it; where it is open,
- * the first top below, as far down. A ledge over the prop's floor is passed
- * over, because there is air between it and the prop: one end finding the
- * ledge while the other found the floor would tip the prop steeply. Null
- * when neither is in reach.
- */
-function propEndGround(trail, x, standing) {
-  // Overlapping blocks each cross in and out, so the rock is solid wherever
-  // the count of blocks entered is above 0.
-  let depth = 0;
-  let top = null;
-  for (const surface of terrainSurfacesAt(trail, x)) {
-    if (surface.entering) {
-      if (depth++ === 0) top = surface.y;
-      if (top > standing) return top <= standing + PROP_SLOPE_WINDOW ? top : null;
-    } else if (--depth === 0 && surface.y >= standing) {
-      return top >= standing - PROP_SLOPE_WINDOW ? top : null;
-    }
-  }
-  return null;
-}
-
-function propSlope(trail, prop, standing) {
-  let [left, right] = GROUND_ALIGNED_PROP_SPANS[prop.type];
-  // A mirrored prop stands on the mirror image of its footprint.
-  if (prop.flip) [left, right] = [-right, -left];
-  const a = propEndGround(trail, prop.x + left, standing);
-  const b = propEndGround(trail, prop.x + right, standing);
-  if (a === null || b === null) return null;
-  return (b - a) / (right - left);
-}
-
-export function propAlignmentSlope(trail, prop) {
-  // A rotated prop is posed by hand, so its rotation replaces the slope.
-  if (!GROUND_ALIGNED_PROP_SPANS[prop.type] || propRotation(prop)) return 0;
-  const standing = propGroundHeight(trail, prop);
-  if (standing === null) return 0;
-  if (!isPlanted(trail, prop)) return 0;
-  const slope = propSlope(trail, prop, standing);
-  return slope === null ? 0 : slope;
-}
-
-export function propDrawAngle(type, slope = 0) {
-  return GROUND_ALIGNED_PROP_SPANS[type] && Number.isFinite(slope)
-    ? Math.atan(slope)
-    : 0;
-}
-
-// How far the camera can climb while the sun still sinks a little in the sky;
-// above that it holds its place so it stays in view on tall trails.
-const SUN_CLIMB_LIMIT = 600;
-// The backdrop's hills rise as the camera goes down, and below them is only
-// their flat colour, so past this camera height they stop: a trail that runs
-// far below the usual ground would otherwise lose its sky and hills.
-const BACKDROP_SINK_LIMIT = 300;
-// How fast, in world units a second, the clouds drift across the sky in a
-// gale; a lighter wind moves them in proportion, and still air not at all.
-const CLOUD_DRIFT = 24;
-
-// The colour set every look of the day starts from and overrides.
-const BASE_TIME = {
-  sky: "#eae9d9",
-  skyTop: "#eae9d9",
-  sun: "#f2c082",
-  crater: null,
-  far: "#b7c8b1",
-  near: "#8ea997",
-  tree: "#78977b",
-  trunk: "#708b78",
-  cloud: "#f8f7e9",
-  stormCloud: "#bdc8c3",
-  tint: null,
-  glow: false,
-  sunDrop: 0,
-  sunScale: 1,
-  light: 1,
-  // How much the moon has taken over from the sun, and how bright the stars
-  // are, 0…1.
-  moon: 0,
-  stars: 0,
-  // How backdrop themes are shaded for this time of day.
-  shade: null,
-  shadeAmount: 0,
-};
-
-// The day's looks, the keyframes of time-of-day.js. The sun always stays on
-// the right, where every prop is lit from. Only its height, size and colour
-// change, which also lengthens shadows low in the sky; at night the moon
-// takes its place.
-const TIME_PRESETS = {
-  // Just before sunrise: a pink horizon under a fading blue, the sun low and
-  // the last stars going out. Lights are still on.
-  dawn: {
-    ...BASE_TIME,
-    skyTop: "#8a95b6",
-    sky: "#efc3ae",
-    sun: "#f5b07e",
-    far: "#a6a3b3",
-    near: "#8a8d9b",
-    tree: "#7e8291",
-    trunk: "#777b8b",
-    cloud: "#f1c6b8",
-    stormCloud: "#b2b0ba",
-    tint: "#f0dde0",
-    glow: true,
-    sunDrop: 110,
-    sunScale: 1.2,
-    light: 0.62,
-    stars: 0.2,
-    shade: "#8c7690",
-    shadeAmount: 0.26,
-  },
-  morning: {
-    ...BASE_TIME,
-    skyTop: "#cfdde0",
-    sky: "#f3e2cf",
-    sun: "#f7d9a0",
-    far: "#bcc6b8",
-    near: "#98ab9c",
-    tree: "#83998a",
-    trunk: "#7a9082",
-    cloud: "#fbefe2",
-    stormCloud: "#c9ccc4",
-    tint: "#fff3e6",
-    sunDrop: 55,
-    light: 0.85,
-    shade: "#f0c8a0",
-    shadeAmount: 0.12,
-  },
-  noon: { ...BASE_TIME, skyTop: "#dde5e0" },
-  evening: {
-    ...BASE_TIME,
-    skyTop: "#9fa3c0",
-    sky: "#f0b98e",
-    sun: "#ee8a52",
-    far: "#b49a95",
-    near: "#8f8488",
-    tree: "#7e7580",
-    trunk: "#766d78",
-    cloud: "#f3cdb0",
-    stormCloud: "#b3a9ae",
-    tint: "#f4d2bc",
-    glow: true,
-    sunDrop: 70,
-    sunScale: 1.25,
-    light: 0.75,
-    shade: "#806a7c",
-    shadeAmount: 0.42,
-  },
-  // After sunset: the blue hour, the sun's last glow on the horizon and the
-  // first stars out.
-  dusk: {
-    ...BASE_TIME,
-    skyTop: "#2f3a5e",
-    sky: "#9a7690",
-    sun: "#e2754c",
-    far: "#615d76",
-    near: "#4f4f66",
-    tree: "#46455d",
-    trunk: "#403f56",
-    cloud: "#86708a",
-    stormCloud: "#5d5b74",
-    tint: "#bcaccc",
-    glow: true,
-    sunDrop: 135,
-    sunScale: 1.3,
-    light: 0.45,
-    stars: 0.45,
-    shade: "#3d3654",
-    shadeAmount: 0.58,
-  },
-  night: {
-    ...BASE_TIME,
-    skyTop: "#141d33",
-    sky: "#2b3a5c",
-    sun: "#e6e8d6",
-    crater: "#c3c7b6",
-    far: "#34425f",
-    near: "#2a3650",
-    tree: "#253049",
-    trunk: "#222c43",
-    cloud: "#46557a",
-    stormCloud: "#39456a",
-    tint: "#98a6d4",
-    glow: true,
-    light: 0.25,
-    moon: 1,
-    stars: 1,
-    shade: "#1e2942",
-    shadeAmount: 0.7,
-  },
-};
+  TREE_CANOPY_BOTTOM,
+  TREE_LEAF_CROWN,
+  PINE_CANOPY_BOTTOM,
+  SAPLING_CANOPY_BOTTOM,
+  SMALL_PINE_CANOPY_BOTTOM,
+  SMALL_CACTUS_BOTTOM,
+  cactusStemColor,
+  CACTUS_BODY_BOTTOM,
+} from "./plant-props.js";
+import { FLAME, drawFire, fireFrame } from "./fire.js";
+import { createBikeArt } from "./bike-art.js";
 
 // Prop light timing, shared by the prop art and the lighting pass so the
 // glass and the light it casts change together. `time` 0 keeps them steady.
@@ -1038,1043 +627,6 @@ export function mushroomPulse(x, time) {
 /** Whether a crane's warning light is lit; they blink out of step. */
 export function craneLightOn(index, time) {
   return !time || (time * 0.8 + index * 0.37) % 1 <= 0.55;
-}
-
-// A look between two others, `t` of the way from `a` to `b`: colours and
-// numbers blend, and the lights are on if they are on in the nearer one. A
-// colour only one of them has (the moon's craters, a shade) is kept, and no
-// tint blends as white, which leaves the scene as it is.
-function blendTimes(a, b, t) {
-  const color = (x, y) => (x && y ? mixHex(x, y, t) : x || y);
-  const tint = a.tint || b.tint ? mixHex(a.tint || "#ffffff", b.tint || "#ffffff", t) : null;
-  const number = (key) => a[key] + (b[key] - a[key]) * t;
-  return {
-    ...a,
-    sky: color(a.sky, b.sky),
-    skyTop: color(a.skyTop, b.skyTop),
-    sun: color(a.sun, b.sun),
-    crater: color(a.crater, b.crater),
-    far: color(a.far, b.far),
-    near: color(a.near, b.near),
-    tree: color(a.tree, b.tree),
-    trunk: color(a.trunk, b.trunk),
-    cloud: color(a.cloud, b.cloud),
-    stormCloud: color(a.stormCloud, b.stormCloud),
-    tint,
-    glow: t < 0.5 ? a.glow : b.glow,
-    sunDrop: number("sunDrop"),
-    sunScale: number("sunScale"),
-    light: number("light"),
-    moon: number("moon"),
-    stars: number("stars"),
-    shade: color(a.shade, b.shade),
-    shadeAmount: number("shadeAmount"),
-  };
-}
-
-// Each hour's look, blended once.
-const hourPalettes = new Map();
-
-/**
- * The look of the sky, the hills and the light at an hour of the day (see
- * time-of-day.js): exactly a keyframe's look on its hour, a blend of the two
- * either side of it in between.
- */
-export function hourPalette(hour) {
-  const h = normalizeHour(hour);
-  let palette = hourPalettes.get(h);
-  if (!palette) {
-    const { from, to, t } = dayBlend(h);
-    palette = t ? blendTimes(TIME_PRESETS[from], TIME_PRESETS[to], t) : TIME_PRESETS[from];
-    hourPalettes.set(h, palette);
-  }
-  return palette;
-}
-
-/** The sky, hill and light colours a trail is drawn with, for its hour. */
-export function timeOfDayPalette(trail = {}) {
-  return hourPalette(trail.timeOfDay);
-}
-
-/** A trail's fog, 0…1. */
-export function fogAmount(weather = {}) {
-  return Math.max(0, Math.min(1, Number(weather.fog) || 0));
-}
-
-/** The colour of a trail's fog: between its horizon and its clouds. */
-export function fogColor(trail = {}) {
-  const time = timeOfDayPalette(trail);
-  return mixHex(time.sky, time.cloud, 0.65);
-}
-
-export const BACKDROPS = ["hills", "mountains", "forest", "desert", "city", "coast"];
-
-// Daylight colours of each theme; the time of day shades them. Hills use the
-// time of day's own hill colours, so they look exactly as before.
-const BACKDROP_COLORS = {
-  mountains: { far: "#a3b1b8", accent: "#eef1ea", near: "#8ea596", tree: "#6c8775" },
-  forest: { far: "#9db2a1", near: "#71907a", tree: "#5a7a63" },
-  desert: { far: "#d0ad88", accent: "#bf9873", near: "#dcc59f", tree: "#8c9c6b" },
-  city: { far: "#9eaab0", near: "#7d8c90", tree: "#6f7d82", window: "#b9c7ca" },
-  coast: { far: "#5f9fae", accent: "#a6d3d2", island: "#6a9a72", near: "#6f9668", sand: "#e3d2a6", tree: "#557d5a" },
-};
-
-function backdropColors(trail, time) {
-  const theme = BACKDROP_COLORS[trail.backdrop];
-  if (!theme)
-    return {
-      far: time.far,
-      near: time.near,
-      tree: time.tree,
-      trunk: time.trunk,
-      accent: null,
-    };
-  // Shade for the time of day, then fade toward the sky with distance.
-  const grade = (color, haze) =>
-    mixHex(
-      time.shade ? mixHex(color, time.shade, time.shadeAmount) : color,
-      time.sky,
-      haze,
-    );
-  return {
-    far: grade(theme.far, 0.3),
-    // Faces turned away from the sun (mountains).
-    farShade: grade(mixHex(theme.island ?? theme.far, "#4f5d66", 0.22), 0.3),
-    accent: theme.accent ? grade(theme.accent, 0.3) : null,
-    island: theme.island ? grade(theme.island, 0.3) : null,
-    sand: theme.sand ? grade(theme.sand, 0.1) : null,
-    accentShade: theme.accent ? grade(mixHex(theme.accent, "#9aa8b4", 0.35), 0.3) : null,
-    near: grade(theme.near, 0.1),
-    tree: grade(theme.tree, 0.1),
-    trunk: null,
-    // City windows: glass by day, and lit at evening and night.
-    window: theme.window ? grade(theme.window, 0.1) : null,
-    lit: theme.window && time.glow ? "#ffeaa8" : null,
-    night: theme.window && isNight(trail.timeOfDay),
-  };
-}
-
-// Strong sun: above this strength (see sunLight) the sun glares and casts
-// rays, growing to full at SUN_GLARE + SUN_GLARE_RANGE.
-const SUN_GLARE = 0.6,
-  SUN_GLARE_RANGE = 0.3;
-// How far toward white a sun at full glare is drawn.
-const SUN_LIGHTEN = 0.25;
-// Sunbeams show best with a low sun and in light haze. A sun this far down
-// (see sunDrop) is fully low; a low sun's rays are this much stronger than its
-// glare, this much longer and this far toward RAY_WARM. Light haze, up to
-// HAZE_BEST fog, makes them up to this much stronger and longer, and they
-// fade out again by HAZE_GONE.
-const LOW_SUN_DROP = 70,
-  LOW_RAYS = 0.6,
-  LOW_RAY_LENGTH = 0.3,
-  LOW_RAY_WARMTH = 0.25,
-  HAZE_BEST = 0.25,
-  HAZE_GONE = 0.8,
-  HAZE_RAYS = 0.4,
-  HAZE_RAY_LENGTH = 0.15;
-// How far across sunlight falls per unit down, from the sun up to the right:
-// steep at noon, and flatter by LOW_SLANT more with a low sun.
-const NOON_SLANT = 0.5,
-  LOW_SLANT = 0.8;
-export const RAY_WARM = "#ff9a52";
-
-// A sun's glare before fog dims it, 0 and up, how much fog there is and how
-// low the sun is, 0…1; null when the moon is up.
-function sunShine(trail) {
-  const { weather = {} } = trail;
-  const { moon, sunDrop } = timeOfDayPalette(trail);
-  if (moon >= 0.5) return null;
-  const { strength } = sunLight({ width: 0, weather, timeOfDay: trail.timeOfDay });
-  const storm = Math.max(
-    Number(weather.rain) || 0,
-    Number(weather.snow) || 0,
-    Number(weather.lightning) || 0,
-  );
-  return {
-    glare: Math.max(0, ((strength - SUN_GLARE) / SUN_GLARE_RANGE) * (1 - Math.min(1, storm)) * (1 - moon)),
-    fog: Math.max(0, Math.min(1, Number(weather.fog) || 0)),
-    low: Math.max(0, Math.min(1, sunDrop / LOW_SUN_DROP)),
-  };
-}
-
-/**
- * How strongly the sun glares on a trail, 0…1: only a bright, mostly clear
- * daytime sun does, and rain, storms, fog or the moon put it out.
- */
-export function glareStrength(trail) {
-  const shine = sunShine(trail);
-  return shine ? Math.min(1, shine.glare * (1 - shine.fog)) : 0;
-}
-
-/**
- * How a trail's sunbeams show, apart from the glow round the sun: their
- * `strength` (0 and up; 1 is a clear noon's), how much `longer` they reach,
- * how far their colour turns toward RAY_WARM (`warmth`) and how far across
- * the light falls per unit down (`slant`). A low sun keeps its rays longer
- * and warmer as its glare fades, and falls flatter; light haze shows them
- * best, where thick fog hides them.
- */
-export function sunRays(trail) {
-  const shine = sunShine(trail);
-  if (!shine) return { strength: 0, longer: 1, warmth: 0, slant: NOON_SLANT };
-  const { glare, fog, low } = shine;
-  // How hazy, 0…1: rising to the best haze, then thinning out as fog thickens.
-  const haze = fog <= HAZE_BEST ? fog / HAZE_BEST : Math.max(0, 1 - (fog - HAZE_BEST) / (HAZE_GONE - HAZE_BEST));
-  const hazy = fog <= HAZE_BEST ? 1 + HAZE_RAYS * haze : (1 + HAZE_RAYS) * haze;
-  return {
-    strength: Math.min(1, Math.min(1, glare) * (1 + LOW_RAYS * low)) * hazy,
-    longer: 1 + LOW_RAY_LENGTH * low + HAZE_RAY_LENGTH * haze,
-    warmth: LOW_RAY_WARMTH * low,
-    slant: NOON_SLANT + LOW_SLANT * low,
-  };
-}
-
-export function sunLight({
-  width,
-  cameraX = 0,
-  cameraY = 0,
-  weather = {},
-  timeOfDay,
-} = {}) {
-  const time = hourPalette(timeOfDay);
-  const sunshine = Math.max(0, Math.min(1, weather.sun ?? WEATHER_DEFAULTS.sun));
-  return {
-    x: width * 0.77 - cameraX * 0.015,
-    y: 85 + time.sunDrop - Math.max(cameraY, -SUN_CLIMB_LIMIT) * 0.08,
-    sunshine,
-    // Clouds only dim the sun when one passes in front of it (`clouded`).
-    strength: sunshine * time.light,
-    // The sun's disc grows with its shine, and low in the sky.
-    radius: (28 + sunshine * 8) * time.sunScale,
-    // How much of it a passing cloud hides, 0…1: known only once the sky is
-    // drawn (see drawBackground).
-    clouded: 0,
-  };
-}
-
-export function sunShadowOffset({
-  bikeX,
-  bikeY,
-  sunX,
-  sunY,
-  height = 0,
-  strength = 1,
-}) {
-  const slant = (sunX - bikeX) / Math.max(Math.abs(sunY - bikeY), 48);
-  const reach = 10 + Math.max(0, height) * 0.05;
-  const offset = -slant * strength * reach;
-  if (!offset) return 0;
-  return Math.max(-14, Math.min(14, offset));
-}
-
-// Props that attach to a wall face or cliff edge rather than stand on the ground.
-export const WALL_PROPS = new Set(["vines", "roots", "moss", "goblins-gold", "ivy"]);
-// Graffiti, tally marks and gold veins are on the rock itself rather than stood
-// in front of it or behind it, so they are drawn just after the terrain whatever their layer.
-export const PAINTED_PROPS = new Set(["graffiti", "tutorial-lean", "tutorial-lean-forward", "tutorial-flip", "tutorial-rotate", "tutorial-light", "tutorial-restart", "tutorial-ledge", "tutorial-gas", "tutorial-brake", "tally-marks", "gold-vein", "rosette", ...Object.keys(GRAFFITI_PIECES)]);
-/** Painted props that are only ever on the rock itself: a gold vein and a rosette can be on a back wall, as back-layer props. */
-export const isPaintOnly = (type) => PAINTED_PROPS.has(type) && type !== "gold-vein" && type !== "rosette";
-/** Props that hang in front of the terrain but behind the rider, whatever their layer, so they never hide the bike. */
-export const OVERHANGING_PROPS = new Set(Object.keys(HANGING_FLOWERS));
-// The art of each painted prop: its local bounds and how to draw it, given the
-// world x it is at.
-const PAINTED_ART = {
-  graffiti: { bounds: GRAFFITI_BOUNDS, draw: drawGraffiti },
-  ...GRAFFITI_PIECES,
-  "tutorial-lean": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialLean },
-  "tutorial-flip": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialFlip },
-  "tutorial-rotate": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialRotate },
-  "tutorial-restart": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialRestart },
-  "tutorial-ledge": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialLedge },
-  "tutorial-gas": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialGas },
-  "tutorial-brake": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialBrake },
-  "tutorial-light": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialLight },
-  "tutorial-lean-forward": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialLeanForward },
-  "tally-marks": { bounds: TALLY_BOUNDS, draw: drawTallyMarks },
-  "gold-vein": { bounds: VEIN_BOUNDS, draw: drawGoldVein },
-  rosette: { bounds: ROSETTE_BOUNDS, draw: drawRosette },
-};
-/** A painted prop's local bounds, [left, top, right, bottom]. */
-export const paintedBounds = (type) => (PAINTED_ART[type] ?? PAINTED_ART.graffiti).bounds;
-// Props whose `text` the author sets: signs, banners and pit boards.
-export const TEXT_PROPS = new Set(["sign", "banner", "pit-board", "stall"]);
-// Props that hang from a cave ceiling. Each looks up from its anchor for the
-// nearest roof; see propWallFit.
-export const CEILING_PROPS = new Set([
-  "hanging-roots",
-  "stalactites",
-  "long-stalactites",
-  "glow-worms",
-  "light-shaft",
-  "drip",
-  "lantern",
-  "bats",
-  "icicles",
-  "spiderweb",
-  "cobweb",
-  "spider",
-  "cocoon",
-  "portcullis",
-  "hanging-chains",
-  "gibbet",
-]);
-// Props that fit themselves to the rock around them: support beams and dungeon
-// bars reach up to the roof, as both kinds of column and a trestle do, a
-// scaffold rises to the planks laid across it or the wall behind it, a mine cart's rails
-// run along the floor to the walls, stalagmites and rubble take the colours of
-// the floor they are on, a mine lamp and a wall torch find their height on the
-// wall, as a neon sign does, hanging flowers follow the edge they hang over, a
-// clothesline's posts and low plants the ground, and a wall line finds the walls
-// either side of it.
-const ROCK_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "trestle", ...Object.keys(SCAFFOLDS), "dungeon-bars", "minecart", "stalagmites", "rock-column", "column", "rubble", "mine-lamp", "wall-torch", "clothesline", "clothesline-wall", ...Object.keys(NEON_SIGNS), ...MEADOW_PLANTS, ...OVERHANGING_PROPS]);
-// Props that fit themselves to the world or move through it keep their own
-// angle: ceiling, rock-fitted and water props, and the animals and effects
-// that wander, fly or shimmer, and the ski lift, whose chair hangs plumb, the
-// fishing rod, whose line does, and moss and goblin's gold, which lie along whatever surface they find. Other wall props and
-// graffiti turn about their anchor.
-const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "cat", "deer", "goat", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "gull", "pigeon", "crow", "heron", "flock", "geese", ...FARM_ANIMALS, "lizard", "fishing-rod", "heat-haze", "butterflies", "fireflies", "ski-lift", "smoke", "moss", "goblins-gold"]);
-export const canRotate = (type) =>
-  !ROCK_FITTED_PROPS.has(type) &&
-  !WATER_PROPS.has(type) &&
-  !UNROTATABLE_PROPS.has(type);
-/** A prop's hand-set rotation in radians, clockwise; 0 where it can't turn. */
-export function propRotation(prop) {
-  const degrees = Number(prop?.rotation);
-  return degrees && Number.isFinite(degrees) && canRotate(prop.type)
-    ? (degrees * Math.PI) / 180
-    : 0;
-}
-/**
- * Where a point of a prop's art, given in its local coordinates (x to the
- * right, y down from the anchor at `y`), lands in the world once the prop is
- * flipped and rotated.
- */
-export function propPoint(prop, y, localX, localY) {
-  const lx = prop.flip && canFlip(prop.type) ? -localX : localX;
-  const angle = propRotation(prop);
-  const c = Math.cos(angle), s = Math.sin(angle);
-  return { x: prop.x + lx * c - localY * s, y: y + lx * s + localY * c };
-}
-// Longest vines can hang, in world units.
-export const VINE_MAX = 140;
-const wallFits = new WeakMap();
-
-/**
- * Which side a wall prop's rock is on (-1 left, 1 right, 0 none found) and,
- * for vines, how far they can hang before reaching the ground below.
- * Cached per prop until it moves or the terrain changes.
- */
-export function propWallFit(trail, prop) {
-  if (WATER_PROPS.has(prop.type)) return waterFit(trail, prop);
-  if (prop.type === "squirrel") return squirrelFit(trail, prop);
-  if (prop.type === "corgi") return corgiFit(trail, prop);
-  if (prop.type === "rabbit") return rabbitFit(trail, prop);
-  if (prop.type === "cat") return catFit(trail, prop);
-  if (prop.type === "deer") return deerFit(trail, prop);
-  if (prop.type === "goat") return goatFit(trail, prop);
-  if (prop.type === "crab") return crabFit(trail, prop);
-  if (prop.type === "sheep" || prop.type === "lamb") return sheepFit(trail, prop);
-  if (prop.type === "lizard") return lizardFit(trail, prop);
-  if (prop.type === "fishing-rod") return fishingFit(trail, prop);
-  if (prop.type === "tumbleweed") return tumbleweedFit(trail, prop);
-  // A vulture with no y of its own circles high over the ground.
-  if (prop.type === "vulture") return { centre: Number.isFinite(prop.y) ? 0 : -VULTURE_HEIGHT };
-  // So do geese, along a line.
-  if (prop.type === "gold-vein") return { paint: prop.layer === "front" ? null : backWallPaint(trail, prop) };
-  if (prop.type === "rosette") return { paint: onBackWall(trail, prop) ? backWallPaint(trail, prop) : null };
-  if (prop.type === "geese") return { centre: Number.isFinite(prop.y) ? 0 : -GEESE_HEIGHT };
-  if (!WALL_PROPS.has(prop.type) && !ROCK_FITTED_PROPS.has(prop.type)) return null;
-  const geometry = terrainGeometry(trail);
-  const backWalls = backWallGeometry(trail);
-  // A scaffold measures across its row, so it fits again when a copy of it moves.
-  const row = prop.type in SCAFFOLDS ? trail.props.filter((other) => other.type === prop.type).map((other) => `${other.x},${other.y}`).join(" ") : "";
-  const cached = wallFits.get(prop);
-  if (cached && cached.x === prop.x && cached.y === prop.y && cached.type === prop.type
-    && cached.geometry === geometry && cached.backWalls === backWalls && cached.row === row) return cached.fit;
-  if (ROCK_FITTED_PROPS.has(prop.type)) {
-    const fit = rockFit(trail, prop);
-    wallFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, geometry, backWalls, row, fit });
-    return fit;
-  }
-
-  const y = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
-  const solidAt = (px, py) => terrainCollisionsAt(trail, px, py, 1).length > 0;
-  // Vines sit on a cliff's top corner, so look a little below it for the
-  // face; ivy grows up from the foot of one, so look a little above.
-  const sampleY = y + (prop.type === "vines" ? 12 : prop.type === "ivy" ? -12 : 0);
-  let side = 0;
-  for (const reach of [4, 8, 14, 22]) {
-    const left = solidAt(prop.x - reach, sampleY);
-    const right = solidAt(prop.x + reach, sampleY);
-    if (left !== right) {
-      side = left ? -1 : 1;
-      break;
-    }
-  }
-  let drop = 0;
-  if (prop.type === "vines") {
-    // Measured just out in the air, beside the face.
-    const airX = prop.x - side * 6;
-    for (let d = 8; d <= VINE_MAX; d += 4) {
-      if (solidAt(airX, y + d)) break;
-      drop = d;
-    }
-  }
-  // How far the face is from the anchor, so wall props sit on it wherever you click.
-  let face = 0;
-  if (side) {
-    if (solidAt(prop.x, sampleY)) {
-      // Clicked inside the rock: step out to the surface.
-      for (let d = 2; d <= 22 && solidAt(prop.x - side * d, sampleY); d += 2) face = -side * d;
-    } else {
-      // Clicked in the air: step in until the rock starts.
-      for (let d = 2; d <= 22; d += 2) {
-        if (solidAt(prop.x + side * d, sampleY)) { face = side * (d - 2); break; }
-      }
-    }
-  }
-  // How far ivy can climb: up the face, while there is rock behind it and
-  // open air in front.
-  let rise = 0;
-  if (prop.type === "ivy" && side) {
-    const rockX = prop.x + face + side * 4, airX = prop.x + face - side * 4;
-    for (let d = 4; d <= IVY.max; d += 4) {
-      if (!solidAt(rockX, y - d) || solidAt(airX, y - d)) break;
-      rise = d;
-    }
-  }
-  const fit = { side, drop, face, rise };
-  // Moss lies along the surface whichever way it faces: a wall, a slope, a
-  // top or the underside of an overhang.
-  if (prop.type === "moss") Object.assign(fit, mossSurface(solidAt, prop.x, y));
-  // Goblin's gold follows the surface round its bends.
-  if (prop.type === "goblins-gold")
-    fit.surface = goldSurface((dx, dy) => solidAt(prop.x + dx, y + dy), mossSurface(solidAt, prop.x, y));
-  wallFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, geometry, backWalls, row, fit });
-  return fit;
-}
-
-/**
- * Which way the surface near (x, y) faces and where it is, for moss and goblin's gold:
- * `normal`, a unit vector from the rock out into the air, found from which
- * points of a ring around the anchor are open air, trying wider rings until
- * one has both rock and air; and `at`, the point on the surface along that
- * normal, as an offset from the anchor. Straight up from the anchor with no
- * rock near it.
- * @param {(x: number, y: number) => boolean} solidAt
- */
-export function mossSurface(solidAt, x, y) {
-  for (const radius of [6, 10, 16, 24]) {
-    let sx = 0, sy = 0, air = 0;
-    const steps = 24;
-    for (let k = 0; k < steps; k++) {
-      const angle = (k / steps) * Math.PI * 2;
-      if (solidAt(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius)) continue;
-      air++;
-      sx += Math.cos(angle);
-      sy += Math.sin(angle);
-    }
-    const length = Math.hypot(sx, sy);
-    if (!air || air === steps || length < 0.01) continue;
-    const normal = [sx / length, sy / length];
-    // Step along the normal to the surface: out of the rock, or back to it.
-    const inside = solidAt(x, y);
-    let reach = 0;
-    for (let d = 2; d <= 32; d += 2) {
-      const solid = solidAt(x + (inside ? 1 : -1) * normal[0] * d, y + (inside ? 1 : -1) * normal[1] * d);
-      if (solid !== inside) {
-        reach = (inside ? 1 : -1) * (d - 1);
-        break;
-      }
-    }
-    return { normal, at: [normal[0] * reach, normal[1] * reach] };
-  }
-  return { normal: [0, -1], at: [0, 0] };
-}
-
-// How far above its anchor a ceiling prop looks for the roof.
-export const CEILING_REACH = 160;
-// How far the roof over a colony of glow-worms or a cluster of long stalactites
-// may rise or fall from its middle.
-const ROOF_STEP = 36;
-// A lantern placed with no y hangs this far below the roof of the first cave.
-const LANTERN_DROP = 44;
-// How tall support beams may get, and how far a mine cart's rails may run
-// either side before they end in a buffer stop.
-export const BEAM_REACH = 220;
-export const RAIL_REACH = 120;
-const BEAM_HEIGHT = 96;
-const BEAM_PACKING = 40;
-
-/** Ceiling-prop colours taken from the rock they grow out of. */
-function rockColors(material) {
-  const m = terrainMaterials[material] || terrainMaterials.concrete;
-  return { dark: m.layers[m.layers.length - 1], base: m.fill, light: m.layers[0] };
-}
-
-/**
- * The roof above a point: the nearest ceiling at or just below `y` within
- * CEILING_REACH, or, for a prop with no y of its own, the roof of the first cave
- * under the surface. Returns its offset from `y`, the free drop from it to the
- * floor below (null when nothing is below), and its material.
- */
-function roofAbove(trail, x, y, explicit, reach = CEILING_REACH) {
-  const surfaces = terrainSurfacesAt(trail, x);
-  let index = -1;
-  surfaces.forEach((surface, i) => {
-    if (!surface.entering && surface.y <= y + 12 && surface.y >= y - reach) index = i;
-  });
-  if (index < 0 && !explicit)
-    index = surfaces.findIndex(
-      (surface, i) => !surface.entering && surface.y > y && surfaces[i + 1]?.entering,
-    );
-  if (index < 0) return null;
-  const roof = surfaces[index];
-  const floor = surfaces[index + 1];
-  return {
-    ceiling: roof.y - y,
-    drop: floor ? floor.y - roof.y : null,
-    material: roof.material,
-  };
-}
-
-/**
- * The edge hanging flowers at (x, y) hang over, one entry for every art pixel
- * either side of x: `edges`, its height there relative to y, or null past its
- * end, and `rooms`, how far it is from the edge down to the next ground. Off
- * the terrain, as on a ledge in a back wall, the edge is level.
- */
-function edgeFit(trail, x, y) {
-  const edges = [], rooms = [];
-  for (let local = -FLOWERS_HALF - 4; local <= FLOWERS_HALF + 4; local += ART_PIXEL) {
-    const tops = terrainSurfacesAt(trail, x + local + 1).filter((surface) => surface.entering).map((surface) => surface.y - y);
-    const edge = tops.filter((top) => Math.abs(top) <= FLOWERS_SLOPE).sort((a, b) => Math.abs(a) - Math.abs(b))[0] ?? null;
-    edges.push(edge);
-    rooms.push(Math.min(Infinity, ...tops.filter((top) => top > (edge ?? 0))) - (edge ?? 0));
-  }
-  return { edges: edges.every((edge) => edge === null) ? edges.map(() => 0) : edges, rooms };
-}
-
-/**
- * Where a scaffold's lifts go (see scaffoldLifts): measured across its row,
- * the copies of it standing side by side on the same ground a frame apart,
- * so all of them line up. Its lifts rest on the level terrain planks across
- * the row; with none, it rises to the top of the back wall behind its
- * uprights, if it stands against one.
- */
-function scaffoldFit(trail, prop, y) {
-  const { posts } = SCAFFOLDS[prop.type];
-  const width = posts.at(-1) - posts[0];
-  const xs = trail.props
-    .filter((other) => other.type === prop.type && Math.abs((propGroundHeight(trail, other) ?? y) - y) <= 24)
-    .map((other) => other.x)
-    .sort((a, b) => a - b);
-  let first = prop.x, last = prop.x;
-  for (let i = xs.indexOf(prop.x); i > 0 && first - xs[i - 1] <= width + 8; i--) first = xs[i - 1];
-  for (let i = xs.indexOf(prop.x); i >= 0 && i < xs.length - 1 && xs[i + 1] - last <= width + 8; i++) last = xs[i + 1];
-  // Level planks: tops of terrain at least a few samples wide, well above the feet.
-  const seen = new Map();
-  for (let x = first + posts[0]; x <= last + posts.at(-1); x += 8)
-    for (const surface of terrainSurfacesAt(trail, x)) {
-      const height = Math.round((y - surface.y) / 2) * 2;
-      if (surface.entering && Math.abs(surface.slope) < 0.08 && height >= 40 && height <= SCAFFOLD_REACH)
-        seen.set(height, (seen.get(height) ?? 0) + 1);
-    }
-  const planks = [...seen].filter(([, count]) => count >= 3).map(([height]) => height);
-  // The back wall behind its uprights, from its feet up as far as it goes.
-  const backWalls = backWallGeometry(trail);
-  let wall = null;
-  if (backWalls)
-    for (const local of posts) {
-      let height = 8;
-      while (height < SCAFFOLD_REACH && terrainSolidAt(backWalls, prop.x + local, y - height)) height += 4;
-      if (height > 8) wall = Math.max(wall ?? 0, height - 4);
-    }
-  return { lifts: scaffoldLifts(prop.type, planks, wall) };
-}
-
-/**
- * A trestle's two posts: each stands on the ground nearest the anchor that
- * has something built over it, and reaches up to the underside of that, as
- * offsets from the anchor; null where there is no such ground within reach.
- * So it can be placed anywhere under a ramp, or on top of it with no y.
- */
-function trestleFit(trail, x, y) {
-  const posts = [0, TRESTLE_BAY].map((local) => {
-    const surfaces = terrainSurfacesAt(trail, x + local).sort((a, b) => a.y - b.y);
-    const covered = surfaces
-      .map((surface, i) => ({ floor: surface, roof: surfaces[i - 1] }))
-      .filter(({ floor, roof }) => floor.entering && roof && !roof.entering && floor.y - roof.y <= TRESTLE_REACH)
-      .sort((a, b) => Math.abs(a.floor.y - y) - Math.abs(b.floor.y - y))[0];
-    return covered ? { floor: covered.floor.y - y, roof: covered.roof.y - y } : null;
-  });
-  return { posts };
-}
-
-function rockFit(trail, prop) {
-  const explicit = Number.isFinite(prop.y);
-  const y = explicit ? prop.y : terrainAt(trail, prop.x).y;
-  if (CEILING_PROPS.has(prop.type)) {
-    const roof = roofAbove(trail, prop.x, y, explicit);
-    const fit = {
-      ceiling: roof ? roof.ceiling : null,
-      drop: roof ? roof.drop : null,
-      colors: rockColors(roof?.material),
-      body: 0,
-    };
-    // Glow-worms and long stalactites follow the roof, each on the rock right
-    // above it: offsets from the middle's, or null where the roof ends or steps
-    // away. With no roof found they hang level from the anchor.
-    const along = prop.type === "glow-worms" ? GLOW_WORM_XS : prop.type === "long-stalactites" ? longStalactiteXs(dripstoneKind(prop.x)) : null;
-    if (along)
-      fit.roofs = along.map((local) => {
-        if (!roof) return 0;
-        const over = roofAbove(trail, prop.x + local + 1, y + roof.ceiling + ROOF_STEP, true, ROOF_STEP * 2);
-        return over && over.ceiling <= 0 ? over.ceiling + ROOF_STEP : null;
-      });
-    // A light shaft slants, so it is followed down to whatever it lands on.
-    if (prop.type === "light-shaft") {
-      const top = y + (fit.ceiling ?? 0) + 2;
-      const floor = terrainRaycastAt(trail, prop.x, top, prop.x + SHAFT_SLANT * SHAFT_REACH, top + SHAFT_REACH);
-      fit.drop = floor ? floor.y - top : SHAFT_REACH;
-    }
-    // A lantern with no y hangs a little below the roof of the cave under it.
-    if (prop.type === "lantern" && roof && roof.ceiling > 0)
-      fit.body = roof.ceiling + Math.min(LANTERN_DROP, Math.max(24, (roof.drop ?? 0) - 24));
-    return fit;
-  }
-  if (prop.type in SCAFFOLDS) return scaffoldFit(trail, prop, y);
-  if (prop.type === "trestle") return trestleFit(trail, prop.x, y);
-  if (prop.type === "beams") {
-    const roofs = [];
-    for (let local = -BEAM_HALF; local < BEAM_HALF; local += 2) {
-      const roof = roofAbove(trail, prop.x + local + 1, y - 8, true, BEAM_REACH);
-      roofs.push(roof ? roof.ceiling - 8 : null);
-    }
-    return { roofs };
-  }
-  if (prop.type === "mine-lamp") return { body: explicit ? 0 : -MINE_LAMP_HEIGHT };
-  if (prop.type === "wall-torch") return { body: explicit ? 0 : -WALL_TORCH.height };
-  const colors = rockColors(terrainAt(trail, prop.x, y - 8).material);
-  if (prop.type === "stalagmites" || prop.type === "rubble") return { colors };
-  if (prop.type === "rock-column") {
-    const roofs = [];
-    for (let local = -COLUMN_HALF; local < COLUMN_HALF; local += 2) {
-      const roof = roofAbove(trail, prop.x + local + 1, y - 8, true, COLUMN_REACH);
-      roofs.push(roof ? roof.ceiling - 8 : null);
-    }
-    return { roofs, colors };
-  }
-  if (prop.type === "column") {
-    const roofs = [];
-    for (let local = PILLAR_SIDES[0]; local < PILLAR_SIDES[1]; local += 2) {
-      const roof = roofAbove(trail, prop.x + local + 1, y - 8, true, PILLAR.reach);
-      roofs.push(roof ? roof.ceiling - 8 : null);
-    }
-    return { roofs };
-  }
-  if (NEON_SIGNS[prop.type]) return { body: explicit ? 0 : -NEON_HEIGHT };
-  if (prop.type === "clothesline-wall") return wallLineFit(trail, prop.x, y, explicit);
-  if (prop.type === "clothesline") return { grounds: [-CLOTHESLINE.half, CLOTHESLINE.half].map(propGroundOffset(trail, prop)) };
-  if (MEADOW_PLANTS.includes(prop.type)) {
-    const groundAt = propGroundOffset(trail, prop);
-    return { grounds: Array.from({ length: MEADOW_HALF + 1 }, (_, i) => groundAt(i * ART_PIXEL - MEADOW_HALF + 1)) };
-  }
-  if (OVERHANGING_PROPS.has(prop.type)) return edgeFit(trail, prop.x, y);
-  if (prop.type === "dungeon-bars") {
-    // The roof over each bar, from just above the floor.
-    const roofs = BAR_XS.map((local) => {
-      const roof = roofAbove(trail, prop.x + local + 1, y - 8, true, BARS.reach);
-      return roof ? roof.ceiling - 8 : null;
-    });
-    return { roofs };
-  }
-  // Mine cart: follow the floor out each way until a wall, a drop or the
-  // end of the track.
-  const solid = (px, py) => terrainCollisionsAt(trail, px, py, 1).length > 0;
-  const run = (dir) => {
-    let floorY = y;
-    for (let d = 2; d <= RAIL_REACH; d += 2) {
-      const px = prop.x + dir * d;
-      if (solid(px, floorY - 10)) return { reach: Math.max(0, d - 4), wall: true };
-      const floor = terrainAt(trail, px, floorY - 16);
-      if (!floor.solid || Math.abs(floor.y - floorY) > 12) return { reach: d - 2, wall: false };
-      floorY = floor.y;
-    }
-    return { reach: RAIL_REACH, wall: false };
-  };
-  const left = run(-1);
-  const right = run(1);
-  return { left: left.reach, right: right.reach, leftWall: left.wall, rightWall: right.wall };
-}
-
-const waterFits = new WeakMap();
-
-/**
- * Where a water prop sits in the body it belongs to, as offsets from its
- * anchor: `surface` for floating props, `swim` and the open water `left` and
- * `right` of it for a fish, and the `bed` it grows from, how tall it grows and
- * the `floor` under it for seaweed and reeds. Cached per prop until it, the
- * terrain or the water changes.
- */
-function waterFit(trail, prop) {
-  const geometry = terrainGeometry(trail);
-  const bodies = waterBodies(trail);
-  const water = bodies.map((b) => `${b.x},${b.y},${b.width},${b.depth}`).join(";");
-  const cached = waterFits.get(prop);
-  if (cached && cached.x === prop.x && cached.y === prop.y && cached.type === prop.type
-    && cached.geometry === geometry && cached.water === water) return cached.fit;
-  const fit = fitInWater(trail, prop, bodies);
-  waterFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, geometry, water, fit });
-  return fit;
-}
-
-// Seaweed and reeds follow the bed this far either side of their stem.
-const BED_HALF = 14;
-
-function fitInWater(trail, prop, bodies) {
-  const explicit = Number.isFinite(prop.y);
-  const y = explicit ? prop.y : terrainAt(trail, prop.x).y;
-  const body = waterPropBody(bodies, prop.type, prop.x, y);
-  if (prop.type === "mooring-posts") {
-    // How deep the water is at each post.
-    const depths = MOORING_POSTS.xs.map((local) => {
-      if (!body) return 0;
-      const bed = terrainAt(trail, prop.x + local + MOORING_POSTS.width / 2, body.y);
-      return Math.min(MOORING_DEPTH, bed.solid ? Math.max(0, bed.y - body.y) : body.depth);
-    });
-    return { surface: body ? body.y - y : null, depths };
-  }
-  if (SURFACE_PROPS.has(prop.type)) return { surface: body ? body.y - y : null };
-  if (prop.type === "fish") {
-    if (!body) return { swim: 0, left: 0, right: 0 };
-    const swimY = fishSwimY(body, y, explicit);
-    const open = (px) =>
-      px >= body.x + FISH_HALF &&
-      px <= body.x + body.width - FISH_HALF &&
-      !terrainCollisionsAt(trail, px, swimY, FISH_HALF).length;
-    const run = (dir) => {
-      let reach = 0;
-      for (let d = 4; d <= FISH_RANGE && open(prop.x + dir * d); d += 4) reach = d;
-      return reach;
-    };
-    // How far it can dive from its depth: to just above the bed or the
-    // bottom of the body.
-    const floor = terrainAt(trail, prop.x, swimY);
-    const bottom = Math.min(body.y + body.depth, floor.solid ? floor.y : Infinity);
-    return { swim: swimY - y, left: run(-1), right: run(1), down: Math.max(0, bottom - FISH_CLEARANCE - swimY) };
-  }
-  const tall = prop.type === "reeds" ? reedHeight : seaweedHeight;
-  if (!body) return { bed: 0, height: tall(null), floor: null, rise: null };
-  // Placed anywhere in the water, it grows from the bed below.
-  const bottom = body.y + body.depth;
-  let bedY = y;
-  if (explicit) {
-    const floor = terrainAt(trail, prop.x, y);
-    bedY = floor.solid && floor.y >= y && floor.y <= bottom + BED_HALF ? floor.y : Math.max(y, bottom);
-  }
-  const floor = [];
-  for (let local = -BED_HALF; local <= BED_HALF; local += 2) {
-    const ground = terrainAt(trail, prop.x + local, bedY - BED_HALF);
-    floor.push(ground.solid && Math.abs(ground.y - bedY) <= BED_HALF ? ground.y - bedY : 0);
-  }
-  // `rise` is how far the surface is above the bed, for bubbles.
-  return { bed: bedY - y, height: tall(bedY - body.y), floor, rise: bedY - body.y };
-}
-
-/**
- * The ground an animal can walk along from (x, y) in `dir` (1 right, -1 left):
- * its y every `step` units, relative to y and starting with 0, up to a wall, a
- * drop (any step bigger than `stepUp`) or `range`.
- */
-function traceGround(trail, x, y, dir, step, range, stepUp) {
-  const path = [0];
-  let groundY = y;
-  for (let d = step; d <= range; d += step) {
-    const ground = terrainAt(trail, x + dir * d, groundY - stepUp);
-    if (!ground.solid || Math.abs(ground.y - groundY) > stepUp) break;
-    groundY = ground.y;
-    path.push(groundY - y);
-  }
-  return path;
-}
-
-const walkFits = new WeakMap();
-
-/**
- * The ground an animal can walk along `left` and `right` of its anchor, one
- * offset every `step` up to `range`, a wall or a drop (see traceGround), and
- * the `material` it stands on at its anchor. Cached per prop until it or the
- * terrain changes.
- */
-function walkFit(trail, prop, step, range, stepUp) {
-  const geometry = terrainGeometry(trail);
-  const cached = walkFits.get(prop);
-  if (cached && cached.x === prop.x && cached.y === prop.y && cached.geometry === geometry) return cached.fit;
-  const y = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
-  const trace = (dir) => traceGround(trail, prop.x, y, dir, step, range, stepUp);
-  const fit = { left: trace(-1), right: trace(1), material: terrainAt(trail, prop.x, y - stepUp).material };
-  walkFits.set(prop, { x: prop.x, y: prop.y, geometry, fit });
-  return fit;
-}
-
-/** The ground Coda the corgi can trot along (see corgi-props.js). */
-const corgiFit = (trail, prop) => walkFit(trail, prop, CORGI_STEP, CORGI_RANGE, CORGI_STEP_UP);
-/** The ground a rabbit can hop along (see rabbit-props.js). */
-const rabbitFit = (trail, prop) => walkFit(trail, prop, RABBIT_STEP, RABBIT_RANGE, RABBIT_STEP_UP);
-/** The ground a cat can walk along (see cat-props.js). */
-const catFit = (trail, prop) => walkFit(trail, prop, CAT_STEP, CAT_RANGE, CAT_STEP_UP);
-/** The ground a deer can bound along (see woods-props.js). */
-const deerFit = (trail, prop) => walkFit(trail, prop, DEER_STEP, DEER_RANGE, DEER_STEP_UP);
-/** The ground a sheep or a lamb can trot along (see farm-animal-props.js). */
-const sheepFit = (trail, prop) => walkFit(trail, prop, FARM_STEP, FARM_RANGE, FARM_STEP_UP);
-/** The ground a lizard can dart along (see dry-props.js). */
-const lizardFit = (trail, prop) => walkFit(trail, prop, FARM_STEP, LIZARD_RANGE, LIZARD_STEP_UP);
-
-/**
- * The water a fishing rod's float lies on, as the offset of its `surface` from
- * the prop's anchor, or null with no open water under the tip of the rod.
- */
-function fishingFit(trail, prop) {
-  const y = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
-  const x = prop.x + (prop.flip ? -1 : 1) * (ROD_FLOAT_X + 1);
-  const under = terrainAt(trail, x, y + ROD_TIP.y);
-  const top = under.solid ? under.y : Infinity;
-  const body = waterBodies(trail).find((water) =>
-    x >= water.x && x <= water.x + water.width && water.y > y + ROD_TIP.y / 2 && water.y < y + ROD_REACH && water.y < top);
-  return { surface: body ? body.y - y : null };
-}
-
-/** The ground a goat can leap along (see alpine-props.js). */
-const goatFit = (trail, prop) => walkFit(trail, prop, GOAT_STEP, GOAT_RANGE, GOAT_STEP_UP);
-
-/**
- * Where a rabbit has hopped to at `time`, for startling it: its world `x` and
- * `y`, and its offset `from` its anchor, where its flight starts.
- */
-export function rabbitPropAt(trail, prop, time) {
-  const fit = propWallFit(trail, prop);
-  const y = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
-  const at = rabbitIdle(time, rabbitPhase(prop.x), fit, prop.flip ? -1 : 1);
-  return { x: prop.x + at.dx, y: y + at.dy, from: at.dx };
-}
-
-/** Where a cat has strolled to at `time`, for startling it: as rabbitPropAt. */
-export function catPropAt(trail, prop, time) {
-  const fit = propWallFit(trail, prop);
-  const y = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
-  const { dx } = catIdle(time, catPhase(prop.x), fit, prop.flip ? -1 : 1);
-  return { x: prop.x + dx, y: y + corgiGround(fit, dx), from: dx };
-}
-
-/** The ground a crab can scuttle along (see coast-props.js). */
-const crabFit = (trail, prop) => walkFit(trail, prop, CRAB_STEP, CRAB_RANGE, CRAB_STEP_UP);
-
-/**
- * Where a crab has scuttled to at `time`, for startling it: its world `x` and
- * `y`, and its offset `from` its anchor, where it digs in.
- */
-export function crabPropAt(trail, prop, time) {
-  const fit = propWallFit(trail, prop);
-  const y = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
-  const at = crabIdle(time, crabPhase(prop.x), fit);
-  return { x: prop.x + at.dx, y: y + at.dy, from: at.dx };
-}
-
-// Trees a squirrel hides in, with how far above the base the leaves start to
-// cover the trunk; it climbs on until it is out of sight above that line.
-export const SQUIRREL_TREES = { tree: -90, pine: -28, "snow-pine": -28, birch: -104, sapling: -46, "pine-small": -16, "snow-pine-small": -16 };
-const squirrelFits = new WeakMap();
-
-/**
- * Where a startled squirrel can go, as offsets from its anchor: the ground it
- * can run along `left` and `right` of it (one offset every SQUIRREL_STEP, up
- * to a wall, a drop or SQUIRREL_RANGE), and the nearest `tree` along that
- * ground, with its trunk `dx` and the `leaves` line that hides it, or null.
- * Cached per squirrel until it, the terrain or a tree changes.
- */
-function squirrelFit(trail, prop) {
-  const geometry = terrainGeometry(trail);
-  const trees = (trail.props || []).filter((other) => other.type in SQUIRREL_TREES);
-  const key = trees.map((tree) => `${tree.type},${tree.x},${tree.y}`).join(";");
-  const cached = squirrelFits.get(prop);
-  if (cached && cached.x === prop.x && cached.y === prop.y
-    && cached.geometry === geometry && cached.key === key) return cached.fit;
-  const y = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
-  const trace = (dir) => traceGround(trail, prop.x, y, dir, SQUIRREL_STEP, SQUIRREL_RANGE, SQUIRREL_STEP_UP);
-  const left = trace(-1);
-  const right = trace(1);
-  let tree = null;
-  for (const other of trees) {
-    const dx = other.x - prop.x;
-    const path = dx < 0 ? left : right;
-    const step = Math.round(Math.abs(dx) / SQUIRREL_STEP);
-    if (step >= path.length || (tree && Math.abs(dx) >= Math.abs(tree.dx))) continue;
-    // Only a tree standing on the ground it runs along.
-    const base = (Number.isFinite(other.y) ? other.y : terrainAt(trail, other.x).y) - y;
-    if (Math.abs(base - path[step]) > SQUIRREL_STEP_UP) continue;
-    tree = { dx, leaves: base + SQUIRREL_TREES[other.type] };
-  }
-  const fit = { left, right, tree };
-  squirrelFits.set(prop, { x: prop.x, y: prop.y, geometry, key, fit });
-  return fit;
-}
-
-const tumbleweedFits = new WeakMap();
-
-/**
- * The ground a tumbleweed rolls over, as offsets from its anchor every
- * TUMBLEWEED_STEP units downwind (the way the trail's wind blows), up to a
- * wall, a drop or TUMBLEWEED_RUN. Cached per prop until it, the wind's
- * direction or the terrain changes.
- */
-function tumbleweedFit(trail, prop) {
-  const geometry = terrainGeometry(trail);
-  const downwind = windSign(resolveWeather(trail.weather));
-  const cached = tumbleweedFits.get(prop);
-  if (cached && cached.x === prop.x && cached.y === prop.y
-    && cached.downwind === downwind && cached.geometry === geometry) return cached.fit;
-  const y = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
-  const path = traceGround(trail, prop.x, y, downwind, TUMBLEWEED_STEP, TUMBLEWEED_RUN, TUMBLEWEED_STEP_UP);
-  const fit = { path };
-  tumbleweedFits.set(prop, { x: prop.x, y: prop.y, downwind, geometry, fit });
-  return fit;
-}
-
-/**
- * Where a water prop is at `time`, for startling it: a fish where it has swum
- * to (with its `swim` offset), anything else where it floats or stands.
- */
-export function waterPropAt(trail, prop, time) {
-  const fit = propWallFit(trail, prop);
-  const y = Number.isFinite(prop.y) ? prop.y : terrainAt(trail, prop.x).y;
-  if (prop.type === "fish") {
-    const swim = fishSwim(prop.x, fit, time, Boolean(prop.flip));
-    return { x: prop.x + swim.dx, y: y + (fit?.swim ?? 0) + swim.dy, swim };
-  }
-  return { x: prop.x, y: y + (fit?.surface ?? 0) };
-}
-
-/**
- * How far a cave or water prop's art reaches above and below its anchor, once
- * fitted: [rise, hang], or null for other props.
- */
-export function propSpan(type, fit) {
-  if (SURFACE_PROPS.has(type)) {
-    const surface = fit?.surface ?? 0;
-    // A duck flies off, a frog leaps and dragonflies hover over the water.
-    const above = { duck: 120, frog: 44, boat: 30, "mooring-posts": -MOORING_BOUNDS[1] + 4, buoy: -BUOY_BOUNDS[1] + 12, "buoy-green": -BUOY_BOUNDS[1] + 12, dragonfly: DRAGONFLY_RANGE.high + 12 }[type] ?? 12;
-    const below = type === "mooring-posts" ? Math.max(...(fit?.depths ?? [0])) + 8 : BUOYS[type] ? BUOY_BOUNDS[3] + 8 : 6;
-    return [Math.max(0, -surface) + above, Math.max(0, surface) + below];
-  }
-  if (type === "bubbles") {
-    const bed = fit?.bed ?? 0;
-    return [Math.max(0, (fit?.rise ?? 40) + 8 - bed), Math.max(0, bed) + 4];
-  }
-  if (type === "fish") {
-    const swim = fit?.swim ?? 0;
-    return [Math.max(0, -swim) + 12, Math.max(0, swim) + 12];
-  }
-  if (WATER_PROPS.has(type)) {
-    const bed = fit?.bed ?? 0;
-    return [Math.max(0, (fit?.height ?? REED_MAX) + 16 - bed), Math.max(0, bed) + 4];
-  }
-  if (type === "squirrel") {
-    const ground = [...(fit?.left ?? [0]), ...(fit?.right ?? [0])];
-    const top = Math.min(...ground, (fit?.tree?.leaves ?? 0) - SQUIRREL_LENGTH);
-    return [Math.max(0, -top) + 32, Math.max(0, ...ground) + 4];
-  }
-  if (type === "corgi") {
-    const ground = [...(fit?.left ?? [0]), ...(fit?.right ?? [0])];
-    return [Math.max(0, -Math.min(...ground)) - CORGI_BOUNDS[1] + 8, Math.max(0, ...ground) + 4];
-  }
-  if (type === "rabbit") {
-    const ground = [...(fit?.left ?? [0]), ...(fit?.right ?? [0])];
-    // Room for it sat up, as tall as it gets, at the top of a bound.
-    const top = RABBIT_HEIGHT + RABBIT_BOUND_HEIGHT + 4;
-    return [Math.max(0, -Math.min(...ground)) + top, Math.max(0, ...ground) + 4];
-  }
-  if (type === "cat") {
-    const ground = [...(fit?.left ?? [0]), ...(fit?.right ?? [0])];
-    return [Math.max(0, -Math.min(...ground)) + CAT_HEIGHT + 4, Math.max(0, ...ground) + 4];
-  }
-  if (type === "deer" || type === "goat") {
-    const ground = [...(fit?.left ?? [0]), ...(fit?.right ?? [0])];
-    const top = (type === "deer" ? DEER_HEIGHT + DEER_BOUND_HEIGHT : GOAT_HEIGHT + GOAT_LEAP_HEIGHT) + 4;
-    return [Math.max(0, -Math.min(...ground)) + top, Math.max(0, ...ground) + 4];
-  }
-  if (type === "sheep" || type === "lamb" || type === "lizard") {
-    const ground = [...(fit?.left ?? [0]), ...(fit?.right ?? [0])];
-    const top = type === "lizard" ? -LIZARD_BOUNDS[1] : -FARM_BOUNDS[type][1] + 12;
-    return [Math.max(0, -Math.min(...ground)) + top, Math.max(0, ...ground) + 4];
-  }
-  if (type === "fishing-rod") return [-FISHING_BOUNDS.rod[1] + 4, Math.max(0, fit?.surface ?? 0) + 12];
-  if (type === "crab") {
-    const ground = [...(fit?.left ?? [0]), ...(fit?.right ?? [0])];
-    // Room for it tumbling through the air, bowled over.
-    return [Math.max(0, -Math.min(...ground)) + CRAB_HEIGHT * 3, Math.max(0, ...ground) + 4];
-  }
-  if (type === "tumbleweed") {
-    const path = fit?.path ?? [0];
-    return [Math.max(0, -Math.min(...path)) + TUMBLEWEED_RADIUS * 2 + 12, Math.max(0, ...path) + 4];
-  }
-  if (type === "vulture") {
-    const centre = fit?.centre ?? 0;
-    return [Math.max(0, -centre) + VULTURE_ORBIT.y + 16, Math.max(0, centre + VULTURE_ORBIT.y + 12)];
-  }
-  if (type === "geese") {
-    const centre = fit?.centre ?? 0;
-    return [Math.max(0, -centre) + GEESE_SPAN.side, Math.max(0, centre + GEESE_SPAN.side)];
-  }
-  if (type === "beams") return [BEAM_REACH + 12, 4];
-  if (type in SCAFFOLDS) return [(fit?.lifts ? -scaffoldTop(type, fit.lifts) : SCAFFOLD_REACH) + 16, 8];
-  if (type === "trestle") {
-    const posts = (fit?.posts ?? []).filter(Boolean);
-    return [Math.max(0, ...posts.map((post) => -(post.roof ?? 0))) + 8, Math.max(0, ...posts.map((post) => post.floor)) + 8];
-  }
-  if (type === "dungeon-bars") {
-    const roofs = (fit?.roofs ?? []).filter((roof) => roof !== null);
-    return [Math.max(BARS.height + 8, ...roofs.map((roof) => -roof)) + 4, 4];
-  }
-  if (type === "minecart") return [52, 4];
-  if (type === "rock-column") return [COLUMN_REACH + 12, 8];
-  if (type === "column") return [PILLAR.reach + 12, 8];
-  if (OVERHANGING_PROPS.has(type)) return [-HANGING_FLOWERS_BOUNDS[1], HANGING_FLOWERS_BOUNDS[3]];
-  if (type === "wall-torch") return [36 - WALL_TORCH.flame - (fit?.body ?? 0), WALL_TORCH_BOUNDS[3]];
-  if (type === "mine-lamp") return [-MINE_LAMP_BOUNDS[1] - (fit?.body ?? 0), MINE_LAMP_BOUNDS[3]];
-  if (NEON_SIGNS[type]) return [-NEON_SIGNS[type].bounds[1] - (fit?.body ?? 0), NEON_SIGNS[type].bounds[3]];
-  if (type === "clothesline" || type === "clothesline-wall") {
-    const [, top, , bottom] = washingExtent(type, fit);
-    return [-top - (fit?.body ?? 0), Math.max(0, bottom)];
-  }
-  if (MEADOW_PLANTS.includes(type)) return [-MEADOW_BOUNDS[1], MEADOW_BOUNDS[3]];
-  if (!CEILING_PROPS.has(type)) return null;
-  const ceiling = fit?.ceiling ?? 0;
-  if (type === "lantern") {
-    const body = fit?.body ?? 0;
-    return [Math.max(-ceiling, -body - LANTERN_TOP) + 4, Math.max(0, body) + 4];
-  }
-  const below = {
-    "hanging-roots": 72,
-    stalactites: 36,
-    "long-stalactites": ROOF_STEP + LONG_STALACTITE_REACH,
-    "glow-worms": ROOF_STEP + WORM_SILK + 12,
-    "light-shaft": (fit?.drop ?? SHAFT_REACH) + 4,
-    drip: (fit?.drop ?? 200) + 8,
-    bats: 120,
-    // Icicles, and the meltwater dripping off them to the floor.
-    icicles: Math.max(fit?.drop ?? ICICLE_REACH + 200, ICICLE_REACH) + 8,
-    spiderweb: WEB_HANG + 8,
-    cobweb: COBWEB_HANG + 4,
-    spider: SPIDER_DROP + 16,
-    cocoon: COCOON_HANG + 4,
-    portcullis: PORTCULLIS.max + 8,
-    "hanging-chains": CHAINS_HANG + 4,
-    gibbet: GIBBET_HANG + 12,
-  }[type];
-  const above = type === "bats" ? 120 : type === "glow-worms" || type === "long-stalactites" ? ROOF_STEP + 4 : 4;
-  return [Math.max(0, -ceiling) + above, Math.max(0, ceiling + below)];
 }
 
 // How far a lantern's light reaches across the rock, in bands of brightness.
@@ -2129,235 +681,6 @@ function lanternLightSprite(trail, prop, centreX, centreY) {
   const sprite = { canvas, left, top, size: LANTERN_REACH * 2 };
   lanternLights.set(prop, { x: centreX, y: centreY, geometry, sprite });
   return sprite;
-}
-
-// How far below the surface graffiti goes when its prop has no y of its own.
-const GRAFFITI_DEPTH = 40;
-// How close paint may come to the open air, so it stays off the surface lip
-// and the edges of a face.
-const GRAFFITI_INSET = { top: 8, side: 4, bottom: 4 };
-const graffitiPaint = new WeakMap();
-
-/** Where a painted prop's middle is: its own y, or a little into the rock below it. */
-export function paintedPropY(trail, prop) {
-  if (Number.isFinite(prop.y)) return prop.y;
-  const surface = terrainAt(trail, prop.x);
-  return surface?.solid ? surface.y + GRAFFITI_DEPTH : null;
-}
-
-/**
- * A painted prop's sprite with every pixel `kept(x, y)` turns down cleared.
- * Cached per prop in `cache` until it moves or `geometry`, the terrain it is
- * tested against, changes.
- */
-function clippedPaint(trail, prop, cache, geometry, kept) {
-  const y = paintedPropY(trail, prop);
-  if (y === null) return null;
-  const angle = propRotation(prop);
-  const cached = cache.get(prop);
-  if (cached && cached.x === prop.x && cached.y === y && cached.angle === angle
-    && cached.type === prop.type && cached.geometry === geometry)
-    return cached.sprite;
-
-  const art = PAINTED_ART[prop.type] ?? PAINTED_ART.graffiti;
-  const [left, top, right, bottom] = angle ? graffitiTurnedBounds(prop.type) : art.bounds;
-  const columns = (right - left) / ART_PIXEL;
-  const rows = (bottom - top) / ART_PIXEL;
-  const canvas = createCanvas(columns, rows);
-  const context = canvas.getContext("2d");
-  if (angle) context.putImageData(turnedGraffiti(art, prop.x, angle, columns, rows, left, top), 0, 0);
-  else {
-    context.setTransform(1 / ART_PIXEL, 0, 0, 1 / ART_PIXEL, -left / ART_PIXEL, -top / ART_PIXEL);
-    art.draw(createDrawingTools(context), prop.x);
-    context.setTransform(1, 0, 0, 1, 0, 0);
-  }
-
-  const anchorX = Math.round(prop.x / ART_PIXEL) * ART_PIXEL;
-  const anchorY = Math.round(y / ART_PIXEL) * ART_PIXEL;
-  const { data } = context.getImageData(0, 0, columns, rows);
-  for (let row = 0; row < rows; row++)
-    for (let column = 0; column < columns; column++) {
-      if (!data[(row * columns + column) * 4 + 3]) continue;
-      if (!kept(anchorX + left + column * ART_PIXEL + 1, anchorY + top + row * ART_PIXEL + 1)) context.clearRect(column, row, 1, 1);
-    }
-  const sprite = { canvas, left: anchorX + left, top: anchorY + top, width: right - left, height: bottom - top, glints: [] };
-  if (prop.type === "gold-vein") {
-    // Where the gold left showing can catch the light.
-    const c = Math.cos(angle), n = Math.sin(angle);
-    sprite.glints = veinGlints(prop.x)
-      .map(([gx, gy]) => [gx * c - gy * n, gx * n + gy * c].map((value) => Math.round(value / ART_PIXEL) * ART_PIXEL))
-      .map(([gx, gy]) => [anchorX + gx, anchorY + gy])
-      .filter(([gx, gy]) => kept(gx + 1, gy + 1));
-  }
-  cache.set(prop, { x: prop.x, y, angle, type: prop.type, geometry, sprite });
-  return sprite;
-}
-
-/**
- * The sprite of a painted prop with only what is on solid rock left, so the
- * paint stays on the rock face.
- */
-export function graffitiSprite(trail, prop) {
-  if (prop.type === "rosette" && onBackWall(trail, prop)) return null;
-  const solid = (px, py) => terrainCollisionsAt(trail, px, py, 1).length > 0;
-  const { top, side, bottom } = GRAFFITI_INSET;
-  return clippedPaint(trail, prop, graffitiPaint, terrainGeometry(trail), (px, py) =>
-    solid(px, py) && solid(px, py - top) && solid(px - side, py) && solid(px + side, py) && solid(px, py + bottom));
-}
-
-const wallPaint = new WeakMap();
-
-/** The sprite of a painted prop with only what is on a back wall left, or null where the trail has none. */
-function backWallPaint(trail, prop) {
-  const backWalls = backWallGeometry(trail);
-  return backWalls && clippedPaint(trail, prop, wallPaint, backWalls, (px, py) => terrainSolidAt(backWalls, px, py));
-}
-
-/**
- * Whether a rosette is on a back wall rather than on the rock: in the back
- * layer, with its middle on one. It is only ever on one of them, so a row
- * along a wall goes on behind whatever stands in front of it.
- */
-function onBackWall(trail, prop) {
-  const backWalls = prop.layer === "front" ? null : backWallGeometry(trail);
-  const y = paintedPropY(trail, prop);
-  return Boolean(backWalls) && y !== null && terrainSolidAt(backWalls, prop.x, y);
-}
-
-/**
- * The walls a line hangs between, as offsets from its anchor: on each side the
- * nearest rock or back wall, or only rock where the line already hangs in front
- * of a back wall. With no wall within reach on a side it ends in the air there.
- */
-function wallLineFit(trail, x, groundY, explicit) {
-  const body = explicit ? 0 : -WALL_LINE.height;
-  const y = groundY + body;
-  const backWalls = backWallGeometry(trail);
-  const behind = backWalls && !terrainSolidAt(backWalls, x, y) ? backWalls : null;
-  const walled = (px) => terrainCollisionsAt(trail, px, y, 1).length > 0 || Boolean(behind && terrainSolidAt(behind, px, y));
-  const reach = (side) => {
-    if (walled(x)) return WALL_LINE.loose;
-    for (let out = ART_PIXEL; out <= WALL_LINE.reach; out += ART_PIXEL) if (walled(x + side * out)) return out;
-    return WALL_LINE.loose;
-  };
-  return { left: -reach(-1), right: reach(1), body };
-}
-
-/** A square around the anchor that holds a painted prop at any angle. */
-export function graffitiTurnedBounds(type = "graffiti") {
-  const [left, top, right, bottom] = paintedBounds(type);
-  const reach = Math.ceil(Math.hypot(Math.max(-left, right), Math.max(-top, bottom)) / ART_PIXEL) * ART_PIXEL;
-  return [-reach, -reach, reach, reach];
-}
-
-/**
- * The graffiti turned clockwise by `angle` about its anchor, one art pixel per
- * canvas pixel, each taken from the nearest pixel of the upright art so the
- * paint stays crisp.
- */
-function turnedGraffiti(art, worldX, angle, columns, rows, left, top) {
-  const [artLeft, artTop, artRight, artBottom] = art.bounds;
-  const artColumns = (artRight - artLeft) / ART_PIXEL;
-  const artRows = (artBottom - artTop) / ART_PIXEL;
-  const upright = createCanvas(artColumns, artRows).getContext("2d");
-  upright.setTransform(1 / ART_PIXEL, 0, 0, 1 / ART_PIXEL, -artLeft / ART_PIXEL, -artTop / ART_PIXEL);
-  art.draw(createDrawingTools(upright), worldX);
-  const source = upright.getImageData(0, 0, artColumns, artRows).data;
-  const turned = upright.createImageData(columns, rows);
-  const c = Math.cos(angle), s = Math.sin(angle);
-  for (let row = 0; row < rows; row++) {
-    for (let column = 0; column < columns; column++) {
-      // The centre of this pixel, turned back onto the upright art.
-      const x = left + (column + 0.5) * ART_PIXEL;
-      const y = top + (row + 0.5) * ART_PIXEL;
-      const sx = Math.floor((x * c + y * s - artLeft) / ART_PIXEL);
-      const sy = Math.floor((-x * s + y * c - artTop) / ART_PIXEL);
-      if (sx < 0 || sy < 0 || sx >= artColumns || sy >= artRows) continue;
-      const from = (sy * artColumns + sx) * 4, to = (row * columns + column) * 4;
-      for (let k = 0; k < 4; k++) turned.data[to + k] = source[from + k];
-    }
-  }
-  return turned;
-}
-
-export function propGroundOffset(trail, prop) {
-  // A rotated prop is posed by hand: its trunks and posts no longer reach for
-  // the ground, which they would find along the wrong axis.
-  if (propRotation(prop)) return () => 0;
-  const standing = propGroundHeight(trail, prop);
-  if (standing === null) return () => 0;
-  const originY = Number.isFinite(prop.y) ? prop.y : standing;
-  // A floating prop keeps a trail base. A planted one follows the ground across
-  // its whole width, and its search reaches above its anchor so the uphill end
-  // of a sloping footprint is found.
-  if (!isPlanted(trail, prop)) return () => 0;
-  const reference = standing - PROP_SLOPE_WINDOW;
-  return (localX) => {
-    const y = surfaceAt(trail, prop.x + localX, reference);
-    return y === null ? 0 : y - originY;
-  };
-}
-
-/**
- * How far a startled bird has flown from its perch `age` seconds after
- * taking off, away from the rider (`dir`, ±1): a steep take-off that
- * flattens out.
- */
-export const birdFlight = (age, dir) => ({ x: dir * (50 * age + 90 * age * age), y: -(80 * age + 40 * age * age) });
-
-/**
- * How far a startled duck has flown from where it sat `age` seconds after
- * taking off, away from the rider (`dir`, ±1): a run across the water, then
- * up and away.
- */
-export const duckFlight = (age, dir) => ({ x: dir * (40 * age + 70 * age * age), y: -(30 * age + 50 * age * age) });
-
-// Sign boards wrap their text onto up to SIGN_MAX_LINES lines and grow taller.
-export const SIGN_LINE_CHARACTERS = 10;
-export const SIGN_MAX_LINES = 4;
-
-/** A sign's text wrapped at word boundaries; overlong words are split. */
-export function signLines(text) {
-  const words = String(text || "")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  const lines = [];
-  let line = "";
-  for (let word of words) {
-    while (word.length > SIGN_LINE_CHARACTERS) {
-      if (line) {
-        lines.push(line);
-        line = "";
-      }
-      lines.push(word.slice(0, SIGN_LINE_CHARACTERS));
-      word = word.slice(SIGN_LINE_CHARACTERS);
-    }
-    if (!word) continue;
-    if (!line) line = word;
-    else if (line.length + 1 + word.length <= SIGN_LINE_CHARACTERS)
-      line += " " + word;
-    else {
-      lines.push(line);
-      line = word;
-    }
-  }
-  if (line) lines.push(line);
-  return lines.slice(0, SIGN_MAX_LINES);
-}
-
-/**
- * A sign board's size: `inner` is the cream face's width, `height` the whole
- * framed board's height. Widths keep the board and text on the pixel grid.
- */
-export function signBoard(text) {
-  const lines = signLines(text);
-  const widest = Math.max(0, ...lines.map((line) => pixelTextWidth(line)));
-  return {
-    lines,
-    inner: Math.max(22, widest + 8),
-    height: Math.max(1, lines.length) * 12 + 10,
-  };
 }
 
 // Start pennant: dark wooden pole with a yellow, red-bordered flag flying out
@@ -2431,182 +754,9 @@ const APPLE_SHINE = {
   trail: { R: "#f9a27a", D: "#e2734f", H: "#ffdcbd" },
 };
 
-// Farm props. Each is drawn in the coordinates of its original 2-unit art
-// grid, from the top-left corner, and shifted so x = 0 is roughly its centre
-// and y = 0 is the ground it stands on.
-
-// Colours the farm props add to the palette: tyre rubber and shirt cloth.
-const RUBBER = { dark: "#3a403d", base: "#4a524d", light: "#5b645e" };
-const CLOTH = { dark: "#3f6f78", base: "#568f98", light: "#83d1ce" };
-const FARM_WOOD = {
-  dark: "#4d3f2f",
-  base: "#66543f",
-  plank: "#806244",
-  light: "#856d4f",
-  tip: "#aa8a60",
-  cut: "#c39664",
-};
-const FARM_STRAW = { dark: "#d9953a", base: "#f1b95d", light: "#ffe39a" };
-const FARM_LEAF = { stem: "#3d6452", dark: "#477158", mid: "#568061", light: "#618b66" };
-// The start pennant's reds. Darker than a collectible apple, and these never
-// glow or bob, so they don't read as something to pick up.
-const PROP_APPLE = { base: "#d63b2c", shade: "#a8322a", shine: "#e8755b" };
-
-// Draws [x, y, width, height, colour] rectangles shifted by (dx, dy).
-function drawFarmRects({ pixelRect }, rects, dx, dy) {
-  for (const [x, y, width, height, color] of rects)
-    pixelRect(x + dx, y + dy, width, height, color, 2);
-}
-
-const FARM_APPLE = [
-  [2, 2, 4, 8, PROP_APPLE.base],
-  [0, 4, 8, 4, PROP_APPLE.base],
-  [0, 4, 2, 4, PROP_APPLE.shade],
-  [2, 8, 2, 2, PROP_APPLE.shade],
-  [4, 4, 2, 2, PROP_APPLE.shine],
-  [4, 0, 2, 2, FARM_WOOD.dark],
-  [6, 0, 2, 2, FARM_LEAF.light],
-];
-
-const FARM_CRATE = [
-  [0, 0, 40, 28, FARM_WOOD.dark],
-  [4, 0, 32, 8, FARM_WOOD.light],
-  [4, 0, 32, 2, FARM_WOOD.tip],
-  [4, 10, 32, 8, FARM_WOOD.plank],
-  [4, 20, 32, 8, FARM_WOOD.base],
-  [16, 12, 8, 4, FARM_WOOD.dark],
-  [0, 0, 4, 28, FARM_WOOD.base],
-  [36, 0, 4, 28, FARM_WOOD.light],
-  [36, 0, 4, 2, FARM_WOOD.tip],
-];
-
-// 100 × 72: two crates with a third stacked on top. They are empty, so they
-// can hold anything: apple props fill them in the orchard.
-function drawCrates(tools) {
-  const ox = -50, oy = -72;
-  for (const [x, y] of [[2, 44], [46, 44], [24, 16]])
-    drawFarmRects(tools, FARM_CRATE, ox + x, oy + y);
-}
-
-// 8 × 10: one small apple, to hang in a tree or fill a crate or barrow.
-function drawSmallApple(tools) {
-  drawFarmRects(tools, FARM_APPLE, -4, -10);
-}
-
-// 54 × 100: leans to the right, so it rests against something on its right.
-function drawLadder(tools) {
-  const ox = -28, oy = -100;
-  const rects = [];
-  // Rails step 2 units right for every 8 up.
-  for (let step = 0; step < 12; step++) {
-    const y = 92 - step * 8;
-    rects.push([6 + step * 2, y, 4, 8, FARM_WOOD.base]);
-    rects.push([26 + step * 2, y, 4, 8, FARM_WOOD.light]);
-  }
-  // Rungs: lit top, shaded underside.
-  for (let rung = 0; rung < 5; rung++) {
-    const x = 12 + rung * 4;
-    const y = 86 - rung * 16;
-    rects.push([x, y, 16, 2, FARM_WOOD.tip]);
-    rects.push([x, y + 2, 16, 2, FARM_WOOD.base]);
-  }
-  rects.push(
-    [28, 4, 4, 2, FARM_WOOD.tip],
-    [48, 4, 4, 2, FARM_WOOD.tip],
-    [6, 98, 4, 2, FARM_WOOD.dark],
-    [26, 98, 4, 2, FARM_WOOD.dark],
-  );
-  drawFarmRects(tools, rects, ox, oy);
-}
-
-// 80 × 48: an empty painted barrow, wheel on the right.
-function drawWheelbarrow(tools) {
-  // 62 × 32, facing right, the wheel at the front.
-  const ox = -32, oy = -32;
-  drawFarmRects(
-    tools,
-    [
-      // Handle.
-      [0, 8, 8, 2, FARM_WOOD.dark],
-      [8, 10, 10, 2, FARM_WOOD.base],
-      // Frame and leg.
-      [14, 20, 36, 2, FARM_WOOD.plank],
-      [22, 22, 4, 8, FARM_WOOD.base],
-      [20, 30, 8, 2, FARM_WOOD.dark],
-    ],
-    ox,
-    oy,
-  );
-  drawFarmRects(
-    tools,
-    [
-      // Painted tub.
-      [12, 8, 42, 2, FARM_LEAF.light],
-      [14, 10, 38, 2, FARM_LEAF.mid],
-      [16, 12, 34, 2, "#4e785c"],
-      [18, 14, 30, 2, FARM_LEAF.dark],
-      [20, 16, 26, 2, FARM_LEAF.dark],
-      [22, 18, 22, 2, FARM_LEAF.dark],
-      [14, 10, 2, 2, FARM_LEAF.dark],
-      [16, 12, 4, 2, FARM_LEAF.stem],
-      [18, 14, 4, 2, FARM_LEAF.stem],
-      [48, 12, 2, 2, FARM_LEAF.stem],
-      // Wheel: rubber tyre, rock-grey hub.
-      [48, 14, 8, 2, RUBBER.dark],
-      [46, 16, 12, 2, RUBBER.dark],
-      [44, 18, 16, 10, RUBBER.dark],
-      [46, 28, 12, 2, RUBBER.dark],
-      [48, 30, 8, 2, RUBBER.dark],
-      [58, 20, 2, 4, RUBBER.base],
-      [48, 20, 8, 6, "#697872"],
-      [52, 22, 2, 2, "#a2ab9e"],
-    ],
-    ox,
-    oy,
-  );
-}
-
-// 64 × 112. The sprite stops above the ground; the post below it is drawn
-// live so it follows the slope, and the face is drawn live so it can turn.
-const SCARECROW_OX = -32;
-const SCARECROW_OY = -112;
-const SCARECROW_BODY_BOTTOM = -32;
-// Eyes and mouth for each way the head can look, in sprite coordinates.
-const SCARECROW_FACES = {
-  left: [[24, 26], [30, 26], [26, 32], [30, 32]],
-  front: [[26, 26], [36, 26], [28, 32], [34, 32]],
-  right: [[32, 26], [38, 26], [32, 32], [36, 32]],
-};
-// Straw poking out of the cuffs and hem, in sprite coordinates, drawn live
-// so it stirs in the wind (see strawSway).
-const SCARECROW_STRAW = [
-  [2, 44, 4, 2, FARM_STRAW.base],
-  [4, 52, 2, 2, FARM_STRAW.base],
-  [58, 44, 4, 2, FARM_STRAW.base],
-  [58, 52, 2, 2, FARM_STRAW.base],
-  [22, 72, 2, 6, FARM_STRAW.base],
-  [38, 72, 2, 4, FARM_STRAW.base],
-  [0, 48, 6, 2, FARM_STRAW.dark],
-  [58, 48, 6, 2, FARM_STRAW.dark],
-  [26, 72, 2, 4, FARM_STRAW.dark],
-  [42, 72, 2, 6, FARM_STRAW.dark],
-];
-
-/**
- * How far a wisp of straw blows sideways, in units: `downwind` (-1 left, 1
- * right) the harder the `wind` (0…1) blows, and fluttering while `time`
- * runs (still at 0). `phase` is a fixed 0…1 value per wisp.
- */
-function strawSway(time, wind, downwind, phase) {
-  let sway = downwind * wind * 2;
-  if (time) sway += Math.sin(time * (3 + wind * 5) + phase * Math.PI * 2) * (0.6 + wind * 2);
-  return sway;
-}
-
 // Where the prisoner peeking out of the escape tunnel looks from.
 const TUNNEL_EYES = { x: 0, y: -22 };
-// Where the scarecrow looks from, in its own frame.
-const SCARECROW_EYES = { x: 0, y: 26 + SCARECROW_OY };
+
 // How far the rider must be to one side before a watching prop (the
 // scarecrow, the snowman) turns to follow.
 const WATCH_TURN = 60;
@@ -2615,126 +765,6 @@ const WATCH_TURN = 60;
 // sideways, even from the top of a tower.
 const WATCH_TILT = 70;
 const WATCH_STEEP = 0.6;
-
-function drawScarecrow(tools) {
-  const s = FARM_STRAW;
-  drawFarmRects(
-    tools,
-    [
-      // Post, down to where the live part takes over.
-      [30, 40, 2, 40, FARM_WOOD.base],
-      [32, 40, 2, 40, FARM_WOOD.light],
-      // Sleeves.
-      [6, 42, 14, 10, CLOTH.dark],
-      [6, 42, 14, 2, CLOTH.base],
-      [44, 42, 14, 10, CLOTH.base],
-      [44, 50, 14, 2, CLOTH.dark],
-      // Plaid shirt with a red patch and a rope belt.
-      [20, 42, 24, 30, CLOTH.base],
-      [20, 42, 6, 30, CLOTH.dark],
-      [20, 54, 24, 2, CLOTH.dark],
-      [32, 42, 2, 30, CLOTH.dark],
-      [42, 44, 2, 24, CLOTH.light],
-      [36, 58, 6, 6, PROP_APPLE.base],
-      [36, 62, 2, 2, PROP_APPLE.shade],
-      [20, 66, 24, 2, s.dark],
-      // Burlap head.
-      [24, 20, 16, 20, FARM_WOOD.cut],
-      [22, 22, 20, 16, FARM_WOOD.cut],
-      [22, 22, 4, 16, FARM_WOOD.tip],
-      [24, 38, 16, 2, FARM_WOOD.tip],
-      [26, 38, 12, 2, s.dark],
-      // Hair and hat.
-      [18, 22, 4, 4, s.dark],
-      [42, 22, 4, 4, s.base],
-      [16, 18, 32, 2, FARM_WOOD.plank],
-      [16, 20, 32, 2, FARM_WOOD.dark],
-      [22, 8, 20, 10, FARM_WOOD.base],
-      [22, 8, 4, 10, FARM_WOOD.dark],
-      [38, 8, 4, 6, FARM_WOOD.light],
-      [22, 14, 20, 2, PROP_APPLE.base],
-    ],
-    SCARECROW_OX,
-    SCARECROW_OY,
-  );
-}
-
-// 56 × 72: a straw skep on a stool. The bees are drawn live.
-function drawBeehive(tools) {
-  const s = FARM_STRAW;
-  const rects = [
-    // Stool.
-    [10, 54, 4, 18, FARM_WOOD.base],
-    [42, 54, 4, 18, FARM_WOOD.light],
-    [6, 50, 44, 4, FARM_WOOD.plank],
-    [6, 50, 44, 2, FARM_WOOD.tip],
-    // Knob on top.
-    [24, 10, 8, 4, s.base],
-    [24, 10, 2, 4, s.dark],
-  ];
-  // Coiled bands: [left, top, width], each with a groove, a shaded left end
-  // and a lit right shoulder.
-  const bands = [
-    [20, 14, 16, 4],
-    [14, 20, 28, 6],
-    [10, 26, 36, 6],
-    [8, 32, 40, 6],
-    [8, 38, 40, 6],
-    [10, 44, 36, 6],
-  ];
-  for (const [x, y, width] of bands) rects.push([x, y, width, 6, s.base]);
-  for (const [x, y, width, shade] of bands) {
-    rects.push([x, y + 4, width, 2, s.dark]);
-    rects.push([x, y, shade, 6, s.dark]);
-  }
-  for (const [x, y, width] of bands)
-    rects.push([x + width - 8, y, 4, 2, s.light]);
-  rects.push([26, 42, 4, 2, FARM_WOOD.dark], [24, 44, 8, 6, FARM_WOOD.dark]);
-  drawFarmRects(tools, rects, -28, -72);
-}
-// Where each bee hovers, relative to the hive's anchor.
-const BEES = [
-  [14, -62],
-  [-22, -52],
-  [6, -32],
-];
-
-// 64 × 40: the logo's tyre, a tractor tyre about 1.9 m across, worn and
-// sunk in the ground past its middle. It sits a little below its anchor so the
-// dirt at its base blends into the ground.
-const TYRE_SINK = 4;
-const TYRE = { hole: 12, wall: 22, outer: 26, lug: 30, centre: -6 };
-function drawTyre({ pixelRect }) {
-  const r = RUBBER;
-  const cy = TYRE.centre;
-  // The ring, cell by cell: the dirt-filled hole, a rim, the sidewall lit at
-  // the upper right, and the tread, its lugs standing proud of the edge.
-  const lug = (angle) => ((angle / 0.4) % 1 + 1) % 1 < 0.5;
-  for (let y = cy - TYRE.lug; y < TYRE_SINK; y += 2)
-    for (let x = -TYRE.lug; x < TYRE.lug; x += 2) {
-      const dx = x + 1, dy = cy - (y + 1);
-      const d = Math.hypot(dx, dy);
-      const angle = Math.atan2(dy, dx);
-      const lit = (dx * 0.6 + dy * 0.8) / Math.max(d, 1);
-      let color = null;
-      if (d < TYRE.hole) color = FARM_WOOD.dark;
-      else if (d < TYRE.hole + 2) color = r.dark;
-      else if (d < TYRE.wall) color = lit > 0.55 ? r.light : lit < -0.45 ? r.dark : r.base;
-      else if (d < TYRE.outer) color = lug(angle) ? (lit > 0.6 ? r.light : r.base) : r.dark;
-      else if (d < TYRE.lug && lug(angle)) color = lit > 0.6 ? r.base : r.dark;
-      if (color) pixelRect(x, y, 2, 2, color, 2);
-    }
-  // A weed growing in the hole, and dirt and grass heaped at the base.
-  pixelRect(0, -8, 2, 10, "#4e785c", 2);
-  pixelRect(2, -6, 2, 2, FARM_LEAF.light, 2);
-  pixelRect(-2, -4, 2, 2, FARM_LEAF.mid, 2);
-  for (const side of [-1, 1]) {
-    const x = side < 0 ? -TYRE.lug - 2 : TYRE.lug - 8;
-    pixelRect(x, 0, 10, 4, FARM_WOOD.plank, 2);
-    pixelRect(x + 2, -2, 2, 2, side < 0 ? FARM_LEAF.mid : FARM_LEAF.light, 2);
-    pixelRect(x + 6, -4, 2, 4, side < 0 ? FARM_LEAF.light : FARM_LEAF.mid, 2);
-  }
-}
 
 // What a prop can react to: the time in seconds for its animation, the
 // rider's position, the trail's weather (resolved, see weather.js) for the
@@ -2774,393 +804,6 @@ export function riderGaze(scene, x, y, mirrored = false, eye = { x: 0, y: 0 }) {
   const steep = Math.abs(dy) > Math.max(WATCH_TILT, Math.abs(dx) * WATCH_STEEP);
   return { x: side, y: steep ? Math.sign(dy) : 0 };
 }
-
-/** Sprites for several `types` of prop drawn by one function, `draw(tools, type, variant)`. */
-const spritesFor = (types, boundsOf, draw) =>
-  Object.fromEntries(types.map((type) => [type, { bounds: boundsOf(type), draw: (tools, variant = 0) => draw(tools, type, variant) }]));
-
-/** The canopy sprite of a palm's trunk (an entry in PALMS), from the heart of its crown down. */
-function palmTrunkSprite(palm) {
-  return {
-    bounds: [-palm.foot - 4, palm.crown.y - 4, palm.crown.x + palm.neck + 6, palm.bodyBottom],
-    draw: (tools) => drawPalmTrunk(tools, palm),
-  };
-}
-
-// Local bounds [left, top, right, bottom] of each canopy sprite, in world units.
-const CANOPY_SPRITES = {
-  ...PLANT_SPRITES,
-  // The trunks; the fronds bend on their own (see palmFrondSprite).
-  palm: palmTrunkSprite(PALMS.palm),
-  "palm-small": palmTrunkSprite(PALMS["palm-small"]),
-  crates: { bounds: [-50, -72, 50, 0], draw: drawCrates },
-  apple: { bounds: [-4, -10, 4, 0], draw: drawSmallApple },
-  ladder: { bounds: [-28, -100, 26, 0], draw: drawLadder },
-  wheelbarrow: { bounds: [-34, -34, 30, 0], draw: drawWheelbarrow },
-  scarecrow: {
-    bounds: [SCARECROW_OX, SCARECROW_OY, -SCARECROW_OX, SCARECROW_BODY_BOTTOM],
-    draw: drawScarecrow,
-  },
-  beehive: { bounds: [-28, -72, 28, 0], draw: drawBeehive },
-  tyre: { bounds: [-34, TYRE.centre - TYRE.lug - 2, 34, TYRE_SINK], draw: drawTyre },
-  cone: { bounds: [-10, -24, 10, 0], draw: drawCone },
-  barrier: { bounds: [-40, -38, 40, 0], draw: drawBarrier },
-  dumpster: { bounds: [-40, -72, 40, 0], draw: drawDumpster },
-  lamp: { bounds: [-6, LAMP_HEAD.y - 14, 34, LAMP_BODY_BOTTOM], draw: drawLamp },
-  crane: { bounds: [-72, CRANE_LIGHTS[0][1] - 4, 174, CRANE_BODY_BOTTOM], draw: drawCrane },
-  graffiti: { bounds: GRAFFITI_BOUNDS, draw: drawGraffiti },
-  ...GRAFFITI_PIECES,
-  chimney: { bounds: chimneyBounds("chimney"), draw: (tools) => drawChimney(tools, "chimney") },
-  "chimney-small": { bounds: chimneyBounds("chimney-small"), draw: (tools) => drawChimney(tools, "chimney-small") },
-  // The roof fan and the air conditioner have a variant for each frame of
-  // their turn, the café table one for each of its parasol's flutter, from 1.
-  "roof-fan": { bounds: ROOF_FAN_BOUNDS, draw: drawRoofFan },
-  "air-conditioner": { bounds: AIR_CONDITIONER_BOUNDS, draw: drawAirConditioner },
-  "cafe-table": { bounds: CAFE_BOUNDS, draw: (tools, variant) => drawCafeTable(tools, variant ? variant - 1 : null) },
-  "vent-pipes": { bounds: VENT_PIPES_BOUNDS, draw: drawVentPipes },
-  aerial: { bounds: AERIAL_BOUNDS, draw: drawAerial },
-  "satellite-dish": { bounds: DISH_BOUNDS, draw: drawDish },
-  "traffic-light": { bounds: TRAFFIC_BOUNDS, draw: drawTrafficLight },
-  "bus-stop": { bounds: BUS_STOP_BOUNDS, draw: drawBusStop },
-  "mooring-posts": { bounds: MOORING_BOUNDS, draw: drawMooringPosts },
-  "fishing-rod": { bounds: FISHING_BOUNDS.rod, draw: (tools) => drawFishingPart(tools, "rod") },
-  "fishing-stool": { bounds: FISHING_BOUNDS.stool, draw: (tools) => drawFishingPart(tools, "stool") },
-  "fishing-bucket": { bounds: FISHING_BOUNDS.bucket, draw: (tools) => drawFishingPart(tools, "bucket") },
-  "upturned-boat": { bounds: UPTURNED_BOAT_BOUNDS, draw: drawUpturnedBoat },
-  "lobster-pots": { bounds: LOBSTER_POTS_BOUNDS, draw: drawLobsterPots },
-  "dead-tree": { bounds: DEAD_TREE_BOUNDS, draw: drawDeadTree },
-  "prickly-pear": { bounds: PRICKLY_PEAR_BOUNDS, draw: drawPricklyPear },
-  ...spritesFor(Object.keys(BATHING_HUTS), () => BATHING_HUT_BOUNDS, drawBathingHut),
-  // A parasol has a variant for each frame of its hem's flutter, from 1, and a
-  // buoy one for each step it leans.
-  ...spritesFor(Object.keys(PARASOLS), () => PARASOL_BOUNDS, (tools, type, variant) => drawParasol(tools, type, variant ? variant - 1 : null)),
-  ...spritesFor(Object.keys(BUOYS), () => BUOY_BOUNDS, drawBuoy),
-  ...spritesFor(SCRUBS, () => SCRUB_BOUNDS, drawScrub),
-  ...spritesFor(Object.keys(AGAVE_BOUNDS), (type) => AGAVE_BOUNDS[type], drawAgave),
-  minecart: { bounds: [-26, -38, 26, 0], draw: drawMinecart },
-  pickaxe: { bounds: TOOL_BOUNDS.pickaxe, draw: (tools) => drawTool(tools, "pickaxe") },
-  shovel: { bounds: TOOL_BOUNDS.shovel, draw: (tools) => drawTool(tools, "shovel") },
-  bucket: { bounds: TOOL_BOUNDS.bucket, draw: (tools) => drawTool(tools, "bucket") },
-  skull: { bounds: [-22, -26, 22, 0], draw: drawCowSkull },
-  "car-wreck": { bounds: [-70, -44, 70, WRECK_SINK], draw: drawCarWreck },
-  driftwood: { bounds: DRIFTWOOD_BOUNDS, draw: drawDriftwood },
-  "fallen-log": { bounds: FALLEN_LOG_BOUNDS, draw: drawFallenLog },
-  "log-pile": { bounds: LOG_PILE_BOUNDS, draw: drawLogPile },
-  "snow-rock": { bounds: SNOW_ROCK_BOUNDS, draw: drawSnowRock },
-  "snow-crag": { bounds: SNOW_CRAG_BOUNDS, draw: drawSnowCrag },
-  barrel: { bounds: BARREL_BOUNDS, draw: drawBarrel },
-  barrels: { bounds: BARRELS_BOUNDS, draw: drawBarrels },
-  winch: { bounds: WINCH_BOUNDS, draw: drawWinch },
-  kibble: { bounds: KIBBLE_BOUNDS, draw: drawKibble },
-  "bent-tree": { bounds: BENT_TREE_BOUNDS, draw: drawBentTree },
-  shipwreck: { bounds: SHIPWRECK_BOUNDS, draw: drawShipwreck },
-  "water-tower": { bounds: [-38, -178, 40, TOWER_BODY_BOTTOM], draw: drawWaterTower },
-  windmill: { bounds: [-62, -172, 24, WINDMILL_BODY_BOTTOM], draw: drawWindmillTower },
-  "ski-lift": { bounds: [-28, PYLON_TOP, 28, PYLON_BODY_BOTTOM], draw: drawPylon },
-  hut: { bounds: HUT_BOUNDS, draw: drawHut },
-  cairn: { bounds: [-16, -44, 16, 0], draw: drawCairn },
-  snowman: { bounds: [-28, -78, 28, 0], draw: drawSnowman },
-  "tyre-wall": { bounds: TYRE_WALL_BOUNDS, draw: drawTyreWall },
-  "hay-bales": { bounds: HAY_BALES_BOUNDS, draw: drawHayBales },
-  "pit-board": { bounds: [PIT_BOARD.left, PIT_BOARD.top, PIT_BOARD.left + PIT_BOARD.width, PIT_BOARD_BOTTOM + 4], draw: drawPitBoard },
-  "petrol-can": { bounds: [-12, -36, 12, 0], draw: drawPetrolCan },
-  "camera-tower": { bounds: [-30, -152, 30, CAMERA_TOWER_BODY_BOTTOM], draw: drawCameraTower },
-  "warning-triangle": { bounds: [-18, -58, 18, -22], draw: drawWarningTriangle },
-  "warning-bang": { bounds: [-16, -56, 16, -24], draw: drawWarningBang },
-  "warning-skull": { bounds: [-16, -56, 16, -24], draw: drawWarningSkull },
-  "arrow-sign": { bounds: [-24, -48, 24, -24], draw: drawArrowSign },
-  "tutorial-lean": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialLean },
-  "tutorial-flip": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialFlip },
-  "tutorial-rotate": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialRotate },
-  "tutorial-restart": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialRestart },
-  "tutorial-ledge": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialLedge },
-  "tutorial-gas": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialGas },
-  "tutorial-brake": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialBrake },
-  "tutorial-light": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialLight },
-  "tutorial-lean-forward": { bounds: TUTORIAL_BOUNDS, draw: drawTutorialLeanForward },
-  "tally-marks": { bounds: TALLY_BOUNDS, draw: drawTallyMarks },
-  "prison-fence": { bounds: PRISON_FENCE_BOUNDS, draw: drawPrisonFence },
-  watchtower: { bounds: [-36, SEARCHLIGHT.y + 4, 36, WATCHTOWER_BODY_BOTTOM], draw: drawWatchtower },
-  "jail-cell": { bounds: [-42, -86, 42, 0], draw: drawCellBack },
-  "ball-and-chain": { bounds: [-22, -14, 20, 0], draw: drawBallAndChain },
-  "escape-tunnel": { bounds: [-28, -26, 28, 0], draw: drawTunnelMound },
-  "wall-torch": { bounds: WALL_TORCH_BOUNDS, draw: drawWallTorch },
-  // Its variant is its lights: 0 the cart with them off, 1 only what is lit.
-  "hot-dog-cart": { bounds: HOT_DOG_CART_BOUNDS, draw: (tools, lit) => (lit ? drawHotDogCartLights : drawHotDogCart)(tools) },
-  // A sign's is which part: 0 the sign switched off, 1 its lit tubes, 2 the glow round them.
-  ...Object.fromEntries(Object.entries(NEON_SIGNS).map(([type, { bounds }]) => [type, { bounds, draw: (tools, part) => [drawNeonSign, drawNeonTubes, drawNeonHalo][part](tools, type) }])),
-  ...POTS,
-  torch: { bounds: [-12, TORCH_FLAME.y - 2, 12, TORCH_BODY_BOTTOM], draw: drawTorchStand },
-  skeleton: { bounds: [-22, -26, 30, 0], draw: drawSkeletonBody },
-  tent: { bounds: [-TENT.half - 4, TENT.apex - 6, TENT.half + 4, 0], draw: drawTent },
-  "christiania-bike": { bounds: [-34, -44, 42, 0], draw: drawChristianiaBike },
-  bench: { bounds: [-38, -44, 38, 0], draw: drawBench },
-  fireplace: { bounds: [-22, -12, 22, 0], draw: drawFireplace },
-  mill: { bounds: [-48, -174, 48, MILL.bodyBottom], draw: drawMillTower },
-  // Its variant is the wash: 0 limewashed white, 1 yellow ochre.
-  farmhouse: { bounds: FARMHOUSE_BOUNDS, draw: drawFarmhouse },
-  stall: { bounds: STALL_BOUNDS, draw: drawStall },
-  "wind-turbine": { bounds: TURBINE_BOUNDS, draw: drawTurbineTower },
-  "wanted-poster": { bounds: [WANTED.left, WANTED.top, WANTED.left + WANTED.width, WANTED.top + WANTED.height], draw: drawWantedPoster },
-};
-const canopySprites = new Map();
-
-/**
- * Art drawn once into a sprite on the art grid: `draw(tools)` paints it in
- * local units within `[left, top, right, bottom]`.
- */
-function paintSprite([left, top, right, bottom], draw) {
-  const canvas = createCanvas(
-    (right - left) / ART_PIXEL,
-    (bottom - top) / ART_PIXEL,
-  );
-  const context = canvas.getContext("2d");
-  context.setTransform(
-    1 / ART_PIXEL,
-    0,
-    0,
-    1 / ART_PIXEL,
-    -left / ART_PIXEL,
-    -top / ART_PIXEL,
-  );
-  draw(createDrawingTools(context));
-  return {
-    canvas,
-    left,
-    top,
-    width: right - left,
-    height: bottom - top,
-  };
-}
-
-/** A canopy's cached sprite; `variant` is how far a crown that bends is bent, or which frame of its turn a fan is in. */
-function canopySprite(type, variant = 0) {
-  const key = variant ? `${type}:${variant}` : type;
-  if (canopySprites.has(key)) return canopySprites.get(key);
-  const { bounds, draw } = CANOPY_SPRITES[type];
-  const sprite = paintSprite(bounds, (tools) => draw(tools, variant));
-  canopySprites.set(key, sprite);
-  return sprite;
-}
-
-const palmFrondSprites = new Map();
-
-/**
- * The cached sprite of frond `index` of a palm of prop `type`, pushed `sway`
- * at its tip (see palmFrondSway): each frond moves on its own, so each is
- * cached apart, one for each art pixel of push it has been drawn at.
- */
-function palmFrondSprite(type, index, sway) {
-  const key = `${type}:${index}:${sway}`;
-  if (palmFrondSprites.has(key)) return palmFrondSprites.get(key);
-  const palm = PALMS[type];
-  const sprite = paintSprite(palmFrondBounds(palm, index, sway), (tools) => drawPalmFrond(tools, palm, index, sway));
-  palmFrondSprites.set(key, sprite);
-  return sprite;
-}
-
-const frondSprites = new Map();
-
-/**
- * The cached sprite of frond `index` of a fern of `size`, bent over by `lean`
- * (snapped by frondLean): like a palm's, each frond moves on its own.
- */
-function frondSprite(index, size, lean) {
-  const key = `${index}:${size}:${lean}`;
-  if (frondSprites.has(key)) return frondSprites.get(key);
-  const sprite = paintSprite(frondBounds(index, size, lean), (tools) => drawFrond(tools, index, size, lean));
-  frondSprites.set(key, sprite);
-  return sprite;
-}
-
-// The deer and the goat: standing, their legs are drawn live, down to the
-// ground. See woods-props.js and alpine-props.js.
-const HOOFED_PROPS = {
-  deer: { bounds: DEER_BOUNDS, draw: drawDeer, legs: drawDeerLegs, stance: deerStance, pose: deerPose, phase: deerPhase, flee: deerFlee },
-  goat: { bounds: GOAT_BOUNDS, draw: drawGoat, legs: drawGoatLegs, stance: goatStance, pose: goatPose, phase: goatPhase, flee: goatFlee },
-};
-
-// The birds that stand about and fly off: what each does on the ground, and
-// the way it flies (see bird-props.js).
-const BIRDS = {
-  gull: { bounds: BIRD_BOUNDS.gull, draw: drawGull, pose: gullPose, flight: birdFlight },
-  pigeon: { bounds: BIRD_BOUNDS.pigeon, draw: drawPigeon, pose: null, flight: birdFlight },
-  crow: { bounds: BIRD_BOUNDS.crow, draw: drawCrow, pose: crowPose, flight: birdFlight },
-  heron: { bounds: BIRD_BOUNDS.heron, draw: drawHeron, pose: heronPose, flight: heronFlight },
-};
-
-// The animals drawn from a sprite for each pose.
-const POSED_PROPS = {
-  ...HOOFED_PROPS,
-  ...BIRDS,
-  cow: { bounds: FARM_BOUNDS.cow, draw: (tools, pose) => drawCow(tools, "cow", pose) },
-  "cow-black": { bounds: FARM_BOUNDS["cow-black"], draw: (tools, pose) => drawCow(tools, "cow-black", pose) },
-  sheep: { bounds: FARM_BOUNDS.sheep, draw: drawSheep },
-  lamb: { bounds: FARM_BOUNDS.lamb, draw: drawLamb },
-  lizard: { bounds: LIZARD_BOUNDS, draw: drawLizard },
-};
-const posedSprites = new Map();
-
-/** The cached sprite of one of POSED_PROPS in `pose`. */
-function posedSprite(type, pose) {
-  const key = `${type}:${pose}`;
-  const { bounds, draw } = POSED_PROPS[type];
-  if (!posedSprites.has(key)) posedSprites.set(key, paintSprite(bounds, (tools) => draw(tools, pose)));
-  return posedSprites.get(key);
-}
-
-const rockSprites = new Map();
-
-/** Cached art made of the rock it stands on, one sprite for each `key` in each set of `colors`. */
-function rockSprite(key, colors, bounds, draw) {
-  const id = `${key}:${colors.base}`;
-  if (!rockSprites.has(id)) rockSprites.set(id, paintSprite(bounds, (tools) => draw(tools, colors)));
-  return rockSprites.get(id);
-}
-
-const amberSprites = new Map();
-
-/** The cached sprite of one shard of a cluster of amber crystals. */
-function amberSprite(kind, index) {
-  const key = `${kind}:${index}`;
-  if (!amberSprites.has(key)) amberSprites.set(key, paintSprite(AMBER_SHARD_BOUNDS, (tools) => drawAmberShard(tools, kind, index)));
-  return amberSprites.get(key);
-}
-
-const fittedSprites = new WeakMap();
-const unfittedScaffolds = new Map();
-/** A scaffold's fit out in the open, for drawing it with nothing around it. */
-function unfittedScaffold(type) {
-  if (!unfittedScaffolds.has(type)) unfittedScaffolds.set(type, { lifts: scaffoldLifts(type, [], null) });
-  return unfittedScaffolds.get(type);
-}
-// A trestle bay with nothing around it, under a gentle ramp.
-const UNFITTED_TRESTLE = { posts: [{ floor: 0, roof: -112 }, { floor: 0, roof: -156 }] };
-
-/** A scaffold's sprite, from its lifts in its `fit` (see propWallFit) down to the ground, cached for as long as they stay put. */
-function scaffoldSprite(type, fit, groundOffset, seed) {
-  if (fittedSprites.has(fit)) return fittedSprites.get(fit);
-  const { posts } = SCAFFOLDS[type];
-  const evenly = (value) => Math.ceil(value / ART_PIXEL) * ART_PIXEL;
-  const bottom = evenly(Math.max(0, ...posts.map((x) => groundOffset(x + 2)))) + 4;
-  const bounds = [posts[0] - 28, scaffoldTop(type, fit.lifts) - 16, posts.at(-1) + 28, bottom];
-  const draw = type === "scaffolding" ? drawScaffolding : drawScaffoldingTimber;
-  const sprite = paintSprite(bounds, (tools) => draw(tools, fit.lifts, groundOffset, seed));
-  fittedSprites.set(fit, sprite);
-  return sprite;
-}
-
-/** A trestle's sprite, between the floors and roofs in its `fit`, cached for as long as they stay put. */
-function trestleSprite(fit) {
-  if (fittedSprites.has(fit)) return fittedSprites.get(fit);
-  const posts = fit.posts.filter(Boolean);
-  const evenly = (value) => Math.ceil(value / ART_PIXEL) * ART_PIXEL;
-  const top = -evenly(Math.max(0, ...posts.map((post) => -(post.roof ?? 0)))) - 8;
-  const bottom = evenly(Math.max(0, ...posts.map((post) => post.floor))) + 8;
-  const sprite = paintSprite([-12, top, TRESTLE_BAY + 12, bottom], (tools) => drawTrestle(tools, fit.posts));
-  fittedSprites.set(fit, sprite);
-  return sprite;
-}
-
-const columnSprites = new WeakMap();
-
-/** A rock column's sprite, from the roof in its `fit` (see propWallFit) down to the ground, cached for as long as they stay put. */
-function columnSprite(fit, groundOffset, phase) {
-  if (columnSprites.has(fit)) return columnSprites.get(fit);
-  const found = fit.roofs.filter((roof) => roof !== null);
-  const level = found.length ? found.reduce((sum, roof) => sum + roof, 0) / found.length : -COLUMN_HEIGHT;
-  // At least a stub, however low the roof.
-  const roof = (x) => Math.min(-24, fit.roofs[Math.max(0, Math.min(fit.roofs.length - 1, Math.floor((x + COLUMN_HALF) / 2)))] ?? level);
-  const xs = fit.roofs.map((_, i) => i * 2 - COLUMN_HALF + 1);
-  const evenly = (value) => Math.ceil(value / ART_PIXEL) * ART_PIXEL;
-  const top = -evenly(Math.max(...xs.map((x) => -roof(x)))) - 8;
-  const bottom = evenly(Math.max(...xs.map(groundOffset))) + 8;
-  const sprite = paintSprite([-COLUMN_HALF, top, COLUMN_HALF, bottom], (tools) => drawRockColumn(tools, fit.colors, roof, groundOffset, phase));
-  columnSprites.set(fit, sprite);
-  return sprite;
-}
-
-/** A sandstone column's sprite, from the roof in its `fit` (see propWallFit) down to the ground, cached for as long as they stay put. */
-function pillarSprite(fit, groundOffset, x) {
-  if (columnSprites.has(fit)) return columnSprites.get(fit);
-  const found = fit.roofs.filter((roof) => roof !== null);
-  const top = Math.min(-PILLAR.least, found.length ? Math.round(Math.max(...found) / ART_PIXEL) * ART_PIXEL : -PILLAR.alone);
-  const roofAt = (local) => fit.roofs[Math.floor((local - PILLAR_SIDES[0]) / ART_PIXEL)] ?? top;
-  const grounds = fit.roofs.map((_, i) => groundOffset(PILLAR_SIDES[0] + i * ART_PIXEL + 1));
-  const evenly = (value) => Math.ceil(value / ART_PIXEL) * ART_PIXEL;
-  const bounds = [PILLAR_SIDES[0], -evenly(-Math.min(top, ...found)) - 4, PILLAR_SIDES[1], Math.max(0, evenly(Math.max(...grounds))) + 4];
-  const sprite = paintSprite(bounds, (tools) => drawColumn(tools, top, roofAt, groundOffset, x));
-  columnSprites.set(fit, sprite);
-  return sprite;
-}
-
-/** The bounds of a clothesline's washing in its `fit` (see propWallFit), level with its anchor for one between walls. */
-const washingExtent = (type, fit) =>
-  type === "clothesline"
-    ? washingBounds(-CLOTHESLINE.half, CLOTHESLINE.half, fit?.grounds ?? [0, 0], CLOTHESLINE.height)
-    : washingBounds(fit?.left ?? -WALL_LINE.reach, fit?.right ?? WALL_LINE.reach, [0, 0]);
-
-const washingSprites = new WeakMap();
-
-/** A clothesline in its `fit`, in `frame` of its blowing about (null while it hangs still): one sprite kept for each, for as long as it hangs there. */
-function washingSprite(type, fit, x, frame, wind, downwind) {
-  if (!washingSprites.has(fit)) washingSprites.set(fit, new Map());
-  const sprites = washingSprites.get(fit);
-  const lean = frame === null ? 0 : washingLean(wind, downwind);
-  const key = frame === null ? "still" : `${frame}:${wind}:${lean}`;
-  if (!sprites.has(key))
-    sprites.set(key, paintSprite(washingExtent(type, fit), (tools) =>
-      type === "clothesline"
-        ? drawClothesline(tools, fit.grounds, x, frame, wind, lean)
-        : drawWallLine(tools, fit.left, fit.right, x, frame, wind, lean)));
-  return sprites.get(key);
-}
-
-const meadowSprites = new WeakMap();
-
-/** Heather or alpine flowers on the ground in their `fit`, cached for as long as it stays put. */
-function meadowSprite(type, fit, x) {
-  if (!meadowSprites.has(fit))
-    meadowSprites.set(fit, paintSprite(MEADOW_BOUNDS, (tools) =>
-      drawMeadowPlant(tools, type, x, (local) => fit.grounds[Math.round((local + MEADOW_HALF) / ART_PIXEL)])));
-  return meadowSprites.get(fit);
-}
-
-const flowerSprites = new WeakMap();
-
-/**
- * The sprite of hanging flowers along the edge in their `fit` (see
- * propWallFit) with the tips of their strands blown `sway` art pixels, one
- * cached for each for as long as the edge stays put.
- */
-function flowersSprite(type, fit, x, sway) {
-  if (!flowerSprites.has(fit)) flowerSprites.set(fit, new Map());
-  const sprites = flowerSprites.get(fit);
-  if (!sprites.has(sway)) {
-    const at = (values) => (local) => values[Math.round((local + FLOWERS_HALF + 4) / ART_PIXEL)] ?? null;
-    const edgeAt = at(fit.edges), roomAt = at(fit.rooms);
-    sprites.set(sway, paintSprite(HANGING_FLOWERS_BOUNDS, (tools) => drawHangingFlowers(tools, type, x, edgeAt, (local) => roomAt(local) ?? 0, sway)));
-  }
-  return sprites.get(sway);
-}
-
-const goldSprites = new WeakMap();
-
-/** Goblin's gold along the surface in its `fit` (see propWallFit), cached for as long as it stays put. */
-function goldSprite(fit, seed) {
-  if (goldSprites.has(fit)) return goldSprites.get(fit);
-  const sprite = paintSprite([-GOLD_REACH, -GOLD_REACH, GOLD_REACH, GOLD_REACH], (tools) => drawGoblinsGold(tools, fit.surface, seed));
-  goldSprites.set(fit, sprite);
-  return sprite;
-}
-
-// A sign reading "GO" (or a "start" prop) is drawn as the start pennant.
-const isStartSign = (type, text) =>
-  type === "start" ||
-  (type === "sign" &&
-    String(text || "")
-      .trim()
-      .toUpperCase() === "GO");
 
 // Generous local bounds [left, top, right] of each prop, in world units; the
 // bottom follows the ground under it.

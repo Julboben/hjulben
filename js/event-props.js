@@ -4,7 +4,7 @@
 // and props that teach a trail without words (warning and arrow signs, the
 // halfway flag and sprayed tutorial drawings). Like every prop they sit on
 // the 2-unit art grid, have no outlines and are lit from the right. Static
-// parts are drawn once into sprites by drawing.js; the parts that move, react
+// parts are drawn once into sprites by prop-sprites.js; the parts that move, react
 // or follow the ground are drawn live from the functions here.
 //
 // Text (banner brands, the pit-board number, the halfway split) is left to

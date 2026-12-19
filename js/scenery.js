@@ -1,6 +1,6 @@
 // Scenery that reacts to the rider. Its state belongs to a run, not the simulation.
 import { RADIUS } from "./config.js";
-import { birdFlight, duckFlight, propWallFit, crabPropAt, rabbitPropAt, catPropAt, waterPropAt } from "./drawing.js";
+import { birdFlight, duckFlight, propWallFit, crabPropAt, rabbitPropAt, catPropAt, waterPropAt } from "./prop-placement.js";
 import { terrainAt, terrainCollisionsAt, terrainRaycastAt } from "./terrain.js";
 import { submergedFraction, waterBodies } from "./water.js";
 import { riderCollisionPoints } from "./ride.js";

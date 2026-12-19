@@ -4,7 +4,8 @@
 // ground, and whatever moves holds still at time 0.
 import assert from 'node:assert/strict';
 import { canFlip, normalizeTrail, validateTrail } from '../js/trail-schema.js';
-import { canRotate, propSpan, propWallFit } from '../js/drawing.js';
+import { canRotate } from '../js/prop-rules.js';
+import { propSpan, propWallFit } from '../js/prop-placement.js';
 import { HATCH_CENTRE, HOT_DOG_CART_BOUNDS, drawHotDogCart, drawHotDogCartLights } from '../js/hot-dog-props.js';
 import { BUTTERFLIES, BUTTERFLY_RANGE, FIREFLIES, FIREFLY_RANGE, butterflyAt, drawButterfly, fireflyAt, insectsOut } from '../js/insect-props.js';
 import { MEADOW_BOUNDS, MEADOW_PLANTS, MEADOW_SLOPE, drawMeadowPlant } from '../js/meadow-props.js';

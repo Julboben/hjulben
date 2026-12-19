@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import {
   DAY_KEYFRAMES, DEFAULT_HOUR, HOURS, TIME_MARKS, clockTime, dayBlend, hourName, isNight, normalizeHour,
 } from '../js/time-of-day.js';
-import { hourPalette, timeOfDayPalette } from '../js/drawing.js';
+import { hourPalette, timeOfDayPalette } from '../js/scene-palette.js';
 import { ambientFor } from '../js/lighting.js';
 import { normalizeTrail, validateTrail } from '../js/trail-schema.js';
 

@@ -9,7 +9,7 @@
 // from the right: shaded on the left and underneath. It faces right; drawing.js
 // turns it to face left. It is drawn live every frame (it never stands still
 // long enough to be worth a sprite), with each leg reaching down to the ground
-// under it so it walks over slopes. drawing.js traces the ground it can walk
+// under it so it walks over slopes. prop-placement.js traces the ground it can walk
 // on, like the squirrel's, into `fit` = { left, right }: the ground's y every
 // CORGI_STEP units each way from the anchor, relative to it.
 //

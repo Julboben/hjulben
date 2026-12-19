@@ -23,7 +23,8 @@ const anyContext = () => new Proxy({
 });
 globalThis.OffscreenCanvas = class { constructor(width, height) { Object.assign(this, { width, height }); } getContext() { return anyContext(); } };
 
-const { createGameArt, propWallFit } = await import('../js/drawing.js');
+const { createGameArt } = await import('../js/drawing.js');
+const { propWallFit } = await import('../js/prop-placement.js');
 const { GLOW_WORM_XS } = await import('../js/cave-props.js');
 
 const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');

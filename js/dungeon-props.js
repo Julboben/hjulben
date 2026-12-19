@@ -5,7 +5,7 @@
 // shackled skeleton that turns its skull to watch the rider. Like every prop
 // they sit on the 2-unit art grid, have no outlines and are lit from the
 // right. The bars fit themselves between the roof and the floor (see
-// propWallFit in drawing.js); the portcullis, chains and gibbet hang from the
+// propWallFit in prop-placement.js); the portcullis, chains and gibbet hang from the
 // roof like the cave props and are drawn live from the roof at y = 0
 // downwards, so none of those can be flipped or rotated. The torch's flame is
 // a fire from fire.js, drawn in the glow pass.

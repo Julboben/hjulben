@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
-import { SQUIRREL_TREES, propSpan, propWallFit } from '../js/drawing.js';
+import { SQUIRREL_TREES, propSpan, propWallFit } from '../js/prop-placement.js';
 import { SQUIRREL_FLEE, SQUIRREL_HIDE_MAX, SQUIRREL_LENGTH, SQUIRREL_RANGE, SQUIRREL_STEP, squirrelDash } from '../js/forest-props.js';
 
 // Ground at 320 from 0 to 3000, with a wall rising to 200 from x 1000 to 1100.

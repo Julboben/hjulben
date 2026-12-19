@@ -1,7 +1,7 @@
 // @ts-check
 // A trail's time of day: a whole hour, 0 (midnight) to 23, round a full day.
 // The looks of a day are a handful of keyframes on the clock (night, dawn,
-// morning, noon, evening and dusk); the sky's colours (drawing.js) and the
+// morning, noon, evening and dusk); the sky's colours (scene-palette.js) and the
 // light (lighting.js) each blend their own keyframes along the schedule here,
 // so every hour in between is a mix of its neighbours. Exactly on a keyframe
 // an hour looks just like it.

@@ -4,8 +4,8 @@
 //
 // Drawn on a 2-unit art grid in local coordinates and lit from the right. The
 // posts stand on the ground at y = 0, and a wall line's pulleys are level with
-// its anchor; propWallFit in drawing.js finds the walls. The washing blows about
-// in a loop of WASHING_FRAMES, so drawing.js can keep a sprite of each, and
+// its anchor; propWallFit in prop-placement.js finds the walls. The washing blows about
+// in a loop of WASHING_FRAMES, so prop-sprites.js can keep a sprite of each, and
 // hangs still at time 0 and in still air.
 
 import { cellSheet } from "./cell-sheet.js";

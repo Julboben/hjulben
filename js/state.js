@@ -13,7 +13,7 @@ import { medalFor } from './trail-schema.js';
 import { heldRecords, heldTitles } from './online-leaderboard.js';
 
 /** @typedef {import('./types.js').Ride} Ride */
-/** @typedef {'menu' | 'running' | 'paused' | 'ragdoll' | 'won'} GameState */
+/** @typedef {'menu' | 'running' | 'paused' | 'ragdoll' | 'rewinding' | 'won'} GameState */
 
 export const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
@@ -77,11 +77,9 @@ export function sanitizePreferences(preferences) {
 export const session = {
   /** @type {GameState} */ state: 'menu',
   /** @type {GameState} */ stateBeforeMenu: 'running',
-  trailIndex: 0,
+  /** @type {{ source: 'official' | 'bonus' | 'custom' | 'playtest', index: number }} */
+  activeTrail: { source: 'official', index: 0 },
   trail: trails[0],
-  /** @type {'official' | 'bonus' | 'custom' | 'playtest'} */ trailSource: 'official',
-  bonusTrailIndex: -1,
-  customTrailIndex: -1,
   /** @type {import('./cosmetics.js').Look} */ look: DEFAULT_LOOK,
   unlockedTrail: 0,
   /** @type {any} */ saveGame: null,
@@ -126,9 +124,18 @@ export function nisseKey(entry) {
 }
 
 export function currentTrailEntry() {
-  if (session.trailSource === 'official') return officialTrailEntries[session.trailIndex];
-  if (session.trailSource === 'bonus') return bonusTrailEntries[session.bonusTrailIndex];
-  return customTrailEntries[session.customTrailIndex];
+  const { source, index } = session.activeTrail;
+  if (source === 'official') return officialTrailEntries[index];
+  if (source === 'bonus') return bonusTrailEntries[index];
+  if (source === 'custom') return customTrailEntries[index];
+}
+
+/** The active trail's position in the combined trail list. */
+export function activeTrailIndex() {
+  const { source, index } = session.activeTrail;
+  if (source === 'bonus') return officialTrailEntries.length + index;
+  if (source === 'custom') return officialTrailEntries.length + bonusTrailEntries.length + index;
+  return index;
 }
 
 /**
