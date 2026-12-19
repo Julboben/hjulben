@@ -9,8 +9,6 @@ import { createMusic, trailMood } from './music.js';
 const REV_PITCH_CURVE = .7;
 /** Clutch torque, as a share of the motor's peak, that sounds fully worked. */
 const FULL_STRAIN_CLUTCH = .3;
-/** How far off, in world units, a waterfall can be heard. */
-const FALLS_HEARD = 700;
 
 /**
  * How a skidding tyre sounds on each surface: a band of scrub noise (`band`
@@ -196,10 +194,16 @@ export function createAudio(getSnapshot) {
       audio.resuming = false;
       if (context.state !== 'running') resumeContext();
     });
-    const master = context.createGain();
+    const output = context.createGain();
     const compressor = context.createDynamicsCompressor();
-    master.gain.value = masterLevel();
-    master.connect(compressor); compressor.connect(context.destination);
+    output.gain.value = masterLevel();
+    output.connect(compressor); compressor.connect(context.destination);
+    // The rider hears the world through water, but the soundtrack stays clear.
+    const master = context.createBiquadFilter();
+    master.type = 'lowpass';
+    master.frequency.value = context.sampleRate / 2;
+    master.Q.value = -3;
+    master.connect(output);
 
     const noiseBuffer = whiteNoise(context, 1);
 
@@ -354,10 +358,10 @@ export function createAudio(getSnapshot) {
     windFilter.type = 'bandpass'; windFilter.frequency.value = 400; windFilter.Q.value = .8;
     windGain.gain.value = 0;
     wind.connect(windFilter); windFilter.connect(windGain); windGain.connect(master); wind.start();
-    const music = createMusic(context, master, noiseBuffer);
+    const music = createMusic(context, output, noiseBuffer);
     audio = {
-      context, master, engine, engineDrive, engineFilter, enginePipe, engineMuffler, engineGain, raspFilter, raspLevel,
-      pitchDrift, levelDrift, noiseBuffer, skidFilter, skidGain, squealFilter, squealGain, rainGain, fallsGain,
+      context, output, master, engine, engineDrive, engineFilter, enginePipe, engineMuffler, engineGain, raspFilter, raspLevel,
+      pitchDrift, levelDrift, noiseBuffer, skidFilter, skidGain, squealFilter, squealGain, rainGain, fallsGain, fallsFilter,
       windFilter, windGain, brownBuffer: windBuffer, echo: null, music,
       rollFilter, rollGain, tread, ratchet, tickGain, chainFilter, chainGain,
       // The engine voice the oscillator and muffler are tuned to (see setVoice).
@@ -424,7 +428,7 @@ export function createAudio(getSnapshot) {
 
   function setEnabled(nextEnabled) {
     enabled = nextEnabled;
-    if (audio) audio.master.gain.setTargetAtTime(masterLevel(), audio.context.currentTime, .015);
+    if (audio) audio.output.gain.setTargetAtTime(masterLevel(), audio.context.currentTime, .015);
   }
 
   function setMusic(on) { musicOn = on; }
@@ -444,7 +448,7 @@ export function createAudio(getSnapshot) {
   /** @param {number} level 0 … 1; squared so the slider feels even. */
   function setVolume(level) {
     volume = clamp(level, 0, 1);
-    if (audio) audio.master.gain.setTargetAtTime(masterLevel(), audio.context.currentTime, .015);
+    if (audio) audio.output.gain.setTargetAtTime(masterLevel(), audio.context.currentTime, .015);
   }
 
   function playTone(frequency, duration, type = 'square', volume = .08, delay = 0, endFrequency = frequency) {
@@ -673,7 +677,7 @@ export function createAudio(getSnapshot) {
 
   function update() {
     if (!audio) return;
-    const { state, rear, front, facing, engine, gas, started, ignition = 'on', brakePressure, weather, trail, fallsAway = Infinity, bike } = getSnapshot();
+    const { state, rear, front, facing, engine, gas, started, ignition = 'on', brakePressure, weather, trail, fallsLevel = 0, underwater, bike } = getSnapshot();
     const { context, skidFilter, skidGain, squealFilter, squealGain, rainGain, fallsGain, windFilter, windGain } = audio;
     // Pausing freezes every sound where it is (rain, wind, a rolling thunder
     // clap, the engine) by suspending the whole context; resuming carries on.
@@ -714,9 +718,9 @@ export function createAudio(getSnapshot) {
       ? (.012 + rainIntensity * .04 + rainStorm * .02) * (.94 + Math.sin(context.currentTime * .63) * .06)
       : 0;
     rainGain.gain.setTargetAtTime(rainLevel, context.currentTime, fade || .35);
-    // A waterfall is loudest beside it, and gone FALLS_HEARD away.
-    const near = inPlay ? clamp(1 - fallsAway / FALLS_HEARD, 0, 1) : 0;
-    fallsGain.gain.setTargetAtTime(near ** 2 * .11, context.currentTime, fade || .2);
+    audio.master.frequency.setTargetAtTime(inPlay && underwater ? 650 : context.sampleRate / 2, context.currentTime, .05);
+    audio.fallsFilter.frequency.setTargetAtTime(750 + 650 * fallsLevel, context.currentTime, .2);
+    fallsGain.gain.setTargetAtTime(inPlay ? fallsLevel * .11 : 0, context.currentTime, fade || .2);
     // The trail's wind: a light breeze is near silent, a gale roars, and it
     // whistles higher as it strengthens.
     const blow = clamp(Number(weather?.wind) || 0, 0, 1);

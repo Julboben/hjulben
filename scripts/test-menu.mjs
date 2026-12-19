@@ -154,24 +154,44 @@ await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: false }, sess
 // A burst can arrive before the first gesture's deferred echo is ready.
 const echo = await page(`
   const { createAudio } = await import('/js/audio.js');
-  const echoes = [];
+  const echoes = [], cutoffs = [];
   window.AudioContext = class extends AudioContext {
+    createBiquadFilter() {
+      const node = super.createBiquadFilter();
+      const targets = [];
+      cutoffs.push({ node, targets });
+      const schedule = node.frequency.setTargetAtTime.bind(node.frequency);
+      node.frequency.setTargetAtTime = (value, time, constant) => {
+        targets.push(value);
+        return schedule(value, time, constant);
+      };
+      return node;
+    }
     createConvolver() {
       const node = super.createConvolver();
       echoes.push(node);
       return node;
     }
   };
-  const sounds = createAudio(() => ({}));
+  const scene = { state: 'running', underwater: false };
+  const sounds = createAudio(() => scene);
   sounds.init();
   const initial = echoes.length;
   sounds.fireworkBurst();
   const ready = Boolean(echoes[0]?.buffer);
   sounds.thunder();
   await t.frames(4);
-  return { initial, ready, total: echoes.length };`);
+  sounds.update();
+  scene.underwater = true;
+  sounds.update();
+  scene.underwater = false;
+  sounds.update();
+  const muffled = cutoffs.some(({ node, targets: [air, submerged, back] }) =>
+    node.type === 'lowpass' && air > 10000 && submerged < 1500 && back === air);
+  return { initial, ready, total: echoes.length, muffled };`);
 check('the first gesture leaves the echo for later', echo.initial === 0);
 check('an early firework and thunder share one ready echo', echo.ready && echo.total === 1);
+check('sound loses its high frequencies underwater and clears on resurfacing', echo.muffled);
 
 // --- A first visit leads to Start riding: Trails waits for a rider.
 await load(1280, 800, 2);

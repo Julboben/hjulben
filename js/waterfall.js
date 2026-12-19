@@ -6,9 +6,8 @@
 // over the front of the deck they land on, until they reach a pool or ground
 // too thick to pour down.
 //
-// Falling water and streams are only drawn: a fall soaks the rider and throws
-// spray, but neither pushes the bike, so nothing here feeds back into a ride and it may use
-// Math.sqrt and Math.sin.
+// Falling water and streams never push the bike. Nothing here feeds back
+// into a ride, so it may use Math.sqrt and Math.sin.
 import { clamp } from "./config.js";
 import { terrainColumnSpans, terrainSolidAt } from "./terrain-runtime.js";
 import { WATER_COLORS, surfaceGlint, waterAt, waterColumns } from "./water.js";
@@ -59,6 +58,7 @@ const FALL_REACH = 4000;
 // The sheet leaves a pool's end level at this speed and bends down under this
 // pull, in world units and seconds: slower than the bike falls, so it reads.
 const LEAVE_SPEED = 62, PULL = 620;
+const EARSHOT = 700;
 // How thick the sheet is as it leaves, by the pool's depth.
 const THIN = 8, THICK = 16;
 // The most the ground steps from one art pixel to the next on one slope.
@@ -456,12 +456,19 @@ export function inWaterfall(falls, x, y) {
   });
 }
 
-/** How far a point is from the nearest falling water, or Infinity, for how loud it is. */
-export function waterfallDistance(falls, x, y) {
-  let nearest = Infinity;
-  for (const { left, right, top, bottom } of falls)
-    nearest = Math.min(nearest, Math.hypot(x - clamp(x, left, right), y - clamp(y, top, bottom)));
-  return nearest;
+/** The loudest fall within earshot. A cascade shares one voice rather than stacking its volume. */
+export function waterfallLevel(falls, x, y) {
+  let level = 0;
+  for (const { left, right, top, bottom, kind, thick, columns } of falls) {
+    const distance = Math.hypot(x - clamp(x, left, right), y - clamp(y, top, bottom));
+    if (distance >= EARSHOT) continue;
+    // A curved sheet's horizontal reach isn't its width.
+    const width = kind === "end" ? thick : columns.length * PIXEL;
+    const flow = Math.min(1, Math.sqrt(width / 80));
+    const drop = Math.min(1, Math.sqrt((bottom - top) / 400));
+    level = Math.max(level, (0.25 + 0.75 * flow * drop) * (1 - distance / EARSHOT) ** 2);
+  }
+  return level;
 }
 
 // ---- Drawing ---------------------------------------------------------------

@@ -6,7 +6,7 @@ import { bikeSpeed, createRide, simulateRun, stepRide } from '../js/ride.js';
 import { createBlankTrail, normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { trailHash } from '../js/trail-hash.js';
 import { WATER_SIZE, WATER_WIPEOUT_DEPTH, createWaterSurface, deepWater, normalizeWater, waterAt, wheelImmersion, windWaves } from '../js/water.js';
-import { drawFallOnRider, drawStream, drawWaterfall, drawWaterfallFoot, drawWaterfallMist, flowEnds, inWaterfall, poolEnd, waterStreams, waterfallDistance, waterfallFrame, waterfalls } from '../js/waterfall.js';
+import { drawFallOnRider, drawStream, drawWaterfall, drawWaterfallFoot, drawWaterfallMist, flowEnds, inWaterfall, poolEnd, waterStreams, waterfallFrame, waterfallLevel, waterfalls } from '../js/waterfall.js';
 import { resolveWeather } from '../js/weather.js';
 import { terrainGeometry } from '../js/terrain.js';
 import { polygonBlock, rectangle } from './lib/terrain-fixtures.mjs';
@@ -257,8 +257,10 @@ const errors = trail => validateTrail(trail).filter(message => message.type === 
   assert.ok(Math.abs(fall.bottom - 320) <= 2, 'it falls to the ground');
   assert.equal(fall.landings[0].pool, false);
   assert.ok(inWaterfall([fall], 804, 212) && !inWaterfall([fall], 780, 280) && !inWaterfall([fall], 900, 280), 'only what is under the sheet is in it');
-  assert.equal(waterfallDistance([fall], (fall.left + fall.right) / 2, 260), 0);
-  assert.equal(waterfallDistance([], 0, 0), Infinity);
+  const nearby = waterfallLevel([fall], 820, 260);
+  assert.ok(nearby > waterfallLevel([fall], 1000, 260), 'the fall fades with distance');
+  assert.equal(waterfallLevel([fall], 2000, 260), 0);
+  assert.equal(waterfallLevel([], 0, 0), 0);
 
   assert.deepEqual(fallsOf(trough([pool], [rectangle(800, 200, 810, 240, 'stone', 'wall')])), [], 'a bank at both ends');
   assert.deepEqual(fallsOf(pitTrail([{ x: 560, y: 360, width: 480, depth: 80, ...pours }])), [], 'a pond in a pit');
@@ -267,6 +269,7 @@ const errors = trail => validateTrail(trail).filter(message => message.type === 
   const below = fallsOf(trough([pool, { x: 780, y: 290, width: 200, depth: 30 }])).find(one => one.top === 206);
   assert.equal(below.bottom, 290, 'it lands on the water below');
   assert.equal(below.landings[0].pool, true);
+  assert.ok(nearby > waterfallLevel([below], 820, 260), 'a longer drop sounds stronger');
   assert.equal(fallsOf(trough([{ ...pool, width: 100 }, { ...pool, x: 700, width: 100 }])).length, 1, 'pools side by side are one');
 
   // Each end says what it does, for the editor.
@@ -308,6 +311,9 @@ const errors = trail => validateTrail(trail).filter(message => message.type === 
   const front = fallsOf(trough([{ ...pool, spill: { width: 60, position: 50 } }])).find(one => one.kind === 'front');
   assert.deepEqual([front.left, front.right, front.top, front.bottom], [670, 730, 206, 320]);
   assert.ok(inWaterfall([front], 700, 300) && !inWaterfall([front], 660, 300));
+  const wide = waterfallLevel([front], 700, 260);
+  assert.ok(wide > nearby, 'a broad curtain is louder than a thin sheet');
+  assert.equal(waterfallLevel([front, fall], 700, 260), wide, 'nearby falls do not stack');
 
   // It is drawn within the view, and no wider than it is.
   const drawn = [];
@@ -501,6 +507,41 @@ const errors = trail => validateTrail(trail).filter(message => message.type === 
   for (let step = 0; step < 1 / STEP; step++) effects.riderWetness(ride);
   assert.equal(effects.riderWet.head, 1, 'soaked through');
   assert.ok(effects.particles.length > 0, 'and splashing');
+
+  const out = createRide({ ...trail, start: { ...trail.start, x: 500 } });
+  const random = Math.random;
+  try {
+    Math.random = () => 0;
+    effects.particles.length = 0;
+    effects.riderWetness(out);
+    const drops = effects.particles.filter(p => p.drip);
+    assert.equal(drops.length, 3, 'both tyres and the frame shed water after the fall');
+    assert.ok(drops.every(p => Number.isFinite(p.vx) && Number.isFinite(p.vy)));
+    effects.reset(trail);
+    effects.riderWetness(out);
+    assert.equal(effects.particles.length, 0, 'a fresh bike is dry');
+  } finally {
+    Math.random = random;
+  }
+}
+
+// A single drip disappears into the pool and leaves a small, visible ripple.
+{
+  const pond = normalizeTrail(pitTrail([{ x: 600, y: 360, width: 400, depth: 80 }]));
+  const effects = createEffects(), calm = resolveWeather({ wind: 0 });
+  for (const still of [true, false]) {
+    effects.reset(pond);
+    effects.particles.push({ x: 800, y: 359, vx: 0, vy: 120, life: 1, splatter: true, drip: true });
+    effects.update(1 / 60, pond, still);
+    effects.prune();
+    assert.equal(effects.particles.length, 0);
+    let peak = 0;
+    for (let i = 0; i < 30; i++) {
+      effects.water.step(1 / 60, calm);
+      peak = Math.max(peak, Math.abs(effects.water.offset(800, 360)));
+    }
+    assert.equal(peak, still ? 0 : 2, 'one pixel of ripple unless motion is reduced');
+  }
 }
 
 // Riding through water stirs up its surface.

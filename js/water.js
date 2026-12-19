@@ -401,6 +401,19 @@ export function createWaterSurface() {
   /** How far the drawn surface at `x` on the water at `y` is off it; see `sample`. */
   const offset = (x, y) => sample(x, y).offset;
 
+  /** A falling drop disappears at the first open surface it crosses. */
+  function catchDrop(x, from, to, still) {
+    if (to <= from) return false;
+    for (const run of runs) {
+      if (x < run.left || x >= run.right) continue;
+      const y = run.body.y + offset(x, run.body.y);
+      if (from > y || to < y) continue;
+      if (!still) push(run, x, 1.1, SURFACE_PIXEL);
+      return true;
+    }
+    return false;
+  }
+
   /**
    * How far something floating at (`x`, `y`) is carried up or down by the
    * drawn surface, in whole art pixels: all of the surface's offset at the
@@ -417,7 +430,7 @@ export function createWaterSurface() {
     return 0;
   }
 
-  return { reset, step, disturb, sample, offset, carry };
+  return { reset, step, disturb, sample, offset, carry, catchDrop };
 }
 
 /**

@@ -49,6 +49,8 @@ const RAIN_WET = { head: .85, body: .75, legs: .6, boots: .4 };
 const RAIN_SOAK = 1 / 25;
 // Wetness from which a part drips, and the drops a second it sheds soaked.
 const DRIP_FROM = .3, DRIP_RATE = 6;
+// The frame and tyres shed water much sooner than wet clothes.
+const BIKE_DRY_TIME = 2;
 // Falling water soaks the rider right through, as a dunk does. It bounces off the rider as this many drops a second, and stirs the
 // pool it lands in this hard, this often.
 const FALL_SPRAY = 70, FALL_STIR = 1.1, FALL_STIRS = 14;
@@ -90,6 +92,7 @@ export function createEffects() {
   const riderWet = { boots: 0, legs: 0, body: 0, head: 0 };
   /** Drops building up at each spot that drips (see riderJoints' `drips`). */
   const dripAccumulator = [0, 0, 0, 0];
+  const bikeDrips = { rear: 0, front: 0, frame: 0 };
   /** How hard it rains, 0 … 1, and how far the drops drift sideways per unit they fall. */
   const rain = { strength: 0, drift: 0 };
   /** The water's drawn surface, which the bike, the rider and splashes stir up. */
@@ -120,6 +123,7 @@ export function createEffects() {
     for (const squish of [tyreSquish.rear, tyreSquish.front]) { squish.level = 0; squish.hold = 0; }
     riderWet.boots = 0; riderWet.legs = 0; riderWet.body = 0; riderWet.head = 0;
     dripAccumulator.fill(0);
+    bikeDrips.rear = bikeDrips.front = bikeDrips.frame = 0;
     const air = resolveWeather(trail.weather);
     rain.strength = air.rain;
     rain.drift = windSign(air) * rainSlant(air.wind);
@@ -601,7 +605,8 @@ export function createEffects() {
    * The rider's clothes soak up the water each part of them is in, and the
    * rain where nothing overhead shelters them, and dry off out of both,
    * dripping from the boot, the knee, the hem and the glove while they are
-   * wet. cosmetics.js's wetLookParts draws them wet.
+   * wet. cosmetics.js's wetLookParts draws them wet. The frame and each
+   * tyre drip briefly after passing through a waterfall.
    */
   function riderWetness(ride) {
     const bodies = ride.water ?? [];
@@ -629,12 +634,37 @@ export function createEffects() {
       dripAccumulator[index] += (wet - DRIP_FROM) / (1 - DRIP_FROM) * DRIP_RATE * STEP * (.5 + Math.random());
       if (dripAccumulator[index] < 1) return;
       dripAccumulator[index]--;
-      const life = .5 + Math.random() * .3;
-      particles.push({
-        x: point.x + (Math.random() - .5) * 2, y: point.y + 2,
-        vx: point.vx * .9, vy: point.vy + 10,
-        life, max: life, color: WATER_COLORS.splash[Math.random() < .5 ? 1 : 2], size: 2, drag: 1.5, splatter: true
-      });
+      drip(point.x, point.y, point.vx, point.vy);
+    });
+    if (falls.length || bikeDrips.rear || bikeDrips.front || bikeDrips.frame) {
+      const { rearMount, frontMount } = ride.vehicle.chassis;
+      const frame = midpoint(rearMount, frontMount);
+      shed('frame', frame, (rearMount.x - rearMount.ox + frontMount.x - frontMount.ox) / (2 * STEP),
+        (rearMount.y - rearMount.oy + frontMount.y - frontMount.oy) / (2 * STEP));
+      for (const end of ['rear', 'front']) {
+        const wheel = ride[end];
+        shed(end, wheel, (wheel.x - wheel.ox) / STEP, (wheel.y - wheel.oy) / STEP, RADIUS);
+      }
+    }
+
+    function shed(part, point, vx, vy, radius = 0) {
+      if (falling(point) || (radius && inWaterfall(falls, point.x, point.y - radius))) {
+        bikeDrips[part] = BIKE_DRY_TIME;
+        return;
+      }
+      if (!bikeDrips[part]) return;
+      bikeDrips[part] = Math.max(0, bikeDrips[part] - STEP);
+      if (Math.random() >= DRIP_RATE * STEP * bikeDrips[part] / BIKE_DRY_TIME) return;
+      const x = point.x - Math.sign(vx || ride.facing) * radius * .8, y = point.y + radius * .6;
+      if (!under({ x, y })) drip(x, y, vx, vy);
+    }
+  }
+
+  function drip(x, y, vx, vy) {
+    const life = .5 + Math.random() * .3;
+    particles.push({
+      x: x + (Math.random() - .5) * 2, y: y + 2, vx: vx * .9, vy: vy + 10,
+      life, max: life, color: WATER_COLORS.splash[Math.random() < .5 ? 1 : 2], size: 2, drag: 1.5, splatter: true, drip: true
     });
   }
 
@@ -709,12 +739,17 @@ export function createEffects() {
     for (const p of particles) {
       p.life -= dt;
       if (p.drag) p.vx *= Math.exp(-p.drag * dt);
+      const from = p.y;
       // Particles fall unless they set their own gravity, as smoke rises.
       p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.gravity ?? PARTICLE_GRAVITY) * dt;
       if (p.splatter) {
         // The floor under the particle, so spray in a cave lands on the cave
         // floor instead of jumping onto the rock above it.
         const ground = terrainAt(terrain, p.x, p.y - 6);
+        if (p.drip && water.catchDrop(p.x, from, ground.solid ? Math.min(p.y, ground.y) : p.y, still)) {
+          p.life = 0;
+          continue;
+        }
         if (ground.solid && p.y > ground.y - 1) {
           p.y = ground.y - 1;
           p.vx *= .45; p.vy = -Math.abs(p.vy) * .16;
@@ -734,6 +769,7 @@ export function createEffects() {
       marks.splice(0, marks.length, ...kept);
     }
     particles.length = 0;
+    bikeDrips.rear = bikeDrips.front = bikeDrips.frame = 0;
   }
 
   function prune() {

@@ -365,7 +365,7 @@ water: [
 
 ### Waterfalls
 
-Water stays in its rectangle unless you tell it to pour: over its left side, its right side or down its front. Falling water is only drawn: it soaks the rider, throws spray and can be heard close by, but never pushes the bike, and none of the settings below change the trail's hash.
+Water stays in its rectangle unless you tell it to pour: over its left side, its right side or down its front. Wider falls and longer drops sound louder up close. Falling water throws spray and leaves the rider and bike dripping, but never pushes the bike. Drops landing in a pool make small ripples. None of the settings below change the trail's hash.
 
 - **Over a side:** `pourLeft: true` and `pourRight: true` make the water pour over that end and fall to the first ground or water below, at least `16` units down. Let the rectangle reach exactly to the edge of the ledge that holds it, with open water at the surface there: terrain or other water beyond the end holds it in, though not a back wall. An end held in by a pane of glass starts to pour when the glass breaks. Validation warns when the drop is too small or there is nothing to land on.
 - **Down the front:** `spill: { width: 80, position: 50 }` makes the water pour over the front of the pool in a curtain `width` wide (at least `8`). `position` is where along the front: `0` at the left end, `50` in the middle (the default) and `100` at the right end. It runs down the front of the ground that holds the pool and on to the first ground or water below that, behind the rider, so it can fall across the route without hiding them. The ground under the pool has to end somewhere below, as a terrace, a bridge or an aqueduct does, or there is nowhere for it to land; validation warns about that.
