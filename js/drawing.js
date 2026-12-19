@@ -787,6 +787,13 @@ export function propGroundHeight(trail, prop) {
   return surfaceAt(trail, prop.x, null);
 }
 
+// A light and the artwork it comes from must agree on both the anchor and
+// the adjustment that fits it to a wall, ceiling or water surface.
+export function propPlacement(trail, prop) {
+  const y = propGroundHeight(trail, prop);
+  return { y, fit: y === null ? null : propWallFit(trail, prop) };
+}
+
 /**
  * Whether a prop is planted on the terrain or deliberately floating.
  *

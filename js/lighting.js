@@ -9,9 +9,9 @@ import {
   craneLightOn,
   lanternFlicker,
   mushroomPulse,
+  propPlacement,
   propPoint,
   propRotation,
-  propWallFit,
   glareStrength,
   RAY_WARM,
   sunLight,
@@ -21,7 +21,7 @@ import {
 import { bikeLampPoints } from "./bike-art.js";
 import { NOON_LIGHT, bakeLightField, bakeSunShafts, daylightField, lightFieldAt, lightReach } from "./light-field.js";
 import { dayBlend, normalizeHour } from "./time-of-day.js";
-import { backWallGeometry, terrainAt, terrainGeometry } from "./terrain.js";
+import { backWallGeometry, terrainGeometry } from "./terrain.js";
 import { terrainBodySpans, terrainSolidAt } from "./terrain-runtime.js";
 import { isSeeThrough } from "./materials.js";
 import { waterColumns } from "./water.js";
@@ -40,6 +40,13 @@ import { HATCH_CENTRE } from "./hot-dog-props.js";
 import { NEON_SIGNS } from "./neon-props.js";
 import { FIRE, TENT_DOOR_CENTRE } from "./forest-props.js";
 import { frameAxles, lightsLevel } from "./wreck.js";
+
+const LIGHT_PROPS = new Set([
+  "lantern", "mine-lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS),
+  "buoy", "buoy-green", "torch", "wall-torch", "fireplace", "lamp", "mushrooms", "glow-worms",
+  "crystal", "amber-crystal", "goblins-gold", "light-shaft", "crane", "hut", "farmhouse",
+  "wind-turbine", "tent", "watchtower",
+]);
 
 // Per look of the day (the keyframes of time-of-day.js): the light open sky
 // gives, the light deep in a cave, how far sky light soaks down through rock
@@ -459,6 +466,12 @@ export function createLighting(live, { still = false } = {}) {
    * frame doesn't pay for the bake.
    */
   function prepare(trail) {
+    // The editor mutates props in place. Refresh once at the start of a
+    // still scene, not on every glass, glow and shading pass within it.
+    return lightingFor(trail, still);
+  }
+
+  function lightingFor(trail, refreshProps = false) {
     const geometry = terrainGeometry(trail);
     const backWalls = backWallGeometry(trail);
     const { weather = {} } = trail;
@@ -472,7 +485,11 @@ export function createLighting(live, { still = false } = {}) {
       // the light texels rather than baking them again on the first frame.
       if (backWalls && entry.field && ambient.soak === NOON_LIGHT.soak && ambient.reach === NOON_LIGHT.reach && ambient.open === NOON_LIGHT.open)
         daylightField(trail, entry.field);
-      cache.current = { trail, geometry, backWalls, key, entry, id: Symbol() };
+      cache.current = { trail, geometry, backWalls, key, entry, props: trail.props, id: Symbol() };
+    } else if (refreshProps || current.props !== trail.props) {
+      // Replacing the scenery moves its lights without changing the terrain's shade.
+      current.entry.props = propLights(trail, current.entry);
+      current.props = trail.props;
     }
     if (lastBake !== cache.current.id) {
       lastBake = cache.current.id;
@@ -579,7 +596,7 @@ export function createLighting(live, { still = false } = {}) {
 
   /** Whether it is dark enough at a world point for lamps to be on. */
   function isDark(trail, x, y) {
-    return darkAt(prepare(trail), x, y);
+    return darkAt(lightingFor(trail), x, y);
   }
 
   // Lights that never move, worked out once per bake. `kind` picks how each
@@ -588,20 +605,17 @@ export function createLighting(live, { still = false } = {}) {
     const lights = [];
     for (const prop of trail.props || []) {
       const { type } = prop;
-      if (!["lantern", "mine-lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS), "buoy", "buoy-green", "torch", "wall-torch", "fireplace", "lamp", "mushrooms", "glow-worms", "crystal", "amber-crystal", "goblins-gold", "light-shaft", "crane", "hut", "farmhouse", "wind-turbine", "tent", "watchtower"].includes(type)) continue;
-      const ground = terrainAt(trail, prop.x);
-      if (!ground.solid && !Number.isFinite(prop.y)) continue;
-      const y = Number.isFinite(prop.y) ? prop.y : ground.y;
+      if (!LIGHT_PROPS.has(type)) continue;
+      const { y, fit } = propPlacement(trail, prop);
+      if (y === null) continue;
       // Points on the prop's art, flipped and rotated with it.
       const at = (lx, ly) => propPoint(prop, y, lx, ly);
       const angle = propRotation(prop);
       if (type === "lantern") {
-        const fit = propWallFit(trail, prop);
         const cy = y + (fit?.body || 0) + LANTERN_CENTRE;
         lights.push({ kind: type, phase: prop.x, x: prop.x, y: cy, radius: 150, color: LANTERN, flare: LANTERN_FLARE });
       } else if (type === "mine-lamp") {
         // Electric, so it is steady, and a little wider than a lantern's.
-        const fit = propWallFit(trail, prop);
         lights.push({ x: prop.x, y: y + (fit?.body || 0) + 4, radius: 165, color: LANTERN, flare: LANTERN_FLARE });
       } else if (type === "traffic-light") {
         // Each lamp throws its own colour while it is lit.
@@ -621,18 +635,18 @@ export function createLighting(live, { still = false } = {}) {
         lights.push({ x: hatch.x, y: hatch.y, radius: 150, color: LAMP, strength: 0.75 });
       } else if (NEON_SIGNS[type]) {
         // A sign's own colour on the wall round it, after dark.
-        const middle = y + (propWallFit(trail, prop)?.body ?? 0);
+        const middle = y + (fit?.body ?? 0);
         if (!darkAt(entry, prop.x, middle)) continue;
         lights.push({ x: prop.x, y: middle, radius: NEON_SIGNS[type].reach, color: NEON_SIGNS[type].light, strength: 0.75 });
       } else if (type === "buoy" || type === "buoy-green") {
         // A flash of its own colour now and then, after dark.
-        const surface = propWallFit(trail, prop)?.surface ?? 0;
+        const surface = fit?.surface ?? 0;
         const lamp = { x: prop.x, y: y + surface + BUOY_LAMP };
         if (!darkAt(entry, lamp.x, lamp.y)) continue;
         lights.push({ kind: "buoy", phase: desertNoise(prop.x, 96), x: lamp.x, y: lamp.y, radius: 70, color: type === "buoy" ? CRANE : TRAFFIC.green, strength: 0.8 });
       } else if (type === "torch" || type === "wall-torch") {
         // Firelight, always; it flickers like a lantern.
-        const burnsAt = type === "torch" ? TORCH_FLAME.y : (propWallFit(trail, prop)?.body ?? 0) + WALL_TORCH.flame;
+        const burnsAt = type === "torch" ? TORCH_FLAME.y : (fit?.body ?? 0) + WALL_TORCH.flame;
         const flame = at(0, burnsAt - 6);
         lights.push({ kind: "lantern", phase: prop.x, x: flame.x, y: flame.y, radius: 160, color: LANTERN, flare: LANTERN_FLARE });
       } else if (type === "mushrooms") {
@@ -640,7 +654,6 @@ export function createLighting(live, { still = false } = {}) {
         lights.push({ kind: type, phase: prop.x, x: glow.x, y: glow.y, radius: 64, color: GLOW, strength: 0.8 });
       } else if (type === "glow-worms") {
         // Faint, from the middle of the colony: it shows the roof and little else.
-        const fit = propWallFit(trail, prop);
         lights.push({ x: prop.x, y: y + (fit?.ceiling || 0) + 4, radius: 84, color: GLOW, strength: 0.75 });
       } else if (type === "crystal") {
         // Unlike the mushrooms' pulse, a crystal's light is steady.
@@ -652,12 +665,12 @@ export function createLighting(live, { still = false } = {}) {
         lights.push({ x: glow.x, y: glow.y, radius: reach, color: AMBER });
       } else if (type === "goblins-gold") {
         // From just off the middle of the moss, so the rock it grows on catches it.
-        const { dx, dy, nx, ny } = propWallFit(trail, prop).surface.find(({ along }) => along === 0);
+        const { dx, dy, nx, ny } = fit.surface.find(({ along }) => along === 0);
         lights.push({ x: prop.x + dx + nx * 10, y: y + dy + ny * 10, radius: 105, color: GOLD, strength: 0.7 });
       } else if (type === "light-shaft") {
         // The beam, reaching past the floor so it is still bright there, and
         // what the floor throws back.
-        const { ceiling, drop } = propWallFit(trail, prop);
+        const { ceiling, drop } = fit;
         const top = y + (ceiling || 0) + 2;
         const color = towardWhite(entry.ambient.sky, 0.4);
         lights.push({ x: prop.x, y: top, radius: Math.round(drop * 1.5), color, angle: Math.PI / 2 - Math.atan(SHAFT_SLANT), spread: 0.34 });
@@ -928,7 +941,7 @@ export function createLighting(live, { still = false } = {}) {
    */
   function draw(ctx, options) {
     const { trail, cameraX, cameraY, width, height } = options;
-    const entry = prepare(trail);
+    const entry = lightingFor(trail);
     const left = Math.floor(cameraX / ART_PIXEL) * ART_PIXEL,
       top = Math.floor(cameraY / ART_PIXEL) * ART_PIXEL;
     ensure(Math.ceil(width / ART_PIXEL) + 2, Math.ceil(height / ART_PIXEL) + 2);
@@ -959,18 +972,19 @@ export function createLighting(live, { still = false } = {}) {
    */
   function drawGlass(ctx, options, layer) {
     const { trail, ride, cameraX, cameraY, width, height } = options;
-    const entry = prepare(trail);
-    if (entry.glare <= 0) return;
+    const sun = options.sun ?? sunLight({ width, cameraX, cameraY, weather: trail.weather, timeOfDay: trail.timeOfDay });
+    if (sun.clouded === 1) return;
     // Broken panes are gone from the ride's own terrain, so they don't glint.
     const terrain = ride?.trail ?? trail;
     const compiled = layer === "back" ? backWallGeometry(terrain) : terrainGeometry(terrain);
     if (!compiled) return;
+    const panes = glassPanes(compiled);
+    if (!panes.length) return;
+    const entry = lightingFor(trail);
+    if (entry.glare <= 0) return;
     const left = Math.floor(cameraX / ART_PIXEL) * ART_PIXEL,
       top = Math.floor(cameraY / ART_PIXEL) * ART_PIXEL;
-    ensure(Math.ceil(width / ART_PIXEL) + 2, Math.ceil(height / ART_PIXEL) + 2);
-    const sun = options.sun ?? sunLight({ width, cameraX, cameraY, weather: trail.weather, timeOfDay: trail.timeOfDay });
-    const color = hexRgb(timeOfDayPalette(trail).sun || "#fff2c8");
-    drawGlints(ctx, entry, options, sun, color, shineOf(entry, sun), left, top, compiled);
+    drawGlints(ctx, entry, options, sun, shineOf(entry, sun), left, top, panes);
   }
 
   // A low sun shines on water and glass well after its glare has faded: in
@@ -1323,46 +1337,49 @@ export function createLighting(live, { still = false } = {}) {
     ctx.restore();
   }
 
-  // The sun caught in the glass of one layer's geometry (`compiled`): each
+  // The sun caught in the glass of one layer's geometry: each
   // pane in daylight gets a faint sheen on its sunny upper right, and the
   // sun's reflection lies across the panes in a slanted band under the sun on
   // screen, so it crosses each window as the view rides past and glints at
   // the pane's top right corner as it goes.
-  function drawGlints(ctx, entry, { cameraX, cameraY, width, height }, sun, color, shine, left, top, compiled) {
-    const panes = glassPanes(compiled);
-    if (!panes.length) return;
+  function drawGlints(ctx, entry, { trail, cameraX, cameraY, width, height }, sun, shine, left, top, panes) {
     const sx = cameraX + sun.x,
       sy = cameraY + sun.y;
     // Where the middle of the reflection is at height y.
     const reflection = (y) => sx - (y - sy) * REFLECTION_SLANT;
-    if (!glintCanvas) {
-      glintCanvas = createCanvas(cols, rows);
-      glintContext = glintCanvas.getContext("2d");
-    }
-    const g = glintContext;
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.globalCompositeOperation = "source-over";
-    g.globalAlpha = 1;
-    g.clearRect(0, 0, cols, rows);
-    // Drawn in world units, one texel per art pixel.
-    g.setTransform(1 / ART_PIXEL, 0, 0, 1 / ART_PIXEL, -left / ART_PIXEL, -top / ART_PIXEL);
-    g.fillStyle = rgb(towardWhite(color, 0.8));
-    const flare = towardWhite(color, 0.9);
-    let drawn = false;
+    let g = null, flare;
     for (const { body, occluders } of panes) {
       const { left: x0, right: x1, top: y0, bottom: y1 } = body.bounds;
       if (x1 < cameraX || x0 > cameraX + width || y1 < cameraY || y0 > cameraY + height) continue;
       const lit = Math.max(0, Math.min(1, (lightFieldAt(entry.field, (x0 + x1) / 2, (y0 + y1) / 2) - 0.6) / 0.4));
       const strength = shine * lit;
       if (strength <= 0) continue;
-      drawn = true;
+      // Most views of a trail with windows have no sunlit glass on screen.
+      if (!g) {
+        ensure(Math.ceil(width / ART_PIXEL) + 2, Math.ceil(height / ART_PIXEL) + 2);
+        if (!glintCanvas) {
+          glintCanvas = createCanvas(cols, rows);
+          glintContext = glintCanvas.getContext("2d");
+        }
+        g = glintContext;
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.globalCompositeOperation = "source-over";
+        g.globalAlpha = 1;
+        g.clearRect(0, 0, cols, rows);
+        g.setTransform(1 / ART_PIXEL, 0, 0, 1 / ART_PIXEL, -left / ART_PIXEL, -top / ART_PIXEL);
+        const color = hexRgb(timeOfDayPalette(trail).sun || "#fff2c8");
+        g.fillStyle = rgb(towardWhite(color, 0.8));
+        flare = towardWhite(color, 0.9);
+      }
       g.save();
       g.beginPath();
       tracePath(g, body.rings);
       g.clip("evenodd");
       const across = x1 - x0,
         tall = y1 - y0;
-      for (let y = Math.floor(y0 / ART_PIXEL) * ART_PIXEL; y < y1; y += ART_PIXEL) {
+      const first = Math.max(top, Math.floor(y0 / ART_PIXEL) * ART_PIXEL);
+      const end = Math.min(y1, top + rows * ART_PIXEL);
+      for (let y = first; y < end; y += ART_PIXEL) {
         // The sheen, right of a line running down from near the top left to the right side.
         const from = Math.round((x0 + across * (SHEEN_START + (1 - SHEEN_START) * ((y - y0) / tall))) / ART_PIXEL) * ART_PIXEL;
         g.globalAlpha = SHEEN * strength;
@@ -1392,7 +1409,7 @@ export function createLighting(live, { still = false } = {}) {
         g.restore();
       }
     }
-    if (!drawn) return;
+    if (!g) return;
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.globalCompositeOperation = "screen";

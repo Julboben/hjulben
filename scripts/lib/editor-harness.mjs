@@ -249,7 +249,16 @@ export function installGlobals() {
   });
   set('cancelAnimationFrame', id => frames.delete(id));
   set('OffscreenCanvas', undefined);
-  set('ImageData', class { constructor(data, width, height) { Object.assign(this, { data, width, height }); } });
+  set('ImageData', class {
+    constructor(data, width, height) {
+      if (typeof data === 'number') {
+        height = width;
+        width = data;
+        data = new Uint8ClampedArray(width * height * 4);
+      }
+      Object.assign(this, { data, width, height });
+    }
+  });
   set('Image', class { set src(value) {} });
   set('HTMLElement', Element);
   // No stylesheets here, so every CSS token reads as unset.

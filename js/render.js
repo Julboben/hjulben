@@ -15,12 +15,11 @@ import {
   paintedBounds,
   paintedPropY,
   propAlignmentSlope,
-  propGroundHeight,
   propGroundOffset,
+  propPlacement,
   propPoint,
   propRotation,
   propSpan,
-  propWallFit,
   sunLight,
   sunShadowOffset,
 } from "./drawing.js";
@@ -254,10 +253,9 @@ export function createRenderer(canvas, { still = false } = {}) {
   }
 
   function reset(nextTrail, facing, { figureOnly = false } = {}) {
-    // A restart keeps the sorted props and their footings. They stand on the
-    // terrain, though, so they are worked out again when the trail's terrain
-    // has been compiled anew since (see invalidateTerrain).
-    if (buckets && (trail !== nextTrail || buckets.geometry !== terrainGeometry(nextTrail))) buckets = null;
+    // A restart can reuse the sorted props and their footings. Between still
+    // previews the editor may have moved, added or removed props in place.
+    if (still || (buckets && (trail !== nextTrail || buckets.geometry !== terrainGeometry(nextTrail)))) buckets = null;
     trail = nextTrail;
     hair = null;
     ghostHair = null;
@@ -291,8 +289,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     const { footings } = bucketProps();
     let footing = footings.get(prop);
     if (!footing) {
-      const y = propGroundHeight(trail, prop);
-      const fit = y === null ? null : propWallFit(trail, prop);
+      const { y, fit } = propPlacement(trail, prop);
       footing = {
         y, fit,
         span: y === null ? null : propSpan(prop.type, fit),

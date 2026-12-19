@@ -242,6 +242,24 @@ check('wide: its trails show their thumbnails, drawn ahead', await page(`
   for (let i = 0; i < 300 && !(image.complete && image.naturalWidth); i++) await t.frames(1);
   return image.tagName === 'IMG' && image.naturalWidth === 576 && image.naturalHeight === 192;`));
 
+check('the editor thumbnail follows in-place scenery edits', await page(`
+  const { drawTrailPreview } = await import('/js/scene-preview.js');
+  const { trails } = await import('/js/trails.js');
+  const trail = { ...trails[0], preview: { x: 500, y: -200 }, props: [], timeOfDay: 12, weather: { clouds: 0 } };
+  const canvas = document.createElement('canvas');
+  const snapshot = () => {
+    drawTrailPreview(canvas, trail);
+    return canvas.toDataURL();
+  };
+  const empty = snapshot();
+  const crystal = { type: 'crystal', layer: 'front', x: 500, y: -160 };
+  trail.props.push(crystal);
+  const added = snapshot();
+  crystal.y -= 60;
+  const moved = snapshot();
+  trail.props.splice(0, 1);
+  return added !== empty && moved !== added && moved !== empty && snapshot() === empty;`));
+
 const crossing = await page(`
   t.key('ArrowLeft'); await t.frames(1);
   const left = t.selected();
