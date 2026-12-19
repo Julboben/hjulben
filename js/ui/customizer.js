@@ -584,14 +584,13 @@ export function createCustomizer(root, {
   }
 
   return {
-    /** Shows `nextLook` without reporting a change, e.g. when the view opens. */
+    /** Resets the look and its history. The host calls refresh when the editor is shown. */
     setLook(nextLook, { tab = null } = {}) {
       look = normalizeLook(nextLook, { owns });
       past = [];
       future = [];
       if (tab) part = LOOK_PARTS.find(entry => entry.id === tab) ?? part;
       visited.clear();
-      render();
     },
     look: () => ({ ...look }),
     /** Where the host adds its own buttons, after Random, Undo and Redo. */
@@ -634,23 +633,35 @@ export function createIdentityPicker(root, { paint, previewKey, onChange = () =>
 
   root.replaceChildren(genderSection, skinSection);
 
-  function set(next) {
-    identity = { ...identity, ...next };
-    render();
+  function choose(group, option, slot, id) {
+    if (identity[slot] === id) return;
+    identity[slot] = id;
+    group.querySelector('[aria-checked="true"]').setAttribute('aria-checked', 'false');
+    option.setAttribute('aria-checked', 'true');
+    // Only a change of gender changes the faces on the swatches.
+    if (slot === 'gender') renderSkins();
+    else showSkin();
     onChange({ ...identity });
+  }
+
+  function showSkin() {
+    const skin = lookItem('skin', identity.skin);
+    skinName.textContent = skin?.name.toUpperCase() ?? '';
+    skinBlurb.textContent = skin?.blurb ?? '';
   }
 
   function render() {
     genders.replaceChildren(...itemsForSlot('gender').map(item => {
       const option = radio('setting-option look-gender', identity.gender === item.id, item.name);
       option.append(genderBadge(item.id), element('b', '', item.name.toUpperCase()));
-      option.addEventListener('click', () => set({ gender: item.id }));
+      option.addEventListener('click', () => choose(genders, option, 'gender', item.id));
       return option;
     }));
-    const skin = lookItem('skin', identity.skin);
-    skinHead.note.textContent = '';
-    skinName.textContent = skin?.name.toUpperCase() ?? '';
-    skinBlurb.textContent = skin?.blurb ?? '';
+    showSkin();
+    renderSkins();
+  }
+
+  function renderSkins() {
     skins.replaceChildren(...itemsForSlot('skin').map(item => {
       const option = radio('look-option', identity.skin === item.id, item.name);
       const swatch = element('canvas');
@@ -658,7 +669,7 @@ export function createIdentityPicker(root, { paint, previewKey, onChange = () =>
       const shown = { ...starterLook(identity.gender, item.id), helmet: 'none' };
       paint(swatch, previewKey('look', 'head', lookKey(shown)), image => drawLook(image, shown, 'head'));
       option.append(swatch, element('small', '', item.name));
-      option.addEventListener('click', () => set({ skin: item.id }));
+      option.addEventListener('click', () => choose(skins, option, 'skin', item.id));
       return option;
     }));
   }

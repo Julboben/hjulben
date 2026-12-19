@@ -1,0 +1,297 @@
+// Scaffolds and trestles: timber and steel built around and under things.
+//
+// A scaffold fits itself to where it stands (see the fit in drawing.js). Copies
+// placed side by side, a frame apart, measure as one scaffold, so their lifts
+// line up. Its lifts sit on any level terrain planks laid across that row, so
+// the rider can ride them; the highest plank sets its height, with a guard rail
+// above it. With no planks it rises to the top of the back wall behind it, and
+// out in the open it stands a lift or two tall. Lifts it adds of its own carry its
+// own boards. A trestle reaches from the ground up to whatever is built over it.
+
+import { STEEL } from "./city-props.js";
+
+const WOOD = { dark: "#4d3f2f", base: "#66543f", plank: "#806244", light: "#856d4f", tip: "#aa8a60", cut: "#c39664" };
+const BRICK = { dark: "#71392f", base: "#8d493d", light: "#a65a49" };
+const WHITE = { shade: "#f4e9d1", base: "#fffdf4" };
+const PAINT = { base: "#568f98" };
+const ROPE = { dark: "#aa8a60", base: "#c39664", light: "#d9b884" };
+// Debris netting, a mesh the wall behind shows through, with darker folds
+// where it hangs from its ties.
+const NET = { fold: "#3f6b4f", mesh: "#5f8f62" };
+// The flat stones timber poles stand on.
+const PAD = { base: "#c2a674", light: "#d9b884" };
+
+/**
+ * Each scaffold's frame: where its uprights stand, how far apart its lifts are,
+ * how high its guard rail stands over the top one, and how many lifts it has
+ * out in the open.
+ */
+export const SCAFFOLDS = {
+  scaffolding: { posts: [-104, 0, 104], lift: 88, rail: 54, alone: 1 },
+  "scaffolding-timber": { posts: [-64, 0, 64], lift: 96, rail: 26, alone: 2 },
+};
+// The tallest a scaffold grows, and how far above it a plank or wall is looked for.
+export const SCAFFOLD_REACH = 600;
+
+const snap = (value) => Math.round(value / 2) * 2;
+
+/**
+ * A scaffold's lifts, given the heights above its feet of the level terrain
+ * planks across its row and the height to reach when there are none: each
+ * `{ y, own }`, with `y` up from its feet (negative) and `own` where it lays
+ * its own boards rather than resting on a plank.
+ */
+export function scaffoldLifts(type, planks, height) {
+  const { lift, rail, alone } = SCAFFOLDS[type];
+  const target = planks.length ? Math.max(...planks) : Math.max(height ?? alone * lift, lift);
+  const lifts = [];
+  let level = 0;
+  for (;;) {
+    const next = level + lift;
+    const near = planks
+      .filter((plank) => plank >= level + lift * 0.55 && plank <= level + lift * 1.5)
+      .sort((a, b) => Math.abs(a - next) - Math.abs(b - next));
+    if (near.length) {
+      level = near[0];
+      lifts.push({ y: -snap(level), own: false });
+      continue;
+    }
+    if (next > target + lift / 2 || next > SCAFFOLD_REACH - rail) break;
+    level = next;
+    lifts.push({ y: -snap(level), own: true });
+  }
+  return lifts;
+}
+
+/** How high a scaffold with these lifts stands: its guard rail over the top lift. */
+export const scaffoldTop = (type, lifts) => lifts.at(-1).y - SCAFFOLDS[type].rail;
+
+// A horizontal tube: lit top, shaded underside.
+function tube({ pixelRect }, x, y, width) {
+  pixelRect(x, y, width, 2, STEEL.light, 2);
+  pixelRect(x, y + 2, width, 2, STEEL.base, 2);
+}
+
+function bricks({ pixelRect }, x, y) {
+  for (const [dx, dy] of [[0, -8], [10, -8], [20, -8], [4, -16], [14, -16]]) {
+    pixelRect(x + dx, y + dy, 10, 8, BRICK.base, 2);
+    pixelRect(x + dx, y + dy, 10, 2, BRICK.light, 2);
+    pixelRect(x + dx, y + dy, 2, 8, BRICK.dark, 2);
+  }
+}
+
+/**
+ * Tube scaffolding, two bays wide, from its `top` down to the ground: braces
+ * zigzagging up its face, its own boards, guard rails and loads on the lifts
+ * that have no planks, and debris netting over the top lift of a tall one.
+ * `seed` (0…1) picks where its loads stand.
+ */
+export function drawScaffolding(tools, lifts, groundOffset, seed) {
+  const { pixelRect, pixelPath } = tools;
+  const { posts } = SCAFFOLDS.scaffolding;
+  const [left, , right] = posts;
+  const top = scaffoldTop("scaffolding", lifts);
+  const floors = [0, ...lifts.map((lift) => lift.y)];
+  // One brace a lift, in alternate bays, so they zigzag up the face.
+  for (let i = 0; i < lifts.length; i++) {
+    const x0 = posts[i % 2] + 4, x1 = posts[i % 2 + 1] - 2;
+    const y0 = floors[i] - 6, y1 = floors[i + 1] + 10;
+    pixelPath(i % 2 ? [[x0, y0], [x1, y1]] : [[x1, y0], [x0, y1]], STEEL.base, 1, 2);
+  }
+  let loads = 0;
+  for (const { y, own } of lifts) {
+    if (!own) continue;
+    // Ledger tube under the deck, guard rail above it.
+    tube(tools, left, y + 6, right - left + 4);
+    tube(tools, left, y - 20, right - left + 4);
+    // Boards: lit top, shaded underside, with butt joints.
+    pixelRect(left - 6, y, right - left + 16, 6, WOOD.light, 2);
+    pixelRect(left - 6, y, right - left + 16, 2, WOOD.tip, 2);
+    pixelRect(left - 6, y + 4, right - left + 16, 2, WOOD.base, 2);
+    for (const joint of [-60, -14, 36, 80]) pixelRect(joint + snap((seed - 0.5) * 20), y, 2, 6, WOOD.dark, 2);
+    // Toe board along the outer edge.
+    pixelRect(left - 6, y - 4, right - left + 16, 4, WOOD.base, 2);
+    // Bricks on one lift, a paint bucket on the next, on alternate sides.
+    const side = (seed < 0.5) === (loads % 2 === 0) ? -1 : 1;
+    if (loads % 2 === 0) bricks(tools, side < 0 ? -84 : 28, y - 4);
+    else {
+      const x = side < 0 ? -76 : 52;
+      pixelRect(x, y - 16, 12, 12, WHITE.base, 2);
+      pixelRect(x, y - 16, 4, 12, WHITE.shade, 2);
+      pixelRect(x, y - 18, 12, 2, STEEL.mid, 2);
+      pixelRect(x + 6, y - 12, 2, 6, PAINT.base, 2);
+      pixelRect(x + 4, y - 22, 8, 2, STEEL.base, 2);
+    }
+    loads++;
+  }
+  if (lifts.length >= 3) {
+    for (let y = top + 4; y < lifts.at(-1).y - 26; y += 2)
+      for (let x = left; x < right + 4; x += 2) {
+        const fold = (x - left) % 26 === 0;
+        if (fold || ((x + y) / 2 % 2 === 0 && (y / 2) % 2 === 0)) pixelRect(x, y, 2, 2, fold ? NET.fold : NET.mesh, 2);
+      }
+  }
+  tube(tools, left, top, right - left + 4);
+  // Standards down to base plates on the ground, and couplers where the tubes clamp to them.
+  for (const x of posts) {
+    const foot = snap(groundOffset(x + 2));
+    pixelRect(x, top, 2, foot - top, STEEL.base, 2);
+    pixelRect(x + 2, top, 2, foot - top, STEEL.light, 2);
+    pixelRect(x - 2, foot - 2, 8, 2, STEEL.dark, 2);
+    // Under the boards of its own lifts, or under a terrain plank.
+    for (const { y, own } of lifts) {
+      pixelRect(x, y + (own ? 4 : 12), 4, 4, STEEL.dark, 2);
+      if (own) pixelRect(x, y - 20, 4, 4, STEEL.dark, 2);
+    }
+  }
+}
+
+function lash({ pixelRect }, x, y) {
+  pixelRect(x - 2, y - 2, 10, 2, ROPE.light, 2);
+  pixelRect(x - 2, y + 2, 10, 2, ROPE.base, 2);
+  pixelRect(x - 2, y + 6, 10, 2, ROPE.dark, 2);
+  pixelRect(x, y - 2, 2, 10, ROPE.base, 2);
+}
+
+function ledger({ pixelRect }, x0, x1, y) {
+  pixelRect(x0, y, x1 - x0, 2, WOOD.light, 2);
+  pixelRect(x0, y + 2, x1 - x0, 2, WOOD.dark, 2);
+  pixelRect(x0, y, 2, 4, WOOD.cut, 2);
+  pixelRect(x1 - 2, y, 2, 4, WOOD.cut, 2);
+}
+
+// A round pole from `top` to `bottom`, lit from the right, `x` its left edge.
+function pole({ pixelRect }, x, top, bottom) {
+  pixelRect(x, top, 2, bottom - top, WOOD.dark, 2);
+  pixelRect(x + 2, top, 2, bottom - top, WOOD.base, 2);
+  pixelRect(x + 4, top, 2, bottom - top, WOOD.light, 2);
+}
+
+/**
+ * Old timber scaffolding, as builders have put up from the pyramids to the
+ * cathedrals: round poles lashed together with rope, rough boards laid loose
+ * on the lifts, a ladder to the first, bricks and a coil of rope waiting, and
+ * a hoist on the middle pole, whose bucket hangs live (drawScaffoldBucket).
+ */
+export function drawScaffoldingTimber(tools, lifts, groundOffset, seed) {
+  const { pixelRect, pixelPath } = tools;
+  const { posts } = SCAFFOLDS["scaffolding-timber"];
+  const top = scaffoldTop("scaffolding-timber", lifts);
+  const floors = [0, ...lifts.map((lift) => lift.y)];
+  // A brace across each lift, in alternate bays, behind the boards.
+  for (let i = 0; i < lifts.length; i++) {
+    const x0 = posts[i % 2] + 4, x1 = posts[i % 2 + 1] + 2;
+    const y0 = floors[i] - 6, y1 = floors[i + 1] + 8;
+    const line = i % 2 ? [[x1, y0], [x0, y1]] : [[x0, y0], [x1, y1]];
+    pixelPath(line, WOOD.base, 2, 2);
+    pixelPath(line.map(([x, y]) => [x + 2, y]), WOOD.light, 1, 2);
+  }
+  // The poles, cut to different heights, each on a flat stone.
+  posts.forEach((x, i) => {
+    const head = top + [6, -6, 10][i];
+    const foot = snap(groundOffset(x + 1));
+    pole(tools, x - 2, head, foot);
+    pixelRect(x - 2, head, 6, 2, WOOD.cut, 2);
+    pixelRect(x - 6, foot - 4, 14, 4, PAD.base, 2);
+    pixelRect(x - 6, foot - 4, 14, 2, PAD.light, 2);
+  });
+  const jog = snap((seed - 0.5) * 12);
+  lifts.forEach(({ y, own }, i) => {
+    ledger(tools, -80, 80, y);
+    if (own) {
+      // Rough boards laid loose, overhanging and overlapping.
+      const boards = i % 2 ? [[-84, 58], [-30, 52], [18, 66]] : [[-78, 70], [-12, 44], [30, 46]];
+      boards.forEach(([x, width], j) => {
+        const by = y - 4 - (j === 1 ? 2 : 0);
+        pixelRect(x + jog, by, width, 4, j === 1 ? WOOD.light : WOOD.plank, 2);
+        pixelRect(x + jog, by, width, 2, WOOD.tip, 2);
+        pixelRect(x + jog, by, 2, 4, WOOD.cut, 2);
+        pixelRect(x + jog + width - 2, by, 2, 4, WOOD.dark, 2);
+      });
+    }
+    for (const x of posts) lash(tools, x - 2, y);
+  });
+  // Hand rail over the top lift.
+  ledger(tools, -76, 78, top);
+  for (const x of posts) lash(tools, x - 2, top);
+  // Bricks on the lift below the top, a bucket and a coil of rope on the top.
+  const owned = lifts.filter((lift) => lift.own);
+  if (owned.length) {
+    const below = owned.at(owned.length > 1 ? -2 : -1).y - 4;
+    bricks(tools, seed < 0.5 ? -74 : -42, below);
+    const high = lifts.at(-1).y - 4;
+    pixelRect(-56, high - 8, 16, 8, ROPE.base, 2);
+    pixelRect(-54, high - 8, 12, 2, ROPE.light, 2);
+    pixelRect(-52, high - 4, 8, 2, ROPE.dark, 2);
+  }
+  // The hoist: an arm lashed to the top of the middle pole, and its sheave.
+  ledger(tools, -2, 40, top - 2);
+  lash(tools, -4, top - 2);
+  pixelRect(30, top, 8, 8, WOOD.dark, 2);
+  pixelRect(32, top + 2, 4, 4, WOOD.tip, 2);
+  // A ladder up to the first lift.
+  const reach = -lifts[0].y;
+  pixelPath([[-56, 0], [-36, -reach - 4]], WOOD.base, 1, 2);
+  pixelPath([[-44, 0], [-24, -reach - 4]], WOOD.light, 1, 2);
+  for (let y = -8; y > -reach; y -= 10) pixelRect(snap(-54 + (-y / reach) * 20), y, 10, 2, WOOD.tip, 2);
+}
+
+/**
+ * The rope down from a timber scaffold's hoist and the bucket of mortar at
+ * its end, swung `sway` units sideways (see loadSway). It hangs halfway down,
+ * however tall the scaffold.
+ */
+export function drawScaffoldBucket(tools, lifts, sway = 0) {
+  const top = scaffoldTop("scaffolding-timber", lifts);
+  const end = snap(top + 8 + Math.min(160, Math.max(40, -top / 2)));
+  const dx = snap(sway);
+  tools.pixelPath([[36, top + 8], [36 + dx, end]], ROPE.dark, 1, 2);
+  const pixelRect = (x, ...rest) => tools.pixelRect(x + dx, ...rest);
+  // A stave bucket on a rope bail, with an iron band, full of mortar.
+  pixelRect(30, end, 2, 6, ROPE.dark, 2);
+  pixelRect(40, end, 2, 6, ROPE.dark, 2);
+  pixelRect(32, end - 2, 8, 2, ROPE.dark, 2);
+  pixelRect(28, end + 6, 16, 16, WOOD.base, 2);
+  pixelRect(28, end + 6, 16, 2, WOOD.tip, 2);
+  pixelRect(28, end + 6, 2, 16, WOOD.dark, 2);
+  pixelRect(36, end + 8, 2, 14, WOOD.light, 2);
+  pixelRect(28, end + 14, 16, 2, STEEL.dark, 2);
+  pixelRect(30, end + 4, 12, 2, WHITE.shade, 2);
+}
+
+// A trestle bay: two posts this far apart, each reaching up to this far.
+export const TRESTLE_BAY = 80;
+export const TRESTLE_REACH = 560;
+
+/**
+ * A timber trestle bay holding up a ramp or a walkway: a post at each end
+ * from its `floor` up to the `roof` over it (offsets from the anchor, the
+ * roof null where nothing is built over it), with ties lashed across and
+ * braces zigzagging between them.
+ */
+export function drawTrestle(tools, posts) {
+  const { pixelRect, pixelPath } = tools;
+  const xs = [0, TRESTLE_BAY];
+  const [a, b] = posts;
+  if (a?.roof != null && b?.roof != null) {
+    const top = Math.max(a.roof, b.roof) + 18, bottom = Math.min(a.floor, b.floor) - 14;
+    const ties = [96, 192, 288, 384, 480].map((h) => -h).filter((y) => y > top && y < bottom);
+    const levels = [[a.floor - 6, b.floor - 6], ...ties.map((y) => [y, y]), [a.roof + 10, b.roof + 10]];
+    for (let i = 0; i + 1 < levels.length; i++) {
+      const [low, high] = [levels[i], levels[i + 1]];
+      const line = i % 2 ? [[xs[1], low[1]], [xs[0], high[0]]] : [[xs[0], low[0]], [xs[1], high[1]]];
+      pixelPath(line, WOOD.base, 2, 2);
+      pixelPath(line.map(([x, y]) => [x, y - 2]), WOOD.light, 1, 2);
+    }
+    for (const y of ties) ledger(tools, 0, TRESTLE_BAY, y);
+    for (const y of ties) for (const x of xs) lash(tools, x - 2, y);
+  }
+  posts.forEach((post, i) => {
+    if (post?.roof == null) return;
+    // Into the timber over it, which is drawn in front, so no gap shows.
+    pole(tools, xs[i] - 2, post.roof - 2, post.floor);
+    pixelRect(xs[i] - 6, post.floor - 4, 14, 4, PAD.base, 2);
+    pixelRect(xs[i] - 6, post.floor - 4, 14, 2, PAD.light, 2);
+    lash(tools, xs[i] - 2, post.roof + 8);
+  });
+}

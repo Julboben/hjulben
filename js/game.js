@@ -342,10 +342,6 @@ export function startGame({ shared = null, challenge = null } = {}) {
   const fullscreenElement = () => document.fullscreenElement;
   const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
 
-  // A phone or handheld turned sideways is ridden with a controller. Without
-  // one, the "turn your phone upright" screen covers the game, so a ride
-  // pauses until it is turned back.
-  const turnUpright = createTurnUpright({ onOpen: () => pauseGame(), onControllerChange: lockOrientation });
   // A controller counts once one of its buttons is pressed, the first moment
   // the browser shows it, and stops counting when it goes away or the touch
   // controls are used instead.
@@ -1924,6 +1920,9 @@ export function startGame({ shared = null, challenge = null } = {}) {
   window.addEventListener('pageshow', event => { if (event.persisted) claimEditorFeats(); });
   window.addEventListener('storage', event => { if (event.key === EDITOR_FEATS_KEY) claimEditorFeats(); });
 
+  // Starting sideways can open the prompt immediately, so the ride and
+  // rewind state that pauseGame reads must already be initialised.
+  const turnUpright = createTurnUpright({ onOpen: pauseGame, onControllerChange: lockOrientation });
   loadStoredState();
   // Ghosts and local boards of trail versions that are gone only take up room.
   pruneStaleTrailData([...officialTrailEntries, ...bonusTrailEntries].map(trailKey));

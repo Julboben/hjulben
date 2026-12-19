@@ -104,12 +104,21 @@ const shared = daylightField(sharedTrail);
 check('back walls reuse the renderer\'s noon light without keeping its rock or cover', shared.light === sharedBake.light && !('rock' in shared) && !('cover' in shared));
 check('returning to an earlier trail rebuilds its daylight', daylightField(halfTrail) !== daylight);
 {
-  const lighting = createLighting();
+  const cache = { current: null };
+  const lighting = createLighting(cache), backdrop = createLighting(cache);
   const first = blockTrail([]), second = blockTrail([]);
-  const initial = lighting.prepare(first);
+  const initial = backdrop.prepare(first);
+  const preview = createLighting(cache, { still: true });
+  assert.equal(preview.prepare(first), initial, 'Continue uses the lighting already behind the menu');
+  preview.prepare(second);
+  assert.equal(backdrop.prepare(first), initial, 'other previews leave the backdrop lighting in place');
+  assert.equal(lighting.prepare(first), initial, 'the ride reuses the backdrop lighting');
   assert.equal(lighting.prepare(first), initial, 'restarting reuses the current lighting');
-  lighting.prepare(second);
+  backdrop.prepare(second);
   assert.notEqual(lighting.prepare(first), initial, 'switching trails evicts the old lighting');
+  const before = lighting.prepare(first);
+  first.timeOfDay = 'night';
+  assert.notEqual(backdrop.prepare(first), before, 'changing the hour invalidates the shared lighting');
 }
 const shadeAt = (field, x, y) => backWallShade(lightFieldBlend(field, x, y));
 const closedDaylight = daylightField(blockTrail([...ring, backWall(420, -180, 980, 280)]));

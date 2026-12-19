@@ -94,6 +94,10 @@ The game's most important asset is its handling, tuned over many iterations: thr
 
 `npm run dev` generates `trails/catalog.json` (official and bonus) and `trails/custom-catalog.json` (custom), regenerates them when a trail file changes, and lets the editor write trail files. It never reloads the page on its own, so a running game is not interrupted: refresh after changing code. The "Update ready" prompt a release shows players is left out on `localhost`, where every reload already gets the latest code; use a non-local address to see it.
 
+The published game and editor preload `trails/shipped.json` alongside their scripts. `scripts/lib/site-files.mjs` builds this compact copy of the catalog with each trail in its entry and adds the preload link to both pages. The build checks each trail's hash so the game can use it without hashing every trail at startup. The service worker caches that file rather than a second copy of each trail. The leaderboard functions still read the small `trails/catalog.json` and individual trail files.
+
+When served from the repo, the pages have no preload link and `loadTrailEntries` in `js/trails.js` reads and hashes the individual official and bonus files so edits take effect even before the catalog is regenerated.
+
 `js/version.js` (from `package.json`), `js/changelog.js` (from `CHANGELOG.md`), `css/icons.css`, the app icons and `TRAILS.md` (the career's overview, from the trail files and `trails/worlds.json`, written by `npm run trails` and the dev server), `TRAIL_AUTHORING_CONTEXT.md` (the trail spec, schema, materials and example trails bundled for trail authors), `trails/catalog.json` and the trail thumbnails are generated: run `npm run release:files`, `npm run icons`, `npm run context` and `npm run trails` after changing their sources. `npm test` fails while any of them is out of date.
 
 To test as a brand-new player on `localhost`, open the game or editor with `?sandbox`. All data then lives in that tab's `sessionStorage`: your real saves are never read or changed, online submits are skipped, and a SANDBOX badge shows at the bottom. The sandbox survives reloads, the editor, and playtests. Use `?sandbox=reset` to start fresh again and `?sandbox=off` to go back to your real data.
@@ -260,8 +264,6 @@ If the game outgrows the free Netlify and Neon plans, the function calls run out
 
 - Let Netlify's cache answer board fetches: every player on a trail gets the same top 10, so a `Netlify-CDN-Cache-Control` header of a few seconds on the `GET` in `leaderboard.mjs` makes the function run a few times a minute per trail, however many people ride it. Check in Netlify's docs that cached answers don't count as calls.
 - Upload the save less often: after a new best or a finished trail, and when the tab is hidden, rather than shortly after every change (`SAVE_SYNC_DELAY_MS` in `js/account.js`).
-
-The game also loads every trail file before the menu shows (`loadTrailEntries` in `js/trails.js`), because the menu needs each trail's name, medals, author, nisse and hash, and best times and the board are keyed by the hash. A trail built from thousands of blocks, like Copenhagen Rooftops, makes every player download and parse it at startup. If startup gets slow, on phones especially, let the generated catalog carry what the menu needs (it already has each shipped trail's hash, which `npm test` checks against the files) and fetch a trail's file only when it is ridden, edited or previewed, with the service worker fetching the rest after the menu is up so offline play keeps working.
 
 ## Releasing
 

@@ -35,15 +35,24 @@ async function loadCustomCatalog() {
  * (see js/dev-server.js), null from static hosting.
  */
 async function loadTrailEntries() {
+  // Published pages start one request alongside the scripts. From the repo,
+  // load the files separately so edits show up without a site build.
+  const bundle = globalThis.document?.getElementById('shipped-trails')?.href;
+  if (bundle) {
+    const entries = checkCatalog(await loadJson(bundle, 'shipped trails'));
+    return { devServer: null, entries };
+  }
   const { response, body: catalog } = await fetchJson(new URL('../trails/catalog.json', import.meta.url), 'trail catalog');
   const devServer = response.headers.get(DEV_SERVER_HEADER);
   const entries = [...checkCatalog(catalog), ...(devServer ? await loadCustomCatalog() : [])];
   return {
     devServer,
-    entries: await Promise.all(entries.map(async entry => ({
-      ...entry,
-      trail: await loadJson(new URL(`../trails/${entry.file}`, import.meta.url), `trail ${entry.file}`)
-    })))
+    entries: await Promise.all(entries.map(async entry => {
+      const trail = await loadJson(new URL(`../trails/${entry.file}`, import.meta.url), `trail ${entry.file}`);
+      // A local edit can reach the page before the catalog is regenerated.
+      if (entry.source !== 'custom') entry.hash = trailHash(trail);
+      return { ...entry, trail };
+    }))
   };
 }
 
@@ -269,6 +278,7 @@ async function devRequest(method, file, body) {
 
 export async function saveTrailFile(file, trail) {
   const { entry } = await devRequest('PUT', file, trail);
+  if (entry.source !== 'custom') entry.hash = trailHash(trail);
   return registerTrailEntry({ ...entry, trail: JSON.parse(JSON.stringify(trail)) });
 }
 

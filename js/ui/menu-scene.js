@@ -53,13 +53,17 @@ export function createMenuScene(canvas) {
   /** The ground's height along the route, averaged over GROUND_REACH either side, by x. */
   function smoothedGround(trail) {
     const points = surfaceProfile(trail, GROUND_STEP).filter(point => point.y !== null);
-    return points.map(point => {
-      let sum = 0, count = 0;
-      for (const other of points) {
-        if (Math.abs(other.x - point.x) <= GROUND_REACH) { sum += other.y; count++; }
+    // The profile is in x order even when the rider starts on the right.
+    let first = 0;
+    return points.map(({ x }) => {
+      while (x - points[first].x > GROUND_REACH) first++;
+      let sum = 0, end = first;
+      while (end < points.length && points[end].x - x <= GROUND_REACH) {
+        sum += points[end].y;
+        end++;
       }
-      return { x: point.x, y: sum / count };
-    }).sort((a, b) => a.x - b.x);
+      return { x, y: sum / (end - first) };
+    });
   }
 
   /**

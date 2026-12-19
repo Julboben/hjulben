@@ -107,14 +107,10 @@ export function bakeLightField(trail, { soak, reach, open = 0.35 }, unit = LIGHT
   // light and shadow along a slope would go in steps, plain to see on a coarse
   // field.
   const rock = new Uint8Array(size);
-  const dist = scratchArray("a", Float32Array, size, Infinity);
   const tops = scratchArray("tops", Float64Array, width, Infinity);
   // Below all the terrain is treated as more rock, so the ground doesn't end
   // in a lit band when the camera looks under it.
   const floorRow = Math.max(0, Math.ceil((bounds.bottom - y) / unit - 0.5));
-  // Air with no back wall behind it, open to the sky behind the scene.
-  const backWalls = backWallGeometry(trail);
-  const backOpen = scratchArray("backOpen", Uint8Array, size, 0);
 
   for (let c = 0; c < width; c++) {
     const surfaces = terrainSurfacesAt(trail, x + (c + 0.5) * unit);
@@ -131,6 +127,21 @@ export function bakeLightField(trail, { soak, reach, open = 0.35 }, unit = LIGHT
     for (let r = floorRow; r < height; r++) solid[r * width + c] = 1;
     measureRock(rock, trail, floorRow, x, y, unit, width, height, c);
     fillThinGaps(solid, width, height, c, Math.floor(THIN_GAP / unit));
+  }
+
+  // Without back walls every air texel sees the sky behind the scene.
+  const field = { x, y, unit, width, height, light: new Float32Array(size), rock };
+  const backWalls = backWallGeometry(trail);
+  if (backWalls) lightAir(field, solid, tops, backWalls, reach, open);
+  else field.light.fill(1);
+  return lightRock(field, solid, tops, soak);
+}
+
+function lightAir({ x, y, unit, width, height, light }, solid, tops, backWalls, reach, open) {
+  const size = light.length;
+  const dist = scratchArray("a", Float32Array, size, Infinity);
+  const backOpen = scratchArray("backOpen", Uint8Array, size, 0);
+  for (let c = 0; c < width; c++) {
     // Air above the column's topmost rock is open to the sky.
     const open = Math.min(height, Math.ceil((tops[c] - y) / unit - 0.5));
     for (let r = 0; r < open; r++) if (!solid[r * width + c]) dist[r * width + c] = 0;
@@ -169,22 +180,26 @@ export function bakeLightField(trail, { soak, reach, open = 0.35 }, unit = LIGHT
 
   fillSmallPockets(solid, dist, width, Math.ceil(POCKET_AREA / (unit * unit)));
 
-  // `view` is finished with once `bounce` is seeded, so its slot is reused below.
   const view = skyView(solid, width, height, scratchArray("b", Float32Array, size, 0));
   const bounce = scratchArray("c", Float32Array, size, 0);
   for (let i = 0; i < size; i++)
     if (!solid[i]) bounce[i] = backOpen[i] ? 1 : Math.min(1, view[i] / open);
   spreadThroughAir(bounce, solid, width, height, unit / BOUNCE_REACH);
-  const light = new Float32Array(size);
-  // `dist` (slot "a") is still read in the loop below, so `near` gets its own slot.
-  const near = scratchArray("near", Float32Array, size, Infinity),
-    nearLight = scratchArray("b", Float32Array, size, 0),
-    soaked = scratchArray("d", Float32Array, size, 0);
   const sideFade = unit / reach;
   for (let i = 0; i < size; i++) {
     if (solid[i]) continue;
-    const lit = Math.max(1 - smooth(dist[i] * sideFade), smooth(bounce[i]));
-    light[i] = nearLight[i] = soaked[i] = lit;
+    light[i] = Math.max(1 - smooth(dist[i] * sideFade), smooth(bounce[i]));
+  }
+}
+
+function lightRock({ x, y, unit, width, height, light, rock }, solid, tops, soak) {
+  const size = light.length;
+  const near = scratchArray("a", Float32Array, size, Infinity),
+    nearLight = scratchArray("b", Float32Array, size, 0),
+    soaked = scratchArray("d", Float32Array, size, 0);
+  for (let i = 0; i < size; i++) {
+    if (solid[i]) continue;
+    nearLight[i] = soaked[i] = light[i];
     near[i] = Math.min(0, rock[i] / FULL_ROCK - 0.5);
   }
   placeEdges(near, nearLight, rock, solid, light, width);
@@ -223,7 +238,7 @@ export function bakeLightField(trail, { soak, reach, open = 0.35 }, unit = LIGHT
 
   // Deep in rock: the sky light from straight above, through every block in
   // the column, or soaked in from the nearest face, whichever is brighter.
-  // `bounce` is finished with, so `deep` takes its slot.
+  // Slot "c" is free by now, so `deep` takes it.
   const deep = scratchArray("c", Float32Array, size, 0);
   for (let r = 0; r < height; r++) {
     const wy = y + (r + 0.5) * unit;
@@ -405,11 +420,9 @@ function boxBlur(values, width, height, radius) {
   for (let c = 0; c < width; c++) blurLine(c, width, height);
 }
 
-// Enclosed air (still at an infinite distance from the sky) in pockets
-// smaller than `limit` texels becomes rock for lighting.
 /** Marks the texels of column `c` with no back wall behind them. */
 function markOpenBehind(backOpen, compiled, worldX, y, unit, width, height, c) {
-  const spans = compiled ? terrainColumnSpans(compiled, worldX) : [];
+  const spans = terrainColumnSpans(compiled, worldX);
   let r = 0;
   for (const span of spans) {
     const r0 = Math.min(height, Math.max(0, Math.ceil((span.top - y) / unit - 0.5)));
@@ -419,6 +432,8 @@ function markOpenBehind(backOpen, compiled, worldX, y, unit, width, height, c) {
   for (; r < height; r++) backOpen[r * width + c] = 1;
 }
 
+// Enclosed air (still at an infinite distance from the sky) in pockets
+// smaller than `limit` texels becomes rock for lighting.
 function fillSmallPockets(solid, dist, width, limit) {
   const size = solid.length;
   const seen = scratchArray("seen", Uint8Array, size, 0);

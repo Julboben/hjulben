@@ -236,7 +236,6 @@ const PROP_RISE = {
   scarecrow: 114,
   lamp: -LAMP_HEAD.y + 16,
   crane: -CRANE_LIGHTS[0][1] + 6,
-  scaffolding: 146,
   skull: 28,
   "car-wreck": 48,
   shipwreck: 112,
@@ -327,6 +326,9 @@ const PROP_REACH = {
   ...Object.fromEntries(Object.keys(HANGING_FLOWERS).map((type) => [type, HANGING_FLOWERS_BOUNDS[2]])),
   "goblins-gold": GOLD_REACH,
   crane: 180,
+  scaffolding: 120,
+  "scaffolding-timber": 96,
+  trestle: 100,
   minecart: 150,
   bats: 220,
   fish: FISH_RANGE + 120,
@@ -429,19 +431,23 @@ const APPLE_HINT_VISIBLE = 12;
 const APPLE_HINT_COLOR = "#fff3be";
 const APPLE_HINT_OUTLINE = "#182321";
 
+// Continue flies into the trail already drawn behind the menu. The live views
+// share its chunks, workers and lighting bake; previews mustn't evict them.
+const liveTerrain = createTerrainRenderer({ worker: true });
+const liveBackWalls = createTerrainRenderer({ backWalls: true, worker: true });
+const liveLighting = { current: null };
+
 /**
  * @param {HTMLCanvasElement} canvas
- * @param {{ still?: boolean }} [options]  `still` for scenes drawn once, such
- *   as the menu's: see createTerrainRenderer.
+ * @param {{ still?: boolean }} [options]  `still` for one-off previews.
  */
 export function createRenderer(canvas, { still = false } = {}) {
   const ctx = canvas.getContext("2d");
   const { pixelRect, pixelPath, drawPixelText } = createDrawingTools(ctx);
   const gameArt = createGameArt(ctx);
-  // A ride's terrain is painted ahead on workers; a still scene is drawn once.
-  const terrainRenderer = createTerrainRenderer({ still, worker: !still });
-  const backWallRenderer = createTerrainRenderer({ backWalls: true, still, worker: !still });
-  const lighting = createLighting();
+  const terrainRenderer = still ? createTerrainRenderer({ still }) : liveTerrain;
+  const backWallRenderer = still ? createTerrainRenderer({ backWalls: true, still }) : liveBackWalls;
+  const lighting = createLighting(liveLighting, { still });
   // Whether the bike's lamps are on: lit lenses in the art, and their light.
   let headlights = true;
   const popups = [];

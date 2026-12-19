@@ -285,6 +285,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   /** Writes How to play's lines for what the player is using now; the game calls it when that changes. */
   function syncHowTo() {
+    if (!isOpen() || currentView !== 'how') return;
     const lines = howToText(input.device, session.preferences.bindings);
     for (const [id, line] of Object.entries(lines)) $(id).replaceChildren(...keyTextNodes(line));
   }
@@ -353,8 +354,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   /** Paints a cached preview now, or queues it so menus open without a stall. */
   function paintPreview(target, key, render, { now = false } = {}) {
-    if (now || previewCache.has(key)) { copyPreview(renderPreview(key, render), target); return; }
     previewQueue = previewQueue.filter(job => job.target !== target);
+    if (now || previewCache.has(key)) { copyPreview(renderPreview(key, render), target); return; }
     previewQueue.push({ target, key, render });
     previewFrame ||= requestAnimationFrame(drainPreviews);
   }
@@ -368,10 +369,18 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     const box = job.target.getBoundingClientRect();
     return box.width > 0 && box.bottom > -innerHeight && box.top < 2 * innerHeight;
   };
+  function discardDetachedPreviews() {
+    previewQueue = previewQueue.filter(job => job.target.isConnected);
+  }
   function drainPreviews() {
     previewFrame = 0;
     if (!isOpen()) { previewQueue = []; return; }
-    previewQueue = previewQueue.filter(job => job.target.isConnected);
+    discardDetachedPreviews();
+    // A preview queued as the screen opens mustn't stall its slide. If the
+    // slide is cancelled, check the screen that's open then instead.
+    const slide = viewElement(currentView).getAnimations().find(animation =>
+      animation instanceof CSSAnimation && animation.animationName === 'menu-view-in');
+    if (slide) { slide.finished.then(paintShownPreviews, paintShownPreviews); return; }
     const job = previewQueue.find(onScreen);
     if (!job) return;
     previewQueue.splice(previewQueue.indexOf(job), 1);
@@ -564,6 +573,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     refreshMyStandings();
     // Opens on the tab the rider was last on.
     garage.setLook(session.look);
+    garage.refresh();
     garageBike = session.look.bike;
     syncGarage();
     showView('look');
@@ -582,8 +592,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     const draft = garage.look();
     const next = sameLook(draft, before) ? session.look : ownedLook(draft, garageOwns);
     // A new look starts the Garage's undo afresh, so undo can't bring back what was lost.
-    if (sameLook(next, draft)) garage.refresh();
-    else garage.setLook(next);
+    if (!sameLook(next, draft)) garage.setLook(next);
+    garage.refresh();
     syncGarage();
   }
 
@@ -756,6 +766,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
 
   function buildSaveSlots() {
+    if (!isOpen() || currentView !== 'riders') return;
     const rows = session.saveSlots.map((save, index) => {
       const row = document.createElement('div');
       row.className = 'save-slot-row';
@@ -849,8 +860,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (garageUnsaved()) { setLookConfirm(true); return; }
     if (!$('menu-save-view').hidden && creatorFromRiders) { showView('riders'); return; }
     if (!$('menu-credits-view').hidden && creditsFrom === 'settings') { syncSettings(); showView('settings'); return; }
-    updateDashboard();
     showView('home');
+    updateDashboard();
   }
 
   /** The guide arc on the How to play art, in the UI's colour (--color-guide in css/tokens.css). */
@@ -942,6 +953,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   /** Draws the backdrop `dt` seconds on from the last frame, or the flight it is part of. */
   function drawBackground(dt = 0) {
+    // The animation already picks up changes to the scene and screen size on its next frame.
+    if (!isOpen() || (backgroundFrame && !reducedMotion)) return;
     if (flight) { fly(dt); return; }
     showBackdrop();
     const bounds = $('menu-background').getBoundingClientRect();
@@ -1088,7 +1101,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   function updateDashboard() {
     const hasSave = Boolean(session.saveGame);
-    drawActiveSaveIllustration();
     // One orange card: resume the ride going on, else continue the ride
     // waiting at its start or the save, else Start riding takes its place.
     // Retry is in the game's own controls. Either way it names the trail it
@@ -1116,8 +1128,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (hasSave) $('menu-achievements-detail').textContent = earnedCount(progressOf(session.saveGame)) + ' / ' + ACHIEVEMENTS.length + ' earned';
     buildSaveSlots();
     drawBackground();
-    drawHowToPlayIllustrations();
-    buildTrailCards();
+    drawActiveSaveIllustration();
+    if (currentView === 'how') drawHowToPlayIllustrations();
+    if (currentView === 'trails') buildTrailCards();
     syncBell();
   }
 
@@ -1217,6 +1230,12 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       tab.setAttribute('aria-selected', String(tab === picked));
       $(tab.getAttribute('aria-controls')).hidden = tab !== picked;
     });
+    if (!$('settings-controls').hidden) {
+      buildKeyBindings();
+      // The diagram follows the connected pad itself once it has been drawn.
+      const figure = $('gamepad-diagram');
+      if (!figure.firstElementChild) showGamepadDiagram(figure, input.connectedGamepad);
+    }
   }
 
   // --- History ---------------------------------------------------------------
@@ -1262,6 +1281,14 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     }
   });
 
+  function clearViewCards(view) {
+    if (view === 'trails') $('menu-trail-grid').replaceChildren();
+    else if (view === 'riders') $('save-slots').replaceChildren();
+    else return;
+    // A queued preview would keep its detached card alive.
+    discardDetachedPreviews();
+  }
+
   function showView(view) {
     setTrailPicker(false);
     setLookConfirm(false);
@@ -1270,6 +1297,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (view !== 'home') pushView(view);
     const closing = currentView;
     currentView = view;
+    if (closing !== view) clearViewCards(closing);
     $('menu-screen').dataset.view = view;
     for (const name of Object.keys(VIEWS)) if (name !== 'home') viewElement(name).hidden = name !== view;
     if (view !== 'credits') stopCredits();
@@ -1278,13 +1306,11 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     // Opened by hand, How to play has no ride waiting; either way it has been seen.
     rideAfterHowTo = null;
     $('how-ride-bar').hidden = true;
-    if (view === 'how') { syncHowTo(); saveSeenHowTo(); }
+    if (view === 'how') { syncHowTo(); drawHowToPlayIllustrations(); saveSeenHowTo(); }
+    if (view === 'riders') buildSaveSlots();
     syncBell();
-    // Previews waiting for this screen paint now, or once it has slid in
-    // beside the column, so the first, slow ones never catch the slide.
     const opened = viewElement(view);
-    if (getComputedStyle(opened).animationName === 'none') paintShownPreviews();
-    else opened.addEventListener('animationend', paintShownPreviews, { once: true });
+    paintShownPreviews();
     // Each screen opens at its top, whichever of the two scrolls it.
     $('menu-scroll').scrollTop = 0;
     const body = opened.querySelector('.menu-view-body');
@@ -1343,7 +1369,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       clearSaveToken(slot, trails.length);
       session.saveSlots = loadSaveSlots(trails.length);
       session.saveGame = session.saveSlots[slot];
-      if (isOpen()) buildSaveSlots();
+      buildSaveSlots();
       return;
     }
     const result = applyCloudSave(slot, trails.length, cloud);
@@ -1361,10 +1387,13 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
 
   function close() {
+    cancelAnimationFrame(backgroundFrame);
+    backgroundFrame = 0;
     setLookConfirm(false);
     if (askDialog.open) askDialog.close();
     if (panel.open) panel.close();
     $('menu-screen').hidden = true;
+    clearViewCards(currentView);
     if (flight) endFlight();
     menuScene.forgetRide();
   }
@@ -2904,9 +2933,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('key-bindings').replaceChildren(...buttons, reset);
   }
 
-  // Gamepad buttons aren't remappable; the diagram follows the pad itself.
-  showGamepadDiagram($('gamepad-diagram'), input.connectedGamepad);
-
   // Vibration is offered on a phone that can vibrate, and while a gamepad that
   // can rumble is connected. Desktop browsers have navigator.vibrate too, but
   // no motor to run.
@@ -2931,7 +2957,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     document.querySelectorAll('.setting-switch[data-setting]').forEach(button => showSwitch(button, session.preferences[button.dataset.setting]));
     $('setting-volume').value = String(session.preferences.volume);
     $('setting-volume-value').textContent = String(session.preferences.volume);
-    buildKeyBindings();
+    if (!$('settings-controls').hidden) buildKeyBindings();
   }
 
   /** What scrolls the open screen: its body beside the column, the whole menu otherwise. */
@@ -3076,7 +3102,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     creatorFromRiders = false;
     showSaveCreator(Math.max(0, session.saveSlots.findIndex(save => !save)));
   });
-  $('menu-riders').addEventListener('click', () => { buildSaveSlots(); setStatus('riders-status', ''); showView('riders'); });
+  $('menu-riders').addEventListener('click', () => { setStatus('riders-status', ''); showView('riders'); });
   $('save-login-button').addEventListener('click', () => logIn('save-login-status'));
   $('riders-login-button').addEventListener('click', () => logIn('riders-status'));
   $('menu-garage').addEventListener('click', openGarage);

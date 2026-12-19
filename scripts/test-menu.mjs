@@ -69,7 +69,7 @@ const PAGE_HELPERS = `
     homeShown: () => document.getElementById('menu-home').getClientRects().length > 0,
     marked: () => document.querySelector('#menu-home [aria-current="page"]')?.id || null,
     click: id => document.getElementById(id).click(),
-    key: code => (document.querySelector('.menu-selected') ?? document.body)
+    key: code => document.activeElement
       .dispatchEvent(new KeyboardEvent('keydown', { code, key: code, bubbles: true, cancelable: true })),
     frames: n => new Promise(resolve => { const step = () => (--n <= 0 ? resolve() : requestAnimationFrame(step)); requestAnimationFrame(step); }),
     // A canvas is clear until a preview, opaque sky and all, is painted into it.
@@ -77,6 +77,38 @@ const PAGE_HELPERS = `
     howArt: () => [...document.querySelectorAll('[data-how-art]')],
   };`;
 const page = async expression => evaluate(`(async () => { ${expression} })()`);
+
+// A sideways phone opens the rotation prompt during startup, before any ride.
+await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: true }, session);
+await load(844, 390);
+check('a sideways phone finishes loading behind the rotation prompt', await evaluate(`document.getElementById('turn-upright').open`));
+await chrome.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false }, session);
+await evaluate(PAGE_HELPERS);
+await page('await t.frames(3)');
+check('turning upright reveals the menu', await evaluate(`!document.getElementById('turn-upright').open && t.homeShown()`));
+await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: false }, session);
+
+// A burst can arrive before the first gesture's deferred echo is ready.
+const echo = await page(`
+  const { createAudio } = await import('/js/audio.js');
+  const echoes = [];
+  window.AudioContext = class extends AudioContext {
+    createConvolver() {
+      const node = super.createConvolver();
+      echoes.push(node);
+      return node;
+    }
+  };
+  const sounds = createAudio(() => ({}));
+  sounds.init();
+  const initial = echoes.length;
+  sounds.fireworkBurst();
+  const ready = Boolean(echoes[0]?.buffer);
+  sounds.thunder();
+  await t.frames(4);
+  return { initial, ready, total: echoes.length };`);
+check('the first gesture leaves the echo for later', echo.initial === 0);
+check('an early firework and thunder share one ready echo', echo.ready && echo.total === 1);
 
 // --- A first visit leads to Start riding: Trails waits for a rider.
 await load(1280, 800, 2);
@@ -120,6 +152,8 @@ check('wide: from beyond the edge to its spot', rolled.from <= 0 && rolled.stopp
 // The turning icon's first frame, or the logo itself, centred.
 check('wide: and stands still once it is there', rolled.turns.every(turn => turn === '0px' || turn === '50%'), JSON.stringify(rolled.turns));
 // Before any screen opens: their previews wait.
+check('wide: trail cards wait until Trails opens', await page(`return !document.querySelector('#menu-trail-grid .trail-card')`));
+check('wide: rider slots wait until Riders opens', await page(`return !document.querySelector('#save-slots .save-slot')`));
 check('wide: no preview of a closed screen paints on home', await page(`
   await t.frames(240);
   return t.howArt().length > 0 && t.howArt().every(canvas => !t.painted(canvas));`));
@@ -134,6 +168,7 @@ const backdrop = await page(`
   return { home, open };`);
 check('wide: the backdrop is drawn at the screen\'s resolution on home', Math.abs(backdrop.home - 2) < 0.05, JSON.stringify(backdrop));
 check('wide: and at half of it behind an open screen', Math.abs(backdrop.open - 1) < 0.05, JSON.stringify(backdrop));
+check('wide: leaving Trails releases the cards', await page(`return !document.querySelector('#menu-trail-grid .trail-card')`));
 
 const trails = await page(`t.click('menu-trails'); await t.frames(2); return { view: t.view(), home: t.homeShown(), marked: t.marked(), inColumn: t.selectedInColumn() }`);
 check('wide: Trails opens beside home\'s buttons', trails.view === 'trails' && trails.home, JSON.stringify(trails));
@@ -173,15 +208,20 @@ check('wide: Escape closes a screen', escaped === 'home', escaped);
 
 const switched = await page(`
   t.click('menu-trails'); await t.frames(2);
-  t.click('menu-how-to'); await t.frames(2);
+  t.click('menu-how-to');
+  const slide = document.getElementById('menu-how-view').getAnimations()[0];
+  slide?.pause();
+  await t.frames(2);
+  const waited = !slide || !t.painted(t.howArt()[0]);
+  slide?.play();
   const state = history.state?.hjulben, marked = t.marked();
   for (let i = 0; i < 300 && !t.painted(t.howArt()[0]); i++) await t.frames(1);
   const painted = t.painted(t.howArt()[0]);
   history.back();
   for (let i = 0; i < 60 && t.view() !== 'home'; i++) await t.frames(1);
-  return { state, marked, painted, after: t.view() };`);
+  return { state, marked, waited, painted, after: t.view() };`);
 check('wide: another button switches the screen', switched.state === 'how' && switched.marked === 'menu-how-to', JSON.stringify(switched));
-check('wide: its previews paint once it opens', switched.painted);
+check('wide: its previews wait for the slide and paint once it opens', switched.waited && switched.painted);
 check('wide: the browser\'s back then goes home, not to the screen before', switched.after === 'home', switched.after);
 
 // --- A phone: home's buttons give way to the screen ------------------------
@@ -216,11 +256,14 @@ await evaluate(PAGE_HELPERS);
 check('Continue has the focus once the page has loaded', await page(`return document.activeElement?.id === 'menu-continue'`));
 const flight = await page(`
   const screen = document.getElementById('menu-screen'), game = document.getElementById('game');
+  performance.clearResourceTimings();
   t.click('menu-continue'); await t.frames(2);
   const flying = 'flying' in screen.dataset;
   for (let i = 0; i < 180 && !screen.hidden; i++) await t.frames(1);
   return { flying, landed: screen.hidden, riding: !game.classList.contains('menu-open'), arrived: 'arrived' in game.dataset };`);
 check('Continue flies from the backdrop into the ride', flight.flying && flight.landed && flight.riding && flight.arrived, JSON.stringify(flight));
+check('Continue reuses the backdrop terrain workers', await page(`
+  return !performance.getEntriesByType('resource').some(entry => entry.name.endsWith('/terrain-worker.js'));`));
 const waitingGhost = await page(`${GHOST_LABEL}
   return { ...ghostLabel, said: document.getElementById('announcer').textContent };`);
 check('the ghost\'s label names it and its time before the rider sets off, and is read out', waitingGhost.shown && waitingGhost.text === 'You 0:42.5' && waitingGhost.said === 'Racing your best, 0:42.5.', JSON.stringify(waitingGhost));
@@ -489,16 +532,29 @@ const steps = await page(`
   t.click('menu-first-ride'); await t.frames(2);
   t.click('new-save-next'); await t.frames(1);
   const unnamed = { step: step(), status: document.getElementById('save-status').textContent };
+  const styleOption = () => document.querySelector('#new-save-look .look-option');
+  const choose = selector => {
+    const choice = document.querySelector('#new-save-identity ' + selector + '[aria-checked="false"]');
+    choice.focus();
+    choice.click();
+    return document.activeElement === choice && choice.getAttribute('aria-checked') === 'true';
+  };
+  const focused = choose('.look-gender') && choose('.look-option');
+  const skin = document.querySelector('#new-save-identity .look-skins [aria-checked="true"] small').textContent;
+  const deferred = !styleOption();
   const name = document.getElementById('new-save-name');
   name.value = 'Tester';
   name.dispatchEvent(new Event('input', { bubbles: true }));
   t.click('new-save-step-2'); await t.frames(1);
   const forward = step();
+  const styled = Boolean(styleOption()) && document.querySelector('#new-save-look .look-preview').getAttribute('aria-label').includes(skin);
   t.click('new-save-step-1'); await t.frames(1);
   const backward = step();
   t.click('new-save-next'); await t.frames(1);
   document.querySelector('#menu-save-view [data-menu-back]').click(); await t.frames(2);
-  return { unnamed, forward, backward, left: t.view() };`);
+  return { unnamed, focused, deferred, styled, forward, backward, left: t.view() };`);
+check('choosing gender and skin tone keeps focus on the selected option', steps.focused);
+check('the style options wait for step two and show the chosen skin tone', steps.deferred && steps.styled);
 check('a new rider\'s Next without a name asks for one', steps.unnamed.step === 1 && steps.unnamed.status !== '', JSON.stringify(steps.unnamed));
 check('and its steps lead to each other', steps.forward === 2 && steps.backward === 1, JSON.stringify(steps));
 check('and Back leaves the creator from its second step', steps.left === 'home', steps.left);
@@ -619,11 +675,19 @@ const starts = await page(`
   const riders = (await opened('menu-riders'))?.textContent ?? '';
   const trails = await opened('menu-trails');
   const board = await opened('menu-leaderboard');
-  await opened('menu-settings', () => t.click('settings-tab-controls'));
+  const diagram = () => document.querySelector('#gamepad-diagram svg');
+  const binding = () => document.querySelector('#key-bindings .key-binding');
+  let deferred, firstDiagram;
+  await opened('menu-settings', () => {
+    deferred = !diagram() && !binding();
+    t.click('settings-tab-controls');
+    firstDiagram = diagram();
+  });
   const settings = await opened('menu-settings');
   const achievements = await opened('menu-achievements');
   return {
     rider: riders.includes('SLOT 2') && riders.includes('Freja'),
+    controls: deferred && Boolean(firstDiagram) && firstDiagram === diagram() && Boolean(binding()),
     trail: trails?.querySelector('.trail-number')?.textContent,
     board: board?.id, settings: settings?.id, achievements: achievements?.matches('[data-menu-back]'),
   };`);
@@ -631,6 +695,7 @@ check('Riders opens on the active rider', starts.rider, JSON.stringify(starts));
 check('Trails opens on the current trail', starts.trail === '04', JSON.stringify(starts));
 check('Leaderboard opens on its trail', starts.board === 'leaderboard-trail-pick', JSON.stringify(starts));
 check('Settings opens on the tab it shows', starts.settings === 'settings-tab-controls', JSON.stringify(starts));
+check('Controls builds its keys and controller diagram on first use and keeps the diagram', starts.controls);
 check('Achievements, with nothing to act on, opens on Back', starts.achievements, JSON.stringify(starts));
 
 // --- A question asked over the Leaderboard keeps the arrows: they pick its
