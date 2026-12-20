@@ -39,7 +39,8 @@ import {
 import { lookParts, wetLookParts } from "./cosmetics.js";
 import { reducedMotion } from "./state.js";
 import { ambientFor, createLighting } from "./lighting.js";
-import { frameAxles, lightsLevel } from "./wreck.js";
+import { drawnFrameAxles } from "./bike-art.js";
+import { lightsLevel } from "./wreck.js";
 import { drawNisse, nisseWiggle } from "./nisse.js";
 import { resolveWeather } from "./weather.js";
 import { drawBubbles } from "./water-props.js";
@@ -918,7 +919,7 @@ export function createRenderer(canvas, { still = false } = {}) {
   }
 
   function bikeGeometry(ride) {
-    const { rear, front } = frameAxles(ride);
+    const { rear, front } = drawnFrameAxles(ride);
     return {
       rear, front,
       wheels: { rear: ride.rear, front: ride.front },

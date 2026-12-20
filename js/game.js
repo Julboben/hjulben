@@ -22,13 +22,12 @@ import { createInput, HOLD_ACTIONS, keyLabel, shortcutName } from './input.js';
 import { createRewindRecorder } from './rewind.js';
 import { createHaptics } from './haptics.js';
 import { createCamera } from './camera.js';
-import { frameAxles } from './wreck.js';
 import { createEffects } from './effects.js';
 import { createFireworks } from './fireworks.js';
 import { offerUpdate, putOffUpdate, reloadNow, setUpdatePrompt, updateForWorldBoard, updatePromptOpen } from './update-prompt.js';
 import { createRenderer } from './render.js';
 import { createDebugHud } from './debug-hud.js';
-import { bikeExhaustPoint, riderPalette } from './bike-art.js';
+import { bikeExhaustPoint, drawnFrameAxles, riderPalette } from './bike-art.js';
 import { isChristmas } from './holidays.js';
 import { RECORD_LOOK, legacyRider, lookItem, lookParts } from './cosmetics.js';
 import { createOverlay } from './ui/overlay.js';
@@ -237,7 +236,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
   const shownLook = () => replay?.look ?? wornLook(session.look);
   /** Where the bike's exhaust smokes: null on a bike without one, or with it under water. */
   const smokingExhaust = ride => {
-    const exhaust = bikeExhaustPoint({ ...frameAxles(ride), facing: ride.facing, look: shownLook() });
+    const exhaust = bikeExhaustPoint({ ...drawnFrameAxles(ride), facing: ride.facing, look: shownLook() });
     return exhaust && !waterAt(ride.water, exhaust.x, exhaust.y) ? exhaust : null;
   };
   /** The ride as the renderer draws it: the rider, the ghost and their looks, and the effects around them. */

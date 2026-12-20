@@ -1,4 +1,5 @@
 import { TAU, WHEELBASE } from "./config.js";
+import { frameAxles } from "./wreck.js";
 import { ART_PIXEL, createCanvas, createDrawingTools, drawPixelRows, mixHex } from "./drawing-tools.js";
 import { drawRiderHead } from "./rider-head.js";
 import { outfitStyle } from "./rider-outfits.js";
@@ -18,6 +19,33 @@ import {
 
 /** The flat colour palette the rider art reads, for a look (see cosmetics.js). */
 export const riderPalette = (look) => lookParts(look).palette;
+
+// A hanging wreck's springs can flutter across a rounding boundary while
+// both tyres stay wedged. Hold the drawn travel until it changes by a
+// quarter of an art pixel, keeping the frame, lamps and exhaust together.
+const HANGING_DEADBAND = ART_PIXEL / 4;
+const hangingPoses = new WeakMap();
+
+export function drawnFrameAxles(ride) {
+  const axles = frameAxles(ride);
+  if (!ride.vehicle.framePassThrough || ride.vehicle.looseWheels.length) {
+    hangingPoses.delete(ride);
+    return axles;
+  }
+  const previous = hangingPoses.get(ride);
+  const held = previous && ride.steps >= previous.steps ? previous : null;
+  const drawn = (wheel, last) => ({
+    x: wheel.x,
+    y: wheel.y,
+    compression: last && Math.abs(wheel.compression - last.compression) < HANGING_DEADBAND
+      ? last.compression
+      : wheel.compression,
+  });
+  const rear = drawn(axles.rear, held?.rear);
+  const front = drawn(axles.front, held?.front);
+  hangingPoses.set(ride, { rear, front, steps: ride.steps });
+  return { rear, front };
+}
 
 // Kick-starting, the foot goes up from RIDER_PEG onto the kick lever and
 // stamps it down through its swing.

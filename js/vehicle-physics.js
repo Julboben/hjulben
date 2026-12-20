@@ -96,6 +96,12 @@ const CRASHED_FRAME_PROBES = [
   [20, 6],
 ];
 const CRASHED_FRAME_PROBE_RADIUS = 3;
+// Recover 15% of the remaining depth per step, capped in world units/s
+// so a deeply buried frame doesn't spring out. The normal contact solver
+// can take over for the last fraction of a pixel without a visible jump.
+const FRAME_RECOVERY_SHARE = 0.15;
+const FRAME_RECOVERY_SPEED = 60;
+const FRAME_RELEASE_DEPTH = 0.2;
 
 // A wheel's suspension, measured along the line the wheel travels on: the
 // spring with its damper, a firmer top-out spring over the last of the
@@ -1008,37 +1014,57 @@ function linkCrossesTerrain(trail, a, b) {
   );
 }
 
-const overlapsTerrain = (trail, x, y, radius) =>
-  terrainCollisionsAt(trail, x, y, radius).some(
-    (contact) => contact.penetration > 0,
-  );
-
-export function frameOverlapsTerrain(vehicle, trail) {
+export function deepestFrameContact(vehicle, trail) {
   const { rearMount, frontMount } = vehicle.chassis;
-  return (
-    [rearMount, frontMount].some((point) =>
-      overlapsTerrain(trail, point.x, point.y, point.radius),
-    ) ||
-    vehicle.crashedFrameProbes.some((probe) => {
-      const { x, y } = blendProbe(probe, "x", "y");
-      return overlapsTerrain(trail, x, y, CRASHED_FRAME_PROBE_RADIUS);
-    })
-  );
+  let deepest = null;
+  const check = (point, radius, probe = null) => {
+    const { x, y } = point;
+    const contact = terrainCollisionsAt(trail, x, y, radius)[0];
+    if (contact && contact.penetration > (deepest?.contact.penetration ?? 0))
+      deepest = { contact, point, probe };
+  };
+  for (const point of [rearMount, frontMount]) check(point, point.radius);
+  for (const probe of vehicle.crashedFrameProbes)
+    check(blendProbe(probe, "x", "y"), CRASHED_FRAME_PROBE_RADIUS, probe);
+  return deepest;
 }
 
 // While riding only the wheels touch terrain, so the bike can hang with a
 // wheel over a thin ledge and the frame under it. Once crashed the frame
 // collides too and would hook the ledge, so while any link passes through
 // terrain the frame keeps passing through it, as it does while riding, and the
-// wheels keep rolling on the edge. The frame collides again once the bike is
-// clear of the ledge and the frame is out of the ground.
+// wheels keep rolling on the edge. Frame collisions resume once the links
+// clear the ledge and the frame is within the release depth of the surface.
 function updateCrashedPassThrough(vehicle, trail) {
   const straddling = vehicle.frameLinks.some(([a, b]) =>
     linkCrossesTerrain(trail, a, b),
   );
-  if (straddling) vehicle.framePassThrough = true;
-  else if (vehicle.framePassThrough)
-    vehicle.framePassThrough = frameOverlapsTerrain(vehicle, trail);
+  if (straddling) {
+    vehicle.framePassThrough = true;
+    return;
+  }
+  if (!vehicle.framePassThrough) return;
+  const overlap = deepestFrameContact(vehicle, trail);
+  if (!overlap || overlap.contact.penetration < FRAME_RELEASE_DEPTH) {
+    vehicle.framePassThrough = false;
+    return;
+  }
+  // Give only the deepest contact a minimum outward speed. The rest of
+  // the bike follows through the suspension and can rotate as it lifts.
+  const { contact, point, probe } = overlap;
+  const { nx, ny, penetration } = contact;
+  const old = probe
+    ? blendProbe(probe, "ox", "oy")
+    : { x: point.ox, y: point.oy };
+  const normal = (point.x - old.x) * nx + (point.y - old.y) * ny;
+  const target = Math.min(FRAME_RECOVERY_SPEED * STEP, penetration * FRAME_RECOVERY_SHARE);
+  if (normal >= target) return;
+  const push = (p, share) => {
+    p.x += nx * (target - normal) * share;
+    p.y += ny * (target - normal) * share;
+  };
+  if (probe) probe.points.forEach((p, i) => push(p, probe.shares[i]));
+  else push(point, 1);
 }
 
 // `controls.crashed` hands the bike to physics alone: the chassis collides with

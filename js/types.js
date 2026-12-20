@@ -96,7 +96,7 @@
  * @property {object[]} chassisPoints
  * @property {object[]} crashedFrameProbes chassis-point blends on the drawn outline
  * @property {object[][]} frameLinks point pairs joined by the suspension and frame
- * @property {boolean} [framePassThrough] crashed frame ignores terrain while straddling a ledge
+ * @property {boolean} [framePassThrough] crashed frame straddles a ledge or is being moved out of terrain
  * @property {object[]} bikePoints
  * @property {number} restLength how far below its mount an axle sits with the spring at rest
  * @property {{ x: number, y: number, speed: number } | null} frameHit the hardest hit the crashed frame took this step

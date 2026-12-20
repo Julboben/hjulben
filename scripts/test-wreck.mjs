@@ -7,7 +7,9 @@ import assert from 'node:assert/strict';
 import { RADIUS, STEP } from '../js/config.js';
 import { createRide, ridePoints, stepRide } from '../js/ride.js';
 import { terrainCollisionsAt } from '../js/terrain.js';
-import { loosenWheel } from '../js/vehicle-physics.js';
+import { bodyPose, posedBodyPoint } from '../js/bike-lamps.js';
+import { drawnFrameAxles } from '../js/bike-art.js';
+import { loosenWheel, stepVehicle } from '../js/vehicle-physics.js';
 import { frameAxles, lightsLevel, startWreck, stepWreck } from '../js/wreck.js';
 import { blockTrail, polygonBlock, rectangle } from './lib/terrain-fixtures.mjs';
 
@@ -40,6 +42,77 @@ function rideOn(ride, input, after = 0, limit = 2400) {
   assert.equal(ride.status, 'crashed');
   assert.deepEqual(ride.wreck.lost, {}, 'a soft fall breaks nothing');
   assert.equal(lightsLevel(ride), 1, 'and leaves the lights on');
+}
+
+const crashedControls = {
+  crashed: true, facing: 1, coasting: true, accelerating: false, braking: false,
+  leanControl: 0, throttle: 0, brakePressure: 0,
+};
+
+// A wheel above the ledge and one below can leave the suspension resting
+// right on the boundary between two drawn positions.
+{
+  const ride = createRide(flat());
+  const { vehicle, rear, front } = ride;
+  const middle = (rear.x + front.x) / 2;
+  for (const p of vehicle.bikePoints) {
+    const x = p.x;
+    p.x = p.ox = 200 - (p.y - (320 - RADIUS));
+    p.y = p.oy = 332 + x - middle;
+  }
+  ride.trail = blockTrail([rectangle(-1000, 320, 1000, 344)]);
+  startWreck(ride, 200, 320, []);
+  const offsets = new Set();
+  const travel = new Set();
+  for (let i = 0; i < 1200; i++) {
+    ride.steps++;
+    stepVehicle(vehicle, ride.trail, crashedControls);
+    stepWreck(ride, []);
+    const drawn = drawnFrameAxles(ride);
+    if (i >= 600) {
+      travel.add(rear.compression);
+      offsets.add(posedBodyPoint([0, 0], bodyPose(drawn.rear, drawn.front, 1))[1]);
+    }
+  }
+  assert.ok(rear.y < 320 && front.y > 344, 'bike still hangs across the ledge');
+  assert.ok(travel.size > 1, 'the simulated suspension keeps moving');
+  assert.equal(offsets.size, 1, 'settled frame does not flicker between positions');
+}
+
+// The same inverted bike can have its frame embedded in solid ground or
+// hanging below a thin shelf. Only the first needs lifting out.
+for (const shelf of [false, true]) {
+  const ride = createRide(flat());
+  const { vehicle, rear, front } = ride;
+  const axleY = 320 - RADIUS;
+  const middle = (rear.x + front.x) / 2;
+  for (const p of vehicle.bikePoints) {
+    p.x = 2 * middle - p.x;
+    p.y = 2 * axleY - p.y;
+    p.ox = p.x - 1;
+    p.oy = p.y;
+  }
+  if (shelf) ride.trail = blockTrail([rectangle(-3000, 320, 3000, 324)]);
+  startWreck(ride, middle, 320, []);
+  for (let i = 0; i < 240; i++) {
+    const rearY = rear.y, frontY = front.y;
+    stepVehicle(vehicle, ride.trail, crashedControls);
+    stepWreck(ride, []);
+    assert.ok(Math.max(rearY - rear.y, frontY - front.y) < .8, 'no visible jump between steps');
+    if (i === 0 && !shelf)
+      assert.ok(Math.max(rearY - rear.y, frontY - front.y) < .25, 'the suspension takes the initial push');
+    assert.ok([rear, front].every(wheel => (wheel.oy - wheel.y) / STEP < 100), 'no upward launch');
+  }
+  assert.deepEqual(ride.wreck.damage, { rear: 0, front: 0 });
+  assert.equal(vehicle.framePassThrough, shelf);
+  for (const wheel of [rear, front]) {
+    if (shelf) assert.ok(Math.abs(wheel.y - axleY) < 1, 'tyre rolls on the shelf');
+    else assert.ok(wheel.y + RADIUS < 315, 'tyre is clear of the ground');
+  }
+  for (const mount of [vehicle.chassis.rearMount, vehicle.chassis.frontMount]) {
+    if (shelf) assert.ok(mount.y > 324, 'frame stays under the shelf');
+    else assert.ok(mount.y + mount.radius <= 320, 'frame rests above solid ground');
+  }
 }
 
 // A settled crash keeps its clock but no longer creeps. A fresh impulse

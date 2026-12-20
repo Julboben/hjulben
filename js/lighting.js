@@ -9,7 +9,7 @@ import { craneLightOn, lanternFlicker, mushroomPulse } from "./drawing.js";
 import { propPlacement, propPoint } from "./prop-placement.js";
 import { propRotation } from "./prop-rules.js";
 import { glareStrength, RAY_WARM, sunLight, sunRays, timeOfDayPalette } from "./scene-palette.js";
-import { bikeLampPoints } from "./bike-art.js";
+import { bikeLampPoints, drawnFrameAxles } from "./bike-art.js";
 import { NOON_LIGHT, bakeLightField, bakeSunShafts, daylightField, lightFieldAt, lightReach } from "./light-field.js";
 import { dayBlend, normalizeHour } from "./time-of-day.js";
 import { backWallGeometry, terrainGeometry } from "./terrain.js";
@@ -30,7 +30,7 @@ import { WALL_TORCH } from "./garden-props.js";
 import { HATCH_CENTRE } from "./hot-dog-props.js";
 import { NEON_SIGNS } from "./neon-props.js";
 import { FIRE, TENT_DOOR_CENTRE } from "./forest-props.js";
-import { frameAxles, lightsLevel } from "./wreck.js";
+import { lightsLevel } from "./wreck.js";
 
 const LIGHT_PROPS = new Set([
   "lantern", "mine-lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS),
@@ -732,7 +732,7 @@ export function createLighting(live, { still = false } = {}) {
     const brake = Math.max(0, Math.min(1, ride.brakePressure || 0));
     const braking = brake > 0.08;
     if (!on && !braking) return;
-    const { rear, front } = frameAxles(ride);
+    const { rear, front } = drawnFrameAxles(ride);
     const mx = (rear.x + front.x) / 2,
       my = (rear.y + front.y) / 2;
     const angle = Math.atan2(front.y - rear.y, front.x - rear.x);

@@ -11,7 +11,7 @@
 import { GRAVITY, RADIUS, STEP, clamp } from "./config.js";
 import { atan2, cos, hypot, sin } from "./det-math.js";
 import { FRAME_REACH, distanceToSegment } from "./finish.js";
-import { angularVelocity, collideFreePoint, frameOverlapsTerrain, loosenWheel } from "./vehicle-physics.js";
+import { angularVelocity, collideFreePoint, deepestFrameContact, loosenWheel } from "./vehicle-physics.js";
 import { applyWater, waterAt } from "./water.js";
 
 /** @typedef {import('./types.js').Ride} Ride */
@@ -132,7 +132,7 @@ export function startWreck(ride, x, y, events) {
   const { wreck, rear, front } = ride;
   // The frame didn't collide while riding. Pushing an embedded fork out
   // on the first step would turn the overlap into a second, much harder hit.
-  ride.vehicle.framePassThrough = frameOverlapsTerrain(ride.vehicle, ride.trail);
+  ride.vehicle.framePassThrough = Boolean(deepestFrameContact(ride.vehicle, ride.trail));
   for (const { end, speed } of wreck.recent) hit(ride, end, speed, events);
   wreck.recent = [];
   if (ride.crashCause !== "spike") return;
