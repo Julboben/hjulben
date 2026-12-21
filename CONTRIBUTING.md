@@ -58,7 +58,7 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── state.js        # Shared session state and preferences
 │   ├── unlocks.js      # Every unlock rule for bonus trails and rider items (a rule can ask for an achievement)
 │   ├── easter-eggs.js  # Easter eggs for riders who open their dev tools (spoilers)
-│   ├── holidays.js     # The holidays the title dresses up for (Christmas time, New Year, Grundlovsdag), and the nissehue a Christmas finish wins
+│   ├── holidays.js     # The holidays the title dresses up for (Christmas time, New Year, Easter, Grundlovsdag), Easter's looks on the trails, and when a finish wins the nissehue or the eggshell
 │   ├── ui/             # Dashboard menu and in-game overlay/results
 │   ├── vehicle-physics.js # Wheel, suspension, and chassis simulation
 │   ├── physics.js      # Reusable bike-constraint physics helpers

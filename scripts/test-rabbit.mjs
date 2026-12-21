@@ -54,9 +54,20 @@ const flat = { left: Array(RABBIT_RANGE / RABBIT_STEP + 1).fill(0), right: Array
   assert.equal(propWallFit(snowy, rabbit).material, 'snow');
   const colours = (snow) => {
     const seen = new Set();
-    drawRabbit({ pixelRect: (x, y, w, h, colour) => seen.add(colour) }, 'sit', snow);
+    drawRabbit({ pixelRect: (x, y, w, h, colour) => seen.add(colour) }, 'sit', { snowy: snow });
     return seen;
   };
+  // At Easter the basket goes on its back in every pose, over the same rabbit.
+  for (const pose of ['sit', 'nibble', 'alert', 'crouch', 'stretch']) {
+    const pixels = (basket) => {
+      const drawn = [];
+      drawRabbit({ pixelRect: (...rect) => drawn.push(rect.join()) }, pose, { basket });
+      return drawn;
+    };
+    const bare = pixels(false), dressed = pixels(true);
+    assert.deepEqual(dressed.slice(0, bare.length), bare);
+    assert.ok(dressed.length > bare.length, `${pose} carries the basket`);
+  }
   assert.ok(colours(true).has(SNOW.base) && !colours(false).has(SNOW.base), 'white on snow, brown elsewhere');
 }
 

@@ -752,6 +752,9 @@ const APPLE_COLORS = {
   L: "#567a4e",
 };
 
+// The paint on an apple at Easter (see applePaint).
+const APPLE_PAINT_COLORS = { b: "#2f6fd6", c: "#fff8e7", r: "#a81f3a", y: "#ffe04a" };
+
 // The fruit's colours under the shine's bright leading edge and its softer
 // trail; the stem and leaf don't shine.
 const APPLE_SHINE = {
@@ -773,12 +776,13 @@ const WATCH_STEEP = 0.6;
 
 // What a prop can react to: the time in seconds for its animation, the
 // rider's position, the trail's weather (resolved, see weather.js) for the
-// wind, and the last hard landing ({ x, y, time, strength }). Without them,
+// wind, the last hard landing ({ x, y, time, strength }), and whether it is
+// Easter, when the rabbits carry baskets of eggs. Without them,
 // props stand still in the default breeze and the scarecrow and snowman look
 // ahead.
 /** How far insects at a local x are lifted to clear ground that rises under them. */
 const groundRise = (groundOffset, localX) => Math.min(0, Math.max(-40, Math.round(groundOffset(localX) / ART_PIXEL) * ART_PIXEL));
-const NO_SCENE = { time: 0, riderX: null, riderY: null, weather: resolveWeather(), landing: null };
+const NO_SCENE = { time: 0, riderX: null, riderY: null, weather: resolveWeather(), landing: null, easter: false };
 
 /**
  * The wind on a prop: how hard it blows (`wind`, 0…1) and which way in the
@@ -1192,8 +1196,11 @@ export function createGameArt(ctx) {
   const backgroundStrips = new Map();
   let propLayer = null;
 
-  /** The apple at (x, y); `shine` is the diagonal its shine is on (see appleShine), or null. */
-  function drawApple(x, y, shine = null) {
+  /**
+   * The apple at (x, y); `shine` is the diagonal its shine is on (see
+   * appleShine), or null, and `paint` its Easter paint (see applePaint), or null.
+   */
+  function drawApple(x, y, shine = null, paint = null) {
     const left = Math.round(x / ART_PIXEL) * ART_PIXEL - 11;
     const top = Math.round(y / ART_PIXEL) * ART_PIXEL - 12;
     for (let row = 0; row < APPLE_SPRITE.length; row++) {
@@ -1205,7 +1212,7 @@ export function createGameArt(ctx) {
           : diagonal === shine ? APPLE_SHINE.lead
           : diagonal === shine - 1 ? APPLE_SHINE.trail
           : null;
-        const color = glint?.[key] ?? APPLE_COLORS[key];
+        const color = glint?.[key] ?? APPLE_PAINT_COLORS[paint?.[row][column]] ?? APPLE_COLORS[key];
         if (!color) continue;
         ctx.fillStyle = color;
         ctx.fillRect(
@@ -3045,7 +3052,7 @@ export function createGameArt(ctx) {
       ctx.globalAlpha *= hop.alpha;
       ctx.translate(snap(hop.dx), snap(hop.dy));
       ctx.scale(hop.dir, 1);
-      drawRabbit({ pixelRect }, hop.pose, wall?.material === "snow");
+      drawRabbit({ pixelRect }, hop.pose, { snowy: wall?.material === "snow", basket: scene.easter });
     } else if (type === "deer" || type === "goat") {
       // Stands where it was placed and looks at a rider nearby; startled, it
       // bounds off in world directions, whichever way it was facing.

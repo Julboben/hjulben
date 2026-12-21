@@ -43,9 +43,10 @@ function resolve(name) {
       fail(`"${name}" has frames of different sizes`);
     }
     if (!entry.palette || !entry.frameTime) fail(`"${name}" needs a palette and a frameTime`);
+    if (entry.story?.some(([frame]) => !frames[frame])) fail(`"${name}" has a story with a frame it lacks`);
     icon = {
       rows: frames[0].map((_, y) => frames.map(rows => rows[y]).join('')),
-      palette: entry.palette, frames: frames.length, frameTime: entry.frameTime,
+      palette: entry.palette, frames: frames.length, frameTime: entry.frameTime, story: entry.story,
     };
   }
   else if (entry.mirror) {
@@ -88,10 +89,27 @@ function svg(icon) {
   return `url("data:image/svg+xml,${markup.replace(/</g, '%3C').replace(/>/g, '%3E').replace(/#/g, '%23')}")`;
 }
 
+/**
+ * The keyframes of an animation told as a `story`: [frame, how many frame
+ * times it holds], in order, so frames can come back and stay for a while.
+ */
+function storyKeyframes(name, { frames, story }) {
+  const total = story.reduce((sum, [, hold]) => sum + hold, 0);
+  const percent = value => `${+(value * 100).toFixed(3)}%`;
+  let at = 0;
+  const steps = story.map(([frame, hold]) => {
+    const step = `    ${percent(at / total)} { background-position-x: ${percent(frame / (frames - 1))}; }`;
+    at += hold;
+    return step;
+  });
+  return { total, css: `@keyframes icon-${name} {\n${steps.join('\n')}\n}\n` };
+}
+
 const names = Object.keys(icons);
 const urls = names.map(name => `    --icon-${name}: ${svg(resolve(name))};`);
 const rules = names.map(name => {
-  const { rows, palette, frames, frameTime } = resolve(name);
+  const { rows, palette, frames, frameTime, story } = resolve(name);
+  const told = story && storyKeyframes(name, { frames, story });
   const selector = `[data-icon="${name}"],\n[data-icon-before="${name}"]::before,\n[data-icon-after="${name}"]::after`;
   // Colour icons are drawn as they are; the rest are masks filled with the text colour.
   // An animation shows one frame at a time and steps on to the next. Its
@@ -99,12 +117,14 @@ const rules = names.map(name => {
   // own way, such as the start-up screen (see loader.css).
   const colour = frames
     ? `\n    --icon-frames: ${frames};\n    background: var(--icon) 0 0 / ${frames * 100}% 100% no-repeat;\n    mask: none;`
-      + `\n    animation: icon-frames ${frames * frameTime}ms steps(var(--icon-frames), jump-none) infinite;`
+      + (told
+        ? `\n    animation: icon-${name} ${told.total * frameTime}ms step-end infinite;`
+        : `\n    animation: icon-frames ${frames * frameTime}ms steps(var(--icon-frames), jump-none) infinite;`)
     : Object.keys(palette).length
       ? '\n    background: var(--icon) center / 100% 100% no-repeat;\n    mask: none;'
       : '';
   const width = frames ? rows[0].length / frames : rows[0].length;
-  return `${selector} {\n    --icon: var(--icon-${name});\n    --icon-w: ${width};\n    --icon-h: ${rows.length};${colour}\n}`;
+  return `${told ? told.css : ''}${selector} {\n    --icon: var(--icon-${name});\n    --icon-w: ${width};\n    --icon-h: ${rows.length};${colour}\n}`;
 });
 
 const css = `/* Generated from icons/pixel-icons.mjs by scripts/generate-icons.mjs; do not edit.

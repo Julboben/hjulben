@@ -23,7 +23,8 @@ import { createTerrainRenderer } from "./terrain-render.js";
 import { rideFocus, riderCollisionPoints } from "./ride.js";
 import { probeClearance } from "./debug-hud.js";
 import { vehicleMetrics } from "./vehicle-physics.js";
-import { appleShine } from "./apple.js";
+import { applePaint, appleShine } from "./apple.js";
+import { isEaster } from "./holidays.js";
 import { spikeAngle } from "./spike.js";
 import {
   createRiderTrails,
@@ -139,7 +140,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     glowMask = null,
     ghostHairLayer = null;
   // What props react to this frame; see drawProp.
-  let propScene = { time: 0, riderX: null, riderY: null, weather: resolveWeather(), landing: null };
+  let propScene = { time: 0, riderX: null, riderY: null, weather: resolveWeather(), landing: null, easter: false };
   // The sun's place and strength for this frame (see sunLight), worked out
   // once in draw() for every shadow and the lighting.
   let frameSun = sunLight({ width: W });
@@ -1134,7 +1135,7 @@ export function createRenderer(canvas, { still = false } = {}) {
         dy = (apple.y - y) / distance;
       ctx.fillStyle = "#182321d9";
       ctx.fillRect(Math.round(x / 2) * 2 - 15, Math.round(y / 2) * 2 - 15, 30, 30);
-      gameArt.drawApple(x, y + 1);
+      gameArt.drawApple(x, y + 1, null, propScene.easter ? applePaint(apple) : null);
       // The arrow points out from the marker, toward the apple.
       drawHintArrow(x + dx * (20 + bob / 2), y + dy * (20 + bob / 2), dx, dy, 10);
     }
@@ -1282,7 +1283,8 @@ export function createRenderer(canvas, { still = false } = {}) {
   function drawApples(ride) {
     for (const apple of ride.apples) {
       if (apple.taken || !inView(apple.x, 30, apple.y)) continue;
-      gameArt.drawApple(apple.x, apple.y, reducedMotion ? null : appleShine(apple, sceneClock / 1000));
+      const shine = reducedMotion ? null : appleShine(apple, sceneClock / 1000);
+      gameArt.drawApple(apple.x, apple.y, shine, propScene.easter ? applePaint(apple) : null);
     }
   }
 
@@ -1406,6 +1408,8 @@ export function createRenderer(canvas, { still = false } = {}) {
       weather: resolveWeather(trail.weather),
       water: effects.water,
       landing,
+      // One-off previews look the same all year.
+      easter: !still && isEaster(),
       // Where the rider came off, and how long ago, for the spectators.
       crash: ride.ragdoll ? { x: focus.x, y: focus.y, age: (now - crashStart) / 1000 } : null,
     };

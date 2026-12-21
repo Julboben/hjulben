@@ -187,12 +187,14 @@ const WHITE = {
 };
 
 // Each pose: its rows, one 2-unit pixel per character, and the top left they
-// are drawn from so the feet are at y = 0 and the body is centred on x = 0.
+// are drawn from so the feet are at y = 0 and the body is centred on x = 0,
+// and the top left of the Easter basket on its back.
 const POSES = {
   // Sitting hunched, ears up and swept back.
   sit: {
     x: -14,
     y: -30,
+    basket: [-16, -22],
     rows: [
       "....XY.......",
       "....DBE......",
@@ -215,6 +217,7 @@ const POSES = {
   nibble: {
     x: -14,
     y: -22,
+    basket: [-16, -20],
     rows: [
       "...XY........",
       "...DBE.......",
@@ -233,6 +236,7 @@ const POSES = {
   alert: {
     x: -14,
     y: -34,
+    basket: [-14, -22],
     rows: [
       "......XY.....",
       "......DBE....",
@@ -257,6 +261,7 @@ const POSES = {
   crouch: {
     x: -14,
     y: -24,
+    basket: [-16, -18],
     rows: [
       "...XY.........",
       "....DBE.......",
@@ -276,6 +281,7 @@ const POSES = {
   stretch: {
     x: -16,
     y: -22,
+    basket: [-14, -20],
     rows: [
       "..........XY....",
       "..........DBE...",
@@ -292,6 +298,24 @@ const POSES = {
   },
 };
 
+// At Easter it carries a wicker basket of painted eggs on its back.
+const BASKET = [
+  ".bb.yy.",
+  "bBBpyYy",
+  "kwkwkwk",
+  "wkwkwkw",
+  ".wkwkw.",
+];
+const BASKET_COLORS = {
+  b: "#a9d2ff",
+  B: "#4a8fdc",
+  y: "#fff3b0",
+  Y: "#f8cd3f",
+  p: "#ee6fa3",
+  k: "#7a4f2c",
+  w: "#c48a4c",
+};
+
 /** Local bounds [left, top, right, bottom] of the sitting rabbit at its anchor, facing right. */
 export const RABBIT_BOUNDS = [-14, -30, 12, 0];
 /** How tall it stands at most, sat up with its ears tall, in world units. */
@@ -301,9 +325,10 @@ export const RABBIT_HEIGHT = 34;
  * A wild rabbit facing right in `pose` (see rabbitIdle), its feet at y = 0
  * and its body centred on x = 0: about 26 long and 30 tall to the ear tips
  * sitting, next to a 66-tall rider. `snowy` gives it the mountain hare's white
- * winter coat. Uses pixelRect only.
+ * winter coat, and `basket` its Easter basket. Uses pixelRect only.
  */
-export function drawRabbit(tools, pose = "sit", snowy = false) {
+export function drawRabbit(tools, pose = "sit", { snowy = false, basket = false } = {}) {
   const art = POSES[pose] ?? POSES.sit;
   drawGrid(tools, art.x, art.y, art.rows, snowy ? WHITE : BROWN);
+  if (basket) drawGrid(tools, art.basket[0], art.basket[1], BASKET, BASKET_COLORS);
 }

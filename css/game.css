@@ -2812,9 +2812,10 @@ button[aria-busy="true"]:disabled {
             font-size: calc(var(--font-display-step) * 1.5);
         }
     }
-    /* The title's fireworks and flag would be specks at its smallest, and run
+    /* The title's fireworks, egg and flag would be specks at its smallest, and run
        off the top of the screen. */
     & .menu-title-fireworks,
+    & .menu-title-egg,
     & .menu-title-flag {
         @media (max-height: 500px) {
             display: none;
@@ -2868,6 +2869,7 @@ button[aria-busy="true"]:disabled {
             }
             & .app-version,
             & .menu-title-fireworks,
+            & .menu-title-egg,
             & .menu-title-flag {
                 display: none;
             }
@@ -3135,16 +3137,16 @@ button[aria-busy="true"]:disabled {
 }
 
 /* At Christmas the title wears a nissehue tilted onto its H, with lights
-   strung under its letters, over New Year fireworks burst over it, and on
-   Grundlovsdag Dannebrog flies from a pole rising out of the H (see
-   holidays.js). All scale with the title: the hat's pixels are three fifths
-   of the title's blocks, the lights' two fifths and the fireworks' and flag's
-   half. The hat casts the title's shadow; the lights hang in the gap above
-   the version line, measured from the middle of the line, where the letters
-   sit whatever its height. The fireworks and the flag's pole go behind the
-   letters, so the title is isolated to keep them in front of the menu's
-   background, and reach three blocks over the title's box, about as high as
-   the hat. */
+   strung under its letters, over New Year fireworks burst over it, at Easter
+   a chick hatches from an egg standing in the H, and on Grundlovsdag
+   Dannebrog flies from a pole rising out of the H (see holidays.js). All
+   scale with the title: the hat's pixels are three fifths of the title's
+   blocks, the lights' two fifths and the others' half. The hat casts the
+   title's shadow; the lights hang in the gap above the version line, measured
+   from the middle of the line, where the letters sit whatever its height. The
+   fireworks, the egg and the flag's pole go behind the letters, so the title
+   is isolated to keep them in front of the menu's background, and reach
+   about three blocks over the title's box, as high as the hat. */
 #menu-title {
     position: relative;
     isolation: isolate;
@@ -3152,6 +3154,7 @@ button[aria-busy="true"]:disabled {
 .menu-title-hat,
 .menu-title-lights,
 .menu-title-fireworks,
+.menu-title-egg,
 .menu-title-flag {
     position: absolute;
     pointer-events: none;
@@ -3171,6 +3174,14 @@ button[aria-busy="true"]:disabled {
     --px: calc(1em * 0.5 / 18.6667);
     z-index: -1;
     top: calc(50% - var(--px) * 24.6667);
+    left: calc(var(--px) * -2);
+}
+/* Centred on the H, the title's first seven blocks, with the egg's foot five
+   pixels down between its uprights. */
+.menu-title-egg {
+    --px: calc(1em * 0.5 / 18.6667);
+    z-index: -1;
+    top: calc(50% - var(--px) * 25);
     left: calc(var(--px) * -2);
 }
 /* The pole's two pixels centred on the H's left upright, the title's first

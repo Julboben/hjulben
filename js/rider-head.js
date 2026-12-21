@@ -169,6 +169,21 @@ const HEADWEAR = {
       "    OgwwwgO",
     ],
   },
+  // The top half of a speckled eggshell, broken along the rim.
+  eggshell: {
+    x: -4,
+    y: -9,
+    rows: [
+      "   OOO   ",
+      "  OWWwO  ",
+      " OWWiWwO ",
+      "OWWWWWwgO",
+      "OWiWgWWgO",
+      "OWWWWgwgO",
+      "OWOWWOwOO",
+      " O OO O  ",
+    ],
+  },
   // A wreath of the palace garden's flowers, a sprig hanging at the back.
   wreath: {
     x: -5,

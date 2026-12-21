@@ -93,6 +93,7 @@ export const UNLOCKS = Object.freeze({
 
   'look:helmet:dunce': { achievement: 'i-saw-that' },
   'look:helmet:nissehue': { achievement: 'jul-paa-hjul' }, // A trail finished at Christmas
+  'look:helmet:eggshell': { achievement: 'paaskeaeg' }, // A trail finished at Easter
   'look:helmet:crown': { title: 'crown' },
 
   // Extras, each with the chapter or achievement it suits.

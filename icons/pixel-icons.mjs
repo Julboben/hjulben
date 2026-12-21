@@ -5,7 +5,8 @@
 //   other letters  a fixed colour from the icon's `palette`
 //
 // An icon with `frames` (and a `frameTime` in milliseconds) is an animation
-// that loops through them; reduced motion holds it on the first.
+// that loops through them; reduced motion holds it on the first. A `story`,
+// a list of [frame, how many frame times it holds], tells them in its own order.
 // `npm run icons` turns this file into css/icons.css. Use an icon with
 // <span data-icon="clock" aria-hidden="true"></span>, or put it in front of or
 // after a label with data-icon-before="arrow-left" / data-icon-after="arrow-right".
@@ -102,6 +103,89 @@ function flagFrames() {
     }
     return rows.map(row => row.join('')).join('\n');
   });
+}
+
+// A chick hatching for the title at Easter, from an egg standing in the H as in
+// an egg cup: the egg wobbles and cracks round the middle, and the chick
+// pushes up with the top of the shell on its head, looks about, peeps, blinks
+// and ducks back in. Returns the distinct poses as frames, and the story that
+// tells them in order. The story starts with the chick standing up, which is
+// the pose reduced motion holds.
+function hatching() {
+  const width = 18, eggWidth = 14, eggHeight = 16, left = 2;
+  // How far the chick stands up, and the egg's lowest row above the H.
+  const raised = 4, cupRow = 10;
+  // How far the egg's outline is in from its sides, row by row.
+  const inset = [5, 3, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 2, 4];
+  // Where the shell breaks, column by column: the cap keeps the rows above
+  // capEnd and the cup those from cupStart. The rows between fall off in bits.
+  const capEnd = [6, 6, 5, 6, 6, 5, 6, 6, 5, 6, 6, 5, 6, 6];
+  const cupStart = [7, 8, 8, 8, 8, 7, 8, 8, 7, 8, 8, 8, 8, 7];
+  const speckles = new Set(['4,3', '9,2', '7,5', '3,5', '11,5', '2,9', '6,10', '10,9', '4,12', '8,12']);
+  const inEgg = (x, y) => y >= 0 && y < eggHeight && x >= inset[y] && x < eggWidth - inset[y];
+  const shell = (x, y) => {
+    if (!inEgg(x - 1, y) || !inEgg(x + 1, y) || !inEgg(x, y - 1) || !inEgg(x, y + 1)) return 'k';
+    if (speckles.has(`${x},${y}`)) return 'm';
+    const fromLeft = x - inset[y], fromRight = eggWidth - inset[y] - x;
+    if (fromRight <= 2) return 'q';
+    if (fromRight <= 4 || y >= eggHeight - 3) return 's';
+    return y < 6 && fromLeft <= 2 ? 'l' : 'w';
+  };
+  // `up` is how far the chick is up, `look` which way it looks, `crack` how
+  // far the crack has run (0 to 1), `lean` which way the egg wobbles, and
+  // `bits` how far the broken bits of shell have flown.
+  const pose = ({ up = 0, look = 0, blink = false, peep = false, crack = 0, lean = 0, bits = 0 }) => {
+    const rows = Array.from({ length: eggHeight + raised }, () => Array(width).fill('.'));
+    const put = (x, y, pixels) => [...pixels].forEach((pixel, i) => { rows[y][x + i] = pixel; });
+    if (up) {
+      for (let y = raised + 6 - up; y < raised + 11; y++) put(left + 1, y, 'ehyyyyyyyaae');
+      const face = raised + 8 - up, middle = left + look;
+      for (const x of [3, 9]) {
+        if (!blink) put(middle + x, face, 'ii');
+        put(middle + x, face + 1, blink ? 'ee' : 'ii');
+      }
+      put(middle + 3, face + 2, 'c');
+      put(middle + 10, face + 2, 'c');
+      put(middle + 6, face + 1, 'oo');
+      put(middle + 6, face + 2, peep ? 'rr' : 'bb');
+      if (peep) put(middle + 6, face + 3, 'bb');
+    }
+    for (let y = 0; y < eggHeight; y++) for (let x = inset[y]; x < eggWidth - inset[y]; x++) {
+      const cap = y < capEnd[x];
+      if (up && !cap && y < cupStart[x]) continue;
+      let pixel = shell(x, y);
+      // The cap is shaded along its break and the egg where it meets the H;
+      // the crack runs out from the middle.
+      if (pixel !== 'k' && (up && y === capEnd[x] - 1 || y === cupRow)) pixel = 'q';
+      else if (!up && y === capEnd[x] && Math.abs(x - 6.5) <= crack * 7) pixel = 'k';
+      // Leaning moves the egg's upper rows furthest and its foot not at all.
+      put(left + x + Math.round(lean * (1 - y / eggHeight) * 1.4), raised + y - (cap ? up : 0), pixel);
+    }
+    // Once it stands up, its wing tips rest on the rim.
+    if (up === raised) for (const x of [2, 10]) {
+      put(left + x, raised + 8, 'yy');
+      put(left + x, raised + 9, 'aa');
+    }
+    if (bits) for (const [x, y] of [[0, 9], [width - 1, 8], [1, 5]]) put(x, raised + y - bits + bits * bits, 'w');
+    return rows.map(row => row.join('')).join('\n');
+  };
+  const frames = [];
+  const tell = (options, hold) => {
+    const grid = pose(options);
+    if (!frames.includes(grid)) frames.push(grid);
+    return [frames.indexOf(grid), hold];
+  };
+  const up = raised;
+  const story = [
+    tell({ up }, 6), tell({ up, blink: true }, 1), tell({ up }, 3), tell({ up, look: -1 }, 5), tell({ up, look: 1 }, 5),
+    tell({ up }, 2), tell({ up, peep: true }, 2), tell({ up }, 1), tell({ up, peep: true }, 2),
+    tell({ up }, 4), tell({ up, blink: true }, 1), tell({ up }, 2), tell({ up: 2 }, 1), tell({ up: 1 }, 1),
+    tell({ crack: 1 }, 1), tell({}, 8), tell({ lean: -1 }, 1), tell({ lean: 1 }, 1), tell({ lean: -1 }, 1), tell({}, 4),
+    tell({ lean: 1, crack: 0.35 }, 1), tell({ lean: -1, crack: 0.35 }, 1),
+    tell({ crack: 0.35 }, 3), tell({ crack: 0.7 }, 2), tell({ crack: 1 }, 2),
+    tell({ up: 2, bits: 1 }, 1), tell({ up: 2, bits: 2 }, 5), tell({ up: 2, blink: true }, 1), tell({ up: 2 }, 2), tell({ up: 3 }, 1),
+  ];
+  return { frames, story };
 }
 
 export default {
@@ -520,6 +604,18 @@ export default {
     },
     frameTime: 110,
     frames: fireworksFrames(),
+  },
+
+  // The egg that hatches in the title's H at Easter (see .menu-title-egg in
+  // css/game.css and hatching above).
+  'title-egg': {
+    palette: {
+      k: '#4a4030', w: '#fff8e7', l: '#ffffff', s: '#d8ceb4', q: '#b9ad90', m: '#c2a878',
+      y: '#ffd93b', h: '#fff0a0', a: '#eca92e', e: '#9a6420', i: '#1d2326',
+      o: '#f4801f', b: '#c4541a', r: '#8a2a24', c: '#ffab6b',
+    },
+    frameTime: 120,
+    ...hatching(),
   },
 
   // The flag the title flies on Grundlovsdag, its pole rising out of the H
@@ -1922,6 +2018,19 @@ export default {
       ddrrr..ww
       wwwwwww..
       wwwwwww..
+    `,
+  },
+  eggshell: {
+    palette: { w: '#fff8e7', l: '#ffffff', s: '#d8ceb4', m: '#c2a878' },
+    grid: `
+      ...lww...
+      ..llwws..
+      .llwmwws.
+      .lwwwwws.
+      lwmwwwwss
+      wwwwwmwss
+      wwwwwwwss
+      w.ww.ws.s
     `,
   },
   snowflake: `

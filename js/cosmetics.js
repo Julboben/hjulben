@@ -253,6 +253,11 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
     id: 'nissehue', slot: 'helmet', name: 'Nissehue', shape: 'nissehue', showsHead: true, colorless: true,
     blurb: 'Red, floppy and bobbled. God jul!'
   },
+  // Won by finishing a trail at Easter, and kept all year.
+  {
+    id: 'eggshell', slot: 'helmet', name: 'Eggshell', shape: 'eggshell', showsHead: true, colorless: true,
+    blurb: 'Freshly hatched. God påske!'
+  },
   // Worn only while its rider holds the most world records online (see TITLES
   // in unlocks.js): the Garage marks it as held rather than won.
   {
