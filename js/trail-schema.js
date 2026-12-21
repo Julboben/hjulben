@@ -759,6 +759,7 @@ export function validateTrail(trail) {
         "pot-lemon",
         "pot-box",
         "pot-geranium",
+        "jars",
         "heather",
         "alpine-flowers",
         "butterflies",

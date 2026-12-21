@@ -68,6 +68,7 @@ export const SCENERY_SHADOWS = {
   "pot-lemon": { width: 16, alpha: 0.15, thickness: 3, lift: 20 },
   "pot-box": { width: 15, alpha: 0.15, thickness: 3, lift: 16 },
   "pot-geranium": { width: 11, alpha: 0.14, thickness: 3, lift: 12 },
+  jars: { width: 26, alpha: 0.14, thickness: 3, lift: 10 },
   dumpster: { width: 28, alpha: 0.15, thickness: 3, lift: 16 },
   lamp: { width: 6, alpha: 0.15, thickness: 3, lift: 40 },
   skull: { width: 12, alpha: 0.13, thickness: 3, lift: 6 },

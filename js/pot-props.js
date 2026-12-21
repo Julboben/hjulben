@@ -1,6 +1,7 @@
 // @ts-check
 // Plants in terracotta pots, for a garden, a café or a window sill: a lemon
-// tree, a box clipped to a ball, and geraniums.
+// tree, a box clipped to a ball, and geraniums. And earthenware jars, for a
+// storeroom, a market or a tomb.
 //
 // Drawn on a 2-unit art grid in local coordinates and lit from the right. Each
 // pot stands on the ground at y = 0 and goes on to POT_DEPTH below it, so
@@ -102,9 +103,92 @@ function drawGeraniums(tools) {
   sheet.flush(tools);
 }
 
-/** Each potted plant: its bounds, down to the end of its foot, the half width it stands on, and what draws it. */
+// ---------------------------------------------------------------------- jars
+
+// Red-brown Nile clay, and the pale buff of marl clay, which was often painted.
+const NILE = { deep: "#6e3f2c", dark: "#8c4e36", base: "#a95f3e", light: "#c97a4e", tip: "#e39c6c" };
+const MARL = { deep: "#8f7550", dark: "#a98e61", base: "#cdb385", light: "#e2cc9e", tip: "#f3e5c0" };
+const MOUTH = "#2f241c";
+const BAND = "#5a3424";
+
+/**
+ * Each kind of jar: how tall it is, and its half width at each height `t`
+ * from its foot (0) to its rim (1).
+ * @type {Record<string, { height: number, half: (t: number) => number }>}
+ */
+const JAR_SHAPES = {
+  // A tall storage jar: a narrow foot, broad shoulders, a short neck and a rolled rim.
+  storage: { height: 28, half: (t) => (t < 0.12 ? 3 + t * 40 : t < 0.68 ? 8 + Math.sin(((t - 0.12) / 0.56) * Math.PI * 0.9) * 1.6 : t < 0.86 ? 9 - ((t - 0.68) / 0.18) * 5.5 : t < 0.94 ? 3.5 : 5) },
+  // A round water jar with a short neck.
+  water: { height: 22, half: (t) => (t < 0.8 ? 3 + Math.sin((t / 0.8) * Math.PI) * 8 : t < 0.92 ? 4 : 5.5) },
+  // A small jug with a handle.
+  jug: { height: 14, half: (t) => (t < 0.7 ? 2.5 + Math.sin((t / 0.7) * Math.PI) * 4 : t < 0.88 ? 3 : 4) },
+};
+
+/**
+ * The ways three jars stand together, as [kind, the x of its middle, its
+ * clay, whether it has a painted band], tallest first so the smaller stand in
+ * front.
+ * @type {[string, number, typeof NILE, boolean][][]}
+ */
+const JAR_LAYOUTS = [
+  [["storage", -12, NILE, false], ["water", 8, MARL, true], ["jug", 24, NILE, false]],
+  [["storage", -14, MARL, true], ["storage", 4, MARL, false], ["jug", 20, NILE, false]],
+  [["storage", 4, MARL, true], ["water", -14, NILE, false], ["water", 22, NILE, false]],
+];
+
+/** Which way the jars at `x` stand together, so a trail's jars differ and the editor shows what the game will. */
+export const jarsLayout = (x) => Math.floor(desertNoise(snap(x), 61) * JAR_LAYOUTS.length);
+
+/** One jar standing at its `mid`, lit from the right, its foot going on below the ground. */
+function drawJar(sheet, [kind, mid, clay, band]) {
+  const { height, half: halfAt } = JAR_SHAPES[kind];
+  for (let y = -height; y < POT_DEPTH; y += 2) {
+    const t = Math.max(0, -y / height);
+    const half = snap(halfAt(t));
+    const rim = y === -height;
+    for (let x = -half; x < half; x += 2) {
+      const across = (x + 1) / half;
+      let color = across < -0.65 ? clay.deep : across < -0.2 ? clay.dark : across > 0.62 ? clay.tip : across > 0.25 ? clay.light : clay.base;
+      // Its mouth, seen from just above, and a painted band round its belly.
+      if (rim) color = across < -0.4 ? clay.dark : across > 0.4 ? clay.tip : MOUTH;
+      else if (band && Math.abs(t - 0.6) < 0.04) color = BAND;
+      else if (band && Math.abs(t - 0.5) < 0.02 && across > -0.6) color = across > 0.4 ? clay.dark : BAND;
+      sheet.put(mid + x, y, color);
+    }
+  }
+  // A ring of shade under the rim.
+  for (let x = -4; x < 4; x += 2) sheet.put(mid + x, -height + 2, clay.deep);
+  // A storage jar has a small handle on each shoulder, a jug one at the back.
+  const handle = (x, y, shade, lit) => {
+    sheet.put(x, y, lit);
+    sheet.put(x + 2, y, lit);
+    for (let dy = 0; dy < 6; dy += 2) sheet.put(x, y + dy, shade);
+  };
+  if (kind === "storage") {
+    const y = snap(-height * 0.72);
+    handle(mid - 12, y, clay.deep, clay.dark);
+    handle(mid + 10, y, clay.light, clay.tip);
+    sheet.put(mid + 8, y, clay.tip);
+  }
+  if (kind === "jug") handle(mid - 8, snap(-height * 0.82), clay.deep, clay.dark);
+}
+
+/** Three earthenware jars standing together, in `layout` (see jarsLayout). */
+function drawJars(tools, layout = 0) {
+  const sheet = cellSheet();
+  for (const jar of JAR_LAYOUTS[layout]) drawJar(sheet, jar);
+  sheet.flush(tools);
+}
+
+/**
+ * Each pot: its bounds, down to the end of its foot, and what draws it. The
+ * jars' variant is their layout.
+ */
 export const POTS = {
   "pot-lemon": { bounds: [-24, -82, 24, POT_DEPTH], draw: drawLemonTree },
   "pot-box": { bounds: [-20, -56, 20, POT_DEPTH], draw: drawBoxBall },
   "pot-geranium": { bounds: [-16, -40, 16, POT_DEPTH], draw: drawGeraniums },
+  jars: { bounds: [-28, -32, 34, POT_DEPTH], draw: drawJars },
 };
+export const JAR_LAYOUT_COUNT = JAR_LAYOUTS.length;

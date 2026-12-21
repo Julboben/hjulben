@@ -490,7 +490,7 @@ import {
 } from "./dungeon-props.js";
 import { HOT_DOG_CART_BOUNDS, HATCH_CENTRE } from "./hot-dog-props.js";
 import { NEON_SIGNS, NEON_HEIGHT } from "./neon-props.js";
-import { POTS, POT_DEPTH } from "./pot-props.js";
+import { POTS, POT_DEPTH, jarsLayout } from "./pot-props.js";
 import { MEADOW_PLANTS, MEADOW_BOUNDS } from "./meadow-props.js";
 import { CLOTHESLINE, WALL_LINE, washingFrame } from "./washing-props.js";
 import {
@@ -2889,6 +2889,8 @@ export function createGameArt(ctx) {
       const level = wall?.surface ?? null;
       const ripple = level === null || !scene.water ? 0 : scene.water.offset(x + (mirrored ? -ROD_FLOAT_X : ROD_FLOAT_X), y + level);
       drawFishingLine({ pixelRect }, ROD_TIP.y + snap(groundOffset(22)), level === null ? null : level + ripple + floatDip(time, propNoise(x, 98)));
+    } else if (type === "jars") {
+      drawToGround(canopySprite(type, jarsLayout(x)), (local) => groundOffset(local) + ART_PIXEL);
     } else if (BATHING_HUTS[type] || POTS[type] || AGAVE_BOUNDS[type] || type === "dead-tree" || type === "prickly-pear") {
       drawToGround(canopySprite(type), (local) => groundOffset(local) + ART_PIXEL);
     } else if (PARASOLS[type]) {

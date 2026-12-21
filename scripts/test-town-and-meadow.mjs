@@ -10,7 +10,7 @@ import { HATCH_CENTRE, HOT_DOG_CART_BOUNDS, drawHotDogCart, drawHotDogCartLights
 import { BUTTERFLIES, BUTTERFLY_RANGE, FIREFLIES, FIREFLY_RANGE, butterflyAt, drawButterfly, fireflyAt, insectsOut } from '../js/insect-props.js';
 import { MEADOW_BOUNDS, MEADOW_PLANTS, MEADOW_SLOPE, drawMeadowPlant } from '../js/meadow-props.js';
 import { NEON_HEIGHT, NEON_SIGNS, drawNeonHalo, drawNeonSign, drawNeonTubes } from '../js/neon-props.js';
-import { POTS } from '../js/pot-props.js';
+import { JAR_LAYOUT_COUNT, POTS, jarsLayout } from '../js/pot-props.js';
 import { CLOTHESLINE, WALL_LINE, WASHING_FRAMES, drawClothesline, drawWallLine, washingBounds, washingFrame, washingLean, washingOn } from '../js/washing-props.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
 
@@ -97,6 +97,10 @@ for (const [type, { bounds }] of Object.entries(NEON_SIGNS)) {
 }
 
 for (const [type, { bounds, draw }] of Object.entries(POTS)) rects(type, draw, bounds);
+// Every way the jars stand stays in their bounds, and a trail's jars differ.
+for (let layout = 0; layout < JAR_LAYOUT_COUNT; layout++) rects(`jars ${layout}`, (tools) => POTS.jars.draw(tools, layout), POTS.jars.bounds);
+assert.equal(new Set(Array.from({ length: 40 }, (_, i) => jarsLayout(i * 37))).size, JAR_LAYOUT_COUNT, 'all the layouts turn up');
+assert.equal(jarsLayout(301), jarsLayout(301), 'the same at the same x');
 
 // Low plants follow the ground, and grow only where there is some to grow on.
 for (const type of MEADOW_PLANTS)
