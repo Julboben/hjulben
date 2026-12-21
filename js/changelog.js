@@ -2,6 +2,100 @@
 /** @type {{ version: string, date: string, changes: { type: 'new' | 'improved' | 'fixed', text: string }[] }[]} */
 export const RELEASES = [
   {
+    "version": "0.8.10",
+    "date": "2026-12-21",
+    "changes": [
+      {
+        "type": "new",
+        "text": "The Great Pyramids, a ride past the Sphinx and through the tombs of Giza to the top of the Great Pyramid, is the new last trail in the Desert."
+      },
+      {
+        "type": "new",
+        "text": "Icons beside local and world leaderboard times show whether the rider used a keyboard, controller or touch controls."
+      },
+      {
+        "type": "new",
+        "text": "The mill's water wheel on Wet Feet now turns, with water running off its paddles."
+      },
+      {
+        "type": "new",
+        "text": "You can hear the frame clatter as it tumbles after a crash, fading with distance."
+      },
+      {
+        "type": "new",
+        "text": "In the editor, new props and materials are available: earthenware jars (placed in groups that vary along the trail), a water wheel, a lookout tower, self-fitting steel and timber scaffolding, a timber trestle that reaches up to its ramp, and redrock for cliffs, canyons, hoodoos and arches."
+      },
+      {
+        "type": "new",
+        "text": "In the editor, Quick Pick opens faster the first time, shows your recent props first, and lets you search for props by alternative names like tree, dog or umbrella."
+      },
+      {
+        "type": "new",
+        "text": "In the editor, Last ride shows your path, takeoffs, landings and crash after a playtest; click the path or use Follow ride (or press K) with the time slider to see the camera, or press K and drag to preview wide, phone and desktop screen framing in either direction."
+      },
+      {
+        "type": "new",
+        "text": "In the editor, press D and drag to measure gaps, height changes and slopes in trail units and bike lengths."
+      },
+      {
+        "type": "new",
+        "text": "In the editor, line up selected objects in rows or columns and space them evenly without moving the ends."
+      },
+      {
+        "type": "improved",
+        "text": "Squeeze controller triggers lightly for finer control of gas and braking."
+      },
+      {
+        "type": "improved",
+        "text": "The lookout tower on High Orchard is more detailed with a ladder, a boarded parapet and a shingled roof, The Sandpits' arch is now a long ribbon of red rock framing the big jump, scaffolds on Copenhagen Rooftops and Spin Cycle have clamps, netting, rope lashings and a swinging hoist bucket, and distant city windows are a little dimmer at night."
+      },
+      {
+        "type": "improved",
+        "text": "On the bikes, the Elasto and Scrambler engines tremble as you rev them, chains move with the driven wheel or Pocket Classic pedals, reflective rim stripes spin and blend into a sheen at speed, the Elasto has a small seal on its front fork, and a spinning tyre kicks up more loose ground even on slow climbs."
+      },
+      {
+        "type": "improved",
+        "text": "The rider bends their elbows and knees over bumps and on landing, and straightens their arms when leaning back."
+      },
+      {
+        "type": "improved",
+        "text": "Crashes and wrecks behave more naturally: the rider's limbs swing more freely, absorb hard landings, stay closer in slow falls, slide farther on snow and stop sooner on sand, while spinning tyres can tug the rider, loose wheels keep their spin, and broken parts follow the tumbling bike and settle along slopes."
+      },
+      {
+        "type": "improved",
+        "text": "Waterfalls and pools look and sound richer: water splits around your helmet and tyres, spray spreads farther at speed, pool overflows splash off you, bubbles rise beneath waterfalls, and the bike drips into pools with small ripples. Wider and taller waterfalls sound louder up close, and game sounds muffle underwater while music stays clear."
+      },
+      {
+        "type": "improved",
+        "text": "In Settings and Rider customisation, use left and right on a controller to adjust volume, keyboard and controller focus stays on your chosen key, gender or skin tone option (and moves to the style tab after entering a rider name), rider name errors stay linked to the name field when switching online or offline, and screen readers can find Restart and Headlight shortcuts."
+      },
+      {
+        "type": "improved",
+        "text": "The game opens sooner (especially on slower connections), the home menu, Continue and first tap respond faster, menu previews wait until the screen slides into place, trails load and draw faster, and visiting several trails uses less memory (returning to an earlier trail may take longer, while restarting keeps its lighting ready)."
+      },
+      {
+        "type": "improved",
+        "text": "In the editor, undo history uses less memory on large trails, and overwriting an official or bonus trail shows whether records will carry over."
+      },
+      {
+        "type": "fixed",
+        "text": "Fixed several crash and water bugs: slow crashes on ledges no longer fling the bike or easily knock off a wheel (which now takes a single hard hit), wrecks no longer creep after stopping, upside-down crashes no longer shove the rider into the ground, separate dips no longer add up to drown the engine and put out the lights, waterfalls meet pool waves without gaps, and waterfall splashes follow the bike even when upside down."
+      },
+      {
+        "type": "fixed",
+        "text": "Fixed several settings and input issues: key remapping cancels if you leave instead of capturing your next key press, theme changes no longer interrupt remapping, leaving Settings or switching tabs cancels a pending reset, Retry no longer suggests R if another action took it, lean controls no longer announce arrow keys after remapping, holding or unplugging a controller no longer confuses prompts or on-screen buttons, Back dismisses home-screen prompts before returning to the ride, and changing reduced motion updates the Garage and menu backdrop live."
+      },
+      {
+        "type": "fixed",
+        "text": "Opening the game on a phone held sideways no longer gets stuck loading, and title-screen backdrop effects now run at their intended speed."
+      },
+      {
+        "type": "fixed",
+        "text": "In the editor, undoing a nudge no longer moves a previously selected object back too, edits made during publishing stay unpublished even if you switch trails, autosave errors no longer hide a successful publish, and trail thumbnails update props and lights when you add, move or delete them."
+      }
+    ]
+  },
+  {
     "version": "0.8.9",
     "date": "2026-12-18",
     "changes": [
