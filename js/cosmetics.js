@@ -216,6 +216,11 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
     id: 'bearskin', slot: 'helmet', name: 'Bearskin', shape: 'bearskin', showsHead: true, colorless: true,
     blurb: 'Eyes front. No smiling.'
   },
+  // A pharaoh's headcloth, all the hair tucked under it.
+  {
+    id: 'nemes', slot: 'helmet', name: 'Nemes', shape: 'nemes', showsHead: true, colorless: true, tucksHair: true,
+    blurb: 'Striped like a pharaoh. Built you a pyramid.'
+  },
   {
     id: 'wreath', slot: 'helmet', name: 'Flower wreath', shape: 'wreath', showsHead: true, colorless: true,
     blurb: 'Picked in the Hanging Gardens. Don’t tell the gardener.'
@@ -361,6 +366,14 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
     { colorless: true, accessory: 'corgi-tail' }),
   outfit('sweater', 'Nordic sweater', 'sweater', 'Knitted by somebody’s grandmother. Itches a bit.',
     { trousers: '#3f5d80', trousersLight: '#6587ad', gloves: '#6b4a32', boots: '#6b4a32', sole: '#3a2a1e' }),
+  // Wrapped from head to toe: the linen is the rider's skin too, so the face
+  // and neck are wound in it under any helmet, and the hair is gone (see
+  // `wrapsHead` in lookParts). Its loose end trails behind.
+  outfit('mummy', 'Mummy', 'mummy', 'Something came undone in the tomb.',
+    { jacket: '#e3d7b8', jacketLight: '#fbf3dc', jacketShade: '#b5a582', panel: '#e3d7b8', seam: '#9c8a64',
+      skin: '#e3d7b8', skinLight: '#fbf3dc', skinShade: '#b5a582', mouth: '#b5a582',
+      trousers: '#e3d7b8', trousersLight: '#fbf3dc', gloves: '#e3d7b8', boots: '#d6c9a6', sole: '#9c8a64' },
+    { colorless: true, accessory: 'bandage', wrapsHead: true }),
   // Bare skin in the rider's own colour, with the suit in the outfit colour:
   // a bikini or trunks, by the rider's gender.
   outfit('swimwear', 'Swimwear', { female: 'bikini', male: 'trunks' }, 'Straight from the beach. Mind the sand.',
@@ -395,6 +408,8 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
   bikeColor('purple', 'Purple', ['#7b5cc0', '#a98be6', '#53398a'], '#674aa6', 'female'),
   bikeColor('ishtar', 'Ishtar blue', ['#2b59ad', '#6ea6ee', '#1a3570'], '#dca945', undefined,
     { base: '#dca945', light: '#ffe39a', dark: '#a9772c' }),
+  bikeColor('capstone', 'Capstone', ['#dca945', '#ffe39a', '#a9772c'], '#e9dfc4', undefined,
+    { base: '#e9dfc4', light: '#fff7e2', dark: '#b3a27a' }),
 
   faceWear('none', 'Nothing', 'Just your face.', { colorless: true, empty: true }),
   faceWear('glasses', 'Glasses', 'See every rock coming.'),
@@ -414,6 +429,7 @@ export const LOOK_ITEMS = /** @type {LookItem[]} */ ([
   trail('ribbon', 'Ribbon', 'A long streamer from the shoulder.'),
   trail('balloon', 'Balloon', 'Tied to your back. It wants to go up.'),
   trail('vine', 'Flowering vine', 'Grows on you.', { colorless: true }),
+  trail('bandage', 'Loose bandage', 'Unwinding as you go.', { colorless: true, fill: '#e3d7b8' }),
   trail('corgi-tail', 'Corgi tail', "Bushy, with a white tip, just like Coda's."),
   ...extraColors('trailColor'),
 ].map(item => Object.freeze(item)));
@@ -658,6 +674,7 @@ export function randomLook(identity = DEFAULT_LOOK, { random = Math.random, owns
  *   faceWear: { shape: string, base: string, light: string, shade: string } | null,
  *   helmet: boolean,
  *   bareHead: boolean,
+ *   tucksHair: boolean,
  *   bike: string,
  *   bikeColors: Record<string, string>,
  *   bikeTrim: { base: string, light: string, dark: string } | null,
@@ -729,13 +746,16 @@ export function lookParts(look) {
   const bareSkin = Object.entries(outfitItem.match ?? {}).filter(([, from]) => from in skinColors).map(([key]) => key);
   for (const key of ['gloves', 'boots']) if (bareSkin.includes(key)) bareSkin.push(`${key}Light`);
   const cloth = Object.keys(outfitColors).filter(key => !bareSkin.includes(key));
-  const beardShape = hasBeard(valid) ? item('beard').shape : null;
+  // An outfit that `wrapsHead` winds its linen over the hair and any beard.
+  const wrapped = Boolean(outfitItem.wrapsHead);
+  const cut = wrapped ? { cap: 'wrapped' } : hairStyleItem.style;
+  const beardShape = !wrapped && hasBeard(valid) ? item('beard').shape : null;
   // What trails behind the rider: the outfit's own piece in its panel
-  // colour, or else the look's trail in its colour.
+  // colour, or else the look's trail in its colour, or its own fixed one.
   const trailItem = item('trail'), faceItem = item('faceWear');
   // A worn scarf also `wrap`s the neck.
   const trailing = outfitItem.accessory ? { shape: outfitItem.accessory, fill: outfitColors.panel }
-    : trailItem.id !== 'none' ? { shape: trailItem.shape, fill: item('trailColor').colors.base, wrap: trailItem.shape === 'scarf' } : null;
+    : trailItem.id !== 'none' ? { shape: trailItem.shape, fill: trailItem.fill ?? item('trailColor').colors.base, wrap: trailItem.shape === 'scarf' } : null;
   const accessory = trailing ? Object.freeze({
     ...trailing, light: mix(trailing.fill, '#fff8e7', 0.3), shade: mix(trailing.fill, OUTLINE, 0.35), outline: OUTLINE
   }) : null;
@@ -775,12 +795,15 @@ export function lookParts(look) {
       outfit: outfitShape(outfitItem, valid.gender), accessory: accessory?.shape ?? null, bike: item('bike').shape
     }),
     face: Object.freeze({ ...face }),
-    hair: Object.freeze({ tail: null, ...hairStyleItem.style, beard: beardShape, strands: [hairShade, hairShade, hair], outline: hairDark, shine: hairLight }),
+    hair: Object.freeze({ tail: null, ...cut, beard: beardShape, strands: [hairShade, hairShade, hair], outline: hairDark, shine: hairLight }),
     accessory,
     faceWear,
     helmet: !bare,
     // Whether the face and hair show, with no helmet or under one that leaves them.
     bareHead: bare || Boolean(helmetItem.showsHead),
+    // Whether the headwear tucks every bit of hair under it, ponytails too,
+    // while it is worn.
+    tucksHair: Boolean(helmetItem.tucksHair),
     bike: item('bike').model,
     bikeColors: Object.freeze({ ...bikeColors }),
     bikeTrim: item('bikeColor').trim,

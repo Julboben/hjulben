@@ -183,6 +183,25 @@ const HEADWEAR = {
       " k",
     ],
   },
+  // A pharaoh's nemes: a striped headcloth, a gold band over the brow, and a
+  // lappet falling behind the ear to the shoulder.
+  nemes: {
+    x: -5,
+    y: -6,
+    colors: { B: "#2b59ad", b: "#1c3c7c", Y: "#e0b040", y: "#f7d878", G: "#a8822a" },
+    rows: [
+      "   OOOOO  ",
+      "  OYYYYyO ",
+      " ObBBBBBBO",
+      "OGYYYYYYyO",
+      "ObBBBO    ",
+      "OGYYYO    ",
+      "ObBBBO    ",
+      " OGYYYO   ",
+      " ObBBBO   ",
+      "  OOOO    ",
+    ],
+  },
   // A bearskin, its brass chin chain under the lip.
   bearskin: {
     x: -4,
@@ -365,6 +384,7 @@ const HEADWEAR_COLORS = {
 // Hair that still shows whole under headwear, or only as much as shows
 // under headwear that comes down over the back of the head (HAIR_CUTS, null
 // for none), or lifted clear of a wreath; the rest is tucked under it, or spills out below it (HAIR_SPILLS).
+// Headwear that tucks all the hair (lookParts().tucksHair) shows none of it.
 const HAIR_UNDER_HEADWEAR = new Set(["afro", "mullet"]);
 const HAIR_CUTS = { "open-face": { mullet: "mullet-tail" }, "corgi-hood": { afro: null, mullet: null }, wreath: { bun: "bun-high", buns: "buns-high" } };
 
@@ -402,7 +422,7 @@ export function drawRiderHead(rect, parts, colors, { bare = !parts.helmet, loose
   } else if (isHeadwear(shape)) {
     if (!loose) {
       const { extra } = parts.hair;
-      const cut = HAIR_CUTS[shape]?.[extra];
+      const cut = parts.tucksHair ? null : HAIR_CUTS[shape]?.[extra];
       const shown = cut !== undefined ? cut : HAIR_UNDER_HEADWEAR.has(extra) ? extra : HAIR_SPILLS[extra];
       const hair = extra && shown !== extra ? { ...parts.hair, extra: shown ?? null } : parts.hair;
       drawBareHead(rect, colors, hair, parts.face, glimmer);
@@ -559,13 +579,16 @@ const BARE_HEAD = [
 // b its shade, and O its outline. A 'short' cap stops above the ear, a 'long'
 // one has bangs and kicks out outlined to the nape, a 'tied' one keeps the
 // bangs but is pulled back off the nape (into a ponytail, a braid or buns), a 'buzz'
-// is a matte clipped hairline, and a 'bald' head catches the light.
+// is a matte clipped hairline, and a 'bald' head catches the light. A
+// 'wrapped' head is no cut but a mummy's linen, wound round in seams (w)
+// with a gap for the eye (see `wrapsHead` in lookParts).
 const HAIR_CAPS = {
   short: { x: -6, rows: ["", " HhhHH ", " HHH", " H"] },
   long: { x: -8, rows: ["", "  HhhHH ", "  HHHH", "  H", "OHb", "OHb", " O"] },
   tied: { x: -8, rows: ["", "  HhhHH ", "  HHHH", "  H"] },
   buzz: { x: -6, rows: ["", " bHHHb ", " b"] },
   bald: { x: -6, rows: ["", "  ll"] },
+  wrapped: { x: -6, rows: ["", " w  w ", "  w  w", " w", "  w  w", " w  w"] },
 };
 
 // Beards, as rows over BARE_HEAD: H the hair colour, h its shine, b its
@@ -644,6 +667,7 @@ export function drawBareHead(rect, colors, hair, face = null, glimmer = null) {
     H: colors.hair,
     h: colors.hairLight,
     b: colors.hairShade,
+    w: colors.seam,
   };
   drawPixelRows(rect, -6, -8, BARE_HEAD, palette);
   const hairCap = HAIR_CAPS[cap];

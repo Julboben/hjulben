@@ -931,9 +931,14 @@ export function createRenderer(canvas, { still = false } = {}) {
     };
   }
 
+  // Whether the hair's tail is tucked under headwear that is still on the head.
+  function tailTucked(ride, look) {
+    return lookParts(look).tucksHair && !ride.ragdoll?.helmet;
+  }
+
   function drawRider(layer, ride, look, state, debug = false) {
     const { art, tools } = layer;
-    if (hair) hair.draw(tools.pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look));
+    if (hair) hair.draw(tools.pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look), tailTucked(ride, look));
     const geometry = bikeGeometry(ride);
     if (layer === mainLayer) drawBikeShadow(ride, geometry);
     art.drawBike(bikeDrawing(ride, look, flipVisual, state, geometry));
@@ -1034,8 +1039,8 @@ export function createRenderer(canvas, { still = false } = {}) {
 
   // The hair is many overlapping strokes, so drawing them straight at ghost
   // alpha stacks them up nearly opaque. Draw it solid off screen, then blend
-  // the result once.
-  function drawGhostHair(root, look, opacity) {
+  // the result once. A `tucked` tail stays hidden (see tailTucked).
+  function drawGhostHair(root, look, opacity, tucked) {
     const box = layerBox({
       left: root.x - GHOST_HAIR_REACH,
       right: root.x + GHOST_HAIR_REACH,
@@ -1045,7 +1050,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (!box) return;
     const { x0, y0, width, height } = box;
     ghostHairLayer = placeLayer(ghostHairLayer, box);
-    ghostHair.draw(ghostHairLayer.tools.pixelPath, root, lookParts(look));
+    ghostHair.draw(ghostHairLayer.tools.pixelPath, root, lookParts(look), tucked);
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = opacity;
@@ -1069,7 +1074,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       )
     )
       return;
-    if (ghostHair) drawGhostHair(currentHairRoot(ghost, false, ghost.facing, look), look, opacity);
+    if (ghostHair) drawGhostHair(currentHairRoot(ghost, false, ghost.facing, look), look, opacity, tailTucked(ghost, look));
     ctx.globalAlpha = opacity;
     for (const part of ghost.wreck.parts) gameArt.drawBikePart(part, look);
     gameArt.drawBike({
@@ -1593,7 +1598,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     ctx.translate(-cameraX, -cameraY);
     backdrop?.(ctx, { x: cameraX, y: cameraY, width: W, height: H });
     hair = updateHair(hair, ride, look, 0);
-    if (hair) hair.draw(pixelPath, currentHairRoot(ride, false, flipVisual, look), lookParts(look));
+    if (hair) hair.draw(pixelPath, currentHairRoot(ride, false, flipVisual, look), lookParts(look), tailTucked(ride, look));
     const lit = headlights;
     // In the dark the bike's lights are on, whatever the setting.
     if (dark) headlights = true;

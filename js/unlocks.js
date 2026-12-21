@@ -84,6 +84,12 @@ export const UNLOCKS = Object.freeze({
   'look:bikeColor:ishtar': { trail: 'official:hanging-gardens' },
   'look:outfit:robe': { gold: 'official:hanging-gardens' },
   'look:trail:vine': { gold: 'official:hanging-gardens' },
+  // The Desert's finale, at Giza: finishing it wins the nemes and the gilded
+  // bike colour, and gold the mummy from the tombs and its loose bandage.
+  'look:helmet:nemes': { trail: 'official:the-great-pyramids' },
+  'look:bikeColor:capstone': { trail: 'official:the-great-pyramids' },
+  'look:outfit:mummy': { gold: 'official:the-great-pyramids' },
+  'look:trail:bandage': { gold: 'official:the-great-pyramids' },
 
   'look:helmet:dunce': { achievement: 'i-saw-that' },
   'look:helmet:nissehue': { achievement: 'jul-paa-hjul' }, // A trail finished at Christmas

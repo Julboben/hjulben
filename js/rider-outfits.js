@@ -595,6 +595,27 @@ const OUTFIT_STYLES = {
     hem: "trousers",
     bands: { color: "trousers", at: [0.7] },
   },
+  // Linen bandages wound round and round, a seam showing between the turns.
+  mummy: {
+    torso: [
+      "    OjjJdO ",
+      "   OjwwJJdO",
+      "   OjjJwwdO",
+      "  OwwJJJdwO",
+      " OjjwwJddO ",
+      " OjJJJwwO  ",
+      " OwwjjdO   ",
+    ],
+    keys: { w: "seam" },
+    sleeve: "long",
+    cuff: null,
+    armBands: { color: "seam", at: [0.2, 0.45, 0.7, 0.9] },
+    legBands: { color: "seam", at: [0.15, 0.35, 0.55, 0.75, 0.92] },
+    knee: "none",
+    boots: "trainer",
+    hem: "jacketShade",
+    bands: { color: "seam", at: [0.25, 0.5, 0.75] },
+  },
   // Swim trunks to mid-thigh, with a white waistband and a stripe down the side.
   trunks: {
     torso: [

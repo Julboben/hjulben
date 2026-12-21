@@ -35,7 +35,8 @@ const PONYTAIL_STRANDS = [
 // from the neck, and a ribbon from the shoulder. `gravity` scales the pull
 // down: a balloon's string, below zero, floats up, with the balloon drawn
 // at its end. A `tip` is the share of the length, from the end, in white,
-// like a corgi's tail. A cape is drawn `behindHair`, under the hair's tail;
+// like a corgi's tail. A `bandage` is creased across every other link and
+// frays at its end. A cape is drawn `behindHair`, under the hair's tail;
 // the rest go over it, so the hair doesn't cut a thin one into pieces.
 const ACCESSORIES = {
   cape: { root: [-9, -37], rest: [-.95, .3], lengths: [4, 4, 4, 4, 4], width: [3, 5], ragdoll: 2, gravity: .3, behindHair: true },
@@ -43,6 +44,7 @@ const ACCESSORIES = {
   ribbon: { root: [-7, -37], rest: [-.95, .15], lengths: [4, 4, 4, 4, 4, 4, 4], width: [2, 2], ragdoll: 0 },
   balloon: { root: [-10, -34], rest: [-.45, -.9], lengths: [4, 4, 4, 4], width: [1, 1], ragdoll: 0, gravity: -.6, balloon: true },
   vine: { root: [-7, -37], rest: [-.95, .15], lengths: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4], width: [1, 1], ragdoll: 0, gravity: .5, flowering: true },
+  bandage: { root: [-7, -37], rest: [-.95, .2], lengths: [4, 4, 4, 4, 4, 4, 4, 4], width: [2, 2], ragdoll: 0, gravity: .55, bandage: true },
   'corgi-tail': { root: [-14, -28], rest: [-.85, -.45], lengths: [5, 5, 5, 5], width: [2, 3], ragdoll: 4, tip: .25, gravity: .35 },
 };
 /** Whether a trailing shape has art and a chain (see ACCESSORIES). */
@@ -53,6 +55,7 @@ export const hasTrailArt = shape => Object.hasOwn(ACCESSORIES, shape);
 const BALLOON_ROWS = [1, 2, 2, 2, 2, 1.5, 1, .5];
 const BALLOON_SHINE = '#fff8e7';
 const TAIL_TIP = '#fff8e7';
+const BANDAGE_CREASE = '#9c8a64';
 const STRING = '#e8e5d9';
 // A vine's stem, its leaves from the near side to the lit one, and its
 // flowers, spread along it in the colours of the palace garden's.
@@ -431,7 +434,7 @@ function drawVine(pixelPath, spine) {
  * it gets wet.
  */
 export function createRiderAccessory(root, rest, shape) {
-  const { lengths, width: [rootWidth, tipWidth], gravity = 1, balloon = false, flowering = false, tip = 0 } = ACCESSORIES[shape];
+  const { lengths, width: [rootWidth, tipWidth], gravity = 1, balloon = false, flowering = false, tip = 0, bandage = false } = ACCESSORIES[shape];
   const chain = createChain(root, rest, lengths, gravity);
   return {
     behindHair: Boolean(ACCESSORIES[shape].behindHair),
@@ -483,6 +486,14 @@ export function createRiderAccessory(root, rest, shape) {
         pixelPath([[ax + nx * lower, ay + ny * lower], [bx + nx * lower, by + ny * lower]], accessory.shade, 1, 2);
         if (side) pixelPath([[ax - nx * lower, ay - ny * lower], [bx - nx * lower, by - ny * lower]], accessory.light, 1, 2);
       }
+      if (bandage) {
+        // A crease where it folds over itself, and two threads frayed loose at the end.
+        for (let i = 2; i < last; i += 2) pixelPath([spine[i], spine[i]], BANDAGE_CREASE, 2, 2);
+        const [ex, ey] = spine[last], [px, py] = spine[last - 1];
+        const length = Math.hypot(ex - px, ey - py) || 1;
+        const ux = (ex - px) / length, uy = (ey - py) / length;
+        for (const side of [-1, 1]) pixelPath([[ex, ey], [ex + ux * 4 - uy * side * 2, ey + uy * 4 + ux * side * 2]], accessory.fill, 1, 2);
+      }
     }
   };
 }
@@ -512,14 +523,17 @@ export function createRiderTrails(state, parts) {
       tail?.settle(seconds, next);
       if (accessory && next.accessory) accessory.settle(seconds, accessoryState(next));
     },
-    /** @param {import('./cosmetics.js').LookParts} colors */
-    draw(pixelPath, drawnRoot, colors) {
+    /**
+     * @param {import('./cosmetics.js').LookParts} colors
+     * @param {boolean} [tucked] whether the hair's tail is tucked under headwear (lookParts().tucksHair) and hidden
+     */
+    draw(pixelPath, drawnRoot, colors, tucked = false) {
       const drawAccessory = () => {
         const { x, y } = accessory.root;
         accessory.draw(pixelPath, { x: x + drawnRoot.x - root.x, y: y + drawnRoot.y - root.y }, colors.accessory);
       };
       if (accessory?.behindHair) drawAccessory();
-      tail?.draw(pixelPath, drawnRoot, colors.hair);
+      if (!tucked) tail?.draw(pixelPath, drawnRoot, colors.hair);
       if (accessory && !accessory.behindHair) drawAccessory();
     }
   };
