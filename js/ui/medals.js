@@ -66,3 +66,17 @@ export function markMedal(element, medals, time, { coin = false } = {}) {
   if (coin) element.append(medalCoin(medal));
   else element.dataset.iconAfter = "medal";
 }
+
+/**
+ * A trail's medal times as a quiet line under its status on a trail card or
+ * the board's trail, with the medal `best` won standing out.
+ * @param {MedalTimes} medals
+ * @param {number | null} best
+ */
+export function medalLadder(medals, best) {
+  const list = document.createElement("ul");
+  list.className = "medal-ladder trail-medals";
+  list.setAttribute("aria-label", "Medal times");
+  list.append(...medalItems(medals, best));
+  return list;
+}

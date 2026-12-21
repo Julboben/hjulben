@@ -14,92 +14,15 @@
 // server's news, and the credits.
 //
 //   node scripts/test-menu.mjs
-//
-// Needs Chrome, at CHROME_PATH or where macOS or Linux installs it. Without
-// it the test is skipped; CI has it.
-import { chromePath, launchChrome, sleep, startStaticServer } from './lib/chrome.mjs';
+import { openMenuPage } from './lib/menu-page.mjs';
 
-const BOOT_TIMEOUT_MS = 20_000;
-const TOTAL_TIMEOUT_MS = 120_000;
-
-if (!chromePath) {
-  console.log('Menu test skipped: Chrome not found (set CHROME_PATH).');
-  process.exit(0);
-}
-
-const failures = [];
-const check = (label, condition, detail = '') => {
-  if (!condition) {
-    failures.push(label);
-    console.log('FAIL', label, detail);
-  } else console.log('ok  ', label);
-};
-
-// The repo as it is; the API answers nothing, as offline.
-const server = await startStaticServer({
-  handle(pathname, response) {
-    if (!pathname.startsWith('/api/')) return false;
-    response.writeHead(204, { 'Cache-Control': 'no-store' });
-    response.end();
-    return true;
-  },
-});
-const base = `http://127.0.0.1:${server.address().port}/`;
-const chrome = await launchChrome(chromePath);
-const timer = setTimeout(async () => { console.error('Menu test timed out.'); await chrome.close(); process.exit(1); }, TOTAL_TIMEOUT_MS);
-// Kept active: only the active tab gets animation frames, which the menu waits on.
-const { session, evaluate } = await chrome.openTab();
-
-/** Loads the game at `width` × `height` CSS pixels, `pixelRatio` device pixels each, and waits for the menu. */
-async function load(width, height, pixelRatio = 1) {
-  await chrome.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: pixelRatio, mobile: false }, session);
-  // The previous document can still have a fully loaded menu as navigation starts.
-  const previous = await evaluate('performance.timeOrigin');
-  const { errorText } = await chrome.send('Page.navigate', { url: base }, session);
-  if (errorText) throw new Error(`Loading ${base}: ${errorText}`);
-  const started = Date.now();
-  while (Date.now() - started < BOOT_TIMEOUT_MS) {
-    const ready = await evaluate(`performance.timeOrigin !== ${previous} && document.readyState === 'complete' && !document.querySelector('[data-booting]') && document.getElementById('menu-screen')?.hidden === false`).catch(error => {
-      if (/Execution context was destroyed|Cannot find context with specified id/.test(error.message)) return false;
-      throw error;
-    });
-    if (ready) return;
-    await sleep(100);
-  }
-  throw new Error(`The menu did not open within ${BOOT_TIMEOUT_MS / 1000} s`);
-}
-
-// Helpers in the page: the open screen, the selected control, and a key press.
-const PAGE_HELPERS = `
-  window.t = {
-    view: () => document.getElementById('menu-screen').dataset.view,
-    selected: () => document.querySelector('.menu-selected')?.id || null,
-    selectedInColumn: () => Boolean(document.querySelector('#menu-home .menu-selected')),
-    homeShown: () => document.getElementById('menu-home').getClientRects().length > 0,
-    marked: () => document.querySelector('#menu-home [aria-current="page"]')?.id || null,
-    click: id => document.getElementById(id).click(),
-    key: code => document.activeElement
-      .dispatchEvent(new KeyboardEvent('keydown', { code, key: code, bubbles: true, cancelable: true })),
-    frames: n => new Promise(resolve => { const step = () => (--n <= 0 ? resolve() : requestAnimationFrame(step)); requestAnimationFrame(step); }),
-    until: async (ready, label) => {
-      const end = performance.now() + 5000;
-      while (!ready()) {
-        if (performance.now() >= end) throw new Error('Timed out waiting for ' + label + ' in ' + t.view());
-        await t.frames(1);
-      }
-    },
-    // A canvas is clear until a preview, opaque sky and all, is painted into it.
-    painted: canvas => canvas.getContext('2d').getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data[3] > 0,
-    howArt: () => [...document.querySelectorAll('[data-how-art]')],
-  };`;
-const page = async expression => evaluate(`(async () => { ${expression} })()`);
+const { check, evaluate, finish, load, page, send } = await openMenuPage('Menu test');
 
 // A sideways phone opens the rotation prompt during startup, before any ride.
-await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: true }, session);
+await send('Emulation.setTouchEmulationEnabled', { enabled: true });
 await load(844, 390);
 check('a sideways phone finishes loading behind the rotation prompt', await evaluate(`document.getElementById('turn-upright').open`));
-await chrome.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false }, session);
-await evaluate(PAGE_HELPERS);
+await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
 await page('await t.frames(3)');
 check('turning upright reveals the menu', await evaluate(`!document.getElementById('turn-upright').open && t.homeShown()`));
 const controller = await page(`
@@ -185,7 +108,7 @@ check('small trigger movements hold a single replay input without delaying full 
   && JSON.stringify(pressures.endpoints) === '[[1,1],[0,0]]', JSON.stringify(pressures));
 check('digital controls override partial triggers only while held',
   pressures.full.join() === '1,1' && pressures.mixed.join() === '1,0.4' && pressures.released.join() === '0.35,0.4', JSON.stringify(pressures));
-await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: false }, session);
+await send('Emulation.setTouchEmulationEnabled', { enabled: false });
 
 // A burst can arrive before the first gesture's deferred echo is ready.
 const echo = await page(`
@@ -237,7 +160,6 @@ check('sound loses its high frequencies underwater and clears on resurfacing', e
 
 // --- A first visit leads to Start riding: Trails waits for a rider.
 await load(1280, 800, 2);
-await evaluate(PAGE_HELPERS);
 check('a first visit leaves Trails for when there is a rider', await evaluate(`document.getElementById('menu-trails').hidden`));
 await page(`
   const { recordLeaderboardRun } = await import('/js/storage.js');
@@ -261,7 +183,6 @@ await evaluate(`(async () => {
 
 // --- A wide window: the column layout ------------------------------------
 await load(1280, 800, 2);
-await evaluate(PAGE_HELPERS);
 check('wide: the column layout', await page(`return getComputedStyle(document.getElementById('menu-screen')).getPropertyValue('--menu-layout').trim() === 'column'`));
 // The logo's wheel rolls in from the left edge as the game opens (see
 // js/ui/logo-roll.js), and Continue's arrow hops once it stands.
@@ -380,7 +301,6 @@ check('wide: the browser\'s back then goes home, not to the screen before', swit
 
 // --- A phone: home's buttons give way to the screen ------------------------
 await load(390, 844);
-await evaluate(PAGE_HELPERS);
 check('phone: no column layout', await page(`return getComputedStyle(document.getElementById('menu-screen')).getPropertyValue('--menu-layout').trim() === ''`));
 const phone = await page(`
   t.click('menu-trails'); await t.frames(2);
@@ -401,7 +321,7 @@ await evaluate(`(async () => {
 })()`);
 
 // Send real touch sequences through Chrome so the buttons capture separate pointers.
-await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 }, session);
+await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
 const [gas, lean] = await page(`
   t.click('menu-continue');
   const screen = document.getElementById('menu-screen');
@@ -410,7 +330,7 @@ const [gas, lean] = await page(`
     const box = document.querySelector('[data-action="' + action + '"]').getBoundingClientRect();
     return { id: index + 1, x: box.left + box.width / 2, y: box.top + box.height / 2 };
   });`);
-const touch = (type, touchPoints) => chrome.send('Input.dispatchTouchEvent', { type, touchPoints }, session);
+const touch = (type, touchPoints) => send('Input.dispatchTouchEvent', { type, touchPoints });
 const held = () => evaluate(`Array.from(document.querySelectorAll('[data-action].held'), button => button.dataset.action)`);
 await touch('touchStart', [gas]);
 await touch('touchStart', [gas, lean]);
@@ -424,20 +344,19 @@ check('phone: gas and lean work together', together.includes('up') && together.i
 check('phone: cancelling both touches releases them and gas responds to the next tap',
   !cancelled.length && again.length === 1 && again[0] === 'up' && !(await held()).length);
 await touch('touchStart', [gas, lean]);
-await chrome.send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'ArrowUp', key: 'ArrowUp' }, session);
+await send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'ArrowUp', key: 'ArrowUp' });
 await touch('touchCancel', []);
 const keyboardOnly = await held();
-await chrome.send('Input.dispatchKeyEvent', { type: 'keyUp', code: 'ArrowUp', key: 'ArrowUp' }, session);
+await send('Input.dispatchKeyEvent', { type: 'keyUp', code: 'ArrowUp', key: 'ArrowUp' });
 check('phone: cancelling touches leaves gas held until the keyboard lets go',
   keyboardOnly.length === 1 && keyboardOnly[0] === 'up' && !(await held()).length);
-await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: false }, session);
+await send('Emulation.setTouchEmulationEnabled', { enabled: false });
 
 /** The ghost's label under the apple count, as shown. */
 const GHOST_LABEL = `
   const label = document.getElementById('ghost-label');
   const ghostLabel = { shown: !label.hidden && getComputedStyle(label).visibility === 'visible', text: label.textContent.replace(/\\s+/g, ' ').trim() };`;
 await load(1280, 800, 2);
-await evaluate(PAGE_HELPERS);
 // Picked while the page is still hidden as it loads, Continue takes the focus
 // once it shows, so Enter presses it.
 check('Continue has the focus once the page has loaded', await page(`return document.activeElement?.id === 'menu-continue'`));
@@ -545,12 +464,12 @@ await page(`
   t.key('Escape');
   for (let i = 0; i < 180 && 'flying' in screen.dataset; i++) await t.frames(1);
   t.click('menu-continue'); await t.frames(2);`);
-await chrome.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }, session);
+await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 const stilled = await page(`
   const screen = document.getElementById('menu-screen');
   for (let i = 0; i < 30 && !screen.hidden; i++) await t.frames(1);
   return { landed: screen.hidden, usable: !screen.inert, riding: !document.getElementById('game').classList.contains('menu-open') };`);
-await chrome.send('Emulation.setEmulatedMedia', { features: [] }, session);
+await send('Emulation.setEmulatedMedia', { features: [] });
 // The page hears of the change a little later: wait for the game to before
 // the rewind checks, which reduced motion turns into plain restarts.
 await page(`
@@ -632,7 +551,6 @@ const placed = `
   const leads = { next: inHead('new-save-next'), status: inHead('save-status'), ride: inHead('how-ride'), pinned: getComputedStyle(document.getElementById('new-save-next-bar')).position === 'fixed' };
   return { garage, settings, leads };`;
 await load(1280, 800, 2);
-await evaluate(PAGE_HELPERS);
 const wideScreens = await page(placed);
 check('wide: the Garage\'s buttons sit in its head', wideScreens.garage.view === 'look' && wideScreens.garage.inHead && !wideScreens.garage.pinned, JSON.stringify(wideScreens.garage));
 check('wide: and Settings\' Reset and Credits, without the About heading', wideScreens.settings.view === 'settings' && wideScreens.settings.reset && wideScreens.settings.credits && !wideScreens.settings.about, JSON.stringify(wideScreens.settings));
@@ -648,7 +566,7 @@ await page(`
   backdrop.setTransform = function (...args) { t.backdropDrawn = true; return transform.apply(this, args); };
   t.restoreDrawing = () => { delete preview.drawImage; delete backdrop.setTransform; };`);
 for (const reduce of [true, false]) {
-  await chrome.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduce ? 'reduce' : 'no-preference' }] }, session);
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduce ? 'reduce' : 'no-preference' }] });
   const motion = await page(`
     const state = await import('/js/state.js');
     for (let i = 0; i < 60 && state.reducedMotion !== ${reduce}; i++) await t.frames(1);
@@ -722,7 +640,6 @@ check('wide: Changelog asks first about an unsaved look', guarded.asked && guard
 // The narrowest wide screen has no room for the style step's buttons beside
 // its title, so they go under it, in one row with the ✕.
 await load(1080, 760);
-await evaluate(PAGE_HELPERS);
 const narrowHead = await page(`
   t.click('menu-first-ride'); await t.frames(2);
   document.getElementById('new-save-name').value = 'Tester';
@@ -738,7 +655,6 @@ const narrowHead = await page(`
   };`);
 check('wide: a narrow screen puts the style step\'s buttons under its title, in a row with the ✕', Object.values(narrowHead).every(Boolean), JSON.stringify(narrowHead));
 await load(390, 844);
-await evaluate(PAGE_HELPERS);
 const phoneScreens = await page(placed);
 check('phone: the Garage\'s buttons make a bar along the bottom', phoneScreens.garage.view === 'look' && !phoneScreens.garage.inHead && phoneScreens.garage.pinned, JSON.stringify(phoneScreens.garage));
 check('phone: and a new rider\'s Next and Let\'s Ride make one too', !phoneScreens.leads.next && !phoneScreens.leads.status && !phoneScreens.leads.ride && phoneScreens.leads.pinned, JSON.stringify(phoneScreens.leads));
@@ -804,7 +720,6 @@ check('Continue names the next trail not yet finished', next.title === next.thir
 // An earlier trail opened since, before the rider sets off on it, is the one
 // Continue leads back to. Picked from Trails, the menu closed on that screen,
 // whose veil home doesn't show even for a moment.
-await evaluate(PAGE_HELPERS);
 await page(`
   const screen = document.getElementById('menu-screen');
   t.click('menu-trails'); await t.frames(3);
@@ -822,7 +737,6 @@ await evaluate(`(async () => {
   storage.saveBest(0, trailKey(officialTrailEntries[0]), officialTrailEntries[0].trail.medals.silver, trails.length);
 })()`);
 await load(1280, 800, 2);
-await evaluate(PAGE_HELPERS);
 const cardMedals = await page(`
   t.click('menu-trails'); await t.frames(2);
   const items = [...document.querySelector('#menu-trail-grid .trail-card').querySelectorAll('.trail-medals li')];
@@ -858,7 +772,6 @@ await evaluate(`(async () => {
   storage.createSave(1, {}, trails.length, 'Spare');
 })()`);
 await load(1280, 800, 2);
-await evaluate(PAGE_HELPERS);
 const removal = await page(`
   const dialog = document.getElementById('ask-confirm');
   const riders = () => document.querySelectorAll('#save-slots .delete-save').length;
@@ -892,7 +805,6 @@ await evaluate(`(async () => {
   storage.saveActiveSlot(1);
 })()`);
 await load(1280, 800, 2);
-await evaluate(PAGE_HELPERS);
 const starts = await page(`
   const opened = async (button, before = () => {}) => {
     t.click(button); await t.frames(3);
@@ -1195,11 +1107,4 @@ check('the credits roll, with Coda drawn', credits.open.view === 'credits' && cr
 check('pause while held', credits.held === 'paused' && credits.released === 'running', JSON.stringify(credits));
 check('and lead back to Settings, stopped', credits.back === 'settings' && credits.stopped === 'none', JSON.stringify(credits));
 
-clearTimeout(timer);
-await chrome.close();
-server.close();
-if (failures.length) {
-  console.error(`Menu test failed: ${failures.join('; ')}`);
-  process.exit(1);
-}
-console.log('Menu test passed.');
+await finish();

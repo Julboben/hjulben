@@ -22,6 +22,7 @@ const FAST = [
   test('groups'),
   test('console'),
   test('menu'),
+  test('leaderboard'),
   test('editor-dom'),
   test('editor-storage'),
   test('vehicle-physics'),

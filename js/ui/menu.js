@@ -3,13 +3,12 @@ import { clamp } from '../config.js';
 import { trails, officialTrailEntries, bonusTrailEntries, customTrailEntries, saveBrowserTrail, browserTrailSaved } from '../trails.js';
 import { copyPreview, drawScene, drawTrailPreview, posedRide, findClimb, findJump, finishScene } from '../scene-preview.js';
 import {
-  loadSaveSlots, loadActiveSlot, saveActiveSlot, createSave, deleteSave, readBest,
-  readLeaderboard, LEADERBOARD_SIZE, loadPreferences, savePreferences, cleanRiderName,
+  loadSaveSlots, loadActiveSlot, saveActiveSlot, createSave, deleteSave, readBest, loadPreferences, savePreferences, cleanRiderName,
   restoreOnlineSave, linkSave, readGhost, saveLook, saveGhostMode, adoptGhostSetting, loadSeenVersion, saveSeenVersion, loadSeenHowTo, saveSeenHowTo, applyCloudSave, clearSaveToken, hasNisse
 } from '../storage.js';
 import { DEFAULT_LOOK, itemsForSlot, keepIdentity, lookKey, lookParts, newlyUnlockedItems, ownedLook, randomLook, sameLook, starterLook } from '../cosmetics.js';
 import { createCustomizer, createIdentityPicker, drawLook, genderBadge } from './customizer.js';
-import { ONLINE_LEADERBOARD_EVENT, ONLINE_RANKING_EVENT, ONLINE_STANDINGS_EVENT, boardStatus, cachedRanking, rankingStatus, refreshRanking, isOnlineBoardLoading, cachedOnlineBoard, isOnlineTrail, fetchRiderGhost, settledWorldGhost, refreshOnlineBoard, onlineBoardStanding, myStanding, refreshMyStandings, WORLD_RECORDS_EVENT, queuePendingRun, flushPendingRuns, dropPendingRuns } from '../online-leaderboard.js';
+import { refreshMyStandings, WORLD_RECORDS_EVENT, queuePendingRun, flushPendingRuns, dropPendingRuns } from '../online-leaderboard.js';
 import { registerRider, loginRider, deleteRider, accountErrorText, passkeysSupported, queueSaveSync, fetchCloudSave } from '../account.js';
 import { markRead, notificationsFor, notify } from '../notifications.js';
 import { isSandbox } from '../local-store.js';
@@ -17,14 +16,16 @@ import { loadTheme, onThemeChange, setTheme } from '../theme.js';
 import { NAME_HINT, disallowedNameChars } from '../rider-name.js';
 import { RIDE_VERSION } from '../ride.js';
 import { MEDALS, normalizeAuthor, normalizeTrail, validateTrail } from '../trail-schema.js';
-import { markMedal, medalCoin, medalItems } from './medals.js';
+import { markMedal, medalCoin, medalLadder } from './medals.js';
 import { playAgain, sparkleBurst, springLock } from './flourish.js';
 import { rollLogoIn } from './logo-roll.js';
 import { ACTION_LABELS, keyLabel } from '../input.js';
 import { showGamepadDiagram } from './gamepad-diagram.js';
 import { createCredits } from './credits.js';
 import { createKeyBindings } from './key-bindings.js';
+import { createLeaderboard, topTime } from './leaderboard.js';
 import { createMenuScene } from './menu-scene.js';
+import { menuSection } from './menu-section.js';
 import { createNotificationBell } from './notification-bell.js';
 import { keyChoices, keyTextNodes } from './key-text.js';
 import { canRumble } from '../haptics.js';
@@ -34,7 +35,7 @@ import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, statProgressText } from '../achieveme
 import { titleHoliday } from '../holidays.js';
 import {
   $, session, reducedMotion, reducedMotionQuery, DEFAULT_PREFERENCES, sanitizePreferences,
-  leaderboardTrails, trailKey, nisseKey, trailMarker, activeTrailIndex, runTimeText, pointsText, trailPoints, bonusUnlock, isRankedSource, lookOwner, riderLook, wornLook, lookItemHint, progressOf, unlockedOf,
+  trailKey, nisseKey, trailMarker, activeTrailIndex, runTimeText, bonusUnlock, lookOwner, riderLook, wornLook, lookItemHint, progressOf, unlockedOf,
   lookItemProgress, unseenGear, markGearSeen, unseenTrails, markTrailsSeen, medalsLastSeen, garageRoom, ghostMode
 } from '../state.js';
 
@@ -47,9 +48,6 @@ const CARD_VIEW = { width: 120, height: 84, anchor: /** @type {[number, number]}
 // its medal's quick turn (.turning in game.css), as the medal comes round.
 const TALLY_COUNT_DELAY = 450;
 const TALLY_TURN_HALF = 210;
-
-// Runs made without a savegame have no name.
-const runnerName = name => name || 'RIDER';
 
 /**
  * How to play's lines for the controls the player is using: their own key
@@ -125,15 +123,6 @@ export function loadStoredState() {
  * }} hooks
  */
 export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartCustom, onClose, onBack, leftRide, riderOnScreen, onPreferences, onWatchReplay, onRiderChange, onPetCoda }) {
-  /**
-   * The best time shown on a trail's card or in the trail picker: the world's
-   * if the board has been fetched, else this device's. Asks for the world
-   * board in the background (throttled), so the lists fill in as it arrives.
-   */
-  function topTime(key) {
-    refreshOnlineBoard(key);
-    return readLeaderboard(key)[0]?.time ?? null;
-  }
   let pendingSaveSlot = 0;
   $('app-version').textContent = 'v' + VERSION;
   const holiday = titleHoliday();
@@ -141,9 +130,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   $('menu-title-fireworks').hidden = holiday !== 'new-year';
   $('menu-title-egg').hidden = holiday !== 'easter';
   $('menu-title-flag').hidden = holiday !== 'constitution-day';
-  let leaderboardTrail = 0;
-  /** @type {import('../online-leaderboard.js').RankingSort} */
-  let rankingSort = 'points';
   let creatorFromRiders = false;
   // Sandbox riders are throwaway, so they never get an online account.
   const onlineAvailable = passkeysSupported() && !isSandbox();
@@ -172,7 +158,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     trails: { element: 'menu-trail-view', button: 'menu-trails', start: () => $('menu-trail-grid').querySelector('.trail-card[aria-current]') },
     leaderboard: {
       element: 'menu-leaderboard-view', button: 'menu-leaderboard',
-      start: () => (showsTrailBoard() ? $('leaderboard-trail-pick') : $('leaderboard-tab-riders')),
+      start: () => leaderboard.start(),
     },
     // A new rider starts on the name; the login shortcut is for returning riders.
     save: { element: 'menu-save-view', start: () => $('new-save-name') },
@@ -198,17 +184,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   /** Whether the stylesheet lays the menu out as a column beside the open screen (see .menu-screen in css/game.css). */
   const columnLayout = () => getComputedStyle($('menu-screen')).getPropertyValue('--menu-layout').trim() === 'column';
 
-  // Fresh world results rebuild the board while the menu is on screen.
-  window.addEventListener(ONLINE_LEADERBOARD_EVENT, () => {
-    if (isOpen()) buildLeaderboard();
-  });
-  window.addEventListener(ONLINE_RANKING_EVENT, () => {
-    if (isOpen()) buildRanking();
-  });
-  // The rider's places arrive after the trail picker has opened.
-  window.addEventListener(ONLINE_STANDINGS_EVENT, () => {
-    if (isTrailPickerOpen()) $('leaderboard-picker').querySelectorAll('.leaderboard-pick').forEach(fillPickStanding);
-  });
   // A world record or title won or lost can change how the rider is drawn
   // (see recordLook) and what they may wear, such as the crown.
   window.addEventListener(WORLD_RECORDS_EVENT, event => {
@@ -218,20 +193,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (!isOpen()) return;
     if ($('menu-look-view').hidden) updateDashboard();
     else regearGarage(before);
-  });
-
-  // Opening the board, flipping to a trail or coming back to the tab fetches
-  // other riders' runs, unless the board is only seconds old.
-  const BOARD_VIEW_MAX_AGE = 5_000;
-  // The Leaderboard screen shows a trail's board or the riders ranking, by its tab.
-  const showsTrailBoard = () => !$('leaderboard-trails').hidden;
-  const isLeaderboardShown = () => isOpen() && !$('menu-leaderboard-view').hidden;
-  const isBoardShown = () => isLeaderboardShown() && showsTrailBoard();
-  const shownBoardKey = () => trailKey(leaderboardTrails()[leaderboardTrail]);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden || !isLeaderboardShown()) return;
-    if (showsTrailBoard()) refreshOnlineBoard(shownBoardKey(), BOARD_VIEW_MAX_AGE);
-    else refreshRanking(rankingSort, BOARD_VIEW_MAX_AGE);
   });
 
   // Typing a name must not reach the game's key handlers (W/A/S/D, R, Esc).
@@ -284,6 +245,15 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       session.rideSaveId = session.saveGame?.createdAt ?? null;
       onStartCustom(index);
     });
+  }
+
+  /** Rides the trail at `index` in leaderboardTrails(), among the career's, the bonus trails or the custom ones. */
+  function rideTrailAt(index) {
+    const bonusStart = officialTrailEntries.length;
+    const customStart = bonusStart + bonusTrailEntries.length;
+    if (index < bonusStart) startTrail(index);
+    else if (index < customStart) startBonus(index - bonusStart);
+    else startCustom(index - customStart);
   }
 
   /** Writes How to play's lines for what the player is using now; the game calls it when that changes. */
@@ -1109,7 +1079,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     // line fits a small phone.
     const behind = rideBehind(), resumable = canResume();
     $('active-save-label').textContent = resumable ? 'RESUME RIDE' : 'CONTINUE';
-    const at = behind ? currentLeaderboardTrail() : session.unlockedTrail;
+    const at = behind ? activeTrailIndex() : session.unlockedTrail;
     $('active-save-title').textContent = behind ? session.trail.name : hasSave ? trails[at].name : '';
     const career = !resumable && at < officialTrailEntries.length;
     const number = `Trail ${trailMarker(at)}` + (career ? ` of ${officialTrailEntries.length}` : '');
@@ -1288,7 +1258,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   function showView(view) {
     if (currentView === 'settings') cancelSettingsReset();
-    setTrailPicker(false);
+    leaderboard.closePicker();
     setLookConfirm(false);
     if (askDialog.open) askDialog.close();
     bell.close();
@@ -1461,16 +1431,11 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     else if (opens.view === 'trails') showTrails(opens.tab);
     else if (opens.view === 'changelog') showChangelog();
     else if (opens.view === 'leaderboard') {
-      // By catalog id: the board for the trail as it is now, even after a change.
-      const id = opens.trail.replace(/@.*/, '');
-      const index = leaderboardTrails().findIndex(entry => entry.id === id);
-      if (index >= 0) leaderboardTrail = index;
-      showLeaderboardTab('trails');
+      leaderboard.openBoard(opens.trail.replace(/@.*/, ''));
       showView('leaderboard');
     } else if (opens.view === 'riders') {
       // The news is about the ranking by points.
-      rankingSort = 'points';
-      showLeaderboardTab('riders');
+      leaderboard.openRanking();
       showView('leaderboard');
     }
   }
@@ -1478,6 +1443,12 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   /** Where the credits were opened from, so Back returns there: Settings, or home after the career. */
   let creditsFrom = 'settings';
   const credits = createCredits();
+
+  const leaderboard = createLeaderboard({
+    isOpen, riderAvatar, onWatchReplay,
+    select: selectControl,
+    onRide: rideTrailAt,
+  });
 
   /** Opens the credits: from Settings, or after the last official trail, when Back goes home. */
   function showCredits(from = 'settings') {
@@ -1586,29 +1557,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   // Views with only a Back button, where the arrow keys scroll instead.
   // A dialog over the view keeps the arrows for its own buttons.
   const scrollsWithArrows = () => !openDialog() && (!$('menu-changelog-view').hidden || !$('menu-achievements-view').hidden);
-
-  function menuSection(title, description) {
-    const heading = document.createElement('h4');
-    heading.className = 'menu-section';
-    const strong = document.createElement('strong');
-    strong.textContent = title;
-    const small = document.createElement('small');
-    small.textContent = description;
-    heading.append(strong, small);
-    return heading;
-  }
-
-  /**
-   * A trail's medal times as a quiet line under its status on a trail card or
-   * the board's trail, with the medal `best` won standing out.
-   */
-  function medalLadder(medals, best) {
-    const list = document.createElement('ul');
-    list.className = 'medal-ladder trail-medals';
-    list.setAttribute('aria-label', 'Medal times');
-    list.append(...medalItems(medals, best));
-    return list;
-  }
 
   function trailCard({ entry, number, status, best = null, locked = false, current = false, kind = 'official', nisse = false, onSelect }) {
     const { trail } = entry;
@@ -1795,639 +1743,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
         onSelect: () => startCustom(index)
       })),
     ];
-  }
-
-  const BOARD_FAILED_NOTE = 'Couldn’t reach the world board · Showing runs from this device';
-  const BOARD_LOADING_NOTE = 'Fetching the world board';
-
-  /** A line under the board while it loads or about what went wrong, or none. */
-  function showBoardNote(text, loading = false) {
-    const note = $('leaderboard-note');
-    note.replaceChildren(text);
-    if (loading) {
-      const wheel = document.createElement('span');
-      wheel.dataset.icon = 'wheel-spin';
-      wheel.setAttribute('aria-hidden', 'true');
-      note.prepend(wheel);
-    }
-    note.classList.toggle('loading', loading);
-    note.hidden = !text;
-  }
-
-  /** Whether the player may ride a trail, and so watch runs on it. */
-  function canRide(entry) {
-    if (entry.source === 'official') return Boolean(session.saveGame) && officialTrailEntries.indexOf(entry) <= session.unlockedTrail;
-    if (entry.source === 'bonus') return bonusUnlock(entry).open;
-    return true;
-  }
-
-  /**
-   * How to get the recorded run behind a board row, or null when it can't be
-   * watched: this device's best or the world's at once, or another world
-   * rider's from the server when asked for.
-   * @returns {(() => Promise<object | null>) | null}
-   */
-  function replayFor(run, key) {
-    const same = replay => replay?.physics === RIDE_VERSION && Math.abs(replay.time - run.time) < .001;
-    const local = readGhost(key);
-    if (same(local)) return () => Promise.resolve(local);
-    const world = settledWorldGhost(key);
-    if (same(world) && (!run.name || run.name === world.name)) return () => Promise.resolve(world);
-    if (!run.replay || !run.name) return null;
-    // The rider may have gone faster since: their latest best is shown then.
-    return () => fetchRiderGhost(key, run.name, run.time).then(replay => (replay?.physics === RIDE_VERSION ? replay : null));
-  }
-
-  // This device's runs carry the save's id. World runs only carry a name,
-  // which is reserved for an online rider, so it is only trusted for one.
-  const isMine = run => Boolean(session.saveGame && (
-    (run.saveId && run.saveId === session.saveGame.createdAt) ||
-    (run.playerId && run.playerId === session.saveGame.playerId) ||
-    (run.name && session.saveGame.token && run.name === session.saveGame.name)
-  ));
-
-  /**
-   * A row in the shape of a run, held while the world board loads so nothing
-   * moves when the runs arrive. The rows light up in turn, down the board.
-   * @param {number} place
-   */
-  function loadingRow(place) {
-    const row = document.createElement('li');
-    row.className = 'leaderboard-row skeleton';
-    row.setAttribute('aria-hidden', 'true');
-    row.style.setProperty('--row', String(place - 1));
-    const rank = document.createElement('span');
-    rank.className = 'leaderboard-rank';
-    rank.textContent = String(place).padStart(2, '0');
-    const block = name => {
-      const part = document.createElement('span');
-      part.className = name;
-      return part;
-    };
-    const lines = block('skeleton-lines');
-    lines.append(block('skeleton-name'), block('skeleton-detail'));
-    row.append(rank, block('skeleton-avatar'), lines, block('skeleton-time'));
-    return row;
-  }
-
-  /** A board row with no rider in it: `text` stands where they would. */
-  function openRow(place, text) {
-    const row = document.createElement('li');
-    row.className = 'leaderboard-row open';
-    const rank = document.createElement('span');
-    rank.className = 'leaderboard-rank';
-    rank.textContent = String(place).padStart(2, '0');
-    const empty = document.createElement('span');
-    empty.className = 'leaderboard-open';
-    empty.textContent = text;
-    row.append(rank, empty);
-    return row;
-  }
-
-  /**
-   * A board row's start, which a run's time or a rider's score follows: its
-   * rank, the rider's avatar, and their name over `detail`, marked as the
-   * player's own when it is.
-   * @param {number} rank
-   * @param {{ name: string | null, look: any }} rider
-   * @param {boolean} mine
-   * @param {...(string | Node)} detail
-   */
-  function boardRow(rank, rider, mine, ...detail) {
-    const row = document.createElement('li');
-    row.className = 'leaderboard-row' + (rank === 1 ? ' podium-1' : '');
-    row.classList.toggle('mine', mine);
-    const rankLabel = document.createElement('span');
-    rankLabel.className = 'leaderboard-rank';
-    rankLabel.textContent = String(rank).padStart(2, '0');
-    const avatar = riderAvatar(rider.look);
-    // The rider's gender before their name, as in the rider list.
-    const gender = rider.look?.gender === 'female' ? 'female' : 'male';
-    const copy = document.createElement('span');
-    copy.className = 'leaderboard-copy';
-    const name = document.createElement('strong');
-    name.textContent = runnerName(rider.name);
-    const spoken = document.createElement('span');
-    spoken.className = 'sr-only';
-    spoken.textContent = ', ' + gender;
-    name.append(spoken);
-    const nameLine = document.createElement('span');
-    nameLine.className = 'save-slot-name';
-    nameLine.append(genderBadge(gender), name);
-    if (mine) {
-      // Outside the name, so a long name is cut short and the tag stays whole.
-      const you = document.createElement('span');
-      you.className = 'leaderboard-you';
-      you.textContent = '· YOU';
-      nameLine.append(you);
-    }
-    const detailLine = document.createElement('small');
-    detailLine.append(...detail);
-    copy.append(nameLine, detailLine);
-    row.append(rankLabel, avatar, copy);
-    return row;
-  }
-
-  /**
-   * @param {object | undefined} run
-   * @param {number} rank its rank, or its place on the board for an open row
-   * @param {(() => Promise<object | null>) | null} [replay]
-   * @param {number | null} [record] the world record's time, on a world board,
-   *   to show under each time the points it scores in the riders ranking
-   */
-  function leaderboardRow(run, rank, entry = null, replay = null, record = null) {
-    if (!run) return openRow(rank, rank > 1 ? '— — —' : 'NO RUNS YET · FINISH THE TRAIL TO CLAIM IT');
-    const date = run.date ? new Date(run.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase() : 'CAREER BEST';
-    // A world board's runs are all online, so only this device's runs say
-    // where they were ridden.
-    const where = run.name && run.slot === null ? '' : run.slot === null ? 'NO SAVE · ' : 'SLOT ' + (run.slot + 1) + ' · ';
-    const row = boardRow(rank, run, isMine(run), where + date);
-    const time = document.createElement('span');
-    time.className = 'leaderboard-time';
-    time.textContent = runTimeText(run.time);
-    const control = run.device === 'keys' ? ['keyboard', 'Keyboard']
-      : run.device === 'pad' ? ['gamepad', 'Controller']
-      : run.device === 'touch' ? ['phone', 'Touch controls'] : null;
-    if (control) {
-      const icon = document.createElement('span');
-      icon.className = 'leaderboard-device';
-      icon.dataset.icon = control[0];
-      icon.title = control[1];
-      icon.setAttribute('role', 'img');
-      icon.setAttribute('aria-label', control[1]);
-      time.prepend(icon);
-    }
-    markMedal(time, entry?.trail?.medals, run.time);
-    // Beside the medal drawn after the time, so the points go under both.
-    const score = document.createElement('span');
-    score.className = 'leaderboard-score';
-    score.append(time);
-    if (record) {
-      const points = document.createElement('small');
-      points.textContent = pointsText(trailPoints(record, run.time)) + ' POINTS';
-      score.append(points);
-    }
-    row.append(score);
-    if (replay) {
-      const watch = document.createElement('button');
-      watch.type = 'button';
-      watch.className = 'leaderboard-watch';
-      watch.setAttribute('aria-label', 'Watch the run by ' + runnerName(run.name));
-      watch.title = 'Watch replay';
-      const icon = document.createElement('span');
-      icon.dataset.icon = 'play';
-      icon.setAttribute('aria-hidden', 'true');
-      watch.append(icon);
-      watch.addEventListener('click', async () => {
-        watch.disabled = true;
-        watch.setAttribute('aria-busy', 'true');
-        icon.dataset.icon = 'wheel-spin';
-        const data = await replay();
-        watch.disabled = false;
-        watch.removeAttribute('aria-busy');
-        icon.dataset.icon = 'play';
-        // The player may have left the board, or moved to another, while it loaded.
-        if (!isBoardShown() || shownBoardKey() !== trailKey(entry)) return;
-        if (data) onWatchReplay({ entry, data, name: runnerName(run.name) });
-        else showBoardNote('Couldn’t load that run · Try again');
-      });
-      row.classList.add('watchable');
-      row.append(watch);
-    }
-    return row;
-  }
-
-  /** The break between the top of a board and the player's own row further down. */
-  function gapRow() {
-    const gap = document.createElement('li');
-    gap.className = 'leaderboard-gap';
-    gap.setAttribute('aria-hidden', 'true');
-    gap.textContent = '⋯';
-    return gap;
-  }
-
-  /** @param {boolean} [fresh] the player brought this board up, so fetch its latest runs */
-  function buildLeaderboard(fresh = false) {
-    const trails = leaderboardTrails();
-    leaderboardTrail = (leaderboardTrail + trails.length) % trails.length;
-    const entry = trails[leaderboardTrail];
-    const key = trailKey(entry);
-    if (fresh) refreshOnlineBoard(key, BOARD_VIEW_MAX_AGE);
-    const runs = readLeaderboard(key);
-    // Wait for the online board instead of showing local times that it then replaces.
-    const loading = isOnlineBoardLoading(key);
-    $('leaderboard-trail-number').textContent = trailMarker(leaderboardTrail);
-    $('leaderboard-trail-name').textContent = entry.name.toUpperCase();
-    const author = normalizeAuthor(entry.trail?.author);
-    const standing = loading ? null : onlineBoardStanding(key);
-    $('leaderboard-trail-meta').textContent = entry.source.toUpperCase() + ' TRAIL'
-      + (author ? ' · BY ' + author.toUpperCase() : '')
-      + (standing?.total ? ' · ' + standing.total + (standing.total === 1 ? ' RIDER' : ' RIDERS') : '')
-      + ' · ' + (leaderboardTrail + 1) + ' / ' + trails.length;
-    const watchable = canRide(entry);
-    // Only the world board's top is the record the ranking scores against.
-    const record = cachedOnlineBoard(key)?.[0]?.time ?? null;
-    const row = (run, place) => leaderboardRow(run, run?.rank ?? place, entry, run && watchable ? replayFor(run, key) : null, record);
-    const top = runs.slice(0, LEADERBOARD_SIZE);
-    const rows = Array.from({ length: LEADERBOARD_SIZE }, (_, index) => loading ? loadingRow(index + 1) : row(top[index], index + 1));
-    // A rider below the top sees their own row too, between the riders either side.
-    const near = standing?.near ?? [];
-    if (near.length) rows.push(gapRow(), ...near.map(run => row(run, run.rank)));
-    $('leaderboard-list').replaceChildren(...rows);
-    syncRide(entry);
-    // An unreachable world board falls back to this device's runs, and says so.
-    const failed = !loading && isOnlineTrail(key) && boardStatus(key) === 'failed';
-    showBoardNote(loading ? BOARD_LOADING_NOTE : failed ? BOARD_FAILED_NOTE : '', loading);
-  }
-
-  /**
-   * The board's trail shows its medal times, the rider's best among them,
-   * and the screen's RIDE rides it, or says what unlocks it while it is
-   * locked. Without a rider there is nothing to ride with, so no RIDE.
-   */
-  function syncRide(entry) {
-    const save = session.saveGame;
-    const { medals } = entry.trail;
-    const key = trailKey(entry);
-    // A custom trail has no save best: its board keeps every rider's runs on this device.
-    const best = !save ? null
-      : isRankedSource(entry.source) ? readBest(session.activeSaveSlot, key, trails.length)
-      : readLeaderboard(key).find(isMine)?.time ?? null;
-    const copy = $('leaderboard-trail-pick').querySelector('.trail-copy');
-    copy.querySelector('.trail-medals')?.remove();
-    if (medals) copy.append(medalLadder(medals, best));
-    $('leaderboard-ride-bar').hidden = !save || isTrailPickerOpen() || !showsTrailBoard();
-    if (!save) return;
-    const open = canRide(entry);
-    const button = $('leaderboard-ride');
-    button.disabled = !open;
-    button.dataset.iconBefore = open ? 'flag' : 'lock';
-    button.textContent = open ? 'RIDE' : entry.source === 'bonus' ? bonusUnlock(entry).hint : lockedOfficialHint(entry);
-  }
-
-  /** Finishing the trail before an official one unlocks it. */
-  function lockedOfficialHint(entry) {
-    const index = officialTrailEntries.indexOf(entry) - 1;
-    return 'FINISH ' + trailMarker(index) + ' ' + officialTrailEntries[index].name.toUpperCase() + ' TO UNLOCK';
-  }
-
-  // --- Riders ranking -------------------------------------------------------
-
-  /** A count of world records, as 3 RECORDS. */
-  const recordsText = records => records + (records === 1 ? ' RECORD' : ' RECORDS');
-
-  /**
-   * A rider's row: what the ranking is sorted by stands where a run's time
-   * would, and the rest under their name, with how many of the `trails` they
-   * have a time on.
-   */
-  function rankingRow(rider, trails) {
-    const byPoints = rankingSort === 'points';
-    const finished = rider.trails + '/' + trails + ' TRAILS';
-    const detail = [];
-    if (!byPoints) detail.push(pointsText(rider.points) + ' POINTS · ');
-    else if (rider.records) {
-      const crown = document.createElement('span');
-      crown.className = 'ranking-crown';
-      crown.dataset.icon = 'crown';
-      crown.setAttribute('aria-hidden', 'true');
-      detail.push(crown, recordsText(rider.records) + ' · ');
-    }
-    const row = boardRow(rider.rank, rider, isMine(rider), ...detail, finished);
-    const score = document.createElement('span');
-    score.className = 'leaderboard-time ranking-score';
-    const label = document.createElement('small');
-    label.textContent = byPoints ? 'POINTS' : rider.records === 1 ? 'RECORD' : 'RECORDS';
-    score.append(byPoints ? pointsText(rider.points) : String(rider.records), ' ', label);
-    row.append(score);
-    if (!byPoints) {
-      row.classList.add('ranking-records');
-      row.append(recordStrip(rider));
-    }
-    return row;
-  }
-
-  // How far above or below a records strip a finger may be lifted and still
-  // open the board it names; further away, it lets go without opening one.
-  const RECORD_LET_GO = 30;
-  /** The records strips on screen, each with how the keys and a gamepad step it (see stepRecordStrip). */
-  const recordStrips = new WeakMap();
-
-  /**
-   * A rider's records in the ranking by records: a mark for every shipped
-   * trail in the career's order, grouped by world, gold where they hold the
-   * record. Pointing at the strip names the nearest record and a click opens
-   * its board; a finger does the same by touching, sliding along and
-   * lifting, so the marks never have to be hit exactly. With the keys or a
-   * gamepad, left and right step through the records and confirm opens one.
-   */
-  function recordStrip(rider) {
-    const held = new Set(rider.recordTrails);
-    const strip = document.createElement('button');
-    strip.type = 'button';
-    strip.className = 'record-strip';
-    const label = runnerName(rider.name) + '’s records';
-    strip.setAttribute('aria-label', label);
-    /** @type {{ mark: HTMLElement, index: number, entry: any, group: string }[]} */
-    const records = [];
-    let group = null;
-    let groupBox = null;
-    leaderboardTrails().forEach((entry, index) => {
-      if (!isRankedSource(entry.source)) return;
-      // Official trails by their world, as the career shows them, then the bonus trails.
-      const name = entry.source === 'bonus' ? 'BONUS TRAIL' : (entry.trail.world ?? 'More trails').toUpperCase();
-      if (name !== group || !groupBox) {
-        group = name;
-        groupBox = document.createElement('span');
-        groupBox.className = 'record-strip-world';
-        strip.append(groupBox);
-      }
-      const mark = document.createElement('i');
-      if (held.has(trailKey(entry))) {
-        mark.className = 'held';
-        records.push({ mark, index, entry, group: name });
-      }
-      groupBox.append(mark);
-    });
-    // A rider without records keeps the strip, so every row lines up, but nothing to pick.
-    if (!records.length) {
-      strip.disabled = true;
-      strip.setAttribute('aria-hidden', 'true');
-      return strip;
-    }
-
-    const tip = document.createElement('span');
-    tip.className = 'record-tip';
-    const crown = document.createElement('span');
-    crown.dataset.icon = 'crown';
-    const tipName = document.createElement('b');
-    const tipGroup = document.createElement('small');
-    tip.append(crown, tipName, tipGroup);
-    /** @type {typeof records[number] | null} */
-    let active = null;
-
-    /** Names `record` over its mark, kept inside the row at either end of the strip; null puts the name away. */
-    function show(record) {
-      active?.mark.classList.remove('active');
-      active = record;
-      if (!record) {
-        tip.remove();
-        strip.setAttribute('aria-label', label);
-        return;
-      }
-      record.mark.classList.add('active');
-      const name = trailMarker(record.index) + ' ' + record.entry.name.toUpperCase();
-      tipName.textContent = name;
-      tipGroup.textContent = record.group;
-      strip.setAttribute('aria-label', label + ': ' + name);
-      strip.append(tip);
-      const box = strip.getBoundingClientRect();
-      const row = strip.closest('.leaderboard-row').getBoundingClientRect();
-      const mark = record.mark.getBoundingClientRect();
-      const width = tip.offsetWidth;
-      const left = Math.min(Math.max(mark.left + mark.width / 2 - width / 2, row.left + 4), row.right - 4 - width);
-      tip.style.left = left - box.left + 'px';
-    }
-    const nearest = x => records.reduce((best, record) => {
-      const mark = record.mark.getBoundingClientRect();
-      const box = best.mark.getBoundingClientRect();
-      return Math.abs(mark.left + mark.width / 2 - x) < Math.abs(box.left + box.width / 2 - x) ? record : best;
-    });
-
-    // A finger names the record under it while it is down and opens it when
-    // lifted; the mouse names it on hover and opens it with a click.
-    strip.addEventListener('pointerdown', event => {
-      if (event.pointerType === 'mouse') return;
-      strip.setPointerCapture(event.pointerId);
-      show(nearest(event.clientX));
-    });
-    strip.addEventListener('pointermove', event => {
-      if (event.pointerType === 'mouse' || strip.hasPointerCapture(event.pointerId)) show(nearest(event.clientX));
-    });
-    strip.addEventListener('pointerup', event => {
-      if (event.pointerType === 'mouse' || !active) return;
-      const box = strip.getBoundingClientRect();
-      const record = active;
-      show(null);
-      if (event.clientY > box.top - RECORD_LET_GO && event.clientY < box.bottom + RECORD_LET_GO) openRecordBoard(record.index);
-    });
-    // Scrolling the list takes the finger over, and lets go of the record.
-    strip.addEventListener('pointercancel', () => show(null));
-    strip.addEventListener('pointerleave', event => {
-      if (event.pointerType === 'mouse') show(null);
-    });
-    strip.addEventListener('blur', () => show(null));
-    // A finger opens the board as it lifts, so only the mouse's click opens
-    // one here, and Enter or a gamepad's confirm (a click without a pointer):
-    // the first record when none is named yet, as it would be on first
-    // stepping into the strip.
-    strip.addEventListener('click', event => {
-      if (event.detail === 0 && !active) show(records[0]);
-      else if (active) openRecordBoard(active.index);
-    });
-    recordStrips.set(strip, direction => {
-      const at = active ? records.indexOf(active) + direction : direction > 0 ? 0 : records.length - 1;
-      if (at < 0 || at >= records.length) return false;
-      show(records[at]);
-      return true;
-    });
-    return strip;
-  }
-
-  /**
-   * Steps the selected records strip to the record before or after the one it
-   * names, for the keys and a gamepad; false when no records strip is selected
-   * or it is already at its first or last record, so the selection moves on.
-   */
-  function stepRecordStrip(direction) {
-    const step = recordStrips.get(selectedControl());
-    if (!step?.(direction)) return false;
-    sounds.menuMove();
-    return true;
-  }
-
-  /** Opens the board of the trail at `index` in leaderboardTrails(), from a rider's records. */
-  function openRecordBoard(index) {
-    leaderboardTrail = index;
-    showLeaderboardTab('trails');
-    selectControl($('leaderboard-tab-trails'));
-  }
-
-  /**
-   * Sizes the records strips' marks to whole pixels, as wide as fit the
-   * strip with the gaps the stylesheet puts between them, so the marks stay
-   * crisp however many trails there are. Every strip is as wide as the next.
-   */
-  function sizeRecordMarks() {
-    const strip = $('ranking-list').querySelector('.record-strip');
-    if (!strip?.clientWidth) return;
-    const groups = strip.querySelectorAll('.record-strip-world');
-    const marks = strip.querySelectorAll('i').length;
-    const groupGap = parseFloat(getComputedStyle(strip).columnGap) || 0;
-    const markGap = parseFloat(getComputedStyle(groups[0]).columnGap) || 0;
-    const room = strip.clientWidth - (groups.length - 1) * groupGap - (marks - groups.length) * markGap;
-    $('ranking-list').style.setProperty('--record-mark', Math.max(1, Math.floor(room / marks)) + 'px');
-  }
-  new ResizeObserver(sizeRecordMarks).observe($('ranking-list'));
-
-  /** @param {boolean} [fresh] the player brought the ranking up, so fetch it again */
-  function buildRanking(fresh = false) {
-    if (fresh) refreshRanking(rankingSort, BOARD_VIEW_MAX_AGE);
-    document.querySelectorAll('[data-ranking-sort]').forEach(button => {
-      button.setAttribute('aria-pressed', String(button.dataset.rankingSort === rankingSort));
-    });
-    const status = rankingStatus(rankingSort);
-    const ranking = cachedRanking(rankingSort);
-    // Short enough to share a line with the sort switch on the narrowest phones.
-    $('ranking-total').textContent = ranking?.total
-      ? ranking.total + (ranking.total === 1 ? ' RIDER · ' : ' RIDERS · ') + ranking.trails + ' TRAILS'
-      : 'OFFICIAL + BONUS TRAILS';
-    /** @type {HTMLElement[]} */
-    let rows;
-    if (status === 'loading') rows = Array.from({ length: LEADERBOARD_SIZE }, (_, index) => loadingRow(index + 1));
-    else if (!ranking) rows = [];
-    else if (!ranking.riders.length) rows = [openRow(1, 'NO RIDERS YET · FINISH A TRAIL ONLINE TO CLAIM IT')];
-    else {
-      rows = ranking.riders.map(rider => rankingRow(rider, ranking.trails));
-      if (ranking.near.length) rows.push(gapRow(), ...ranking.near.map(rider => rankingRow(rider, ranking.trails)));
-    }
-    $('ranking-list').replaceChildren(...rows);
-    sizeRecordMarks();
-    const note = $('ranking-note');
-    note.textContent = status === 'failed' ? 'Couldn’t reach the world ranking · Try again later' : '';
-    note.hidden = !note.textContent;
-  }
-
-  /** Shows the trails' boards or the riders ranking, fetching what the tab shows. */
-  function showLeaderboardTab(tab) {
-    const trails = tab === 'trails';
-    if (!trails) closeTrailPicker();
-    $('leaderboard-tab-trails').setAttribute('aria-selected', String(trails));
-    $('leaderboard-tab-riders').setAttribute('aria-selected', String(!trails));
-    $('leaderboard-trails').hidden = !trails;
-    $('leaderboard-riders').hidden = trails;
-    if (trails) buildLeaderboard(true);
-    else {
-      $('leaderboard-ride-bar').hidden = true;
-      buildRanking(true);
-    }
-  }
-
-  /** Rides the board's trail, from wherever it sits in the career, the bonus trails or the custom ones. */
-  function rideBoardTrail() {
-    const bonusStart = officialTrailEntries.length;
-    const customStart = bonusStart + bonusTrailEntries.length;
-    if (leaderboardTrail < bonusStart) startTrail(leaderboardTrail);
-    else if (leaderboardTrail < customStart) startBonus(leaderboardTrail - bonusStart);
-    else startCustom(leaderboardTrail - customStart);
-  }
-
-  function stepLeaderboard(direction) {
-    closeTrailPicker();
-    leaderboardTrail += direction;
-    buildLeaderboard(true);
-  }
-
-  const isTrailPickerOpen = () => !$('leaderboard-picker').hidden;
-
-  function setTrailPicker(open) {
-    $('leaderboard-picker').hidden = !open;
-    $('leaderboard-list').hidden = open;
-    $('leaderboard-ride-bar').hidden = open || !session.saveGame || !showsTrailBoard();
-    $('leaderboard-help').hidden = open;
-    $('leaderboard-note').hidden = open || !$('leaderboard-note').textContent;
-    $('leaderboard-trail-pick').setAttribute('aria-expanded', String(open));
-  }
-
-  function closeTrailPicker(focusTrail = false) {
-    if (!isTrailPickerOpen()) return false;
-    setTrailPicker(false);
-    if (focusTrail) selectControl($('leaderboard-trail-pick'));
-    return true;
-  }
-
-  function pickerSection(source) {
-    return {
-      official: ['OFFICIAL TRAILS', 'Career trails'],
-      bonus: ['BONUS TRAILS', 'Extra shipped trails'],
-      custom: ['CUSTOM TRAILS', 'Runs on this device']
-    }[source] || [source.toUpperCase() + ' TRAILS', ''];
-  }
-
-  /**
-   * The active rider's own time under a trail in the picker: with their world
-   * rank and the points the time scores in the riders ranking once the server
-   * has sent them, their place on this device's board for a custom trail, or
-   * else just their best.
-   */
-  function fillPickStanding(button) {
-    const entry = leaderboardTrails()[Number(button.dataset.index)];
-    const key = trailKey(entry);
-    const save = session.saveGame;
-    const world = myStanding(key);
-    const local = entry.source === 'custom' && save ? readLeaderboard(key).find(run => run.saveId === save.createdAt) : null;
-    const best = world?.time ?? local?.time ?? (save && entry.source !== 'custom' ? readBest(session.activeSaveSlot, key, trails.length) : null);
-    const place = world ? ' · #' + world.rank + ' / ' + world.total : local ? ' · #' + local.rank : '';
-    const yours = button.querySelector('.leaderboard-pick-copy small');
-    yours.textContent = best == null ? '' : 'YOU ' + runTimeText(best) + place;
-    if (world) {
-      const points = document.createElement('span');
-      points.className = 'leaderboard-pick-points';
-      points.textContent = ' · ' + pointsText(trailPoints(world.recordTime, world.time)) + ' POINTS';
-      yours.append(points);
-    }
-    yours.hidden = best == null;
-  }
-
-  /** Lists every trail with a board, so one can be picked without stepping through the rest. */
-  function openTrailPicker() {
-    refreshMyStandings();
-    const items = [];
-    let section = null;
-    let current = null;
-    leaderboardTrails().forEach((entry, index) => {
-      if (entry.source !== section) {
-        section = entry.source;
-        items.push(menuSection(...pickerSection(section)));
-      }
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = `leaderboard-pick ${entry.source}-pick`;
-      const number = document.createElement('span');
-      number.className = 'trail-number';
-      number.textContent = trailMarker(index);
-      const copy = document.createElement('span');
-      copy.className = 'leaderboard-pick-copy';
-      const name = document.createElement('strong');
-      name.textContent = entry.name.toUpperCase();
-      const yours = document.createElement('small');
-      copy.append(name, yours);
-      const best = document.createElement('span');
-      best.className = 'trail-best';
-      const top = topTime(trailKey(entry));
-      best.textContent = top == null ? '—' : runTimeText(top);
-      if (top != null) markMedal(best, entry.trail?.medals, top);
-      button.dataset.index = String(index);
-      button.append(number, copy, best);
-      fillPickStanding(button);
-      if (index === leaderboardTrail) {
-        button.setAttribute('aria-current', 'true');
-        current = button;
-      }
-      button.addEventListener('click', () => {
-        leaderboardTrail = index;
-        buildLeaderboard(true);
-        closeTrailPicker(true);
-      });
-      items.push(button);
-    });
-    $('leaderboard-picker').replaceChildren(...items);
-    setTrailPicker(true);
-    requestAnimationFrame(() => selectControl(current));
-  }
-
-  function currentLeaderboardTrail() {
-    return session.gameLoopStarted ? activeTrailIndex() : session.unlockedTrail;
   }
 
   function showSaveCreator(slotIndex) {
@@ -2641,8 +1956,20 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   /** What scrolls the open screen: its body beside the column, the whole menu otherwise. */
   const scroller = () => (columnLayout() && viewElement(currentView).querySelector('.menu-view-body')) || $('menu-scroll');
 
-  /** Whether left and right step the leaderboard's trail: on its screen, unless the selection is in the column. */
-  const stepsLeaderboard = () => !$('menu-leaderboard-view').hidden && showsTrailBoard() && !isTrailPickerOpen() && !openDialog() && !inColumn(selectedControl());
+  /**
+   * Left and right on the Leaderboard: steps the selected records strip, or
+   * else the board's trail, unless the selection is in the column. False when
+   * there is neither to step, so the selection moves instead.
+   */
+  function stepLeaderboard(direction) {
+    const selected = selectedControl();
+    if (!leaderboard.stepRecords(selected, direction)) {
+      if (!leaderboard.canStep() || openDialog() || inColumn(selected)) return false;
+      leaderboard.step(direction);
+    }
+    sounds.menuMove();
+    return true;
+  }
 
   /**
    * Focuses the selected control again: picked while the page was still
@@ -2671,15 +1998,12 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       scroller().scrollBy({ top: action === 'nav-up' ? -160 : 160, behavior: reducedMotion ? 'auto' : 'smooth' });
       return;
     }
-    const stepsTrail = stepsLeaderboard();
     if (action === 'nav-up' || action === 'nav-left') {
-      if (action === 'nav-left' && stepRecordStrip(-1)) return;
-      if (action === 'nav-left' && stepsTrail) { stepLeaderboard(-1); sounds.menuMove(); return; }
+      if (action === 'nav-left' && stepLeaderboard(-1)) return;
       if (action === 'nav-left' && crossOver(true)) return;
       moveSelection(-1);
     } else if (action === 'nav-down' || action === 'nav-right') {
-      if (action === 'nav-right' && stepRecordStrip(1)) return;
-      if (action === 'nav-right' && stepsTrail) { stepLeaderboard(1); sounds.menuMove(); return; }
+      if (action === 'nav-right' && stepLeaderboard(1)) return;
       if (action === 'nav-right' && crossOver(false)) return;
       moveSelection(1);
     } else if (action === 'confirm') {
@@ -2742,14 +2066,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       return;
     }
     const trailStep = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[event.code];
-    if (trailStep && stepRecordStrip(trailStep)) {
+    if (trailStep && stepLeaderboard(trailStep)) {
       event.preventDefault();
-      return;
-    }
-    if (trailStep && stepsLeaderboard()) {
-      event.preventDefault();
-      stepLeaderboard(trailStep);
-      sounds.menuMove();
       return;
     }
     if (trailStep && crossOver(trailStep < 0)) {
@@ -2845,24 +2163,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       setImportStatus(`Could not import ${file.name}: ${error.message}`, true);
     }
   });
-  // The screen opens on the tab it was last left on.
   $('menu-leaderboard').addEventListener('click', () => {
-    leaderboardTrail = currentLeaderboardTrail();
-    showLeaderboardTab(showsTrailBoard() ? 'trails' : 'riders');
+    leaderboard.open();
     showView('leaderboard');
-  });
-  $('leaderboard-tab-trails').addEventListener('click', () => showLeaderboardTab('trails'));
-  $('leaderboard-tab-riders').addEventListener('click', () => showLeaderboardTab('riders'));
-  document.querySelectorAll('[data-ranking-sort]').forEach(button => button.addEventListener('click', () => {
-    rankingSort = /** @type {import('../online-leaderboard.js').RankingSort} */ (button.dataset.rankingSort);
-    buildRanking(true);
-  }));
-  $('leaderboard-prev').addEventListener('click', () => stepLeaderboard(-1));
-  $('leaderboard-next').addEventListener('click', () => stepLeaderboard(1));
-  $('leaderboard-ride').addEventListener('click', rideBoardTrail);
-  $('leaderboard-trail-pick').addEventListener('click', () => {
-    if (isTrailPickerOpen()) closeTrailPicker(true);
-    else openTrailPicker();
   });
   document.querySelectorAll('[data-menu-back]').forEach(button => button.addEventListener('click', goBack));
   function showStyleStep() {
@@ -2936,7 +2239,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   const back = () => {
     if (bell.close()) return true;
     if (openDialog()) { goBack(); return true; }
-    if (closeTrailPicker(true)) return true;
+    if (leaderboard.closePicker(true)) return true;
     if (!onHome()) { goBack(); return true; }
     return false;
   };
