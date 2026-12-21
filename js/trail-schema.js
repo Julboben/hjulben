@@ -254,8 +254,11 @@ export const DESCRIPTION_MAX_LENGTH = 2000;
 /** A trail's notes for the career's overview, and how long each may be. */
 export const OVERVIEW_KEYS = ["lesson", "alsoNew", "world"];
 export const OVERVIEW_MAX_LENGTH = 400;
-// Past these the editor and the game slow down, so the author is warned.
-export const PROP_WARNING_COUNT = 300;
+// Past these the editor and the game slow down, so the author is warned. Only
+// the props in view are drawn, so what counts is how many of them stand within
+// one screen, about as wide as the game shows on a laptop.
+export const PROP_WARNING_COUNT = 200;
+export const PROP_WARNING_WIDTH = 1000;
 export const APPLE_WARNING_COUNT = 200;
 export const SPIKE_WARNING_COUNT = 200;
 
@@ -557,6 +560,17 @@ export function straightLinePoints(block) {
   return found;
 }
 
+/** The most props within PROP_WARNING_WIDTH of each other, and the first and last x of them. */
+function densestProps(props) {
+  const xs = props.map((prop) => prop?.x).filter(Number.isFinite).sort((a, b) => a - b);
+  let densest = { count: 0, from: 0, to: 0 };
+  for (let first = 0, last = 0; last < xs.length; last++) {
+    while (xs[last] - xs[first] > PROP_WARNING_WIDTH) first++;
+    if (last - first + 1 > densest.count) densest = { count: last - first + 1, from: xs[first], to: xs[last] };
+  }
+  return densest;
+}
+
 export function validateTrail(trail) {
   const messages = [];
   // A target names the item a message is about, as the editor's selection
@@ -667,9 +681,10 @@ export function validateTrail(trail) {
         target,
       );
   }
-  if ((trail.props || []).length > PROP_WARNING_COUNT)
+  const crowd = densestProps(trail.props || []);
+  if (crowd.count > PROP_WARNING_COUNT)
     warning(
-      `The trail has ${trail.props.length} props; more than ${PROP_WARNING_COUNT} may be slow to draw on older devices.`,
+      `${crowd.count} props stand within one screen, from x ${Math.round(crowd.from)} to ${Math.round(crowd.to)}; more than ${PROP_WARNING_COUNT} may be slow to draw on older devices.`,
     );
   if ((trail.apples || []).length > APPLE_WARNING_COUNT)
     warning(
