@@ -1,32 +1,34 @@
 // Main menu: savegames, trail select, leaderboard, achievements, settings and how-to-play.
 import { clamp } from '../config.js';
-import { trails, officialTrailEntries, bonusTrailEntries, customTrailEntries, saveBrowserTrail, browserTrailSaved } from '../trails.js';
-import { copyPreview, drawScene, drawTrailPreview, posedRide, findClimb, findJump, finishScene } from '../scene-preview.js';
+import { trails, officialTrailEntries, bonusTrailEntries, customTrailEntries } from '../trails.js';
+import { drawScene, posedRide, findClimb, findJump, finishScene } from '../scene-preview.js';
 import {
-  loadSaveSlots, loadActiveSlot, saveActiveSlot, createSave, deleteSave, readBest, loadPreferences, savePreferences, cleanRiderName,
-  restoreOnlineSave, linkSave, readGhost, saveLook, saveGhostMode, adoptGhostSetting, loadSeenVersion, saveSeenVersion, loadSeenHowTo, saveSeenHowTo, applyCloudSave, clearSaveToken, hasNisse
+  loadSaveSlots, loadActiveSlot, saveActiveSlot, loadPreferences, savePreferences,
+  saveLook, saveGhostMode, adoptGhostSetting, loadSeenVersion, saveSeenVersion, loadSeenHowTo, saveSeenHowTo, applyCloudSave, clearSaveToken
 } from '../storage.js';
-import { DEFAULT_LOOK, itemsForSlot, keepIdentity, lookKey, lookParts, newlyUnlockedItems, ownedLook, randomLook, sameLook, starterLook } from '../cosmetics.js';
-import { createCustomizer, createIdentityPicker, drawLook, genderBadge } from './customizer.js';
-import { refreshMyStandings, WORLD_RECORDS_EVENT, queuePendingRun, flushPendingRuns, dropPendingRuns } from '../online-leaderboard.js';
-import { registerRider, loginRider, deleteRider, accountErrorText, passkeysSupported, queueSaveSync, fetchCloudSave } from '../account.js';
+import { lookParts, newlyUnlockedItems, ownedLook, sameLook } from '../cosmetics.js';
+import { createCustomizer, genderBadge } from './customizer.js';
+import { refreshMyStandings, WORLD_RECORDS_EVENT } from '../online-leaderboard.js';
+import { queueSaveSync, fetchCloudSave } from '../account.js';
 import { markRead, notificationsFor, notify } from '../notifications.js';
-import { isSandbox } from '../local-store.js';
 import { loadTheme, onThemeChange, setTheme } from '../theme.js';
-import { NAME_HINT, disallowedNameChars } from '../rider-name.js';
-import { RIDE_VERSION } from '../ride.js';
-import { MEDALS, normalizeAuthor, normalizeTrail, validateTrail } from '../trail-schema.js';
-import { markMedal, medalCoin, medalLadder } from './medals.js';
-import { playAgain, sparkleBurst, springLock } from './flourish.js';
+import { MEDALS } from '../trail-schema.js';
+import { medalCoin } from './medals.js';
+import { playAgain, sparkleBurst } from './flourish.js';
 import { rollLogoIn } from './logo-roll.js';
 import { ACTION_LABELS, keyLabel } from '../input.js';
 import { showGamepadDiagram } from './gamepad-diagram.js';
 import { createCredits } from './credits.js';
 import { createKeyBindings } from './key-bindings.js';
-import { createLeaderboard, topTime } from './leaderboard.js';
+import { createLeaderboard } from './leaderboard.js';
 import { createMenuScene } from './menu-scene.js';
 import { menuSection } from './menu-section.js';
+import { createMenuPreviews, previewKey, sceneKey, sceneOptions } from './menu-previews.js';
 import { createNotificationBell } from './notification-bell.js';
+import { createRiderCreator } from './rider-creator.js';
+import { createRidersScreen } from './riders-screen.js';
+import { setStatus } from './status-line.js';
+import { createTrailsScreen } from './trails-screen.js';
 import { keyChoices, keyTextNodes } from './key-text.js';
 import { canRumble } from '../haptics.js';
 import { VERSION } from '../version.js';
@@ -35,8 +37,8 @@ import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, statProgressText } from '../achieveme
 import { titleHoliday } from '../holidays.js';
 import {
   $, session, reducedMotion, reducedMotionQuery, DEFAULT_PREFERENCES, sanitizePreferences,
-  trailKey, nisseKey, trailMarker, activeTrailIndex, runTimeText, bonusUnlock, lookOwner, riderLook, wornLook, lookItemHint, progressOf, unlockedOf,
-  lookItemProgress, unseenGear, markGearSeen, unseenTrails, markTrailsSeen, medalsLastSeen, garageRoom, ghostMode
+  trailKey, trailMarker, activeTrailIndex, lookOwner, riderLook, wornLook, lookItemHint, progressOf, unlockedOf,
+  lookItemProgress, unseenGear, markGearSeen, medalsLastSeen, garageRoom, ghostMode
 } from '../state.js';
 
 // The world the Continue card shows around the rider, in world units, and
@@ -123,22 +125,12 @@ export function loadStoredState() {
  * }} hooks
  */
 export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartCustom, onClose, onBack, leftRide, riderOnScreen, onPreferences, onWatchReplay, onRiderChange, onPetCoda }) {
-  let pendingSaveSlot = 0;
   $('app-version').textContent = 'v' + VERSION;
   const holiday = titleHoliday();
   $('menu-title-hat').hidden = $('menu-title-lights').hidden = holiday !== 'christmas';
   $('menu-title-fireworks').hidden = holiday !== 'new-year';
   $('menu-title-egg').hidden = holiday !== 'easter';
   $('menu-title-flag').hidden = holiday !== 'constitution-day';
-  let creatorFromRiders = false;
-  // Sandbox riders are throwaway, so they never get an online account.
-  const onlineAvailable = passkeysSupported() && !isSandbox();
-  let saveMode = onlineAvailable ? 'online' : 'offline';
-  // The ghost a new online rider races, picked under Online.
-  let newSaveGhost = DEFAULT_PREFERENCES.ghost;
-  /** True while a passkey prompt or account request is in flight. */
-  let accountBusy = false;
-
   const isOpen = () => !$('menu-screen').hidden;
 
   // The screens, by name: the element of each, and the home button that
@@ -177,7 +169,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   /** The home button that opens `view`, or led to it: Credits from Settings, a new rider from Riders. */
   function viewButton(view) {
     if (view === 'credits') return creditsFrom === 'settings' ? $('menu-settings') : null;
-    if (view === 'save') return creatorFromRiders ? $('menu-riders') : null;
+    if (view === 'save') return creatorFrom === 'riders' ? $('menu-riders') : null;
     return VIEWS[view].button ? $(VIEWS[view].button) : null;
   }
 
@@ -195,23 +187,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     else regearGarage(before);
   });
 
-  // Typing a name must not reach the game's key handlers (W/A/S/D, R, Esc).
-  // Escape is left alone so it still closes the menu.
-  const nameInput = $('new-save-name');
-  for (const type of ['keydown', 'keyup', 'keypress']) {
-    nameInput.addEventListener(type, event => { if (event.key !== 'Escape') event.stopPropagation(); });
-  }
-  nameInput.addEventListener('keydown', event => {
-    if (event.key === 'Enter') { event.preventDefault(); $('new-save-next').click(); }
-  });
-  // Says which characters won't be kept, instead of dropping them silently.
-  function showNameFeedback() {
-    const bad = disallowedNameChars(nameInput.value);
-    nameInput.ariaInvalid = String(bad.length > 0);
-    setStatus('save-status', bad.length ? `Can’t use ${bad.join(' ')} in names. ${NAME_HINT}.` : '', bad.length > 0);
-  }
-  nameInput.addEventListener('input', showNameFeedback);
-
   /**
    * Whether there is a ride behind the menu to go back to: one opened since
    * the page loaded that still belongs to the active save. Before the rider
@@ -226,34 +201,16 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   /** A ride to resume: one the rider has set off on, as nothing is lost before then. */
   const canResume = () => rideBehind() && Boolean(session.ride?.started);
 
+  /** Rides the trail at `index` in leaderboardTrails(), after How to play before the very first ride. */
   function startTrail(index) {
     beforeFirstRide(() => {
       session.rideSaveId = session.saveGame?.createdAt ?? null;
-      onStartTrail(index);
+      const bonusStart = officialTrailEntries.length;
+      const customStart = bonusStart + bonusTrailEntries.length;
+      if (index < bonusStart) onStartTrail(index);
+      else if (index < customStart) onStartBonus(index - bonusStart);
+      else onStartCustom(index - customStart);
     });
-  }
-
-  function startBonus(index) {
-    beforeFirstRide(() => {
-      session.rideSaveId = session.saveGame?.createdAt ?? null;
-      onStartBonus(index);
-    });
-  }
-
-  function startCustom(index) {
-    beforeFirstRide(() => {
-      session.rideSaveId = session.saveGame?.createdAt ?? null;
-      onStartCustom(index);
-    });
-  }
-
-  /** Rides the trail at `index` in leaderboardTrails(), among the career's, the bonus trails or the custom ones. */
-  function rideTrailAt(index) {
-    const bonusStart = officialTrailEntries.length;
-    const customStart = bonusStart + bonusTrailEntries.length;
-    if (index < bonusStart) startTrail(index);
-    else if (index < customStart) startBonus(index - bonusStart);
-    else startCustom(index - customStart);
   }
 
   /** Writes How to play's lines for what the player is using now; the game calls it when that changes. */
@@ -279,93 +236,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('how-ride-bar').hidden = false;
   }
 
-  // Menu art is drawn by the game's renderer from the trails themselves, a
-  // frame at a time, and kept until the rider or scenery changes; only the
-  // official and bonus trails' thumbnails come drawn ahead (see trailPreview).
-  // Room for the custom trails' cards plus a slot's worth of look swatches and avatars.
-  const PREVIEW_CACHE_SIZE = 96;
-  const previewCache = new Map();
-  let previewQueue = [], previewFrame = 0;
-
-  /** A cache key for a scene that shows the active rider. */
-  function previewKey(...parts) {
-    return sceneKey(...parts, lookKey(wornLook(session.look)));
-  }
-
-  /** A cache key for a scene, with the settings that change how it looks. */
-  function sceneKey(...parts) {
-    const { scenery, headlight } = session.preferences;
-    return [...parts, scenery, headlight].join('|');
-  }
-
-  function sceneOptions() {
-    return {
-      look: wornLook(session.look),
-      full: session.preferences.scenery === 'full',
-      headlights: session.preferences.headlight !== 'off'
-    };
-  }
-
-  function renderPreview(key, render) {
-    let image = previewCache.get(key);
-    if (!image) {
-      image = document.createElement('canvas');
-      render(image);
-      previewCache.set(key, image);
-      if (previewCache.size > PREVIEW_CACHE_SIZE) previewCache.delete(previewCache.keys().next().value);
-    }
-    return image;
-  }
-
-  /** Paints a cached preview now, or queues it so menus open without a stall. */
-  function paintPreview(target, key, render, { now = false } = {}) {
-    previewQueue = previewQueue.filter(job => job.target !== target);
-    if (now || previewCache.has(key)) { copyPreview(renderPreview(key, render), target); return; }
-    previewQueue.push({ target, key, render });
-    previewFrame ||= requestAnimationFrame(drainPreviews);
-  }
-
-  // A preview paints a frame, and only one shown on the open screen or about
-  // to be scrolled into view. The first of a trail costs a good part of a
-  // second, so previews nobody sees never hold up the frames of the moving
-  // backdrop: they wait until their screen opens or scrolls near (see
-  // paintShownPreviews and the scroll listener).
-  const onScreen = job => {
-    const box = job.target.getBoundingClientRect();
-    return box.width > 0 && box.bottom > -innerHeight && box.top < 2 * innerHeight;
-  };
-  function discardDetachedPreviews() {
-    previewQueue = previewQueue.filter(job => job.target.isConnected);
-  }
-  function drainPreviews() {
-    previewFrame = 0;
-    if (!isOpen()) { previewQueue = []; return; }
-    discardDetachedPreviews();
-    // A preview queued as the screen opens mustn't stall its slide. If the
-    // slide is cancelled, check the screen that's open then instead.
-    const slide = viewElement(currentView).getAnimations().find(animation =>
-      animation instanceof CSSAnimation && animation.animationName === 'menu-view-in');
-    if (slide) { slide.finished.then(paintShownPreviews, paintShownPreviews); return; }
-    const job = previewQueue.find(onScreen);
-    if (!job) return;
-    previewQueue.splice(previewQueue.indexOf(job), 1);
-    copyPreview(renderPreview(job.key, job.render), job.target);
-    if (previewQueue.some(onScreen)) previewFrame = requestAnimationFrame(drainPreviews);
-  }
-  const paintShownPreviews = () => {
-    if (previewQueue.length) previewFrame ||= requestAnimationFrame(drainPreviews);
-  };
-
-  /** A rider's head, as a round avatar for the rider list and leaderboard. */
-  function riderAvatar(look) {
-    const avatar = document.createElement('span');
-    avatar.className = 'save-avatar';
-    const portrait = document.createElement('canvas');
-    portrait.setAttribute('aria-hidden', 'true');
-    paintPreview(portrait, sceneKey('avatar', lookKey(look)), image => drawLook(image, look, 'head'));
-    avatar.append(portrait);
-    return avatar;
-  }
+  const previews = createMenuPreviews({ isOpen, openView: () => viewElement(currentView) });
 
   function drawActiveSaveIllustration() {
     const canvasElement = $('active-save-bike');
@@ -375,7 +246,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       return;
     }
     const entry = officialTrailEntries[session.unlockedTrail];
-    paintPreview(canvasElement, previewKey('continue', trailKey(entry)), image => drawScene(image, {
+    previews.paint(canvasElement, previewKey('continue', trailKey(entry)), image => drawScene(image, {
       ...sceneOptions(), ...CARD_VIEW, trail: entry.trail
     }), { now: true });
   }
@@ -402,36 +273,33 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     context.drawImage(source, x, y, width, height, 0, 0, target.width, target.height);
   }
 
-  // Creating a rider takes two steps: who they are (name, gender, skin), then
-  // their style. The Garage changes the active rider's style later.
-  const customizerHooks = { paint: paintPreview, previewKey: sceneKey, hint: lookItemHint };
-  // A new rider starts in their gender's starter gear with a random hair
-  // cut, colour and beard, leaning to the gender picked. Until the style is
-  // changed by hand, picking another gender rolls new hair; a new skin tone
-  // keeps it.
-  let creatorStart = DEFAULT_LOOK;
-  let creatorTouched = false;
-  const rollCreatorLook = (identity, options) => {
-    const { hair, hairColor, beard } = randomLook(identity);
-    creatorStart = { ...starterLook(identity.gender, identity.skin), hair, hairColor, beard };
-    creator.setLook(creatorStart, options);
-  };
-  const identityPicker = createIdentityPicker($('new-save-identity'), {
-    ...customizerHooks,
-    onChange: identity => {
-      if (!creatorTouched && identity.gender !== creatorStart.gender) rollCreatorLook(identity);
-      else {
-        const look = keepIdentity(creator.look(), identity);
-        if (!creatorTouched) creatorStart = look;
-        creator.setLook(look);
-      }
-    }
+  const customizerHooks = { paint: previews.paint, previewKey: sceneKey, hint: lookItemHint };
+  const riders = createRidersScreen({
+    isShown: () => isOpen() && currentView === 'riders',
+    select: selectControl,
+    riderAvatar: previews.riderAvatar,
+    askConfirm,
+    goHome: () => showView('home'),
+    onNewRider: index => showCreator(index, 'riders'),
+    onRiderChange: () => { updateDashboard(); onRiderChange(); bell.refresh(); },
+    onSlotFreed: updateDashboard,
   });
-  const creator = createCustomizer($('new-save-look'), {
-    ...customizerHooks,
-    onChange: look => { creatorTouched = !sameLook(look, creatorStart); }
+  /** Where the new rider's screen was opened from, so Back returns there: Riders, or home on a first visit. */
+  let creatorFrom = 'home';
+  const creator = createRiderCreator({
+    customizerHooks, riders,
+    select: selectControl,
+    showRiders: () => showView('riders'),
+    onCreated: () => startTrail(0),
   });
-  creator.actions.append($('create-save'));
+
+  /** Opens the new rider's screen for the slot at `index`. */
+  function showCreator(index, from = 'home') {
+    creatorFrom = from;
+    creator.start(index);
+    showView('save');
+  }
+
   // The Garage offers what the active rider has unlocked, checked when it opens,
   // with what they have won since they last looked tagged NEW for the visit.
   let garageOwns = lookOwner(null);
@@ -477,33 +345,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
   placeHeadButtons();
   window.addEventListener('resize', placeHeadButtons);
-
-  function showSaveStep(step) {
-    $('new-save-identity-step').hidden = step !== 1;
-    $('new-save-style-step').hidden = step !== 2;
-    creator.actions.hidden = step !== 2;
-    $('new-save-next-bar').hidden = step !== 1;
-    for (const shown of [1, 2]) {
-      const tab = $('new-save-step-' + shown);
-      if (step === shown) tab.setAttribute('aria-current', 'step');
-      else tab.removeAttribute('aria-current');
-    }
-    $('new-save-title').textContent = step === 1 ? 'Who are you?' : 'Pick your style';
-    if (step === 2) creator.refresh();
-  }
-
-  /** Checks the rider name before moving on; false (and a marked field) if it won't do. */
-  function checkNewSaveName() {
-    const name = cleanRiderName(nameInput.value);
-    // Characters that won't do are named as they are typed (see the name's input listener).
-    const bad = disallowedNameChars(nameInput.value).length > 0;
-    if (name && !bad) return name;
-    if (!bad) setStatus('save-status', 'Name your rider first.', true);
-    showSaveStep(1);
-    nameInput.ariaInvalid = 'true';
-    nameInput.focus();
-    return null;
-  }
 
   function syncGarage() {
     $('save-look').disabled = !session.saveGame || sameLook(garage.look(), session.look);
@@ -659,181 +500,11 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     showView('home');
   }
 
-  function selectSaveSlot(index) {
-    session.activeSaveSlot = clamp(index, 0, session.saveSlots.length - 1);
-    saveActiveSlot(session.activeSaveSlot);
-    session.saveGame = session.saveSlots[session.activeSaveSlot];
-    session.unlockedTrail = unlockedOf(session.saveGame);
-    session.look = riderLook();
-    updateDashboard();
-    onRiderChange();
-    bell.refresh();
-    refreshMyStandings();
-  }
-
-  /** The pixel cross on a rider's delete button. */
-  function closeIcon() {
-    const icon = document.createElement('span');
-    icon.dataset.icon = 'close';
-    icon.setAttribute('aria-hidden', 'true');
-    return icon;
-  }
-
-  /** Frees a slot on this device and moves on to another rider if it was the active one. */
-  function removeSlot(index) {
-    deleteSave(index, trails.length);
-    session.saveSlots[index] = null;
-    if (index === session.activeSaveSlot) {
-      const fallback = session.saveSlots.findIndex(Boolean);
-      selectSaveSlot(fallback >= 0 ? fallback : index); // also refreshes the dashboard
-    } else updateDashboard();
-    requestAnimationFrame(() => selectControl($('save-slots').children[index]?.querySelector('.save-slot')));
-  }
-
-  /**
-   * Frees a slot, once the player says so. An online rider keeps their
-   * account, so the question says what goes and what stays.
-   */
-  async function deleteSlot(index) {
-    const save = session.saveSlots[index];
-    if (!save) return;
-    const account = Boolean(save.token || save.online);
-    const sure = await askConfirm({
-      icon: 'helmet', badge: 'RIDERS',
-      title: account ? `Remove ${save.name} from this device?` : `Delete ${save.name}?`,
-      text: account
-        ? `${save.name} stays on the world board with every time. Log in with ${save.name}’s passkey to ride here again.`
-        : `${save.name}’s progress, best times and look on this device are deleted. This can’t be undone.`,
-      confirm: account ? 'Remove from device' : 'Delete rider',
-      keep: `Keep ${save.name}`, danger: true,
-    });
-    if (sure && session.saveSlots[index] === save) removeSlot(index);
-  }
-
-  /**
-   * Deletes an online rider for good: on the server (name, cloud save,
-   * passkeys and world-board runs) and then from this device. The rider
-   * confirms with their passkey; deleting the slot alone keeps the account.
-   */
-  async function deleteOnlineRider(index) {
-    const save = session.saveSlots[index];
-    if (!save?.token || accountBusy) return;
-    const sure = await askConfirm({
-      icon: 'satellite', badge: 'WORLD BOARD',
-      title: `Delete ${save.name} for good?`,
-      text: `${save.name}’s name, cloud save and every world board time are deleted on all devices. The name becomes free for anyone.`,
-      confirm: 'Delete for good', keep: `Keep ${save.name}`, danger: true,
-    });
-    if (!sure || session.saveSlots[index] !== save || accountBusy) return;
-    setAccountBusy(true);
-    setStatus('riders-status', 'Confirm with ' + save.name + '’s passkey…');
-    try {
-      await deleteRider(save.token);
-      dropPendingRuns(save.playerId);
-      removeSlot(index);
-      setStatus('riders-status', save.name + ' has been deleted from the world board. The name is free again.');
-    } catch (error) {
-      setStatus('riders-status', accountErrorText(error), true);
-    } finally {
-      setAccountBusy(false);
-      buildSaveSlots();
-    }
-  }
-
-  function buildSaveSlots() {
-    if (!isOpen() || currentView !== 'riders') return;
-    const rows = session.saveSlots.map((save, index) => {
-      const row = document.createElement('div');
-      row.className = 'save-slot-row';
-      const button = document.createElement('button');
-      button.className = 'save-slot';
-      button.setAttribute('aria-pressed', String(Boolean(save) && index === session.activeSaveSlot));
-      const active = save && index === session.activeSaveSlot ? ' · ACTIVE' : '';
-      const mode = save ? (save.token ? ' · ONLINE' : save.online ? ' · SIGNED OUT' : ' · OFFLINE') : '';
-      const gender = save?.look.gender === 'female' ? 'female' : 'male';
-      const copy = document.createElement('span');
-      copy.className = 'save-slot-copy';
-      const label = document.createElement('span');
-      label.className = 'save-label';
-      label.textContent = 'SLOT ' + (index + 1) + active + mode;
-      const title = document.createElement('strong');
-      const detail = document.createElement('small');
-      if (save) {
-        // The rider's gender before their name, in the creator's symbols.
-        const nameLine = document.createElement('span');
-        nameLine.className = 'save-slot-name';
-        const genderMark = genderBadge(gender);
-        const spoken = document.createElement('span');
-        spoken.className = 'sr-only';
-        spoken.textContent = ', ' + gender;
-        title.append(save.name, spoken);
-        nameLine.append(genderMark, title);
-        const next = unlockedOf(save);
-        detail.textContent = (next + 1) + ' / ' + trails.length + ' trails · ' + trails[next].name;
-        copy.append(label, nameLine, detail);
-        button.append(riderAvatar(save.look), copy);
-      } else {
-        const avatar = document.createElement('span');
-        avatar.className = 'save-avatar empty';
-        const plus = document.createElement('span');
-        plus.dataset.icon = 'plus';
-        plus.setAttribute('aria-hidden', 'true');
-        avatar.append(plus);
-        title.textContent = 'NEW RIDER';
-        detail.textContent = 'Start a fresh career in this slot';
-        copy.append(label, title, detail);
-        button.append(avatar, copy);
-      }
-      button.addEventListener('click', () => {
-        if (save) { selectSaveSlot(index); showView('home'); return; }
-        creatorFromRiders = true;
-        showSaveCreator(index);
-      });
-      row.append(button);
-      if (save && !save.token && onlineAvailable) {
-        // A signed-out online rider logs back in; an offline one claims its name.
-        const link = document.createElement('button');
-        link.className = 'link-save';
-        link.type = 'button';
-        link.textContent = save.online ? 'LOG IN' : 'GO ONLINE';
-        link.disabled = accountBusy;
-        link.setAttribute('aria-label', (save.online ? 'Log ' + save.name + ' back in' : 'Take ' + save.name + ' online') + ' with a passkey');
-        link.addEventListener('click', () => (save.online ? logIn('riders-status') : goOnline(index)));
-        row.classList.add('has-link');
-        row.append(link);
-      }
-      if (save?.token && onlineAvailable) {
-        // × only frees the slot; this removes the rider from the server too.
-        const erase = document.createElement('button');
-        erase.className = 'link-save delete-online';
-        erase.type = 'button';
-        erase.textContent = 'DELETE ONLINE';
-        erase.disabled = accountBusy;
-        erase.setAttribute('aria-label', 'Delete ' + save.name + ' from the world board, for good');
-        erase.addEventListener('click', () => deleteOnlineRider(index));
-        row.classList.add('has-link');
-        row.append(erase);
-      }
-      if (save) {
-        const remove = document.createElement('button');
-        remove.className = 'delete-save';
-        remove.type = 'button';
-        remove.append(closeIcon());
-        remove.dataset.slot = String(index);
-        remove.setAttribute('aria-label', 'Delete save slot ' + (index + 1));
-        remove.addEventListener('click', () => deleteSlot(index));
-        row.append(remove);
-      }
-      return row;
-    });
-    $('save-slots').replaceChildren(...rows);
-  }
-
   function goBack() {
     if (askDialog.open) { askDialog.close(); return; }
     if (closeLookConfirm()) return;
     if (garageUnsaved()) { setLookConfirm(true); return; }
-    if (!$('menu-save-view').hidden && creatorFromRiders) { showView('riders'); return; }
+    if (!$('menu-save-view').hidden && creatorFrom === 'riders') { showView('riders'); return; }
     if (!$('menu-credits-view').hidden && creditsFrom === 'settings') { syncSettings(); showView('settings'); return; }
     showView('home');
     updateDashboard();
@@ -871,7 +542,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       const kind = canvasElement.dataset.howArt;
       const scene = HOW_TO_SCENES[kind];
       if (!scene) return;
-      paintPreview(canvasElement, previewKey('how', kind), image => {
+      previews.paint(canvasElement, previewKey('how', kind), image => {
         const { trail, ride, focus, anchor, arc } = scene();
         const view = drawScene(image, { ...sceneOptions(), trail, ride, focus, anchor, width: 240, height: 100 });
         if (!arc) return;
@@ -1095,11 +766,11 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('garage-new-badge').hidden = !hasSave || !unseenGear(session.saveGame).length;
     $('menu-achievements').hidden = !hasSave;
     if (hasSave) $('menu-achievements-detail').textContent = earnedCount(progressOf(session.saveGame)) + ' / ' + ACHIEVEMENTS.length + ' earned';
-    buildSaveSlots();
+    riders.build();
     drawBackground();
     drawActiveSaveIllustration();
     if (currentView === 'how') drawHowToPlayIllustrations();
-    if (currentView === 'trails') buildTrailCards();
+    if (currentView === 'trails') trailsScreen.build();
     bell.sync();
   }
 
@@ -1253,7 +924,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     else if (view === 'riders') $('save-slots').replaceChildren();
     else return;
     // A queued preview would keep its detached card alive.
-    discardDetachedPreviews();
+    previews.discardDetached();
   }
 
   function showView(view) {
@@ -1275,10 +946,10 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     rideAfterHowTo = null;
     $('how-ride-bar').hidden = true;
     if (view === 'how') { syncHowTo(); drawHowToPlayIllustrations(); saveSeenHowTo(); }
-    if (view === 'riders') buildSaveSlots();
+    if (view === 'riders') riders.build();
     bell.sync();
     const opened = viewElement(view);
-    paintShownPreviews();
+    previews.paintShown();
     // Each screen opens at its top, whichever of the two scrolls it.
     $('menu-scroll').scrollTop = 0;
     const body = opened.querySelector('.menu-view-body');
@@ -1337,7 +1008,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       clearSaveToken(slot, trails.length);
       session.saveSlots = loadSaveSlots(trails.length);
       session.saveGame = session.saveSlots[slot];
-      buildSaveSlots();
+      riders.build();
       return;
     }
     const result = applyCloudSave(slot, trails.length, cloud);
@@ -1428,7 +1099,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   function openNotification(opens) {
     if (opens.view === 'achievements') { buildAchievements(); showView('achievements'); }
     else if (opens.view === 'garage') { bell.close(); openGarage(); }
-    else if (opens.view === 'trails') showTrails(opens.tab);
+    else if (opens.view === 'trails') trailsScreen.show(opens.tab);
     else if (opens.view === 'changelog') showChangelog();
     else if (opens.view === 'leaderboard') {
       leaderboard.openBoard(opens.trail.replace(/@.*/, ''));
@@ -1440,14 +1111,22 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     }
   }
 
+  const trailsScreen = createTrailsScreen({
+    paint: previews.paint,
+    showScreen: () => showView('trails'),
+    onRide: startTrail,
+    onImported: updateDashboard,
+  });
+
   /** Where the credits were opened from, so Back returns there: Settings, or home after the career. */
   let creditsFrom = 'settings';
   const credits = createCredits();
 
   const leaderboard = createLeaderboard({
-    isOpen, riderAvatar, onWatchReplay,
+    isOpen, onWatchReplay,
+    riderAvatar: previews.riderAvatar,
     select: selectControl,
-    onRide: rideTrailAt,
+    onRide: startTrail,
   });
 
   /** Opens the credits: from Settings, or after the last official trail, when Back goes home. */
@@ -1558,358 +1237,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   // A dialog over the view keeps the arrows for its own buttons.
   const scrollsWithArrows = () => !openDialog() && (!$('menu-changelog-view').hidden || !$('menu-achievements-view').hidden);
 
-  function trailCard({ entry, number, status, best = null, locked = false, current = false, kind = 'official', nisse = false, onSelect }) {
-    const { trail } = entry;
-    const button = document.createElement('button');
-    button.className = `trail-card${kind === 'official' ? '' : ` ${kind}-trail-card`}`;
-    button.dataset.trailId = entry.id;
-    button.disabled = locked;
-    // The career's next trail, where Trails opens.
-    if (current) button.setAttribute('aria-current', 'true');
-    const preview = trailPreview(entry);
-    preview.className = 'trail-preview';
-    const numberLabel = document.createElement('span');
-    numberLabel.className = 'trail-number';
-    numberLabel.textContent = number;
-    const copy = document.createElement('span');
-    copy.className = 'trail-copy';
-    const name = document.createElement('strong');
-    name.textContent = trail.name.toUpperCase();
-    const detail = document.createElement('small');
-    const author = normalizeAuthor(trail.author);
-    detail.textContent = author ? status + ' · BY ' + author.toUpperCase() : status;
-    copy.append(name, detail);
-    const bestLabel = document.createElement('span');
-    bestLabel.className = 'trail-best';
-    bestLabel.textContent = best === null ? '—' : runTimeText(best);
-    if (best !== null) markMedal(bestLabel, trail.medals, best, { coin: true });
-    if (trail.medals) copy.append(medalLadder(trail.medals, best));
-    button.append(preview, numberLabel, copy, bestLabel);
-    // Which trails hide a nisse is a secret: the badge only shows once this
-    // rider has found it.
-    if (trail.nisse && nisse) {
-      const badge = document.createElement('span');
-      badge.className = 'trail-nisse';
-      // The icon paints its own background, so it sits inside the badge's frame.
-      const icon = document.createElement('span');
-      icon.dataset.icon = 'nisse';
-      icon.setAttribute('aria-hidden', 'true');
-      badge.append(icon);
-      badge.title = 'Nisse found';
-      badge.setAttribute('aria-label', badge.title);
-      button.append(badge);
-    }
-    if (!locked) button.addEventListener('click', onSelect);
-    return button;
-  }
-
-  // Where the author framed it, else its most eventful stretch; zoomed out,
-  // without a rider. Official and bonus trails come with it drawn (see
-  // scripts/lib/thumbnails.mjs), so the Trails screen opens without drawing
-  // them; others are drawn here. The framing is in the cache key, as it
-  // doesn't change the trail's hash.
-  function trailPreview(entry) {
-    if (entry.thumbnail) {
-      const image = document.createElement('img');
-      image.alt = '';
-      image.decoding = 'async';
-      image.loading = 'lazy';
-      image.src = `trails/${entry.thumbnail}`;
-      return image;
-    }
-    const { trail } = entry;
-    const canvas = document.createElement('canvas');
-    canvas.setAttribute('aria-hidden', 'true');
-    const framing = trail.preview ? `${trail.preview.x},${trail.preview.y}` : 'auto';
-    paintPreview(canvas, sceneKey('trail', trailKey(entry), framing), image => drawTrailPreview(image, trail, sceneOptions()));
-    return canvas;
-  }
-
-  /** Whether the active rider has found a trail's nisse; never, without a rider. */
-  const nisseFound = entry => Boolean(session.saveGame) && hasNisse(session.activeSaveSlot, nisseKey(entry), trails.length);
-
-  /** @typedef {'official' | 'bonus' | 'custom'} TrailsTab */
-  // The Trails tab shown, kept while the game is open so Trails comes back to it.
-  /** @type {TrailsTab} */
-  let trailsTab = 'official';
-
-  /** Opens Trails on `tab`, or on the tab it was left on. */
-  function showTrails(tab = trailsTab) {
-    buildTrailCards(tab);
-    showView('trails');
-    openNewTrails();
-  }
-
-  /**
-   * The trails shown that the rider has opened since Trails last showed
-   * them: each is locked a moment longer, then its lock springs open and the
-   * card lights up, with a few sparkles.
-   */
-  function openNewTrails() {
-    const fresh = unseenTrails(session.saveGame);
-    const cards = [...$('menu-trail-grid').querySelectorAll('.trail-card')]
-      .filter(card => fresh.includes(/** @type {HTMLElement} */ (card).dataset.trailId));
-    for (const card of /** @type {HTMLElement[]} */ (cards)) springLock(card, () => {
-      playAgain(card, 'lighting');
-      sparkleBurst(card, /** @type {HTMLElement} */ (card.querySelector('.trail-preview')),
-        { cell: 3, spots: [[-9, -5, 0], [9, -6, 60], [8, 6, 120], [-8, 6, 90]] });
-    });
-    markTrailsSeen(session.saveGame, cards.map(card => /** @type {HTMLElement} */ (card).dataset.trailId));
-  }
-
-  /** Shows the trail cards of `tab`, or of the tab already shown. */
-  function buildTrailCards(tab = trailsTab) {
-    trailsTab = tab === 'bonus' && !bonusTrailEntries.length ? 'official' : tab;
-    $('trails-tab-bonus').hidden = !bonusTrailEntries.length;
-    document.querySelectorAll('[data-trails-tab]').forEach(button =>
-      button.setAttribute('aria-selected', String(button.dataset.trailsTab === trailsTab)));
-    $('menu-trail-panel').setAttribute('aria-labelledby', `trails-tab-${trailsTab}`);
-    $('trail-import').hidden = trailsTab !== 'custom';
-    if (trailsTab !== 'custom') setImportStatus('');
-    const cards = trailsTab === 'official' ? officialTrailCards() : trailsTab === 'bonus' ? bonusTrailCards() : customTrailCards();
-    $('menu-trail-grid').replaceChildren(...cards);
-  }
-
-  /**
-   * The career, a heading for each world: how many of its trails the rider has
-   * finished and how many nisse they've found there. Nisse not yet found
-   * aren't counted, so which trails hide one stays a secret.
-   */
-  function officialTrailCards() {
-    const cards = [];
-    const progress = progressOf(session.saveGame);
-    let world;
-    officialTrailEntries.forEach((entry, index) => {
-      const locked = !session.saveGame || index > session.unlockedTrail;
-      if (entry.trail.world !== world) {
-        world = entry.trail.world;
-        const group = officialTrailEntries.filter(other => other.trail.world === world);
-        // Finished under any version of the trail, as the career counts it.
-        const finished = progress ? group.filter(other => progress.finished(other.id)).length : 0;
-        const found = group.filter(nisseFound).length;
-        cards.push(menuSection((world ?? 'More trails').toUpperCase(), locked ? 'LOCKED'
-          : `${finished} / ${group.length} FINISHED${found ? ` · ${found} NISSE` : ''}`));
-      }
-      cards.push(trailCard({
-        entry,
-        number: String(index + 1).padStart(2, '0'),
-        status: locked ? 'LOCKED' : (index === session.unlockedTrail ? 'CURRENT TRAIL' : 'UNLOCKED'),
-        current: !locked && index === session.unlockedTrail,
-        best: readBest(session.activeSaveSlot, trailKey(entry), trails.length),
-        locked,
-        nisse: nisseFound(entry),
-        onSelect: () => startTrail(index)
-      }));
-    });
-    return cards;
-  }
-
-  function bonusTrailCards() {
-    return [
-      menuSection('BONUS TRAILS', 'Outside the career, opened by medals, with best times and world boards'),
-      ...bonusTrailEntries.map((entry, index) => {
-        const key = trailKey(entry);
-        const { open, hint } = bonusUnlock(entry);
-        return trailCard({
-          entry,
-          number: `B${String(index + 1).padStart(2, '0')}`,
-          status: open ? 'BONUS TRAIL' : hint,
-          best: session.saveGame ? readBest(session.activeSaveSlot, key, trails.length) : topTime(key),
-          locked: !open,
-          kind: 'bonus',
-          nisse: nisseFound(entry),
-          onSelect: () => startBonus(index)
-        });
-      }),
-    ];
-  }
-
-  function customTrailCards() {
-    if (!customTrailEntries.length) {
-      const empty = document.createElement('p');
-      empty.className = 'trail-grid-empty';
-      empty.textContent = 'No custom trails yet. Import one, open a share link, or build one in the editor.';
-      return [empty];
-    }
-    return [
-      menuSection('CUSTOM TRAILS', 'Your own and shared trails, outside the career'),
-      ...customTrailEntries.map((entry, index) => trailCard({
-        entry,
-        number: `C${String(index + 1).padStart(2, '0')}`,
-        status: entry.storage === 'browser' ? 'CUSTOM · SAVED IN BROWSER' : 'CUSTOM TRAIL',
-        best: topTime(trailKey(entry)),
-        kind: 'custom',
-        nisse: nisseFound(entry),
-        onSelect: () => startCustom(index)
-      })),
-    ];
-  }
-
-  function showSaveCreator(slotIndex) {
-    pendingSaveSlot = slotIndex;
-    $('new-save-slot-label').textContent = 'SAVE SLOT ' + (slotIndex + 1);
-    nameInput.value = '';
-    showNameFeedback();
-    setStatus('save-login-status', '');
-    // A new rider starts online, on the world leaderboard with their progress
-    // backed up; setSaveMode falls back to offline where passkeys aren't
-    // available.
-    setSaveMode('online');
-    setNewSaveGhost(DEFAULT_PREFERENCES.ghost);
-    // The skin tone starts random too; the player can pick another.
-    const skins = itemsForSlot('skin');
-    const identity = { gender: DEFAULT_LOOK.gender, skin: skins[Math.floor(Math.random() * skins.length)].id };
-    identityPicker.setIdentity(identity);
-    creatorTouched = false;
-    rollCreatorLook(identity, { tab: 'hair' });
-    showSaveStep(1);
-    showView('save');
-  }
-
-  // --- Online riders ---------------------------------------------------------
-
-  /** A live region, so only its text changes: hiding it would mute it (.account-status:empty hides an empty one). */
-  function setStatus(id, text, isError = false) {
-    const status = $(id);
-    status.textContent = text;
-    status.classList.toggle('error', isError);
-  }
-
-  function setAccountBusy(busy) {
-    accountBusy = busy;
-    for (const id of ['create-save', 'save-login-button', 'riders-login-button']) $(id).disabled = busy;
-    document.querySelectorAll('.link-save, .delete-online').forEach(button => { button.disabled = busy; });
-  }
-
-  function setSaveMode(mode) {
-    saveMode = onlineAvailable ? mode : 'offline';
-    const online = saveMode === 'online';
-    document.querySelectorAll('[data-save-mode]').forEach(button => {
-      button.setAttribute('aria-pressed', String(button.dataset.saveMode === saveMode));
-    });
-    $('save-mode').hidden = !onlineAvailable;
-    $('save-login').hidden = !onlineAvailable;
-    // Only online riders are asked: the world's best is what they signed up to chase.
-    $('save-ghost').hidden = !online;
-    $('save-mode-help').textContent = online
-      ? 'Your name is yours alone on the world leaderboard. Sign in with a passkey (fingerprint, face or device PIN) to back up your progress.'
-      : 'Stays in this browser only: no world leaderboard, and clearing site data deletes it. You can take it online later from Riders.';
-  }
-
-  function setNewSaveGhost(mode) {
-    newSaveGhost = mode;
-    document.querySelectorAll('[data-save-ghost]').forEach(button => {
-      button.setAttribute('aria-pressed', String(button.dataset.saveGhost === mode));
-    });
-  }
-
-  function useNewSave(index, save) {
-    session.saveSlots[index] = save;
-    selectSaveSlot(index);
-    queueSaveSync(save);
-  }
-
-  async function createOnlineSave(name) {
-    setAccountBusy(true);
-    setStatus('save-status', 'Confirm with your passkey…');
-    try {
-      const look = creator.look();
-      const { token, player } = await registerRider(name, look);
-      const save = createSave(pendingSaveSlot, look, trails.length, player.name, { playerId: player.id, token }, newSaveGhost);
-      if (!save) {
-        // The passkey exists now, so the rider is not lost: it logs in like any other.
-        showView('riders');
-        setStatus('riders-status', `Rider “${player.name}” was created, but slot ${pendingSaveSlot + 1} is full. Log in with your passkey to use it.`, true);
-        return;
-      }
-      session.unlockedTrail = 0;
-      useNewSave(pendingSaveSlot, save);
-      startTrail(0);
-    } catch (error) {
-      setStatus('save-status', accountErrorText(error), true);
-      if (error.message === 'name taken' || error.message === 'name not allowed' || error.message === 'invalid name') {
-        showSaveStep(1);
-        nameInput.ariaInvalid = 'true';
-        nameInput.focus();
-      }
-    } finally {
-      setAccountBusy(false);
-    }
-  }
-
-  /** Signs in with a passkey and puts that rider into a slot, with their cloud save and ghosts. */
-  async function logIn(statusId) {
-    if (accountBusy) return;
-    setAccountBusy(true);
-    setStatus(statusId, 'Choose your passkey…');
-    try {
-      const account = await loginRider();
-      const index = restoreOnlineSave(trails.length, account);
-      if (index < 0) {
-        setStatus(statusId, 'All rider slots are full. Delete a rider, then log in again.', true);
-        return;
-      }
-      session.saveSlots = loadSaveSlots(trails.length);
-      useNewSave(index, session.saveSlots[index]);
-      showView('home');
-    } catch (error) {
-      setStatus(statusId, accountErrorText(error), true);
-    } finally {
-      setAccountBusy(false);
-    }
-  }
-
-  /** Claims an offline save's name online, then sends its best runs to the world board. */
-  async function goOnline(index) {
-    const save = session.saveSlots[index];
-    if (!save || save.token || accountBusy) return;
-    setAccountBusy(true);
-    setStatus('riders-status', 'Confirm with your passkey…');
-    try {
-      const { token, player } = await registerRider(save.name, save.look);
-      const linked = linkSave(index, trails.length, { playerId: player.id, token, name: player.name });
-      session.saveSlots[index] = linked;
-      if (index === session.activeSaveSlot) session.saveGame = linked;
-      queueSaveSync(linked);
-      buildSaveSlots();
-      setStatus('riders-status', `${linked.name} is online. Sending best runs…`);
-      // The best runs go through the waiting queue: the server takes only so
-      // many a minute, and whatever it can't take now is sent later.
-      let queued = 0;
-      for (const entry of [...officialTrailEntries, ...bonusTrailEntries]) {
-        const key = trailKey(entry);
-        const ghost = readGhost(key);
-        // Ghosts are shared by every save on this device, so only send the
-        // one that set this save's best time, and never one the game ran in
-        // slow motion for.
-        if (!ghost || ghost.physics !== RIDE_VERSION || ghost.slow || ghost.time !== linked.bestTimes[key]) continue;
-        if (queuePendingRun(key, { look: linked.look, playerId: linked.playerId, time: ghost.time, run: { inputs: ghost.inputs, seed: ghost.seed, physics: ghost.physics, device: ghost.device } })) queued++;
-      }
-      const sent = await flushPendingRuns(id => session.saveSlots.find(save => save?.playerId === id)?.token ?? null);
-      const waiting = queued - sent;
-      setStatus('riders-status', `${linked.name} is online.`
-        + (sent ? ` ${sent} best ${sent === 1 ? 'run is' : 'runs are'} on the world leaderboard.` : '')
-        + (waiting > 0 ? ` ${waiting} more will be sent shortly.` : ''));
-    } catch (error) {
-      setStatus('riders-status', error.message === 'name taken'
-        ? `“${save.name}” is already taken online. If it’s yours, log in below; otherwise create a new online rider.`
-        : accountErrorText(error), true);
-    } finally {
-      setAccountBusy(false);
-    }
-  }
-
-  function setImportStatus(text, isError = false) {
-    $('import-trail-status').textContent = text;
-    $('import-trail-status').classList.toggle('error', isError);
-  }
-
-  /** Opens the trail list with a message by Import trail, such as why a share link failed. */
-  function showTrailsStatus(text, isError = false) {
-    showTrails('custom');
-    setImportStatus(text, isError);
-  }
-
   /** Sets the ghost to race, for the active rider (synced to their other devices) and as this device's setting. */
   function setGhostMode(mode) {
     session.preferences.ghost = mode;
@@ -2018,9 +1345,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
 
   // Wiring.
-  // Previews scrolled near paint (see drainPreviews); scrolling doesn't
-  // bubble, so this listens on the way down for whatever scrolls the screen.
-  $('menu-screen').addEventListener('scroll', paintShownPreviews, { capture: true, passive: true });
   // With the column beside an open screen, the button of that screen closes
   // it, and another (Changelog included) asks first if the Garage holds an
   // unsaved look. Caught on the way down, before the button's own handler
@@ -2110,12 +1434,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     ride?.();
   });
   $('menu-first-ride').addEventListener('click', () => {
-    creatorFromRiders = false;
-    showSaveCreator(Math.max(0, session.saveSlots.findIndex(save => !save)));
+    showCreator(Math.max(0, session.saveSlots.findIndex(save => !save)));
   });
   $('menu-riders').addEventListener('click', () => { setStatus('riders-status', ''); showView('riders'); });
-  $('save-login-button').addEventListener('click', () => logIn('save-login-status'));
-  $('riders-login-button').addEventListener('click', () => logIn('riders-status'));
   $('menu-garage').addEventListener('click', openGarage);
   $('menu-achievements').addEventListener('click', () => { buildAchievements(); showView('achievements'); });
   $('save-look').addEventListener('click', saveGarageLook);
@@ -2128,71 +1449,12 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   // Browsers honour that once; a second request closes the dialog anyway, so
   // the selection goes back to Save as if Keep Editing had been pressed.
   lookConfirm.addEventListener('close', () => { if (!$('menu-look-view').hidden) selectControl($('save-look')); });
-  $('riders-login').hidden = !onlineAvailable;
-  if (onlineAvailable) {
-    $('menu-first-ride').querySelector('small').textContent = 'New rider, or log in with your passkey';
-    $('menu-riders').querySelector('small').textContent = 'Switch, add or log in';
-  }
-  document.querySelectorAll('[data-save-mode]').forEach(button => button.addEventListener('click', () => {
-    setSaveMode(button.dataset.saveMode);
-    showNameFeedback();
-  }));
-  document.querySelectorAll('[data-save-ghost]').forEach(button => button.addEventListener('click', () => setNewSaveGhost(button.dataset.saveGhost)));
-  $('menu-trails').addEventListener('click', () => showTrails());
-  $('import-trail').addEventListener('click', () => $('import-trail-file').click());
-  document.querySelectorAll('[data-trails-tab]').forEach(button => button.addEventListener('click', () => {
-    buildTrailCards(/** @type {TrailsTab} */ (button.dataset.trailsTab));
-    openNewTrails();
-  }));
-  $('import-trail-file').addEventListener('change', async event => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    try {
-      const trail = normalizeTrail(JSON.parse(await file.text()), customTrailEntries.length);
-      const errors = validateTrail(trail).filter(message => message.type === 'error');
-      if (errors.length) throw new Error(errors[0].text);
-      saveBrowserTrail(trail);
-      updateDashboard();
-      showTrails('custom');
-      const kept = await browserTrailSaved();
-      setImportStatus(kept
-        ? `Imported “${trail.name}”. It is saved in this browser.`
-        : `Imported “${trail.name}” for now, but browser storage is full or blocked, so it will be gone after a reload.`, !kept);
-    } catch (error) {
-      setImportStatus(`Could not import ${file.name}: ${error.message}`, true);
-    }
-  });
+  $('menu-trails').addEventListener('click', () => trailsScreen.show());
   $('menu-leaderboard').addEventListener('click', () => {
     leaderboard.open();
     showView('leaderboard');
   });
   document.querySelectorAll('[data-menu-back]').forEach(button => button.addEventListener('click', goBack));
-  function showStyleStep() {
-    if (!checkNewSaveName()) return;
-    setStatus('save-status', '');
-    showSaveStep(2);
-    selectControl($('new-save-look').querySelector('.look-tab[aria-selected="true"]'), { scroll: false });
-    $('menu-save-view').scrollIntoView?.({ block: 'start' });
-  }
-  $('new-save-next').addEventListener('click', showStyleStep);
-  $('new-save-step-2').addEventListener('click', showStyleStep);
-  $('new-save-step-1').addEventListener('click', () => showSaveStep(1));
-  $('create-save').addEventListener('click', () => {
-    if (accountBusy) return;
-    const name = checkNewSaveName();
-    if (!name) return;
-    if (saveMode === 'online') { createOnlineSave(name); return; }
-    const save = createSave(pendingSaveSlot, creator.look(), trails.length, name);
-    if (!save) { showView('riders'); return; }
-    session.saveGame = save;
-    session.activeSaveSlot = pendingSaveSlot;
-    saveActiveSlot(session.activeSaveSlot);
-    session.saveSlots[session.activeSaveSlot] = save;
-    session.look = save.look;
-    session.unlockedTrail = 0;
-    startTrail(0);
-  });
   document.querySelectorAll('[data-setting]').forEach(button => {
     button.addEventListener('click', () => {
       const { setting } = button.dataset;
@@ -2243,5 +1505,5 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (!onHome()) { goBack(); return true; }
     return false;
   };
-  return { open, close, isOpen, showsTrail, flyInto, syncHowTo, showTrails, showTrailsStatus, updateDashboard, drawBackground, syncSettings, handlePad, focusSelected, rollIn, showView, askConfirm, showCredits, rideBehind, back, refreshCloudSave, refreshNotifications: bell.refresh, markRideStarted };
+  return { open, close, isOpen, showsTrail, flyInto, syncHowTo, showTrails: trailsScreen.show, showTrailsStatus: trailsScreen.showStatus, updateDashboard, drawBackground, syncSettings, handlePad, focusSelected, rollIn, showView, askConfirm, showCredits, rideBehind, back, refreshCloudSave, refreshNotifications: bell.refresh, markRideStarted };
 }

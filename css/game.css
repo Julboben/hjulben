@@ -2903,7 +2903,7 @@ button[aria-busy="true"]:disabled {
         }
     }
 }
-/* drainPreviews in js/ui/menu.js waits for this animation by name before drawing previews. */
+/* drainPreviews in js/ui/menu-previews.js waits for this animation by name before drawing previews. */
 @keyframes menu-view-in {
     from {
         opacity: 0;
@@ -3739,7 +3739,7 @@ button[aria-busy="true"]:disabled {
     &:is(:disabled, .unlocking) {
         box-shadow: none;
     }
-    /* A trail just opened, the first time Trails shows it (see menu.js):
+    /* A trail just opened, the first time Trails shows it (see trails-screen.js):
        locked a moment longer, its lock over the preview's top left corner
        and clear of the dimming, then lighting up a step at a time. */
     &.unlocking > :not([data-icon="lock"]) {

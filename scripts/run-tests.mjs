@@ -23,6 +23,8 @@ const FAST = [
   test('console'),
   test('menu'),
   test('leaderboard'),
+  test('riders'),
+  test('trails-screen'),
   test('editor-dom'),
   test('editor-storage'),
   test('vehicle-physics'),
