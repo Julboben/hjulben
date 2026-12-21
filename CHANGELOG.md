@@ -2,6 +2,11 @@
 
 Player-facing release notes. The game shows them under **What's new**, and each GitHub Release uses its section.
 
+## 0.8.11 — 2026-12-21
+
+### New
+- Finish The Great Pyramids to win a pharaoh's nemes and Capstone, a gold bike colour with limestone wheels. Win gold there to be wrapped as a mummy, with a loose bandage that streams behind you.
+
 ## 0.8.10 — 2026-12-21
 
 ### New
