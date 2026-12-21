@@ -3576,7 +3576,7 @@ export function createGameArt(ctx) {
       drawCanopy(type);
       drawMillBase({ pixelRect }, groundOffset);
       const { wind } = propWind(scene, mirrored);
-      drawMillSails({ pixelRect, pixelPath, drawPixelDisc }, millAngle(scene.time || 0, wind, propNoise(x, 52)));
+      drawMillSails({ pixelPath, drawPixelDisc }, millAngle(scene.time || 0, wind, propNoise(x, 52)));
     } else if (type === "farmhouse") {
       // A half-timbered farmhouse, white or ochre by its place in the trail:
       // the house, its plinth down to the ground, and chimney smoke blown

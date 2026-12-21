@@ -1,3 +1,4 @@
+// @ts-check
 // Small pictures of each prop and material for the pickers, drawn with the
 // game's own art and terrain renderer.
 import { ART_PIXEL } from "../drawing-tools.js";

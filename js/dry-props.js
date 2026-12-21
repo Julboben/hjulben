@@ -8,23 +8,13 @@
 // into a sprite, the lizard in each of its poses. Decoration only: they never
 // touch the simulation, and at time 0 the lizard lies still.
 
-import { cellSheet } from "./cell-sheet.js";
+import { cellSheet, oval } from "./cell-sheet.js";
 import { desertNoise } from "./desert-props.js";
+import { snap } from "./drawing-tools.js";
 import { runAway } from "./farm-animal-props.js";
 
-const snap = (value) => Math.round(value / 2) * 2;
 const WOOD = { base: "#66543f", light: "#856d4f", deep: "#3a3128" };
 const YELLOW = { dark: "#d9953a", base: "#f1b95d", light: "#ffe39a" };
-
-/** Fills an ellipse; `color` picks a colour from where a cell is in it and on the sheet. */
-function oval(sheet, cx, cy, rx, ry, color) {
-  for (let y = snap(cy - ry); y < cy + ry; y += 2)
-    for (let x = snap(cx - rx); x < cx + rx; x += 2) {
-      const u = (x + 1 - cx) / rx;
-      const v = (y + 1 - cy) / ry;
-      if (u * u + v * v <= 1) sheet.put(x, y, color(u, v, x, y));
-    }
-}
 
 /** How far below its anchor a rooted plant's art goes on, to meet ground falling away under it. */
 export const ROOT_DEPTH = 16;

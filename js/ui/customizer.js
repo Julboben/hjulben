@@ -1,3 +1,4 @@
+// @ts-check
 // The rider customizer, used when creating a rider and in the Garage: a tab
 // per part (hair, helmet, outfit, bike, extras) with an icon, a live preview of the
 // rider on their bike, the part's styles, and its colours in their own panel.

@@ -1,3 +1,4 @@
+// @ts-check
 // The ambient light field: how much sky light reaches each point of a trail,
 // baked for the current trail and time of day, since terrain never moves.
 //

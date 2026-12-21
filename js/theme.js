@@ -1,3 +1,4 @@
+// @ts-check
 // The colour theme, shared by the game and the editor: the device's own light
 // or dark, or one picked in either page's settings. The game itself keeps its
 // dark look in both; the light theme lightens the page around it, and the

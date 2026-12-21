@@ -1,3 +1,4 @@
+// @ts-check
 // What is under the pointer.
 import { cubicPoint, edgeCurve, isCurvedEdge, pointInRegion } from "../terrain-geometry.js";
 import { blockSelected, blocks, boundaryEntries, isBackWall } from "./blocks.js";

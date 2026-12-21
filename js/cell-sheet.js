@@ -2,7 +2,7 @@
 // A sheet of 2-unit cells for painting a prop's art shape by shape. Used by the
 // prop modules whose art is drawn once into a sprite.
 
-const snap = (value) => Math.round(value / 2) * 2;
+import { snap } from "./drawing-tools.js";
 
 /** Cells to paint shapes onto, each over the last, before `flush` draws what is left showing. */
 export function cellSheet() {
@@ -80,4 +80,21 @@ export function cellSheet() {
       for (const [y, row] of rows) for (const [x, color] of row) pixelRect(x, y, 2, 2, color, 2);
     },
   };
+}
+
+/** Fills a rectangle; `color` is a colour, or picks one from how far across and down it a cell is. */
+export function rect(sheet, x, y, width, height, color) {
+  for (let row = 0; row < height; row += 2)
+    for (let column = 0; column < width; column += 2)
+      sheet.put(x + column, y + row, typeof color === "function" ? color(column, row) : color);
+}
+
+/** Fills an ellipse; `color` picks a colour from a cell's place in it, -1…1 along and down, and its corner. */
+export function oval(sheet, cx, cy, rx, ry, color) {
+  for (let y = snap(cy - ry); y < cy + ry; y += 2)
+    for (let x = snap(cx - rx); x < cx + rx; x += 2) {
+      const u = (x + 1 - cx) / rx;
+      const v = (y + 1 - cy) / ry;
+      if (u * u + v * v <= 1) sheet.put(x, y, color(u, v, x, y));
+    }
 }

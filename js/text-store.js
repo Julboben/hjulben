@@ -1,3 +1,4 @@
+// @ts-check
 // Texts too large for localStorage: IndexedDB, gzip-compressed. localStorage
 // holds about 5 MB per site and only text, so a large trail, kept a few
 // times over, used to fill it. The editor keeps its drafts and autosaves

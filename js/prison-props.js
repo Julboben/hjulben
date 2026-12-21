@@ -9,6 +9,8 @@
 // right way round.
 
 import { STEEL } from "./city-props.js";
+import { clamp } from "./config.js";
+import { snap } from "./drawing-tools.js";
 
 const RUBBER = { dark: "#3a403d", base: "#4a524d", light: "#5b645e" };
 const WHITE = { dark: "#b5bcae", base: "#f4e9d1", light: "#fffdf4" };
@@ -25,9 +27,6 @@ export const PRISONER_SKINS = [
   { base: "#8f5638", light: "#b0714c", shade: "#6d3f28" },
   { base: "#e8b48f", light: "#f7d1b0", shade: "#c48f6c" },
 ];
-
-const snap = (value) => Math.round(value / 2) * 2;
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 // A ring of radius r around (cx, cy), one 2-unit cell at a time: `light` on
 // the upper right, `shade` on the lower left.

@@ -1,3 +1,4 @@
+// @ts-check
 // The jersey, leaning forward from the hip on the seat to the shoulder, lit
 // along the sky-facing back and shaded under the chest and arm. Top left at
 // (-16, -38), moved with riderSeatedPose. Its back runs straight down to the

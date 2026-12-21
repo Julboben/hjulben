@@ -1,3 +1,4 @@
+// @ts-check
 import { WATER_WHEEL, WATER_WHEEL_BOUNDS } from "./countryside-props.js";
 import { HOT_DOG_CART_WHEELS } from "./hot-dog-props.js";
 import { CHRISTIANIA_WHEELS, BENCH_ENDS } from "./city-props.js";

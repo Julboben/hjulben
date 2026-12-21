@@ -962,7 +962,7 @@ export function createLighting(live, { still = false } = {}) {
    * hides its glint. Draws in world space, as `draw` does, with its options.
    */
   function drawGlass(ctx, options, layer) {
-    const { trail, ride, cameraX, cameraY, width, height } = options;
+    const { trail, ride, cameraX, cameraY, width } = options;
     const sun = options.sun ?? sunLight({ width, cameraX, cameraY, weather: trail.weather, timeOfDay: trail.timeOfDay });
     if (sun.clouded === 1) return;
     // Broken panes are gone from the ride's own terrain, so they don't glint.

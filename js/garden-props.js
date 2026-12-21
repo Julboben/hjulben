@@ -13,8 +13,7 @@
 
 import { cellSheet } from "./cell-sheet.js";
 import { desertNoise } from "./desert-props.js";
-
-const snap = (value) => Math.round(value / 2) * 2;
+import { snap } from "./drawing-tools.js";
 
 // ---------------------------------------------------------- hanging flowers
 

@@ -7,6 +7,7 @@
 // motion (time 0) everything stands still.
 
 import { STEEL } from "./city-props.js";
+import { snap } from "./drawing-tools.js";
 
 const WOOD = {
   dark: "#4d3f2f",
@@ -31,8 +32,6 @@ const TWIG = { dark: "#806244", base: "#aa8a60", light: "#c39664", tip: "#d9b884
 const VULTURE = { dark: "#263b36", base: "#3a403d", mid: "#4a524d", silver: "#8b978c", head: "#c9573a", beak: "#f4e9d1" };
 // Heat haze: a pale glare, and the sky a mirage shows on the ground.
 export const HAZE = { glare: "#fff3be", mirage: "#d9f1ee" };
-
-const snap = (value) => Math.round(value / 2) * 2;
 
 // Draws [x, y, width, height, colour] rectangles shifted by (dx, dy).
 function rects({ pixelRect }, list, dx = 0, dy = 0) {

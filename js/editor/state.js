@@ -1,3 +1,4 @@
+// @ts-check
 // Editor state shared across modules. Everything else lives in the module
 // that owns it.
 import { gridSpacing } from "./snap.js";

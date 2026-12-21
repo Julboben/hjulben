@@ -11,6 +11,8 @@
 // is decoration and never touches the simulation.
 
 import { STEEL } from "./city-props.js";
+import { clamp } from "./config.js";
+import { snap } from "./drawing-tools.js";
 import { fireTongues } from "./fire.js";
 
 // Camping kit: a tent's fabric, its guy ropes, the boots by its door and the
@@ -21,11 +23,6 @@ const ROPE = { dark: "#b5bcae", base: "#f4e9d1", light: "#fffdf4" };
 const FABRIC = { dark: "#c9573a", base: "#ed774e", light: "#ffc295" };
 const BLADES = { dark: "#477158", base: "#58784d", light: "#618b66", tip: "#86a56a" };
 const INK = "#182321";
-
-const snap = (value) => Math.round(value / 2) * 2;
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-
-
 
 // The big pine's bough tiers, lowest first; the snowy pine shares them.
 export const PINE_TIERS = [

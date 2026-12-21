@@ -823,10 +823,3 @@ export function terrainShadowSamples(compiled, x, referenceY, width, step = 2, c
   if (segment.length) segments.push(segment);
   return segments;
 }
-
-/** Every boundary crossing of the vertical line at `x`, for debugging and tools. */
-export function terrainIntersectionsAt(compiled, x) {
-  return terrainSurfaces(compiled, x).map(surface => ({
-    y: surface.y, material: surface.material, blockId: surface.blockId,
-  }));
-}

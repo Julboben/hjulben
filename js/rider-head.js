@@ -1,3 +1,4 @@
+// @ts-check
 import { drawPixelRows, mixHex } from "./drawing-tools.js";
 import { WATER_COLORS } from "./water.js";
 

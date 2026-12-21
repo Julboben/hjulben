@@ -1,3 +1,4 @@
+// @ts-check
 // Named groups: blocks and props built into one thing, a house or a bridge,
 // that select, move, copy, flip and lock together. A group is the `group`
 // name its members carry, so it needs no list of its own: it goes when its

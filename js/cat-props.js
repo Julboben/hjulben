@@ -18,11 +18,10 @@
 // simulation. At time 0 (the editor, thumbnails, reduced motion) it sits still
 // at its anchor.
 
-import { CORGI_STEP, corgiGround, corgiReach } from "./corgi-props.js";
+import { clamp } from "./config.js";
+import { CORGI_STEP, corgiReach } from "./corgi-props.js";
 import { desertNoise } from "./desert-props.js";
-
-const snap = (value) => Math.round(value / 2) * 2;
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+import { snap } from "./drawing-tools.js";
 
 /** A cat's fixed 0…1 phase, from where it is placed, so each one differs. */
 export const catPhase = (x) => desertNoise(x, 87);

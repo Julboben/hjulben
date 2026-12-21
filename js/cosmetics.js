@@ -1,3 +1,4 @@
+// @ts-check
 // Rider looks: who the rider is and what they wear and ride. Shared by the
 // game, the editor and the server, so it stays free of the DOM.
 //

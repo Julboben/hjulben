@@ -1780,6 +1780,7 @@ export function validateTrail(trail) {
 Valid terrain materials.
 
 ```js
+// @ts-check
 /** Whether a material lets light and the scene behind it through. */
 export const isSeeThrough = (name) => terrainMaterials[name]?.alpha !== undefined;
 

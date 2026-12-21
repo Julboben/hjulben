@@ -33,7 +33,7 @@ import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, statProgressText } from '../achieveme
 import { titleHoliday } from '../holidays.js';
 import {
   $, session, reducedMotion, reducedMotionQuery, DEFAULT_PREFERENCES, sanitizePreferences,
-  leaderboardTrails, trailKey, nisseKey, trailMarker, activeTrailIndex, timeText, runTimeText, pointsText, trailPoints, bonusUnlock, isRankedSource, lookOwner, riderLook, wornLook, lookItemHint, progressOf, unlockedOf,
+  leaderboardTrails, trailKey, nisseKey, trailMarker, activeTrailIndex, runTimeText, pointsText, trailPoints, bonusUnlock, isRankedSource, lookOwner, riderLook, wornLook, lookItemHint, progressOf, unlockedOf,
   lookItemProgress, unseenGear, markGearSeen, unseenTrails, markTrailsSeen, medalsLastSeen, garageRoom, ghostMode
 } from '../state.js';
 

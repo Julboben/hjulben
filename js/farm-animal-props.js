@@ -10,12 +10,11 @@
 // Decoration only: they never touch the simulation, and what they do is a pure
 // function of time, where the rider is and a fixed per-prop phase.
 
-import { cellSheet } from "./cell-sheet.js";
+import { cellSheet, oval, rect } from "./cell-sheet.js";
+import { clamp } from "./config.js";
 import { corgiReach } from "./corgi-props.js";
 import { desertNoise } from "./desert-props.js";
-
-const snap = (value) => Math.round(value / 2) * 2;
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+import { snap } from "./drawing-tools.js";
 
 /** An animal's fixed 0…1 phase, from where it is placed, so a herd doesn't move as one. */
 export const farmPhase = (x) => desertNoise(x, 93);
@@ -120,23 +119,6 @@ export const FARM_BOUNDS = {
   lamb: [-20, -38, 30, 2],
 };
 export const FARM_ANIMALS = Object.keys(FARM_BOUNDS);
-
-/** Fills a rectangle; `color` is a colour, or picks one from how far across and down it a cell is. */
-function rect(sheet, x, y, width, height, color) {
-  for (let row = 0; row < height; row += 2)
-    for (let column = 0; column < width; column += 2)
-      sheet.put(x + column, y + row, typeof color === "function" ? color(column, row) : color);
-}
-
-/** Fills an ellipse; `color` picks a colour from a cell's middle. */
-function oval(sheet, cx, cy, rx, ry, color) {
-  for (let y = snap(cy - ry); y < cy + ry; y += 2)
-    for (let x = snap(cx - rx); x < cx + rx; x += 2) {
-      const u = (x + 1 - cx) / rx;
-      const v = (y + 1 - cy) / ry;
-      if (u * u + v * v <= 1) sheet.put(x, y, color(u, v, x, y));
-    }
-}
 
 /** A few blades of grass at its mouth, as [x, height]. */
 const mouthful = (sheet, blades) =>

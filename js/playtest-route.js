@@ -1,3 +1,4 @@
+// @ts-check
 // The editor reads the last run from its same-origin game frame before closing it.
 import { STEP } from './config.js';
 import { createCamera, gameViewport } from './camera.js';

@@ -7,7 +7,7 @@
 // PAINTED_PROPS in prop-rules.js), so it is spray paint in flat colours, with
 // drips, rather than lit like a prop. It sits on the 2-unit art grid.
 
-import { cellSheet } from "./cell-sheet.js";
+import { cellSheet, rect } from "./cell-sheet.js";
 
 const CREAM = "#fffdf4";
 const YELLOW = { dark: "#d9953a", base: "#f1b95d", light: "#ffe39a" };
@@ -30,12 +30,6 @@ const FONT = {
   K: ["###...###", "###..###.", "###.###..", "######...", "#####....", "#####....", "######...", "###.###..", "###.###..", "###..###.", "###...###", "###...###"],
   B: ["#######..", "########.", "###..###.", "###..###.", "###..###.", "#######..", "########.", "###...###", "###...###", "###...###", "#########", "########."],
 };
-
-function rect(sheet, x, y, width, height, color) {
-  for (let row = 0; row < height; row += 2)
-    for (let column = 0; column < width; column += 2)
-      sheet.put(x + column, y + row, typeof color === "function" ? color(column, row) : color);
-}
 
 function disc(sheet, cx, cy, radius, color) {
   for (let y = -radius; y < radius; y += 2)

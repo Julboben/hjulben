@@ -21,11 +21,9 @@
 // The motion is decoration only and never touches the simulation. At time 0
 // (the editor, thumbnails, reduced motion) it sits still at its anchor.
 
+import { clamp } from "./config.js";
 import { desertNoise } from "./desert-props.js";
-
-/** Snaps a value onto the 2-unit art grid. */
-const snap = (value) => Math.round(value / 2) * 2;
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+import { snap } from "./drawing-tools.js";
 
 // A tri-colour Pembroke: a black saddle, rich tan points and white trim, all
 // from colours already in the game.

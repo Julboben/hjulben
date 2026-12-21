@@ -16,15 +16,14 @@
 // only: nothing here touches the simulation, and all of it is still at time 0.
 
 import { cellSheet } from "./cell-sheet.js";
+import { clamp } from "./config.js";
 import { CORGI_STEP, corgiGround, corgiReach } from "./corgi-props.js";
 import { desertNoise } from "./desert-props.js";
+import { snap } from "./drawing-tools.js";
 import { hopAt } from "./rabbit-props.js";
 
 const WOOD = { deep: "#3f3327", dark: "#4d3f2f", base: "#66543f", light: "#856d4f", tip: "#aa8a60", ring: "#a5794f", cut: "#c39664", pale: "#d9b27e" };
 const MOSS = { dark: "#477158", base: "#58784d", light: "#729257", tip: "#86a56a" };
-
-const snap = (value) => Math.round(value / 2) * 2;
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
 // --------------------------------------------------------------------- birch
 

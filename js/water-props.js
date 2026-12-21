@@ -6,6 +6,8 @@
 // the surface, fish to their swimming depth, and seaweed and reeds onto the
 // bed. Everything here is decoration and never touches the simulation.
 
+import { snap } from "./drawing-tools.js";
+
 /** @typedef {import('./types.js').Water} Water */
 
 /** Props that live in water. */
@@ -54,8 +56,6 @@ const MALLARD = {
   bill: "#f1b95d",
   eye: "#3a403d",
 };
-
-const snap = (value) => Math.round(value / 2) * 2;
 
 /** A fixed 0…1 value per prop and index, so each prop moves its own way. */
 export function waterPropNoise(x, n) {

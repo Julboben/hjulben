@@ -1,3 +1,4 @@
+// @ts-check
 import { GRAFFITI_PIECES } from "./graffiti-props.js";
 import { HANGING_FLOWERS } from "./garden-props.js";
 import { SCAFFOLDS } from "./scaffold-props.js";

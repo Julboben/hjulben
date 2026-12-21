@@ -20,13 +20,11 @@
 // touches the simulation. At time 0 (the editor, thumbnails, reduced motion)
 // it sits still at its anchor.
 
+import { clamp } from "./config.js";
 import { CORGI_STEP, corgiGround, corgiReach, drawGrid } from "./corgi-props.js";
 import { desertNoise } from "./desert-props.js";
+import { snap } from "./drawing-tools.js";
 import { SNOW } from "./mountain-props.js";
-
-/** Snaps a value onto the 2-unit art grid. */
-const snap = (value) => Math.round(value / 2) * 2;
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
 /** A rabbit's fixed 0…1 phase, from where it is placed, so each one differs. */
 export const rabbitPhase = (x) => desertNoise(x, 53);

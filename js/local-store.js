@@ -1,3 +1,4 @@
+// @ts-check
 // Every persistent read and write goes through store().
 //
 // Dev sandbox: on localhost, add ?sandbox to the URL to play as a brand-new

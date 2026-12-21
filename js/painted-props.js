@@ -1,3 +1,4 @@
+// @ts-check
 import { GRAFFITI_BOUNDS, drawGraffiti } from "./city-props.js";
 import { GRAFFITI_PIECES } from "./graffiti-props.js";
 import {

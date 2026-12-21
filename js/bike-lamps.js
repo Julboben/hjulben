@@ -1,3 +1,4 @@
+// @ts-check
 // The bike's headlight and tail light. Each bike model lists its lamps as
 // pixel art on the frame: drawn facing right with the rear axle at (-half, 0)
 // and the front axle at (half, 0), -y up, on the 2-unit art grid. Lamps sit on

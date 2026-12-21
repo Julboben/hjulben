@@ -1,3 +1,4 @@
+// @ts-check
 // The windsock in the trail panel's Wind group: it shows the trail's wind as
 // the game blows it, so the author can see how hard it blows and which way
 // without playtesting. It hangs limp in a calm, streams out straight in a

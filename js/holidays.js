@@ -1,3 +1,4 @@
+// @ts-check
 // The holidays the title dresses up for, by the device's own clock. Easter
 // dresses the trails too. They only change looks, so a clock set wrong costs
 // nothing.

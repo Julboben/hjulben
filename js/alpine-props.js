@@ -19,10 +19,9 @@
 import { cellSheet } from "./cell-sheet.js";
 import { CORGI_STEP } from "./corgi-props.js";
 import { desertNoise } from "./desert-props.js";
+import { snap } from "./drawing-tools.js";
 import { SNOW, drift } from "./mountain-props.js";
 import { boundAway, drawStandingLegs } from "./woods-props.js";
-
-const snap = (value) => Math.round(value / 2) * 2;
 
 // --------------------------------------------------------- snow-capped rocks
 

@@ -9,10 +9,10 @@
 // fire in drawing.js's glow pass, so the flames stay bright after dark, and
 // casts its light from lighting.js.
 
+import { snap } from "./drawing-tools.js";
+
 /** Fire's colours, from its dark edge to its white-hot core. */
 export const FLAME = { dark: "#c9573a", base: "#ed774e", glow: "#f1b95d", light: "#ffe39a", core: "#fff3be" };
-
-const snap = (value) => Math.round(value / 2) * 2;
 
 /**
  * The tongues of a fire about `width` across and `height` tall, its base on

@@ -1,3 +1,4 @@
+// @ts-check
 // Farm props. Each is drawn in the coordinates of its original 2-unit art
 // grid, from the top-left corner, and shifted so x = 0 is roughly its centre
 // and y = 0 is the ground it stands on.

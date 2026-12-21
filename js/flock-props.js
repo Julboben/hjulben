@@ -5,7 +5,7 @@
 // it looks the same on every replay and holds still at time 0. The sparrows
 // are the street bird's art (city-props.js); the geese are drawn here.
 
-const snap = (value) => Math.round(value / 2) * 2;
+import { snap } from "./drawing-tools.js";
 
 // A tiny repeatable noise in [0, 1) for per-bird variety.
 const birdNoise = (i, n) => {

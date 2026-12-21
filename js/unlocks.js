@@ -1,3 +1,4 @@
+// @ts-check
 // What wins each reward in the game: the bonus trails and rider items that
 // aren't everyone's from the start. Shared by the game, the editor and the
 // server, so it stays free of the DOM.

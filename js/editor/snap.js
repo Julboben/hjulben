@@ -1,3 +1,4 @@
+// @ts-check
 // Snapping for the trail editor: a Shift-dragged point is locked to fixed
 // angle steps around a neighbouring point and to the grid, and anything
 // dragged lines up with other things and the grid nearby (see magnet.js).

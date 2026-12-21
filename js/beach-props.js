@@ -9,11 +9,11 @@
 // Decoration only: they never touch the simulation, and they are still at
 // time 0.
 
-import { cellSheet } from "./cell-sheet.js";
+import { cellSheet, rect } from "./cell-sheet.js";
 import { desertNoise } from "./desert-props.js";
+import { snap } from "./drawing-tools.js";
 import { FRAMES } from "./street-props.js";
 
-const snap = (value) => Math.round(value / 2) * 2;
 const RED = { dark: "#a8322a", base: "#d63b2c", light: "#e8755b" };
 const BLUE = { dark: "#2a4c88", base: "#3f6fc0", light: "#7ea6e6" };
 const YELLOW = { dark: "#d9953a", base: "#f1b95d", light: "#ffe39a" };
@@ -22,13 +22,6 @@ const WHITE = { deep: "#8b978c", dark: "#b5bcae", base: "#f4e9d1", light: "#fffd
 const TEAL = { dark: "#568f98", base: "#83d1ce", light: "#a9e0dc" };
 const WOOD = { deep: "#3a3128", dark: "#4d3f2f", base: "#66543f", light: "#856d4f", tip: "#aa8a60" };
 const INK = { deep: "#263b36", base: "#3a403d", light: "#4a524d" };
-
-/** Fills a rectangle; `color` is a colour, or picks one from how far across and down it a cell is. */
-function rect(sheet, x, y, width, height, color) {
-  for (let row = 0; row < height; row += 2)
-    for (let column = 0; column < width; column += 2)
-      sheet.put(x + column, y + row, typeof color === "function" ? color(column, row) : color);
-}
 
 // ------------------------------------------------------------ bathing huts
 

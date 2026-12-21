@@ -98,7 +98,6 @@ export const session = {
  */
 export const ghostMode = () => session.saveGame?.ghost ?? session.preferences.ghost;
 
-export const officialTrailIds = officialTrailEntries.map(entry => entry.id);
 export const leaderboardTrails = () => [...officialTrailEntries, ...bonusTrailEntries, ...customTrailEntries];
 
 /** Shipped trails: their times are save bests and go to the online board. */

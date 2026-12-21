@@ -1,3 +1,4 @@
+// @ts-check
 // Rider names: which characters are allowed. Shared by the game and the server.
 // Names go into innerHTML, so < > & " ' and ` must never be allowed.
 

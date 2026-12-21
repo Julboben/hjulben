@@ -1,3 +1,4 @@
+// @ts-check
 // A fixed 0…1 value per integer, so silhouettes never move between strips.
 const backdropNoise = (n) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;

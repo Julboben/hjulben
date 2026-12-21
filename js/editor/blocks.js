@@ -1,3 +1,4 @@
+// @ts-check
 // Terrain block geometry: boundaries, points, drawn shapes and cuts.
 import { canRotate } from "../prop-rules.js";
 import { canFlip, isBackWall, normalizeRotation } from "../trail-schema.js";
@@ -37,7 +38,7 @@ export function traceBoundary(boundary) {
     const node = nodes[index];
     const next = nodes[(index + 1) % nodes.length];
     if (isCurvedEdge(node, next)) {
-      const [p0, c1, c2, p1] = edgeCurve(node, next);
+      const [, c1, c2, p1] = edgeCurve(node, next);
       ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], p1[0], p1[1]);
     } else {
       ctx.lineTo(next.x, next.y);

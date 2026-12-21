@@ -1,3 +1,4 @@
+// @ts-check
 import { officialTrailEntries, bonusTrailEntries, customTrailEntries } from './trails.js';
 import { createRide, stepRide, RIDE_VERSION } from './ride.js';
 import { decodeInputs } from './replay-codec.js';

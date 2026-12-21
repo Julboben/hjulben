@@ -1,3 +1,4 @@
+// @ts-check
 // Cmd/Ctrl+P opens a quick pick, like VS Code's: one search over every tool,
 // prop and block material, the view toggles and trail actions, so a prop is a
 // few keystrokes away instead of a tool click and a trip through the prop picker.

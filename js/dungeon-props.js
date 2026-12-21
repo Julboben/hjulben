@@ -11,6 +11,8 @@
 // a fire from fire.js, drawn in the glow pass.
 
 import { STEEL } from "./city-props.js";
+import { clamp } from "./config.js";
+import { snap } from "./drawing-tools.js";
 import { fireTongues } from "./fire.js";
 
 // Wrought iron, from the rubber greys.
@@ -19,9 +21,6 @@ const RUST = { dark: "#71392f", base: "#8d493d", light: "#a65a49" };
 const BONE = { shade: "#b5bcae", base: "#e8e5d9", light: "#fffdf4" };
 const WOOD = { dark: "#4d3f2f", base: "#66543f", light: "#856d4f", tip: "#aa8a60" };
 const INK = "#182321";
-
-const snap = (value) => Math.round(value / 2) * 2;
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 // A vertical iron rod 4 wide, centred on x: shaded left, lit right.
 function rod({ pixelRect }, x, top, bottom) {

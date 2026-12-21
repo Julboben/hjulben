@@ -1,3 +1,4 @@
+// @ts-check
 import {
   compileTerrain, recompileTerrain, removeTerrainBodies, terrainContacts, terrainSweep, terrainSurfaceBelow, terrainSurfaces,
   terrainShadowSamples, terrainRaycast,

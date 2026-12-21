@@ -10,7 +10,7 @@
 // only: they never touch the simulation, what they do is a pure function of
 // time and a fixed per-prop phase, and at time 0 they stand still.
 
-import { cellSheet } from "./cell-sheet.js";
+import { cellSheet, rect } from "./cell-sheet.js";
 import { desertNoise } from "./desert-props.js";
 
 /** A bird's fixed 0…1 phase, from where it is placed, so each keeps its own time. */
@@ -97,12 +97,6 @@ export const BIRD_BOUNDS = {
   crow: [-34, -40, 32, 24],
   heron: [-52, -92, 46, 34],
 };
-
-/** Fills a rectangle of the sheet. */
-function rect(sheet, x, y, width, height, color) {
-  for (let row = 0; row < height; row += 2)
-    for (let column = 0; column < width; column += 2) sheet.put(x + column, y + row, color);
-}
 
 /** Moves art up by `lift`, so a small bird's feet show above the grass or the sand's edge. */
 const raised = (sheet, tools, lift) =>

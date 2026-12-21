@@ -7,22 +7,15 @@
 // lit from the right: shaded on the left and underneath. Each is drawn once
 // into a sprite. Decoration only: they never touch the simulation.
 
-import { cellSheet } from "./cell-sheet.js";
+import { cellSheet, rect } from "./cell-sheet.js";
 import { desertNoise } from "./desert-props.js";
+import { snap } from "./drawing-tools.js";
 
-const snap = (value) => Math.round(value / 2) * 2;
 const WOOD = { deep: "#3a3128", dark: "#4d3f2f", base: "#66543f", light: "#856d4f", tip: "#aa8a60" };
 const STEEL = { deep: "#4a524d", dark: "#697872", base: "#8b978c", light: "#aeb5a7", tip: "#d9dccb" };
 const WHITE = { dark: "#b5bcae", base: "#f4e9d1", light: "#fffdf4" };
 const INK = "#3a403d";
 const ROPE = { dark: "#aa8a60", light: "#e6d2a3" };
-
-/** Fills a rectangle; `color` is a colour, or picks one from how far across and down it a cell is. */
-function rect(sheet, x, y, width, height, color) {
-  for (let row = 0; row < height; row += 2)
-    for (let column = 0; column < width; column += 2)
-      sheet.put(x + column, y + row, typeof color === "function" ? color(column, row) : color);
-}
 
 /** An upright post, shaded on the left and lit on the right. */
 const post = (sheet, x, y, width, height) =>

@@ -24,14 +24,11 @@
 // straight. The ball sits still where no time passes (the editor,
 // thumbnails), but rolls with reduced motion, as only the rider sets it going.
 
-import { GRAVITY } from "./config.js";
+import { clamp, GRAVITY } from "./config.js";
 import { CORGI_STEP, corgiGround, corgiReach, drawGrid } from "./corgi-props.js";
 import { flagDroop, flagRipple } from "./countryside-props.js";
 import { desertNoise } from "./desert-props.js";
-
-/** Snaps a value onto the 2-unit art grid. */
-const snap = (value) => Math.round(value / 2) * 2;
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+import { snap } from "./drawing-tools.js";
 
 // The sand terrain's own colours, so drifts blend into it.
 const SAND = { dark: "#c2a674", base: "#d8c08e", light: "#e6d2a3" };

@@ -1,3 +1,4 @@
+// @ts-check
 // The in-editor playtest overlay.
 import { store } from "../local-store.js";
 import { PLAYTEST_ROUTE_GLOBAL } from "../playtest-route.js";

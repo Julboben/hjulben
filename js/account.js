@@ -1,3 +1,4 @@
+// @ts-check
 // Online riders: passkey sign-up and login against /api/account, and the
 // cloud copy of the savegame. Passkeys live in the OS keychain or password
 // manager, so clearing site data never logs a rider out for good.

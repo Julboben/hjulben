@@ -1271,7 +1271,7 @@ export function createRenderer(canvas, { still = false } = {}) {
   // The flower turns by the scene clock rather than the ride's, so it moves
   // in the menu's scenes too, where the ride never starts, and settles with
   // the rest of the scene at the finish.
-  function drawGoal(ride) {
+  function drawGoal() {
     if (!inView(trail.finish.x, 65)) return;
     const goalY = finishHeight(trail);
     if (inView(trail.finish.x, 65, goalY, 115))
@@ -1489,7 +1489,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     drawSkidMarks(effects.skidMarks);
     drawSceneryShadows(ride, full);
     drawParticles(effects.particles, true);
-    drawGoal(ride);
+    drawGoal();
     drawSpikes(ride);
     drawApples(ride);
     drawNisseInRide(ride);

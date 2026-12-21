@@ -1,5 +1,9 @@
+// @ts-check
 // World units per art pixel. Gameplay art snaps to this grid; far parallax uses twice it.
 export const ART_PIXEL = 2;
+
+/** Snaps a value onto the art grid. */
+export const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
 
 export function createCanvas(width, height) {
   if (typeof OffscreenCanvas !== "undefined")

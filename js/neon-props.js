@@ -8,6 +8,7 @@
 // and a halo laid over the board.
 
 import { cellSheet } from "./cell-sheet.js";
+import { snap } from "./drawing-tools.js";
 
 const BOARD = { base: "#26312f", edge: "#4a524d", shade: "#1d2826" };
 // Each colour of tube: switched off, its glow, and its core.
@@ -20,7 +21,6 @@ const TUBES = {
   pink: ["#8e6079", "#ff6fb5", "#ffd9ea"],
 };
 
-const snap = (value) => Math.round(value / 2) * 2;
 const turn = Math.PI * 2;
 /** @returns {[number, number][]} */
 const ring = (radius, steps) => Array.from({ length: steps + 1 }, (_, i) => [Math.cos((i / steps) * turn) * radius, Math.sin((i / steps) * turn) * radius]);

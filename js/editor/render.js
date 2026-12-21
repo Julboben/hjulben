@@ -24,7 +24,7 @@ import {
   traceBoundary,
   traceBlock,
 } from "./blocks.js";
-import { $, art, canvas, ctx, terrainArt, tools } from "./dom.js";
+import { art, canvas, ctx, terrainArt, tools } from "./dom.js";
 import { drawMinimap } from "./minimap.js";
 import { drawOverlays } from "./overlays.js";
 import { anyHidden, hiddenItems, hiddenSignature, isBlockHidden } from "./locks.js";

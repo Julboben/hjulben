@@ -11,6 +11,8 @@
 // drawing.js, which draws it the right way round; this module only says where.
 
 import { STEEL } from "./city-props.js";
+import { clamp } from "./config.js";
+import { snap } from "./drawing-tools.js";
 
 const RUBBER = { dark: "#3a403d", base: "#4a524d", light: "#5b645e" };
 const RED = { dark: "#a8322a", base: "#d63b2c", light: "#e8755b" };
@@ -32,16 +34,6 @@ const SKIN = {
   deep: { base: "#5e3726", light: "#7e4c35", shade: "#45271b" },
   light: { base: "#d99a72", light: "#f0bb93", shade: "#b47454" },
 };
-
-const snap = (value) => Math.round(value / 2) * 2;
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-
-// A box with its left side shaded and its right edge lit.
-function block({ pixelRect }, x, y, width, height, c) {
-  pixelRect(x, y, width, height, c.base, 2);
-  pixelRect(x, y, 2, height, c.dark, 2);
-  if (width > 4) pixelRect(x + width - 2, y, 2, height, c.light, 2);
-}
 
 // Rows of characters, one 2-unit cell each; `colors` maps a character to a
 // colour and anything else is left clear.

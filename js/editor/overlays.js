@@ -1,3 +1,4 @@
+// @ts-check
 // Editor-only guides, selection frames and highlights in world coordinates.
 import { RADIUS, WHEELBASE } from "../config.js";
 import { edgeCurve } from "../terrain-geometry.js";

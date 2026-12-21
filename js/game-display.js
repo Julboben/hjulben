@@ -1,3 +1,4 @@
+// @ts-check
 import { createTurnUpright } from './ui/turn-upright.js';
 import { showSwitch } from './ui/menu.js';
 import { $, session } from './state.js';

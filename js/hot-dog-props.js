@@ -7,7 +7,8 @@
 // y = 0, and lit from the right. The lit parts are a picture of their own,
 // drawn over the cart in the glow pass.
 
-import { cellSheet } from "./cell-sheet.js";
+import { cellSheet, rect } from "./cell-sheet.js";
+import { snap } from "./drawing-tools.js";
 
 const STEEL = { dark: "#4a524d", base: "#697872", mid: "#8b978c", light: "#aeb5a7", tip: "#d9dccb" };
 const CREAM = { shade: "#c9c4b4", base: "#f4e9d1", light: "#fffdf4" };
@@ -18,8 +19,6 @@ const BUN = { dark: "#a8703c", base: "#d79a55", light: "#edbd78", tip: "#f9dba6"
 const SAUSAGE = { dark: "#9c4030", base: "#c4573f", light: "#e08a63" };
 const TYRE = "#2b302e";
 const BOARD = { frame: "#aa8a60", slate: "#2f3c38" };
-
-const snap = (value) => Math.round(value / 2) * 2;
 
 /** The cart's bounds, from its drawbar to its far end and up to its hot dog. */
 export const HOT_DOG_CART_BOUNDS = [-76, -110, 58, 2];
@@ -39,13 +38,6 @@ const NAME = [
   ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
   ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
 ];
-
-/** Fills a rectangle; `color` is a colour, or picks one from how far across and down it a cell is. */
-function rect(sheet, x, y, width, height, color) {
-  for (let row = 0; row < height; row += 2)
-    for (let column = 0; column < width; column += 2)
-      sheet.put(x + column, y + row, typeof color === "function" ? color(column, row) : color);
-}
 
 /** A bar with round ends; `color` picks a cell's colour from -1…1 along and down it. */
 function roundBar(sheet, cy, half, radius, color) {

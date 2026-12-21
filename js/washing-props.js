@@ -10,6 +10,7 @@
 
 import { cellSheet } from "./cell-sheet.js";
 import { desertNoise } from "./desert-props.js";
+import { snap } from "./drawing-tools.js";
 
 const WOOD = { dark: "#66543f", base: "#856d4f", light: "#aa8a60", tip: "#c39664" };
 const STEEL = { deep: "#3a403d", dark: "#4a524d", base: "#697872", mid: "#8b978c", light: "#aeb5a7" };
@@ -19,8 +20,6 @@ const RED = { dark: "#a8322a", base: "#d63b2c", light: "#e8755b" };
 const YELLOW = { dark: "#d9953a", base: "#f1b95d", light: "#ffe39a" };
 const BLUE = { deep: "#2a4c68", dark: "#3b6a88", base: "#568f98", light: "#83b7c0" };
 const INK = "#3a403d";
-
-const snap = (value) => Math.round(value / 2) * 2;
 
 // Cloth hanging in folds, shaded on the left and lit on the right.
 const folds = (c) => (x, y, width) => {

@@ -1,4 +1,5 @@
 import { bodyPose, riderSeatedPose } from './bike-lamps.js';
+import { clamp, lerp } from './config.js';
 
 const HAIR_STEP = 1 / 120;
 const HAIR_MAX_STEPS = 4;
@@ -66,9 +67,6 @@ const VINE_FLOWERS = [
   { base: '#e2dfc9', light: '#fffdf4' },
 ];
 const VINE_FLOWER_GAP = 4;
-
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-const lerp = (a, b, t) => a + (b - a) * t;
 
 // Maps rider-local coordinates onto a bike pose the same way drawBike does.
 // Without `exact`, positions snap to the pixel grid drawBike renders on.

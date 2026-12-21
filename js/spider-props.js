@@ -7,13 +7,13 @@
 // are drawn live, from the roof at y = 0 downwards, sized to the `room`
 // between the roof and the floor below it.
 
+import { clamp } from "./config.js";
+import { snap } from "./drawing-tools.js";
+
 const SILK = { dim: "#b5bcae", base: "#e8e5d9", bright: "#fffdf4" };
 // A garden spider: brown, so it shows up against dark rock, with a pale cross.
 const SPIDER = { dark: "#4d3f2f", base: "#806244", light: "#aa8a60", mark: "#f4e9d1", eye: "#182321" };
 const COCOON = { shade: "#b5bcae", base: "#e8e5d9", light: "#fffdf4", band: "#c9c4b4" };
-
-const snap = (value) => Math.round(value / 2) * 2;
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 /**
  * How far the rider is from a point, or Infinity when there is no rider.
