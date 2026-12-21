@@ -30,13 +30,14 @@ import { WALL_TORCH } from "./garden-props.js";
 import { HATCH_CENTRE } from "./hot-dog-props.js";
 import { NEON_SIGNS } from "./neon-props.js";
 import { FIRE, TENT_DOOR_CENTRE } from "./forest-props.js";
+import { WINDOWS, windowLit } from "./window-props.js";
 import { lightsLevel } from "./wreck.js";
 
 const LIGHT_PROPS = new Set([
   "lantern", "mine-lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS),
   "buoy", "buoy-green", "torch", "wall-torch", "fireplace", "lamp", "mushrooms", "glow-worms",
   "crystal", "amber-crystal", "goblins-gold", "light-shaft", "crane", "hut", "farmhouse",
-  "wind-turbine", "tent", "watchtower",
+  "wind-turbine", "tent", "watchtower", ...Object.keys(WINDOWS),
 ]);
 
 // Per look of the day (the keyframes of time-of-day.js): the light open sky
@@ -676,6 +677,11 @@ export function createLighting(live, { still = false } = {}) {
         const window = at(...HUT_WINDOW_CENTRE);
         if (!darkAt(entry, window.x, window.y)) continue;
         lights.push({ kind: "lantern", phase: prop.x, x: window.x, y: window.y, radius: 110, color: LANTERN, strength: 0.8, flare: LANTERN_FLARE });
+      } else if (type in WINDOWS) {
+        // Lamplight in the lit windows, after dark, like the farmhouse's.
+        const window = at(...WINDOWS[type].light);
+        if (!windowLit(prop.x, y) || !darkAt(entry, window.x, window.y)) continue;
+        lights.push({ kind: "lantern", phase: prop.x, x: window.x, y: window.y, radius: 70, color: LANTERN, strength: 0.5, flare: LANTERN_FLARE });
       } else if (type === "farmhouse") {
         // Lamplight in the lit windows, after dark; each flickers on its own.
         const middle = at(...farmhouseWindowCentre(2));

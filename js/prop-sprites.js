@@ -195,6 +195,7 @@ import {
 import { HOT_DOG_CART_BOUNDS, drawHotDogCartLights, drawHotDogCart } from "./hot-dog-props.js";
 import { NEON_SIGNS, drawNeonSign, drawNeonTubes, drawNeonHalo } from "./neon-props.js";
 import { POTS } from "./pot-props.js";
+import { WINDOWS } from "./window-props.js";
 import { TORCH_FLAME, TORCH_BODY_BOTTOM, drawTorchStand, drawSkeletonBody } from "./dungeon-props.js";
 import { TENT, drawTent, drawFireplace } from "./forest-props.js";
 import {
@@ -353,6 +354,7 @@ const CANOPY_SPRITES = {
   // A sign's is which part: 0 the sign switched off, 1 its lit tubes, 2 the glow round them.
   ...Object.fromEntries(Object.entries(NEON_SIGNS).map(([type, { bounds }]) => [type, { bounds, draw: (tools, part) => [drawNeonSign, drawNeonTubes, drawNeonHalo][part](tools, type) }])),
   ...POTS,
+  ...WINDOWS,
   torch: { bounds: [-12, TORCH_FLAME.y - 2, 12, TORCH_BODY_BOTTOM], draw: drawTorchStand },
   skeleton: { bounds: [-22, -26, 30, 0], draw: drawSkeletonBody },
   tent: { bounds: [-TENT.half - 4, TENT.apex - 6, TENT.half + 4, 0], draw: drawTent },
@@ -399,7 +401,7 @@ function paintSprite([left, top, right, bottom], draw) {
   };
 }
 
-/** A canopy's cached sprite; `variant` is how far a crown that bends is bent, or which frame of its turn a fan is in. */
+/** A canopy's cached sprite; `variant` is how far a crown that bends is bent, which frame of its turn a fan is in, or whether a window is lit. */
 export function canopySprite(type, variant = 0) {
   const key = variant ? `${type}:${variant}` : type;
   if (canopySprites.has(key)) return canopySprites.get(key);

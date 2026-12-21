@@ -11,6 +11,7 @@ import { BUTTERFLIES, BUTTERFLY_RANGE, FIREFLIES, FIREFLY_RANGE, butterflyAt, dr
 import { MEADOW_BOUNDS, MEADOW_PLANTS, MEADOW_SLOPE, drawMeadowPlant } from '../js/meadow-props.js';
 import { NEON_HEIGHT, NEON_SIGNS, drawNeonHalo, drawNeonSign, drawNeonTubes } from '../js/neon-props.js';
 import { JAR_LAYOUT_COUNT, POTS, jarsLayout } from '../js/pot-props.js';
+import { WINDOWS, windowLit } from '../js/window-props.js';
 import { CLOTHESLINE, WALL_LINE, WASHING_FRAMES, drawClothesline, drawWallLine, washingBounds, washingFrame, washingLean, washingOn } from '../js/washing-props.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
 
@@ -101,6 +102,18 @@ for (const [type, { bounds, draw }] of Object.entries(POTS)) rects(type, draw, b
 for (let layout = 0; layout < JAR_LAYOUT_COUNT; layout++) rects(`jars ${layout}`, (tools) => POTS.jars.draw(tools, layout), POTS.jars.bounds);
 assert.equal(new Set(Array.from({ length: 40 }, (_, i) => jarsLayout(i * 37))).size, JAR_LAYOUT_COUNT, 'all the layouts turn up');
 assert.equal(jarsLayout(301), jarsLayout(301), 'the same at the same x');
+
+// Every window, by day and lit, stays in its bounds, its lamplight glows from
+// within them, and about half the windows of a facade are lit, the same ones
+// every night.
+for (const [type, { bounds, draw, light }] of Object.entries(WINDOWS)) {
+  for (const lit of [0, 1]) rects(`${type} ${lit ? 'lit' : 'by day'}`, (tools) => draw(tools, lit), bounds);
+  assert.ok(light[0] > bounds[0] && light[0] < bounds[2] && light[1] > bounds[1] && light[1] < bounds[3], `${type}'s light is on its glass`);
+}
+const facade = Array.from({ length: 200 }, (_, i) => windowLit(-900 + (i % 20) * 60, -110 - Math.floor(i / 20) * 72));
+const share = facade.filter(Boolean).length / facade.length;
+assert.ok(share > 0.4 && share < 0.7, `about half the windows are lit (${share})`);
+assert.equal(windowLit(-842, -398), windowLit(-842, -398), 'the same window every night');
 
 // Low plants follow the ground, and grow only where there is some to grow on.
 for (const type of MEADOW_PLANTS)

@@ -33,6 +33,7 @@ import { BENT_TREE_BOUNDS, GOAT_RANGE } from "./alpine-props.js";
 import { RUBBLE_BOUNDS, WINCH_BOUNDS, WINCH_REACH } from "./mine-props.js";
 import { GOLD_REACH, SHAFT_REACH, shaftSpan } from "./cave-light-props.js";
 import { BUNTING, CRAB_RANGE } from "./coast-props.js";
+import { WINDOWS } from "./window-props.js";
 
 export const SCENERY_SHADOWS = {
   tree: { width: 16, alpha: 0.15, thickness: 3, lift: 36 },
@@ -194,6 +195,7 @@ export const PROP_RISE = {
   stall: -STALL.sign.top + 4,
   "wind-turbine": -(TURBINE.hub.y - TURBINE.blade) + 4,
   "lookout-tower": -LOOKOUT.ridge + 4,
+  ...Object.fromEntries(Object.entries(WINDOWS).map(([type, { bounds }]) => [type, -bounds[1] + 4])),
 };
 // How far each prop's art hangs below its anchor, for culling.
 export const PROP_HANG = {
@@ -234,6 +236,7 @@ export const PROP_HANG = {
   "tutorial-light": 34,
   "tutorial-lean-forward": 34,
   "tally-marks": 18,
+  ...Object.fromEntries(Object.entries(WINDOWS).map(([type, { bounds }]) => [type, bounds[3]])),
 };
 // How far each prop's art reaches either side of its anchor, for culling.
 const PROP_REACH = {
@@ -328,6 +331,7 @@ export const PROP_GLOWS = {
   "mine-lamp": { reach: 100 },
   hut: { reach: 60, head: HUT_WINDOW_CENTRE, darkOnly: true },
   farmhouse: { reach: 100, head: farmhouseWindowCentre(2), darkOnly: true },
+  ...Object.fromEntries(Object.entries(WINDOWS).map(([type, { bounds, light }]) => [type, { reach: Math.max(bounds[2], 22), head: light, darkOnly: true }])),
   "wind-turbine": { reach: 20, head: [TURBINE.light.x, TURBINE.light.y], darkOnly: true },
   "camera-tower": { reach: 30, head: [CAMERA_TALLY.x, CAMERA_TALLY.y] },
   "halfway-flag": { reach: 30, head: [HALFWAY_BEACON.x, HALFWAY_BEACON.y] },

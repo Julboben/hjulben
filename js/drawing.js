@@ -491,6 +491,7 @@ import {
 import { HOT_DOG_CART_BOUNDS, HATCH_CENTRE } from "./hot-dog-props.js";
 import { NEON_SIGNS, NEON_HEIGHT } from "./neon-props.js";
 import { POTS, POT_DEPTH, jarsLayout } from "./pot-props.js";
+import { WINDOWS, windowLit } from "./window-props.js";
 import { MEADOW_PLANTS, MEADOW_BOUNDS } from "./meadow-props.js";
 import { CLOTHESLINE, WALL_LINE, washingFrame } from "./washing-props.js";
 import {
@@ -1030,6 +1031,7 @@ const PROP_EXTENTS = {
   "hot-dog-cart": HOT_DOG_CART_BOUNDS.slice(0, 3),
   ...Object.fromEntries(Object.entries(NEON_SIGNS).map(([type, { bounds: [left, top, right] }]) => [type, [left, top - NEON_HEIGHT, right]])),
   ...Object.fromEntries(Object.entries(POTS).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
+  ...Object.fromEntries(Object.entries(WINDOWS).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
   ...Object.fromEntries(MEADOW_PLANTS.map((type) => [type, MEADOW_BOUNDS.slice(0, 3)])),
   // Room for posts on a slope, and for the furthest walls it can hang between.
   clothesline: [-CLOTHESLINE.half - 12, -CLOTHESLINE.height - 60, CLOTHESLINE.half + 12],
@@ -2891,7 +2893,7 @@ export function createGameArt(ctx) {
       drawFishingLine({ pixelRect }, ROD_TIP.y + snap(groundOffset(22)), level === null ? null : level + ripple + floatDip(time, propNoise(x, 98)));
     } else if (type === "jars") {
       drawToGround(canopySprite(type, jarsLayout(x)), (local) => groundOffset(local) + ART_PIXEL);
-    } else if (BATHING_HUTS[type] || POTS[type] || AGAVE_BOUNDS[type] || type === "dead-tree" || type === "prickly-pear") {
+    } else if (BATHING_HUTS[type] || POTS[type] || WINDOWS[type] || AGAVE_BOUNDS[type] || type === "dead-tree" || type === "prickly-pear") {
       drawToGround(canopySprite(type), (local) => groundOffset(local) + ART_PIXEL);
     } else if (PARASOLS[type]) {
       const { wind, downwind } = propWind(scene);
@@ -4001,6 +4003,20 @@ export function createGameArt(ctx) {
       drawTentDoorGlow({ pixelRect }, flicker);
       // The flaps again, over the light, for when one blows across the door.
       drawTentFlaps({ pixelRect }, tentFlaps(scene, x));
+    } else if (type in WINDOWS) {
+      // Lamplight behind about half the windows, each flickering on its own.
+      if (windowLit(x, y)) {
+        const flicker = lanternFlicker(x, time);
+        const [cx, cy] = WINDOWS[type].light;
+        if (!emissive) {
+          ctx.globalCompositeOperation = "screen";
+          ctx.globalAlpha = 0.18 * flicker;
+          drawPixelDisc(cx, cy, 22, HUT_LIGHT.flame, 2);
+          ctx.globalCompositeOperation = "source-over";
+        }
+        ctx.globalAlpha = 1;
+        drawCanopy(type, 1);
+      }
     } else if (type === "hut") {
       // Firelight in the window, flickering like a lantern, and the light it
       // throws on the snow below.
