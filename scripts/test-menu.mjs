@@ -10,7 +10,8 @@
 // that waits there until the rider sets off, the rewind a restart plays
 // (see test-rewind.mjs for its recorder), where the Garage keeps its
 // buttons, the medal times on the trail cards, riding a trail from its
-// board, and the logo's wheel rolling in.
+// board, the logo's wheel rolling in, the bell with its panel and the
+// server's news, and the credits.
 //
 //   node scripts/test-menu.mjs
 //
@@ -1111,6 +1112,88 @@ const worldNews = await page(`
   };`);
 check('a run into the world top ten is logged, only its latest', worldNews.logged.length === 1 && worldNews.logged[0][0] === 'WORLD NO. 1' && worldNews.logged[0][1] === worldNews.expected, JSON.stringify(worldNews));
 check('and news about the ranking opens it, by points', worldNews.view === 'leaderboard' && worldNews.ranking && !worldNews.ride && worldNews.points === 'true', JSON.stringify(worldNews));
+
+// --- The bell hides away from home, its panel marks what was new and reads
+// it, and the back gesture closes the panel onto the bell.
+const bell = await page(`
+  const { notify, unreadCount } = await import('/js/notifications.js');
+  const { session } = await import('/js/state.js');
+  const button = document.getElementById('notification-bell'), panel = document.getElementById('notification-panel');
+  const rider = session.saveGame?.playerId ?? null;
+  const away = button.hidden;
+  t.click('menu-leaderboard'); await t.frames(3);
+  const home = { view: t.view(), bell: !button.hidden };
+  notify({ key: 'bell-test', playerId: null, label: 'NEW VERSION', icon: 'update', title: 'Test', text: '', opens: { view: 'changelog' } });
+  const before = { unread: unreadCount(rider), count: document.getElementById('notification-count').textContent, label: button.getAttribute('aria-label') };
+  t.click('notification-bell'); await t.frames(3);
+  const first = panel.querySelector('.notification');
+  const open = { panel: panel.open, marked: first.classList.contains('unread'), picked: first.classList.contains('menu-selected'), unread: unreadCount(rider), count: document.getElementById('notification-count').hidden };
+  notify({ key: 'bell-test-2', playerId: null, label: 'NEW VERSION', icon: 'update', title: 'Meanwhile', text: '', opens: { view: 'changelog' } });
+  const meanwhile = { title: panel.querySelector('.notification strong').textContent, unread: unreadCount(rider) };
+  history.back(); await t.until(() => !panel.open, 'the panel to close');
+  await t.frames(2);
+  const closed = { view: t.view(), selected: t.selected() };
+  t.click('notification-bell'); await t.frames(3);
+  const again = panel.querySelectorAll('.notification.unread').length;
+  panel.querySelector('.notification').click(); await t.frames(3);
+  const opened = { view: t.view(), panel: panel.open };
+  document.querySelector('#menu-changelog-view [data-menu-back]').click(); await t.frames(3);
+  return { away, home, before, open, meanwhile, closed, again, opened, back: t.view() };`);
+check('the bell is on home only', bell.away && bell.home.view === 'home' && bell.home.bell, JSON.stringify(bell));
+check('and counts what is unread', bell.before.unread > 0 && bell.before.count === String(bell.before.unread) && bell.before.label.includes(bell.before.count + ' unread'), JSON.stringify(bell));
+check('its panel marks what was new, picks the first and reads all', bell.open.panel && bell.open.marked && bell.open.picked && bell.open.unread === 0 && bell.open.count, JSON.stringify(bell));
+check('news while it is open shows there, read', bell.meanwhile.title === 'Meanwhile' && bell.meanwhile.unread === 0, JSON.stringify(bell));
+check('the back gesture closes it onto the bell', bell.closed.view === 'home' && bell.closed.selected === 'notification-bell', JSON.stringify(bell));
+check('opened again nothing is new, and an entry leads where it points', bell.again === 0 && bell.opened.view === 'changelog' && !bell.opened.panel && bell.back === 'home', JSON.stringify(bell));
+
+// --- The server's news about the rider's trails goes into the log, a page at
+// a time, each notice once.
+const news = await page(`
+  const { notificationsFor } = await import('/js/notifications.js');
+  const { leaderboardTrails, session } = await import('/js/state.js');
+  const entry = leaderboardTrails()[1], trail = entry.id + '@0123abcd';
+  const pages = [
+    { notifications: [{ id: 1, kind: 'record-lost', trail, name: 'Bo', time: 41.2, was: 42.5, at: Date.now() }], more: true },
+    { notifications: [{ id: 2, kind: 'top-ten-lost', trail, name: 'Bo', time: 40, at: Date.now() }, { id: 3, kind: 'ranking-top-ten-lost', name: 'Bo', rank: 11, gap: 1, at: Date.now() }], more: false },
+  ];
+  const asked = [], real = window.fetch;
+  window.fetch = async (url, options) => {
+    const after = new URL(url, location.href).searchParams.get('after');
+    if (after === null) return real(url, options);
+    asked.push(Number(after));
+    return Response.json(pages.shift() ?? { notifications: [], more: false });
+  };
+  Object.assign(session.saveGame, { token: 'test', playerId: 'p2' });
+  document.dispatchEvent(new Event('visibilitychange'));
+  await t.until(() => notificationsFor('p2').some(item => item.key.startsWith('ranking-top-ten-lost')), 'the news');
+  const items = notificationsFor('p2').filter(item => item.playerId === 'p2').map(item => [item.key, item.label, item.title, item.text]);
+  t.click('notification-bell'); await t.frames(3);
+  [...document.querySelectorAll('#notification-panel .notification')].find(button => button.textContent.includes('WORLD RECORD LOST')).click(); await t.frames(3);
+  const board = { view: t.view(), number: document.getElementById('leaderboard-trail-number').textContent };
+  t.click('menu-leaderboard'); await t.frames(3);
+  window.fetch = real;
+  return { asked, items, board, name: entry.name, id: entry.id };`);
+check('the server\'s news is fetched until there is no more', news.asked[0] === 0 && news.asked[1] === 1 && news.items.length === 3, JSON.stringify(news));
+check('and says who took what', news.items.some(([key, label, title, text]) => key === 'record-lost:p2:' + news.id && label === 'WORLD RECORD LOST' && title === news.name && text.startsWith('Bo beat your world record with'))
+  && news.items.some(([, , , text]) => text === 'Bo’s run put you at #11, 1 point from the top ten.'), JSON.stringify(news));
+check('a lost record opens its trail\'s board', news.board.view === 'leaderboard' && news.board.number === '02', JSON.stringify(news));
+
+// --- The credits roll, pause while held, and lead back to Settings.
+const credits = await page(`
+  t.click('menu-settings'); await t.frames(3);
+  t.click('show-credits'); await t.frames(4);
+  const frame = document.getElementById('credits'), roll = document.getElementById('credits-roll');
+  const state = () => roll.getAnimations()[0]?.playState ?? 'none';
+  const open = { view: t.view(), marked: t.marked(), blocks: roll.children.length, coda: t.painted(roll.querySelector('.credits-coda')), state: state() };
+  frame.dispatchEvent(new PointerEvent('pointerdown')); await t.frames(1);
+  const held = state();
+  frame.dispatchEvent(new PointerEvent('pointerup')); await t.frames(1);
+  const released = state();
+  document.querySelector('#menu-credits-view [data-menu-back]').click(); await t.frames(3);
+  return { open, held, released, back: t.view(), stopped: state() };`);
+check('the credits roll, with Coda drawn', credits.open.view === 'credits' && credits.open.marked === 'menu-settings' && credits.open.blocks > 5 && credits.open.coda && credits.open.state === 'running', JSON.stringify(credits));
+check('pause while held', credits.held === 'paused' && credits.released === 'running', JSON.stringify(credits));
+check('and lead back to Settings, stopped', credits.back === 'settings' && credits.stopped === 'none', JSON.stringify(credits));
 
 clearTimeout(timer);
 await chrome.close();

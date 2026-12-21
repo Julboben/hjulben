@@ -1,18 +1,17 @@
 // Main menu: savegames, trail select, leaderboard, achievements, settings and how-to-play.
 import { clamp } from '../config.js';
 import { trails, officialTrailEntries, bonusTrailEntries, customTrailEntries, saveBrowserTrail, browserTrailSaved } from '../trails.js';
-import { createGameArt } from '../drawing.js';
 import { copyPreview, drawScene, drawTrailPreview, posedRide, findClimb, findJump, finishScene } from '../scene-preview.js';
 import {
   loadSaveSlots, loadActiveSlot, saveActiveSlot, createSave, deleteSave, readBest,
   readLeaderboard, LEADERBOARD_SIZE, loadPreferences, savePreferences, cleanRiderName,
   restoreOnlineSave, linkSave, readGhost, saveLook, saveGhostMode, adoptGhostSetting, loadSeenVersion, saveSeenVersion, loadSeenHowTo, saveSeenHowTo, applyCloudSave, clearSaveToken, hasNisse
 } from '../storage.js';
-import { DEFAULT_LOOK, RECORD_LOOK, itemsForSlot, keepIdentity, lookKey, lookParts, newlyUnlockedItems, ownedLook, randomLook, sameLook, starterLook } from '../cosmetics.js';
+import { DEFAULT_LOOK, itemsForSlot, keepIdentity, lookKey, lookParts, newlyUnlockedItems, ownedLook, randomLook, sameLook, starterLook } from '../cosmetics.js';
 import { createCustomizer, createIdentityPicker, drawLook, genderBadge } from './customizer.js';
-import { ONLINE_LEADERBOARD_EVENT, ONLINE_RANKING_EVENT, ONLINE_STANDINGS_EVENT, WORLD_TOP_EVENT, boardStatus, cachedRanking, rankingStatus, refreshRanking, isOnlineBoardLoading, cachedOnlineBoard, isOnlineTrail, fetchRiderGhost, settledWorldGhost, refreshOnlineBoard, onlineBoardStanding, myStanding, refreshMyStandings, WORLD_RECORDS_EVENT, queuePendingRun, flushPendingRuns, dropPendingRuns } from '../online-leaderboard.js';
-import { registerRider, loginRider, deleteRider, accountErrorText, passkeysSupported, queueSaveSync, fetchCloudSave, fetchNotifications } from '../account.js';
-import { NOTIFICATIONS_EVENT, lastNoticeId, markRead, notificationsFor, notify, ringsFor, setLastNoticeId, unreadCount } from '../notifications.js';
+import { ONLINE_LEADERBOARD_EVENT, ONLINE_RANKING_EVENT, ONLINE_STANDINGS_EVENT, boardStatus, cachedRanking, rankingStatus, refreshRanking, isOnlineBoardLoading, cachedOnlineBoard, isOnlineTrail, fetchRiderGhost, settledWorldGhost, refreshOnlineBoard, onlineBoardStanding, myStanding, refreshMyStandings, WORLD_RECORDS_EVENT, queuePendingRun, flushPendingRuns, dropPendingRuns } from '../online-leaderboard.js';
+import { registerRider, loginRider, deleteRider, accountErrorText, passkeysSupported, queueSaveSync, fetchCloudSave } from '../account.js';
+import { markRead, notificationsFor, notify } from '../notifications.js';
 import { isSandbox } from '../local-store.js';
 import { loadTheme, onThemeChange, setTheme } from '../theme.js';
 import { NAME_HINT, disallowedNameChars } from '../rider-name.js';
@@ -23,8 +22,10 @@ import { playAgain, sparkleBurst, springLock } from './flourish.js';
 import { rollLogoIn } from './logo-roll.js';
 import { ACTION_LABELS, keyLabel } from '../input.js';
 import { showGamepadDiagram } from './gamepad-diagram.js';
+import { createCredits } from './credits.js';
 import { createKeyBindings } from './key-bindings.js';
 import { createMenuScene } from './menu-scene.js';
+import { createNotificationBell } from './notification-bell.js';
 import { keyChoices, keyTextNodes } from './key-text.js';
 import { canRumble } from '../haptics.js';
 import { VERSION } from '../version.js';
@@ -617,8 +618,13 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
 
   const askDialog = /** @type {HTMLDialogElement} */ ($('ask-confirm'));
-  const panel = /** @type {HTMLDialogElement} */ ($('notification-panel'));
-  const dialogs = [lookConfirm, askDialog, panel];
+  const bell = createNotificationBell({
+    isShown: () => isOpen() && onHome(),
+    select: selectControl,
+    onShown: () => pushView('notifications'),
+    onOpen: openNotification,
+  });
+  const dialogs = [lookConfirm, askDialog, bell.panel];
   const openDialog = () => dialogs.find(dialog => dialog.open);
 
   /**
@@ -691,7 +697,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     session.look = riderLook();
     updateDashboard();
     onRiderChange();
-    refreshNotifications();
+    bell.refresh();
     refreshMyStandings();
   }
 
@@ -915,15 +921,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     });
   }
 
-  // The game art keeps sprite caches per context, so each canvas gets one
-  // set for its lifetime instead of a fresh one on every redraw.
-  const gameArts = new WeakMap();
-  const gameArtFor = context => {
-    let art = gameArts.get(context);
-    if (!art) gameArts.set(context, (art = createGameArt(context)));
-    return art;
-  };
-
   // Behind the menu, the ride it was opened from, as it was left, or else the
   // rider waiting at the start of the career's next trail while the camera
   // glides along it (see menu-scene.js).
@@ -1133,7 +1130,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     drawActiveSaveIllustration();
     if (currentView === 'how') drawHowToPlayIllustrations();
     if (currentView === 'trails') buildTrailCards();
-    syncBell();
+    bell.sync();
   }
 
   /**
@@ -1294,14 +1291,14 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     setTrailPicker(false);
     setLookConfirm(false);
     if (askDialog.open) askDialog.close();
-    if (panel.open) panel.close();
+    bell.close();
     if (view !== 'home') pushView(view);
     const closing = currentView;
     currentView = view;
     if (closing !== view) clearViewCards(closing);
     $('menu-screen').dataset.view = view;
     for (const name of Object.keys(VIEWS)) if (name !== 'home') viewElement(name).hidden = name !== view;
-    if (view !== 'credits') stopCredits();
+    if (view !== 'credits') credits.stop();
     document.querySelectorAll('#menu-home [aria-current]').forEach(button => button.removeAttribute('aria-current'));
     viewButton(view)?.setAttribute('aria-current', 'page');
     // Opened by hand, How to play has no ride waiting; either way it has been seen.
@@ -1309,7 +1306,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('how-ride-bar').hidden = true;
     if (view === 'how') { syncHowTo(); drawHowToPlayIllustrations(); saveSeenHowTo(); }
     if (view === 'riders') buildSaveSlots();
-    syncBell();
+    bell.sync();
     const opened = viewElement(view);
     paintShownPreviews();
     // Each screen opens at its top, whichever of the two scrolls it.
@@ -1345,7 +1342,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     animateBackground();
     requestAnimationFrame(selectFirst);
     refreshCloudSave();
-    refreshNotifications();
+    bell.refresh();
     refreshMyStandings();
   }
 
@@ -1393,7 +1390,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     backgroundFrame = 0;
     setLookConfirm(false);
     if (askDialog.open) askDialog.close();
-    if (panel.open) panel.close();
+    bell.close();
     $('menu-screen').hidden = true;
     clearViewCards(currentView);
     if (flight) endFlight();
@@ -1457,93 +1454,10 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('changelog-list').replaceChildren(...releases);
   }
 
-  // --- Notifications ---------------------------------------------------------
-  // The bell in the home view's corner counts what the rider hasn't seen, and
-  // drops down a panel with the log (see notifications.js). Opening it reads all.
-
-  const riderId = () => session.saveGame?.playerId ?? null;
-  // What was unread when it came into the panel: still marked new while it is
-  // open, though opening it has read it.
-  let newInPanel = new Set();
-  // In English like the rest of the game, whatever the browser's language.
-  const relativeTime = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
-
-  function agoText(at) {
-    const minutes = Math.round((at - Date.now()) / 60000);
-    if (minutes > -1) return 'just now';
-    if (minutes > -60) return relativeTime.format(minutes, 'minute');
-    const hours = Math.round(minutes / 60);
-    if (hours > -24) return relativeTime.format(hours, 'hour');
-    return relativeTime.format(Math.round(hours / 24), 'day');
-  }
-
-  function syncBell() {
-    const count = unreadCount(riderId());
-    $('notification-bell').hidden = !isOpen() || !onHome();
-    $('notification-bell').setAttribute('aria-label', count ? `Notifications, ${count} unread` : 'Notifications');
-    $('notification-count').hidden = !count;
-    $('notification-count').textContent = count > 9 ? '9+' : String(count);
-    // Something new rings it, once, when the rider can see it.
-    if (!$('notification-bell').hidden && ringsFor(riderId()) && !reducedMotion) playAgain($('notification-bell'), 'ringing');
-  }
-
-  function buildNotifications() {
-    const items = notificationsFor(riderId());
-    for (const item of items) if (!item.read) newInPanel.add(item.key);
-    $('notification-list').replaceChildren(...items.map(item => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'notification' + (newInPanel.has(item.key) ? ' unread' : '');
-      const icon = document.createElement('span');
-      icon.dataset.icon = item.icon;
-      icon.setAttribute('aria-hidden', 'true');
-      const copy = document.createElement('span');
-      copy.className = 'notification-copy';
-      const label = document.createElement('small');
-      label.textContent = item.label + ' · ' + agoText(item.at);
-      const title = document.createElement('strong');
-      title.textContent = item.title;
-      const text = document.createElement('span');
-      text.replaceChildren(...keyTextNodes(item.text));
-      copy.append(label, title, text);
-      button.append(icon, copy);
-      button.addEventListener('click', () => openNotification(item));
-      return button;
-    }));
-    $('notification-empty').hidden = items.length > 0;
-  }
-
-  function openNotifications() {
-    newInPanel = new Set();
-    buildNotifications();
-    // The panel hangs from the bell, wherever the menu's frame puts it, and
-    // ends inside the frame.
-    const bell = $('notification-bell').getBoundingClientRect();
-    const frame = $('menu-screen').getBoundingClientRect();
-    panel.style.setProperty('--drop-top', `${bell.bottom + 12}px`);
-    panel.style.setProperty('--drop-right', `${innerWidth - bell.right}px`);
-    panel.style.setProperty('--drop-bottom', `${innerHeight - frame.bottom + 14}px`);
-    panel.style.setProperty('--notch-right', `${bell.width / 2 - 7}px`);
-    panel.showModal();
-    pushView('notifications');
-    // Read once shown: the bell clears, while the list still marks what was new.
-    markRead(riderId());
-    requestAnimationFrame(() => {
-      if (panel.open) selectControl(controls().find(button => button.id !== 'notification-close') ?? $('notification-close'));
-    });
-  }
-
-  function closeNotifications() {
-    if (!panel.open) return false;
-    panel.close();
-    return true;
-  }
-
-  /** Goes where an entry points: the menu view it is about, or a trail's world board. */
-  function openNotification(item) {
-    const { opens } = item;
+  /** Goes where a notification points: the menu view it is about, or a trail's world board. */
+  function openNotification(opens) {
     if (opens.view === 'achievements') { buildAchievements(); showView('achievements'); }
-    else if (opens.view === 'garage') { closeNotifications(); openGarage(); }
+    else if (opens.view === 'garage') { bell.close(); openGarage(); }
     else if (opens.view === 'trails') showTrails(opens.tab);
     else if (opens.view === 'changelog') showChangelog();
     else if (opens.view === 'leaderboard') {
@@ -1561,224 +1475,18 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     }
   }
 
-  /**
-   * A log entry for the server's news about another rider's run on one of
-   * this rider's trails: one entry per kind and trail, opening its board.
-   */
-  function boardNotice(playerId, notice, { label, icon, text }) {
-    const trail = String(notice.trail);
-    const id = trail.replace(/@.*/, '');
-    const rival = cleanRiderName(notice.name) || 'Another rider';
-    return {
-      key: `${notice.kind}:${playerId}:${id}`, playerId, at: Number(notice.at) || Date.now(), label, icon,
-      title: leaderboardTrails().find(entry => entry.id === id)?.name ?? 'A trail', text: text(rival),
-      opens: { view: 'leaderboard', trail },
-    };
-  }
-
-  const BOARD_NOTICES = {
-    'record-lost': notice => ({
-      label: 'WORLD RECORD LOST', icon: 'crown',
-      // The record that changes its holder's look takes it along, if they wear the curls.
-      text: rival => `${rival} beat your world record with ${runTimeText(Number(notice.time))}, ahead of your ${runTimeText(Number(notice.was))}.`
-        + (String(notice.trail).replace(/@.*/, '') === RECORD_LOOK.trail && riderLook()[RECORD_LOOK.slot] === RECORD_LOOK.id
-          ? ' Your curls lose their hairspray shine.' : ''),
-    }),
-    'top-ten-lost': notice => ({
-      label: 'OUT OF THE TOP TEN', icon: 'arrow-down',
-      text: rival => `${rival} pushed you out of the top ten with ${runTimeText(Number(notice.time))}.`,
-    }),
-  };
-
-  /**
-   * A log entry for the server's news that another rider's run pushed this
-   * one out of the world top ten. Only the latest is kept; it opens the
-   * ranking.
-   */
-  function rankingNotice(playerId, notice) {
-    const rival = cleanRiderName(notice.name) || 'Another rider';
-    const gap = Number(notice.gap);
-    return {
-      key: `${notice.kind}:${playerId}`, playerId, at: Number(notice.at) || Date.now(),
-      label: 'OUT OF THE WORLD TOP 10', icon: 'arrow-down', title: 'World ranking',
-      text: `${rival}’s run put you at #${Number(notice.rank)}, ${gap} ${gap === 1 ? 'point' : 'points'} from the top ten.`,
-      opens: { view: 'riders' },
-    };
-  }
-
-  // A rider's own run that takes them into the world top ten, or to first
-  // place, is kept in the log too, after the results screen has cheered it.
-  window.addEventListener(WORLD_TOP_EVENT, event => {
-    const { playerId, trail, rank } = /** @type {CustomEvent} */ (event).detail;
-    if (!playerId) return;
-    const id = trail.replace(/@.*/, '');
-    const name = leaderboardTrails().find(entry => entry.id === id)?.name ?? 'a trail';
-    notify({
-      key: `world-top:${playerId}`, playerId, label: rank === 1 ? 'WORLD NO. 1' : 'WORLD TOP 10', icon: 'crown',
-      title: 'World ranking', text: `Your run on ${name} took you to #${rank} in the world.`, opens: { view: 'riders' },
-    });
-  });
-
-  let fetchingNotifications = false;
-  // Asked again while fetching, maybe for another rider: fetch once more after.
-  let notificationsAskedAgain = false;
-
-  /** Takes the active online rider's news from the server into the log. */
-  async function refreshNotifications() {
-    if (fetchingNotifications) { notificationsAskedAgain = true; return; }
-    const save = session.saveGame;
-    if (!save?.token) return;
-    fetchingNotifications = true;
-    try {
-      let page;
-      do {
-        page = await fetchNotifications(save.token, save.playerId, lastNoticeId(save.playerId));
-        for (const notice of page?.notices ?? []) {
-          const kind = BOARD_NOTICES[notice.kind];
-          if (kind) notify(boardNotice(save.playerId, notice, kind(notice)));
-          // A lost record may change the rider's look.
-          if (notice.kind === 'record-lost') refreshMyStandings({ fresh: true });
-          else if (notice.kind === 'ranking-top-ten-lost') notify(rankingNotice(save.playerId, notice));
-          setLastNoticeId(save.playerId, notice.id);
-        }
-      } while (page?.more);
-    } finally {
-      fetchingNotifications = false;
-      if (notificationsAskedAgain) { notificationsAskedAgain = false; refreshNotifications(); }
-    }
-  }
-
-  $('notification-bell').addEventListener('click', openNotifications);
-  // Not left on, or it would ring again each time the bell is shown.
-  $('notification-bell').addEventListener('animationend', () => $('notification-bell').classList.remove('ringing'));
-  $('notification-close').addEventListener('click', closeNotifications);
-  // A click on the menu outside the panel lands on its backdrop, and closes it.
-  panel.addEventListener('click', event => { if (event.target === panel) closeNotifications(); });
-  panel.addEventListener('close', () => {
-    syncBell();
-    if (isOpen() && onHome()) selectControl($('notification-bell'));
-  });
-  window.addEventListener(NOTIFICATIONS_EVENT, () => {
-    syncBell();
-    // News that arrives while the panel is open shows there, and counts as read.
-    if (panel.open && unreadCount(riderId())) { buildNotifications(); markRead(riderId()); }
-  });
-
-  // --- Credits ---------------------------------------------------------------
-
   /** Where the credits were opened from, so Back returns there: Settings, or home after the career. */
   let creditsFrom = 'settings';
-  let creditsRoll = null;
-
-  /** Bonus trail makers, from the trails' own author credit, so a new maker is listed automatically. */
-  function bonusTrailMakers() {
-    const makers = new Map();
-    for (const entry of bonusTrailEntries) {
-      const author = entry.trail.author?.trim();
-      if (!author) continue;
-      if (!makers.has(author)) makers.set(author, []);
-      makers.get(author).push(entry.trail.name);
-    }
-    return [...makers];
-  }
-
-  /** Coda as the game draws him in the woods, for his line in the credits. */
-  let codaCanvas = null;
-  function codaPortrait() {
-    if (codaCanvas) return codaCanvas;
-    const canvasElement = document.createElement('canvas');
-    canvasElement.className = 'credits-coda';
-    canvasElement.width = 72;
-    canvasElement.height = 44;
-    canvasElement.setAttribute('aria-hidden', 'true');
-    const context = canvasElement.getContext('2d');
-    context.imageSmoothingEnabled = false;
-    gameArtFor(context).drawProp('corgi', 36, 40);
-    codaCanvas = canvasElement;
-    return canvasElement;
-  }
-
-  function buildCredits() {
-    const block = (role, ...lines) => {
-      const section = document.createElement('section');
-      section.className = 'credits-block';
-      if (role) {
-        const heading = document.createElement('h4');
-        heading.textContent = role;
-        section.append(heading);
-      }
-      for (const line of lines) section.append(line);
-      return section;
-    };
-    const text = (tag, content, className = '') => {
-      const node = document.createElement(tag);
-      node.textContent = content;
-      if (className) node.className = className;
-      return node;
-    };
-    const logo = document.createElement('span');
-    logo.className = 'credits-logo';
-    logo.dataset.icon = 'logo';
-    logo.setAttribute('aria-hidden', 'true');
-    const makers = bonusTrailMakers();
-    $('credits-roll').replaceChildren(
-      block('', logo, text('strong', 'Hjulben', 'credits-title')),
-      block('A GAME BY', text('strong', 'Julian Bo Bendtsen'),
-        text('p', 'Design, code, physics, pixel art, sound and trails')),
-      ...(makers.length ? [block('BONUS TRAILS', ...makers.flatMap(([author, names]) => [
-        text('strong', author), text('p', names.join(' · '))
-      ]))] : []),
-      block('CHIEF MORALE OFFICER', codaPortrait(), text('strong', 'Coda the corgi'),
-        text('p', 'For the company on every late night, and for riding along on the trails')),
-      block('WITH LOVE AND THANKS TO', text('strong', 'Emilie'),
-        text('p', 'For the patience with all the late nights and “just one more trail”')),
-      block('BUILT WITH THE HELP OF', text('strong', 'AI tools'),
-        text('p', 'Including Claude by Anthropic, as a coding partner')),
-      block('TYPE', text('strong', 'Jersey 10'),
-        text('p', 'By The Soft Type Project, under the SIL Open Font License')),
-      block('', text('strong', 'Thanks for riding', 'credits-end')),
-    );
-  }
-
-  /** Rolls the credits up through the frame, ending on "Thanks for riding". */
-  function rollCredits() {
-    stopCredits();
-    const frame = $('credits');
-    const roll = $('credits-roll');
-    // Still motion off: the list simply scrolls.
-    frame.classList.toggle('credits-still', reducedMotion);
-    $('credits-hint').textContent = reducedMotion ? 'Scroll to read · Back to leave' : 'Hold to pause · Back to leave';
-    if (reducedMotion || typeof roll.animate !== 'function') return;
-    const height = frame.clientHeight;
-    // From just below the frame to the last line resting in its middle.
-    const from = height;
-    const to = height / 2 - roll.scrollHeight + (roll.lastElementChild?.offsetHeight ?? 0) / 2;
-    const PIXELS_PER_SECOND = 40;
-    creditsRoll = roll.animate(
-      [{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }],
-      { duration: ((from - to) / PIXELS_PER_SECOND) * 1000, easing: 'linear', fill: 'forwards' }
-    );
-  }
-
-  function stopCredits() {
-    creditsRoll?.cancel();
-    creditsRoll = null;
-  }
+  const credits = createCredits();
 
   /** Opens the credits: from Settings, or after the last official trail, when Back goes home. */
   function showCredits(from = 'settings') {
     creditsFrom = from;
-    buildCredits();
+    credits.build();
     showView('credits');
     // After the view is laid out, so the frame has its height.
-    requestAnimationFrame(rollCredits);
+    requestAnimationFrame(credits.play);
   }
-
-  // Holding the pointer (or a finger) on the credits pauses them.
-  const pauseCredits = () => creditsRoll?.pause();
-  const playCredits = () => { if (creditsRoll?.playState === 'paused') creditsRoll.play(); };
-  $('credits').addEventListener('pointerdown', pauseCredits);
-  for (const type of ['pointerup', 'pointercancel', 'pointerleave']) $('credits').addEventListener(type, playCredits);
 
   function showChangelog() {
     buildChangelog();
@@ -3226,11 +2934,11 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   });
 
   const back = () => {
-    if (closeNotifications()) return true;
+    if (bell.close()) return true;
     if (openDialog()) { goBack(); return true; }
     if (closeTrailPicker(true)) return true;
     if (!onHome()) { goBack(); return true; }
     return false;
   };
-  return { open, close, isOpen, showsTrail, flyInto, syncHowTo, showTrails, showTrailsStatus, updateDashboard, drawBackground, syncSettings, handlePad, focusSelected, rollIn, showView, askConfirm, showCredits, rideBehind, back, refreshCloudSave, refreshNotifications, markRideStarted };
+  return { open, close, isOpen, showsTrail, flyInto, syncHowTo, showTrails, showTrailsStatus, updateDashboard, drawBackground, syncSettings, handlePad, focusSelected, rollIn, showView, askConfirm, showCredits, rideBehind, back, refreshCloudSave, refreshNotifications: bell.refresh, markRideStarted };
 }
