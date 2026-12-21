@@ -206,6 +206,10 @@ import {
   drawStall,
   TURBINE_BOUNDS,
   drawTurbineTower,
+  WATER_WHEEL_BOUNDS,
+  drawWaterWheel,
+  LOOKOUT_BOUNDS,
+  drawLookoutTower,
 } from "./countryside-props.js";
 import { createCanvas, ART_PIXEL, createDrawingTools } from "./drawing-tools.js";
 import {
@@ -360,6 +364,9 @@ const CANOPY_SPRITES = {
   farmhouse: { bounds: FARMHOUSE_BOUNDS, draw: drawFarmhouse },
   stall: { bounds: STALL_BOUNDS, draw: drawStall },
   "wind-turbine": { bounds: TURBINE_BOUNDS, draw: drawTurbineTower },
+  // Its variant is which frame of its turn it is in.
+  "water-wheel": { bounds: WATER_WHEEL_BOUNDS, draw: drawWaterWheel },
+  "lookout-tower": { bounds: LOOKOUT_BOUNDS, draw: drawLookoutTower },
   "wanted-poster": { bounds: [WANTED.left, WANTED.top, WANTED.left + WANTED.width, WANTED.top + WANTED.height], draw: drawWantedPoster },
 };
 const canopySprites = new Map();

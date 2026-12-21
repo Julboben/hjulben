@@ -52,7 +52,7 @@ export const ROCK_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "trestle", 
 // that wander, fly or shimmer, and the ski lift, whose chair hangs plumb, the
 // fishing rod, whose line does, and moss and goblin's gold, which lie along whatever surface they find. Other wall props and
 // graffiti turn about their anchor.
-const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "cat", "deer", "goat", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "gull", "pigeon", "crow", "heron", "flock", "geese", ...FARM_ANIMALS, "lizard", "fishing-rod", "heat-haze", "butterflies", "fireflies", "ski-lift", "smoke", "moss", "goblins-gold"]);
+const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "cat", "deer", "goat", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "gull", "pigeon", "crow", "heron", "flock", "geese", ...FARM_ANIMALS, "lizard", "fishing-rod", "heat-haze", "butterflies", "fireflies", "ski-lift", "smoke", "moss", "goblins-gold", "water-wheel"]);
 export const canRotate = (type) =>
   !ROCK_FITTED_PROPS.has(type) &&
   !WATER_PROPS.has(type) &&

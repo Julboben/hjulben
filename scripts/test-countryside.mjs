@@ -9,11 +9,11 @@ import { canFlip } from '../js/trail-schema.js';
 import { PAINTED_PROPS, WALL_PROPS, canRotate } from '../js/prop-rules.js';
 import { mossSurface, propWallFit } from '../js/prop-placement.js';
 import { paintedBounds } from '../js/painted-props.js';
-import { FARMHOUSE, FARMHOUSE_BOUNDS, FARMHOUSE_WINDOWS, FLAGPOLE, MILL, STALL, STALL_COIN_DROP, STALL_SIGN_LINE, STALL_SIGN_LINES, STALL_TEXT, TURBINE, farmhouseLitWindows, flagDroop, flagRipple, mailboxFlagLift, millAngle, stallCoin, stallSignLines, turbineAngle } from '../js/countryside-props.js';
+import { FARMHOUSE, FARMHOUSE_BOUNDS, FARMHOUSE_WINDOWS, FLAGPOLE, MILL, STALL, STALL_COIN_DROP, STALL_SIGN_LINE, STALL_SIGN_LINES, STALL_TEXT, TURBINE, LOOKOUT, WATER_WHEEL, farmhouseLitWindows, flagDroop, flagRipple, mailboxFlagLift, millAngle, stallCoin, stallSignLines, turbineAngle, waterWheelDrops, waterWheelFrame } from '../js/countryside-props.js';
 import { FIRE_TONGUES, GRASS_BRUSH, IVY, tentFlapSway, LEAF_REST, LEAVES_AIRBORNE, TREE_SWAY_MAX, fallingLeaves, grassLean, ivyLayout, ivyRustle, mossCushions, mossPlacement, treeSway } from '../js/forest-props.js';
 import { fireFrame, fireTongues } from '../js/fire.js';
 
-const COUNTRYSIDE_PROPS = ['tent', 'grass', 'flagpole', 'christiania-bike', 'bench', 'fireplace', 'farmhouse', 'mailbox', 'stall', 'wind-turbine', 'tutorial-lean-forward'];
+const COUNTRYSIDE_PROPS = ['tent', 'grass', 'flagpole', 'christiania-bike', 'bench', 'fireplace', 'farmhouse', 'mailbox', 'stall', 'wind-turbine', 'water-wheel', 'lookout-tower', 'tutorial-lean-forward'];
 
 // Every new prop is a known type; the drawing is painted on the rock.
 {
@@ -27,8 +27,9 @@ const COUNTRYSIDE_PROPS = ['tent', 'grass', 'flagpole', 'christiania-bike', 'ben
   assert.ok(!warnings.some((text) => /unknown type/.test(text)), warnings.join('\n'));
   assert.ok(PAINTED_PROPS.has('tutorial-lean-forward') && canRotate('tutorial-lean-forward'));
   assert.ok(paintedBounds('tutorial-lean-forward')[3] > 0, 'it reaches below its anchor');
-  for (const type of ['tent', 'grass', 'flagpole', 'bench', 'fireplace', 'farmhouse', 'mailbox', 'stall', 'wind-turbine']) assert.ok(!canFlip(type), `${type} is lit from the right, so it can't flip`);
+  for (const type of ['tent', 'grass', 'flagpole', 'bench', 'fireplace', 'farmhouse', 'mailbox', 'stall', 'wind-turbine', 'lookout-tower']) assert.ok(!canFlip(type), `${type} is lit from the right, so it can't flip`);
   assert.ok(canFlip('christiania-bike'), 'the Christiania bike faces a way');
+  assert.ok(canFlip('water-wheel'), 'a water wheel can turn either way');
 }
 
 // Grass leans downwind, harder in a strong wind, and holds its lean at time 0.
@@ -296,6 +297,50 @@ const COUNTRYSIDE_PROPS = ['tent', 'grass', 'flagpole', 'christiania-bike', 'ben
   for (const side of [-1, 1]) assert.ok(tentFlapSway(2.3, 0, -1, 0.4, side) === 0, 'still in still air');
   assert.ok(tentFlapSway(0, 0.6, -1, 0.4, -1) < 0 && tentFlapSway(0, 0.6, 1, 0.4, -1) > 0, 'blown downwind');
   assert.notEqual(tentFlapSway(2.3, 0.6, -1, 0.4, -1), tentFlapSway(2.3, 0.6, -1, 0.4, 1), 'out of step');
+}
+
+// The water wheel stands still at time 0 and turns while time runs, and the
+// water running off it falls back to the surface and no further.
+{
+  const { frames } = WATER_WHEEL;
+  assert.equal(waterWheelFrame(0, 0.4), waterWheelFrame(0, 0.4), 'still at time 0');
+  assert.notEqual(waterWheelFrame(0, 0.1), waterWheelFrame(0, 0.6), 'at its own angle');
+  const seen = new Set(Array.from({ length: 80 }, (_, i) => waterWheelFrame(i * 0.05, 0.4)));
+  assert.ok(seen.size > frames / 2 && [...seen].every((frame) => Number.isInteger(frame) && frame >= 0 && frame < frames), 'it turns through its frames');
+  assert.deepEqual(waterWheelDrops(0, 20), [], 'no drops at time 0');
+  assert.deepEqual(waterWheelDrops(3, null), [], 'or with no water');
+  const drops = Array.from({ length: 30 }, (_, i) => waterWheelDrops(i * 0.07, 20)).flat();
+  assert.ok(drops.length && drops.every((drop) => drop.y < 20 && drop.x < 0 && drop.x % 2 === 0 && drop.y % 2 === 0), 'falling on its rising side, above the water');
+}
+
+// It finds the water it turns in: given a hub, the surface under it; without
+// one, it stands in the water with its lowest paddles dipped in, or on dry
+// ground with them on it.
+{
+  const { reach, dip } = WATER_WHEEL;
+  const trail = normalizeTrail({
+    name: 'test', finish: { x: 2800, y: null }, apples: [], spikes: [],
+    terrainBlocks: [rectangle(0, 320, 3000, 620, 'grass', 'ground')],
+    water: [{ x: 600, y: 280, width: 400, depth: 40 }],
+    start: { x: 120, y: null, facing: 1 },
+    props: [
+      { type: 'water-wheel', x: 800, y: 270, layer: 'back' },
+      { type: 'water-wheel', x: 800, y: null, layer: 'back' },
+      { type: 'water-wheel', x: 1600, y: null, layer: 'back' },
+    ],
+  });
+  const [given, standing, dry] = trail.props.map((prop) => propWallFit(trail, prop));
+  assert.deepEqual(given, { hub: 0, surface: 10 }, 'its hub is its y, the water 10 below it');
+  assert.equal(320 + standing.hub + reach, 280 + dip, 'its lowest paddles dip into the water');
+  assert.equal(standing.surface, reach - dip);
+  assert.deepEqual(dry, { hub: -reach, surface: null }, 'on dry ground, its paddles reach the ground');
+}
+
+// The lookout tower's deck has room under the roof for a spectator, and the
+// whole tower stays within the view.
+{
+  assert.ok(LOOKOUT.eaves - LOOKOUT.deck <= -48 - 8, 'a 48-tall spectator stands under the eaves');
+  assert.ok(LOOKOUT.ridge > -300, 'within the view');
 }
 
 console.log('Countryside props: all checks passed.');

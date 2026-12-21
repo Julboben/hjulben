@@ -6,7 +6,7 @@ import { CRANE_LIGHTS, LAMP_HEAD } from "./city-props.js";
 import { CAMERA_TALLY, HALFWAY_BEACON } from "./event-props.js";
 import { SEARCHLIGHT, SEARCHLIGHT_BEAM } from "./prison-props.js";
 import { TORCH_FLAME } from "./dungeon-props.js";
-import { FARMHOUSE, FLAGPOLE, MILL, STALL, TURBINE, farmhouseWindowCentre } from "./countryside-props.js";
+import { FARMHOUSE, FLAGPOLE, LOOKOUT, LOOKOUT_BOUNDS, MILL, STALL, TURBINE, farmhouseWindowCentre } from "./countryside-props.js";
 import { WATER_PROPS, FISH_RANGE } from "./water-props.js";
 import { FIRE, IVY, SQUIRREL_RANGE, TENT_DOOR_CENTRE } from "./forest-props.js";
 import { HAZE_HALF, PALM_BOUNDS, TUMBLEWEED_RUN, VULTURE_ORBIT } from "./desert-props.js";
@@ -127,6 +127,7 @@ export const SCENERY_SHADOWS = {
   "christiania-bike": { width: 28, alpha: 0.14, thickness: 3, lift: 10 },
   bench: { width: 30, alpha: 0.14, thickness: 3, lift: 12 },
   mill: { width: 36, alpha: 0.15, thickness: 3, lift: 40 },
+  "lookout-tower": { width: 64, alpha: 0.13, thickness: 3, lift: 40 },
   farmhouse: { width: 100, alpha: 0.15, thickness: 3, lift: 40 },
   mailbox: { width: 8, alpha: 0.13, thickness: 3, lift: 20 },
   stall: { width: 34, alpha: 0.14, thickness: 3, lift: 20 },
@@ -191,6 +192,7 @@ export const PROP_RISE = {
   farmhouse: -FARMHOUSE.chimney.y + 86,
   stall: -STALL.sign.top + 4,
   "wind-turbine": -(TURBINE.hub.y - TURBINE.blade) + 4,
+  "lookout-tower": -LOOKOUT.ridge + 4,
 };
 // How far each prop's art hangs below its anchor, for culling.
 export const PROP_HANG = {
@@ -237,6 +239,7 @@ const PROP_REACH = {
   ...Object.fromEntries(Object.keys(HANGING_FLOWERS).map((type) => [type, HANGING_FLOWERS_BOUNDS[2]])),
   "goblins-gold": GOLD_REACH,
   crane: 180,
+  "lookout-tower": LOOKOUT_BOUNDS[2] + 4,
   scaffolding: 120,
   "scaffolding-timber": 96,
   trestle: 100,

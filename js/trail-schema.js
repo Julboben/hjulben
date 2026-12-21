@@ -180,7 +180,8 @@ export const SPIKE_RADIUS = { min: 8, max: 64, default: 18 };
 // and people, vehicles, and things that point or lean. Every prop is drawn lit
 // from the right, where the sun is, so a mirrored rock or tree would be lit
 // from the left; these face a way that matters more than their light, and the
-// animals turn round as they move anyway.
+// animals turn round as they move anyway. A water wheel flipped turns the other
+// way, with the stream.
 export const FACING_PROPS = new Set([
   "fish",
   "duck",
@@ -224,6 +225,7 @@ export const FACING_PROPS = new Set([
   "arrow-sign",
   "pickaxe",
   "winch",
+  "water-wheel",
 ]);
 
 export const canFlip = (type) => FACING_PROPS.has(type);
@@ -901,6 +903,8 @@ export function validateTrail(trail) {
         "mailbox",
         "stall",
         "wind-turbine",
+        "water-wheel",
+        "lookout-tower",
         ...WATER_PROPS,
       ].includes(prop.type)
     )

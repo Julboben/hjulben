@@ -528,6 +528,11 @@ import {
   farmhouseLitWindows,
   farmhouseWindowCentre,
   drawFarmhouseWindowGlass,
+  WATER_WHEEL_BOUNDS,
+  waterWheelFrame,
+  drawWaterWheelSpray,
+  LOOKOUT_BOUNDS,
+  drawLookoutFoot,
 } from "./countryside-props.js";
 import {
   WEB_HANG,
@@ -1052,6 +1057,8 @@ const PROP_EXTENTS = {
   stall: [STALL_BOUNDS[0], STALL_BOUNDS[1], STALL_BOUNDS[2]],
   // The blades sweep round the hub, above and either side of the tower.
   "wind-turbine": [-TURBINE.blade - 4, TURBINE.hub.y - TURBINE.blade - 4, TURBINE.blade + 4],
+  "water-wheel": WATER_WHEEL_BOUNDS.slice(0, 3),
+  "lookout-tower": LOOKOUT_BOUNDS.slice(0, 3),
 };
 // How far below its anchor each ceiling prop's art can reach.
 const CEILING_HANG = {
@@ -1089,6 +1096,8 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
     const span = propSpan(type, fit ?? UNFITTED_TRESTLE);
     [left, top, right] = [-12, -span[0], TRESTLE_BAY + 12];
   }
+  // A water wheel turns round its hub, which may stand well above its anchor.
+  if (type === "water-wheel") top = (fit?.hub ?? 0) + WATER_WHEEL_BOUNDS[1];
   if (flip) [left, right] = [-right, -left];
   if (type === "bush") {
     // Bound the intact, rotated sprite—not terrain-shifted columns.
@@ -1146,6 +1155,7 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
   if (AGAVE_BOUNDS[type] || type === "dead-tree" || type === "prickly-pear") bottom = Math.max(bottom, ROOT_DEPTH);
   if (type === "fishing-rod") bottom = Math.max(bottom, ROD_REACH + 8);
   if (type === "winch") bottom = Math.max(bottom, WINCH_BOUNDS[3]);
+  if (type === "water-wheel") bottom = Math.max(bottom, (fit?.hub ?? 0) + WATER_WHEEL_BOUNDS[3]);
   if (OVERHANGING_PROPS.has(type)) bottom = Math.max(bottom, HANGING_FLOWERS_BOUNDS[3]);
   if (type === "wall-torch") bottom = Math.max(bottom, WALL_TORCH_BOUNDS[3]);
   if (NEON_SIGNS[type]) bottom = Math.max(bottom, NEON_SIGNS[type].bounds[3]);
@@ -3587,6 +3597,15 @@ export function createGameArt(ctx) {
       const { wind } = propWind(scene, mirrored);
       const angle = turbineAngle(scene.time || 0, wind, propNoise(x, 55));
       drawTurbineBlades({ pixelPath, drawPixelDisc }, mirrored ? Math.PI - angle : angle);
+    } else if (type === "water-wheel") {
+      // Turned by the stream under it, water running off its paddles as they
+      // rise; flipped, it turns the other way.
+      ctx.translate(0, wall?.hub ?? 0);
+      drawCanopy(type, waterWheelFrame(scene.time || 0, propNoise(x, 90)));
+      drawWaterWheelSpray({ pixelRect }, scene.time || 0, wall?.surface ?? null);
+    } else if (type === "lookout-tower") {
+      drawCanopy(type);
+      drawLookoutFoot({ pixelRect }, groundOffset);
     } else if (type === "smoke") {
       // A plume rising from its anchor, on top of a chimney built from terrain
       // say, blown downwind like the hut's.

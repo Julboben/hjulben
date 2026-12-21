@@ -646,3 +646,180 @@ export function drawTurbineBlades({ pixelPath, drawPixelDisc }, angle) {
   drawPixelDisc(hub.x, hub.y, 4, HAZE.shade, 2);
   drawPixelDisc(hub.x + 1, hub.y - 1, 2, HAZE.light, 2);
 }
+
+// ---------------------------------------------------------------- water wheel
+
+/**
+ * An undershot water wheel of a mill, about 3.5 m across, turned by the stream
+ * under it: its rim, the inner ring its spokes meet, how far its paddles reach,
+ * how many frames a sixth of a turn is drawn in (its six spokes and twelve
+ * paddles look the same again every sixth of a turn), and how far its lowest
+ * paddles dip into the water when it has no y of its own.
+ */
+export const WATER_WHEEL = { rim: 46, ring: 28, reach: 52, frames: 24, dip: 12 };
+export const WATER_WHEEL_BOUNDS = [-56, -56, 56, 56];
+// Seconds the wheel takes to turn once.
+const WHEEL_TURN = 8;
+const SIXTH = Math.PI / 3;
+const WHEEL_IRON = { dark: STEEL.dark, base: STEEL.base, light: STEEL.light };
+const SPRAY = { drop: "#cfe9ee", bright: "#ffffff", foam: "#eef8f6" };
+
+/**
+ * Which frame of its turn the wheel is in at `time`: turning steadily, a turn
+ * every eight seconds, clockwise unless it is flipped. Still at time 0, at its
+ * own angle (`phase` 0…1) so wheels differ.
+ */
+export function waterWheelFrame(time, phase = 0) {
+  const turned = phase * SIXTH + (time > 0 ? (time * Math.PI * 2) / WHEEL_TURN : 0);
+  return Math.floor(((turned % SIXTH) / SIXTH) * WATER_WHEEL.frames) % WATER_WHEEL.frames;
+}
+
+/**
+ * The wheel in `frame` of its turn, round its hub at (0, 0): six spokes in
+ * pairs to the inner ring, twelve paddles out past the rim, and an iron axle.
+ * Its far rim shows a little to the upper left, so it has some depth.
+ */
+export function drawWaterWheel({ pixelPath, drawPixelDisc }, frame = 0) {
+  const { rim, ring: inner, reach, frames } = WATER_WHEEL;
+  const turn = (frame / frames) * SIXTH;
+  const at = (r, t, dx = 0, dy = 0) => [Math.cos(t) * r + dx, Math.sin(t) * r + dy];
+  const ring = (r, thickness, color, lit = color, dx = 0, dy = 0) => {
+    for (let i = 0; i < 72; i++) {
+      const t0 = (i / 72) * Math.PI * 2, t1 = ((i + 1) / 72) * Math.PI * 2;
+      // Lit along its upper right.
+      pixelPath([at(r, t0, dx, dy), at(r, t1, dx, dy)], Math.cos(t0 + 2.4) > 0.3 ? lit : color, thickness, 2);
+    }
+  };
+  ring(rim - 1, 2, MILL_INK, MILL_INK, -4, -2);
+  for (let spoke = 0; spoke < 6; spoke++) {
+    const t = turn + spoke * SIXTH;
+    pixelPath([at(6, t), at(inner, t)], MILL_WOOD.dark, 4, 2);
+    pixelPath([at(8, t + 0.08), at(inner - 2, t + 0.05)], MILL_WOOD.light, 1, 2);
+  }
+  ring(inner, 3, MILL_WOOD.dark, MILL_WOOD.base);
+  for (let paddle = 0; paddle < 12; paddle++) {
+    const t = turn + (paddle + 0.5) * (SIXTH / 2);
+    pixelPath([at(inner + 2, t), at(reach, t)], MILL_WOOD.light, 4, 2);
+    pixelPath([at(inner + 2, t + 0.05), at(rim, t + 0.04)], MILL_WOOD.tip, 1, 2);
+  }
+  ring(rim, 4, MILL_WOOD.base, MILL_WOOD.tip);
+  ring(rim - 4, 1, MILL_INK);
+  drawPixelDisc(0, 0, 9, MILL_INK, 2);
+  drawPixelDisc(0, 0, 6, WHEEL_IRON.base, 2);
+  drawPixelDisc(1, -1, 2, WHEEL_IRON.light, 2);
+}
+
+/**
+ * The drops running off the paddles as they rise out of the water on the
+ * wheel's left, falling back to the `surface` (its offset below the hub), as
+ * { x, y, bright } from the hub. None at time 0, nor with no water.
+ */
+export function waterWheelDrops(time, surface) {
+  if (!(time > 0) || surface === null) return [];
+  const drops = [];
+  for (let i = 0; i < 10; i++) {
+    const fall = (time * 1.4 + i * 0.31) % 1;
+    const y = snap(surface - 34 + ((i * 13) % 16) + fall * 34);
+    if (y < surface - 2) drops.push({ x: snap(-WATER_WHEEL.rim + 2 + ((i * 7) % 14)), y, bright: i % 3 === 0 });
+  }
+  return drops;
+}
+
+/** Those drops, and foam on the `surface` where the paddles slap in and lift out. */
+export function drawWaterWheelSpray({ pixelRect }, time, surface) {
+  if (surface === null) return;
+  for (const drop of waterWheelDrops(time, surface)) pixelRect(drop.x, drop.y, 2, 4, drop.bright ? SPRAY.bright : SPRAY.drop, 2);
+  for (let i = 0; i < 5; i++) {
+    const wobble = time > 0 ? snap(Math.sin(time * 3 + i) * 2) : 0;
+    pixelRect(-WATER_WHEEL.rim - 4 + i * 10 + wobble, surface - 2, 6, 2, SPRAY.foam, 2);
+  }
+}
+
+// ------------------------------------------------------------- lookout tower
+
+/**
+ * A wooden lookout tower, the kind that stands at the edge of a Danish field
+ * or wood: its deck about 6 m up, the top rail of its parapet, its eaves and
+ * ridge, the deck's half-width, and where the sprite hands over to the feet of
+ * its legs and ladder, which follow the ground (drawLookoutFoot). Spectators
+ * can stand on its deck, at LOOKOUT.deck above the ground.
+ */
+export const LOOKOUT = { deck: -164, rail: -190, eaves: -224, ridge: -258, half: 56, bodyBottom: -20 };
+export const LOOKOUT_BOUNDS = [-68, LOOKOUT.ridge - 4, 68, LOOKOUT.bodyBottom];
+// Its four legs, splayed: x at the ground and under the deck. The far pair
+// stand further in and are in shade.
+const LOOKOUT_LEGS = [
+  { foot: -46, head: -34, far: true },
+  { foot: 46, head: 34, far: true },
+  { foot: -58, head: -42, far: false },
+  { foot: 58, head: 42, far: false },
+];
+// The tops of the braced bays up the legs, from the bottom.
+const LOOKOUT_BAYS = [LOOKOUT.bodyBottom, -78, -124, LOOKOUT.deck + 4];
+const LADDER = [-8, 6];
+const SHINGLES = { dark: "#2e3330", base: "#454c47", light: "#5f6862" };
+const FOOTING = { base: "#8d8f88", light: "#a7a49a" };
+
+/** Where a leg is at height `y` (between the ground and the deck). */
+const legX = (leg, y) => leg.foot + ((leg.head - leg.foot) * y) / LOOKOUT.deck;
+
+/**
+ * The tower down to LOOKOUT.bodyBottom: splayed legs with cross braces, a
+ * ladder up through a hatch, the deck, a boarded parapet with a top rail, corner
+ * posts and a steep roof of tarred shingles. Lit from the right.
+ */
+export function drawLookoutTower({ pixelRect, pixelPath }) {
+  const { deck, rail, eaves, ridge, half, bodyBottom } = LOOKOUT;
+  const [, , left, right] = LOOKOUT_LEGS;
+  for (let bay = 0; bay < LOOKOUT_BAYS.length - 1; bay++) {
+    const low = LOOKOUT_BAYS[bay], high = LOOKOUT_BAYS[bay + 1];
+    pixelPath([[legX(left, low), low], [legX(right, high), high]], MILL_WOOD.dark, 2, 2);
+    pixelPath([[legX(right, low), low], [legX(left, high), high]], MILL_WOOD.base, 2, 2);
+    pixelRect(legX(left, high), high, legX(right, high) - legX(left, high), 4, MILL_WOOD.light, 2);
+  }
+  for (const leg of LOOKOUT_LEGS) {
+    pixelPath([[legX(leg, bodyBottom), bodyBottom], [leg.head, deck]], leg.far ? MILL_WOOD.dark : MILL_WOOD.base, leg.far ? 2 : 3, 2);
+    if (!leg.far) pixelPath([[legX(leg, bodyBottom) + 2, bodyBottom], [leg.head + 2, deck]], MILL_WOOD.tip, 1, 2);
+  }
+  for (const x of LADDER) pixelRect(x, deck, 2, bodyBottom - deck, MILL_WOOD.dark, 2);
+  for (let y = deck + 8; y < bodyBottom; y += 10) pixelRect(LADDER[0], y, LADDER[1] - LADDER[0] + 2, 2, MILL_WOOD.light, 2);
+  // The deck and its joists.
+  pixelRect(-half, deck, half * 2, 6, MILL_WOOD.base, 2);
+  pixelRect(-half, deck, half * 2, 2, MILL_WOOD.tip, 2);
+  pixelRect(-half + 4, deck + 6, half * 2 - 8, 2, MILL_INK, 2);
+  // A parapet of upright boards, and its top rail.
+  const parapet = deck - 14;
+  for (let x = -half; x < half; x += 8) {
+    pixelRect(x, parapet, 8, 14, (x / 8) % 2 ? MILL_WOOD.base : MILL_WOOD.light, 2);
+    pixelRect(x, parapet, 2, 14, MILL_WOOD.dark, 2);
+  }
+  pixelRect(-half, rail, 4, parapet - rail, MILL_WOOD.light, 2);
+  pixelRect(half - 4, rail, 4, parapet - rail, MILL_WOOD.tip, 2);
+  pixelRect(-half - 2, rail, half * 2 + 4, 4, MILL_WOOD.tip, 2);
+  pixelRect(-half - 2, rail + 4, half * 2 + 4, 2, MILL_WOOD.dark, 2);
+  for (const x of [-half, half - 4]) pixelRect(x, eaves, 4, rail - eaves, MILL_WOOD.dark, 2);
+  // The roof, widening to its eaves, with a darker course every few shingles.
+  for (let y = ridge; y < eaves; y += 2) {
+    const width = snap(8 + ((half + 2) * (y - ridge)) / (eaves - ridge));
+    const course = (y - ridge) % 8 === 6;
+    pixelRect(-width, y, width * 2, 2, course ? SHINGLES.dark : SHINGLES.base, 2);
+    pixelRect(-width, y, 4, 2, SHINGLES.dark, 2);
+    pixelRect(width - 4, y, 4, 2, SHINGLES.light, 2);
+  }
+  pixelRect(-half - 12, eaves, half * 2 + 24, 4, MILL_WOOD.dark, 2);
+  pixelRect(-10, ridge - 2, 20, 4, MILL_WOOD.tip, 2);
+}
+
+/** The feet of the legs and the ladder, down to the ground, the near legs on concrete footings. */
+export function drawLookoutFoot({ pixelRect }, groundOffset) {
+  const { bodyBottom } = LOOKOUT;
+  for (const leg of LOOKOUT_LEGS) {
+    const x = snap(legX(leg, bodyBottom)) - (leg.far ? 2 : 4);
+    downTo(pixelRect, x, bodyBottom, leg.far ? 4 : 6, leg.far ? MILL_WOOD.dark : MILL_WOOD.base, groundOffset);
+    if (leg.far) continue;
+    const ground = snap(groundOffset(leg.foot));
+    pixelRect(x - 4, ground - 6, 14, 8, FOOTING.base, 2);
+    pixelRect(x - 4, ground - 6, 14, 2, FOOTING.light, 2);
+  }
+  for (const x of LADDER) downTo(pixelRect, x, bodyBottom, 2, MILL_WOOD.dark, groundOffset);
+}

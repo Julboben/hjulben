@@ -1,3 +1,4 @@
+import { WATER_WHEEL, WATER_WHEEL_BOUNDS } from "./countryside-props.js";
 import { HOT_DOG_CART_WHEELS } from "./hot-dog-props.js";
 import { CHRISTIANIA_WHEELS, BENCH_ENDS } from "./city-props.js";
 import {
@@ -276,7 +277,7 @@ const wallFits = new WeakMap();
  * Cached per prop until it moves or the terrain changes.
  */
 export function propWallFit(trail, prop) {
-  if (WATER_PROPS.has(prop.type)) return waterFit(trail, prop);
+  if (WATER_PROPS.has(prop.type) || prop.type === "water-wheel") return waterFit(trail, prop);
   if (prop.type === "squirrel") return squirrelFit(trail, prop);
   if (prop.type === "corgi") return corgiFit(trail, prop);
   if (prop.type === "rabbit") return rabbitFit(trail, prop);
@@ -640,12 +641,28 @@ function waterFit(trail, prop) {
   return fit;
 }
 
+/**
+ * Where a water wheel's hub is from its anchor, and the surface of the water
+ * it turns in from its hub (null with none): its own y is its hub, which the
+ * highest surface within reach of its paddles turns; with none, it stands in
+ * the water at its x with its lowest paddles dipped in, or on the ground.
+ */
+function wheelInWater(prop, bodies, y, explicit) {
+  const { rim, reach, dip } = WATER_WHEEL;
+  const under = bodies.filter((body) => prop.x >= body.x && prop.x <= body.x + body.width
+    && (explicit ? body.y >= y - rim && body.y <= y + reach : body.y <= y && y <= body.y + body.depth + reach));
+  const body = under.sort((a, b) => a.y - b.y)[0] ?? null;
+  const hub = explicit ? 0 : (body ? body.y + dip : y) - reach - y;
+  return { hub, surface: body ? body.y - (y + hub) : null };
+}
+
 // Seaweed and reeds follow the bed this far either side of their stem.
 export const BED_HALF = 14;
 
 function fitInWater(trail, prop, bodies) {
   const explicit = Number.isFinite(prop.y);
   const y = explicit ? prop.y : terrainAt(trail, prop.x).y;
+  if (prop.type === "water-wheel") return wheelInWater(prop, bodies, y, explicit);
   const body = waterPropBody(bodies, prop.type, prop.x, y);
   if (prop.type === "mooring-posts") {
     // How deep the water is at each post.
@@ -877,6 +894,10 @@ export function propSpan(type, fit) {
     const above = { duck: 120, frog: 44, boat: 30, "mooring-posts": -MOORING_BOUNDS[1] + 4, buoy: -BUOY_BOUNDS[1] + 12, "buoy-green": -BUOY_BOUNDS[1] + 12, dragonfly: DRAGONFLY_RANGE.high + 12 }[type] ?? 12;
     const below = type === "mooring-posts" ? Math.max(...(fit?.depths ?? [0])) + 8 : BUOYS[type] ? BUOY_BOUNDS[3] + 8 : 6;
     return [Math.max(0, -surface) + above, Math.max(0, surface) + below];
+  }
+  if (type === "water-wheel") {
+    const hub = fit?.hub ?? 0;
+    return [Math.max(0, -hub - WATER_WHEEL_BOUNDS[1]), Math.max(0, hub + WATER_WHEEL_BOUNDS[3])];
   }
   if (type === "bubbles") {
     const bed = fit?.bed ?? 0;
