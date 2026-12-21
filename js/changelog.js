@@ -2,6 +2,16 @@
 /** @type {{ version: string, date: string, changes: { type: 'new' | 'improved' | 'fixed', text: string }[] }[]} */
 export const RELEASES = [
   {
+    "version": "0.8.11",
+    "date": "2026-12-21",
+    "changes": [
+      {
+        "type": "new",
+        "text": "Finish The Great Pyramids to win a pharaoh's nemes and Capstone, a gold bike colour with limestone wheels. Win gold there to be wrapped as a mummy, with a loose bandage that streams behind you."
+      }
+    ]
+  },
+  {
     "version": "0.8.10",
     "date": "2026-12-21",
     "changes": [
