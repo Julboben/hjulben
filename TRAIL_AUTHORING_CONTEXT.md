@@ -182,7 +182,7 @@ In the editor, pick **Back wall** as the **Layer** of the Block tool to draw bac
 
 Back walls aren't only for caves. Anything the rider should pass in front of can be a back wall: a row of apartment buildings behind a street, a barn, a bridge, a church, a factory. Back walls are drawn in shade, darker than the terrain, which sets them behind the riding line. Where daylight reaches them, as in a street or a hall with windows, the shade keeps their material's colour; where it doesn't, as in a cave or deep in a narrow gap, it is darker and cooler. The shade is the same at every time of day, with the time of day's light falling on them as on everything else. Build them like the terrain, out of blocks of the materials:
 
-- **A building:** a `brick`, `stone` or `concrete` back wall for the facade, with a roof edge, chimneys and an upper storey as further back-wall blocks on top.
+- **A building:** a `brick`, `plaster`, `stone` or `concrete` back wall for the facade, with a roof of `rooftile` or `copper`, a roof edge, chimneys and an upper storey as further back-wall blocks on top.
 - **Windows:** set a window prop into the facade, `window`, `window-casement`, `window-small` and so on (see Props), with its sill's height as its `y`. For a window of another size or shape, cut it out of the facade as a cave (an `inner` boundary, or the Cut tool), then fill the hole with a `glass` back wall of the same shape. That glass shows what lies behind it, the sky and the city in the backdrop. Don't lay glass over a facade without cutting the hole first, or the wall shows through the pane.
 - **Details:** sills, balconies, cornices, awnings, shopfronts, doors and flower boxes are small blocks too (`wood`, `stone`, `concrete`), and props such as `flowers` can stand on them. Detail drawn this way can be as rich as the setting calls for. A detail laid over a wall shows because it is drawn after the wall in a material of its own: one in the wall's own material, a `stone` sill on a `stone` facade, is invisible, and validation says so.
 - **Rideable buildings** are ordinary terrain: the rider rides on their roofs and against their walls. In this side view the whole block is the building's front, so give it windows and details the same way. A window cut into terrain and filled with `glass` terrain is solid glass the rider can land on and break (see Terrain materials).
@@ -248,6 +248,8 @@ Each block sets its own material with its `material` property. Available presets
 | `glazed` | Small glossy blue tiles with a gold edge, for gates and palaces |
 | `wood`   | Staggered wooden planks with grain and knots |
 | `copper` | Weathered green sheet metal with upright seams, for roofs and pipes |
+| `rooftile` | Red clay roof tiles in overlapping rows |
+| `plaster` | Smooth yellow-painted wall with worn patches and a few cracks, for houses |
 | `glass`  | See-through panes that let light in; can break |
 
 Material definitions live in `terrainMaterials` at the top of `js/materials.js`. Each preset controls fill, internal layers or pattern, edge colors, vegetation, and the wheel spray: its colors and how much the wheels throw up (`roost`), plenty on sand and snow, hardly any on hard ground, and on sand and snow the `tracks` the tyres press into the surface. Tyre grip is the same on every material. After a crash the rider slides farther on snow and stops sooner on sand.
@@ -953,8 +955,11 @@ export const DESCRIPTION_MAX_LENGTH = 2000;
 /** A trail's notes for the career's overview, and how long each may be. */
 export const OVERVIEW_KEYS = ["lesson", "alsoNew", "world"];
 export const OVERVIEW_MAX_LENGTH = 400;
-// Past these the editor and the game slow down, so the author is warned.
-export const PROP_WARNING_COUNT = 300;
+// Past these the editor and the game slow down, so the author is warned. Only
+// the props in view are drawn, so what counts is how many of them stand within
+// one screen, about as wide as the game shows on a laptop.
+export const PROP_WARNING_COUNT = 200;
+export const PROP_WARNING_WIDTH = 1000;
 export const APPLE_WARNING_COUNT = 200;
 export const SPIKE_WARNING_COUNT = 200;
 
@@ -1256,6 +1261,17 @@ export function straightLinePoints(block) {
   return found;
 }
 
+/** The most props within PROP_WARNING_WIDTH of each other, and the first and last x of them. */
+function densestProps(props) {
+  const xs = props.map((prop) => prop?.x).filter(Number.isFinite).sort((a, b) => a - b);
+  let densest = { count: 0, from: 0, to: 0 };
+  for (let first = 0, last = 0; last < xs.length; last++) {
+    while (xs[last] - xs[first] > PROP_WARNING_WIDTH) first++;
+    if (last - first + 1 > densest.count) densest = { count: last - first + 1, from: xs[first], to: xs[last] };
+  }
+  return densest;
+}
+
 export function validateTrail(trail) {
   const messages = [];
   // A target names the item a message is about, as the editor's selection
@@ -1366,9 +1382,10 @@ export function validateTrail(trail) {
         target,
       );
   }
-  if ((trail.props || []).length > PROP_WARNING_COUNT)
+  const crowd = densestProps(trail.props || []);
+  if (crowd.count > PROP_WARNING_COUNT)
     warning(
-      `The trail has ${trail.props.length} props; more than ${PROP_WARNING_COUNT} may be slow to draw on older devices.`,
+      `${crowd.count} props stand within one screen, from x ${Math.round(crowd.from)} to ${Math.round(crowd.to)}; more than ${PROP_WARNING_COUNT} may be slow to draw on older devices.`,
     );
   if ((trail.apples || []).length > APPLE_WARNING_COUNT)
     warning(
@@ -1873,6 +1890,18 @@ export const terrainMaterials = {
     fill: '#4f9a7c', layers: ['#7cc2a0', '#36735f'], detail: '#2b5d4ecc', pattern: 'sheet',
     edge: '#234a40', surface: '#93d1b0', vegetation: null,
     spray: ['#36735f','#4f9a7c','#93d1b0'],
+    roost: HARD_ROOST
+  },
+  rooftile: {
+    fill: '#b9583a', layers: ['#d98058', '#8a3d2a'], detail: '#5a2419dd', pattern: 'pantile',
+    edge: '#4d2219', surface: '#e39a6e', vegetation: null,
+    spray: ['#8a3d2a','#b9583a','#d98058'],
+    roost: HARD_ROOST
+  },
+  plaster: {
+    fill: '#e2ae62', layers: ['#eec383', '#c98f49'], detail: '#a8733888', pattern: 'plaster',
+    edge: '#7d5530', surface: '#f3d6a0', vegetation: null,
+    spray: ['#c98f49','#e2ae62','#f3d6a0'],
     roost: HARD_ROOST
   },
   glass: {
