@@ -59,8 +59,10 @@ export async function openMenuPage(name, api = answerNothing) {
     } else console.log('ok  ', label);
   };
 
-  // The repo as it is, but for the API.
+  // The repo as it is, but for the API. A test loads the game several times,
+  // and Chrome keeping its files saves fetching and compiling them all again.
   const server = await startStaticServer({
+    cacheControl: 'max-age=3600',
     handle(pathname, response) {
       if (!pathname.startsWith('/api/')) return false;
       api(response);

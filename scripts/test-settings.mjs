@@ -1,7 +1,7 @@
 // Drives Settings in headless Chrome: a choice is kept on the device, the
 // ghost with the rider too, and Reset asks for a second press, which leaving
 // takes back. The controls' keys, the gamepad diagram and the volume's keys
-// are in test-menu.mjs.
+// are in test-controls.mjs.
 //
 //   node scripts/test-settings.mjs
 import { openMenuPage } from './lib/menu-page.mjs';

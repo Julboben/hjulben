@@ -18,10 +18,12 @@ const check = (name, script) => ({ name, command: [...node(script), '--check'] }
 
 // The slowest first, so they start before the cores fill with quick ones.
 const FAST = [
+  test('menu-rides'),
+  test('menu'),
   test('replays'),
   test('groups'),
   test('console'),
-  test('menu'),
+  test('controls'),
   test('leaderboard'),
   test('riders'),
   test('trails-screen'),
