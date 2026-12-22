@@ -1,7 +1,7 @@
 // @ts-check
 // Medals as every screen shows them: the pixel medal in its medal's colour,
 // or the shaded coin of medal-art.js, with the medal's name for screen
-// readers. game.css colours anything marked with data-medal.
+// readers. css/game/medals.css colours anything marked with data-medal.
 import { timeText } from "../state.js";
 import { MEDALS, medalFor } from "../trail-schema.js";
 import { medalSprite } from "./medal-art.js";
@@ -32,7 +32,7 @@ export function medalItems(medals, time) {
 }
 
 /**
- * The shaded coin of `medal`, which game.css turns from its strip of frames.
+ * The shaded coin of `medal`, which css/game/medals.css turns from its strip of frames.
  * @param {string} medal
  */
 export function medalCoin(medal) {

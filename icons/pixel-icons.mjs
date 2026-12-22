@@ -450,7 +450,7 @@ export default {
   },
 
   // The nissehue the title wears at Christmas (see .menu-title-hat in
-  // css/game.css), tilted onto the H with its bobble hanging over the J.
+  // css/game/menu.css), tilted onto the H with its bobble hanging over the J.
   'title-nissehue': {
     palette: { k: '#141b1e', r: '#d63b2f', l: '#ec6a52', d: '#9e2620', w: '#f6f3e8', g: '#c9ced6' },
     grid: `
@@ -473,7 +473,7 @@ export default {
   },
 
   // The lights strung under the title at Christmas (see .menu-title-lights in
-  // css/game.css), in pixels two fifths of the title's blocks, so they stay
+  // css/game/menu.css), in pixels two fifths of the title's blocks, so they stay
   // smaller than the nissehue's: the wire is pinned under each gap
   // between the letters, with a bulb at the foot of each dip and one on each
   // loose end. Every bulb is lit in the first frame, which reduced motion
@@ -593,7 +593,7 @@ export default {
   },
 
   // The fireworks that burst over the title around New Year (see
-  // .menu-title-fireworks in css/game.css and fireworksFrames above).
+  // .menu-title-fireworks in css/game/menu.css and fireworksFrames above).
   'title-fireworks': {
     palette: {
       w: '#ffffff',
@@ -607,7 +607,7 @@ export default {
   },
 
   // The egg that hatches in the title's H at Easter (see .menu-title-egg in
-  // css/game.css and hatching above).
+  // css/game/menu.css and hatching above).
   'title-egg': {
     palette: {
       k: '#4a4030', w: '#fff8e7', l: '#ffffff', s: '#d8ceb4', q: '#b9ad90', m: '#c2a878',
@@ -619,7 +619,7 @@ export default {
   },
 
   // The flag the title flies on Grundlovsdag, its pole rising out of the H
-  // (see .menu-title-flag in css/game.css and flagFrames above).
+  // (see .menu-title-flag in css/game/menu.css and flagFrames above).
   'title-flag': {
     palette: {
       p: '#f4f1ea', q: '#a8a296',

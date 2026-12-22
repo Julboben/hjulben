@@ -1,0 +1,419 @@
+.setting-range {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    & input {
+        flex: 1;
+        accent-color: var(--color-accent);
+    }
+    & output {
+        min-width: 3ch;
+        color: var(--color-text);
+        font-size: var(--text-lg);
+        font-weight: var(--weight-heavy);
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+}
+.key-bindings {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 4px;
+}
+.key-binding {
+    display: flex;
+    /* Centred, so the key badge keeps its own height instead of filling the row. */
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 34px;
+    padding: 6px 9px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--color-option);
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-heavy);
+    text-transform: uppercase;
+    & kbd {
+        color: var(--color-text);
+        font: inherit;
+    }
+    &.listening {
+        background: var(--color-accent);
+        color: var(--color-accent-ink);
+        & kbd {
+            color: var(--color-accent-ink);
+        }
+    }
+}
+.setting-note {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--color-text-faint);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+}
+.key-reset {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+.setting-group.setting-gamepad {
+    /* The diagram needs the full width to keep its labels readable. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+}
+.gamepad-figure {
+    container-type: inline-size;
+    justify-self: center;
+    min-width: 0;
+    width: 100%;
+    max-width: 540px;
+    overflow: hidden;
+}
+.gamepad-diagram {
+    --pad-shell: var(--color-surface-hover);
+    --pad-button: var(--color-text-soft);
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    shape-rendering: crispEdges;
+    & .pad-outline {
+        fill: color-mix(in srgb, var(--pad-shell) 55%, black);
+    }
+    & .pad-shell {
+        fill: var(--pad-shell);
+    }
+    & .pad-shell-light {
+        fill: color-mix(in srgb, var(--pad-shell) 75%, white);
+    }
+    & .pad-shell-dark {
+        fill: color-mix(in srgb, var(--pad-shell) 78%, black);
+    }
+    & .pad-well {
+        fill: var(--color-shell);
+    }
+    & .pad-button {
+        fill: var(--pad-button);
+    }
+    & .pad-button-shade {
+        fill: color-mix(in srgb, var(--pad-button) 75%, black);
+    }
+    & .pad-idle {
+        fill: var(--color-border);
+    }
+    & .pad-idle-shade {
+        fill: color-mix(in srgb, var(--color-border) 82%, black);
+    }
+    & .pad-face-shadow {
+        fill: color-mix(in srgb, var(--pad-shell) 50%, black);
+    }
+    & .pad-face-a {
+        fill: var(--color-green);
+    }
+    & .pad-face-b {
+        fill: var(--color-pad-b);
+    }
+    & .pad-face-x {
+        fill: var(--color-pad-x);
+    }
+    & .pad-face-y {
+        fill: var(--color-gold);
+    }
+    &.playstation {
+        & .pad-face-a {
+            fill: var(--color-pad-x);
+        }
+        & .pad-face-x {
+            fill: var(--color-pad-square);
+        }
+        & .pad-face-y {
+            fill: var(--color-green);
+        }
+    }
+    & .pad-letter {
+        fill: var(--color-shell);
+        font-size: var(--text-sm);
+        font-weight: var(--weight-heavy);
+        text-anchor: middle;
+        dominant-baseline: central;
+    }
+    & .pad-leader {
+        fill: none;
+        stroke: var(--color-text-faint);
+        stroke-width: 1;
+    }
+    & .pad-leader-end {
+        fill: var(--color-text-faint);
+    }
+    & .pad-callout {
+        font-size: var(--text-sm);
+        font-weight: var(--weight-heavy);
+        letter-spacing: 0.5px;
+        dominant-baseline: central;
+    }
+    & .pad-key {
+        fill: var(--color-text);
+    }
+    & .pad-action {
+        fill: var(--color-text-muted);
+    }
+    /* What the connected pad holds down lights up, and buttons sink as they're pressed. */
+    & .pressed {
+        & .pad-button,
+        &.pad-button {
+            fill: var(--color-gold);
+        }
+        & .pad-button-shade {
+            fill: color-mix(in srgb, var(--color-gold) 70%, black);
+        }
+        &.pad-face rect:not(.pad-letter) {
+            fill: var(--color-text);
+        }
+        &.pad-face {
+            transform: translateY(2px);
+        }
+        &.pad-sinks {
+            transform: translateY(1px);
+        }
+        & .pad-key,
+        & .pad-action,
+        & .pad-leader-end {
+            fill: var(--color-gold);
+        }
+        & .pad-leader {
+            stroke: var(--color-gold);
+        }
+    }
+    &.live .pad-callout:not(.pressed) {
+        opacity: 0.45;
+    }
+    /* Too narrow for readable callouts: crop to the pad and list them below. */
+    @container (max-width: 420px) {
+        /* The pad spans x 137–327 of the 460-wide drawing. */
+        width: calc(100% * 460 / 190);
+        margin-left: calc(-100% * 137 / 190);
+        /* And trim the empty band above the triggers where Select and Start's leaders run. */
+        margin-top: calc(-100% * 16 / 190);
+        & .pad-callout {
+            display: none;
+        }
+    }
+}
+.gamepad-legend {
+    display: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-heavy);
+    text-transform: uppercase;
+    & li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    & li.pressed {
+        color: var(--color-gold);
+    }
+    &.live li:not(.pressed) {
+        opacity: 0.45;
+    }
+    @container (max-width: 420px) {
+        display: grid;
+    }
+}
+.gamepad-status {
+    margin: 10px 0 0;
+    color: var(--color-text-faint);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-heavy);
+    text-align: center;
+    &.connected {
+        color: var(--color-green);
+    }
+}
+.gamepad-menus {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 18px;
+    margin: 10px 0 0;
+    padding-top: 10px;
+    border-top: 2px dashed var(--color-border);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-heavy);
+    & > span {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+}
+.gamepad-menus-heading {
+    color: var(--color-text-faint);
+    letter-spacing: 1px;
+}
+.gamepad-chip {
+    min-width: 20px;
+    padding: 2px 5px;
+    border-radius: var(--radius-pixel);
+    background: var(--color-text-soft);
+    color: var(--color-shell);
+    text-align: center;
+    /* Dark text on a light chip: a shadow from the text around it (the pause
+       hint's, say) would only double the letters. */
+    text-shadow: none;
+    &[data-face="a"] {
+        background: var(--color-green);
+    }
+    &[data-face="b"] {
+        background: var(--color-pad-b);
+    }
+    &[data-face="x"] {
+        background: var(--color-pad-x);
+    }
+    &[data-face="y"] {
+        background: var(--color-gold);
+    }
+    &[data-family="playstation"] {
+        &[data-face="a"] {
+            background: var(--color-pad-x);
+        }
+        &[data-face="x"] {
+            background: var(--color-pad-square);
+        }
+        &[data-face="y"] {
+            background: var(--color-green);
+        }
+    }
+    /* A PlayStation face symbol, drawn in pixels at the text's size. */
+    & svg {
+        display: inline-block;
+        width: 0.75em;
+        height: 0.75em;
+        vertical-align: -0.05em;
+        fill: currentColor;
+        shape-rendering: crispEdges;
+    }
+}
+
+.dashboard-settings {
+    display: grid;
+    gap: 10px;
+}
+
+.setting-group {
+    display: grid;
+    grid-template-columns: 145px 1fr;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+    padding: 17px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-pixel);
+    &.setting-keys {
+        align-items: start;
+    }
+    @media (max-width: 520px) {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+}
+
+.settings-reset {
+    justify-self: start;
+    margin-top: 6px;
+    .menu-head-end > & {
+        margin: 0;
+    }
+}
+
+.setting-label {
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-heavy);
+    letter-spacing: 1.2px;
+}
+.setting-options {
+    display: grid;
+    grid-template-columns: repeat(var(--options), minmax(0, 1fr));
+    gap: 3px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--color-option-track);
+}
+.setting-option {
+    min-height: 39px;
+    padding: 8px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--color-option);
+    color: var(--color-text-soft);
+    font-size: var(--text-md);
+    font-weight: var(--weight-heavy);
+    text-transform: uppercase;
+    &[aria-pressed="true"],
+    &[aria-checked="true"] {
+        background: var(--color-accent);
+        color: var(--color-accent-ink);
+    }
+}
+/* An on/off setting: the label and its switch share a line at every width,
+   and the whole row flips the switch. */
+.setting-group.setting-toggle {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 12px;
+    cursor: pointer;
+    /* A note sits under the label, with the switch beside them both. */
+    &:has(.setting-note) {
+        row-gap: 6px;
+        & .setting-switch {
+            grid-area: 1 / 2 / span 2;
+        }
+    }
+    & .setting-note {
+        grid-column: 1;
+    }
+}
+/* The option buttons' track and colours, with the value on the knob, which
+   slides right and lights up when the setting is on. */
+.setting-switch {
+    position: relative;
+    width: 96px;
+    height: 45px;
+    padding: 3px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--color-option-track);
+}
+.setting-switch-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 52px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    background: var(--color-option);
+    color: var(--color-text-soft);
+    font-size: var(--text-md);
+    font-weight: var(--weight-heavy);
+    text-transform: uppercase;
+    transition: left 0.12s ease-out;
+    [aria-checked="true"] > & {
+        left: 41px;
+        background: var(--color-accent);
+        color: var(--color-accent-ink);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}

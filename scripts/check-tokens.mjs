@@ -8,10 +8,10 @@ import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { repoRoot } from './lib/trails.mjs';
 
-const pages = ['css/game.css', 'css/editor.css'];
 const read = file => readFileSync(join(repoRoot, file), 'utf8');
 
 const css = globSync('css/**/*.css', { cwd: repoRoot });
+const pages = css.filter(file => file.startsWith(join('css', 'game')) || file === join('css', 'editor.css'));
 const js = globSync('js/**/*.{js,mjs}', { cwd: repoRoot });
 const sources = [...css, ...js, 'index.html', 'editor.html'].map(file => ({ file, text: read(file) }));
 

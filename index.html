@@ -37,7 +37,24 @@
         <link rel="stylesheet" href="./css/tokens.css" />
         <link rel="stylesheet" href="./css/icons.css" />
         <link rel="stylesheet" href="./css/loader.css" />
-        <link rel="stylesheet" href="./css/game.css" />
+        <!-- The shared rules first: where two rules tie, the later file wins. -->
+        <link rel="stylesheet" href="./css/game/base.css" />
+        <link rel="stylesheet" href="./css/game/medals.css" />
+        <link rel="stylesheet" href="./css/game/ride.css" />
+        <link rel="stylesheet" href="./css/game/controls.css" />
+        <link rel="stylesheet" href="./css/game/dialogs.css" />
+        <link rel="stylesheet" href="./css/game/results.css" />
+        <link rel="stylesheet" href="./css/game/settings.css" />
+        <link rel="stylesheet" href="./css/game/menu.css" />
+        <link rel="stylesheet" href="./css/game/riders.css" />
+        <link rel="stylesheet" href="./css/game/trails.css" />
+        <link rel="stylesheet" href="./css/game/leaderboard.css" />
+        <link rel="stylesheet" href="./css/game/garage.css" />
+        <link rel="stylesheet" href="./css/game/how-to-play.css" />
+        <link rel="stylesheet" href="./css/game/notifications.css" />
+        <link rel="stylesheet" href="./css/game/credits.css" />
+        <link rel="stylesheet" href="./css/game/changelog.css" />
+        <link rel="stylesheet" href="./css/game/achievements.css" />
         <link rel="stylesheet" href="./css/dev-dot.css" />
         <link
             rel="preload"
@@ -451,7 +468,7 @@
                 ></canvas>
                 <div class="menu-scroll" id="menu-scroll">
                     <div class="menu-dashboard">
-                        <!-- The logo and home's buttons, which wide screens keep beside every screen (see .menu-column in css/game.css). -->
+                        <!-- The logo and home's buttons, which wide screens keep beside every screen (see .menu-column in css/game/menu.css). -->
                         <div class="menu-column">
                             <div class="menu-hero">
                                 <span

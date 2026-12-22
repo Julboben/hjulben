@@ -13,7 +13,7 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 ├── index.html          # Game markup and module entry point
 ├── css/
 │   ├── tokens.css      # Shared design tokens and the pixel font
-│   ├── game.css        # Game and dashboard presentation
+│   ├── game/           # The game and its menu, a stylesheet for each screen
 │   ├── editor.css      # Visual trail editor presentation
 │   ├── loader.css      # The start-up screen of the game and the editor
 │   └── icons.css       # Generated pixel icons (from icons/pixel-icons.mjs)
@@ -170,30 +170,34 @@ A change to how the bike rides needs `RIDE_VERSION` in `js/ride.js` bumped, whic
 
 ## Stylesheets
 
-The CSS is plain CSS served as written, with no preprocessor or build step. Each page loads four stylesheets in this order:
+The CSS is plain CSS served as written, with no preprocessor or build step. Each page loads its stylesheets in this order:
 
-| Page          | Stylesheets                                                           |
-| ------------- | --------------------------------------------------------------------- |
-| `index.html`  | `css/tokens.css`, `css/icons.css`, `css/loader.css`, `css/game.css`   |
-| `editor.html` | `css/tokens.css`, `css/icons.css`, `css/loader.css`, `css/editor.css` |
+| Page          | Stylesheets                                                                    |
+| ------------- | ------------------------------------------------------------------------------ |
+| `index.html`  | `css/tokens.css`, `css/icons.css`, `css/loader.css`, then those in `css/game/` |
+| `editor.html` | `css/tokens.css`, `css/icons.css`, `css/loader.css`, `css/editor.css`          |
 
-`tokens.css` holds the design tokens (see [Design tokens](#design-tokens)), `icons.css` is generated from the pixel icons, `loader.css` is the start-up screen both pages show while they load, and the page stylesheet holds everything else.
+`tokens.css` holds the design tokens (see [Design tokens](#design-tokens)), `icons.css` is generated from the pixel icons, `loader.css` is the start-up screen both pages show while they load, and the page's own stylesheets hold everything else.
 
-### How `game.css` is organised
+### How the game's stylesheets are organised
 
-The file runs top to bottom in roughly the order the screen is built:
+The game's own styles are in `css/game/`, a file for each screen, as in `js/ui/`. `index.html` loads them in this order, the shared ones first:
 
-1. Base: box sizing, the global `[hidden]` rule, `html`/`body`, buttons, focus rings
-2. Game shell: `.game` (including its fullscreen and menu-open states), the viewport, HUD, scene labels, toasts
-3. Dialogs and results: `.overlay`/`.menu-confirm`, pause screen, `.modal`, `.primary`/`.secondary` buttons, the results card
-4. Settings controls: ranges, key bindings, setting groups and options
-5. The handheld controls: `.control-area`, `.controls`, then each pad button and switch
-6. Menu: screen and hero, saves and riders, menu actions, trails, leaderboard, Garage, How to Play, changelog, achievements
-7. Cross-cutting rules: `.pixel-ui`, reduced motion, account login, and the dev sandbox badge
+- `base.css`: box sizing, the global `[hidden]` rule, `html`/`body`, buttons, focus rings, keys, reduced motion, and the small effects several screens share
+- `medals.css`: the medals' colours, the turning coin and the medal ladder
+- `ride.css`: `.game` (including its fullscreen and menu-open states), the viewport, HUD, scene labels, toasts, and the corners `.pixel-ui` gives everything inside it
+- `controls.css`: the handheld controls: `.control-area`, `.controls`, then each pad button and switch
+- `dialogs.css`: `.overlay`/`.menu-confirm`, `.modal`, the pause screen and the turn-upright screen
+- `results.css`: the results card
+- `settings.css`: ranges, key bindings, the controller diagram, setting groups and switches
+- `menu.css`: the menu's screen, column and title, home's buttons, and what every screen in it shares: its head, tabs and action bar
+- `riders.css` (with the rider creator's name, account and save fields), `trails.css`, `leaderboard.css`, `garage.css`, `how-to-play.css`, `notifications.css`, `credits.css`, `changelog.css` and `achievements.css`: a screen or panel each
+
+A rule used by several screens belongs in one of the shared files.
 
 ### Nesting conventions
 
-`game.css` uses native CSS nesting, so each component keeps its states, pseudo-elements, children and responsive overrides in one block:
+The game's stylesheets use native CSS nesting, so each component keeps its states, pseudo-elements, children and responsive overrides in one block:
 
 ```css
 .toast {
@@ -215,7 +219,7 @@ Keep these rules when editing it:
 - **Put declarations before nested rules** in a block. Browsers released before late 2024 move declarations that follow a nested rule up above it, which changes their order.
 - **Only nest selectors that extend the parent** (`.results-time strong`, `.toast.visible`). Don't nest a separate component like `.results-time` inside `.results`: that turns it into `.results .results-time` and raises its specificity.
 - **Only nest under a selector list whose selectors have the same specificity**, such as `.overlay, .menu-confirm` or the pad button ids. A nested rule takes the highest specificity in its parent list.
-- **Watch the order when moving a rule.** A later rule beats an earlier one of equal specificity, so a few responsive overrides stay outside their component, after the rules they must beat, with a comment saying so. Examples are the phone heights for `.menu-action` and its modifiers, and the phone grid for `.look-options`, which also has to override `.look-skins`.
+- **Watch the order when moving a rule**, within a file or to another. A later rule beats an earlier one of equal specificity, and a later file every file before it, so a few responsive overrides stay outside their component, after the rules they must beat, with a comment saying so. Examples are the phone heights for `.menu-action` and its modifiers, and the phone grid for `.look-options`, which also has to override `.look-skins`.
 
 Don't add `.foo[hidden] { display: none; }` rules. The global `[hidden] { display: none !important; }` near the top already hides any element with the `hidden` attribute, even when its component sets `display: flex` or `grid`.
 

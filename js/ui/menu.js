@@ -154,7 +154,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     return VIEWS[view].button ? $(VIEWS[view].button) : null;
   }
 
-  /** Whether the stylesheet lays the menu out as a column beside the open screen (see .menu-screen in css/game.css). */
+  /** Whether the stylesheet lays the menu out as a column beside the open screen (see .menu-screen in css/game/menu.css). */
   const columnLayout = () => getComputedStyle($('menu-screen')).getPropertyValue('--menu-layout').trim() === 'column';
 
   // A world record or title won or lost can change how the rider is drawn

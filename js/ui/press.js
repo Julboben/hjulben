@@ -1,6 +1,6 @@
 // @ts-check
 // Buttons sink into their shadow as they are pressed (see .pressed in
-// css/game.css). A class rather than :active, which a quick tap would show
+// css/game/base.css). A class rather than :active, which a quick tap would show
 // for too short to see, iOS leaves out, and a key or a gamepad never sets.
 
 // The least time a press shows, in milliseconds.

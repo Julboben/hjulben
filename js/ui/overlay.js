@@ -13,7 +13,7 @@ import { WORLD_TOP, rankingNews } from "../online-leaderboard.js";
 // The world rank counts up in at most this many steps, each this many seconds.
 const RANK_TICKS = 8;
 const RANK_TICK = 0.08;
-// The rider's row climbing past another (ladder-climb in game.css), in ms:
+// The rider's row climbing past another (ladder-climb in css/game/results.css), in ms:
 // when it is half way, where the two swap ranks, when it is in place, and the
 // pause before the world rank takes its turn.
 const CLIMB_HALF = 470;
@@ -201,7 +201,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
     target.classList.remove("turning");
     if (turning) {
       playAgain(target, "turning");
-      // Edge on, halfway through medal-target-turn in game.css.
+      // Edge on, halfway through medal-target-turn in css/game/ride.css.
       medalTurn = setTimeout(() => showMedalTarget(medal), 120);
     } else if (medal !== "none") showMedalTarget(medal);
     syncTimerDetail();
@@ -236,7 +236,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
    *   a function for one that names keys, so it can follow the device in use
    * @param {number} [duration]
    * @param {string} [icon] a pixel icon after the message, which arrives with
-   *   its own flourish (see .toast-icon in game.css)
+   *   its own flourish (see .toast-icon in css/game/ride.css)
    * @param {{ sparkle?: boolean }} [options] sparkle: sparkles go off round the icon
    */
   function toast(message, duration = 2600, icon, { sparkle = false } = {}) {

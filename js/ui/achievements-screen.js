@@ -11,7 +11,7 @@ import { menuSection } from './menu-section.js';
 
 // A medal count that has grown starts counting up this many ms after the
 // achievements screen opens, once it has slid in, and changes this far into
-// its medal's quick turn (.turning in game.css), as the medal comes round.
+// its medal's quick turn (.turning in css/game/achievements.css), as the medal comes round.
 const TALLY_COUNT_DELAY = 450;
 const TALLY_TURN_HALF = 210;
 

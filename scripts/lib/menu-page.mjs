@@ -6,8 +6,10 @@
 // it the test is skipped; CI has it.
 import { chromePath, launchChrome, sleep, startStaticServer } from './chrome.mjs';
 
-const BOOT_TIMEOUT_MS = 20_000;
-const TOTAL_TIMEOUT_MS = 120_000;
+// Only to end a test that hangs, so well past what a busy machine needs: the
+// longest test takes a minute and a half on a slow CI machine.
+const BOOT_TIMEOUT_MS = 60_000;
+const TOTAL_TIMEOUT_MS = 240_000;
 
 /** The API answering nothing, as offline. */
 function answerNothing(response) {

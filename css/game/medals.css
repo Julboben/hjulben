@@ -1,0 +1,72 @@
+/* Medals look the same on every screen: data-medal names one, and its pixel
+   medal is drawn in its colour wherever it shows, the medal that lands on
+   the results in its shades as well. A run's time on a trail card or in the
+   board's trail picker takes the colour too. */
+[data-medal="gold"] {
+    --medal-color: var(--color-medal-gold);
+    --medal-ink: var(--color-medal-gold-ink);
+    --medal-deep: var(--color-medal-gold-deep);
+    --medal-shade: var(--color-medal-gold-shade);
+    --medal-light: var(--color-medal-gold-light);
+    --medal-shine: var(--color-medal-gold-shine);
+}
+[data-medal="silver"] {
+    --medal-color: var(--color-medal-silver);
+    --medal-ink: var(--color-medal-silver-ink);
+    --medal-deep: var(--color-medal-silver-deep);
+    --medal-shade: var(--color-medal-silver-shade);
+    --medal-light: var(--color-medal-silver-light);
+    --medal-shine: var(--color-medal-silver-shine);
+}
+[data-medal="bronze"] {
+    --medal-color: var(--color-medal-bronze);
+    --medal-ink: var(--color-medal-bronze-ink);
+    --medal-deep: var(--color-medal-bronze-deep);
+    --medal-shade: var(--color-medal-bronze-shade);
+    --medal-light: var(--color-medal-bronze-light);
+    --medal-shine: var(--color-medal-bronze-shine);
+}
+[data-medal][data-icon-before="medal"]::before,
+[data-medal][data-icon-after="medal"]::after {
+    background: var(--medal-color);
+}
+
+/* A trail's medal times, gold first: those the run beat bright, the rest
+   dimmed. */
+.medal-ladder {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    color: var(--color-text-faint);
+    font-variant-numeric: tabular-nums;
+    & li {
+        display: flex;
+        white-space: nowrap;
+        &::before {
+            margin: 0;
+            opacity: 0.55;
+        }
+    }
+    & .reached {
+        color: var(--color-text-soft);
+        &::before {
+            opacity: 1;
+        }
+    }
+}
+
+/* The shaded coin of js/ui/medal-art.js, 15 pixels square at --coin-px a
+   pixel: a strip of the MEDAL_FRAMES frames of one turn, face first, shown a
+   frame at a time (stepped through with icons.css's icon-frames). */
+.medal-coin {
+    --coin-px: 1px;
+    --medal-frames: 48;
+    display: inline-block;
+    flex: none;
+    width: calc(15 * var(--coin-px));
+    height: calc(15 * var(--coin-px));
+    background: var(--medal-sprite) 0 0 / calc(var(--medal-frames) * 100%) 100% no-repeat;
+    image-rendering: pixelated;
+}
