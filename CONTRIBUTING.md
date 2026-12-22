@@ -223,7 +223,9 @@ Keep these rules when editing it:
 
 Don't add `.foo[hidden] { display: none; }` rules. The global `[hidden] { display: none !important; }` near the top already hides any element with the `hidden` attribute, even when its component sets `display: flex` or `grid`.
 
-`editor.css` is a separate, flat stylesheet and doesn't use nesting.
+`editor.css` is a separate, flat stylesheet and doesn't use nesting. The editor needs newer browsers than the game (see the table in the README), so its menus are popovers placed with CSS anchor positioning, which the game can't use yet: many phones that play it can't get a new enough Safari. A new menu goes right after its button, inside a `.menu-anchor`, and is bound with `bindPopupMenu` (`js/editor/popup-menu.js`).
+
+TODO: once less than 10% of iPhone browsing is on Safari older than 26 (add up the iOS Safari versions in [caniuse's usage table](https://caniuse.com/usage-table)), raise the game to the editor's minimums in the README. CSS anchor positioning can then replace the measuring in `placeMenu` (`js/ui/share-run.js`), `open` (`js/ui/notification-bell.js`), `pinToGame` (`js/ui/overlay.js`) and the record names' `show` (`js/ui/riders-ranking.js`).
 
 ### Breakpoints
 

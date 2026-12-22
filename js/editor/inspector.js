@@ -49,7 +49,7 @@ import { arrangeItems, canMirrorSelection, canOrderSelection, layoutUnits, mirro
 import { editTrail, pushHistory, updateHistoryButtons } from "./history.js";
 import { scheduleAutosave } from "./autosave.js";
 import { updateVersionChip } from "./drafts.js";
-import { closeMenu, updateValidationBadge } from "./menu.js";
+import { updateValidationBadge } from "./menu.js";
 import { setItemsHidden, setItemsLocked } from "./locks.js";
 import { objectName, renderObjects } from "./objects.js";
 import { refuseEdit, showStatus } from "./status.js";
@@ -483,7 +483,7 @@ function syncDetails() {
       button.textContent = message.text;
       button.title = "Select it and show it on the canvas";
       button.addEventListener("click", () => {
-        closeMenu();
+        $("more-menu").hidePopover();
         revealItem(message.target);
       });
       item.append(button);

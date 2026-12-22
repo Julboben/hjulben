@@ -12,6 +12,7 @@ import { setSnapping, snappingOn } from "./magnet.js";
 import { toggleMinimap } from "./minimap.js";
 import { toggleFollow } from "./follow-ride.js";
 import { closePlaytest, openPlaytest, playtestOpen } from "./playtest.js";
+import { openMenu } from "./popup-menu.js";
 import { editingPreview, stopEditingPreview } from "./preview.js";
 import { openQuickPick } from "./quick-pick.js";
 import { render } from "./render.js";
@@ -19,7 +20,6 @@ import { ROTATE_STEP, rotateSelection } from "./rotate.js";
 import { cyclePropType, deleteSelection, nudgeSelection, selectAll, toggleFlip } from "./selection.js";
 import { editor } from "./state.js";
 import { NOTICE_TIME, refuseReadOnly, showStatus, statusShowing } from "./status.js";
-import { closeToolMenu, toolMenuOpen } from "./toolbar.js";
 import { TOOL_KEYS, setTool } from "./tools.js";
 import { canSave, saveDraft, saveTrail } from "./trails.js";
 import { pointerWorld, toggleGameArt, toggleGrid, toggleSidePanels, zoomAtCenter } from "./view.js";
@@ -32,12 +32,8 @@ let lastEscape = -Infinity;
 let leaveAsked = -Infinity;
 const LEAVE_QUESTION = "Press Esc again to leave the editor.";
 
-/** Back out one step: a tool's menu, an unfinished shape, then the group, then the selection, then the tool. */
+/** Back out one step: an unfinished shape, then the group, then the selection, then the tool. */
 function backOut() {
-  if (toolMenuOpen()) {
-    closeToolMenu();
-    return true;
-  }
   if (cancelPendingShape()) return true;
   if (editor.tool !== "select") setTool("select");
   else if (leaveGroup()) syncInspector({ selectionOnly: true });
@@ -112,6 +108,12 @@ export function bindShortcuts() {
     const command = commandHeld(event);
     if (event.key === "Escape" && cancelDrag()) {
       event.preventDefault();
+      return;
+    }
+    // The browser closes an open menu on Escape, and that is all the press does.
+    if (event.key === "Escape" && openMenu()) {
+      lastEscape = performance.now();
+      leaveAsked = -Infinity;
       return;
     }
     // Cmd/Ctrl+P opens the quick pick in place of printing, which the editor has no use for.

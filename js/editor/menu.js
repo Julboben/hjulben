@@ -1,36 +1,14 @@
 // The header's "more" menu, the import/export dialog, and the validation badge.
 import { $ } from "./dom.js";
 import { fillTrailJson } from "./inspector.js";
+import { bindPopupMenu } from "./popup-menu.js";
 import { loadTheme, onThemeChange, setTheme } from "../theme.js";
-
-function items() {
-  return [...$("more-menu").querySelectorAll("[role=menuitem]")].filter(
-    (item) => !item.hidden && !item.disabled,
-  );
-}
-
-export function menuOpen() {
-  return !$("more-menu").hidden;
-}
-
-export function openMenu({ focus = false } = {}) {
-  $("more-menu").hidden = false;
-  $("more-toggle").setAttribute("aria-expanded", "true");
-  if (focus) items()[0]?.focus();
-}
-
-export function closeMenu({ restoreFocus = false } = {}) {
-  if (!menuOpen()) return;
-  $("more-menu").hidden = true;
-  $("more-toggle").setAttribute("aria-expanded", "false");
-  if (restoreFocus) $("more-toggle").focus();
-}
 
 /** Point at the validation list, opening the menu it lives in. */
 export function showValidation() {
   const dialog = /** @type {HTMLDialogElement} */ ($("data-dialog"));
   if (dialog.open) dialog.close?.();
-  openMenu();
+  $("more-menu").showPopover();
   const section = $("validation");
   section.classList.add("attention");
   setTimeout(() => section.classList.remove("attention"), 4000);
@@ -63,41 +41,10 @@ export function updateValidationBadge(messages) {
 }
 
 export function bindMenu() {
-  const toggle = $("more-toggle");
-  const menu = $("more-menu");
   const dialog = /** @type {HTMLDialogElement} */ ($("data-dialog"));
 
-  toggle.addEventListener("click", (event) => {
-    if (menuOpen()) closeMenu();
-    else openMenu({ focus: event.detail === 0 });
-  });
-
-  // Picking an action closes the menu; the validation list below stays readable.
-  menu.addEventListener("click", (event) => {
-    if (event.target?.closest?.("[role=menuitem]")) closeMenu();
-  });
-
-  menu.addEventListener("keydown", (event) => {
-    const list = items();
-    const index = list.indexOf(document.activeElement);
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      const step = event.key === "ArrowDown" ? 1 : -1;
-      list[(index + step + list.length) % list.length]?.focus();
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      closeMenu({ restoreFocus: true });
-    }
-  });
-
-  document.addEventListener("pointerdown", (event) => {
-    if (menuOpen() && !$("more").contains?.(event.target)) closeMenu();
-  });
-
-  window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && menuOpen()) closeMenu();
-  });
+  // The validation list below the actions can be read and scrolled without closing it.
+  bindPopupMenu($("more-menu"));
 
   $("open-data").addEventListener("click", () => {
     fillTrailJson();

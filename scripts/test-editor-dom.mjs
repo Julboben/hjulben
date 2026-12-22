@@ -96,8 +96,8 @@ const reported = (report, label) => {
 // ---------------------------------------------------------------------------
 {
   const report = await boot('nisse');
-  check('the Apple tool\'s menu offers the nisse', report.menuShown);
-  check('choosing it takes up the Apple tool, set to the nisse, and closes the menu', JSON.stringify(report.menuChose) === '["nisse","apple",true]', `(${JSON.stringify(report.menuChose)})`);
+  check('the Apple tool\'s menu offers the nisse', report.menuOffers);
+  check('choosing it takes up the Apple tool, set to the nisse', JSON.stringify(report.menuChose) === '["nisse","apple"]', `(${JSON.stringify(report.menuChose)})`);
   check('it places the nisse, not an apple', report.placed && report.apples === 0);
   check('placing it again moves the one nisse',
     report.moved && Math.round(report.moved.x - report.placed.x) === 300);
@@ -115,9 +115,9 @@ const reported = (report, label) => {
     report.historyBack[0]?.x === report.placed.x && report.historyBack[1] === 'Undid: moved the nisse',
     `(${JSON.stringify(report.historyBack)})`);
   check('the zoom level opens the zoom menu, with Zoom to selection off while nothing is selected',
-    JSON.stringify(report.zoomMenu) === JSON.stringify([false, ['Zoom to 100%', 'Zoom to fit', 'Zoom to selection', 'Go to start'], true]),
+    JSON.stringify(report.zoomMenu) === JSON.stringify([['Zoom to 100%', 'Zoom to fit', 'Zoom to selection', 'Go to start'], true]),
     `(${JSON.stringify(report.zoomMenu)})`);
-  check('Zoom to 100% resets the zoom and closes the menu', JSON.stringify(report.zoomReset) === '[1,true,"100%"]', `(${JSON.stringify(report.zoomReset)})`);
+  check('Zoom to 100% resets the zoom', JSON.stringify(report.zoomReset) === '[1,"100%"]', `(${JSON.stringify(report.zoomReset)})`);
   check('Shift+2 without a selection says what it needs', report.zoomNoSelection === 'Select something to zoom to it.', `("${report.zoomNoSelection}")`);
   check('Shift+2 frames the selection, zoomed in no further than 200%',
     report.zoomSelection[0] === 2 && Math.abs(report.zoomSelection[1]) < 1e-6, `(${JSON.stringify(report.zoomSelection)})`);

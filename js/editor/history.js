@@ -4,6 +4,7 @@ import { describeStep } from "./describe-step.js";
 import { $ } from "./dom.js";
 import { syncInspector } from "./inspector.js";
 import { flagsSnapshot, restoreFlags } from "./locks.js";
+import { bindPopupMenu } from "./popup-menu.js";
 import { render } from "./render.js";
 import { editor } from "./state.js";
 import { showStatus } from "./status.js";
@@ -143,13 +144,6 @@ function historyRows() {
   return rows;
 }
 
-/** The list's buttons, one in each row but the rule. */
-function historyItems() {
-  return [...$("history-list").children].map((item) => item.firstElementChild).filter(Boolean);
-}
-
-const historyOpen = () => !$("history-menu").hidden;
-
 /** One row of the list: the trail as a step left it, `jump` steps from now. */
 function historyRow({ text, jump, edge }) {
   const item = document.createElement("li");
@@ -173,14 +167,13 @@ function historyRow({ text, jump, edge }) {
     button.setAttribute("aria-current", "step");
   }
   button.addEventListener("click", () => {
-    closeHistory();
     if (jump) travel(Math.abs(jump), jump < 0);
   });
   item.append(button);
   return item;
 }
 
-function openHistory({ focus = false } = {}) {
+function fillHistory() {
   const rows = historyRows().map(historyRow);
   // A rule sets how the trail was before every step apart from the steps.
   const rule = document.createElement("li");
@@ -188,16 +181,6 @@ function openHistory({ focus = false } = {}) {
   rule.setAttribute("role", "separator");
   rows.splice(-1, 0, rule);
   $("history-list").replaceChildren(...rows);
-  $("history-menu").hidden = false;
-  $("history-toggle").setAttribute("aria-expanded", "true");
-  if (focus) historyItems().find((item) => item.getAttribute("aria-current"))?.focus();
-}
-
-function closeHistory({ restoreFocus = false } = {}) {
-  if (!historyOpen()) return;
-  $("history-menu").hidden = true;
-  $("history-toggle").setAttribute("aria-expanded", "false");
-  if (restoreFocus) $("history-toggle").focus();
 }
 
 /**
@@ -222,29 +205,7 @@ export function bindHistoryButtons() {
     button.addEventListener("focus", name);
   }
 
-  $("history-toggle").addEventListener("click", (event) => {
-    if (historyOpen()) closeHistory();
-    else openHistory({ focus: event.detail === 0 });
-  });
-  $("history-menu").addEventListener("keydown", (event) => {
-    const items = historyItems();
-    const index = items.indexOf(document.activeElement);
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      const step = event.key === "ArrowDown" ? 1 : -1;
-      items[(index + step + items.length) % items.length]?.focus();
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      closeHistory({ restoreFocus: true });
-    }
-  });
-  document.addEventListener("pointerdown", (event) => {
-    if (historyOpen() && !$("history").contains?.(event.target)) closeHistory();
-  });
-  window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && historyOpen()) closeHistory();
-  });
+  bindPopupMenu($("history-menu"), fillHistory);
 }
 
 export function updateHistoryButtons() {
@@ -252,5 +213,5 @@ export function updateHistoryButtons() {
   $("redo").disabled = editor.future.length === 0;
   $("history-toggle").disabled = editor.history.length === 0 && editor.future.length === 0;
   // A list left open would show steps that are no longer the ones there.
-  closeHistory();
+  $("history-menu").hidePopover();
 }

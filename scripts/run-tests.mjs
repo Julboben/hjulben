@@ -32,6 +32,7 @@ const FAST = [
   test('achievements-screen'),
   test('editor-dom'),
   test('editor-storage'),
+  test('editor-menus'),
   test('vehicle-physics'),
   check('limits', 'measure-limits.mjs'),
   test('terrain-runtime'),

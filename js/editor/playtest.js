@@ -7,6 +7,7 @@ import { offerUpdate } from "../update-prompt.js";
 import { $, canvas } from "./dom.js";
 import { cancelPendingShape, endPointer } from "./input.js";
 import { setLastRide } from "./follow-ride.js";
+import { openMenu } from "./popup-menu.js";
 import { editor } from "./state.js";
 import { validFor } from "./status.js";
 import { setTool } from "./tools.js";
@@ -29,6 +30,8 @@ export function openPlaytest(spawn = null) {
   window[PLAYTEST_TRAIL_GLOBAL] = JSON.stringify(trail);
   cancelPendingShape();
   endPointer();
+  // A menu left open would show on top of the ride.
+  openMenu()?.hidePopover();
   editor.spaceHeld = false;
   $("playtest-name").textContent = editor.trail.name.toUpperCase();
   $("playtest").hidden = false;

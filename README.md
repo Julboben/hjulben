@@ -81,11 +81,11 @@ This serves the game at `http://127.0.0.1:8080` (set `PORT` to change it) and le
 
 ## Browser support
 
-| Browser                    | Minimum version |
-| -------------------------- | --------------- |
-| Safari (macOS, iOS/iPadOS) | 18.4            |
-| Chrome, Edge               | 140             |
-| Firefox                    | 140             |
+| Browser                    | The game | The trail editor |
+| -------------------------- | -------- | ---------------- |
+| Safari (macOS, iOS/iPadOS) | 18.4     | 26               |
+| Chrome, Edge               | 140      | 140              |
+| Firefox                    | 140      | 147              |
 
 ## Inspiration
 
