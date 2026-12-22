@@ -82,7 +82,7 @@ const BOUGHS = [
   [[[4, -34], [16, -38]], 6, 4],
 ];
 
-/** A tree long dead and bleached by the sun, with a hole in its trunk. drawing.js cuts its roots to the ground. */
+/** A tree long dead and bleached by the sun, with a hole in its trunk. prop-art.js cuts its roots to the ground. */
 export function drawDeadTree(tools) {
   const sheet = cellSheet();
   const bark = (across, width, steep) => {

@@ -71,7 +71,7 @@ function drawPot(sheet, cx, bottom, height) {
   rect(sheet, cx - 4, bottom - height, 8, 2, CLAY.soot);
 }
 
-/** A brick chimney under a stone cap, with its clay pots. drawing.js cuts its foot to the roof. */
+/** A brick chimney under a stone cap, with its clay pots. prop-art.js cuts its foot to the roof. */
 export function drawChimney(tools, type) {
   const sheet = cellSheet();
   const { half, height, pots } = CHIMNEYS[type];

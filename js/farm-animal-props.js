@@ -5,7 +5,7 @@
 //
 // Like every prop they sit on the 2-unit art grid, have no outlines, and are
 // lit from the right: shaded on the left and underneath. They face right;
-// drawing.js turns them. Standing, their bodies are cached sprites and their
+// prop-art.js turns them. Standing, their bodies are cached sprites and their
 // legs are drawn live, down to the ground under each hoof, as the deer's are.
 // Decoration only: they never touch the simulation, and what they do is a pure
 // function of time, where the rider is and a fixed per-prop phase.

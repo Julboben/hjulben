@@ -412,7 +412,7 @@ export const FIRE_TONGUES = fireTongues(20, 22);
 /**
  * A fireplace out in the open, about 40 across (1.5 m): a ring of rounded
  * stones, shaded on the left, round a bed of ash and two crossed logs. Its
- * fire is drawn live from fire.js at FIRE.y, and the smoke by drawing.js.
+ * fire is drawn live from fire.js at FIRE.y, and the smoke by prop-art.js.
  */
 export function drawFireplace({ pixelRect }) {
   // Ash and the logs, crossed.
@@ -634,7 +634,7 @@ export const TREE_SWAY_MAX = 4;
 /**
  * How far the top of a tree's crown standing at world x is pushed by the
  * wind at `time`, in world units along x in the tree's own frame (the base
- * of the crown never moves; see drawSwayingCanopy in drawing.js). Three
+ * of the crown never moves; see drawSwayingCanopy in prop-art.js). Three
  * parts, all scaled by the `wind` (0…1) and blown `downwind` (-1 left, 1
  * right):
  *   - a steady lean, only worth a pixel in a strong wind;

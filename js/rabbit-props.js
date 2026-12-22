@@ -6,7 +6,7 @@
 // a moment, then bounds off away from them in long leaps and is gone.
 //
 // Like every prop it sits on the 2-unit art grid, has no outlines, and is lit
-// from the right: shaded on the left and underneath. It faces right; drawing.js
+// from the right: shaded on the left and underneath. It faces right; prop-art.js
 // turns it to face left. It is drawn live every frame, since it never stays
 // still for long. It hops along the ground the same way Coda the corgi walks:
 // prop-placement.js traces `fit` = { left, right } for it, the ground's y every

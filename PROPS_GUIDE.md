@@ -5,7 +5,7 @@ A brief for whoever draws new props, human or AI. Send it together with:
 - `js/desert-props.js` or `js/mountain-props.js` as a worked example of a prop module
 - `js/cave-props.js` if the props hang from rock or need to fit the terrain
 
-**What to deliver:** one new module, `js/<theme>-props.js`, with the art and the logic for the props. Leave the wiring into `drawing.js`, `render.js`, the editor and the schema (see the checklist at the end) to someone with the whole project open. A module can be wired in with almost no changes if it follows this guide.
+**What to deliver:** one new module, `js/<theme>-props.js`, with the art and the logic for the props. Leave the wiring into `prop-art.js`, `render.js`, the editor and the schema (see the checklist at the end) to someone with the whole project open. A module can be wired in with almost no changes if it follows this guide.
 
 ## Art style
 
@@ -62,7 +62,7 @@ Drawing functions receive tools, never a raw `ctx`:
 pixelRect(x, y, width, height, color, 2)
 pixelPath([[x, y], …], color, thickness, 2)
 drawPixelDisc(cx, cy, radius, color, 2)
-drawPixelText(text, cx, y, color)      // only in drawing.js, see Flipping
+drawPixelText(text, cx, y, color)      // only in prop-art.js, see Flipping
 ```
 
 Write functions as `export function drawThing({ pixelRect, pixelPath }, …)` and destructure only the tools you use.
@@ -77,12 +77,12 @@ Write functions as `export function drawThing({ pixelRect, pixelPath }, …)` an
 ## Time and motion
 
 - `time` is in seconds. **`time === 0` means still**: reduced motion, the editor and thumbnails. Every animation must look right and hold still at time 0.
-- Stagger identical props with a fixed per-prop `phase` from 0 to 1, which `drawing.js` derives from the prop's x. Never use `Math.random()`, because props must look the same on every frame and every replay.
+- Stagger identical props with a fixed per-prop `phase` from 0 to 1, which `prop-art.js` derives from the prop's x. Never use `Math.random()`, because props must look the same on every frame and every replay.
 - Props are decoration only. They never change physics or gameplay.
 
 ## What a prop can react to
 
-`drawing.js` passes these scene values. Use them, and ask for anything else rather than assuming it exists:
+`prop-art.js` passes these scene values. Use them, and ask for anything else rather than assuming it exists:
 
 | Field | Meaning |
 |---|---|
@@ -96,26 +96,26 @@ Write functions as `export function drawThing({ pixelRect, pixelPath }, …)` an
 | `swoop` | A vulture's pose while it comes down to a crash |
 | `coconuts` | The coconuts knocked off a palm this ride, `{ time, dir }` each, kept per prop by scenery.js |
 
-**The wind blows either way**, set by the trail's `windDirection`. `propWind(scene, mirrored)` in drawing.js gives a prop's `wind` (0 to 1) and `downwind` (-1 or 1 in the prop's own frame, already flipped for a mirrored prop). Anything wind-blown (smoke, flags, grass) should lean or drift `downwind`.
+**The wind blows either way**, set by the trail's `windDirection`. `propWind(scene, mirrored)` in prop-art.js gives a prop's `wind` (0 to 1) and `downwind` (-1 or 1 in the prop's own frame, already flipped for a mirrored prop). Anything wind-blown (smoke, flags, grass) should lean or drift `downwind`.
 
 ## Reuse before writing new code
 
 | Need | Use |
 |---|---|
-| Something that turns to watch the rider | `riderGaze(scene, x, y, mirrored, eye)` in drawing.js: sideways and up or down from `eye` (spectators, marshals, camera crew, scarecrow, snowman) |
+| Something that turns to watch the rider | `riderGaze(scene, x, y, mirrored, eye)` in prop-art.js: sideways and up or down from `eye` (spectators, marshals, camera crew, scarecrow, snowman) |
 | Water dripping from a point | `drawDrip` in cave-props.js (cave drip, icicles) |
 | Hanging from the rock above | Add the prop to `CEILING_PROPS`; `propWallFit` gives the roof and the drop to the floor |
 | Pine boughs | `PINE_TIERS` in forest-props.js and `drawPineTiers` in plant-props.js |
 | A flickering warm light | `lanternFlicker` and the lantern light in lighting.js |
 | Fire, for anything that burns | `fireTongues`, `fireFrame` and `drawFire` in fire.js, sized to the prop: the torch and the fireplace both use them |
-| Wind on a prop | `propWind` in drawing.js |
+| Wind on a prop | `propWind` in prop-art.js |
 | Animals that flee from the rider | The `STARTLE` table in scenery.js |
 
 ## Flipping and rotation
 
 - Only props that face a way can be flipped: animals and people, vehicles, and things that point or lean, listed in `FACING_PROPS` in `trail-schema.js`. Every prop is lit from the right, so a flipped one is lit from the left; that is worth it only where which way it faces matters more. Add a new prop to the list only if it faces a way.
 - A flipped prop is drawn mirrored around its anchor, so art that faces right will face left.
-- **Text and numbers would show mirrored.** Leave them out of the sprite and export their position, e.g. `PYLON_NUMBER`, so `drawing.js` can draw them the right way round.
+- **Text and numbers would show mirrored.** Leave them out of the sprite and export their position, e.g. `PYLON_NUMBER`, so `prop-art.js` can draw them the right way round.
 - Anything world-directional (wind, smoke, sloped cables) needs a `downwind` or `dir` argument rather than a hard-coded direction.
 - Props whose parts must hang plumb or follow the world, like a chair on a rope or icicles, should not rotate. Say so in the module so they can go in `UNROTATABLE_PROPS`.
 
@@ -159,7 +159,7 @@ Anything that glows at night needs the glowing part drawn on its own, e.g. `draw
 
 For each new prop type, follow the desert commit (`9dd7708`) and the mountain props as examples:
 
-- `drawing.js`
+- `prop-art.js`
   - imports
   - an entry in `PROP_ART`, or, for a cached sprite that never moves, its name in the list of still props at the top of it
   - `PROP_EXTENTS` and `drawPropGlow` for lights

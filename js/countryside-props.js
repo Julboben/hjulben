@@ -480,7 +480,7 @@ export function drawMailbox({ pixelRect, pixelPath }, groundOffset, lift = 0) {
  * A self-serve roadside stall: a little wooden stand with a tarred roof, a
  * crate of potatoes and punnets of strawberries on the counter, an honesty
  * box for the money, and a hand-painted sign on the roof. About 2.3 m wide,
- * its counter at table height. The sign's text is drawn by drawing.js.
+ * its counter at table height. The sign's text is drawn by prop-art.js.
  */
 export const STALL = { bodyBottom: -14, sign: { left: -40, top: -104, width: 80, height: 30 }, slot: { x: 24, y: -44 } };
 export const STALL_BOUNDS = [-42, STALL.sign.top, 42, STALL.bodyBottom];

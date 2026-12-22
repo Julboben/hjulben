@@ -1,6 +1,6 @@
 // Cave props. Like every prop they sit on the 2-unit art grid, have no
 // outlines, and are lit from the right: shaded on the left and underneath.
-// Ceiling props are drawn hanging down from y = 0, which drawing.js moves onto
+// Ceiling props are drawn hanging down from y = 0, which prop-art.js moves onto
 // the cave ceiling it found above the prop's anchor. Floor props stand on y = 0.
 import { STEEL } from "./city-props.js";
 import { drawGrid } from "./corgi-props.js";

@@ -2,7 +2,7 @@
 // Water props. Like every prop they sit on the 2-unit art grid, have no
 // outlines, and are lit from the right: shaded on the left and underneath.
 // Each one finds the water body it belongs to (see waterPropBody), and
-// drawing.js moves it to where it lives in that body: lily pads and ducks onto
+// prop-art.js moves it to where it lives in that body: lily pads and ducks onto
 // the surface, fish to their swimming depth, and seaweed and reeds onto the
 // bed. Everything here is decoration and never touches the simulation.
 

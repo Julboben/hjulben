@@ -5,7 +5,7 @@
 // light, only reach the skin of the rock, and saturate in daylight, so by day
 // open ground looks just as it is drawn while caves stay dark.
 import { ART_PIXEL, createCanvas } from "./drawing-tools.js";
-import { craneLightOn, lanternFlicker, mushroomPulse } from "./drawing.js";
+import { craneLightOn, lanternFlicker, mushroomPulse } from "./prop-art.js";
 import { propPlacement, propPoint } from "./prop-placement.js";
 import { propRotation } from "./prop-rules.js";
 import { glareStrength, RAY_WARM, sunLight, sunRays, timeOfDayPalette } from "./scene-palette.js";
@@ -703,7 +703,7 @@ export function createLighting(live, { still = false } = {}) {
         lights.push({ kind: "lantern", phase: prop.x, x: door.x, y: door.y, radius: 90, color: LANTERN, strength: 0.7, flare: LANTERN_FLARE });
       } else if (type === "watchtower") {
         // A glow round the searchlight itself, after dark; its beam moves, so
-        // drawing.js draws that.
+        // prop-art.js draws that.
         const lamp = at(SEARCHLIGHT.x, SEARCHLIGHT.y);
         if (!darkAt(entry, lamp.x, lamp.y)) continue;
         lights.push({ x: lamp.x, y: lamp.y, radius: 56, color: LAMP, strength: 0.6, flare: LAMP_FLARE });

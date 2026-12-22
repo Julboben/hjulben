@@ -8,7 +8,7 @@
 // or follow the ground are drawn live from the functions here.
 //
 // Text (banner brands, the pit-board number, the halfway split) is left to
-// drawing.js, which draws it the right way round; this module only says where.
+// prop-art.js, which draws it the right way round; this module only says where.
 
 import { STEEL } from "./city-props.js";
 import { clamp } from "./config.js";
@@ -321,7 +321,7 @@ export function drawBanner({ pixelRect }, style, groundOffset) {
 }
 
 /**
- * A sponsor banner's cloth and logo, lettering left out (drawing.js draws it
+ * A sponsor banner's cloth and logo, lettering left out (prop-art.js draws it
  * the right way round at `bannerLayout(style).text`, rippling with the cloth;
  * see bannerRipple).
  */
@@ -358,7 +358,7 @@ export const PERSON_EYES = -42;
  * "cheer" (arms up), "duck" (crouched, arms over the head), "wince" (hands on
  * the head) or "hold" (right arm left out, for a flag drawn live). Only the
  * head turns to `gaze` ({ x, y }, each -1, 0 or 1; see riderGaze in
- * drawing.js): to either side or out at the viewer, and up or down.
+ * prop-art.js): to either side or out at the viewer, and up or down.
  * @param {any} tools
  * @param {PersonLook} look
  * @param {string} pose
@@ -506,7 +506,7 @@ export function spectatorHop(time, index, phase) {
 
 // --------------------------------------------------------------- pit board
 
-/** The pit board's face, where drawing.js prints its number. */
+/** The pit board's face, where prop-art.js prints its number. */
 export const PIT_BOARD = { left: -18, top: -68, width: 36, height: 30 };
 /** Where the board's post starts, running down to the ground live. */
 export const PIT_BOARD_BOTTOM = -38;
@@ -902,7 +902,7 @@ export function drawSignPost({ pixelRect }, wooden, groundOffset) {
 /** The halfway flag's beacon (centre), the cloth's top left and its size in cells. */
 export const HALFWAY_BEACON = { x: 0, y: -116 };
 export const HALFWAY_CLOTH = { x: 2, y: -108, columns: 16, rows: 10 };
-/** The timing board under the flag, where drawing.js prints the split. */
+/** The timing board under the flag, where prop-art.js prints the split. */
 export const HALFWAY_BOARD = { left: 4, top: -82, width: 54, height: 16 };
 /** How close the rider must pass, above or below the flag, for it to count. */
 export const HALFWAY_REACH = 240;

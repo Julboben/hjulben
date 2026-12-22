@@ -4,7 +4,7 @@
 // (a leftover variable after a refactor, say) breaks the game and the editor
 // for any trail that uses it, while every other check passes. This runs each
 // one against a canvas that accepts any call, and counts what it paints: a
-// type missing from PROP_ART in js/drawing.js draws nothing, without an error.
+// type missing from PROP_ART in js/prop-art.js draws nothing, without an error.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { normalizeTrail } from '../js/trail-schema.js';

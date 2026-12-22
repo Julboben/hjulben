@@ -6,7 +6,7 @@
 // them (drawFire). Like every prop it sits on the 2-unit art grid, has no
 // outlines and is lit from the right. `time` 0 holds it still, and nothing is
 // random, so a fire looks the same in every replay. A burning prop draws its
-// fire in drawing.js's glow pass, so the flames stay bright after dark, and
+// fire in prop-art.js's glow pass, so the flames stay bright after dark, and
 // casts its light from lighting.js.
 
 import { snap } from "./drawing-tools.js";

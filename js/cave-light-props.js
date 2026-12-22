@@ -2,7 +2,7 @@
 // Light for caves nobody has been in, where a hanging lantern would look out of
 // place: amber crystals glowing from the rock, goblin's gold (a real cave moss
 // that shines back what little light reaches it) and a shaft of daylight
-// through a crack in the roof. The blue crystal is in drawing.js, the mushrooms
+// through a crack in the roof. The blue crystal is in prop-art.js, the mushrooms
 // and glow-worms are in cave-props.js.
 //
 // Like every prop they sit on the 2-unit art grid and have no outlines. The

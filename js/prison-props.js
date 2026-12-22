@@ -5,7 +5,7 @@
 // prop they sit on the 2-unit art grid, have no outlines and are lit from the
 // right. Static parts are drawn once into sprites by prop-sprites.js; the parts
 // that move, react or follow the ground are drawn live from the functions
-// here. The poster's lettering is left to drawing.js, which draws it the
+// here. The poster's lettering is left to prop-art.js, which draws it the
 // right way round.
 
 import { STEEL } from "./city-props.js";
@@ -52,7 +52,7 @@ function stripes({ pixelRect }, x, y, width, height) {
 }
 
 // A prisoner's head, its top at (0, top): stubble, a striped cap. `look` is
-// where they look, { x, y } each -1, 0 or 1 (see riderGaze in drawing.js).
+// where they look, { x, y } each -1, 0 or 1 (see riderGaze in prop-art.js).
 function drawPrisonerHead({ pixelRect }, skin, top, look) {
   pixelRect(-4, top + 2, 10, 10, skin.base, 2);
   pixelRect(-4, top + 2, 2, 10, skin.shade, 2);
@@ -218,7 +218,7 @@ export function drawWatchtower(tools) {
 /**
  * The guard watching from the watchtower's window, cap and shoulders, with
  * the glass's glint and the sill in front. The head leans to `gaze` ({ x, y },
- * each -1, 0 or 1; see riderGaze in drawing.js), to follow the rider.
+ * each -1, 0 or 1; see riderGaze in prop-art.js), to follow the rider.
  */
 export function drawWatchtowerGuard({ pixelRect }, gaze = { x: 0, y: 0 }) {
   const hx = gaze.x * 2, hy = gaze.y * 2 - WATCHTOWER_LIFT;
@@ -462,7 +462,7 @@ export function drawBallAndChain(tools) {
 
 // ------------------------------------------------------------- wanted poster
 
-/** The poster's paper and where drawing.js prints its two lines. */
+/** The poster's paper and where prop-art.js prints its two lines. */
 export const WANTED = {
   left: -26, top: -92, width: 52, height: 62,
   title: { text: "WANTED", y: -88 },
@@ -474,7 +474,7 @@ export const WANTED_POST_TOP = -30;
 /**
  * A wanted poster nailed to a post, a torn corner, and a mugshot of a rider
  * in a helmet: whoever has been riding too fast through here. Its lettering
- * is drawn by drawing.js at WANTED.title and WANTED.reward.
+ * is drawn by prop-art.js at WANTED.title and WANTED.reward.
  */
 export function drawWantedPoster({ pixelRect }) {
   const { left, top, width, height } = WANTED;

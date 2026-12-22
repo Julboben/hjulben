@@ -5,7 +5,7 @@
 //
 // Drawn on a 2-unit art grid in local coordinates and lit from the right. Each
 // pot stands on the ground at y = 0 and goes on to POT_DEPTH below it, so
-// drawing.js can cut its foot to a slope.
+// prop-art.js can cut its foot to a slope.
 
 import { cellSheet } from "./cell-sheet.js";
 import { desertNoise } from "./desert-props.js";

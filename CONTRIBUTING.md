@@ -74,7 +74,8 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── music.js        # Procedural chiptune music, a mood per world and a tune per trail
 │   ├── config.js       # Shared constants and math helpers
 │   ├── drawing-tools.js # Canvas primitives, pixel lettering and colour helpers
-│   ├── drawing.js      # Reusable game art and scenery drawing
+│   ├── drawing.js      # The art shared by the game and the editor: apples, the finish, spikes, water and the backdrop
+│   ├── prop-art.js     # How each prop is drawn (PROP_ART), and its lights after dark
 │   ├── scene-palette.js # Sky, backdrop, fog and sunlight
 │   ├── prop-rules.js   # Prop categories, rotation and sign layout
 │   ├── prop-placement.js # Terrain fitting, movement paths and spans

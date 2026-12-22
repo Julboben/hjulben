@@ -151,7 +151,7 @@ export function drawTumbleweed({ pixelPath, pixelRect }, angle) {
 /**
  * Where a tumbleweed is `time` seconds into the trail, blown along by a
  * `wind` of 0…1: faster the harder it blows. `path` is the ground offset
- * every TUMBLEWEED_STEP units downwind along its run (see drawing.js);
+ * every TUMBLEWEED_STEP units downwind along its run (see prop-art.js);
  * `phase` staggers tumbleweeds. Returns how far along it is, its height
  * offset, how far it has turned, and how opaque it is. At time 0 it sits at
  * its anchor.
@@ -1027,7 +1027,7 @@ export function coconutKnock(landing, x, y) {
 /**
  * Where coconut `index` (in COCONUTS) is `age` seconds after it was knocked
  * down, in the palm's own frame: it drops from the bunch to the ground
- * (`groundOffset(x)` as in drawing.js), bounces once and rolls a little way
+ * (`groundOffset(x)` as in prop-art.js), bounces once and rolls a little way
  * `dir` (-1 or 1), then lies there for the rest of the ride. Rolling back
  * towards the trunk, it rolls on past its foot, so it never comes to rest on
  * it. Returns { x, y, turn }, `y` its centre, `turn` quarter turns.

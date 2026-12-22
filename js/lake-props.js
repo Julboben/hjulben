@@ -30,7 +30,7 @@ export const MOORING_DEPTH = 240;
 /** Bounds of the posts' sprite, with their waterline at y = 0. */
 export const MOORING_BOUNDS = [-40, -46, 36, MOORING_DEPTH];
 
-/** Two mooring posts standing in water that is level with y = 0, with a rope slung between them. drawing.js cuts their feet to the bed. */
+/** Two mooring posts standing in water that is level with y = 0, with a rope slung between them. prop-art.js cuts their feet to the bed. */
 export function drawMooringPosts(tools) {
   const sheet = cellSheet();
   const { xs, width } = MOORING_POSTS;

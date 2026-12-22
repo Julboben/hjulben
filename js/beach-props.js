@@ -34,7 +34,7 @@ const HUT = { left: -32, right: 32, eaves: -78, ridge: -106, floor: -8 };
 // The heart cut in the gable, as [x, y, width].
 const HEART = [[-6, -90, 4], [2, -90, 4], [-6, -88, 12], [-6, -86, 12], [-4, -84, 8], [-2, -82, 4]];
 
-/** A bathing hut of `type`, its planks painted in stripes, on posts that drawing.js cuts to the sand. */
+/** A bathing hut of `type`, its planks painted in stripes, on posts that prop-art.js cuts to the sand. */
 export function drawBathingHut(tools, type) {
   const sheet = cellSheet();
   const paint = BATHING_HUTS[type];

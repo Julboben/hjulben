@@ -6,7 +6,7 @@ import { normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
 import { PAINTED_PROPS, TEXT_PROPS, canRotate } from '../js/prop-rules.js';
 import { paintedBounds } from '../js/painted-props.js';
-import { riderGaze } from '../js/drawing.js';
+import { riderGaze } from '../js/prop-art.js';
 import { canFlip } from '../js/trail-schema.js';
 import {
   BANNER_BRANDS, BANNER_MAX, CAMERA_EYE, HALFWAY_FLASH, PERSON_EYES, SPECTATOR_CHEER, CRASH_DUCK, MARSHAL_WAVE,

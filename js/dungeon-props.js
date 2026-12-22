@@ -491,7 +491,7 @@ export function skeletonJaw(time, landing, x, y) {
 
 /**
  * The skeleton's skull, looking `look` ({ x, y }, each -1, 0 or 1, in its own
- * frame; see riderGaze in drawing.js) with its jaw dropped by `jaw`. It tips
+ * frame; see riderGaze in prop-art.js) with its jaw dropped by `jaw`. It tips
  * its head back as it turns.
  */
 export function drawSkeletonSkull({ pixelRect }, look = { x: 0, y: 0 }, jaw = 0) {

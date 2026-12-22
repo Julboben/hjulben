@@ -3,7 +3,7 @@ import { daylightField, lightFieldBlend } from "./light-field.js";
 import { backWallGeometry, terrainAt, terrainGeometry } from "./terrain.js";
 import { trailBackWalls, trailTerrainBlocks } from "./trail-schema.js";
 import { ART_PIXEL, createCanvas, compositeColor } from "./drawing-tools.js";
-import { drawStartPennant } from "./drawing.js";
+import { drawStartPennant } from "./prop-art.js";
 import { resolveWeather, windSign } from "./weather.js";
 import {
   compileTerrain,

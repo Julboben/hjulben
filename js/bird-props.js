@@ -6,7 +6,7 @@
 //
 // Like every prop they sit on the 2-unit art grid, have no outlines, and are
 // lit from the right: shaded on the left and underneath. They face right;
-// drawing.js turns them. Each pose is drawn once into a sprite. Decoration
+// prop-art.js turns them. Each pose is drawn once into a sprite. Decoration
 // only: they never touch the simulation, what they do is a pure function of
 // time and a fixed per-prop phase, and at time 0 they stand still.
 
