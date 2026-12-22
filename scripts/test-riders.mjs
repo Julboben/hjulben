@@ -1,10 +1,11 @@
 // Drives the Riders screen and the new rider's in headless Chrome against an
-// account server of its own making, with a stand-in for the passkeys: logging
-// in, the slots and what each offers, creating a rider offline and online,
+// account server of its own making, with passkeys from Chrome's virtual
+// authenticator: logging in, the slots and what each offers, creating a rider offline and online,
 // taking one online with its best run, and deleting one for good. The steps
 // of the creator and deleting an offline rider are in test-menu.mjs.
 //
 //   node scripts/test-riders.mjs
+import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, randomBytes, verify } from 'node:crypto';
 import { openMenuPage } from './lib/menu-page.mjs';
 
 const TOKEN = 'test.token';
@@ -14,22 +15,58 @@ const REMOTE = '00000000-0000-4000-8000-000000000001', LOCAL = '00000000-0000-40
 const asked = [];
 /** The name a passkey is being made for. */
 let naming = '';
+/** What the passkey being asked for has to sign. */
+let challenge = '';
+/** What was wrong with the passkeys' answers. */
+const rejected = [];
 
 /** Answers an account request: a status and what it says. */
-function accountServer(action, body) {
-  const passkey = { state: 'state', options: { challenge: 'AAAA', user: { id: 'AAAA', name: 'x', displayName: 'x' } } };
+async function accountServer(action, body, origin) {
   if (action === 'register-options') {
     naming = body.name;
-    return naming === 'Taken' ? [409, { error: 'name taken' }] : [200, passkey];
+    if (naming === 'Taken') return [409, { error: 'name taken' }];
+    challenge = randomBytes(32).toString('base64url');
+    return [200, { state: 'state', options: {
+      challenge, rp: { name: 'Hjulben', id: 'localhost' },
+      user: { id: Buffer.from(naming).toString('base64url'), name: naming, displayName: naming },
+      pubKeyCredParams: [{ alg: -7, type: 'public-key' }],
+      excludeCredentials: [], attestation: 'none',
+      authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'preferred' },
+    } }];
+  }
+  if (action === 'login-options') {
+    challenge = randomBytes(32).toString('base64url');
+    return [200, { state: 'state', options: { challenge, rpId: 'localhost', userVerification: 'preferred' } }];
+  }
+  if (['register', 'login', 'delete'].includes(action)) {
+    const wrong = await wrongWith(body.response, action === 'register', origin);
+    if (wrong) {
+      rejected.push(`${action}: ${wrong}`);
+      return [400, { error: 'passkey rejected' }];
+    }
   }
   if (action === 'register') return [200, { token: TOKEN + naming, player: { id: naming === 'Local' ? LOCAL : FRESH, name: naming, rider: 'male' } }];
-  if (action === 'login-options') return [200, passkey];
   if (action === 'login') return [200, { token: TOKEN, player: { id: REMOTE, name: 'Remote', rider: 'female' }, save: null, runs: [] }];
   if (action === 'delete') return [200, {}];
   return [204];
 }
 
-const { check, finish, load, page } = await openMenuPage('Riders test', async response => {
+const bytesOf = text => Buffer.from(text, 'base64url');
+
+/** What the real server would refuse in a passkey's answer; undefined when it is fine. */
+async function wrongWith({ id, rawId, type, response }, isNew, origin) {
+  const client = JSON.parse(bytesOf(response.clientDataJSON).toString());
+  if (id !== rawId || type !== 'public-key') return 'not a passkey';
+  if (client.type !== (isNew ? 'webauthn.create' : 'webauthn.get') || client.challenge !== challenge || client.origin !== origin) return `answers something else: ${JSON.stringify(client)}`;
+  if (isNew) return bytesOf(response.attestationObject).includes(bytesOf(id)) && response.transports.includes('internal') ? undefined : 'not the new passkey';
+  const { credential } = await send('WebAuthn.getCredential', { authenticatorId, credentialId: bytesOf(id).toString('base64') });
+  const key = createPublicKey(createPrivateKey({ key: Buffer.from(credential.privateKey, 'base64'), format: 'der', type: 'pkcs8' }));
+  const signed = Buffer.concat([bytesOf(response.authenticatorData), createHash('sha256').update(bytesOf(response.clientDataJSON)).digest()]);
+  if (!verify('sha256', signed, key, bytesOf(response.signature))) return 'a wrong signature';
+  return response.userHandle === bytesOf(credential.userHandle).toString('base64url') ? undefined : 'another rider';
+}
+
+const { check, finish, load, page, send } = await openMenuPage('Riders test', async response => {
   const { url, headers, method } = response.req;
   const { pathname } = new URL(url, 'http://localhost');
   const body = await new Response(response.req).json().catch(() => null);
@@ -40,19 +77,34 @@ const { check, finish, load, page } = await openMenuPage('Riders test', async re
   }
   const action = pathname.replace('/api/account/', '');
   if (['register-options', 'login', 'delete'].includes(action)) asked.push([action, body.name, headers.authorization].filter(Boolean).join(' '));
-  const [status, answer] = accountServer(action, body);
+  const [status, answer] = await accountServer(action, body, headers.origin);
   response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
   response.end(answer && JSON.stringify(answer));
 });
 
-/** Passkeys that are always confirmed, or with `window.refusePasskey` cancelled, and what the screens show. */
+// A device that confirms every passkey, and has one for the rider who logs in.
+await send('WebAuthn.enable');
+const { authenticatorId } = await send('WebAuthn.addVirtualAuthenticator', { options: {
+  protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true,
+} });
+await send('WebAuthn.addCredential', { authenticatorId, credential: {
+  credentialId: randomBytes(16).toString('base64'), isResidentCredential: true, rpId: 'localhost', signCount: 0,
+  userHandle: Buffer.from('Remote').toString('base64'),
+  privateKey: generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64'),
+} });
+
+/** Ways to come between the game and the passkeys, and what the screens show. */
 const RIDERS = `
-  const bytes = new Uint8Array(4).buffer;
-  const passkey = async () => {
-    if (window.refusePasskey) throw new DOMException('Cancelled', 'NotAllowedError');
-    return { id: 'AAAA', rawId: bytes, type: 'public-key', response: { clientDataJSON: bytes, attestationObject: bytes, authenticatorData: bytes, signature: bytes } };
-  };
-  Object.defineProperty(navigator, 'credentials', { configurable: true, value: { create: passkey, get: passkey } });
+  const { credentials } = navigator, ways = ['create', 'get'];
+  // Set on the object itself, these hide the browser's own until deleted.
+  const refusePasskeys = () => { for (const way of ways) credentials[way] = async () => { throw new DOMException('Cancelled', 'NotAllowedError'); }; };
+  // A password manager's look-alike of a credential: it has the fields, but the browser's own methods throw on it.
+  const lookAlikePasskeys = () => { for (const way of ways) credentials[way] = async options => {
+    const { id, rawId, type, response } = await CredentialsContainer.prototype[way].call(credentials, options);
+    const fields = { id, rawId, type, response, authenticatorAttachment: 'platform', getClientExtensionResults: () => ({}) };
+    return Object.create(PublicKeyCredential.prototype, Object.getOwnPropertyDescriptors(fields));
+  }; };
+  const ownPasskeys = () => { for (const way of ways) delete credentials[way]; };
   const text = id => document.getElementById(id).textContent;
   const shown = id => !document.getElementById(id).hidden;
   const row = index => document.querySelectorAll('#save-slots .save-slot-row')[index];
@@ -77,12 +129,12 @@ const first = await page(`
   const back = t.view();
   t.click('menu-first-ride'); await t.frames(3);
   const again = pressed('save-mode');
-  window.refusePasskey = true;
+  refusePasskeys();
   t.click('save-login-button');
   const busy = document.getElementById('save-login-button').disabled && document.getElementById('create-save').disabled;
   const cancelled = await status('save-login-status', 'Passkey');
   const freed = !document.getElementById('save-login-button').disabled;
-  window.refusePasskey = false;
+  ownPasskeys();
   t.click('save-login-button');
   await t.until(() => t.view() === 'home', 'the login');
   return { open, offline, back, again, busy, cancelled, freed, progress: text('active-save-progress') };`);
@@ -127,10 +179,10 @@ const online = await page(`
   ${RIDERS}
   t.click('menu-riders'); await t.frames(3);
   const before = { label: label(1), link: row(1).querySelector('.link-save').textContent };
-  window.refusePasskey = true;
+  refusePasskeys();
   row(1).querySelector('.link-save').click();
   const cancelled = await status('riders-status', 'Passkey');
-  window.refusePasskey = false;
+  ownPasskeys();
   row(1).querySelector('.link-save').click();
   const done = await status('riders-status', 'Local is online. 1');
   return { before, cancelled, done, label: label(1), link: row(1).querySelector('.link-save').textContent, enabled: !row(1).querySelector('.link-save').disabled };`);
@@ -165,13 +217,15 @@ const signedOut = await page(`
   row(1).querySelector('.save-slot').click(); await t.frames(3);
   const picked = { view: t.view(), progress: text('active-save-progress') };
   t.click('menu-riders'); await t.frames(3);
+  lookAlikePasskeys();
   row(0).querySelector('.link-save').click();
   await t.until(() => t.view() === 'home', 'the login');
+  ownPasskeys();
   t.click('menu-riders'); await t.frames(3);
   return { before, picked, label: label(0), names: names() };`);
 check('a signed-out rider is offered a login', signedOut.before.label === 'SLOT 1 · ACTIVE · SIGNED OUT' && signedOut.before.link === 'LOG IN', JSON.stringify(signedOut));
 check('picking another rider rides as them', signedOut.picked.view === 'home' && signedOut.picked.progress.startsWith('Spare · '), JSON.stringify(signedOut));
-check('and the login goes back into the rider\'s own slot', signedOut.label === 'SLOT 1 · ACTIVE · ONLINE' && signedOut.names.slice(0, 2).join() === 'Remote, female,Spare, male', JSON.stringify(signedOut));
+check('and the login, here with a password manager\'s passkey, goes back into the rider\'s own slot', signedOut.label === 'SLOT 1 · ACTIVE · ONLINE' && signedOut.names.slice(0, 2).join() === 'Remote, female,Spare, male', JSON.stringify(signedOut));
 
 // --- A rider created online ----------------------------------------------------------
 const created = await page(`
@@ -193,5 +247,7 @@ const created = await page(`
   return { styled, taken, ghost, slot: session.activeSaveSlot, name: session.saveGame.name, online: session.saveGame.online, raced: session.saveGame.ghost, trail: session.activeTrail.index };`);
 check('a name already taken leads back to it', created.styled === 2 && created.taken.error && created.taken.step === 1 && created.taken.invalid === 'true' && created.taken.focused, JSON.stringify(created));
 check('a rider created online rides the first trail, with the ghost picked', created.slot === 2 && created.name === 'Fresh' && created.online && created.raced === created.ghost && created.trail === 0, JSON.stringify(created));
+
+check('every passkey\'s answer is one the server can verify', rejected.length === 0, JSON.stringify(rejected));
 
 await finish();

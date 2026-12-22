@@ -71,7 +71,8 @@ export async function openMenuPage(name, api = answerNothing) {
       return true;
     },
   });
-  const base = `http://127.0.0.1:${server.address().port}/`;
+  // By name, as a passkey can't belong to an IP address.
+  const base = `http://localhost:${server.address().port}/`;
   const chrome = await launchChrome(chromePath);
   const timer = setTimeout(async () => { console.error(`${name} timed out.`); await chrome.close(); process.exit(1); }, TOTAL_TIMEOUT_MS);
   // Kept active: only the active tab gets animation frames, which the menu waits on.
