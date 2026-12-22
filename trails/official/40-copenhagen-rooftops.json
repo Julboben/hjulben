@@ -420947,6 +420947,24 @@
   ],
   "props": [
     {
+      "x": 700,
+      "y": 0,
+      "type": "street-door-blue",
+      "layer": "back"
+    },
+    {
+      "x": 1398,
+      "y": 0,
+      "type": "street-door",
+      "layer": "back"
+    },
+    {
+      "x": 2264,
+      "y": 0,
+      "type": "street-door-red",
+      "layer": "back"
+    },
+    {
       "x": -762,
       "y": -710,
       "type": "smoke",

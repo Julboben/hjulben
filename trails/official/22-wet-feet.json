@@ -963,54 +963,6 @@
       "inner": []
     },
     {
-      "id": "mill-door",
-      "material": "wood",
-      "layer": "back",
-      "group": "Watermill",
-      "outer": {
-        "id": "mill-door-outer",
-        "nodes": [
-          {
-            "id": "mill-door-outer-0",
-            "x": 3346.2493,
-            "y": 265,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "mill-door-outer-1",
-            "x": 3371.2493,
-            "y": 265,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "mill-door-outer-2",
-            "x": 3371.2493,
-            "y": 313,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "mill-door-outer-3",
-            "x": 3346.2493,
-            "y": 313,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
       "id": "mill-roof",
       "material": "wood",
       "layer": "back",
@@ -1126,6 +1078,18 @@
     }
   ],
   "props": [
+    {
+      "x": 3358,
+      "y": null,
+      "type": "door",
+      "layer": "back"
+    },
+    {
+      "x": 3318,
+      "y": null,
+      "type": "oak-barrel",
+      "layer": "back"
+    },
     {
       "x": -700,
       "y": null,

@@ -489,6 +489,8 @@ import {
 import { HOT_DOG_CART_BOUNDS, HATCH_CENTRE } from "./hot-dog-props.js";
 import { NEON_SIGNS, NEON_HEIGHT } from "./neon-props.js";
 import { POTS, POT_DEPTH, jarsLayout } from "./pot-props.js";
+import { BARREL_DEPTH, OAK_BARRELS } from "./barrel-props.js";
+import { DOORS, DOOR_DEPTH, NISSE_DOOR_HEART, drawNisseDoorHeart } from "./door-props.js";
 import { MEADOW_PLANTS, MEADOW_BOUNDS } from "./meadow-props.js";
 import { CLOTHESLINE, WALL_LINE, washingFrame } from "./washing-props.js";
 import {
@@ -857,6 +859,7 @@ const PROP_EXTENTS = {
   rabbit: [RABBIT_BOUNDS[0] - 2, RABBIT_BOUNDS[1] - 4, RABBIT_BOUNDS[2] + 2],
   graffiti: [GRAFFITI_BOUNDS[0], GRAFFITI_BOUNDS[1], GRAFFITI_BOUNDS[2]],
   ...Object.fromEntries(Object.entries(GRAFFITI_PIECES).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
+  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS }).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
   chimney: chimneyBounds("chimney").slice(0, 3),
   "chimney-small": chimneyBounds("chimney-small").slice(0, 3),
   "roof-fan": ROOF_FAN_BOUNDS.slice(0, 3),
@@ -1139,6 +1142,8 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
   if (type === "clothesline-wall") bottom = Math.max(bottom, washingExtent(type, null)[3]);
   if (MEADOW_PLANTS.includes(type)) bottom = Math.max(bottom, MEADOW_BOUNDS[3]);
   if (POTS[type]) bottom = Math.max(bottom, POT_DEPTH);
+  if (DOORS[type]) bottom = Math.max(bottom, DOOR_DEPTH);
+  if (OAK_BARRELS[type]) bottom = Math.max(bottom, BARREL_DEPTH);
   if (type === "mine-lamp") bottom = Math.max(bottom, MINE_LAMP_BOUNDS[3]);
   if (type === "vulture") bottom = Math.max(bottom, VULTURE_ORBIT.y + 12);
   if (type === "geese") bottom = Math.max(bottom, GEESE_SPAN.side);
@@ -2132,7 +2137,7 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       const ripple = level === null || !scene.water ? 0 : scene.water.offset(x + (mirrored ? -ROD_FLOAT_X : ROD_FLOAT_X), y + level);
       drawFishingLine({ pixelRect }, ROD_TIP.y + snap(groundOffset(22)), level === null ? null : level + ripple + floatDip(time, propNoise(x, 98)));
     },
-    ...drawnAlike([...Object.keys(BATHING_HUTS), ...Object.keys(POTS), ...Object.keys(AGAVE_BOUNDS), "dead-tree", "prickly-pear"], ({ type, groundOffset }) => {
+    ...drawnAlike([...Object.keys(BATHING_HUTS), ...Object.keys(POTS), ...Object.keys(DOORS), ...Object.keys(OAK_BARRELS), ...Object.keys(AGAVE_BOUNDS), "dead-tree", "prickly-pear"], ({ type, groundOffset }) => {
       drawToGround(canopySprite(type), (local) => groundOffset(local) + ART_PIXEL);
     }),
     jars({ type, x, groundOffset }) {
@@ -3248,6 +3253,17 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
         pixelRect(bx - 4, by - 4, 8, 6, HALFWAY_LIGHT.glow, 2);
         pixelRect(bx - 2, by - 2, 4, 2, HALFWAY_LIGHT.core, 2);
       }
+    } else if (type === "nisse-door") {
+      // The hearth indoors, through the heart cut in the door.
+      const flicker = lanternFlicker(x, time);
+      if (!emissive) {
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = 0.2 * strength * flicker;
+        drawPixelDisc(NISSE_DOOR_HEART.x, NISSE_DOOR_HEART.y, 16, HUT_LIGHT.flame, 2);
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 1;
+      }
+      drawNisseDoorHeart({ pixelRect });
     } else if (type === "traffic-light") {
       drawTrafficLamps({ pixelRect }, trafficLit(time, propNoise(x, 89)));
     } else if (!dark) {

@@ -3138,7 +3138,7 @@
           "nodes": [
             {
               "id": "n6b",
-              "x": 7560,
+              "x": 7546,
               "y": 192,
               "mode": "corner",
               "in": null,
@@ -3147,7 +3147,7 @@
             },
             {
               "id": "n6a",
-              "x": 7608,
+              "x": 7574,
               "y": 192,
               "mode": "corner",
               "in": null,
@@ -3156,7 +3156,7 @@
             },
             {
               "id": "n69",
-              "x": 7608,
+              "x": 7574,
               "y": 150,
               "mode": "corner",
               "in": null,
@@ -3165,7 +3165,7 @@
             },
             {
               "id": "n68",
-              "x": 7560,
+              "x": 7546,
               "y": 150,
               "mode": "corner",
               "in": null,
@@ -3179,7 +3179,7 @@
           "nodes": [
             {
               "id": "n6f",
-              "x": 7656,
+              "x": 7650,
               "y": 192,
               "mode": "corner",
               "in": null,
@@ -3188,7 +3188,7 @@
             },
             {
               "id": "n6e",
-              "x": 7704,
+              "x": 7678,
               "y": 192,
               "mode": "corner",
               "in": null,
@@ -3197,7 +3197,7 @@
             },
             {
               "id": "n6d",
-              "x": 7704,
+              "x": 7678,
               "y": 150,
               "mode": "corner",
               "in": null,
@@ -3206,7 +3206,48 @@
             },
             {
               "id": "n6c",
-              "x": 7656,
+              "x": 7650,
+              "y": 150,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            }
+          ]
+        },
+        {
+          "id": "mill-wall-c2",
+          "nodes": [
+            {
+              "id": "n6fb",
+              "x": 7686,
+              "y": 192,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "n6eb",
+              "x": 7714,
+              "y": 192,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "n6db",
+              "x": 7714,
+              "y": 150,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "n6cb",
+              "x": 7686,
               "y": 150,
               "mode": "corner",
               "in": null,
@@ -3226,7 +3267,7 @@
         "nodes": [
           {
             "id": "n6g",
-            "x": 7560,
+            "x": 7546,
             "y": 150,
             "mode": "corner",
             "in": null,
@@ -3235,7 +3276,7 @@
           },
           {
             "id": "n6h",
-            "x": 7608,
+            "x": 7574,
             "y": 150,
             "mode": "corner",
             "in": null,
@@ -3244,7 +3285,7 @@
           },
           {
             "id": "n6i",
-            "x": 7608,
+            "x": 7574,
             "y": 192,
             "mode": "corner",
             "in": null,
@@ -3253,7 +3294,7 @@
           },
           {
             "id": "n6j",
-            "x": 7560,
+            "x": 7546,
             "y": 192,
             "mode": "corner",
             "in": null,
@@ -3273,7 +3314,7 @@
         "nodes": [
           {
             "id": "n6k",
-            "x": 7656,
+            "x": 7650,
             "y": 150,
             "mode": "corner",
             "in": null,
@@ -3282,7 +3323,7 @@
           },
           {
             "id": "n6l",
-            "x": 7704,
+            "x": 7678,
             "y": 150,
             "mode": "corner",
             "in": null,
@@ -3291,7 +3332,7 @@
           },
           {
             "id": "n6m",
-            "x": 7704,
+            "x": 7678,
             "y": 192,
             "mode": "corner",
             "in": null,
@@ -3300,7 +3341,54 @@
           },
           {
             "id": "n6n",
-            "x": 7656,
+            "x": 7650,
+            "y": 192,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "mill-glass-3",
+      "material": "glass",
+      "layer": "back",
+      "outer": {
+        "id": "mill-glass-3-o",
+        "nodes": [
+          {
+            "id": "n6kb",
+            "x": 7686,
+            "y": 150,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6lb",
+            "x": 7714,
+            "y": 150,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6mb",
+            "x": 7714,
+            "y": 192,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "n6nb",
+            "x": 7686,
             "y": 192,
             "mode": "corner",
             "in": null,
@@ -3405,53 +3493,6 @@
             "id": "n6w",
             "x": 7728,
             "y": 124,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "mill-door",
-      "material": "concrete",
-      "layer": "back",
-      "outer": {
-        "id": "mill-door-o",
-        "nodes": [
-          {
-            "id": "n71",
-            "x": 7610,
-            "y": 204,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "n72",
-            "x": 7650,
-            "y": 204,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "n73",
-            "x": 7650,
-            "y": 246,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "n74",
-            "x": 7610,
-            "y": 246,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -3742,6 +3783,12 @@
     }
   ],
   "props": [
+    {
+      "x": 7600,
+      "y": 246,
+      "type": "door-wood",
+      "layer": "back"
+    },
     {
       "x": -900,
       "y": -83.7,

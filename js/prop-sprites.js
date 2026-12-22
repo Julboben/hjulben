@@ -195,6 +195,8 @@ import {
 } from "./garden-props.js";
 import { HOT_DOG_CART_BOUNDS, drawHotDogCartLights, drawHotDogCart } from "./hot-dog-props.js";
 import { NEON_SIGNS, drawNeonSign, drawNeonTubes, drawNeonHalo } from "./neon-props.js";
+import { DOORS } from "./door-props.js";
+import { OAK_BARRELS } from "./barrel-props.js";
 import { POTS } from "./pot-props.js";
 import { TORCH_FLAME, TORCH_BODY_BOTTOM, drawTorchStand, drawSkeletonBody } from "./dungeon-props.js";
 import { TENT, drawTent, drawFireplace } from "./forest-props.js";
@@ -277,6 +279,8 @@ const CANOPY_SPRITES = {
   crane: { bounds: [-72, CRANE_LIGHTS[0][1] - 4, 174, CRANE_BODY_BOTTOM], draw: drawCrane },
   graffiti: { bounds: GRAFFITI_BOUNDS, draw: drawGraffiti },
   ...GRAFFITI_PIECES,
+  ...DOORS,
+  ...OAK_BARRELS,
   chimney: { bounds: chimneyBounds("chimney"), draw: (tools) => drawChimney(tools, "chimney") },
   "chimney-small": { bounds: chimneyBounds("chimney-small"), draw: (tools) => drawChimney(tools, "chimney-small") },
   // The roof fan and the air conditioner have a variant for each frame of

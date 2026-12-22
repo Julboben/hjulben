@@ -1223,6 +1223,18 @@
       "y": 439.2855155217069,
       "type": "tutorial-lean-forward",
       "layer": "front"
+    },
+    {
+      "x": 266,
+      "y": null,
+      "type": "oak-barrel-apples",
+      "layer": "back"
+    },
+    {
+      "x": 3072,
+      "y": null,
+      "type": "oak-barrels",
+      "layer": "back"
     }
   ],
   "spikes": [],
