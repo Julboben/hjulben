@@ -5370,7 +5370,7 @@ button[aria-busy="true"]:disabled {
     & li:nth-child(3) .medal-coin {
         animation-delay: -2s;
     }
-    /* A count that has grown since the screen was last seen (see menu.js):
+    /* A count that has grown since the screen was last seen (see achievements-screen.js):
        its medal turns over once, quickly, and the number steps up. */
     & li .medal-coin.turning {
         animation: icon-frames 0.42s steps(var(--medal-frames), jump-none);

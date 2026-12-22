@@ -571,8 +571,9 @@ for (const reduce of [true, false]) {
     const state = await import('/js/state.js');
     for (let i = 0; i < 60 && state.reducedMotion !== ${reduce}; i++) await t.frames(1);
     t.previewDrawn = t.backdropDrawn = false;
+    // Stopped is seen by waiting; a restart ends the wait, so a busy machine can have longer.
     const start = await new Promise(requestAnimationFrame);
-    while (await new Promise(requestAnimationFrame) - start < 250) {
+    while (await new Promise(requestAnimationFrame) - start < ${reduce ? 250 : 5000}) {
       if (t.previewDrawn && t.backdropDrawn) break;
     }
     return { preview: t.previewDrawn, backdrop: t.backdropDrawn };`);

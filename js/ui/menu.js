@@ -3,53 +3,41 @@ import { clamp } from '../config.js';
 import { trails, officialTrailEntries, bonusTrailEntries, customTrailEntries } from '../trails.js';
 import { drawScene, posedRide, findClimb, findJump, finishScene } from '../scene-preview.js';
 import {
-  loadSaveSlots, loadActiveSlot, saveActiveSlot, loadPreferences, savePreferences,
-  saveLook, saveGhostMode, adoptGhostSetting, loadSeenVersion, saveSeenVersion, loadSeenHowTo, saveSeenHowTo, applyCloudSave, clearSaveToken
+  loadSaveSlots, loadActiveSlot, saveActiveSlot, loadPreferences,
+  adoptGhostSetting, loadSeenVersion, saveSeenVersion, loadSeenHowTo, saveSeenHowTo, applyCloudSave, clearSaveToken
 } from '../storage.js';
-import { lookParts, newlyUnlockedItems, ownedLook, sameLook } from '../cosmetics.js';
-import { createCustomizer, genderBadge } from './customizer.js';
 import { refreshMyStandings, WORLD_RECORDS_EVENT } from '../online-leaderboard.js';
 import { queueSaveSync, fetchCloudSave } from '../account.js';
 import { markRead, notificationsFor, notify } from '../notifications.js';
-import { loadTheme, onThemeChange, setTheme } from '../theme.js';
-import { MEDALS } from '../trail-schema.js';
-import { medalCoin } from './medals.js';
-import { playAgain, sparkleBurst } from './flourish.js';
+import { playAgain } from './flourish.js';
 import { rollLogoIn } from './logo-roll.js';
 import { ACTION_LABELS, keyLabel } from '../input.js';
-import { showGamepadDiagram } from './gamepad-diagram.js';
+import { buildAchievements, earnedCount } from './achievements-screen.js';
 import { createCredits } from './credits.js';
-import { createKeyBindings } from './key-bindings.js';
+import { createGarage } from './garage.js';
 import { createLeaderboard } from './leaderboard.js';
 import { createMenuScene } from './menu-scene.js';
-import { menuSection } from './menu-section.js';
 import { createMenuPreviews, previewKey, sceneKey, sceneOptions } from './menu-previews.js';
 import { createNotificationBell } from './notification-bell.js';
 import { createRiderCreator } from './rider-creator.js';
 import { createRidersScreen } from './riders-screen.js';
+import { createSettingsScreen } from './settings-screen.js';
 import { setStatus } from './status-line.js';
 import { createTrailsScreen } from './trails-screen.js';
 import { keyChoices, keyTextNodes } from './key-text.js';
-import { canRumble } from '../haptics.js';
 import { VERSION } from '../version.js';
 import { RELEASES } from '../changelog.js';
-import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, statProgressText } from '../achievements.js';
+import { ACHIEVEMENTS } from '../achievements.js';
 import { titleHoliday } from '../holidays.js';
 import {
   $, session, reducedMotion, reducedMotionQuery, DEFAULT_PREFERENCES, sanitizePreferences,
-  trailKey, trailMarker, activeTrailIndex, lookOwner, riderLook, wornLook, lookItemHint, progressOf, unlockedOf,
-  lookItemProgress, unseenGear, markGearSeen, medalsLastSeen, garageRoom, ghostMode
+  trailKey, trailMarker, activeTrailIndex, riderLook, wornLook, lookItemHint, progressOf, unlockedOf,
+  unseenGear
 } from '../state.js';
 
 // The world the Continue card shows around the rider, in world units, and
 // where the rider sits in it (see drawScene).
 const CARD_VIEW = { width: 120, height: 84, anchor: /** @type {[number, number]} */ ([0.5, 0.72]) };
-
-// A medal count that has grown starts counting up this many ms after the
-// achievements screen opens, once it has slid in, and changes this far into
-// its medal's quick turn (.turning in game.css), as the medal comes round.
-const TALLY_COUNT_DELAY = 450;
-const TALLY_TURN_HALF = 210;
 
 /**
  * How to play's lines for the controls the player is using: their own key
@@ -82,13 +70,6 @@ function howToText(device, bindings) {
     'how-lean': ['Use ', ...slashed('back'), ' and ', ...slashed('forward'), leanTip],
     'how-air': [air + 'Press ', ...either('flip'), ' to turn the bike around.'],
   };
-}
-
-/** Shows a setting's switch: on for its on value, which the knob spells out. */
-export function showSwitch(button, value) {
-  const on = value === button.dataset.on;
-  button.setAttribute('aria-checked', String(on));
-  /** @type {HTMLElement} */ (button.firstElementChild).textContent = on ? 'on' : 'off';
 }
 
 /** Loads saves and preferences into the session. */
@@ -184,7 +165,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     session.look = riderLook();
     if (!isOpen()) return;
     if ($('menu-look-view').hidden) updateDashboard();
-    else regearGarage(before);
+    else garage.regear(before);
   });
 
   /**
@@ -300,24 +281,12 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     showView('save');
   }
 
-  // The Garage offers what the active rider has unlocked, checked when it opens,
-  // with what they have won since they last looked tagged NEW for the visit.
-  let garageOwns = lookOwner(null);
-  let garageProgress = null;
-  let garageFresh = new Set();
-  // The bike the Garage shows, so a newly picked one can be heard.
-  let garageBike = null;
-  const garage = createCustomizer($('garage-look'), {
-    ...customizerHooks, onChange: changeGarage, owns: (slot, id) => garageOwns(slot, id),
-    // A locked item says how close the rider is, too.
-    hint: item => [lookItemHint(item), lookItemProgress(item, garageProgress)].filter(Boolean).join(' · '),
-    isNew: (slot, id) => garageFresh.has(slot + ':' + id),
-    onSeen: keys => markGearSeen(session.saveGame, keys),
-    worn: look => wornLook(look),
-    room: () => garageRoom(session.saveGame),
-    onPet: calm => { sounds.woof(); if (calm) petCoda(); }
+  const garage = createGarage({
+    customizerHooks, sounds, onPetCoda,
+    select: selectControl,
+    showScreen: () => showView('look'),
+    onLeave: () => { updateDashboard(); showView('home'); },
   });
-  garage.actions.append($('save-look'));
 
   // Buttons for the whole of a screen, which wide screens put in its head,
   // beside the ✕, in reach however far it scrolls: the action bars (a
@@ -346,88 +315,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   placeHeadButtons();
   window.addEventListener('resize', placeHeadButtons);
 
-  function syncGarage() {
-    $('save-look').disabled = !session.saveGame || sameLook(garage.look(), session.look);
-  }
-
-  /** A change in the Garage: a different bike revs, or rings its bell. */
-  function changeGarage(look) {
-    if (look.bike !== garageBike) {
-      garageBike = look.bike;
-      sounds.revBike(lookParts(look).bike);
-    }
-    syncGarage();
-  }
-
-  function openGarage() {
-    if (!session.saveGame) return;
-    // The rider's name, then their gender, in the rider list's symbols.
-    const gender = session.look.gender === 'female' ? 'female' : 'male';
-    const genderMark = genderBadge(gender);
-    const genderText = document.createElement('span');
-    genderText.className = 'sr-only';
-    genderText.textContent = ', ' + gender;
-    const name = document.createElement('span');
-    name.className = 'garage-rider-name';
-    name.textContent = session.saveGame.name;
-    $('garage-rider').replaceChildren(name, genderText, genderMark);
-    $('garage-slot').textContent = 'SAVE SLOT ' + (session.activeSaveSlot + 1);
-    garageOwns = lookOwner(session.saveGame);
-    garageProgress = progressOf(session.saveGame);
-    garageFresh = new Set(unseenGear(session.saveGame));
-    // Whether the rider still holds the world records and titles that change their look.
-    refreshMyStandings();
-    // Opens on the tab the rider was last on.
-    garage.setLook(session.look);
-    garage.refresh();
-    garageBike = session.look.bike;
-    syncGarage();
-    showView('look');
-  }
-
-  /**
-   * Gear won or lost while the Garage is open, such as the crown: a look left
-   * as it was follows the saved one, now drawn as `before` wasn't, and an
-   * edited look keeps its edits but gives back what the rider no longer owns.
-   * The save is left alone, so a crown saved on stays on for when it is won back.
-   */
-  function regearGarage(before) {
-    garageOwns = lookOwner(session.saveGame);
-    garageProgress = progressOf(session.saveGame);
-    garageFresh = new Set(unseenGear(session.saveGame));
-    const draft = garage.look();
-    const next = sameLook(draft, before) ? session.look : ownedLook(draft, garageOwns);
-    // A new look starts the Garage's undo afresh, so undo can't bring back what was lost.
-    if (!sameLook(next, draft)) garage.setLook(next);
-    garage.refresh();
-    syncGarage();
-  }
-
-  /** Coda petted in the Garage, which counts as on the trail: gear it wins is there to try on at once. */
-  function petCoda() {
-    const before = garageProgress;
-    onPetCoda();
-    garageProgress = progressOf(session.saveGame);
-    if (newlyUnlockedItems(before, garageProgress).length) regearGarage(session.look);
-  }
-
-  /** True while the Garage shows a look that differs from the saved one. */
-  function garageUnsaved() {
-    return !$('menu-look-view').hidden && Boolean(session.saveGame) && !sameLook(garage.look(), session.look);
-  }
-
-  const lookConfirm = /** @type {HTMLDialogElement} */ ($('look-confirm'));
-  const isLookConfirmOpen = () => lookConfirm.open;
-
-  // Leaving the Garage with an unsaved look asks first, so Back never silently drops it.
-  function setLookConfirm(open) {
-    if (open && !lookConfirm.open) lookConfirm.showModal();
-    else if (!open && lookConfirm.open) lookConfirm.close();
-    if (open) requestAnimationFrame(() => {
-      if (lookConfirm.open) selectControl($('look-confirm-save'));
-    });
-  }
-
   const askDialog = /** @type {HTMLDialogElement} */ ($('ask-confirm'));
   const bell = createNotificationBell({
     isShown: () => isOpen() && onHome(),
@@ -435,7 +322,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     onShown: () => pushView('notifications'),
     onOpen: openNotification,
   });
-  const dialogs = [lookConfirm, askDialog, bell.panel];
+  const dialogs = [garage.question, askDialog, bell.panel];
   const openDialog = () => dialogs.find(dialog => dialog.open);
 
   /**
@@ -474,38 +361,12 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     });
   }
 
-  function closeLookConfirm() {
-    if (!isLookConfirmOpen()) return false;
-    setLookConfirm(false);
-    selectControl($('save-look'));
-    return true;
-  }
-
-  function discardGarageLook() {
-    setLookConfirm(false);
-    updateDashboard();
-    showView('home');
-  }
-
-  function saveGarageLook() {
-    if (!session.saveGame) return;
-    const saved = saveLook(session.activeSaveSlot, trails.length, garage.look(), garageOwns);
-    setLookConfirm(false);
-    if (!saved) return;
-    session.saveSlots[session.activeSaveSlot] = saved;
-    session.saveGame = saved;
-    session.look = saved.look;
-    queueSaveSync(saved);
-    updateDashboard();
-    showView('home');
-  }
-
   function goBack() {
     if (askDialog.open) { askDialog.close(); return; }
-    if (closeLookConfirm()) return;
-    if (garageUnsaved()) { setLookConfirm(true); return; }
+    if (garage.keepEditing()) return;
+    if (garage.isUnsaved()) { garage.askToSave(); return; }
     if (!$('menu-save-view').hidden && creatorFrom === 'riders') { showView('riders'); return; }
-    if (!$('menu-credits-view').hidden && creditsFrom === 'settings') { syncSettings(); showView('settings'); return; }
+    if (!$('menu-credits-view').hidden && creditsFrom === 'settings') { settings.show(); return; }
     showView('home');
     updateDashboard();
   }
@@ -863,22 +724,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     selectControl(next);
   }
 
-  let refreshBindings;
-  /** Settings tabs; the one picked stays picked for the next visit. */
-  function showSettingsTab(picked) {
-    cancelSettingsReset();
-    document.querySelectorAll('#menu-settings-view [role="tab"]').forEach(tab => {
-      tab.setAttribute('aria-selected', String(tab === picked));
-      $(tab.getAttribute('aria-controls')).hidden = tab !== picked;
-    });
-    if (!$('settings-controls').hidden) {
-      refreshBindings ??= createKeyBindings($('key-bindings'), persistPreferences);
-      // The diagram follows the connected pad itself once it has been drawn.
-      const figure = $('gamepad-diagram');
-      if (!figure.firstElementChild) showGamepadDiagram(figure, input.connectedGamepad);
-    }
-  }
-
   // --- History ---------------------------------------------------------------
   // Each view, and the menu itself over a paused ride, gets a history entry,
   // so a phone's back gesture goes back a view instead of leaving the game.
@@ -928,9 +773,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
 
   function showView(view) {
-    if (currentView === 'settings') cancelSettingsReset();
+    if (currentView === 'settings') settings.cancelReset();
     leaderboard.closePicker();
-    setLookConfirm(false);
+    garage.closeQuestion();
     if (askDialog.open) askDialog.close();
     bell.close();
     if (view !== 'home') pushView(view);
@@ -1026,10 +871,10 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   }
 
   function close() {
-    cancelSettingsReset();
+    settings.cancelReset();
     cancelAnimationFrame(backgroundFrame);
     backgroundFrame = 0;
-    setLookConfirm(false);
+    garage.closeQuestion();
     if (askDialog.open) askDialog.close();
     bell.close();
     $('menu-screen').hidden = true;
@@ -1097,8 +942,8 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
 
   /** Goes where a notification points: the menu view it is about, or a trail's world board. */
   function openNotification(opens) {
-    if (opens.view === 'achievements') { buildAchievements(); showView('achievements'); }
-    else if (opens.view === 'garage') { bell.close(); openGarage(); }
+    if (opens.view === 'achievements') showAchievements();
+    else if (opens.view === 'garage') { bell.close(); garage.show(); }
     else if (opens.view === 'trails') trailsScreen.show(opens.tab);
     else if (opens.view === 'changelog') showChangelog();
     else if (opens.view === 'leaderboard') {
@@ -1116,6 +961,11 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     showScreen: () => showView('trails'),
     onRide: startTrail,
     onImported: updateDashboard,
+  });
+
+  const settings = createSettingsScreen({
+    sounds, input, onPreferences, drawBackground,
+    showScreen: () => showView('settings'),
   });
 
   /** Where the credits were opened from, so Back returns there: Settings, or home after the career. */
@@ -1138,6 +988,11 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     requestAnimationFrame(credits.play);
   }
 
+  function showAchievements() {
+    buildAchievements();
+    showView('achievements');
+  }
+
   function showChangelog() {
     buildChangelog();
     saveSeenVersion(VERSION);
@@ -1146,139 +1001,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     showView('changelog');
   }
 
-  const earnedCount = progress => ACHIEVEMENTS.filter(a => progress.has(a.id)).length;
-
-  /** One achievement: earned, locked, counting towards its goal, or a secret. */
-  function achievementRow(achievement, progress) {
-    const earned = progress.has(achievement.id);
-    const hidden = achievement.secret && !earned;
-    const row = document.createElement('div');
-    row.className = 'achievement' + (earned ? ' earned' : '');
-    const icon = document.createElement('span');
-    icon.className = 'achievement-icon';
-    icon.dataset.icon = hidden ? 'lock' : achievement.icon;
-    icon.setAttribute('aria-hidden', 'true');
-    const copy = document.createElement('span');
-    copy.className = 'achievement-copy';
-    const name = document.createElement('strong');
-    name.textContent = hidden ? 'SECRET' : achievement.name.toUpperCase();
-    const blurb = document.createElement('small');
-    blurb.replaceChildren(...keyTextNodes(hidden ? achievement.hint ?? 'Keep riding to find out.' : achievement.blurb));
-    copy.append(name, blurb);
-    const state = document.createElement('span');
-    state.className = 'achievement-state';
-    if (earned) {
-      const check = document.createElement('span');
-      check.dataset.icon = 'check';
-      state.append(check);
-      state.setAttribute('aria-label', 'Earned');
-    } else if (achievement.stat) {
-      const count = Math.min(progress.stats[achievement.stat] || 0, achievement.goal);
-      state.textContent = statProgressText(achievement, count);
-      const bar = document.createElement('span');
-      bar.className = 'achievement-bar';
-      bar.style.setProperty('--progress', String(count / achievement.goal));
-      copy.append(bar);
-    } else {
-      state.textContent = 'LOCKED';
-    }
-    row.append(icon, copy, state);
-    return row;
-  }
-
-  /**
-   * A medal count goes up: its medal turns over once, quickly, and as it
-   * comes round the number steps up to `now`, with a few sparkles.
-   */
-  function countMedals(item, coin, count, now) {
-    playAgain(coin, 'turning');
-    coin.addEventListener('animationend', () => coin.classList.remove('turning'), { once: true });
-    setTimeout(() => {
-      item.classList.remove('none');
-      count.textContent = String(now);
-      playAgain(count, 'counting');
-      sparkleBurst(item, coin, { cell: 3, spots: [[-8, -5, 0], [8, -6, 60], [7, 6, 120], [-8, 5, 90]] });
-    }, TALLY_TURN_HALF);
-  }
-
-  function buildAchievements() {
-    const progress = progressOf(session.saveGame);
-    if (!progress) return;
-    // The medals won on the official trails, gold first, each trail counted
-    // once by its best. A count that has grown since the screen was last
-    // seen starts from where it was, then counts up as the screen comes in.
-    const before = medalsLastSeen(session.saveGame, progress.medals);
-    $('medal-tally').replaceChildren(...MEDALS.map(medal => {
-      const now = progress.medals[medal];
-      const shown = reducedMotion ? now : Math.min(before[medal], now);
-      const item = document.createElement('li');
-      item.dataset.medal = medal;
-      item.classList.toggle('none', !shown);
-      const coin = medalCoin(medal);
-      const count = document.createElement('strong');
-      count.textContent = String(shown);
-      const name = document.createElement('small');
-      name.textContent = medal.toUpperCase();
-      item.append(coin, count, name);
-      if (shown < now) setTimeout(() => countMedals(item, coin, count, now), TALLY_COUNT_DELAY);
-      return item;
-    }));
-    $('achievements-summary').textContent = session.saveGame.name + ' has earned ' + earnedCount(progress)
-      + ' of ' + ACHIEVEMENTS.length + ' achievements. Each rider earns their own.';
-    const items = [];
-    for (const group of ACHIEVEMENT_GROUPS) {
-      items.push(menuSection(group.title, group.blurb));
-      for (const achievement of ACHIEVEMENTS) if (achievement.group === group.id) items.push(achievementRow(achievement, progress));
-    }
-    $('achievement-list').replaceChildren(...items);
-  }
-
   // Views with only a Back button, where the arrow keys scroll instead.
   // A dialog over the view keeps the arrows for its own buttons.
   const scrollsWithArrows = () => !openDialog() && (!$('menu-changelog-view').hidden || !$('menu-achievements-view').hidden);
-
-  /** Sets the ghost to race, for the active rider (synced to their other devices) and as this device's setting. */
-  function setGhostMode(mode) {
-    session.preferences.ghost = mode;
-    if (!session.saveGame) return;
-    const saved = saveGhostMode(session.activeSaveSlot, trails.length, mode);
-    if (!saved) return;
-    session.saveSlots[session.activeSaveSlot] = saved;
-    session.saveGame = saved;
-    queueSaveSync(saved);
-  }
-
-  function persistPreferences() {
-    savePreferences(session.preferences);
-    onPreferences();
-    syncSettings();
-  }
-
-  // Vibration is offered on a phone that can vibrate, and while a gamepad that
-  // can rumble is connected. Desktop browsers have navigator.vibrate too, but
-  // no motor to run.
-  const coarsePointer = window.matchMedia('(pointer: coarse)');
-  const phoneVibrates = 'vibrate' in navigator && coarsePointer.matches;
-  function syncVibrationSetting() {
-    const pads = typeof navigator.getGamepads === 'function' ? [...navigator.getGamepads()] : [];
-    $('setting-haptics-group').hidden = !phoneVibrates && !pads.some(canRumble);
-  }
-  window.addEventListener('gamepadconnected', syncVibrationSetting);
-  window.addEventListener('gamepaddisconnected', syncVibrationSetting);
-  // Picked here, in the editor or, for System, by the device.
-  onThemeChange(syncSettings);
-
-  function syncSettings() {
-    syncVibrationSetting();
-    document.querySelectorAll('.setting-option[data-setting]').forEach(button => {
-      const { setting } = button.dataset;
-      const value = setting === 'ghost' ? ghostMode() : setting === 'theme' ? loadTheme() : session.preferences[setting];
-      button.setAttribute('aria-pressed', String(value === button.dataset.value));
-    });
-    document.querySelectorAll('.setting-switch[data-setting]').forEach(button => showSwitch(button, session.preferences[button.dataset.setting]));
-    $('setting-volume').value = String(session.preferences.volume);
-    $('setting-volume-value').textContent = String(session.preferences.volume);
-  }
 
   /** What scrolls the open screen: its body beside the column, the whole menu otherwise. */
   const scroller = () => (columnLayout() && viewElement(currentView).querySelector('.menu-view-body')) || $('menu-scroll');
@@ -1356,9 +1081,9 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       event.stopPropagation();
       sounds.menuBack();
       goBack();
-    } else if (garageUnsaved()) {
+    } else if (garage.isUnsaved()) {
       event.stopPropagation();
-      setLookConfirm(true);
+      garage.askToSave();
     }
   }, true);
   // The logo and name lead back too, as a shortcut for the mouse.
@@ -1378,10 +1103,6 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
       confirm: 'Open editor', keep: 'Keep riding',
     })) return;
     window.location.href = './editor.html';
-  });
-  $('menu-settings').addEventListener('click', () => { syncSettings(); showView('settings'); });
-  document.querySelectorAll('#menu-settings-view [role="tab"]').forEach(tab => {
-    tab.addEventListener('click', () => showSettingsTab(tab));
   });
   $('menu-screen').addEventListener('keydown', event => {
     // Left and right adjust a focused slider instead of moving the selection.
@@ -1437,66 +1158,13 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     showCreator(Math.max(0, session.saveSlots.findIndex(save => !save)));
   });
   $('menu-riders').addEventListener('click', () => { setStatus('riders-status', ''); showView('riders'); });
-  $('menu-garage').addEventListener('click', openGarage);
-  $('menu-achievements').addEventListener('click', () => { buildAchievements(); showView('achievements'); });
-  $('save-look').addEventListener('click', saveGarageLook);
-  $('look-confirm-save').addEventListener('click', saveGarageLook);
-  $('look-confirm-discard').addEventListener('click', discardGarageLook);
-  $('look-confirm-cancel').addEventListener('click', closeLookConfirm);
-  // Escape is handled by the game; other close requests (such as a phone's
-  // back gesture) mean Keep Editing too.
-  lookConfirm.addEventListener('cancel', event => { event.preventDefault(); closeLookConfirm(); });
-  // Browsers honour that once; a second request closes the dialog anyway, so
-  // the selection goes back to Save as if Keep Editing had been pressed.
-  lookConfirm.addEventListener('close', () => { if (!$('menu-look-view').hidden) selectControl($('save-look')); });
+  $('menu-achievements').addEventListener('click', showAchievements);
   $('menu-trails').addEventListener('click', () => trailsScreen.show());
   $('menu-leaderboard').addEventListener('click', () => {
     leaderboard.open();
     showView('leaderboard');
   });
   document.querySelectorAll('[data-menu-back]').forEach(button => button.addEventListener('click', goBack));
-  document.querySelectorAll('[data-setting]').forEach(button => {
-    button.addEventListener('click', () => {
-      const { setting } = button.dataset;
-      // The theme is kept apart from the preferences, as the editor shares it.
-      if (setting === 'theme') { setTheme(button.dataset.value); return; }
-      if (setting === 'ghost') setGhostMode(button.dataset.value);
-      else if (button.matches('.setting-switch')) {
-        session.preferences[setting] = session.preferences[setting] === button.dataset.on ? button.dataset.off : button.dataset.on;
-      } else session.preferences[setting] = button.dataset.value;
-      persistPreferences();
-      drawBackground();
-    });
-  });
-  $('setting-volume').addEventListener('input', event => {
-    session.preferences.volume = Number(event.target.value);
-    $('setting-volume-value').textContent = event.target.value;
-    sounds.setVolume(session.preferences.volume / 100);
-  });
-  $('setting-volume').addEventListener('change', () => { savePreferences(session.preferences); sounds.menuMove(); });
-
-  let resetTimer = 0;
-  function cancelSettingsReset() {
-    if (!resetTimer) return;
-    clearTimeout(resetTimer);
-    resetTimer = 0;
-    $('reset-settings').textContent = 'RESET ALL SETTINGS';
-  }
-  $('reset-settings').addEventListener('click', event => {
-    const button = event.currentTarget;
-    if (!resetTimer) {
-      button.textContent = { pad: 'PRESS', touch: 'TAP', keys: 'CLICK' }[input.device] + ' AGAIN TO RESET';
-      resetTimer = setTimeout(cancelSettingsReset, 2500);
-      return;
-    }
-    cancelSettingsReset();
-    session.preferences = sanitizePreferences({});
-    refreshBindings?.();
-    setGhostMode(session.preferences.ghost);
-    setTheme('system');
-    persistPreferences();
-    drawBackground();
-  });
 
   const back = () => {
     if (bell.close()) return true;
@@ -1505,5 +1173,5 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (!onHome()) { goBack(); return true; }
     return false;
   };
-  return { open, close, isOpen, showsTrail, flyInto, syncHowTo, showTrails: trailsScreen.show, showTrailsStatus: trailsScreen.showStatus, updateDashboard, drawBackground, syncSettings, handlePad, focusSelected, rollIn, showView, askConfirm, showCredits, rideBehind, back, refreshCloudSave, refreshNotifications: bell.refresh, markRideStarted };
+  return { open, close, isOpen, showsTrail, flyInto, syncHowTo, showTrails: trailsScreen.show, showTrailsStatus: trailsScreen.showStatus, updateDashboard, drawBackground, handlePad, focusSelected, rollIn, showView, askConfirm, showCredits, rideBehind, back, refreshCloudSave, refreshNotifications: bell.refresh, markRideStarted };
 }
