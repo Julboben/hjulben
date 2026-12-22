@@ -577,7 +577,6 @@ import {
   isStartSign,
   canRotate,
   isPaintOnly,
-  CEILING_PROPS,
 } from "./prop-rules.js";
 import { paintedBounds, graffitiSprite } from "./painted-props.js";
 import { APPLE_SPRITE } from "./apple.js";
@@ -1187,6 +1186,12 @@ const BACKGROUND_STRIP_WIDTH = 512;
 const BACKGROUND_STRIP_TOP = 120;
 const BACKGROUND_STRIP_HEIGHT = 400;
 const BACKGROUND_STRIP_LIMIT = 64;
+
+/** The fit of a hanging prop with no roof found, as in the editor's prop picker. */
+const NO_ROOF = { ceiling: null, drop: null, colors: rockColors(), body: 0 };
+
+/** The same drawing for several prop types, to spread into PROP_ART. */
+const drawnAlike = (types, draw) => Object.fromEntries([...types].map((type) => [type, draw]));
 
 export function createGameArt(ctx) {
   const tools = createDrawingTools(ctx);
@@ -2301,6 +2306,1463 @@ export function createGameArt(ctx) {
     ctx.globalAlpha = base;
   }
 
+  /**
+   * The drawing of a prop that hangs from the roof found above it, or from its
+   * own anchor without one. `draw` starts at the roof, `roof` from the anchor,
+   * with `room` the drop below it and `fit` the rock it hangs from.
+   */
+  const hanging = (draw) => (prop) => {
+    const fit = prop.wall ?? NO_ROOF;
+    const roof = Math.round((fit.ceiling ?? 0) / 2) * 2;
+    ctx.translate(0, roof);
+    draw({ ...prop, fit, roof, room: Number.isFinite(fit.drop) ? fit.drop : Infinity, noise: (n) => propNoise(prop.x, n) });
+  };
+
+  /** Moves to the rock face beside a wall prop, growing away from it: rock on the right (side 1) means grow left. */
+  function growFromFace(wall) {
+    ctx.translate(wall?.face || 0, 0);
+    ctx.scale(wall?.side === 1 ? -1 : 1, 1);
+  }
+
+  // How each prop is drawn, by type, around its anchor: the context is already
+  // there, turned and flipped as the prop is, with +x its own forward. `x` and
+  // `y` are where it is in the world, `groundOffset` the ground under a local x,
+  // `wall` its fit to the rock around it (see propWallFit), `mirrored` whether
+  // it is flipped, and `scene` what it reacts to. A fixed noise by `x` tells
+  // props of a type apart.
+  const PROP_ART = {
+    // Still props: a cached sprite and nothing more.
+    ...drawnAlike([
+      "crates", "apple", "ladder", "wheelbarrow", "tyre", "christiania-bike", "bench", "cone", "barrier", "dumpster",
+      "graffiti", "skull", "car-wreck", "driftwood", "shipwreck", "fallen-log", "log-pile", "snow-rock", "snow-crag",
+      "barrel", "barrels", "vent-pipes", "satellite-dish", "bus-stop", "hot-dog-cart", "upturned-boat",
+      "lobster-pots", ...SCRUBS, "tyre-wall", "hay-bales", "petrol-can", "pickaxe", "shovel", "bucket",
+      ...[...PAINTED_PROPS].filter(isPaintOnly), "prison-fence", "ball-and-chain",
+    ], ({ type }) => drawCanopy(type)),
+    tree({ type, x, groundOffset, scene }) {
+      // Mature deciduous tree: approximately 124 units wide
+      // and 180 units tall, centered over the ground anchor.
+      // The trunk stays upright; its base follows the terrain. The crown
+      // bends in the wind over it.
+      drawSwayingCanopy(type, windSwayOf(scene, x));
+
+      // Main trunk with a shaded side and a narrow sunlit edge.
+      const trunkTop = TREE_CANOPY_BOTTOM;
+      rectDownTo(-8, trunkTop, 10, "#66543f", 2, groundOffset);
+      rectDownTo(2, trunkTop, 4, "#856d4f", 2, groundOffset);
+      rectDownTo(6, trunkTop, 2, "#aa8a60", 2, groundOffset);
+
+      // Exposed bark details below the crown.
+      rectAboveGround(
+        -4,
+        trunkTop,
+        2,
+        -54 - trunkTop,
+        "#856d4f",
+        2,
+        groundOffset,
+      );
+      rectAboveGround(2, -44, 2, 10, "#66543f", 2, groundOffset);
+      rectAboveGround(-4, -26, 2, 8, "#856d4f", 2, groundOffset);
+
+      // Leaves let go as gusts pass and flutter down to the ground, where
+      // they rest a moment before fading. None in snow.
+      if (!(scene.weather?.snow > 0.2)) {
+        const { wind, downwind } = propWind(scene);
+        const base = ctx.globalAlpha;
+        for (const leaf of fallingLeaves(scene.time || 0, wind, downwind, x, TREE_LEAF_CROWN, groundOffset)) {
+          ctx.globalAlpha = base * leaf.alpha;
+          // Drawn a little larger than life, so it reads as a leaf: flat, a
+          // small lens with a bump; edge on, a short upright sliver.
+          if (leaf.flat) {
+            pixelRect(leaf.x - 2, leaf.y, 6, 2, leaf.color, 2);
+            pixelRect(leaf.x, leaf.y - 2, 2, 2, leaf.color, 2);
+          } else pixelRect(leaf.x, leaf.y - 2, 2, 4, leaf.color, 2);
+        }
+        ctx.globalAlpha = base;
+      }
+    },
+    pine({ type, x, groundOffset, scene }) {
+      // Local x = 0 is the shared trunk / canopy center.
+      // Overall size: 92 units wide, 182 units tall.
+      // Keep the tree upright; only its base follows the terrain. Its boughs
+      // bend in the wind, tier by tier.
+      drawSwayingCanopy(type, windSwayOf(scene, x));
+
+      // Trunk: centered, with shaded bark and a narrow lit edge.
+      const trunkTop = PINE_CANOPY_BOTTOM;
+      rectDownTo(-6, trunkTop, 8, "#66543f", 2, groundOffset);
+      rectDownTo(2, trunkTop, 2, "#856d4f", 2, groundOffset);
+      rectDownTo(4, trunkTop, 2, "#aa8a60", 2, groundOffset);
+
+      // Subtle bark marks on the exposed lower trunk.
+      rectAboveGround(-4, -22, 2, 8, "#856d4f", 2, groundOffset);
+      rectAboveGround(0, -12, 2, 6, "#856d4f", 2, groundOffset);
+    },
+    birch({ type, x, groundOffset, scene }) {
+      drawSwayingCanopy(type, windSwayOf(scene, x));
+      drawBirchFoot({ pixelRect }, groundOffset);
+    },
+    ...drawnAlike(Object.keys(CYPRESSES), ({ type, x, groundOffset, scene }) => {
+      // Stiffer than a broad crown: it bends half as far.
+      drawCypressFoot({ pixelRect }, groundOffset);
+      drawSwayingCanopy(type, windSwayOf(scene, x, 0.5));
+    }),
+    ...drawnAlike(OVERHANGING_PROPS, ({ type, x, y, wall, scene }) => {
+      // Swaying in the wind and swinging after a hard landing nearby, like vines.
+      if (wall) {
+        const { wind, downwind } = propWind(scene);
+        const swing = downwind * wind * 0.12 + hangingSwing(scene.time || 0, wind, scene.landing, x, y, propNoise(x, 59));
+        const sway = Math.round((Math.sin(swing) * FLOWERS_HANG) / ART_PIXEL);
+        drawSprite(flowersSprite(type, wall, x, Math.max(-FLOWERS_SWAY_MAX, Math.min(FLOWERS_SWAY_MAX, sway))));
+      }
+    }),
+    fern({ x, y, groundOffset, scene }) {
+      // Its fronds sway like the grass, if stiffer, and part as the rider
+      // brushes through.
+      const known = Number.isFinite(scene.riderX) && Number.isFinite(scene.riderY);
+      const phase = propNoise(x, 70);
+      const size = fernSize(x);
+      const ground = Math.round(groundOffset(0) / ART_PIXEL) * ART_PIXEL;
+      const { wind, downwind } = propWind(scene);
+      ctx.translate(0, ground);
+      FERN_FRONDS.forEach((middle, index) => {
+        const lean = grassLean(
+          scene.time || 0, wind, downwind, phase, middle * size,
+          known ? scene.riderX - x - middle * size : null,
+          known ? scene.riderY - (y + ground) : null,
+        );
+        drawSprite(frondSprite(index, size, frondLean(FERN_STIFFNESS * lean)));
+      });
+    },
+    toadstools({ x, groundOffset }) {
+      drawToadstools({ pixelRect }, toadstoolKind(x), groundOffset);
+    },
+    ...drawnAlike(["sapling", "pine-small", "snow-pine-small"], ({ type, x, groundOffset, scene }) => {
+      // Young trees: cached crown bent by the wind, thin trunk whose base
+      // follows the slope.
+      drawSwayingCanopy(type, windSwayOf(scene, x));
+      const trunkTop =
+        type === "sapling"
+          ? SAPLING_CANOPY_BOTTOM
+          : SMALL_PINE_CANOPY_BOTTOM;
+      rectDownTo(-4, trunkTop, 4, "#66543f", 2, groundOffset);
+      rectDownTo(0, trunkTop, 2, "#856d4f", 2, groundOffset);
+      rectDownTo(2, trunkTop, 2, "#aa8a60", 2, groundOffset);
+      if (type === "snow-pine-small") drawSmallPineDrift({ pixelRect }, groundOffset);
+    }),
+    "cactus-small"({ type, groundOffset }) {
+      drawCanopy(type);
+      // Lower stem continues the same ribs down to the ground.
+      for (let x = -6; x < 6; x += 2) {
+        const index = (x + 6) / 2;
+        const groove = index > 0 && index < 5 && index % 3 === 0;
+        rectDownTo(
+          x,
+          SMALL_CACTUS_BOTTOM,
+          2,
+          cactusStemColor((x + 7) / 12, groove),
+          2,
+          groundOffset,
+        );
+      }
+      // One pebble at its foot.
+      rectDownTo(-12, groundOffset(-11) - 4, 4, "#7f8d83", 2, groundOffset);
+      pixelRect(-10, groundOffset(-11) - 4, 2, 2, "#aeb5a7", 2);
+    },
+    pebbles({ groundOffset }) {
+      // Three small stones, each seated on the ground under it, lit from the right.
+      const stones = [
+        { x: -10, w: 6, h: 4 },
+        { x: -2, w: 8, h: 6 },
+        { x: 8, w: 4, h: 2 },
+      ];
+      for (const s of stones) {
+        const ground = Math.round(groundOffset(s.x + s.w / 2) / 2) * 2;
+        const top = ground - s.h;
+        pixelRect(s.x, top, s.w, s.h, "#7f8d83", 2);
+        if (s.h > 2) pixelRect(s.x, top + 2, 2, s.h - 2, "#697872", 2);
+        pixelRect(s.x + 2, top, s.w - 2, 2, "#aeb5a7", 2);
+      }
+    },
+    bush({ x, scene }) {
+      // The cached shrub, its clumps stirring in the wind, half as much as a
+      // tree's. drawProp() already applies the ground-alignment rotation.
+      drawSwayingCanopy("bush", windSwayOf(scene, x, 0.5));
+    },
+    fence() {
+      // A post-and-rail fence, 80 wide and 36 tall (about 1.3 m).
+      // Rails sit behind the posts; existing slope rotation is preserved.
+
+      // Upper rail.
+      pixelRect(-40, -28, 80, 4, "#856d4f", 2);
+      pixelRect(-40, -28, 80, 2, "#aa8a60", 2);
+      pixelRect(-40, -24, 80, 2, "#66543f", 2);
+
+      // Lower rail.
+      pixelRect(-40, -14, 80, 4, "#856d4f", 2);
+      pixelRect(-40, -14, 80, 2, "#aa8a60", 2);
+      pixelRect(-40, -10, 80, 2, "#66543f", 2);
+
+      // Balanced posts, centered at x = -33 and +33.
+      for (const postX of [-36, 30]) {
+        pixelRect(postX, -32, 6, 32, "#856d4f", 2);
+
+        // Stepped post cap.
+        pixelRect(postX, -34, 6, 2, "#aa8a60", 2);
+        pixelRect(postX + 2, -36, 2, 2, "#aa8a60", 2);
+
+        // Lit edge and shaded side.
+        pixelRect(postX, -32, 2, 30, "#aa8a60", 2);
+        pixelRect(postX + 4, -32, 2, 32, "#66543f", 2);
+
+        // Small fasteners where the rails meet each post.
+        pixelRect(postX + 2, -26, 2, 2, "#66543f", 2);
+        pixelRect(postX + 2, -12, 2, 2, "#66543f", 2);
+      }
+
+      // Sparse wood grain.
+      pixelRect(-24, -26, 10, 2, "#66543f", 2);
+      pixelRect(10, -26, 6, 2, "#66543f", 2);
+      pixelRect(-14, -12, 8, 2, "#66543f", 2);
+      pixelRect(20, -12, 4, 2, "#66543f", 2);
+    },
+    rock() {
+      // Uneven silhouette, keeping the original footprint.
+      pixelRect(-16, -6, 34, 6, "#697872", 2);
+      pixelRect(-12, -12, 28, 8, "#697872", 2);
+      pixelRect(-8, -16, 20, 8, "#7f8d83", 2);
+      pixelRect(-4, -18, 10, 4, "#aeb5a7", 2);
+
+      // Lit upper face and a darker right-hand fracture.
+      pixelRect(-8, -14, 16, 4, "#8b978c", 2);
+      pixelRect(-12, -10, 12, 4, "#7f8d83", 2);
+      pixelRect(8, -12, 4, 8, "#697872", 2);
+      pixelRect(12, -8, 4, 6, "#697872", 2);
+
+      // Small angular highlight and a crack.
+      pixelRect(-4, -16, 8, 2, "#aeb5a7", 2);
+      pixelRect(2, -8, 2, 4, "#697872", 2);
+      pixelRect(4, -4, 4, 2, "#697872", 2);
+    },
+    boulder() {
+      // Asymmetric stone mass, within the original 44 × 40 bounds.
+      pixelRect(-22, -10, 44, 10, "#697872", 2);
+      pixelRect(-20, -18, 40, 12, "#697872", 2);
+      pixelRect(-16, -28, 34, 18, "#7f8d83", 2);
+      pixelRect(-10, -36, 24, 20, "#8b978c", 2);
+      pixelRect(-2, -40, 8, 6, "#a2ab9e", 2);
+
+      // Broad illuminated top plane.
+      pixelRect(-8, -34, 20, 6, "#a2ab9e", 2);
+      pixelRect(-12, -28, 18, 6, "#8b978c", 2);
+      pixelRect(-2, -38, 8, 4, "#aeb5a7", 2);
+
+      // Stepped shadow plane on the right.
+      pixelRect(10, -30, 4, 10, "#7f8d83", 2);
+      pixelRect(8, -20, 10, 8, "#697872", 2);
+      pixelRect(4, -12, 16, 8, "#697872", 2);
+
+      // Short fracture and a chipped lower face.
+      pixelPath(
+        [
+          [-4, -24],
+          [0, -20],
+          [-2, -14],
+        ],
+        "#697872",
+        1,
+        2,
+      );
+      pixelRect(-14, -10, 8, 4, "#8b978c", 2);
+      pixelRect(-10, -10, 4, 2, "#a2ab9e", 2);
+    },
+    flowers({ x, y, groundOffset, scene }) {
+      // Swaying like the grass, if stiffer, and pushed aside as the rider
+      // brushes through.
+      const known = Number.isFinite(scene.riderX) && Number.isFinite(scene.riderY);
+      const phase = propNoise(x, 56);
+      const { wind, downwind } = propWind(scene);
+      drawFlowers({ pixelRect }, groundOffset, (stem) => {
+        const ground = groundOffset(stem.x + 1);
+        return FLOWER_STIFFNESS * grassLean(
+          scene.time || 0, wind, downwind, phase, stem.x,
+          known ? scene.riderX - x - stem.x : null,
+          known ? scene.riderY - (y + ground) : null,
+        );
+      });
+    },
+    stump({ groundOffset }) {
+      // Flared base, still following the terrain column by column.
+      rectDownTo(-10, -8, 20, "#66543f", 2, groundOffset);
+      rectDownTo(-8, -14, 16, "#806244", 2, groundOffset);
+      rectDownTo(4, -12, 4, "#856d4f", 2, groundOffset);
+
+      // Bark ridges remain clipped to the local ground.
+      rectAboveGround(-6, -12, 2, 10, "#66543f", 2, groundOffset);
+      rectAboveGround(0, -10, 2, 8, "#66543f", 2, groundOffset);
+      rectAboveGround(6, -10, 2, 8, "#aa8a60", 2, groundOffset);
+
+      // Cut surface: stepped rim and a compact growth ring.
+      rectAboveGround(-8, -16, 16, 4, "#c39664", 2, groundOffset);
+      rectAboveGround(-10, -14, 20, 2, "#aa8a60", 2, groundOffset);
+      rectAboveGround(-4, -16, 8, 2, "#76573d", 2, groundOffset);
+      rectAboveGround(-2, -16, 4, 2, "#c39664", 2, groundOffset);
+    },
+    cactus({ type, groundOffset }) {
+      // Saguaro: about 60 units wide and 100 tall, centred on the anchor.
+      // The body is cached; the base follows the terrain column by column.
+      drawCanopy(type);
+
+      // Lower trunk continues the same ribs down to the ground.
+      for (let x = -10; x < 10; x += 2) {
+        const index = (x + 10) / 2;
+        const groove = index > 0 && index < 9 && index % 3 === 0;
+        rectDownTo(
+          x,
+          CACTUS_BODY_BOTTOM,
+          2,
+          cactusStemColor((x + 11) / 20, groove),
+          2,
+          groundOffset,
+        );
+      }
+
+      // A couple of desert pebbles seated on the local ground.
+      rectDownTo(-18, groundOffset(-16) - 4, 4, "#7f8d83", 2, groundOffset);
+      pixelRect(-18, groundOffset(-16) - 4, 2, 2, "#aeb5a7", 2);
+      rectDownTo(12, groundOffset(13) - 2, 4, "#697872", 2, groundOffset);
+    },
+    ...drawnAlike(["palm", "palm-small"], ({ type, x, groundOffset, scene }) => {
+      // Coconut palms, the big one about 210 tall and the young one about
+      // 85: the trunk cached and its foot following the ground, and each
+      // frond stirring in the wind on its own.
+      const palm = PALMS[type];
+      drawCanopy(type);
+      drawPalmFoot({ pixelRect }, palm, groundOffset);
+      const { wind, downwind } = propWind(scene);
+      const phase = propNoise(x, 63);
+      palm.fronds.forEach((_, index) =>
+        drawSprite(palmFrondSprite(type, index, palmFrondSway(palm, scene.time || 0, wind, downwind, phase, index))),
+      );
+      // The big palm's coconuts knocked down this ride (scene.coconuts,
+      // { time, dir } in the order they fell; see scenery.js) fall and roll
+      // off, and lie where they stop.
+      if (type === "palm") {
+        const knocked = scene.coconuts ?? [];
+        drawCoconuts({ pixelRect }, knocked.length);
+        knocked.forEach(({ time, dir }, index) => {
+          const nut = coconutFall(index, (scene.time || 0) - time, dir, groundOffset);
+          drawCoconut({ pixelRect }, nut.x, nut.y, nut.turn);
+        });
+      }
+    }),
+    "amber-crystal"({ x, groundOffset }) {
+      // Each shard grows from the ground under it.
+      const kind = amberKind(x);
+      amberShardXs(kind).forEach((local, index) => {
+        const ground = Math.round(groundOffset(local) / ART_PIXEL) * ART_PIXEL;
+        ctx.translate(local, ground);
+        drawSprite(amberSprite(kind, index));
+        ctx.translate(-local, -ground);
+      });
+    },
+    crystal({ groundOffset }) {
+      // Solid shards painted in horizontal bands.
+      // Ground clipping keeps their bases seated on uneven terrain.
+      const shard = (center, top, halfWidth, lean) => {
+        const bottom = Math.round(groundOffset(center) / 2) * 2;
+        const height = bottom - top;
+        if (height <= 0) return;
+
+        for (let py = top; py < bottom; py += 2) {
+          const t = (py - top) / height;
+
+          // Pointed tip, broad shoulder, then a narrower buried base.
+          const profile = t < 0.4 ? t / 0.4 : 1 - ((t - 0.4) / 0.6) * 0.35;
+
+          const half = Math.max(2, Math.round((halfWidth * profile) / 2) * 2);
+          const axis = center + Math.round((lean * (1 - t)) / 2) * 2;
+
+          rectAboveGround(axis - half, py, half, 2, "#568f98", 2, groundOffset);
+          rectAboveGround(axis, py, half, 2, "#83d1ce", 2, groundOffset);
+
+          // A narrow bright facet below the tip.
+          if (t > 0.1 && t < 0.8) {
+            rectAboveGround(axis, py, 2, 2, "#d9ffff", 2, groundOffset);
+          }
+        }
+      };
+
+      // Side shards behind the taller central crystal.
+      shard(-8, -26, 6, -2);
+      shard(8, -24, 6, 2);
+      shard(0, -40, 8, 0);
+    },
+    scarecrow({ type, x, y, groundOffset, mirrored, scene }) {
+      drawCanopy(type);
+      // Its straw stirs in the wind, each wisp out of step with the rest.
+      const { wind, downwind } = propWind(scene, mirrored);
+      const phase = propNoise(x, 62);
+      drawFarmRects(
+        { pixelRect },
+        SCARECROW_STRAW.map(([sx, ...rest], index) => [sx + Math.round(strawSway(scene.time || 0, wind, downwind, phase + index * 0.37) / 2) * 2, ...rest]),
+        SCARECROW_OX,
+        SCARECROW_OY,
+      );
+      // The post below the body follows the ground, like a tree trunk.
+      rectDownTo(-2, SCARECROW_BODY_BOTTOM, 2, FARM_WOOD.base, 2, groundOffset);
+      rectDownTo(0, SCARECROW_BODY_BOTTOM, 2, FARM_WOOD.light, 2, groundOffset);
+      // The head watches the rider go by, its eyes glancing up or down at
+      // them too. Only the face moves, so the head's light and shade stay put.
+      const gaze = riderGaze(scene, x, y, mirrored, SCARECROW_EYES);
+      const face = gaze.x < 0 ? "left" : gaze.x > 0 ? "right" : "front";
+      SCARECROW_FACES[face].forEach(([fx, fy], index) =>
+        // The first two are the eyes; the mouth stays put.
+        pixelRect(
+          fx + SCARECROW_OX,
+          fy + SCARECROW_OY + (index < 2 ? gaze.y * 2 : 0),
+          2,
+          2,
+          FARM_WOOD.dark,
+          2,
+        ),
+      );
+    },
+    beehive({ type, scene }) {
+      drawCanopy(type);
+      const time = scene.time || 0;
+      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
+      BEES.forEach(([bx, by], index) => {
+        const left = bx + snap(Math.sin(time * 3 + index * 2.1) * 4);
+        const top = by + snap(Math.cos(time * 4.3 + index * 1.3) * 2);
+        pixelRect(left, top + 2, 4, 2, "#f4c64e", 2);
+        pixelRect(left + 2, top + 2, 2, 2, FARM_WOOD.dark, 2);
+        pixelRect(left, top, 2, 2, "#fffdf4", 2);
+      });
+    },
+    lamp({ type, groundOffset }) {
+      drawCanopy(type);
+      // The plinth's foot follows the ground.
+      rectDownTo(-4, LAMP_BODY_BOTTOM, 2, "#3a403d", 2, groundOffset);
+      rectDownTo(-2, LAMP_BODY_BOTTOM, 4, "#4a524d", 2, groundOffset);
+      rectDownTo(2, LAMP_BODY_BOTTOM, 2, STEEL.base, 2, groundOffset);
+    },
+    crane({ type, x, groundOffset, mirrored, scene }) {
+      drawCanopy(type);
+      // Concrete footing, following the ground.
+      const f = CRANE_FOOTING;
+      rectDownTo(-16, CRANE_BODY_BOTTOM, 4, f.dark, 2, groundOffset);
+      rectDownTo(-12, CRANE_BODY_BOTTOM, 28, f.base, 2, groundOffset);
+      rectAboveGround(-12, CRANE_BODY_BOTTOM, 28, 2, f.light, 2, groundOffset);
+      // The load swings on its cable in the wind.
+      const { wind, downwind } = propWind(scene, mirrored);
+      drawCraneLoad({ pixelRect, pixelPath }, loadSway(scene.time || 0, wind, downwind, propNoise(x, 61)));
+    },
+    ...drawnAlike(Object.keys(SCAFFOLDS), ({ type, x, groundOffset, wall, mirrored, scene }) => {
+      // Unfitted, as in the editor's prop picker, it stands out in the open.
+      const fit = wall ?? unfittedScaffold(type);
+      drawSprite(scaffoldSprite(type, fit, groundOffset, propNoise(x, 63)));
+      if (type === "scaffolding-timber") {
+        // The bucket swings on the hoist's rope in the wind.
+        const { wind, downwind } = propWind(scene, mirrored);
+        drawScaffoldBucket({ pixelRect, pixelPath }, fit.lifts, loadSway(scene.time || 0, wind, downwind, propNoise(x, 62)));
+      }
+    }),
+    trestle({ wall }) {
+      drawSprite(trestleSprite(wall ?? UNFITTED_TRESTLE));
+    },
+    bird({ x, mirrored, scene }) {
+      const tools = { pixelRect };
+      const flight = scene.flight;
+      if (flight) {
+        const age = flight.age;
+        const dir = flight.dir * (mirrored ? -1 : 1);
+        const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
+        const at = birdFlight(age, dir);
+        ctx.translate(snap(at.x), snap(at.y));
+        ctx.scale(dir, 1);
+        drawBirdFlying(tools, Math.floor(age * 14) % 2 === 0);
+      } else {
+        // Now and then it pecks at the ground.
+        const time = scene.time || 0;
+        const peck = time > 0 && (time + propNoise(x, 1) * 7) % 3 < 0.3;
+        drawBirdPerched(tools, peck);
+      }
+    },
+    ...drawnAlike(Object.keys(BIRDS), ({ type, x, groundOffset, mirrored, scene }) => {
+      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
+      const bird = BIRDS[type];
+      const flight = scene.flight;
+      if (flight) {
+        const dir = flight.dir * (mirrored ? -1 : 1);
+        const at = bird.flight(flight.age, dir);
+        // A pigeon flies up from where it had strutted to.
+        const from = (flight.from ?? 0) * (mirrored ? -1 : 1);
+        ctx.translate(snap(from + at.x), snap(at.y));
+        ctx.scale(dir, 1);
+        drawSprite(posedSprite(type, wingbeat(type, flight.age)));
+      } else if (type === "pigeon") {
+        const at = pigeonIdle(scene.time || 0, birdPhase(x));
+        ctx.translate(at.dx, snap(groundOffset(at.dx) - groundOffset(0)));
+        ctx.scale(at.dir, 1);
+        drawSprite(posedSprite(type, at.pose));
+      } else drawSprite(posedSprite(type, bird.pose(scene.time || 0, birdPhase(x))));
+    }),
+    ...drawnAlike(FARM_ANIMALS, ({ type, x, y, groundOffset, wall, mirrored, scene }) => {
+      // Grazes where it was placed and watches a rider nearby. A sheep or a
+      // lamb, startled, trots off in world directions, whichever way it faced.
+      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
+      const flight = scene.flight;
+      const time = scene.time || 0;
+      const phase = farmPhase(x);
+      const at = flight ? sheepFlee(wall, flight.dir, flight.age) : null;
+      if (at?.hidden) return;
+      let groundAt = groundOffset;
+      if (at) {
+        if (mirrored) ctx.scale(-1, 1);
+        ctx.globalAlpha *= at.alpha;
+        const dx = snap(at.dx);
+        ctx.translate(dx, 0);
+        ctx.scale(at.dir, 1);
+        groundAt = (local) => corgiGround(wall, dx + local * at.dir);
+      }
+      if (at && at.pose !== "up") {
+        ctx.translate(0, snap(groundAt(0)));
+        drawSprite(posedSprite(type, at.pose));
+      } else {
+        const known = Number.isFinite(scene.riderX) && Number.isFinite(scene.riderY);
+        let pose = at || type === "lamb" ? "up" : farmPose(time, phase, isLevel(groundAt), known ? scene.riderX - x : null, known ? scene.riderY - y : null);
+        const lying = pose === "lie";
+        if ((type === "cow" || type === "cow-black") && tailSwings(time, phase)) pose += "-swing";
+        const sprite = posedSprite(type, pose);
+        if (lying) {
+          ctx.translate(0, snap(groundAt(0)));
+          drawSprite(sprite);
+        } else {
+          // Standing, each hoof is on the ground under it, but a skipping lamb's.
+          if (type === "lamb" && !at) ctx.translate(0, -lambSkip(time, phase));
+          const stance = farmStance(type, groundAt);
+          drawFarmLegs({ pixelRect }, type, groundAt, stance, true);
+          ctx.translate(0, stance);
+          drawSprite(sprite);
+          ctx.translate(0, -stance);
+          drawFarmLegs({ pixelRect }, type, groundAt, stance, false);
+        }
+      }
+    }),
+    lizard({ type, x, wall, mirrored, scene }) {
+      // Basks where it was placed; startled, it darts off in world directions.
+      const flight = scene.flight;
+      const at = flight
+        ? lizardFlee(wall, flight.dir, flight.age)
+        : { dx: 0, dir: mirrored ? -1 : 1, pose: lizardPose(scene.time || 0, lizardPhase(x)), alpha: 1, hidden: false };
+      if (at.hidden) return;
+      if (mirrored) ctx.scale(-1, 1);
+      ctx.globalAlpha *= at.alpha;
+      const dx = Math.round(at.dx / ART_PIXEL) * ART_PIXEL;
+      // It lies along the ground under it, its belly close to it.
+      const behind = corgiGround(wall, dx - 12);
+      const ahead = corgiGround(wall, dx + 12);
+      ctx.translate(dx, Math.round((behind + ahead) / 2 / ART_PIXEL) * ART_PIXEL);
+      ctx.rotate(Math.atan2(ahead - behind, 24));
+      ctx.scale(at.dir, 1);
+      drawSprite(posedSprite(type, at.pose));
+    },
+    ...drawnAlike([...BULRUSHES, "lyme-grass"], ({ type, x, y, groundOffset, mirrored, scene }) => {
+      // Bent by the wind and out of the rider's way, as grass is.
+      const side = mirrored ? -1 : 1;
+      const known = Number.isFinite(scene.riderX) && Number.isFinite(scene.riderY);
+      const phase = propNoise(x, 97);
+      const { wind, downwind } = propWind(scene, mirrored);
+      const leanAt = (local) => grassLean(
+        scene.time || 0, wind, downwind, phase, local,
+        known ? (scene.riderX - x) * side - local : null,
+        known ? scene.riderY - (y + groundOffset(local)) : null,
+      );
+      if (type === "lyme-grass") drawLymeGrass({ pixelRect }, x, groundOffset, leanAt);
+      else drawBulrushes({ pixelRect }, type, groundOffset, leanAt);
+    }),
+    "fishing-rod"({ type, x, y, groundOffset, wall, mirrored, scene }) {
+      // Each part stands on the ground under it, and the line falls from the
+      // tip of the rod to the water, where the float rides the ripples.
+      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
+      const time = scene.time || 0;
+      for (const { part, x: local } of FISHING_PARTS) {
+        ctx.save();
+        ctx.translate(0, snap(groundOffset(local)));
+        drawCanopy(part === "rod" ? type : `fishing-${part}`);
+        ctx.restore();
+      }
+      const level = wall?.surface ?? null;
+      const ripple = level === null || !scene.water ? 0 : scene.water.offset(x + (mirrored ? -ROD_FLOAT_X : ROD_FLOAT_X), y + level);
+      drawFishingLine({ pixelRect }, ROD_TIP.y + snap(groundOffset(22)), level === null ? null : level + ripple + floatDip(time, propNoise(x, 98)));
+    },
+    ...drawnAlike([...Object.keys(BATHING_HUTS), ...Object.keys(POTS), ...Object.keys(AGAVE_BOUNDS), "dead-tree", "prickly-pear"], ({ type, groundOffset }) => {
+      drawToGround(canopySprite(type), (local) => groundOffset(local) + ART_PIXEL);
+    }),
+    jars({ type, x, groundOffset }) {
+      drawToGround(canopySprite(type, jarsLayout(x)), (local) => groundOffset(local) + ART_PIXEL);
+    },
+    ...drawnAlike(Object.keys(PARASOLS), ({ type, x, groundOffset, scene }) => {
+      const { wind, downwind } = propWind(scene);
+      const frame = parasolFrame(scene.time || 0, wind, downwind, propNoise(x, 99));
+      const foot = Math.round(groundOffset(PARASOL_FOOT) / ART_PIXEL) * ART_PIXEL;
+      ctx.translate(0, foot);
+      drawCanopy(type, frame === null ? 0 : frame + 1);
+      ctx.translate(0, -foot);
+      drawTowel({ pixelRect }, groundOffset);
+    }),
+    flock({ groundOffset, scene }) {
+      // Sparrows peck about on the ground, each on the slope where it stands,
+      // and go up one by one, nearest the rider first, once startled.
+      const tools = { pixelRect };
+      for (let i = 0; i < FLOCK.length; i++) {
+        const bird = flockBird(i, scene.time || 0, scene.flight);
+        ctx.save();
+        if (bird.flying) {
+          ctx.translate(bird.x, bird.y);
+          ctx.scale(bird.face, 1);
+          drawBirdFlying(tools, bird.up);
+        } else {
+          ctx.translate(bird.x, Math.round(groundOffset(bird.x) / 2) * 2 - bird.hop);
+          ctx.scale(bird.face, 1);
+          drawBirdPerched(tools, bird.peck);
+        }
+        ctx.restore();
+      }
+    },
+    geese({ wall, scene }) {
+      // In flight the V is drawn from where its leader set off (see
+      // scenery.js); otherwise, as in the editor, it hangs over its anchor,
+      // flying left.
+      const flight = scene.flight;
+      const dir = flight ? flight.dir : -1;
+      const age = flight ? flight.age : 0;
+      const at = flight ? geeseFlight(age, dir) : { x: 0, y: 0 };
+      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
+      const from = flight?.from ?? { x: 0, y: wall?.centre ?? 0 };
+      ctx.translate(snap(from.x + at.x), snap(from.y + at.y));
+      // The leader last, in front of the rest.
+      const birds = geeseFormation(age, dir);
+      for (let i = birds.length - 1; i >= 0; i--) {
+        ctx.save();
+        ctx.translate(birds[i].x, birds[i].y);
+        ctx.scale(dir, 1);
+        drawGoose({ pixelRect }, birds[i].frame);
+        ctx.restore();
+      }
+    },
+    squirrel({ x, wall, mirrored, scene }) {
+      const tools = { pixelRect };
+      const flight = scene.flight;
+      if (flight) {
+        // Runs and climbs in world directions, whichever way it was facing.
+        if (mirrored) ctx.scale(-1, 1);
+        const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
+        const age = flight.age;
+        const dash = squirrelDash(wall, flight.dir, age);
+        if (dash.hidden) return;
+        const stretch = Math.floor(age * 12) % 2 === 0;
+        ctx.globalAlpha *= dash.alpha;
+        if (dash.climbing) {
+          // Gone from sight where the leaves start to cover the trunk.
+          ctx.beginPath();
+          ctx.rect(-SQUIRREL_RANGE - 40, snap(wall.tree.leaves), (SQUIRREL_RANGE + 40) * 2, 1000);
+          ctx.clip();
+          ctx.translate(snap(dash.dx) + dash.dir * 6, snap(dash.dy));
+          ctx.scale(dash.dir, 1);
+          ctx.rotate(-Math.PI / 2);
+        } else {
+          // A bounding run, a little hop each stride.
+          ctx.translate(snap(dash.dx), snap(dash.dy) - (stretch ? 2 : 0));
+          ctx.scale(dash.dir, 1);
+        }
+        drawSquirrelRunning(tools, stretch);
+      } else {
+        // Now and then it nibbles a nut.
+        const time = scene.time || 0;
+        drawSquirrelSitting(tools, time > 0 && (time + propNoise(x, 2) * 9) % 5 < 1.2);
+      }
+    },
+    ...drawnAlike(Object.keys(CHIMNEYS), ({ type, groundOffset }) => {
+      drawToGround(canopySprite(type), groundOffset);
+      drawChimneyLead({ pixelRect }, type, groundOffset);
+    }),
+    "roof-fan"({ type, x, scene }) {
+      drawCanopy(type, roofFanFrame(scene.time || 0, propWind(scene).wind, propNoise(x, 88)));
+    },
+    "air-conditioner"({ type, x, scene }) {
+      drawCanopy(type, airConditionerFrame(scene.time || 0, propNoise(x, 88)));
+    },
+    "cafe-table"({ type, x, scene }) {
+      const { wind, downwind } = propWind(scene);
+      const frame = parasolFrame(scene.time || 0, wind, downwind, propNoise(x, 88));
+      drawCanopy(type, frame === null ? 0 : frame + 1);
+    },
+    aerial({ type, groundOffset }) {
+      drawAerialFoot({ pixelRect }, groundOffset);
+      drawCanopy(type);
+    },
+    "traffic-light"({ type, x, groundOffset, scene }) {
+      drawTrafficFoot({ pixelRect }, groundOffset);
+      drawCanopy(type);
+      drawTrafficLamps({ pixelRect }, trafficLit(scene.time || 0, propNoise(x, 89)));
+    },
+    cat({ x, wall, mirrored, scene }) {
+      // Strolls about, and runs off once startled, in world directions,
+      // whichever way it was placed facing.
+      if (mirrored) ctx.scale(-1, 1);
+      const flight = scene.flight;
+      const at = flight
+        ? catFlee(wall, flight.from ?? 0, flight.dir, flight.age)
+        : { ...catIdle(scene.time || 0, catPhase(x), wall, mirrored ? -1 : 1), alpha: 1, hidden: false };
+      if (at.hidden) return;
+      ctx.globalAlpha *= at.alpha;
+      const dx = Math.round(at.dx / ART_PIXEL) * ART_PIXEL;
+      ctx.translate(dx, 0);
+      ctx.scale(at.dir, 1);
+      drawCat({ pixelRect }, at.pose, (lx) => corgiGround(wall, dx + lx * at.dir));
+    },
+    tumbleweed({ x, wall, mirrored, scene }) {
+      // Blown along downwind, turning the way it rolls.
+      const { wind, downwind } = propWind(scene, mirrored);
+      const roll = tumbleweedRoll(wall?.path, scene.time || 0, propNoise(x, 6), wind);
+      if (roll.alpha > 0) {
+        ctx.globalAlpha *= roll.alpha;
+        const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
+        ctx.translate(snap(roll.distance * downwind), snap(roll.dy - roll.lift) - TUMBLEWEED_RADIUS);
+        drawTumbleweed({ pixelPath, pixelRect }, roll.angle * downwind);
+      }
+    },
+    corgi({ x, wall, mirrored, scene }) {
+      // Coda trots about in world directions, whichever way he was placed
+      // facing; scenery.js steps his state (scene.corgi) each frame.
+      if (mirrored) ctx.scale(-1, 1);
+      const state = scene.corgi ?? corgiStart(mirrored ? -1 : 1);
+      const pose = corgiPose(state, wall, corgiPhase(x));
+      ctx.translate(pose.dx, 0);
+      ctx.scale(pose.dir, 1);
+      drawCorgi({ pixelRect }, pose, (lx) => corgiGround(wall, pose.dx + lx * pose.dir));
+    },
+    rabbit({ x, wall, mirrored, scene }) {
+      // Hops about, and bounds off once startled, in world directions,
+      // whichever way it was placed facing. On snow it is a white hare.
+      if (mirrored) ctx.scale(-1, 1);
+      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
+      const flight = scene.flight;
+      const hop = flight
+        ? rabbitFlee(wall, flight.from ?? 0, flight.dir, flight.age)
+        : { ...rabbitIdle(scene.time || 0, rabbitPhase(x), wall, mirrored ? -1 : 1), alpha: 1, hidden: false };
+      if (hop.hidden) return;
+      ctx.globalAlpha *= hop.alpha;
+      ctx.translate(snap(hop.dx), snap(hop.dy));
+      ctx.scale(hop.dir, 1);
+      drawRabbit({ pixelRect }, hop.pose, { snowy: wall?.material === "snow", basket: scene.easter });
+    },
+    ...drawnAlike(["deer", "goat"], ({ type, x, y, wall, mirrored, scene }) => {
+      // Stands where it was placed and looks at a rider nearby; startled, it
+      // bounds off in world directions, whichever way it was facing.
+      if (mirrored) ctx.scale(-1, 1);
+      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
+      const animal = HOOFED_PROPS[type];
+      const flight = scene.flight;
+      const facing = mirrored ? -1 : 1;
+      const known = Number.isFinite(scene.riderX) && Number.isFinite(scene.riderY);
+      const at = flight
+        ? animal.flee(wall, flight.dir, flight.age)
+        : {
+            dx: 0, dy: 0, dir: facing, alpha: 1, hidden: false,
+            pose: animal.pose(scene.time || 0, animal.phase(x), known ? (scene.riderX - x) * facing : null, known ? scene.riderY - y : null),
+          };
+      if (at.hidden) return;
+      ctx.globalAlpha *= at.alpha;
+      const sprite = posedSprite(type, at.pose);
+      ctx.translate(snap(at.dx), 0);
+      ctx.scale(at.dir, 1);
+      if (at.pose === "gather" || at.pose === "bound") {
+        ctx.translate(0, snap(at.dy));
+        drawSprite(sprite);
+      } else {
+        // Standing, each hoof is on the ground under it.
+        const groundAt = (lx) => corgiGround(wall, at.dx + lx * at.dir);
+        const stance = animal.stance(groundAt);
+        animal.legs({ pixelRect }, groundAt, stance, true);
+        ctx.translate(0, stance);
+        drawSprite(sprite);
+        ctx.translate(0, -stance);
+        animal.legs({ pixelRect }, groundAt, stance, false);
+      }
+    }),
+    ...drawnAlike(["snowdrift", "snowdrift-small"], ({ type, x, groundOffset, scene }) => {
+      // It lies the way the wind blows, with snow streaming off its crest.
+      const { wind, downwind } = propWind(scene);
+      ctx.scale(downwind, 1);
+      const along = (localX) => groundOffset(localX * downwind);
+      drawSnowdrift({ pixelRect }, type, along);
+      const crest = snowdriftCrest(type);
+      const top = Math.round(along(crest) / ART_PIXEL) * ART_PIXEL - SNOWDRIFTS[type].height;
+      for (const streak of spindrift(type, scene.time || 0, wind, propNoise(x, 74)))
+        pixelRect(Math.round(crest / ART_PIXEL) * ART_PIXEL + streak.x, top + streak.y, streak.length, 2, SNOW.light, 2);
+    }),
+    "bent-tree"({ type, groundOffset }) {
+      drawCanopy(type);
+      drawBentTreeFoot({ pixelRect }, groundOffset);
+    },
+    "piste-pole"({ groundOffset }) {
+      drawPistePole({ pixelRect }, groundOffset);
+    },
+    crab({ x, wall, scene }) {
+      // Scuttles about; startled, it digs in, unless a wheel bowls it over
+      // first (scene.flight.knocked), when it tumbles onto its back.
+      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
+      const flight = scene.flight;
+      const crab = flight
+        ? crabFlee(wall, flight.from ?? 0, flight.dir, flight.age, flight.knocked ?? null)
+        : { ...crabIdle(scene.time || 0, crabPhase(x), wall), sink: 0, angle: 0, digging: false, hidden: false };
+      if (crab.hidden) return;
+      ctx.translate(snap(crab.dx), snap(crab.dy));
+      if (crab.digging) drawCrabDig({ pixelRect }, scene.time || 0);
+      // It turns about its middle as it tumbles.
+      if (crab.angle) {
+        ctx.translate(0, -CRAB_HEIGHT / 2);
+        ctx.rotate(crab.angle);
+        ctx.translate(0, CRAB_HEIGHT / 2);
+      }
+      drawCrab({ pixelRect }, crab.pose, crabColors(x), crab.sink);
+    },
+    shells({ x, groundOffset }) {
+      drawShells({ pixelRect }, shellsLayout(x), groundOffset);
+    },
+    pail({ x }) {
+      drawPail({ pixelRect }, pailColors(x));
+    },
+    pennant({ x, groundOffset, mirrored, scene }) {
+      // Flies downwind, like the flagpole's flag.
+      const { wind, downwind } = propWind(scene, mirrored);
+      drawPennant({ pixelRect }, groundOffset, pennantCloth(x), scene.time || 0, wind, propNoise(x, 65), downwind);
+    },
+    "shell-decor"({ x }) {
+      drawShellDecor({ pixelRect }, decorLayout(x));
+    },
+    "beach-ball"({ scene }) {
+      // scenery.js rolls it about and render.js draws it where it is (scene.ball).
+      drawBeachBall({ pixelRect }, scene.ball?.turn ?? 0, scene.ball?.squash ?? 0);
+    },
+    bunting({ x, groundOffset, mirrored, scene }) {
+      // Each flag flutters in its own time and leans downwind.
+      const { wind, downwind } = propWind(scene, mirrored);
+      const phase = propNoise(x, 64);
+      drawBunting({ pixelRect, pixelPath }, groundOffset, (index) => buntingSwing(scene.time || 0, wind, downwind, phase, index));
+    },
+    "water-tower"({ type, groundOffset }) {
+      drawCanopy(type);
+      // Legs and ladder run down from the platform to the ground.
+      const top = TOWER_PLATFORM + 4;
+      for (const [lx, width, shaded] of TOWER_LEGS) {
+        if (shaded) {
+          rectDownTo(lx, top, width, width > 2 ? FARM_WOOD.base : FARM_WOOD.dark, 2, groundOffset);
+          rectDownTo(lx, top, 2, FARM_WOOD.dark, 2, groundOffset);
+        } else {
+          rectDownTo(lx, top, width, FARM_WOOD.light, 2, groundOffset);
+          rectDownTo(lx + width - 2, top, 2, FARM_WOOD.tip, 2, groundOffset);
+        }
+        if (width > 2) {
+          const foot = Math.round(groundOffset(lx + width / 2) / 2) * 2;
+          pixelRect(lx - 2, foot - 2, width + 4, 2, "#697872", 2);
+          pixelRect(lx + width, foot - 2, 2, 2, "#8b978c", 2);
+        }
+      }
+      const { left, right, top: ladderTop, step } = TOWER_LADDER;
+      rectDownTo(left, ladderTop, 2, FARM_WOOD.base, 2, groundOffset);
+      rectDownTo(right - 2, ladderTop, 2, FARM_WOOD.light, 2, groundOffset);
+      for (let ry = ladderTop + 4; ry < 0; ry += step)
+        rectAboveGround(left + 2, ry, right - left - 4, 2, FARM_WOOD.tip, 2, groundOffset);
+    },
+    windmill({ type, x, groundOffset, mirrored, scene }) {
+      drawCanopy(type);
+      // Feet on concrete footings that follow the ground.
+      for (const fx of WINDMILL_FEET) {
+        rectDownTo(fx, WINDMILL_BODY_BOTTOM, 2, STEEL.dark, 2, groundOffset);
+        rectDownTo(fx + 2, WINDMILL_BODY_BOTTOM, 2, STEEL.base, 2, groundOffset);
+        const foot = Math.round(groundOffset(fx + 2) / 2) * 2;
+        pixelRect(fx - 4, foot - 4, 12, 4, "#8b978c", 2);
+        pixelRect(fx - 4, foot - 4, 12, 2, "#aeb5a7", 2);
+        pixelRect(fx - 4, foot - 2, 2, 2, "#697872", 2);
+      }
+      // The rotor turns with the wind.
+      ctx.translate(ROTOR.x, ROTOR.y);
+      drawWindmillRotor(
+        { pixelRect, pixelPath },
+        windmillAngle(scene.time || 0, propWind(scene, mirrored).wind, propNoise(x, 3)),
+      );
+    },
+    "heat-haze"({ x, groundOffset, scene }) {
+      drawHeatHaze(x, scene, groundOffset);
+    },
+    cairn({ type, groundOffset }) {
+      drawCanopy(type);
+      drawCairnFoot({ pixelRect }, groundOffset);
+    },
+    "ski-lift"({ type, x, groundOffset, mirrored, scene }) {
+      drawCanopy(type);
+      // The tower number reads the right way round on a flipped pylon too.
+      ctx.save();
+      if (mirrored) ctx.scale(-1, 1);
+      drawPixelText(PYLON_NUMBER.text, mirrored ? -PYLON_NUMBER.x : PYLON_NUMBER.x, PYLON_NUMBER.y, PYLON_NUMBER.color);
+      ctx.restore();
+      drawPylonFooting({ pixelRect }, groundOffset);
+      drawCable({ pixelRect });
+      // One chair rides the rope, fading in and out where the rope does.
+      const { wind, downwind } = propWind(scene, mirrored);
+      const chair = liftChair(scene.time || 0, propNoise(x, 11), wind, downwind);
+      if (chair.alpha > 0) {
+        ctx.save();
+        ctx.globalAlpha *= chair.alpha;
+        ctx.translate(chair.x, chair.y);
+        drawChair({ pixelRect, pixelPath }, chair.swing);
+        ctx.restore();
+      }
+    },
+    "snow-pine"({ type, x, y, groundOffset, scene }) {
+      // A hard landing nearby (scene.landing) shakes the crown and knocks
+      // its snow down; the trunk stays put.
+      const shake = pineShake(scene.landing, x, y, scene.time || 0);
+      ctx.save();
+      if (shake) ctx.translate(pineSway(shake), 0);
+      drawSwayingCanopy(type, windSwayOf(scene, x));
+      ctx.restore();
+      const trunkTop = PINE_CANOPY_BOTTOM;
+      rectDownTo(-6, trunkTop, 8, "#66543f", 2, groundOffset);
+      rectDownTo(2, trunkTop, 2, "#856d4f", 2, groundOffset);
+      rectDownTo(4, trunkTop, 2, "#aa8a60", 2, groundOffset);
+      rectAboveGround(-4, -22, 2, 8, "#856d4f", 2, groundOffset);
+      drawPineDrift({ pixelRect }, groundOffset);
+      if (shake) drawPineSnowFall(shake, x, groundOffset);
+    },
+    hut({ type, x, groundOffset, mirrored, scene }) {
+      drawCanopy(type);
+      drawHutFoundation({ pixelRect }, groundOffset);
+      // Chimney smoke, blown downwind.
+      const { wind, downwind } = propWind(scene, mirrored);
+      drawSmokePuffs(chimneySmoke(scene.time || 0, propNoise(x, 10), wind, downwind));
+    },
+    snowman({ type, x, y, groundOffset, mirrored, scene }) {
+      drawCanopy(type);
+      drawSnowmanDrift({ pixelRect }, groundOffset);
+      // The eyes watch the rider go by, like the scarecrow, and glance up or
+      // down at them too; the carrot turns with them.
+      drawSnowmanFace({ pixelRect }, riderGaze(scene, x, y, mirrored, { x: 0, y: SNOWMAN_EYE_HEIGHT }));
+    },
+    "course-tape"({ x, groundOffset, mirrored, scene }) {
+      // The loose end blows downwind.
+      const { wind, downwind } = propWind(scene, mirrored);
+      drawCourseTape({ pixelRect }, groundOffset, scene.time || 0, wind, propNoise(x, 13), downwind);
+    },
+    banner({ x, groundOffset, text, mirrored, scene }) {
+      const style = bannerStyle(text, propNoise(x, 14));
+      drawBanner({ pixelRect }, style, groundOffset);
+      const layout = bannerLayout(style);
+      // The cloth ripples in the wind and its lettering with it: drawn once
+      // for each run of columns lifted the same, clipped to that run.
+      const { wind, downwind } = propWind(scene, mirrored);
+      const phase = propNoise(x, 60);
+      const runs = bannerRuns(layout.half, (cx) => bannerRipple(scene.time || 0, wind, downwind, phase, cx, layout.half));
+      for (const { from, to, lift } of runs) {
+        ctx.save();
+        if (runs.length > 1) {
+          ctx.beginPath();
+          ctx.rect(from, BANNER_TOP - 8, to - from, BANNER_BOTTOM - BANNER_TOP + 16);
+          ctx.clip();
+        }
+        ctx.translate(0, lift);
+        drawBannerCloth({ pixelRect, drawPixelDisc }, style);
+        drawPixelText(style.name, layout.text.x, layout.text.y, style.colors.text, { align: "left" });
+        if (Number.isInteger(style.umlaut)) {
+          const ux = layout.text.x + style.umlaut * 8;
+          pixelRect(ux, layout.text.y - 4, 2, 2, style.colors.text, 2);
+          pixelRect(ux + 4, layout.text.y - 4, 2, 2, style.colors.text, 2);
+        }
+        ctx.restore();
+      }
+    },
+    spectators({ x, y, groundOffset, mirrored, scene }) {
+      // They cheer as the rider goes by and duck from a crash nearby.
+      const mood = spectatorMood(scene, x, y);
+      const phase = propNoise(x, 15);
+      SPECTATORS.forEach(({ x: sx, look }, index) => {
+        const hop = mood === "cheer" ? spectatorHop(scene.time || 0, index, phase) : 0;
+        const ground = Math.round(groundOffset(sx) / 2) * 2;
+        // Each one turns their head to follow the rider from where they
+        // stand, so the heads turn one after another as the rider goes by.
+        const gaze = riderGaze(scene, x, y, mirrored, { x: sx, y: ground + PERSON_EYES });
+        ctx.save();
+        ctx.translate(sx, ground + hop);
+        drawPerson({ pixelRect }, look, mood, gaze);
+        ctx.restore();
+      });
+    },
+    "pit-board"({ type, x, groundOffset, text }) {
+      drawCanopy(type);
+      rectDownTo(-2, PIT_BOARD_BOTTOM + 4, 2, STEEL.dark, 2, groundOffset);
+      rectDownTo(0, PIT_BOARD_BOTTOM + 4, 2, STEEL.light, 2, groundOffset);
+      const label = pitBoardText(text, propNoise(x, 16));
+      const big = label.length <= 2;
+      drawPixelText(label, 0, PIT_BOARD.top + (big ? 4 : 10), "#fffdf4", { pixel: big ? 4 : 2 });
+    },
+    ...drawnAlike(["marshal-start", "marshal-finish"], ({ type, x, y, groundOffset, mirrored, scene }) => {
+      const ground = Math.round(groundOffset(0) / 2) * 2;
+      ctx.translate(0, ground);
+      const gaze = riderGaze(scene, x, y, mirrored, { x: 0, y: ground + PERSON_EYES });
+      // They wave the rider on, and drop the flag to duck from a crash.
+      const wave = marshalFlag(scene, x, y, propNoise(x, 17));
+      drawMarshal({ pixelRect, pixelPath }, type, wave, scene.time || 0, gaze, crashMood(scene, x, y));
+    }),
+    "camera-tower"({ type, x, y, groundOffset, mirrored, scene }) {
+      drawCanopy(type);
+      for (const [index, lx] of CAMERA_TOWER_LEGS.entries()) {
+        rectDownTo(lx, CAMERA_TOWER_BODY_BOTTOM, 2, index ? STEEL.mid : STEEL.dark, 2, groundOffset);
+        rectDownTo(lx + 2, CAMERA_TOWER_BODY_BOTTOM, 2, index ? STEEL.light : STEEL.base, 2, groundOffset);
+        const foot = Math.round(groundOffset(lx + 2) / 2) * 2;
+        pixelRect(lx - 2, foot - 2, 8, 2, STEEL.dark, 2);
+      }
+      // The camera and its operator follow the rider, the tally light
+      // blinking while it rolls. The operator ducks from a crash below, and
+      // the camera keeps rolling.
+      const gaze = riderGaze(scene, x, y, mirrored, CAMERA_EYE);
+      const pose = crashMood(scene, x, y) ?? "idle";
+      drawCameraCrew({ pixelRect, pixelPath, drawPixelDisc }, gaze, cameraTallyOn(scene.time || 0), pose);
+      drawCameraRail({ pixelRect });
+    },
+    ...drawnAlike(["warning-triangle", "warning-bang", "warning-skull", "arrow-sign"], ({ type, groundOffset }) => {
+      drawSignPost({ pixelRect }, type === "warning-skull" || type === "arrow-sign", groundOffset);
+      drawCanopy(type);
+    }),
+    "halfway-flag"({ x, groundOffset, mirrored, scene }) {
+      // Pale until the rider passes (scene.passed), then lit, with the split
+      // on its timing board.
+      const passed = scene.passed;
+      const { wind, downwind } = propWind(scene, mirrored);
+      drawHalfwayFlag({ pixelRect }, Boolean(passed), groundOffset, scene.time || 0, wind, propNoise(x, 18), downwind);
+      const { left, top, width } = HALFWAY_BOARD;
+      drawPixelText(splitText(passed?.split), left + width / 2, top + 3, halfwayTextColor(Boolean(passed)));
+      const flash = passed && scene.time ? halfwayFlash(passed.age) : null;
+      if (flash) {
+        const base = ctx.globalAlpha;
+        ctx.globalAlpha = base * flash.alpha * 0.6;
+        for (let i = 0; i < 16; i++) {
+          const angle = (i / 16) * Math.PI * 2;
+          pixelRect(
+            Math.round((HALFWAY_BEACON.x + Math.cos(angle) * flash.radius) / 2) * 2 - 1,
+            Math.round((HALFWAY_BEACON.y + Math.sin(angle) * flash.radius) / 2) * 2 - 1,
+            2,
+            2,
+            HALFWAY_LIGHT.glow,
+            2,
+          );
+        }
+        ctx.globalAlpha = base;
+      }
+    },
+    watchtower({ type, x, y, groundOffset, mirrored, scene }) {
+      drawCanopy(type);
+      for (const [index, lx] of WATCHTOWER_LEGS.entries()) {
+        rectDownTo(lx, WATCHTOWER_BODY_BOTTOM, 2, index ? FARM_WOOD.light : FARM_WOOD.dark, 2, groundOffset);
+        rectDownTo(lx + 2, WATCHTOWER_BODY_BOTTOM, 2, index ? FARM_WOOD.tip : FARM_WOOD.base, 2, groundOffset);
+        const foot = Math.round(groundOffset(lx + 2) / 2) * 2;
+        pixelRect(lx - 2, foot - 4, 8, 4, "#8b978c", 2);
+        pixelRect(lx - 2, foot - 4, 8, 2, "#aeb5a7", 2);
+      }
+      // The guard at the window leans to watch the rider. The searchlight
+      // sweeps, and swings round to the rider once close.
+      drawWatchtowerGuard({ pixelRect }, riderGaze(scene, x, y, mirrored, WATCHTOWER_EYES));
+      const angle = searchlightAimAt(scene.time || 0, x, y, scene.riderX, scene.riderY);
+      drawSearchlight({ pixelRect, pixelPath, drawPixelDisc }, angle, false);
+    },
+    "jail-cell"({ type, x, y, mirrored, scene }) {
+      // The prisoner lounges on the bunk, and comes to rattle the bars when
+      // the rider rides by, watching them go.
+      drawCanopy(type);
+      const tools = { pixelRect };
+      const skin = PRISONER_SKINS[Math.floor(propNoise(x, 21) * PRISONER_SKINS.length)];
+      const { pose, rattle } = cellPrisoner(scene, x, y);
+      const look = riderGaze(scene, x, y, mirrored, CELL_EYES[pose]);
+      ctx.save();
+      if (pose === "sit") ctx.translate(CELL_BUNK.x, CELL_BUNK.y);
+      else ctx.translate(rattle, -4);
+      drawPrisoner(tools, skin, pose, look);
+      ctx.restore();
+      drawCellBars(tools);
+      if (pose === "stand") {
+        ctx.save();
+        ctx.translate(rattle, -4);
+        drawPrisonerHands(tools, skin);
+        ctx.restore();
+      }
+    },
+    "escape-tunnel"({ type, x, y, mirrored, scene }) {
+      // A prisoner peeks out of the tunnel, and sinks back out of sight as
+      // the rider comes close.
+      drawCanopy(type);
+      const peek = tunnelPeek(scene, x, y, propNoise(x, 20));
+      if (peek.rise > 0) {
+        const skin = PRISONER_SKINS[Math.floor(propNoise(x, 21) * PRISONER_SKINS.length)];
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(-40, -80, 80, 76);
+        ctx.clip();
+        ctx.translate(0, -2 + Math.round(((1 - peek.rise) * TUNNEL_DEPTH) / 2) * 2);
+        // Once wary, they eye the rider up or down too.
+        const wary = peek.rise < 1 && Number.isFinite(scene.riderX);
+        const up = wary ? riderGaze(scene, x, y, mirrored, TUNNEL_EYES).y : 0;
+        drawPrisonerBust({ pixelRect }, skin, { x: peek.look, y: up });
+        ctx.restore();
+      }
+      drawTunnelLip({ pixelRect });
+    },
+    "wanted-poster"({ type, groundOffset }) {
+      rectDownTo(-2, WANTED_POST_TOP, 2, FARM_WOOD.base, 2, groundOffset);
+      rectDownTo(0, WANTED_POST_TOP, 2, FARM_WOOD.tip, 2, groundOffset);
+      drawCanopy(type);
+      drawPixelText(WANTED.title.text, 0, WANTED.title.y, "#182321");
+      drawPixelText(WANTED.reward.text, 0, WANTED.reward.y, "#a8322a");
+    },
+    vulture({ x, wall, scene }) {
+      if (scene.swoop) {
+        // Swooping down to a crashed rider: drawn at its body, which x and y
+        // already are (see vultureSwoop).
+        const { pose, dir, flap, dip } = scene.swoop;
+        ctx.scale(dir, 1);
+        if (pose === "standing") drawVultureStanding({ pixelRect }, dip);
+        else if (pose === "landing") drawVultureLanding({ pixelRect }, flap);
+        else drawVultureSoaring({ pixelRect }, flap);
+        return;
+      }
+      const orbit = vultureOrbit(scene.time || 0, propNoise(x, 7));
+      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
+      ctx.translate(snap(orbit.dx), snap((wall?.centre ?? 0) + orbit.dy));
+      if (orbit.banking) drawVultureBanking({ pixelRect });
+      else {
+        ctx.scale(orbit.dir, 1);
+        drawVultureSoaring({ pixelRect }, orbit.flap);
+      }
+    },
+    // Hanging from the roof above it: see hanging().
+    "hanging-roots": hanging(({ room, noise }) => drawHangingRoots({ pixelRect }, Math.min(64, room - 14), noise)),
+    stalactites: hanging(({ fit, room, noise }) => drawStalactites({ pixelRect }, fit.colors, Math.min(32, room - 24), noise)),
+    "long-stalactites": hanging(({ type, x, wall, fit, room }) => {
+      const kind = dripstoneKind(x);
+      longStalactiteXs(kind).forEach((local, index) => {
+        const above = wall ? wall.roofs[index] : 0;
+        if (above === null) return;
+        const hang = Math.round(above / ART_PIXEL) * ART_PIXEL;
+        const length = longStalactiteLength(index, kind, room - 24 - hang);
+        ctx.translate(local, hang);
+        drawSprite(rockSprite(`${type}:${kind}:${index}:${length}`, fit.colors, LONG_STALACTITE_BOUNDS, (tools, colors) => drawLongStalactite(tools, index, kind, length, colors)));
+        ctx.translate(-local, -hang);
+      });
+    }),
+    "glow-worms": hanging(({ wall, room, noise }) => drawGlowWormSilk({ pixelRect }, wall?.roofs ?? GLOW_WORM_XS.map(() => 0), room - 24, noise)),
+    drip: hanging(({ fit, scene, noise }) => drawDrip({ pixelRect }, fit.colors, fit.drop, scene.time || 0, noise(4))),
+    icicles: hanging(({ fit, scene, room, noise }) => {
+      // Meltwater drips off the longest icicle, just like a cave drip.
+      const tools = { pixelRect };
+      const tip = drawIcicles(tools, room - 24, noise, scene.time || 0);
+      ctx.translate(tip.x, tip.y - 2);
+      const drop = Number.isFinite(fit.drop) ? fit.drop - tip.y + 2 : null;
+      drawDrip(tools, { base: ICE.light, dark: ICE.base }, drop, scene.time || 0, noise(4));
+    }),
+    spiderweb: hanging(({ x, y, mirrored, scene, roof, room, noise }) => {
+      // The web trembles as the rider passes, and its spider scurries up
+      // out of the way.
+      const { hub } = webSize(room);
+      const state = webState(scene, x, y + roof + hub);
+      const sway = scene.time ? Math.sin(scene.time * 0.9 + noise(5) * 6) * propWind(scene, mirrored).wind : 0;
+      const { spider } = drawSpiderweb({ pixelRect, pixelPath }, room, noise, state, sway);
+      ctx.translate(spider[0], spider[1]);
+      drawSpider({ pixelRect, drawPixelDisc }, state.dare < 1 && scene.time ? Math.floor(scene.time * 12) % 2 : 0);
+    }),
+    cobweb: hanging(({ mirrored, scene, room, noise }) => {
+      const { wind, downwind } = propWind(scene, mirrored);
+      drawCobweb({ pixelRect, pixelPath }, room, noise, scene.time || 0, wind, downwind);
+    }),
+    spider: hanging(({ x, y, scene, roof, room, noise }) => {
+      // Lets itself down on its thread, and climbs back up when the rider comes.
+      const hang = danglingSpider(scene, x, y + roof, room, noise(6));
+      const { spider } = drawDanglingSpider({ pixelPath }, hang);
+      ctx.translate(spider[0], spider[1]);
+      drawSpider({ pixelRect, drawPixelDisc }, hang.step);
+    }),
+    cocoon: hanging(({ mirrored, scene, room, noise }) =>
+      drawCocoon({ pixelRect, pixelPath }, room, cocoonMotion(scene.time || 0, propWind(scene, mirrored).wind, noise(7)))),
+    // Grinds up into the roof as the rider comes, and down behind them.
+    portcullis: hanging(({ x, y, scene, roof, room }) =>
+      drawPortcullis({ pixelRect }, portcullisDrop(scene, x, y + roof + Math.min(room, PORTCULLIS.height), room))),
+    // Swaying in the draught, and swinging after a hard landing nearby, as the
+    // gibbet and the lantern do too.
+    "hanging-chains": hanging(({ x, y, mirrored, scene, roof, room, noise }) =>
+      drawHangingChains({ pixelRect }, room, hangingSwing(scene.time || 0, propWind(scene, mirrored).wind, scene.landing, x, y + roof, noise(8), 1))),
+    gibbet: hanging(({ x, y, mirrored, scene, roof, room, noise }) => {
+      const tools = { pixelRect };
+      const [cx, cy] = drawGibbetChain(tools, room, hangingSwing(scene.time || 0, propWind(scene, mirrored).wind, scene.landing, x, y + roof, noise(8), 0.7));
+      ctx.translate(cx, cy);
+      drawGibbetCage(tools);
+    }),
+    bats: hanging(({ x, scene }) => drawBats(x, scene)),
+    lantern({ x, y, wall, scene }) {
+      const fit = wall ?? NO_ROOF;
+      const { chain, swing } = lanternHang(fit, scene, x, y);
+      ctx.translate(0, Math.round((fit.body || 0) / 2) * 2);
+      drawLantern({ pixelRect }, chain, swing);
+    },
+    ...drawnAlike(WATER_PROPS, ({ type, x, y, groundOffset, wall, mirrored, scene }) => {
+      drawWaterProp(type, x, y, wall, mirrored, groundOffset, scene);
+    }),
+    mushrooms({ groundOffset }) {
+      drawMushrooms({ pixelRect }, groundOffset);
+    },
+    minecart({ type, groundOffset, wall, mirrored }) {
+      const fit = wall || { left: 40, right: 40, leftWall: false, rightWall: false };
+      // Rails run in world space, so a mirrored cart's track is mirrored back.
+      const [left, right, openLeft, openRight] = mirrored
+        ? [-fit.right, fit.left, !fit.rightWall, !fit.leftWall]
+        : [-fit.left, fit.right, !fit.leftWall, !fit.rightWall];
+      const snapTo = (value) => Math.round(value / 2) * 2;
+      drawRails({ pixelRect }, snapTo(left), snapTo(right), groundOffset, openLeft, openRight);
+      // The cart tilts to sit both wheels on the rails.
+      const [rear, front] = CART_WHEELS.map((wx) => snapTo(groundOffset(wx)));
+      ctx.translate(0, snapTo((rear + front) / 2) + RAIL_TOP);
+      ctx.rotate(Math.atan2(front - rear, CART_WHEELS[1] - CART_WHEELS[0]));
+      drawCanopy(type);
+    },
+    stalagmites({ x, groundOffset, wall }) {
+      // Each stands on the ground under it.
+      const kind = dripstoneKind(x);
+      STALAGMITE_XS.forEach((local, index) => {
+        const ground = Math.round(groundOffset(local) / ART_PIXEL) * ART_PIXEL;
+        ctx.translate(local, ground);
+        drawSprite(rockSprite(`stalagmite:${kind}:${index}`, wall?.colors ?? rockColors(), STALAGMITE_BOUNDS, (tools, colors) => drawStalagmite(tools, index, kind, colors)));
+        ctx.translate(-local, -ground);
+      });
+    },
+    "rock-column"({ x, groundOffset, wall }) {
+      if (wall) drawSprite(columnSprite(wall, groundOffset, propNoise(x, 84)));
+    },
+    column({ x, groundOffset, wall }) {
+      if (wall) drawSprite(pillarSprite(wall, groundOffset, x));
+    },
+    rubble({ type, wall }) {
+      drawSprite(rockSprite(type, wall?.colors ?? rockColors(), RUBBLE_BOUNDS, drawRubble));
+    },
+    ...drawnAlike(["gold-vein", "rosette"], ({ x, y, wall, scene, rotation }) => {
+      // What shows on a back wall; the rest is painted on the rock (see
+      // drawWallPaint). Its sprite is already turned, and placed in the world.
+      if (wall?.paint) {
+        ctx.rotate(-rotation);
+        ctx.translate(-Math.round(x / ART_PIXEL) * ART_PIXEL, -Math.round(y / ART_PIXEL) * ART_PIXEL);
+        drawPaint(wall.paint, scene.time || 0, x);
+      }
+    }),
+    "mine-lamp"({ wall }) {
+      ctx.translate(0, wall?.body ?? 0);
+      drawMineLamp({ pixelRect });
+    },
+    winch({ type, x, y, mirrored, scene }) {
+      // The bucket sways in the draught, and swings after a hard landing nearby.
+      const dir = mirrored ? -1 : 1;
+      const swing = hangingSwing(scene.time || 0, propWind(scene).wind, scene.landing, x + WINCH_ROPE.x * dir, y + WINCH_ROPE.y, propNoise(x, 85), 0.8);
+      const [endX, endY] = drawWinchRope({ pixelRect }, swing * dir);
+      drawCanopy(type);
+      ctx.translate(endX, endY);
+      drawCanopy("kibble");
+    },
+    beams({ groundOffset, wall }) {
+      const roofs = wall?.roofs || [];
+      const roofAt = (local) => roofs[(local + BEAM_HALF) / 2] ?? null;
+      const found = roofs.filter((roof) => roof !== null);
+      // The cap beam sits under the lowest point of the roof above it.
+      let headerTop = found.length ? Math.max(...found) : -BEAM_HEIGHT;
+      headerTop = Math.min(-32, Math.round(headerTop / 2) * 2);
+      drawBeams({ pixelRect }, groundOffset, headerTop, roofAt, BEAM_PACKING);
+    },
+    tent({ type, x, groundOffset, scene }) {
+      drawCanopy(type);
+      drawTentRopes({ pixelRect, pixelPath }, groundOffset);
+      drawTentFlaps({ pixelRect }, tentFlaps(scene, x));
+    },
+    fireplace({ type, x, mirrored, scene }) {
+      // The stones and logs; the flames are drawn with the glowing parts.
+      // Smoke rises off the fire and blows downwind, like the hut's.
+      drawCanopy(type);
+      const { wind, downwind } = propWind(scene, mirrored);
+      ctx.translate(-HUT_CHIMNEY.x, FIRE.smoke - HUT_CHIMNEY.y);
+      drawSmokePuffs(chimneySmoke(scene.time || 0, propNoise(x, 35), wind, downwind), 0.8);
+    },
+    mill({ type, x, groundOffset, mirrored, scene }) {
+      // A Danish windmill: the tower, its base down to the ground, and the
+      // sails turning slowly with the wind.
+      drawCanopy(type);
+      drawMillBase({ pixelRect }, groundOffset);
+      const { wind } = propWind(scene, mirrored);
+      drawMillSails({ pixelPath, drawPixelDisc }, millAngle(scene.time || 0, wind, propNoise(x, 52)));
+    },
+    farmhouse({ type, x, groundOffset, mirrored, scene }) {
+      // A half-timbered farmhouse, white or ochre by its place in the trail:
+      // the house, its plinth down to the ground, and chimney smoke blown
+      // downwind like the hut's.
+      drawCanopy(type, propNoise(x, 53) < 0.5 ? 1 : 0);
+      drawFarmhouseBase({ pixelRect }, groundOffset);
+      const { wind, downwind } = propWind(scene, mirrored);
+      ctx.translate(FARMHOUSE.chimney.x - HUT_CHIMNEY.x, FARMHOUSE.chimney.y - HUT_CHIMNEY.y);
+      drawSmokePuffs(chimneySmoke(scene.time || 0, propNoise(x, 54), wind, downwind));
+    },
+    mailbox({ groundOffset, scene }) {
+      // The flag flips up as the rider passes (scene.passed), the way the
+      // halfway flag lights up.
+      drawMailbox({ pixelRect, pixelPath }, groundOffset, mailboxFlagLift(scene.passed?.age ?? null, scene.time || 0));
+    },
+    stall({ type, groundOffset, text, scene }) {
+      drawCanopy(type);
+      drawStallLegs({ pixelRect }, groundOffset);
+      const lines = stallSignLines(text);
+      const { top, height } = STALL.sign;
+      lines.forEach((line, index) => drawPixelText(line, 0, top + (height - lines.length * 12 + 2) / 2 + index * 12, "#a8322a"));
+      // A coin dropping into the honesty box after the rider pays.
+      const coin = scene.paid && scene.time ? stallCoin(scene.time - scene.paid.time) : null;
+      if (coin) drawStallCoin({ pixelRect }, coin);
+    },
+    "wind-turbine"({ type, x, groundOffset, mirrored, scene }) {
+      // Far off on the horizon, its blades turning slowly clockwise.
+      drawCanopy(type);
+      drawTurbineFoot({ pixelRect }, groundOffset);
+      const { wind } = propWind(scene, mirrored);
+      const angle = turbineAngle(scene.time || 0, wind, propNoise(x, 55));
+      drawTurbineBlades({ pixelPath, drawPixelDisc }, mirrored ? Math.PI - angle : angle);
+    },
+    "water-wheel"({ type, x, wall, scene }) {
+      // Turned by the stream under it, water running off its paddles as they
+      // rise; flipped, it turns the other way.
+      ctx.translate(0, wall?.hub ?? 0);
+      drawCanopy(type, waterWheelFrame(scene.time || 0, propNoise(x, 90)));
+      drawWaterWheelSpray({ pixelRect }, scene.time || 0, wall?.surface ?? null);
+    },
+    "lookout-tower"({ type, groundOffset }) {
+      drawCanopy(type);
+      drawLookoutFoot({ pixelRect }, groundOffset);
+    },
+    smoke({ x, mirrored, scene }) {
+      // A plume rising from its anchor, on top of a chimney built from terrain
+      // say, blown downwind like the hut's.
+      const { wind, downwind } = propWind(scene, mirrored);
+      ctx.translate(-HUT_CHIMNEY.x, -HUT_CHIMNEY.y);
+      drawSmokePuffs(chimneySmoke(scene.time || 0, propNoise(x, 38), wind, downwind));
+    },
+    grass({ x, y, groundOffset, mirrored, scene }) {
+      // Swaying downwind, and pushed flat as the rider brushes through. The
+      // rider's offset is taken in the tuft's own frame.
+      const side = mirrored ? -1 : 1;
+      const known = Number.isFinite(scene.riderX) && Number.isFinite(scene.riderY);
+      const phase = propNoise(x, 33);
+      const { wind, downwind } = propWind(scene, mirrored);
+      drawGrass({ pixelRect }, groundOffset, (blade) => {
+        const ground = groundOffset(blade.x + 1);
+        return grassLean(
+          scene.time || 0, wind, downwind, phase, blade.x,
+          known ? (scene.riderX - x) * side - blade.x : null,
+          known ? scene.riderY - (y + ground) : null,
+        );
+      });
+    },
+    flagpole({ x, groundOffset, mirrored, scene }) {
+      // Dannebrog flies downwind.
+      const { wind, downwind } = propWind(scene, mirrored);
+      drawFlagpole({ pixelRect }, groundOffset, scene.time || 0, wind, propNoise(x, 34), downwind);
+    },
+    "dungeon-bars"({ x, groundOffset, wall }) {
+      const bars = barLayout(wall?.roofs ?? BAR_XS.map(() => null), groundOffset, propNoise(x, 30) < 0.3);
+      drawDungeonBars({ pixelRect }, bars, (n) => propNoise(x, 31 + n));
+    },
+    ...drawnAlike(Object.keys(NEON_SIGNS), ({ type, wall }) => {
+      // The sign, switched off; its lit tubes are drawn with the glowing parts.
+      ctx.translate(0, wall?.body ?? 0);
+      drawCanopy(type);
+    }),
+    ...drawnAlike(["clothesline", "clothesline-wall"], ({ type, x, wall, scene }) => {
+      if (wall) {
+        const { wind, downwind } = propWind(scene);
+        ctx.translate(0, wall.body ?? 0);
+        drawSprite(washingSprite(type, wall, x, washingFrame(scene.time || 0, wind, propNoise(x, 101)), wind, downwind));
+      }
+    }),
+    ...drawnAlike(MEADOW_PLANTS, ({ type, x, wall }) => {
+      if (wall) drawSprite(meadowSprite(type, wall, x));
+    }),
+    butterflies({ x, groundOffset, scene }) {
+      if (insectsOut(scene.weather))
+        for (let index = 0; index < BUTTERFLIES; index++) {
+          const at = butterflyAt(scene.time || 0, propNoise(x, 102), index);
+          drawButterfly({ pixelRect }, index, { ...at, y: at.y + groundRise(groundOffset, at.x) });
+        }
+    },
+    // Only their light shows; it is drawn with the glowing parts.
+    ...drawnAlike(["fireflies", "light-shaft"], () => {}),
+    "wall-torch"({ type, wall }) {
+      // The bracket; its flame is drawn with the glowing parts.
+      ctx.translate(0, wall?.body ?? 0);
+      drawCanopy(type);
+    },
+    torch({ type, groundOffset }) {
+      // The stand; its flame is drawn with the glowing parts.
+      drawCanopy(type);
+      drawTorchFeet({ pixelRect }, groundOffset);
+    },
+    skeleton({ type, x, y, mirrored, scene }) {
+      // The skull turns to watch the rider, and its jaw chatters after a
+      // hard landing nearby.
+      drawCanopy(type);
+      drawSkeletonSkull({ pixelRect }, riderGaze(scene, x, y, mirrored, SKELETON_EYES), skeletonJaw(scene.time || 0, scene.landing, x, y));
+    },
+    start({ groundOffset, mirrored, scene }) {
+      // Same pennant as the start line, drawn by the shared function, flying
+      // downwind.
+      const { wind, downwind } = propWind(scene, mirrored);
+      drawStartPennant(ctx, 0, 0, groundOffset, scene.time || 0, wind, downwind);
+    },
+    "goblins-gold"({ x, wall }) {
+      if (wall) drawSprite(goldSprite(wall, x));
+    },
+    vines({ x, y, wall, mirrored, scene }) {
+      // Swaying in the wind, leaning downwind in a strong one, and
+      // swinging after a hard landing nearby.
+      const { wind, downwind } = propWind(scene, mirrored);
+      drawVines(x, wall, downwind * wind * 0.12 + hangingSwing(scene.time || 0, wind, scene.landing, x, y, propNoise(x, 59)));
+    },
+    moss({ x, wall }) {
+      // Cushions of moss along the surface, whichever way it faces.
+      ctx.translate(Math.round((wall?.at?.[0] ?? 0) / 2) * 2, Math.round((wall?.at?.[1] ?? 0) / 2) * 2);
+      drawMoss({ pixelRect }, mossCushions((n) => propNoise(x, 40 + n)), wall?.normal ?? [0, -1]);
+    },
+    ivy({ x, wall, mirrored, scene }) {
+      // Climbs the face, its leaves out in the air and stirring in the wind.
+      growFromFace(wall);
+      const phase = propNoise(x, 36);
+      const layout = ivyLayout(wall?.rise || IVY.alone, (n) => propNoise(x, 37 + n));
+      const { wind } = propWind(scene, mirrored);
+      drawIvy({ pixelRect }, layout, (index) => ivyRustle(scene.time || 0, wind, phase, index));
+    },
+    roots({ x, wall }) {
+      growFromFace(wall);
+      drawRoots(x);
+    },
+    sign({ groundOffset, text }) {
+      // Post from -2 to +4: shaded left, lit right, following the slope.
+      rectDownTo(-2, -22, 6, "#856d4f", 2, groundOffset);
+      rectDownTo(-2, -22, 2, "#66543f", 2, groundOffset);
+      rectDownTo(2, -22, 2, "#aa8a60", 2, groundOffset);
+      drawBoard(0, -22, text);
+    },
+  };
+
   function drawProp(
     type,
     x,
@@ -2346,1375 +3808,8 @@ export function createGameArt(ctx) {
       groundOffset = (localX) => worldGround(-localX);
     }
     ctx.globalAlpha = alpha;
-    if (type === "tree") {
-      // Mature deciduous tree: approximately 124 units wide
-      // and 180 units tall, centered over the ground anchor.
-      // The trunk stays upright; its base follows the terrain. The crown
-      // bends in the wind over it.
-      drawSwayingCanopy(type, windSwayOf(scene, x));
-
-      // Main trunk with a shaded side and a narrow sunlit edge.
-      const trunkTop = TREE_CANOPY_BOTTOM;
-      rectDownTo(-8, trunkTop, 10, "#66543f", 2, groundOffset);
-      rectDownTo(2, trunkTop, 4, "#856d4f", 2, groundOffset);
-      rectDownTo(6, trunkTop, 2, "#aa8a60", 2, groundOffset);
-
-      // Exposed bark details below the crown.
-      rectAboveGround(
-        -4,
-        trunkTop,
-        2,
-        -54 - trunkTop,
-        "#856d4f",
-        2,
-        groundOffset,
-      );
-      rectAboveGround(2, -44, 2, 10, "#66543f", 2, groundOffset);
-      rectAboveGround(-4, -26, 2, 8, "#856d4f", 2, groundOffset);
-
-      // Leaves let go as gusts pass and flutter down to the ground, where
-      // they rest a moment before fading. None in snow.
-      if (!(scene.weather?.snow > 0.2)) {
-        const { wind, downwind } = propWind(scene);
-        const base = ctx.globalAlpha;
-        for (const leaf of fallingLeaves(scene.time || 0, wind, downwind, x, TREE_LEAF_CROWN, groundOffset)) {
-          ctx.globalAlpha = base * leaf.alpha;
-          // Drawn a little larger than life, so it reads as a leaf: flat, a
-          // small lens with a bump; edge on, a short upright sliver.
-          if (leaf.flat) {
-            pixelRect(leaf.x - 2, leaf.y, 6, 2, leaf.color, 2);
-            pixelRect(leaf.x, leaf.y - 2, 2, 2, leaf.color, 2);
-          } else pixelRect(leaf.x, leaf.y - 2, 2, 4, leaf.color, 2);
-        }
-        ctx.globalAlpha = base;
-      }
-    } else if (type === "pine") {
-      // Local x = 0 is the shared trunk / canopy center.
-      // Overall size: 92 units wide, 182 units tall.
-      // Keep the tree upright; only its base follows the terrain. Its boughs
-      // bend in the wind, tier by tier.
-      drawSwayingCanopy(type, windSwayOf(scene, x));
-
-      // Trunk: centered, with shaded bark and a narrow lit edge.
-      const trunkTop = PINE_CANOPY_BOTTOM;
-      rectDownTo(-6, trunkTop, 8, "#66543f", 2, groundOffset);
-      rectDownTo(2, trunkTop, 2, "#856d4f", 2, groundOffset);
-      rectDownTo(4, trunkTop, 2, "#aa8a60", 2, groundOffset);
-
-      // Subtle bark marks on the exposed lower trunk.
-      rectAboveGround(-4, -22, 2, 8, "#856d4f", 2, groundOffset);
-      rectAboveGround(0, -12, 2, 6, "#856d4f", 2, groundOffset);
-    } else if (type === "birch") {
-      drawSwayingCanopy(type, windSwayOf(scene, x));
-      drawBirchFoot({ pixelRect }, groundOffset);
-    } else if (CYPRESSES[type]) {
-      // Stiffer than a broad crown: it bends half as far.
-      drawCypressFoot({ pixelRect }, groundOffset);
-      drawSwayingCanopy(type, windSwayOf(scene, x, 0.5));
-    } else if (OVERHANGING_PROPS.has(type)) {
-      // Swaying in the wind and swinging after a hard landing nearby, like vines.
-      if (wall) {
-        const { wind, downwind } = propWind(scene);
-        const swing = downwind * wind * 0.12 + hangingSwing(scene.time || 0, wind, scene.landing, x, y, propNoise(x, 59));
-        const sway = Math.round((Math.sin(swing) * FLOWERS_HANG) / ART_PIXEL);
-        drawSprite(flowersSprite(type, wall, x, Math.max(-FLOWERS_SWAY_MAX, Math.min(FLOWERS_SWAY_MAX, sway))));
-      }
-    } else if (type === "fern") {
-      // Its fronds sway like the grass, if stiffer, and part as the rider
-      // brushes through.
-      const known = Number.isFinite(scene.riderX) && Number.isFinite(scene.riderY);
-      const phase = propNoise(x, 70);
-      const size = fernSize(x);
-      const ground = Math.round(groundOffset(0) / ART_PIXEL) * ART_PIXEL;
-      const { wind, downwind } = propWind(scene);
-      ctx.translate(0, ground);
-      FERN_FRONDS.forEach((middle, index) => {
-        const lean = grassLean(
-          scene.time || 0, wind, downwind, phase, middle * size,
-          known ? scene.riderX - x - middle * size : null,
-          known ? scene.riderY - (y + ground) : null,
-        );
-        drawSprite(frondSprite(index, size, frondLean(FERN_STIFFNESS * lean)));
-      });
-    } else if (type === "toadstools") {
-      drawToadstools({ pixelRect }, toadstoolKind(x), groundOffset);
-    } else if (type === "sapling" || type === "pine-small" || type === "snow-pine-small") {
-      // Young trees: cached crown bent by the wind, thin trunk whose base
-      // follows the slope.
-      drawSwayingCanopy(type, windSwayOf(scene, x));
-      const trunkTop =
-        type === "sapling"
-          ? SAPLING_CANOPY_BOTTOM
-          : SMALL_PINE_CANOPY_BOTTOM;
-      rectDownTo(-4, trunkTop, 4, "#66543f", 2, groundOffset);
-      rectDownTo(0, trunkTop, 2, "#856d4f", 2, groundOffset);
-      rectDownTo(2, trunkTop, 2, "#aa8a60", 2, groundOffset);
-      if (type === "snow-pine-small") drawSmallPineDrift({ pixelRect }, groundOffset);
-    } else if (type === "cactus-small") {
-      drawCanopy(type);
-      // Lower stem continues the same ribs down to the ground.
-      for (let x = -6; x < 6; x += 2) {
-        const index = (x + 6) / 2;
-        const groove = index > 0 && index < 5 && index % 3 === 0;
-        rectDownTo(
-          x,
-          SMALL_CACTUS_BOTTOM,
-          2,
-          cactusStemColor((x + 7) / 12, groove),
-          2,
-          groundOffset,
-        );
-      }
-      // One pebble at its foot.
-      rectDownTo(-12, groundOffset(-11) - 4, 4, "#7f8d83", 2, groundOffset);
-      pixelRect(-10, groundOffset(-11) - 4, 2, 2, "#aeb5a7", 2);
-    } else if (type === "pebbles") {
-      // Three small stones, each seated on the ground under it, lit from the right.
-      const stones = [
-        { x: -10, w: 6, h: 4 },
-        { x: -2, w: 8, h: 6 },
-        { x: 8, w: 4, h: 2 },
-      ];
-      for (const s of stones) {
-        const ground = Math.round(groundOffset(s.x + s.w / 2) / 2) * 2;
-        const top = ground - s.h;
-        pixelRect(s.x, top, s.w, s.h, "#7f8d83", 2);
-        if (s.h > 2) pixelRect(s.x, top + 2, 2, s.h - 2, "#697872", 2);
-        pixelRect(s.x + 2, top, s.w - 2, 2, "#aeb5a7", 2);
-      }
-    } else if (type === "bush") {
-      // The cached shrub, its clumps stirring in the wind, half as much as a
-      // tree's. drawProp() already applies the ground-alignment rotation.
-      drawSwayingCanopy("bush", windSwayOf(scene, x, 0.5));
-    } else if (type === "fence") {
-      // A post-and-rail fence, 80 wide and 36 tall (about 1.3 m).
-      // Rails sit behind the posts; existing slope rotation is preserved.
-
-      // Upper rail.
-      pixelRect(-40, -28, 80, 4, "#856d4f", 2);
-      pixelRect(-40, -28, 80, 2, "#aa8a60", 2);
-      pixelRect(-40, -24, 80, 2, "#66543f", 2);
-
-      // Lower rail.
-      pixelRect(-40, -14, 80, 4, "#856d4f", 2);
-      pixelRect(-40, -14, 80, 2, "#aa8a60", 2);
-      pixelRect(-40, -10, 80, 2, "#66543f", 2);
-
-      // Balanced posts, centered at x = -33 and +33.
-      for (const postX of [-36, 30]) {
-        pixelRect(postX, -32, 6, 32, "#856d4f", 2);
-
-        // Stepped post cap.
-        pixelRect(postX, -34, 6, 2, "#aa8a60", 2);
-        pixelRect(postX + 2, -36, 2, 2, "#aa8a60", 2);
-
-        // Lit edge and shaded side.
-        pixelRect(postX, -32, 2, 30, "#aa8a60", 2);
-        pixelRect(postX + 4, -32, 2, 32, "#66543f", 2);
-
-        // Small fasteners where the rails meet each post.
-        pixelRect(postX + 2, -26, 2, 2, "#66543f", 2);
-        pixelRect(postX + 2, -12, 2, 2, "#66543f", 2);
-      }
-
-      // Sparse wood grain.
-      pixelRect(-24, -26, 10, 2, "#66543f", 2);
-      pixelRect(10, -26, 6, 2, "#66543f", 2);
-      pixelRect(-14, -12, 8, 2, "#66543f", 2);
-      pixelRect(20, -12, 4, 2, "#66543f", 2);
-    } else if (type === "rock") {
-      // Uneven silhouette, keeping the original footprint.
-      pixelRect(-16, -6, 34, 6, "#697872", 2);
-      pixelRect(-12, -12, 28, 8, "#697872", 2);
-      pixelRect(-8, -16, 20, 8, "#7f8d83", 2);
-      pixelRect(-4, -18, 10, 4, "#aeb5a7", 2);
-
-      // Lit upper face and a darker right-hand fracture.
-      pixelRect(-8, -14, 16, 4, "#8b978c", 2);
-      pixelRect(-12, -10, 12, 4, "#7f8d83", 2);
-      pixelRect(8, -12, 4, 8, "#697872", 2);
-      pixelRect(12, -8, 4, 6, "#697872", 2);
-
-      // Small angular highlight and a crack.
-      pixelRect(-4, -16, 8, 2, "#aeb5a7", 2);
-      pixelRect(2, -8, 2, 4, "#697872", 2);
-      pixelRect(4, -4, 4, 2, "#697872", 2);
-    } else if (type === "boulder") {
-      // Asymmetric stone mass, within the original 44 × 40 bounds.
-      pixelRect(-22, -10, 44, 10, "#697872", 2);
-      pixelRect(-20, -18, 40, 12, "#697872", 2);
-      pixelRect(-16, -28, 34, 18, "#7f8d83", 2);
-      pixelRect(-10, -36, 24, 20, "#8b978c", 2);
-      pixelRect(-2, -40, 8, 6, "#a2ab9e", 2);
-
-      // Broad illuminated top plane.
-      pixelRect(-8, -34, 20, 6, "#a2ab9e", 2);
-      pixelRect(-12, -28, 18, 6, "#8b978c", 2);
-      pixelRect(-2, -38, 8, 4, "#aeb5a7", 2);
-
-      // Stepped shadow plane on the right.
-      pixelRect(10, -30, 4, 10, "#7f8d83", 2);
-      pixelRect(8, -20, 10, 8, "#697872", 2);
-      pixelRect(4, -12, 16, 8, "#697872", 2);
-
-      // Short fracture and a chipped lower face.
-      pixelPath(
-        [
-          [-4, -24],
-          [0, -20],
-          [-2, -14],
-        ],
-        "#697872",
-        1,
-        2,
-      );
-      pixelRect(-14, -10, 8, 4, "#8b978c", 2);
-      pixelRect(-10, -10, 4, 2, "#a2ab9e", 2);
-    } else if (type === "flowers") {
-      // Swaying like the grass, if stiffer, and pushed aside as the rider
-      // brushes through.
-      const known = Number.isFinite(scene.riderX) && Number.isFinite(scene.riderY);
-      const phase = propNoise(x, 56);
-      const { wind, downwind } = propWind(scene);
-      drawFlowers({ pixelRect }, groundOffset, (stem) => {
-        const ground = groundOffset(stem.x + 1);
-        return FLOWER_STIFFNESS * grassLean(
-          scene.time || 0, wind, downwind, phase, stem.x,
-          known ? scene.riderX - x - stem.x : null,
-          known ? scene.riderY - (y + ground) : null,
-        );
-      });
-    } else if (type === "stump") {
-      // Flared base, still following the terrain column by column.
-      rectDownTo(-10, -8, 20, "#66543f", 2, groundOffset);
-      rectDownTo(-8, -14, 16, "#806244", 2, groundOffset);
-      rectDownTo(4, -12, 4, "#856d4f", 2, groundOffset);
-
-      // Bark ridges remain clipped to the local ground.
-      rectAboveGround(-6, -12, 2, 10, "#66543f", 2, groundOffset);
-      rectAboveGround(0, -10, 2, 8, "#66543f", 2, groundOffset);
-      rectAboveGround(6, -10, 2, 8, "#aa8a60", 2, groundOffset);
-
-      // Cut surface: stepped rim and a compact growth ring.
-      rectAboveGround(-8, -16, 16, 4, "#c39664", 2, groundOffset);
-      rectAboveGround(-10, -14, 20, 2, "#aa8a60", 2, groundOffset);
-      rectAboveGround(-4, -16, 8, 2, "#76573d", 2, groundOffset);
-      rectAboveGround(-2, -16, 4, 2, "#c39664", 2, groundOffset);
-    } else if (type === "cactus") {
-      // Saguaro: about 60 units wide and 100 tall, centred on the anchor.
-      // The body is cached; the base follows the terrain column by column.
-      drawCanopy(type);
-
-      // Lower trunk continues the same ribs down to the ground.
-      for (let x = -10; x < 10; x += 2) {
-        const index = (x + 10) / 2;
-        const groove = index > 0 && index < 9 && index % 3 === 0;
-        rectDownTo(
-          x,
-          CACTUS_BODY_BOTTOM,
-          2,
-          cactusStemColor((x + 11) / 20, groove),
-          2,
-          groundOffset,
-        );
-      }
-
-      // A couple of desert pebbles seated on the local ground.
-      rectDownTo(-18, groundOffset(-16) - 4, 4, "#7f8d83", 2, groundOffset);
-      pixelRect(-18, groundOffset(-16) - 4, 2, 2, "#aeb5a7", 2);
-      rectDownTo(12, groundOffset(13) - 2, 4, "#697872", 2, groundOffset);
-    } else if (type === "palm" || type === "palm-small") {
-      // Coconut palms, the big one about 210 tall and the young one about
-      // 85: the trunk cached and its foot following the ground, and each
-      // frond stirring in the wind on its own.
-      const palm = PALMS[type];
-      drawCanopy(type);
-      drawPalmFoot({ pixelRect }, palm, groundOffset);
-      const { wind, downwind } = propWind(scene);
-      const phase = propNoise(x, 63);
-      palm.fronds.forEach((_, index) =>
-        drawSprite(palmFrondSprite(type, index, palmFrondSway(palm, scene.time || 0, wind, downwind, phase, index))),
-      );
-      // The big palm's coconuts knocked down this ride (scene.coconuts,
-      // { time, dir } in the order they fell; see scenery.js) fall and roll
-      // off, and lie where they stop.
-      if (type === "palm") {
-        const knocked = scene.coconuts ?? [];
-        drawCoconuts({ pixelRect }, knocked.length);
-        knocked.forEach(({ time, dir }, index) => {
-          const nut = coconutFall(index, (scene.time || 0) - time, dir, groundOffset);
-          drawCoconut({ pixelRect }, nut.x, nut.y, nut.turn);
-        });
-      }
-    } else if (type === "amber-crystal") {
-      // Each shard grows from the ground under it.
-      const kind = amberKind(x);
-      amberShardXs(kind).forEach((local, index) => {
-        const ground = Math.round(groundOffset(local) / ART_PIXEL) * ART_PIXEL;
-        ctx.translate(local, ground);
-        drawSprite(amberSprite(kind, index));
-        ctx.translate(-local, -ground);
-      });
-    } else if (type === "crystal") {
-      // Solid shards painted in horizontal bands.
-      // Ground clipping keeps their bases seated on uneven terrain.
-      const shard = (center, top, halfWidth, lean) => {
-        const bottom = Math.round(groundOffset(center) / 2) * 2;
-        const height = bottom - top;
-        if (height <= 0) return;
-
-        for (let py = top; py < bottom; py += 2) {
-          const t = (py - top) / height;
-
-          // Pointed tip, broad shoulder, then a narrower buried base.
-          const profile = t < 0.4 ? t / 0.4 : 1 - ((t - 0.4) / 0.6) * 0.35;
-
-          const half = Math.max(2, Math.round((halfWidth * profile) / 2) * 2);
-          const axis = center + Math.round((lean * (1 - t)) / 2) * 2;
-
-          rectAboveGround(axis - half, py, half, 2, "#568f98", 2, groundOffset);
-          rectAboveGround(axis, py, half, 2, "#83d1ce", 2, groundOffset);
-
-          // A narrow bright facet below the tip.
-          if (t > 0.1 && t < 0.8) {
-            rectAboveGround(axis, py, 2, 2, "#d9ffff", 2, groundOffset);
-          }
-        }
-      };
-
-      // Side shards behind the taller central crystal.
-      shard(-8, -26, 6, -2);
-      shard(8, -24, 6, 2);
-      shard(0, -40, 8, 0);
-    } else if (
-      type === "crates" ||
-      type === "apple" ||
-      type === "ladder" ||
-      type === "wheelbarrow" ||
-      type === "tyre" ||
-      type === "christiania-bike" ||
-      type === "bench"
-    ) {
-      drawCanopy(type);
-    } else if (type === "scarecrow") {
-      drawCanopy(type);
-      // Its straw stirs in the wind, each wisp out of step with the rest.
-      const { wind, downwind } = propWind(scene, mirrored);
-      const phase = propNoise(x, 62);
-      drawFarmRects(
-        { pixelRect },
-        SCARECROW_STRAW.map(([sx, ...rest], index) => [sx + Math.round(strawSway(scene.time || 0, wind, downwind, phase + index * 0.37) / 2) * 2, ...rest]),
-        SCARECROW_OX,
-        SCARECROW_OY,
-      );
-      // The post below the body follows the ground, like a tree trunk.
-      rectDownTo(-2, SCARECROW_BODY_BOTTOM, 2, FARM_WOOD.base, 2, groundOffset);
-      rectDownTo(0, SCARECROW_BODY_BOTTOM, 2, FARM_WOOD.light, 2, groundOffset);
-      // The head watches the rider go by, its eyes glancing up or down at
-      // them too. Only the face moves, so the head's light and shade stay put.
-      const gaze = riderGaze(scene, x, y, mirrored, SCARECROW_EYES);
-      const face = gaze.x < 0 ? "left" : gaze.x > 0 ? "right" : "front";
-      SCARECROW_FACES[face].forEach(([fx, fy], index) =>
-        // The first two are the eyes; the mouth stays put.
-        pixelRect(
-          fx + SCARECROW_OX,
-          fy + SCARECROW_OY + (index < 2 ? gaze.y * 2 : 0),
-          2,
-          2,
-          FARM_WOOD.dark,
-          2,
-        ),
-      );
-    } else if (type === "beehive") {
-      drawCanopy(type);
-      const time = scene.time || 0;
-      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
-      BEES.forEach(([bx, by], index) => {
-        const left = bx + snap(Math.sin(time * 3 + index * 2.1) * 4);
-        const top = by + snap(Math.cos(time * 4.3 + index * 1.3) * 2);
-        pixelRect(left, top + 2, 4, 2, "#f4c64e", 2);
-        pixelRect(left + 2, top + 2, 2, 2, FARM_WOOD.dark, 2);
-        pixelRect(left, top, 2, 2, "#fffdf4", 2);
-      });
-    } else if (
-      type === "cone" ||
-      type === "barrier" ||
-      type === "dumpster" ||
-      type === "graffiti"
-    ) {
-      drawCanopy(type);
-    } else if (type === "lamp") {
-      drawCanopy(type);
-      // The plinth's foot follows the ground.
-      rectDownTo(-4, LAMP_BODY_BOTTOM, 2, "#3a403d", 2, groundOffset);
-      rectDownTo(-2, LAMP_BODY_BOTTOM, 4, "#4a524d", 2, groundOffset);
-      rectDownTo(2, LAMP_BODY_BOTTOM, 2, STEEL.base, 2, groundOffset);
-    } else if (type === "crane") {
-      drawCanopy(type);
-      // Concrete footing, following the ground.
-      const f = CRANE_FOOTING;
-      rectDownTo(-16, CRANE_BODY_BOTTOM, 4, f.dark, 2, groundOffset);
-      rectDownTo(-12, CRANE_BODY_BOTTOM, 28, f.base, 2, groundOffset);
-      rectAboveGround(-12, CRANE_BODY_BOTTOM, 28, 2, f.light, 2, groundOffset);
-      // The load swings on its cable in the wind.
-      const { wind, downwind } = propWind(scene, mirrored);
-      drawCraneLoad({ pixelRect, pixelPath }, loadSway(scene.time || 0, wind, downwind, propNoise(x, 61)));
-    } else if (type in SCAFFOLDS) {
-      // Unfitted, as in the editor's prop picker, it stands out in the open.
-      const fit = wall ?? unfittedScaffold(type);
-      drawSprite(scaffoldSprite(type, fit, groundOffset, propNoise(x, 63)));
-      if (type === "scaffolding-timber") {
-        // The bucket swings on the hoist's rope in the wind.
-        const { wind, downwind } = propWind(scene, mirrored);
-        drawScaffoldBucket({ pixelRect, pixelPath }, fit.lifts, loadSway(scene.time || 0, wind, downwind, propNoise(x, 62)));
-      }
-    } else if (type === "trestle") {
-      drawSprite(trestleSprite(wall ?? UNFITTED_TRESTLE));
-    } else if (type === "bird") {
-      const tools = { pixelRect };
-      const flight = scene.flight;
-      if (flight) {
-        const age = flight.age;
-        const dir = flight.dir * (mirrored ? -1 : 1);
-        const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
-        const at = birdFlight(age, dir);
-        ctx.translate(snap(at.x), snap(at.y));
-        ctx.scale(dir, 1);
-        drawBirdFlying(tools, Math.floor(age * 14) % 2 === 0);
-      } else {
-        // Now and then it pecks at the ground.
-        const time = scene.time || 0;
-        const peck = time > 0 && (time + propNoise(x, 1) * 7) % 3 < 0.3;
-        drawBirdPerched(tools, peck);
-      }
-    } else if (BIRDS[type]) {
-      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
-      const bird = BIRDS[type];
-      const flight = scene.flight;
-      if (flight) {
-        const dir = flight.dir * (mirrored ? -1 : 1);
-        const at = bird.flight(flight.age, dir);
-        // A pigeon flies up from where it had strutted to.
-        const from = (flight.from ?? 0) * (mirrored ? -1 : 1);
-        ctx.translate(snap(from + at.x), snap(at.y));
-        ctx.scale(dir, 1);
-        drawSprite(posedSprite(type, wingbeat(type, flight.age)));
-      } else if (type === "pigeon") {
-        const at = pigeonIdle(scene.time || 0, birdPhase(x));
-        ctx.translate(at.dx, snap(groundOffset(at.dx) - groundOffset(0)));
-        ctx.scale(at.dir, 1);
-        drawSprite(posedSprite(type, at.pose));
-      } else drawSprite(posedSprite(type, bird.pose(scene.time || 0, birdPhase(x))));
-    } else if (FARM_ANIMALS.includes(type)) {
-      // Grazes where it was placed and watches a rider nearby. A sheep or a
-      // lamb, startled, trots off in world directions, whichever way it faced.
-      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
-      const flight = scene.flight;
-      const time = scene.time || 0;
-      const phase = farmPhase(x);
-      const at = flight ? sheepFlee(wall, flight.dir, flight.age) : null;
-      if (at?.hidden) {
-        ctx.restore();
-        return;
-      }
-      let groundAt = groundOffset;
-      if (at) {
-        if (mirrored) ctx.scale(-1, 1);
-        ctx.globalAlpha *= at.alpha;
-        const dx = snap(at.dx);
-        ctx.translate(dx, 0);
-        ctx.scale(at.dir, 1);
-        groundAt = (local) => corgiGround(wall, dx + local * at.dir);
-      }
-      if (at && at.pose !== "up") {
-        ctx.translate(0, snap(groundAt(0)));
-        drawSprite(posedSprite(type, at.pose));
-      } else {
-        const known = Number.isFinite(scene.riderX) && Number.isFinite(scene.riderY);
-        let pose = at || type === "lamb" ? "up" : farmPose(time, phase, isLevel(groundAt), known ? scene.riderX - x : null, known ? scene.riderY - y : null);
-        const lying = pose === "lie";
-        if ((type === "cow" || type === "cow-black") && tailSwings(time, phase)) pose += "-swing";
-        const sprite = posedSprite(type, pose);
-        if (lying) {
-          ctx.translate(0, snap(groundAt(0)));
-          drawSprite(sprite);
-        } else {
-          // Standing, each hoof is on the ground under it, but a skipping lamb's.
-          if (type === "lamb" && !at) ctx.translate(0, -lambSkip(time, phase));
-          const stance = farmStance(type, groundAt);
-          drawFarmLegs({ pixelRect }, type, groundAt, stance, true);
-          ctx.translate(0, stance);
-          drawSprite(sprite);
-          ctx.translate(0, -stance);
-          drawFarmLegs({ pixelRect }, type, groundAt, stance, false);
-        }
-      }
-    } else if (type === "lizard") {
-      // Basks where it was placed; startled, it darts off in world directions.
-      const flight = scene.flight;
-      const at = flight
-        ? lizardFlee(wall, flight.dir, flight.age)
-        : { dx: 0, dir: mirrored ? -1 : 1, pose: lizardPose(scene.time || 0, lizardPhase(x)), alpha: 1, hidden: false };
-      if (at.hidden) {
-        ctx.restore();
-        return;
-      }
-      if (mirrored) ctx.scale(-1, 1);
-      ctx.globalAlpha *= at.alpha;
-      const dx = Math.round(at.dx / ART_PIXEL) * ART_PIXEL;
-      // It lies along the ground under it, its belly close to it.
-      const behind = corgiGround(wall, dx - 12);
-      const ahead = corgiGround(wall, dx + 12);
-      ctx.translate(dx, Math.round((behind + ahead) / 2 / ART_PIXEL) * ART_PIXEL);
-      ctx.rotate(Math.atan2(ahead - behind, 24));
-      ctx.scale(at.dir, 1);
-      drawSprite(posedSprite(type, at.pose));
-    } else if (BULRUSHES.includes(type) || type === "lyme-grass") {
-      // Bent by the wind and out of the rider's way, as grass is.
-      const side = mirrored ? -1 : 1;
-      const known = Number.isFinite(scene.riderX) && Number.isFinite(scene.riderY);
-      const phase = propNoise(x, 97);
-      const { wind, downwind } = propWind(scene, mirrored);
-      const leanAt = (local) => grassLean(
-        scene.time || 0, wind, downwind, phase, local,
-        known ? (scene.riderX - x) * side - local : null,
-        known ? scene.riderY - (y + groundOffset(local)) : null,
-      );
-      if (type === "lyme-grass") drawLymeGrass({ pixelRect }, x, groundOffset, leanAt);
-      else drawBulrushes({ pixelRect }, type, groundOffset, leanAt);
-    } else if (type === "fishing-rod") {
-      // Each part stands on the ground under it, and the line falls from the
-      // tip of the rod to the water, where the float rides the ripples.
-      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
-      const time = scene.time || 0;
-      for (const { part, x: local } of FISHING_PARTS) {
-        ctx.save();
-        ctx.translate(0, snap(groundOffset(local)));
-        drawCanopy(part === "rod" ? type : `fishing-${part}`);
-        ctx.restore();
-      }
-      const level = wall?.surface ?? null;
-      const ripple = level === null || !scene.water ? 0 : scene.water.offset(x + (mirrored ? -ROD_FLOAT_X : ROD_FLOAT_X), y + level);
-      drawFishingLine({ pixelRect }, ROD_TIP.y + snap(groundOffset(22)), level === null ? null : level + ripple + floatDip(time, propNoise(x, 98)));
-    } else if (type === "jars") {
-      drawToGround(canopySprite(type, jarsLayout(x)), (local) => groundOffset(local) + ART_PIXEL);
-    } else if (BATHING_HUTS[type] || POTS[type] || AGAVE_BOUNDS[type] || type === "dead-tree" || type === "prickly-pear") {
-      drawToGround(canopySprite(type), (local) => groundOffset(local) + ART_PIXEL);
-    } else if (PARASOLS[type]) {
-      const { wind, downwind } = propWind(scene);
-      const frame = parasolFrame(scene.time || 0, wind, downwind, propNoise(x, 99));
-      const foot = Math.round(groundOffset(PARASOL_FOOT) / ART_PIXEL) * ART_PIXEL;
-      ctx.translate(0, foot);
-      drawCanopy(type, frame === null ? 0 : frame + 1);
-      ctx.translate(0, -foot);
-      drawTowel({ pixelRect }, groundOffset);
-    } else if (type === "flock") {
-      // Sparrows peck about on the ground, each on the slope where it stands,
-      // and go up one by one, nearest the rider first, once startled.
-      const tools = { pixelRect };
-      for (let i = 0; i < FLOCK.length; i++) {
-        const bird = flockBird(i, scene.time || 0, scene.flight);
-        ctx.save();
-        if (bird.flying) {
-          ctx.translate(bird.x, bird.y);
-          ctx.scale(bird.face, 1);
-          drawBirdFlying(tools, bird.up);
-        } else {
-          ctx.translate(bird.x, Math.round(groundOffset(bird.x) / 2) * 2 - bird.hop);
-          ctx.scale(bird.face, 1);
-          drawBirdPerched(tools, bird.peck);
-        }
-        ctx.restore();
-      }
-    } else if (type === "geese") {
-      // In flight the V is drawn from where its leader set off (see
-      // scenery.js); otherwise, as in the editor, it hangs over its anchor,
-      // flying left.
-      const flight = scene.flight;
-      const dir = flight ? flight.dir : -1;
-      const age = flight ? flight.age : 0;
-      const at = flight ? geeseFlight(age, dir) : { x: 0, y: 0 };
-      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
-      const from = flight?.from ?? { x: 0, y: wall?.centre ?? 0 };
-      ctx.translate(snap(from.x + at.x), snap(from.y + at.y));
-      // The leader last, in front of the rest.
-      const birds = geeseFormation(age, dir);
-      for (let i = birds.length - 1; i >= 0; i--) {
-        ctx.save();
-        ctx.translate(birds[i].x, birds[i].y);
-        ctx.scale(dir, 1);
-        drawGoose({ pixelRect }, birds[i].frame);
-        ctx.restore();
-      }
-    } else if (type === "squirrel") {
-      const tools = { pixelRect };
-      const flight = scene.flight;
-      if (flight) {
-        // Runs and climbs in world directions, whichever way it was facing.
-        if (mirrored) ctx.scale(-1, 1);
-        const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
-        const age = flight.age;
-        const dash = squirrelDash(wall, flight.dir, age);
-        if (dash.hidden) {
-          ctx.restore();
-          return;
-        }
-        const stretch = Math.floor(age * 12) % 2 === 0;
-        ctx.globalAlpha *= dash.alpha;
-        if (dash.climbing) {
-          // Gone from sight where the leaves start to cover the trunk.
-          ctx.beginPath();
-          ctx.rect(-SQUIRREL_RANGE - 40, snap(wall.tree.leaves), (SQUIRREL_RANGE + 40) * 2, 1000);
-          ctx.clip();
-          ctx.translate(snap(dash.dx) + dash.dir * 6, snap(dash.dy));
-          ctx.scale(dash.dir, 1);
-          ctx.rotate(-Math.PI / 2);
-        } else {
-          // A bounding run, a little hop each stride.
-          ctx.translate(snap(dash.dx), snap(dash.dy) - (stretch ? 2 : 0));
-          ctx.scale(dash.dir, 1);
-        }
-        drawSquirrelRunning(tools, stretch);
-      } else {
-        // Now and then it nibbles a nut.
-        const time = scene.time || 0;
-        drawSquirrelSitting(tools, time > 0 && (time + propNoise(x, 2) * 9) % 5 < 1.2);
-      }
-    } else if (type === "skull" || type === "car-wreck" || type === "driftwood" || type === "shipwreck" || type === "fallen-log" || type === "log-pile" || type === "snow-rock" || type === "snow-crag" || type === "barrel" || type === "barrels" || type === "vent-pipes" || type === "satellite-dish" || type === "bus-stop" || type === "hot-dog-cart" || type === "upturned-boat" || type === "lobster-pots" || SCRUBS.includes(type)) {
-      drawCanopy(type);
-    } else if (CHIMNEYS[type]) {
-      drawToGround(canopySprite(type), groundOffset);
-      drawChimneyLead({ pixelRect }, type, groundOffset);
-    } else if (type === "roof-fan") {
-      drawCanopy(type, roofFanFrame(scene.time || 0, propWind(scene).wind, propNoise(x, 88)));
-    } else if (type === "air-conditioner") {
-      drawCanopy(type, airConditionerFrame(scene.time || 0, propNoise(x, 88)));
-    } else if (type === "cafe-table") {
-      const { wind, downwind } = propWind(scene);
-      const frame = parasolFrame(scene.time || 0, wind, downwind, propNoise(x, 88));
-      drawCanopy(type, frame === null ? 0 : frame + 1);
-    } else if (type === "aerial") {
-      drawAerialFoot({ pixelRect }, groundOffset);
-      drawCanopy(type);
-    } else if (type === "traffic-light") {
-      drawTrafficFoot({ pixelRect }, groundOffset);
-      drawCanopy(type);
-      drawTrafficLamps({ pixelRect }, trafficLit(scene.time || 0, propNoise(x, 89)));
-    } else if (type === "cat") {
-      // Strolls about, and runs off once startled, in world directions,
-      // whichever way it was placed facing.
-      if (mirrored) ctx.scale(-1, 1);
-      const flight = scene.flight;
-      const at = flight
-        ? catFlee(wall, flight.from ?? 0, flight.dir, flight.age)
-        : { ...catIdle(scene.time || 0, catPhase(x), wall, mirrored ? -1 : 1), alpha: 1, hidden: false };
-      if (at.hidden) {
-        ctx.restore();
-        return;
-      }
-      ctx.globalAlpha *= at.alpha;
-      const dx = Math.round(at.dx / ART_PIXEL) * ART_PIXEL;
-      ctx.translate(dx, 0);
-      ctx.scale(at.dir, 1);
-      drawCat({ pixelRect }, at.pose, (lx) => corgiGround(wall, dx + lx * at.dir));
-    } else if (type === "tumbleweed") {
-      // Blown along downwind, turning the way it rolls.
-      const { wind, downwind } = propWind(scene, mirrored);
-      const roll = tumbleweedRoll(wall?.path, scene.time || 0, propNoise(x, 6), wind);
-      if (roll.alpha > 0) {
-        ctx.globalAlpha *= roll.alpha;
-        const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
-        ctx.translate(snap(roll.distance * downwind), snap(roll.dy - roll.lift) - TUMBLEWEED_RADIUS);
-        drawTumbleweed({ pixelPath, pixelRect }, roll.angle * downwind);
-      }
-    } else if (type === "corgi") {
-      // Coda trots about in world directions, whichever way he was placed
-      // facing; scenery.js steps his state (scene.corgi) each frame.
-      if (mirrored) ctx.scale(-1, 1);
-      const state = scene.corgi ?? corgiStart(mirrored ? -1 : 1);
-      const pose = corgiPose(state, wall, corgiPhase(x));
-      ctx.translate(pose.dx, 0);
-      ctx.scale(pose.dir, 1);
-      drawCorgi({ pixelRect }, pose, (lx) => corgiGround(wall, pose.dx + lx * pose.dir));
-    } else if (type === "rabbit") {
-      // Hops about, and bounds off once startled, in world directions,
-      // whichever way it was placed facing. On snow it is a white hare.
-      if (mirrored) ctx.scale(-1, 1);
-      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
-      const flight = scene.flight;
-      const hop = flight
-        ? rabbitFlee(wall, flight.from ?? 0, flight.dir, flight.age)
-        : { ...rabbitIdle(scene.time || 0, rabbitPhase(x), wall, mirrored ? -1 : 1), alpha: 1, hidden: false };
-      if (hop.hidden) {
-        ctx.restore();
-        return;
-      }
-      ctx.globalAlpha *= hop.alpha;
-      ctx.translate(snap(hop.dx), snap(hop.dy));
-      ctx.scale(hop.dir, 1);
-      drawRabbit({ pixelRect }, hop.pose, { snowy: wall?.material === "snow", basket: scene.easter });
-    } else if (type === "deer" || type === "goat") {
-      // Stands where it was placed and looks at a rider nearby; startled, it
-      // bounds off in world directions, whichever way it was facing.
-      if (mirrored) ctx.scale(-1, 1);
-      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
-      const animal = HOOFED_PROPS[type];
-      const flight = scene.flight;
-      const facing = mirrored ? -1 : 1;
-      const known = Number.isFinite(scene.riderX) && Number.isFinite(scene.riderY);
-      const at = flight
-        ? animal.flee(wall, flight.dir, flight.age)
-        : {
-            dx: 0, dy: 0, dir: facing, alpha: 1, hidden: false,
-            pose: animal.pose(scene.time || 0, animal.phase(x), known ? (scene.riderX - x) * facing : null, known ? scene.riderY - y : null),
-          };
-      if (at.hidden) {
-        ctx.restore();
-        return;
-      }
-      ctx.globalAlpha *= at.alpha;
-      const sprite = posedSprite(type, at.pose);
-      ctx.translate(snap(at.dx), 0);
-      ctx.scale(at.dir, 1);
-      if (at.pose === "gather" || at.pose === "bound") {
-        ctx.translate(0, snap(at.dy));
-        drawSprite(sprite);
-      } else {
-        // Standing, each hoof is on the ground under it.
-        const groundAt = (lx) => corgiGround(wall, at.dx + lx * at.dir);
-        const stance = animal.stance(groundAt);
-        animal.legs({ pixelRect }, groundAt, stance, true);
-        ctx.translate(0, stance);
-        drawSprite(sprite);
-        ctx.translate(0, -stance);
-        animal.legs({ pixelRect }, groundAt, stance, false);
-      }
-    } else if (type === "snowdrift" || type === "snowdrift-small") {
-      // It lies the way the wind blows, with snow streaming off its crest.
-      const { wind, downwind } = propWind(scene);
-      ctx.scale(downwind, 1);
-      const along = (localX) => groundOffset(localX * downwind);
-      drawSnowdrift({ pixelRect }, type, along);
-      const crest = snowdriftCrest(type);
-      const top = Math.round(along(crest) / ART_PIXEL) * ART_PIXEL - SNOWDRIFTS[type].height;
-      for (const streak of spindrift(type, scene.time || 0, wind, propNoise(x, 74)))
-        pixelRect(Math.round(crest / ART_PIXEL) * ART_PIXEL + streak.x, top + streak.y, streak.length, 2, SNOW.light, 2);
-    } else if (type === "bent-tree") {
-      drawCanopy(type);
-      drawBentTreeFoot({ pixelRect }, groundOffset);
-    } else if (type === "piste-pole") {
-      drawPistePole({ pixelRect }, groundOffset);
-    } else if (type === "crab") {
-      // Scuttles about; startled, it digs in, unless a wheel bowls it over
-      // first (scene.flight.knocked), when it tumbles onto its back.
-      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
-      const flight = scene.flight;
-      const crab = flight
-        ? crabFlee(wall, flight.from ?? 0, flight.dir, flight.age, flight.knocked ?? null)
-        : { ...crabIdle(scene.time || 0, crabPhase(x), wall), sink: 0, angle: 0, digging: false, hidden: false };
-      if (crab.hidden) {
-        ctx.restore();
-        return;
-      }
-      ctx.translate(snap(crab.dx), snap(crab.dy));
-      if (crab.digging) drawCrabDig({ pixelRect }, scene.time || 0);
-      // It turns about its middle as it tumbles.
-      if (crab.angle) {
-        ctx.translate(0, -CRAB_HEIGHT / 2);
-        ctx.rotate(crab.angle);
-        ctx.translate(0, CRAB_HEIGHT / 2);
-      }
-      drawCrab({ pixelRect }, crab.pose, crabColors(x), crab.sink);
-    } else if (type === "shells") {
-      drawShells({ pixelRect }, shellsLayout(x), groundOffset);
-    } else if (type === "pail") {
-      drawPail({ pixelRect }, pailColors(x));
-    } else if (type === "pennant") {
-      // Flies downwind, like the flagpole's flag.
-      const { wind, downwind } = propWind(scene, mirrored);
-      drawPennant({ pixelRect }, groundOffset, pennantCloth(x), scene.time || 0, wind, propNoise(x, 65), downwind);
-    } else if (type === "shell-decor") {
-      drawShellDecor({ pixelRect }, decorLayout(x));
-    } else if (type === "beach-ball") {
-      // scenery.js rolls it about and render.js draws it where it is (scene.ball).
-      drawBeachBall({ pixelRect }, scene.ball?.turn ?? 0, scene.ball?.squash ?? 0);
-    } else if (type === "bunting") {
-      // Each flag flutters in its own time and leans downwind.
-      const { wind, downwind } = propWind(scene, mirrored);
-      const phase = propNoise(x, 64);
-      drawBunting({ pixelRect, pixelPath }, groundOffset, (index) => buntingSwing(scene.time || 0, wind, downwind, phase, index));
-    } else if (type === "water-tower") {
-      drawCanopy(type);
-      // Legs and ladder run down from the platform to the ground.
-      const top = TOWER_PLATFORM + 4;
-      for (const [lx, width, shaded] of TOWER_LEGS) {
-        if (shaded) {
-          rectDownTo(lx, top, width, width > 2 ? FARM_WOOD.base : FARM_WOOD.dark, 2, groundOffset);
-          rectDownTo(lx, top, 2, FARM_WOOD.dark, 2, groundOffset);
-        } else {
-          rectDownTo(lx, top, width, FARM_WOOD.light, 2, groundOffset);
-          rectDownTo(lx + width - 2, top, 2, FARM_WOOD.tip, 2, groundOffset);
-        }
-        if (width > 2) {
-          const foot = Math.round(groundOffset(lx + width / 2) / 2) * 2;
-          pixelRect(lx - 2, foot - 2, width + 4, 2, "#697872", 2);
-          pixelRect(lx + width, foot - 2, 2, 2, "#8b978c", 2);
-        }
-      }
-      const { left, right, top: ladderTop, step } = TOWER_LADDER;
-      rectDownTo(left, ladderTop, 2, FARM_WOOD.base, 2, groundOffset);
-      rectDownTo(right - 2, ladderTop, 2, FARM_WOOD.light, 2, groundOffset);
-      for (let ry = ladderTop + 4; ry < 0; ry += step)
-        rectAboveGround(left + 2, ry, right - left - 4, 2, FARM_WOOD.tip, 2, groundOffset);
-    } else if (type === "windmill") {
-      drawCanopy(type);
-      // Feet on concrete footings that follow the ground.
-      for (const fx of WINDMILL_FEET) {
-        rectDownTo(fx, WINDMILL_BODY_BOTTOM, 2, STEEL.dark, 2, groundOffset);
-        rectDownTo(fx + 2, WINDMILL_BODY_BOTTOM, 2, STEEL.base, 2, groundOffset);
-        const foot = Math.round(groundOffset(fx + 2) / 2) * 2;
-        pixelRect(fx - 4, foot - 4, 12, 4, "#8b978c", 2);
-        pixelRect(fx - 4, foot - 4, 12, 2, "#aeb5a7", 2);
-        pixelRect(fx - 4, foot - 2, 2, 2, "#697872", 2);
-      }
-      // The rotor turns with the wind.
-      ctx.translate(ROTOR.x, ROTOR.y);
-      drawWindmillRotor(
-        { pixelRect, pixelPath },
-        windmillAngle(scene.time || 0, propWind(scene, mirrored).wind, propNoise(x, 3)),
-      );
-    } else if (type === "heat-haze") {
-      drawHeatHaze(x, scene, groundOffset);
-    } else if (type === "cairn") {
-      drawCanopy(type);
-      drawCairnFoot({ pixelRect }, groundOffset);
-    } else if (type === "ski-lift") {
-      drawCanopy(type);
-      // The tower number reads the right way round on a flipped pylon too.
-      ctx.save();
-      if (mirrored) ctx.scale(-1, 1);
-      drawPixelText(PYLON_NUMBER.text, mirrored ? -PYLON_NUMBER.x : PYLON_NUMBER.x, PYLON_NUMBER.y, PYLON_NUMBER.color);
-      ctx.restore();
-      drawPylonFooting({ pixelRect }, groundOffset);
-      drawCable({ pixelRect });
-      // One chair rides the rope, fading in and out where the rope does.
-      const { wind, downwind } = propWind(scene, mirrored);
-      const chair = liftChair(scene.time || 0, propNoise(x, 11), wind, downwind);
-      if (chair.alpha > 0) {
-        ctx.save();
-        ctx.globalAlpha *= chair.alpha;
-        ctx.translate(chair.x, chair.y);
-        drawChair({ pixelRect, pixelPath }, chair.swing);
-        ctx.restore();
-      }
-    } else if (type === "snow-pine") {
-      // A hard landing nearby (scene.landing) shakes the crown and knocks
-      // its snow down; the trunk stays put.
-      const shake = pineShake(scene.landing, x, y, scene.time || 0);
-      ctx.save();
-      if (shake) ctx.translate(pineSway(shake), 0);
-      drawSwayingCanopy(type, windSwayOf(scene, x));
-      ctx.restore();
-      const trunkTop = PINE_CANOPY_BOTTOM;
-      rectDownTo(-6, trunkTop, 8, "#66543f", 2, groundOffset);
-      rectDownTo(2, trunkTop, 2, "#856d4f", 2, groundOffset);
-      rectDownTo(4, trunkTop, 2, "#aa8a60", 2, groundOffset);
-      rectAboveGround(-4, -22, 2, 8, "#856d4f", 2, groundOffset);
-      drawPineDrift({ pixelRect }, groundOffset);
-      if (shake) drawPineSnowFall(shake, x, groundOffset);
-    } else if (type === "hut") {
-      drawCanopy(type);
-      drawHutFoundation({ pixelRect }, groundOffset);
-      // Chimney smoke, blown downwind.
-      const { wind, downwind } = propWind(scene, mirrored);
-      drawSmokePuffs(chimneySmoke(scene.time || 0, propNoise(x, 10), wind, downwind));
-    } else if (type === "snowman") {
-      drawCanopy(type);
-      drawSnowmanDrift({ pixelRect }, groundOffset);
-      // The eyes watch the rider go by, like the scarecrow, and glance up or
-      // down at them too; the carrot turns with them.
-      drawSnowmanFace({ pixelRect }, riderGaze(scene, x, y, mirrored, { x: 0, y: SNOWMAN_EYE_HEIGHT }));
-    } else if (
-      type === "tyre-wall" ||
-      type === "hay-bales" ||
-      type === "petrol-can" ||
-      type === "pickaxe" ||
-      type === "shovel" ||
-      type === "bucket" ||
-      isPaintOnly(type)
-    ) {
-      drawCanopy(type);
-    } else if (type === "course-tape") {
-      // The loose end blows downwind.
-      const { wind, downwind } = propWind(scene, mirrored);
-      drawCourseTape({ pixelRect }, groundOffset, scene.time || 0, wind, propNoise(x, 13), downwind);
-    } else if (type === "banner") {
-      const style = bannerStyle(text, propNoise(x, 14));
-      drawBanner({ pixelRect }, style, groundOffset);
-      const layout = bannerLayout(style);
-      // The cloth ripples in the wind and its lettering with it: drawn once
-      // for each run of columns lifted the same, clipped to that run.
-      const { wind, downwind } = propWind(scene, mirrored);
-      const phase = propNoise(x, 60);
-      const runs = bannerRuns(layout.half, (cx) => bannerRipple(scene.time || 0, wind, downwind, phase, cx, layout.half));
-      for (const { from, to, lift } of runs) {
-        ctx.save();
-        if (runs.length > 1) {
-          ctx.beginPath();
-          ctx.rect(from, BANNER_TOP - 8, to - from, BANNER_BOTTOM - BANNER_TOP + 16);
-          ctx.clip();
-        }
-        ctx.translate(0, lift);
-        drawBannerCloth({ pixelRect, drawPixelDisc }, style);
-        drawPixelText(style.name, layout.text.x, layout.text.y, style.colors.text, { align: "left" });
-        if (Number.isInteger(style.umlaut)) {
-          const ux = layout.text.x + style.umlaut * 8;
-          pixelRect(ux, layout.text.y - 4, 2, 2, style.colors.text, 2);
-          pixelRect(ux + 4, layout.text.y - 4, 2, 2, style.colors.text, 2);
-        }
-        ctx.restore();
-      }
-    } else if (type === "spectators") {
-      // They cheer as the rider goes by and duck from a crash nearby.
-      const mood = spectatorMood(scene, x, y);
-      const phase = propNoise(x, 15);
-      SPECTATORS.forEach(({ x: sx, look }, index) => {
-        const hop = mood === "cheer" ? spectatorHop(scene.time || 0, index, phase) : 0;
-        const ground = Math.round(groundOffset(sx) / 2) * 2;
-        // Each one turns their head to follow the rider from where they
-        // stand, so the heads turn one after another as the rider goes by.
-        const gaze = riderGaze(scene, x, y, mirrored, { x: sx, y: ground + PERSON_EYES });
-        ctx.save();
-        ctx.translate(sx, ground + hop);
-        drawPerson({ pixelRect }, look, mood, gaze);
-        ctx.restore();
-      });
-    } else if (type === "pit-board") {
-      drawCanopy(type);
-      rectDownTo(-2, PIT_BOARD_BOTTOM + 4, 2, STEEL.dark, 2, groundOffset);
-      rectDownTo(0, PIT_BOARD_BOTTOM + 4, 2, STEEL.light, 2, groundOffset);
-      const label = pitBoardText(text, propNoise(x, 16));
-      const big = label.length <= 2;
-      drawPixelText(label, 0, PIT_BOARD.top + (big ? 4 : 10), "#fffdf4", { pixel: big ? 4 : 2 });
-    } else if (type === "marshal-start" || type === "marshal-finish") {
-      const ground = Math.round(groundOffset(0) / 2) * 2;
-      ctx.translate(0, ground);
-      const gaze = riderGaze(scene, x, y, mirrored, { x: 0, y: ground + PERSON_EYES });
-      // They wave the rider on, and drop the flag to duck from a crash.
-      const wave = marshalFlag(scene, x, y, propNoise(x, 17));
-      drawMarshal({ pixelRect, pixelPath }, type, wave, scene.time || 0, gaze, crashMood(scene, x, y));
-    } else if (type === "camera-tower") {
-      drawCanopy(type);
-      for (const [index, lx] of CAMERA_TOWER_LEGS.entries()) {
-        rectDownTo(lx, CAMERA_TOWER_BODY_BOTTOM, 2, index ? STEEL.mid : STEEL.dark, 2, groundOffset);
-        rectDownTo(lx + 2, CAMERA_TOWER_BODY_BOTTOM, 2, index ? STEEL.light : STEEL.base, 2, groundOffset);
-        const foot = Math.round(groundOffset(lx + 2) / 2) * 2;
-        pixelRect(lx - 2, foot - 2, 8, 2, STEEL.dark, 2);
-      }
-      // The camera and its operator follow the rider, the tally light
-      // blinking while it rolls. The operator ducks from a crash below, and
-      // the camera keeps rolling.
-      const gaze = riderGaze(scene, x, y, mirrored, CAMERA_EYE);
-      const pose = crashMood(scene, x, y) ?? "idle";
-      drawCameraCrew({ pixelRect, pixelPath, drawPixelDisc }, gaze, cameraTallyOn(scene.time || 0), pose);
-      drawCameraRail({ pixelRect });
-    } else if (
-      type === "warning-triangle" ||
-      type === "warning-bang" ||
-      type === "warning-skull" ||
-      type === "arrow-sign"
-    ) {
-      drawSignPost({ pixelRect }, type === "warning-skull" || type === "arrow-sign", groundOffset);
-      drawCanopy(type);
-    } else if (type === "halfway-flag") {
-      // Pale until the rider passes (scene.passed), then lit, with the split
-      // on its timing board.
-      const passed = scene.passed;
-      const { wind, downwind } = propWind(scene, mirrored);
-      drawHalfwayFlag({ pixelRect }, Boolean(passed), groundOffset, scene.time || 0, wind, propNoise(x, 18), downwind);
-      const { left, top, width } = HALFWAY_BOARD;
-      drawPixelText(splitText(passed?.split), left + width / 2, top + 3, halfwayTextColor(Boolean(passed)));
-      const flash = passed && scene.time ? halfwayFlash(passed.age) : null;
-      if (flash) {
-        const base = ctx.globalAlpha;
-        ctx.globalAlpha = base * flash.alpha * 0.6;
-        for (let i = 0; i < 16; i++) {
-          const angle = (i / 16) * Math.PI * 2;
-          pixelRect(
-            Math.round((HALFWAY_BEACON.x + Math.cos(angle) * flash.radius) / 2) * 2 - 1,
-            Math.round((HALFWAY_BEACON.y + Math.sin(angle) * flash.radius) / 2) * 2 - 1,
-            2,
-            2,
-            HALFWAY_LIGHT.glow,
-            2,
-          );
-        }
-        ctx.globalAlpha = base;
-      }
-    } else if (type === "prison-fence" || type === "ball-and-chain") {
-      drawCanopy(type);
-    } else if (type === "watchtower") {
-      drawCanopy(type);
-      for (const [index, lx] of WATCHTOWER_LEGS.entries()) {
-        rectDownTo(lx, WATCHTOWER_BODY_BOTTOM, 2, index ? FARM_WOOD.light : FARM_WOOD.dark, 2, groundOffset);
-        rectDownTo(lx + 2, WATCHTOWER_BODY_BOTTOM, 2, index ? FARM_WOOD.tip : FARM_WOOD.base, 2, groundOffset);
-        const foot = Math.round(groundOffset(lx + 2) / 2) * 2;
-        pixelRect(lx - 2, foot - 4, 8, 4, "#8b978c", 2);
-        pixelRect(lx - 2, foot - 4, 8, 2, "#aeb5a7", 2);
-      }
-      // The guard at the window leans to watch the rider. The searchlight
-      // sweeps, and swings round to the rider once close.
-      drawWatchtowerGuard({ pixelRect }, riderGaze(scene, x, y, mirrored, WATCHTOWER_EYES));
-      const angle = searchlightAimAt(scene.time || 0, x, y, scene.riderX, scene.riderY);
-      drawSearchlight({ pixelRect, pixelPath, drawPixelDisc }, angle, false);
-    } else if (type === "jail-cell") {
-      // The prisoner lounges on the bunk, and comes to rattle the bars when
-      // the rider rides by, watching them go.
-      drawCanopy(type);
-      const tools = { pixelRect };
-      const skin = PRISONER_SKINS[Math.floor(propNoise(x, 21) * PRISONER_SKINS.length)];
-      const { pose, rattle } = cellPrisoner(scene, x, y);
-      const look = riderGaze(scene, x, y, mirrored, CELL_EYES[pose]);
-      ctx.save();
-      if (pose === "sit") ctx.translate(CELL_BUNK.x, CELL_BUNK.y);
-      else ctx.translate(rattle, -4);
-      drawPrisoner(tools, skin, pose, look);
-      ctx.restore();
-      drawCellBars(tools);
-      if (pose === "stand") {
-        ctx.save();
-        ctx.translate(rattle, -4);
-        drawPrisonerHands(tools, skin);
-        ctx.restore();
-      }
-    } else if (type === "escape-tunnel") {
-      // A prisoner peeks out of the tunnel, and sinks back out of sight as
-      // the rider comes close.
-      drawCanopy(type);
-      const peek = tunnelPeek(scene, x, y, propNoise(x, 20));
-      if (peek.rise > 0) {
-        const skin = PRISONER_SKINS[Math.floor(propNoise(x, 21) * PRISONER_SKINS.length)];
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(-40, -80, 80, 76);
-        ctx.clip();
-        ctx.translate(0, -2 + Math.round(((1 - peek.rise) * TUNNEL_DEPTH) / 2) * 2);
-        // Once wary, they eye the rider up or down too.
-        const wary = peek.rise < 1 && Number.isFinite(scene.riderX);
-        const up = wary ? riderGaze(scene, x, y, mirrored, TUNNEL_EYES).y : 0;
-        drawPrisonerBust({ pixelRect }, skin, { x: peek.look, y: up });
-        ctx.restore();
-      }
-      drawTunnelLip({ pixelRect });
-    } else if (type === "wanted-poster") {
-      rectDownTo(-2, WANTED_POST_TOP, 2, FARM_WOOD.base, 2, groundOffset);
-      rectDownTo(0, WANTED_POST_TOP, 2, FARM_WOOD.tip, 2, groundOffset);
-      drawCanopy(type);
-      drawPixelText(WANTED.title.text, 0, WANTED.title.y, "#182321");
-      drawPixelText(WANTED.reward.text, 0, WANTED.reward.y, "#a8322a");
-    } else if (type === "vulture" && scene.swoop) {
-      // Swooping down to a crashed rider: drawn at its body, which x and y
-      // already are (see vultureSwoop).
-      const { pose, dir, flap, dip } = scene.swoop;
-      ctx.scale(dir, 1);
-      if (pose === "standing") drawVultureStanding({ pixelRect }, dip);
-      else if (pose === "landing") drawVultureLanding({ pixelRect }, flap);
-      else drawVultureSoaring({ pixelRect }, flap);
-    } else if (type === "vulture") {
-      const orbit = vultureOrbit(scene.time || 0, propNoise(x, 7));
-      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
-      ctx.translate(snap(orbit.dx), snap((wall?.centre ?? 0) + orbit.dy));
-      if (orbit.banking) drawVultureBanking({ pixelRect });
-      else {
-        ctx.scale(orbit.dir, 1);
-        drawVultureSoaring({ pixelRect }, orbit.flap);
-      }
-    } else if (CEILING_PROPS.has(type)) {
-      const tools = { pixelRect };
-      const fit = wall || { ceiling: null, drop: null, colors: rockColors(), body: 0 };
-      const noise = (n) => propNoise(x, n);
-      // With no roof found it hangs from its own anchor.
-      const roof = Math.round((fit.ceiling ?? 0) / 2) * 2;
-      if (type === "lantern") {
-        // Swaying in the draught, and swinging after a hard landing nearby.
-        const { chain, swing } = lanternHang(fit, scene, x, y);
-        ctx.translate(0, Math.round((fit.body || 0) / 2) * 2);
-        drawLantern(tools, chain, swing);
-      } else {
-        ctx.translate(0, roof);
-        const room = Number.isFinite(fit.drop) ? fit.drop : Infinity;
-        if (type === "hanging-roots") drawHangingRoots(tools, Math.min(64, room - 14), noise);
-        else if (type === "stalactites") drawStalactites(tools, fit.colors, Math.min(32, room - 24), noise);
-        else if (type === "long-stalactites") {
-          const kind = dripstoneKind(x);
-          longStalactiteXs(kind).forEach((local, index) => {
-            const above = wall ? wall.roofs[index] : 0;
-            if (above === null) return;
-            const hang = Math.round(above / ART_PIXEL) * ART_PIXEL;
-            const length = longStalactiteLength(index, kind, room - 24 - hang);
-            ctx.translate(local, hang);
-            drawSprite(rockSprite(`${type}:${kind}:${index}:${length}`, fit.colors, LONG_STALACTITE_BOUNDS, (tools, colors) => drawLongStalactite(tools, index, kind, length, colors)));
-            ctx.translate(-local, -hang);
-          });
-        } else if (type === "glow-worms") drawGlowWormSilk(tools, wall?.roofs ?? GLOW_WORM_XS.map(() => 0), room - 24, noise);
-        else if (type === "drip") drawDrip(tools, fit.colors, fit.drop, scene.time || 0, noise(4));
-        else if (type === "icicles") {
-          // Meltwater drips off the longest icicle, just like a cave drip.
-          const tip = drawIcicles(tools, room - 24, noise, scene.time || 0);
-          ctx.translate(tip.x, tip.y - 2);
-          const drop = Number.isFinite(fit.drop) ? fit.drop - tip.y + 2 : null;
-          drawDrip(tools, { base: ICE.light, dark: ICE.base }, drop, scene.time || 0, noise(4));
-        }
-        else if (type === "spiderweb") {
-          // The web trembles as the rider passes, and its spider scurries up
-          // out of the way.
-          const { hub } = webSize(room);
-          const state = webState(scene, x, y + roof + hub);
-          const sway = scene.time ? Math.sin(scene.time * 0.9 + noise(5) * 6) * propWind(scene, mirrored).wind : 0;
-          const { spider } = drawSpiderweb({ pixelRect, pixelPath }, room, noise, state, sway);
-          ctx.translate(spider[0], spider[1]);
-          drawSpider({ pixelRect, drawPixelDisc }, state.dare < 1 && scene.time ? Math.floor(scene.time * 12) % 2 : 0);
-        } else if (type === "cobweb") {
-          const { wind, downwind } = propWind(scene, mirrored);
-          drawCobweb({ pixelRect, pixelPath }, room, noise, scene.time || 0, wind, downwind);
-        } else if (type === "spider") {
-          // Lets itself down on its thread, and climbs back up when the rider comes.
-          const hang = danglingSpider(scene, x, y + roof, room, noise(6));
-          const { spider } = drawDanglingSpider({ pixelPath }, hang);
-          ctx.translate(spider[0], spider[1]);
-          drawSpider({ pixelRect, drawPixelDisc }, hang.step);
-        } else if (type === "cocoon")
-          drawCocoon({ pixelRect, pixelPath }, room, cocoonMotion(scene.time || 0, propWind(scene, mirrored).wind, noise(7)));
-        else if (type === "portcullis")
-          // Grinds up into the roof as the rider comes, and down behind them.
-          drawPortcullis(tools, portcullisDrop(scene, x, y + roof + Math.min(room, PORTCULLIS.height), room));
-        else if (type === "hanging-chains" || type === "gibbet") {
-          // Swaying in the draught, and swinging after a hard landing nearby.
-          const swing = hangingSwing(scene.time || 0, propWind(scene, mirrored).wind, scene.landing, x, y + roof, noise(8), type === "gibbet" ? 0.7 : 1);
-          if (type === "hanging-chains") drawHangingChains(tools, room, swing);
-          else {
-            const [cx, cy] = drawGibbetChain(tools, room, swing);
-            ctx.translate(cx, cy);
-            drawGibbetCage(tools);
-          }
-        }
-        else drawBats(x, scene);
-      }
-    } else if (WATER_PROPS.has(type)) {
-      drawWaterProp(type, x, y, wall, mirrored, groundOffset, scene);
-    } else if (type === "mushrooms") {
-      drawMushrooms({ pixelRect }, groundOffset);
-    } else if (type === "minecart") {
-      const fit = wall || { left: 40, right: 40, leftWall: false, rightWall: false };
-      // Rails run in world space, so a mirrored cart's track is mirrored back.
-      const [left, right, openLeft, openRight] = mirrored
-        ? [-fit.right, fit.left, !fit.rightWall, !fit.leftWall]
-        : [-fit.left, fit.right, !fit.leftWall, !fit.rightWall];
-      const snapTo = (value) => Math.round(value / 2) * 2;
-      drawRails({ pixelRect }, snapTo(left), snapTo(right), groundOffset, openLeft, openRight);
-      // The cart tilts to sit both wheels on the rails.
-      const [rear, front] = CART_WHEELS.map((wx) => snapTo(groundOffset(wx)));
-      ctx.translate(0, snapTo((rear + front) / 2) + RAIL_TOP);
-      ctx.rotate(Math.atan2(front - rear, CART_WHEELS[1] - CART_WHEELS[0]));
-      drawCanopy(type);
-    } else if (type === "stalagmites") {
-      // Each stands on the ground under it.
-      const kind = dripstoneKind(x);
-      STALAGMITE_XS.forEach((local, index) => {
-        const ground = Math.round(groundOffset(local) / ART_PIXEL) * ART_PIXEL;
-        ctx.translate(local, ground);
-        drawSprite(rockSprite(`stalagmite:${kind}:${index}`, wall?.colors ?? rockColors(), STALAGMITE_BOUNDS, (tools, colors) => drawStalagmite(tools, index, kind, colors)));
-        ctx.translate(-local, -ground);
-      });
-    } else if (type === "rock-column") {
-      if (wall) drawSprite(columnSprite(wall, groundOffset, propNoise(x, 84)));
-    } else if (type === "column") {
-      if (wall) drawSprite(pillarSprite(wall, groundOffset, x));
-    } else if (type === "rubble") {
-      drawSprite(rockSprite(type, wall?.colors ?? rockColors(), RUBBLE_BOUNDS, drawRubble));
-    } else if (type === "gold-vein" || type === "rosette") {
-      // What shows on a back wall; the rest is painted on the rock (see
-      // drawWallPaint). Its sprite is already turned, and placed in the world.
-      if (wall?.paint) {
-        ctx.rotate(-rotation);
-        ctx.translate(-Math.round(x / ART_PIXEL) * ART_PIXEL, -Math.round(y / ART_PIXEL) * ART_PIXEL);
-        drawPaint(wall.paint, scene.time || 0, x);
-      }
-    } else if (type === "mine-lamp") {
-      ctx.translate(0, wall?.body ?? 0);
-      drawMineLamp({ pixelRect });
-    } else if (type === "winch") {
-      // The bucket sways in the draught, and swings after a hard landing nearby.
-      const dir = mirrored ? -1 : 1;
-      const swing = hangingSwing(scene.time || 0, propWind(scene).wind, scene.landing, x + WINCH_ROPE.x * dir, y + WINCH_ROPE.y, propNoise(x, 85), 0.8);
-      const [endX, endY] = drawWinchRope({ pixelRect }, swing * dir);
-      drawCanopy(type);
-      ctx.translate(endX, endY);
-      drawCanopy("kibble");
-    } else if (type === "beams") {
-      const roofs = wall?.roofs || [];
-      const roofAt = (local) => roofs[(local + BEAM_HALF) / 2] ?? null;
-      const found = roofs.filter((roof) => roof !== null);
-      // The cap beam sits under the lowest point of the roof above it.
-      let headerTop = found.length ? Math.max(...found) : -BEAM_HEIGHT;
-      headerTop = Math.min(-32, Math.round(headerTop / 2) * 2);
-      drawBeams({ pixelRect }, groundOffset, headerTop, roofAt, BEAM_PACKING);
-    } else if (type === "tent") {
-      drawCanopy(type);
-      drawTentRopes({ pixelRect, pixelPath }, groundOffset);
-      drawTentFlaps({ pixelRect }, tentFlaps(scene, x));
-    } else if (type === "fireplace") {
-      // The stones and logs; the flames are drawn with the glowing parts.
-      // Smoke rises off the fire and blows downwind, like the hut's.
-      drawCanopy(type);
-      const { wind, downwind } = propWind(scene, mirrored);
-      ctx.translate(-HUT_CHIMNEY.x, FIRE.smoke - HUT_CHIMNEY.y);
-      drawSmokePuffs(chimneySmoke(scene.time || 0, propNoise(x, 35), wind, downwind), 0.8);
-    } else if (type === "mill") {
-      // A Danish windmill: the tower, its base down to the ground, and the
-      // sails turning slowly with the wind.
-      drawCanopy(type);
-      drawMillBase({ pixelRect }, groundOffset);
-      const { wind } = propWind(scene, mirrored);
-      drawMillSails({ pixelPath, drawPixelDisc }, millAngle(scene.time || 0, wind, propNoise(x, 52)));
-    } else if (type === "farmhouse") {
-      // A half-timbered farmhouse, white or ochre by its place in the trail:
-      // the house, its plinth down to the ground, and chimney smoke blown
-      // downwind like the hut's.
-      drawCanopy(type, propNoise(x, 53) < 0.5 ? 1 : 0);
-      drawFarmhouseBase({ pixelRect }, groundOffset);
-      const { wind, downwind } = propWind(scene, mirrored);
-      ctx.translate(FARMHOUSE.chimney.x - HUT_CHIMNEY.x, FARMHOUSE.chimney.y - HUT_CHIMNEY.y);
-      drawSmokePuffs(chimneySmoke(scene.time || 0, propNoise(x, 54), wind, downwind));
-    } else if (type === "mailbox") {
-      // The flag flips up as the rider passes (scene.passed), the way the
-      // halfway flag lights up.
-      drawMailbox({ pixelRect, pixelPath }, groundOffset, mailboxFlagLift(scene.passed?.age ?? null, scene.time || 0));
-    } else if (type === "stall") {
-      drawCanopy(type);
-      drawStallLegs({ pixelRect }, groundOffset);
-      const lines = stallSignLines(text);
-      const { top, height } = STALL.sign;
-      lines.forEach((line, index) => drawPixelText(line, 0, top + (height - lines.length * 12 + 2) / 2 + index * 12, "#a8322a"));
-      // A coin dropping into the honesty box after the rider pays.
-      const coin = scene.paid && scene.time ? stallCoin(scene.time - scene.paid.time) : null;
-      if (coin) drawStallCoin({ pixelRect }, coin);
-    } else if (type === "wind-turbine") {
-      // Far off on the horizon, its blades turning slowly clockwise.
-      drawCanopy(type);
-      drawTurbineFoot({ pixelRect }, groundOffset);
-      const { wind } = propWind(scene, mirrored);
-      const angle = turbineAngle(scene.time || 0, wind, propNoise(x, 55));
-      drawTurbineBlades({ pixelPath, drawPixelDisc }, mirrored ? Math.PI - angle : angle);
-    } else if (type === "water-wheel") {
-      // Turned by the stream under it, water running off its paddles as they
-      // rise; flipped, it turns the other way.
-      ctx.translate(0, wall?.hub ?? 0);
-      drawCanopy(type, waterWheelFrame(scene.time || 0, propNoise(x, 90)));
-      drawWaterWheelSpray({ pixelRect }, scene.time || 0, wall?.surface ?? null);
-    } else if (type === "lookout-tower") {
-      drawCanopy(type);
-      drawLookoutFoot({ pixelRect }, groundOffset);
-    } else if (type === "smoke") {
-      // A plume rising from its anchor, on top of a chimney built from terrain
-      // say, blown downwind like the hut's.
-      const { wind, downwind } = propWind(scene, mirrored);
-      ctx.translate(-HUT_CHIMNEY.x, -HUT_CHIMNEY.y);
-      drawSmokePuffs(chimneySmoke(scene.time || 0, propNoise(x, 38), wind, downwind));
-    } else if (type === "grass") {
-      // Swaying downwind, and pushed flat as the rider brushes through. The
-      // rider's offset is taken in the tuft's own frame.
-      const side = mirrored ? -1 : 1;
-      const known = Number.isFinite(scene.riderX) && Number.isFinite(scene.riderY);
-      const phase = propNoise(x, 33);
-      const { wind, downwind } = propWind(scene, mirrored);
-      drawGrass({ pixelRect }, groundOffset, (blade) => {
-        const ground = groundOffset(blade.x + 1);
-        return grassLean(
-          scene.time || 0, wind, downwind, phase, blade.x,
-          known ? (scene.riderX - x) * side - blade.x : null,
-          known ? scene.riderY - (y + ground) : null,
-        );
-      });
-    } else if (type === "flagpole") {
-      // Dannebrog flies downwind.
-      const { wind, downwind } = propWind(scene, mirrored);
-      drawFlagpole({ pixelRect }, groundOffset, scene.time || 0, wind, propNoise(x, 34), downwind);
-    } else if (type === "dungeon-bars") {
-      const bars = barLayout(wall?.roofs ?? BAR_XS.map(() => null), groundOffset, propNoise(x, 30) < 0.3);
-      drawDungeonBars({ pixelRect }, bars, (n) => propNoise(x, 31 + n));
-    } else if (NEON_SIGNS[type]) {
-      // The sign, switched off; its lit tubes are drawn with the glowing parts.
-      ctx.translate(0, wall?.body ?? 0);
-      drawCanopy(type);
-    } else if (type === "clothesline" || type === "clothesline-wall") {
-      if (wall) {
-        const { wind, downwind } = propWind(scene);
-        ctx.translate(0, wall.body ?? 0);
-        drawSprite(washingSprite(type, wall, x, washingFrame(scene.time || 0, wind, propNoise(x, 101)), wind, downwind));
-      }
-    } else if (MEADOW_PLANTS.includes(type)) {
-      if (wall) drawSprite(meadowSprite(type, wall, x));
-    } else if (type === "butterflies") {
-      if (insectsOut(scene.weather))
-        for (let index = 0; index < BUTTERFLIES; index++) {
-          const at = butterflyAt(scene.time || 0, propNoise(x, 102), index);
-          drawButterfly({ pixelRect }, index, { ...at, y: at.y + groundRise(groundOffset, at.x) });
-        }
-    } else if (type === "fireflies") {
-      // Only their light shows; it is drawn with the glowing parts.
-    } else if (type === "wall-torch") {
-      // The bracket; its flame is drawn with the glowing parts.
-      ctx.translate(0, wall?.body ?? 0);
-      drawCanopy(type);
-    } else if (type === "torch") {
-      // The stand; its flame is drawn with the glowing parts.
-      drawCanopy(type);
-      drawTorchFeet({ pixelRect }, groundOffset);
-    } else if (type === "skeleton") {
-      // The skull turns to watch the rider, and its jaw chatters after a
-      // hard landing nearby.
-      drawCanopy(type);
-      drawSkeletonSkull({ pixelRect }, riderGaze(scene, x, y, mirrored, SKELETON_EYES), skeletonJaw(scene.time || 0, scene.landing, x, y));
-    } else if (type === "start") {
-      // Same pennant as the start line, drawn by the shared function, flying
-      // downwind.
-      const { wind, downwind } = propWind(scene, mirrored);
-      drawStartPennant(ctx, 0, 0, groundOffset, scene.time || 0, wind, downwind);
-    } else if (type === "goblins-gold") {
-      if (wall) drawSprite(goldSprite(wall, x));
-    } else if (WALL_PROPS.has(type)) {
-      if (type === "moss") ctx.translate(Math.round((wall?.at?.[0] ?? 0) / 2) * 2, Math.round((wall?.at?.[1] ?? 0) / 2) * 2);
-      else if (type !== "vines") ctx.translate(wall?.face || 0, 0);
-      // Grow away from the rock: rock on the right (side 1) means grow left.
-      if (type === "vines") {
-        // Swaying in the wind, leaning downwind in a strong one, and
-        // swinging after a hard landing nearby.
-        const { wind, downwind } = propWind(scene, mirrored);
-        drawVines(x, wall, downwind * wind * 0.12 + hangingSwing(scene.time || 0, wind, scene.landing, x, y, propNoise(x, 59)));
-      }
-      else if (type === "moss") {
-        // Cushions of moss along the surface, whichever way it faces.
-        drawMoss({ pixelRect }, mossCushions((n) => propNoise(x, 40 + n)), wall?.normal ?? [0, -1]);
-      }
-      else if (type === "ivy") {
-        // Climbs the face, its leaves out in the air and stirring in the wind.
-        ctx.scale(wall?.side === 1 ? -1 : 1, 1);
-        const phase = propNoise(x, 36);
-        const layout = ivyLayout(wall?.rise || IVY.alone, (n) => propNoise(x, 37 + n));
-        const { wind } = propWind(scene, mirrored);
-        drawIvy({ pixelRect }, layout, (index) => ivyRustle(scene.time || 0, wind, phase, index));
-      } else {
-        ctx.scale(wall?.side === 1 ? -1 : 1, 1);
-        drawRoots(x);
-      }
-    } else if (type === "sign") {
-      // Post from -2 to +4: shaded left, lit right, following the slope.
-      rectDownTo(-2, -22, 6, "#856d4f", 2, groundOffset);
-      rectDownTo(-2, -22, 2, "#66543f", 2, groundOffset);
-      rectDownTo(2, -22, 2, "#aa8a60", 2, groundOffset);
-      drawBoard(0, -22, text);
-    }
+    // A trail file can name a type this version doesn't know, which draws nothing.
+    PROP_ART[type]?.({ type, x, y, groundOffset, text, wall, mirrored, scene, rotation });
     ctx.restore();
   }
 

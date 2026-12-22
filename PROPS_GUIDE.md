@@ -161,7 +161,7 @@ For each new prop type, follow the desert commit (`9dd7708`) and the mountain pr
 
 - `drawing.js`
   - imports
-  - a `drawProp` branch
+  - an entry in `PROP_ART`, or, for a cached sprite that never moves, its name in the list of still props at the top of it
   - `PROP_EXTENTS` and `drawPropGlow` for lights
 - `prop-sprites.js`
   - `CANOPY_SPRITES` for cached art
