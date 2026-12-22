@@ -359,7 +359,7 @@ export function drawIcicles({ pixelRect }, room, noise, time = 0) {
 // Snow-covered pine
 // ---------------------------------------------------------------------------
 
-// The half width of a tier's row, exactly as drawPineTiers flares it.
+// The half width of a tier's row, exactly as drawPineTier flares it.
 const tierHalf = (row, rows, halfWidth) =>
   Math.max(2, Math.round((2 + (halfWidth - 2) * Math.pow(row / (rows - 1), 1.15)) / 2) * 2);
 

@@ -416,7 +416,7 @@ import {
   BANNER_BOTTOM,
   drawBannerCloth,
   spectatorMood,
-  SPECTATORS,
+  spectatorGroup,
   spectatorHop,
   PERSON_EYES,
   drawPerson,
@@ -572,6 +572,7 @@ import {
   OVERHANGING_PROPS,
   PAINTED_PROPS,
   WALL_PROPS,
+  LOOSE_STONES,
   isStartSign,
   canRotate,
   isPaintOnly,
@@ -584,10 +585,22 @@ import {
   PINE_CANOPY_BOTTOM,
   SAPLING_CANOPY_BOTTOM,
   SMALL_PINE_CANOPY_BOTTOM,
-  SMALL_CACTUS_BOTTOM,
-  cactusStemColor,
-  CACTUS_BODY_BOTTOM,
+  TREE_ROOTS,
+  TREE_BARK,
+  crownKind,
+  vineClump,
+  drawVineStrands,
 } from "./plant-props.js";
+import {
+  CACTUS_BODY_BOTTOM,
+  CACTUS_BOUNDS,
+  CACTUS_RADIUS,
+  SMALL_CACTUS_BOTTOM,
+  SMALL_CACTUS_RADIUS,
+  cactusKind,
+  cactusStemColor,
+} from "./cactus-props.js";
+import { stoneBounds, stoneColors, stoneKind, drawStone } from "./stone-props.js";
 import { FLAME, drawFire, fireFrame } from "./fire.js";
 
 /** A fixed 0…1 value per prop, by its x, and index `n`, so props of a type differ but never flicker. */
@@ -791,13 +804,13 @@ const PROP_EXTENTS = {
   toadstools: TOADSTOOLS_BOUNDS,
   bush: [-36, -44, 36],
   fence: [-42, -38, 42],
-  rock: [-18, -20, 20],
-  boulder: [-24, -42, 24],
+  ...Object.fromEntries([...LOOSE_STONES].map((type) => [type, stoneBounds(type).slice(0, 3)])),
   // Room for the stems bent over by the wind or the rider.
   flowers: [-28, -22, 28],
   stump: [-12, -18, 12],
-  cactus: [-32, -104, 32],
-  "cactus-small": [-14, -58, 14],
+  cactus: CACTUS_BOUNDS.slice(0, 3),
+  // Room for the pebble at its foot.
+  "cactus-small": [-14, -60, 18],
   // Room for the fronds streaming out in a gale, and for the coconuts hard
   // landings knock down.
   palm: PALM_BOUNDS.palm,
@@ -811,7 +824,7 @@ const PROP_EXTENTS = {
   // The pennant flies downwind, either way.
   start: [-48, -102, 48],
   // Room for the strands swinging from the lip.
-  vines: [-48, -10, 48],
+  vines: [-48, -14, 48],
   roots: [-32, -16, 32],
   // Moss lies along whatever surface it finds, so any way round.
   moss: [-32, -32, 32],
@@ -1172,7 +1185,6 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     }
   }
 
-  const LEAF = { stem: "#3d6452", dark: "#477158", mid: "#568061", light: "#618b66" };
   const BARK = { dark: "#4d3f2f", base: "#66543f", light: "#856d4f", tip: "#aa8a60" };
 
   // Where a watchtower at (x, y) points its searchlight, in its own frame:
@@ -1181,36 +1193,6 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     const dx = Number.isFinite(riderX) ? riderX - x - SEARCHLIGHT.x : null;
     const dy = Number.isFinite(riderY) ? riderY - (y + SEARCHLIGHT.y) : null;
     return searchlightAim(time, propNoise(x, 22), dx, dy);
-  }
-
-  // Hanging from a cliff's top corner. `wall.drop` is the free fall below.
-  // `swing` (radians, see hangingSwing) swings the strands from the lip,
-  // a little out of step with each other.
-  function drawVines(x, wall, swing = 0) {
-    const length = Math.max(24, Math.min(VINE_MAX, wall?.drop || 56));
-    const lean = (wall?.side || 0) * 2;
-    // Leafy clump over the lip.
-    pixelRect(-10, -4, 20, 4, LEAF.dark, 2);
-    pixelRect(-6, -6, 12, 2, LEAF.mid, 2);
-    pixelRect(0, -6, 4, 2, LEAF.light, 2);
-    [-6, 0, 6].forEach((offset, index) => {
-      const reach = Math.round((length * (0.55 + propNoise(x, index) * 0.45)) / 2) * 2;
-      const out = Math.sin(swing * (1 - index * 0.15));
-      const sway = (py) => Math.round(Math.sin((py + index * 9) * 0.12) * 1.2) * 2 + Math.round((out * py) / 2) * 2;
-      const stemX = offset + lean;
-      for (let py = 0; py < reach; py += 2) {
-        const sx = stemX + sway(py);
-        pixelRect(sx, py, 2, 2, LEAF.stem, 2);
-        if ((py / 2 + index) % 4 === 0) {
-          const side = Math.floor(py / 8) % 2 ? -2 : 2;
-          pixelRect(sx + side, py, 2, 2, side > 0 ? LEAF.light : LEAF.dark, 2);
-          pixelRect(sx + side, py + 2, 2, 2, LEAF.mid, 2);
-        }
-      }
-      const tipX = stemX + sway(reach);
-      pixelRect(tipX - 2, reach, 6, 2, LEAF.mid, 2);
-      pixelRect(tipX, reach + 2, 2, 2, LEAF.dark, 2);
-    });
   }
 
   // Drawn growing toward +x; the caller mirrors it for faces the other way.
@@ -1521,13 +1503,14 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
    * A crown bent by the wind, `top` world units at its top (see treeSway):
    * drawn from a sprite whose clumps were bent as it was drawn (see
    * bentTools in plant-props.js), one cached for each whole unit of bend.
+   * `kind` is the shape of a crown that has several (see crownKind).
    */
-  function drawSwayingCanopy(type, top) {
-    drawCanopy(type, Math.max(-TREE_SWAY_MAX, Math.min(TREE_SWAY_MAX, Math.round(top))));
+  function drawSwayingCanopy(type, top, kind = 0) {
+    drawCanopy(type, Math.max(-TREE_SWAY_MAX, Math.min(TREE_SWAY_MAX, Math.round(top))), kind);
   }
 
-  function drawCanopy(type, variant = 0) {
-    drawSprite(canopySprite(type, variant));
+  function drawCanopy(type, variant = 0, kind = 0) {
+    drawSprite(canopySprite(type, variant, kind));
   }
 
   /** Draws a sprite cut off along the ground, in strips wherever the ground is level. */
@@ -1666,26 +1649,18 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       // and 180 units tall, centered over the ground anchor.
       // The trunk stays upright; its base follows the terrain. The crown
       // bends in the wind over it.
-      drawSwayingCanopy(type, windSwayOf(scene, x));
+      drawSwayingCanopy(type, windSwayOf(scene, x), crownKind(type, x));
 
-      // Main trunk with a shaded side and a narrow sunlit edge.
+      // Main trunk, rounded from its shaded side to a narrow sunlit edge.
       const trunkTop = TREE_CANOPY_BOTTOM;
-      rectDownTo(-8, trunkTop, 10, "#66543f", 2, groundOffset);
+      rectDownTo(-8, trunkTop, 4, "#5a4937", 2, groundOffset);
+      rectDownTo(-4, trunkTop, 6, "#66543f", 2, groundOffset);
       rectDownTo(2, trunkTop, 4, "#856d4f", 2, groundOffset);
       rectDownTo(6, trunkTop, 2, "#aa8a60", 2, groundOffset);
-
-      // Exposed bark details below the crown.
-      rectAboveGround(
-        -4,
-        trunkTop,
-        2,
-        -54 - trunkTop,
-        "#856d4f",
-        2,
-        groundOffset,
-      );
-      rectAboveGround(2, -44, 2, 10, "#66543f", 2, groundOffset);
-      rectAboveGround(-4, -26, 2, 8, "#856d4f", 2, groundOffset);
+      for (const [left, climb, color] of TREE_ROOTS)
+        rectDownTo(left, Math.round(groundOffset(left + 1) / 2) * 2 - climb, 2, color, 2, groundOffset);
+      for (const [left, top, height, color] of TREE_BARK)
+        rectAboveGround(left, top, 2, height, color, 2, groundOffset);
 
       // Leaves let go as gusts pass and flutter down to the ground, where
       // they rest a moment before fading. None in snow.
@@ -1763,7 +1738,7 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     ...drawnAlike(["sapling", "pine-small", "snow-pine-small"], ({ type, x, groundOffset, scene }) => {
       // Young trees: cached crown bent by the wind, thin trunk whose base
       // follows the slope.
-      drawSwayingCanopy(type, windSwayOf(scene, x));
+      drawSwayingCanopy(type, windSwayOf(scene, x), crownKind(type, x));
       const trunkTop =
         type === "sapling"
           ? SAPLING_CANOPY_BOTTOM
@@ -1776,18 +1751,8 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     "cactus-small"({ type, groundOffset }) {
       drawCanopy(type);
       // Lower stem continues the same ribs down to the ground.
-      for (let x = -6; x < 6; x += 2) {
-        const index = (x + 6) / 2;
-        const groove = index > 0 && index < 5 && index % 3 === 0;
-        rectDownTo(
-          x,
-          SMALL_CACTUS_BOTTOM,
-          2,
-          cactusStemColor((x + 7) / 12, groove),
-          2,
-          groundOffset,
-        );
-      }
+      for (let x = -SMALL_CACTUS_RADIUS; x < SMALL_CACTUS_RADIUS; x += 2)
+        rectDownTo(x, SMALL_CACTUS_BOTTOM, 2, cactusStemColor(x, SMALL_CACTUS_RADIUS), 2, groundOffset);
       // One pebble at its foot.
       rectDownTo(-12, groundOffset(-11) - 4, 4, "#7f8d83", 2, groundOffset);
       pixelRect(-10, groundOffset(-11) - 4, 2, 2, "#aeb5a7", 2);
@@ -1810,7 +1775,7 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     bush({ x, scene }) {
       // The cached shrub, its clumps stirring in the wind, half as much as a
       // tree's. drawProp() already applies the ground-alignment rotation.
-      drawSwayingCanopy("bush", windSwayOf(scene, x, 0.5));
+      drawSwayingCanopy("bush", windSwayOf(scene, x, 0.5), crownKind("bush", x));
     },
     fence() {
       // A post-and-rail fence, 80 wide and 36 tall (about 1.3 m).
@@ -1849,56 +1814,13 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       pixelRect(-14, -12, 8, 2, "#66543f", 2);
       pixelRect(20, -12, 4, 2, "#66543f", 2);
     },
-    rock() {
-      // Uneven silhouette, keeping the original footprint.
-      pixelRect(-16, -6, 34, 6, "#697872", 2);
-      pixelRect(-12, -12, 28, 8, "#697872", 2);
-      pixelRect(-8, -16, 20, 8, "#7f8d83", 2);
-      pixelRect(-4, -18, 10, 4, "#aeb5a7", 2);
-
-      // Lit upper face and a darker right-hand fracture.
-      pixelRect(-8, -14, 16, 4, "#8b978c", 2);
-      pixelRect(-12, -10, 12, 4, "#7f8d83", 2);
-      pixelRect(8, -12, 4, 8, "#697872", 2);
-      pixelRect(12, -8, 4, 6, "#697872", 2);
-
-      // Small angular highlight and a crack.
-      pixelRect(-4, -16, 8, 2, "#aeb5a7", 2);
-      pixelRect(2, -8, 2, 4, "#697872", 2);
-      pixelRect(4, -4, 4, 2, "#697872", 2);
-    },
-    boulder() {
-      // Asymmetric stone mass, within the original 44 × 40 bounds.
-      pixelRect(-22, -10, 44, 10, "#697872", 2);
-      pixelRect(-20, -18, 40, 12, "#697872", 2);
-      pixelRect(-16, -28, 34, 18, "#7f8d83", 2);
-      pixelRect(-10, -36, 24, 20, "#8b978c", 2);
-      pixelRect(-2, -40, 8, 6, "#a2ab9e", 2);
-
-      // Broad illuminated top plane.
-      pixelRect(-8, -34, 20, 6, "#a2ab9e", 2);
-      pixelRect(-12, -28, 18, 6, "#8b978c", 2);
-      pixelRect(-2, -38, 8, 4, "#aeb5a7", 2);
-
-      // Stepped shadow plane on the right.
-      pixelRect(10, -30, 4, 10, "#7f8d83", 2);
-      pixelRect(8, -20, 10, 8, "#697872", 2);
-      pixelRect(4, -12, 16, 8, "#697872", 2);
-
-      // Short fracture and a chipped lower face.
-      pixelPath(
-        [
-          [-4, -24],
-          [0, -20],
-          [-2, -14],
-        ],
-        "#697872",
-        1,
-        2,
-      );
-      pixelRect(-14, -10, 8, 4, "#8b978c", 2);
-      pixelRect(-10, -10, 4, 2, "#a2ab9e", 2);
-    },
+    ...drawnAlike(LOOSE_STONES, ({ type, x, wall }) => {
+      const kind = stoneKind(type, x);
+      const colors = wall?.colors ?? stoneColors();
+      // The moss tells a mossy stone from a grey one, whose colours it shares.
+      const key = `${type}:${kind}:${colors.moss ? "mossy" : "bare"}`;
+      drawSprite(rockSprite(key, colors, stoneBounds(type), (tools) => drawStone(tools, type, kind, colors)));
+    }),
     flowers({ x, y, groundOffset, scene }) {
       // Swaying like the grass, if stiffer, and pushed aside as the rider
       // brushes through.
@@ -1931,24 +1853,14 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       rectAboveGround(-4, -16, 8, 2, "#76573d", 2, groundOffset);
       rectAboveGround(-2, -16, 4, 2, "#c39664", 2, groundOffset);
     },
-    cactus({ type, groundOffset }) {
+    cactus({ type, x, groundOffset }) {
       // Saguaro: about 60 units wide and 100 tall, centred on the anchor.
       // The body is cached; the base follows the terrain column by column.
-      drawCanopy(type);
+      drawCanopy(type, cactusKind(x));
 
       // Lower trunk continues the same ribs down to the ground.
-      for (let x = -10; x < 10; x += 2) {
-        const index = (x + 10) / 2;
-        const groove = index > 0 && index < 9 && index % 3 === 0;
-        rectDownTo(
-          x,
-          CACTUS_BODY_BOTTOM,
-          2,
-          cactusStemColor((x + 11) / 20, groove),
-          2,
-          groundOffset,
-        );
-      }
+      for (let column = -CACTUS_RADIUS; column < CACTUS_RADIUS; column += 2)
+        rectDownTo(column, CACTUS_BODY_BOTTOM, 2, cactusStemColor(column, CACTUS_RADIUS), 2, groundOffset);
 
       // A couple of desert pebbles seated on the local ground.
       rectDownTo(-18, groundOffset(-16) - 4, 4, "#7f8d83", 2, groundOffset);
@@ -2612,7 +2524,7 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       // They cheer as the rider goes by and duck from a crash nearby.
       const mood = spectatorMood(scene, x, y);
       const phase = propNoise(x, 15);
-      SPECTATORS.forEach(({ x: sx, look }, index) => {
+      spectatorGroup(x).forEach(({ x: sx, look }, index) => {
         const hop = mood === "cheer" ? spectatorHop(scene.time || 0, index, phase) : 0;
         const ground = Math.round(groundOffset(sx) / 2) * 2;
         // Each one turns their head to follow the rider from where they
@@ -3054,10 +2966,14 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       if (wall) drawSprite(goldSprite(wall, x));
     },
     vines({ x, y, wall, mirrored, scene }) {
-      // Swaying in the wind, leaning downwind in a strong one, and
-      // swinging after a hard landing nearby.
+      // Hanging from a cliff's top corner down the free fall below it. Swaying
+      // in the wind, leaning downwind in a strong one, and swinging after a
+      // hard landing nearby.
       const { wind, downwind } = propWind(scene, mirrored);
-      drawVines(x, wall, downwind * wind * 0.12 + hangingSwing(scene.time || 0, wind, scene.landing, x, y, propNoise(x, 59)));
+      const length = Math.max(24, Math.min(VINE_MAX, wall?.drop || 56));
+      const swing = downwind * wind * 0.12 + hangingSwing(scene.time || 0, wind, scene.landing, x, y, propNoise(x, 59));
+      drawVineStrands({ pixelRect }, x, (wall?.side || 0) * 2, length, swing);
+      drawCanopy("vines", vineClump(x));
     },
     moss({ x, wall }) {
       // Cushions of moss along the surface, whichever way it faces.

@@ -3,6 +3,8 @@
 // grid, from the top-left corner, and shifted so x = 0 is roughly its centre
 // and y = 0 is the ground it stands on.
 
+import { desertNoise } from "./desert-props.js";
+
 // Colours the farm props add to the palette: tyre rubber and shirt cloth.
 const RUBBER = { dark: "#3a403d", base: "#4a524d", light: "#5b645e" };
 const CLOTH = { dark: "#3f6f78", base: "#568f98", light: "#83d1ce" };
@@ -36,24 +38,51 @@ const FARM_APPLE = [
   [6, 0, 2, 2, FARM_LEAF.light],
 ];
 
-const FARM_CRATE = [
-  [0, 0, 40, 28, FARM_WOOD.dark],
-  [4, 0, 32, 8, FARM_WOOD.light],
-  [4, 0, 32, 2, FARM_WOOD.tip],
-  [4, 10, 32, 8, FARM_WOOD.plank],
-  [4, 20, 32, 8, FARM_WOOD.base],
-  [16, 12, 8, 4, FARM_WOOD.dark],
-  [0, 0, 4, 28, FARM_WOOD.base],
-  [36, 0, 4, 28, FARM_WOOD.light],
-  [36, 0, 4, 2, FARM_WOOD.tip],
+// Fresher wood than the rest of the farm's, so the boards stand out from the gaps.
+const CRATE_WOOD = { gap: "#33281e", nail: "#3a3027", light: "#96764f" };
+/**
+ * A crate's boards from the top, [y, face, lit edge], and the dark between them.
+ * @type {[number, string, string][]}
+ */
+const CRATE_BOARDS = [
+  [2, CRATE_WOOD.light, FARM_WOOD.cut],
+  [12, FARM_WOOD.plank, FARM_WOOD.tip],
+  [20, FARM_WOOD.plank, CRATE_WOOD.light],
 ];
 
-// 100 × 72: two crates with a third stacked on top. They are empty, so they
+// One slatted crate, 40 × 28, its top left at (x, y). `seed` places the grain.
+function drawCrate(tools, x, y, seed) {
+  const rects = [[0, 0, 40, 28, CRATE_WOOD.gap]];
+  CRATE_BOARDS.forEach(([top, face, edge], index) => {
+    const grain = Math.floor(desertNoise(seed, index) * 8) * 2;
+    rects.push(
+      [2, top, 36, 6, face],
+      [2, top, 36, 2, edge],
+      [2, top + 4, 36, 2, FARM_WOOD.base],
+      [8 + grain, top + 2, 8, 2, index ? FARM_WOOD.base : FARM_WOOD.plank],
+      [22 - Math.floor(grain / 4) * 2, top + 2, 4, 2, index ? CRATE_WOOD.light : FARM_WOOD.tip],
+    );
+  });
+  // Corner posts over the ends of the boards, a nail through each into every board.
+  rects.push(
+    [0, 0, 6, 28, FARM_WOOD.base],
+    [4, 0, 2, 28, FARM_WOOD.plank],
+    [0, 0, 6, 2, FARM_WOOD.tip],
+    [34, 0, 6, 28, CRATE_WOOD.light],
+    [38, 0, 2, 28, FARM_WOOD.cut],
+    [34, 0, 6, 2, FARM_WOOD.cut],
+    [32, 2, 2, 24, FARM_WOOD.base],
+  );
+  for (const nail of [4, 14, 22]) rects.push([2, nail, 2, 2, CRATE_WOOD.nail], [36, nail, 2, 2, FARM_WOOD.dark]);
+  drawFarmRects(tools, rects, x, y);
+}
+
+// 88 × 56: two crates with a third stacked on top. They are empty, so they
 // can hold anything: apple props fill them in the orchard.
 export function drawCrates(tools) {
-  const ox = -50, oy = -72;
-  for (const [x, y] of [[2, 44], [46, 44], [24, 16]])
-    drawFarmRects(tools, FARM_CRATE, ox + x, oy + y);
+  drawCrate(tools, -48, -28, 1);
+  drawCrate(tools, -4, -28, 2);
+  drawCrate(tools, -26, -56, 5);
 }
 
 // 8 × 10: one small apple, to hang in a tree or fill a crate or barrow.

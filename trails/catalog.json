@@ -7,7 +7,7 @@
       "file": "official/01-the-orchard.json",
       "name": "The Orchard",
       "hash": "e4eb2b6b",
-      "thumbnail": "thumbnails/official/the-orchard-6e689883.webp"
+      "thumbnail": "thumbnails/official/the-orchard-a5b5ef7e.webp"
     },
     {
       "id": "official:apple-valley",
@@ -15,7 +15,7 @@
       "file": "official/02-apple-valley.json",
       "name": "Apple Valley",
       "hash": "85b1abef",
-      "thumbnail": "thumbnails/official/apple-valley-afa13e1e.webp"
+      "thumbnail": "thumbnails/official/apple-valley-72ed85ed.webp"
     },
     {
       "id": "official:windfall",
@@ -23,7 +23,7 @@
       "file": "official/03-windfall.json",
       "name": "Windfall",
       "hash": "cbfb692d",
-      "thumbnail": "thumbnails/official/windfall-458c3c35.webp"
+      "thumbnail": "thumbnails/official/windfall-bf2455c0.webp"
     },
     {
       "id": "official:hay-lane",
@@ -47,7 +47,7 @@
       "file": "official/06-sky-ladder.json",
       "name": "Sky Ladder",
       "hash": "7d2acedb",
-      "thumbnail": "thumbnails/official/sky-ladder-465d5ce0.webp"
+      "thumbnail": "thumbnails/official/sky-ladder-765873ba.webp"
     },
     {
       "id": "official:windmill-hill",
@@ -55,7 +55,7 @@
       "file": "official/07-windmill-hill.json",
       "name": "Windmill Hill",
       "hash": "df7fc15c",
-      "thumbnail": "thumbnails/official/windmill-hill-22e4661a.webp"
+      "thumbnail": "thumbnails/official/windmill-hill-672f05e8.webp"
     },
     {
       "id": "official:floating-fields",
@@ -71,7 +71,7 @@
       "file": "official/09-high-orchard.json",
       "name": "High Orchard",
       "hash": "f40ca7a6",
-      "thumbnail": "thumbnails/official/high-orchard-3ec555bd.webp"
+      "thumbnail": "thumbnails/official/high-orchard-ed925102.webp"
     },
     {
       "id": "official:splinter-ridge",
@@ -79,7 +79,7 @@
       "file": "official/10-splinter-ridge.json",
       "name": "Splinter Ridge",
       "hash": "34bd411a",
-      "thumbnail": "thumbnails/official/splinter-ridge-b730a643.webp"
+      "thumbnail": "thumbnails/official/splinter-ridge-a2aa03dc.webp"
     },
     {
       "id": "official:kickback",
@@ -87,7 +87,7 @@
       "file": "official/11-kickback.json",
       "name": "Kickback",
       "hash": "e8c48fa3",
-      "thumbnail": "thumbnails/official/kickback-cfe095c6.webp"
+      "thumbnail": "thumbnails/official/kickback-8770c392.webp"
     },
     {
       "id": "official:stoppie-slope",
@@ -95,7 +95,7 @@
       "file": "official/12-stoppie-slope.json",
       "name": "Stoppie Slope",
       "hash": "61f70ace",
-      "thumbnail": "thumbnails/official/stoppie-slope-edc9c2d6.webp"
+      "thumbnail": "thumbnails/official/stoppie-slope-63f9d3ac.webp"
     },
     {
       "id": "official:stump-drops",
@@ -103,7 +103,7 @@
       "file": "official/13-stump-drops.json",
       "name": "Stump Drops",
       "hash": "b47b170f",
-      "thumbnail": "thumbnails/official/stump-drops-22e945ca.webp"
+      "thumbnail": "thumbnails/official/stump-drops-9a60c873.webp"
     },
     {
       "id": "official:switchback",
@@ -111,7 +111,7 @@
       "file": "official/14-switchback.json",
       "name": "Switchback",
       "hash": "4bd181c7",
-      "thumbnail": "thumbnails/official/switchback-c0487067.webp"
+      "thumbnail": "thumbnails/official/switchback-8eb739d6.webp"
     },
     {
       "id": "official:wildwood",
@@ -119,7 +119,7 @@
       "file": "official/15-wildwood.json",
       "name": "Wildwood",
       "hash": "1e5b2a59",
-      "thumbnail": "thumbnails/official/wildwood-ecc771cd.webp"
+      "thumbnail": "thumbnails/official/wildwood-d961fbad.webp"
     },
     {
       "id": "official:dune-sea",
@@ -127,7 +127,7 @@
       "file": "official/16-dune-sea.json",
       "name": "Dune Sea",
       "hash": "d202be06",
-      "thumbnail": "thumbnails/official/dune-sea-1659dc2f.webp"
+      "thumbnail": "thumbnails/official/dune-sea-b42db5ca.webp"
     },
     {
       "id": "official:kicker-canyon",
@@ -135,7 +135,7 @@
       "file": "official/17-kicker-canyon.json",
       "name": "Kicker Canyon",
       "hash": "1bbc6a02",
-      "thumbnail": "thumbnails/official/kicker-canyon-6c536658.webp"
+      "thumbnail": "thumbnails/official/kicker-canyon-226dbcd1.webp"
     },
     {
       "id": "official:the-sandpits",
@@ -143,7 +143,7 @@
       "file": "official/18-the-sandpits.json",
       "name": "The Sandpits",
       "hash": "e62f1aea",
-      "thumbnail": "thumbnails/official/the-sandpits-02b1fe22.webp"
+      "thumbnail": "thumbnails/official/the-sandpits-2e7741de.webp"
     },
     {
       "id": "official:hoodoo-crossing",
@@ -159,7 +159,7 @@
       "file": "official/20-mirage.json",
       "name": "Mirage",
       "hash": "8d0cdcb0",
-      "thumbnail": "thumbnails/official/mirage-3b29fc6f.webp"
+      "thumbnail": "thumbnails/official/mirage-cb79b0bb.webp"
     },
     {
       "id": "official:the-great-pyramids",
@@ -175,7 +175,7 @@
       "file": "official/22-wet-feet.json",
       "name": "Wet Feet",
       "hash": "1bdb68e4",
-      "thumbnail": "thumbnails/official/wet-feet-91c477da.webp"
+      "thumbnail": "thumbnails/official/wet-feet-d0703f9e.webp"
     },
     {
       "id": "official:deep-end",
@@ -183,7 +183,7 @@
       "file": "official/23-deep-end.json",
       "name": "Deep End",
       "hash": "4c1bab2c",
-      "thumbnail": "thumbnails/official/deep-end-864683cb.webp"
+      "thumbnail": "thumbnails/official/deep-end-8e1b2a79.webp"
     },
     {
       "id": "official:jetty-jump",
@@ -199,7 +199,7 @@
       "file": "official/25-boomerang.json",
       "name": "Boomerang",
       "hash": "f045bd99",
-      "thumbnail": "thumbnails/official/boomerang-43039b3c.webp"
+      "thumbnail": "thumbnails/official/boomerang-ae5186eb.webp"
     },
     {
       "id": "official:out-and-back",
@@ -239,7 +239,7 @@
       "file": "official/30-sinkhole.json",
       "name": "Sinkhole",
       "hash": "2520dc72",
-      "thumbnail": "thumbnails/official/sinkhole-f6672175.webp"
+      "thumbnail": "thumbnails/official/sinkhole-2fc0e9c1.webp"
     },
     {
       "id": "official:the-shaft",
@@ -247,7 +247,7 @@
       "file": "official/31-the-shaft.json",
       "name": "The Shaft",
       "hash": "3d9c6bb8",
-      "thumbnail": "thumbnails/official/the-shaft-1ba8e26c.webp"
+      "thumbnail": "thumbnails/official/the-shaft-214e89e4.webp"
     },
     {
       "id": "official:the-ring",
@@ -303,7 +303,7 @@
       "file": "official/38-brake-point.json",
       "name": "Brake Point",
       "hash": "d9625596",
-      "thumbnail": "thumbnails/official/brake-point-a5936882.webp"
+      "thumbnail": "thumbnails/official/brake-point-98498415.webp"
     },
     {
       "id": "official:rooftops",
@@ -335,7 +335,7 @@
       "file": "official/42-long-way-up.json",
       "name": "Long Way Up",
       "hash": "a6b83910",
-      "thumbnail": "thumbnails/official/long-way-up-8f33d851.webp"
+      "thumbnail": "thumbnails/official/long-way-up-983c4bee.webp"
     },
     {
       "id": "official:whiteout",
@@ -351,7 +351,7 @@
       "file": "official/44-big-air.json",
       "name": "Big Air",
       "hash": "ee49f218",
-      "thumbnail": "thumbnails/official/big-air-50dd5ed9.webp"
+      "thumbnail": "thumbnails/official/big-air-323db868.webp"
     },
     {
       "id": "official:thunderhead",
@@ -375,7 +375,7 @@
       "file": "official/50-high-hopes.json",
       "name": "High Hopes",
       "hash": "06fd4406",
-      "thumbnail": "thumbnails/official/high-hopes-3b283fa6.webp"
+      "thumbnail": "thumbnails/official/high-hopes-95caca03.webp"
     },
     {
       "id": "bonus:the-bonny-tyler",
@@ -383,7 +383,7 @@
       "file": "bonus/01-the-bonny-tyler.json",
       "name": "THE BONNY TYLER",
       "hash": "078835e1",
-      "thumbnail": "thumbnails/bonus/the-bonny-tyler-64cc0802.webp"
+      "thumbnail": "thumbnails/bonus/the-bonny-tyler-3aa79dfa.webp"
     },
     {
       "id": "bonus:the-mining-cave",
@@ -399,7 +399,7 @@
       "file": "bonus/03-proving-ground-i.json",
       "name": "Proving Ground I",
       "hash": "0a72ac23",
-      "thumbnail": "thumbnails/bonus/proving-ground-i-e8e720d5.webp"
+      "thumbnail": "thumbnails/bonus/proving-ground-i-e1132b15.webp"
     },
     {
       "id": "bonus:world-1-1",

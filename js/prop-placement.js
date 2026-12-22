@@ -10,7 +10,8 @@ import {
   terrainCollisionsAt,
   terrainRaycastAt,
 } from "./terrain.js";
-import { propRotation, WALL_PROPS, ROCK_FITTED_PROPS, CEILING_PROPS, OVERHANGING_PROPS } from "./prop-rules.js";
+import { propRotation, WALL_PROPS, ROCK_FITTED_PROPS, CEILING_PROPS, LOOSE_STONES, OVERHANGING_PROPS } from "./prop-rules.js";
+import { stoneColors } from "./stone-props.js";
 import { canFlip } from "./trail-schema.js";
 import {
   WATER_PROPS,
@@ -568,7 +569,9 @@ function rockFit(trail, prop) {
   }
   if (prop.type === "mine-lamp") return { body: explicit ? 0 : -MINE_LAMP_HEIGHT };
   if (prop.type === "wall-torch") return { body: explicit ? 0 : -WALL_TORCH.height };
-  const colors = rockColors(terrainAt(trail, prop.x, y - 8).material);
+  const { material } = terrainAt(trail, prop.x, y - 8);
+  if (LOOSE_STONES.has(prop.type)) return { colors: stoneColors(material) };
+  const colors = rockColors(material);
   if (prop.type === "stalagmites" || prop.type === "rubble") return { colors };
   if (prop.type === "rock-column") {
     const roofs = [];

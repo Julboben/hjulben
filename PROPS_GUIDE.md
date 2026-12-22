@@ -105,7 +105,9 @@ Write functions as `export function drawThing({ pixelRect, pixelPath }, …)` an
 | Something that turns to watch the rider | `riderGaze(scene, x, y, mirrored, eye)` in prop-art.js: sideways and up or down from `eye` (spectators, marshals, camera crew, scarecrow, snowman) |
 | Water dripping from a point | `drawDrip` in cave-props.js (cave drip, icicles) |
 | Hanging from the rock above | Add the prop to `CEILING_PROPS`; `propWallFit` gives the roof and the drop to the floor |
-| Pine boughs | `PINE_TIERS` in forest-props.js and `drawPineTiers` in plant-props.js |
+| Pine boughs | `PINE_TIERS` in forest-props.js and `drawPineTier` in plant-props.js |
+| Leaves on a tree or bush, in clumps | `drawFoliage` in plant-props.js, with the crown's shapes in `CROWNS` |
+| Stone that matches the ground it lies on | `stoneColors` in stone-props.js |
 | A flickering warm light | `lanternFlicker` and the lantern light in lighting.js |
 | Fire, for anything that burns | `fireTongues`, `fireFrame` and `drawFire` in fire.js, sized to the prop: the torch and the fireplace both use them |
 | Wind on a prop | `propWind` in prop-art.js |
