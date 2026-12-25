@@ -19,7 +19,7 @@ It runs in the browser with no build step and no runtime dependencies, built wit
 - A career of trails that grow longer and harder, with gaps, caves, water and floating blocks, plus bonus trails outside it, often made by other riders
 - Gold, silver and bronze medal times on every trail
 - A ghost of your best run or the world's best, with split times at each apple, and the world rider just ahead of you to race
-- Replays of your own runs and of the best runs on the world board
+- Replays of your own runs and of the best runs on the world board, to pause, slow down and step through, showing what the rider presses
 - Finished runs to share as a picture, with a link that dares a friend to race your ghost
 - A world leaderboard for online riders, who sign up with a passkey and get their progress back on any device, and a world ranking of riders by points and records across every trail, with the points and places a new best wins shown on its results
 - Achievements for career milestones and stunts
@@ -48,11 +48,13 @@ Every keyboard action can be rebound under **Settings → Controls**. Select an 
 
 Restart with your hands off the controls and the run rewinds back to the start line; with gas, brake or lean held, or pressed during the rewind, it starts again at once. Holding restart freezes the bike until you let go, so you can line up a clean start.
 
+While you watch a replay, the same keys work it: turn around plays and pauses, the lean keys step back and forward (with `Shift`, from apple to apple), and gas and brake change the speed. Restart leaves it for a ride of your own.
+
 Phones play upright with the touch controls. With a controller, a phone or a gaming handheld plays sideways too: press any button on the "Turn your phone upright" screen.
 
 Gamepads use the standard mapping. Squeeze `RT` for gas and `LT` to brake. A light squeeze of `RT` gives finer control on tricky climbs. `A` and `X` give full gas and full braking, just like the keyboard and touch controls.
 
-Use the left stick or d-pad to lean, `B` to turn around, d-pad up for the headlight, d-pad down to interact, `Y` to restart, and `Start` to pause. In menus, the d-pad or stick moves the selection, `A` confirms, `B` goes back, and `LB` / `RB` switch tabs. On the volume slider, left and right adjust the volume and up and down move on. With a PlayStation controller, the game names its own buttons instead: ✕ for `A`, `R2` for `RT` and so on.
+Use the left stick or d-pad to lean, `B` to turn around, d-pad up for the headlight, d-pad down to interact, `Y` to restart, and `Start` to pause. In menus, the d-pad or stick moves the selection, `A` confirms, `B` goes back, and `LB` / `RB` switch tabs. In a replay, `A` plays and pauses, left and right step, up and down change the speed, and `LB` / `RB` go from apple to apple. On the volume slider, left and right adjust the volume and up and down move on. With a PlayStation controller, the game names its own buttons instead: ✕ for `A`, `R2` for `RT` and so on.
 
 ## Trails
 
