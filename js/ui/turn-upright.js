@@ -9,7 +9,7 @@ import { $ } from "../state.js";
 import { loadControllerHeld, saveControllerHeld } from "../storage.js";
 
 /** Short touch screens held sideways: phones and handhelds, not tablets. */
-const SIDEWAYS = "(orientation: landscape) and (pointer: coarse) and (max-height: 500px)";
+export const SIDEWAYS = "(orientation: landscape) and (pointer: coarse) and (max-height: 500px)";
 
 /**
  * @param {{ onOpen: () => void, onControllerChange: () => void }} hooks

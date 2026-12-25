@@ -25,6 +25,7 @@ const FAST = [
   test('console'),
   test('controls'),
   test('leaderboard'),
+  test('replay-controls'),
   test('riders'),
   test('trails-screen'),
   test('garage'),

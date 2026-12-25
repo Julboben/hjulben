@@ -75,7 +75,7 @@
             aspect-ratio: auto;
             border-radius: 0;
         }
-        & > .control-area {
+        &:not([data-replay]) > .control-area {
             display: none;
         }
     }

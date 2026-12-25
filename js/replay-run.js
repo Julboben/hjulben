@@ -1,0 +1,89 @@
+// @ts-check
+// A recorded run being watched, kept so that any moment of it can be shown:
+// it is ridden through ahead of the picture, a little each frame, with a copy
+// of the ride kept every so often, as the rewind does (see js/rewind.js).
+// Moments are counted in steps of the recording, from `first`, where the idle
+// lead-in ends.
+import { STEP } from './config.js';
+import { createRewindRecorder } from './rewind.js';
+import { stepRide } from './ride.js';
+
+// How far back Previous looks past the apple just picked up, so pressing it
+// again while the replay plays on reaches the one before.
+const PREVIOUS_REACH = Math.round(.5 / STEP);
+// Turning around takes a single step, so its button stays lit this long.
+const TURN_SHOWN = Math.round(.2 / STEP);
+
+/**
+ * @param {import('./types.js').Ride} ride a fresh ride on the run's trail, with its seed, which reading ahead uses up
+ * @param {import('./types.js').RideInput[]} inputs the recording, one input a step
+ * @param {number} first the step the replay starts at
+ */
+export function createReplayRun(ride, inputs, first) {
+  const recorder = createRewindRecorder();
+  recorder.start(ride, ride.seed);
+  // The last moment that can be shown: the step before the finish, so playing
+  // on from it still ends the replay.
+  const last = Math.max(first, inputs.length - 1);
+  /** The steps the apples were picked up at, as far as the run has been read. @type {number[]} */
+  const apples = [];
+
+  function readStep() {
+    const input = inputs[recorder.steps];
+    stepRide(ride, input);
+    recorder.note(ride, input);
+    while (apples.length < ride.collected) apples.push(recorder.steps);
+  }
+
+  function readTo(step) {
+    while (recorder.steps < step) readStep();
+  }
+
+  return {
+    first, last, apples,
+
+    /** Reads on for `budget` milliseconds, or to the end of the run. */
+    readAhead(budget) {
+      const until = performance.now() + budget;
+      while (recorder.steps < inputs.length && performance.now() < until) readStep();
+    },
+
+    /** The nearest moment to `step` that can be shown. */
+    clamp: step => Math.min(last, Math.max(first, Math.round(step))),
+
+    /** The ride as it was after `step` steps. */
+    at(step) {
+      readTo(step);
+      return recorder.at(step);
+    },
+
+    /** The moment the apple before `step` was picked up, or the start. */
+    previousApple(step) {
+      readTo(step);
+      return apples.findLast(apple => apple < step - PREVIOUS_REACH) ?? first;
+    },
+
+    /** The moment the next apple after `step` is picked up, or the end. */
+    nextApple(step) {
+      const next = () => apples.find(apple => apple > step);
+      while (next() === undefined && recorder.steps < inputs.length) readStep();
+      return Math.min(last, next() ?? last);
+    },
+
+    /** The ride controls the rider held at `step`, by action, and the turn they just made. */
+    heldAt(step) {
+      const at = Math.min(inputs.length, Math.max(first + 1, step)) - 1;
+      const input = inputs[at];
+      /** @type {Set<string>} */
+      const held = new Set();
+      if (!input) return held;
+      if (input.accelerating) held.add('up');
+      if (input.braking) held.add('down');
+      if (input.leanInput < 0) held.add('back');
+      if (input.leanInput > 0) held.add('forward');
+      const before = inputs.slice(Math.max(first, at - TURN_SHOWN), at);
+      if (before.some(({ facing }) => facing !== input.facing)) held.add('flip');
+      return held;
+    },
+  };
+}

@@ -1,0 +1,322 @@
+/* Watching a replay (see js/ui/replay-controls.js). Its controls share the
+   handheld with the bike's, which only show what the rider holds: beside the
+   switches' place on a wide screen, and above the buttons on a phone. Where
+   the bike's controls don't fit, or are hidden (data-replay="bare"), small
+   icons stand in for them. */
+.replay-controls {
+    --button: 44px;
+    display: grid;
+    gap: 9px;
+    width: min(420px, 100%);
+    margin: 0 auto 12px;
+    &[hidden] {
+        display: none;
+    }
+    & .secondary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        height: var(--button);
+        padding: 0;
+        background: var(--color-surface-raised);
+        &:hover {
+            background: var(--color-surface-hover);
+        }
+    }
+    & #replay-play {
+        border-color: transparent;
+        background: var(--color-green);
+        color: var(--color-green-ink);
+        &:hover {
+            background: var(--color-green-hover);
+        }
+    }
+}
+
+/* The timeline, the times under its ends. */
+.replay-line {
+    display: grid;
+    grid-template: "track track" auto "time length" auto / 1fr auto;
+    row-gap: 5px;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-heavy);
+    font-variant-numeric: tabular-nums;
+    line-height: 12px;
+}
+#replay-time {
+    grid-area: time;
+}
+#replay-length {
+    grid-area: length;
+    color: var(--color-text-soft);
+}
+.replay-track {
+    --thumb: 8px;
+    grid-area: track;
+    position: relative;
+    height: 34px;
+    margin-right: 8px;
+    & input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 18px 0 0;
+        appearance: none;
+        background: none;
+        cursor: pointer;
+        touch-action: none;
+        &::-webkit-slider-runnable-track {
+            height: 8px;
+            background: var(--replay-bar);
+        }
+        &::-moz-range-track {
+            height: 8px;
+            background: var(--replay-bar);
+        }
+        &::-webkit-slider-thumb {
+            appearance: none;
+            width: var(--thumb);
+            height: 16px;
+            margin-top: -4px;
+            background: var(--color-text);
+            box-shadow: 0 0 0 2px var(--color-shadow);
+        }
+        &::-moz-range-thumb {
+            width: var(--thumb);
+            height: 16px;
+            border: 0;
+            border-radius: 0;
+            background: var(--color-text);
+            box-shadow: 0 0 0 2px var(--color-shadow);
+        }
+    }
+    --replay-bar: linear-gradient(
+        90deg,
+        var(--color-accent) calc(100% * var(--played, 0)),
+        var(--color-shadow) 0
+    );
+}
+/* The apples and the finish over the bar, where the thumb's middle is at
+   their moment. A press on one goes to the timeline behind it. */
+.replay-marks > span,
+.replay-finish {
+    position: absolute;
+    z-index: 1;
+    bottom: 14px;
+    left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--along, 1));
+    margin: 0;
+    translate: -50% 0;
+    pointer-events: none;
+}
+.replay-marks > [data-ahead] {
+    opacity: 0.45;
+}
+.replay-marks[data-ticks] > span {
+    bottom: 18px;
+    width: 2px;
+    height: 8px;
+    background: var(--color-error);
+}
+
+.replay-buttons {
+    display: flex;
+    gap: 8px;
+    & > .secondary {
+        flex: 1;
+    }
+    & > #replay-play {
+        flex: 1.5;
+    }
+}
+.replay-speeds {
+    flex: 1;
+    display: flex;
+    height: 34px;
+    padding: 3px;
+    background: var(--color-shadow);
+    & button {
+        flex: 1;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--color-text-soft);
+        font-size: var(--text-sm);
+        font-weight: var(--weight-heavy);
+        &[aria-pressed="true"] {
+            background: var(--color-accent);
+            color: var(--color-accent-ink);
+        }
+    }
+}
+.replay-pace {
+    display: flex;
+    gap: 8px;
+}
+/* Ride It is the handheld's restart switch, where that is shown. */
+.replay-controls #replay-ride {
+    display: none;
+    width: 72px;
+    height: 34px;
+}
+.replay-inputs {
+    display: none;
+    justify-content: center;
+    gap: 6px;
+    & > span {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 28px;
+        background: var(--color-surface-hover);
+        opacity: 0.38;
+        &.held {
+            opacity: 1;
+            background: var(--color-green);
+            color: var(--color-green-ink);
+        }
+    }
+}
+
+.game[data-replay] {
+    & .control[data-action] {
+        pointer-events: none;
+        opacity: 0.38;
+        &.held {
+            opacity: 1;
+        }
+    }
+    /* Phones: how much of the handheld fits depends on the room under the
+       trail, which the browser's own bars take a good part of. */
+    @media (max-width: 520px) {
+        & .control-area {
+            container: replay-handheld / size;
+            flex: none;
+            /* The room under the trail (see .viewport), worked out rather
+               than left to flex, which a container is measured before. */
+            height: max(
+                214px + env(safe-area-inset-bottom, 0px),
+                var(--screen-height) - 100vw * 410 / 380
+            );
+        }
+    }
+}
+@container replay-handheld (height < 394px) {
+    .controls {
+        grid-template-rows:
+            0 0 calc(var(--round) / 2) calc(var(--round) / 2)
+            24px var(--flip-height) 30px;
+    }
+    #headlight,
+    #restart-control,
+    #sound-control {
+        display: none;
+    }
+    .replay-controls #replay-ride {
+        display: flex;
+    }
+}
+@container replay-handheld (height < 330px) {
+    .control-buttons {
+        display: none;
+    }
+    .replay-controls {
+        margin-bottom: 0;
+    }
+    .replay-inputs {
+        display: flex;
+    }
+}
+
+/* One short band, as the bike's controls are: also on a phone held sideways,
+   which has them hidden (see .game in ride.css). */
+@media (min-width: 761px), (orientation: landscape) and (pointer: coarse) and (max-height: 500px) {
+    .replay-controls {
+        --button: 36px;
+        grid-template-columns: auto 1fr;
+        gap: 14px 8px;
+        width: 452px;
+        max-width: 100%;
+        margin: 0 auto;
+        & #replay-ride {
+            display: flex;
+            width: 64px;
+            height: var(--button);
+        }
+    }
+    .replay-line {
+        grid-column: 1 / -1;
+        grid-template: "time track length" auto / auto 1fr auto;
+        align-items: end;
+        column-gap: 12px;
+    }
+    .replay-track {
+        margin-right: 0;
+    }
+    .replay-buttons {
+        gap: 4px;
+        & > .secondary {
+            flex: none;
+            width: 38px;
+        }
+        & > #replay-play {
+            flex: none;
+            width: 56px;
+        }
+    }
+    .replay-speeds {
+        height: var(--button);
+    }
+    .replay-inputs {
+        gap: 4px;
+        & > span {
+            width: 28px;
+            height: var(--button);
+        }
+    }
+    .game[data-replay="bare"] .replay-controls {
+        width: 616px;
+        grid-template-columns: auto 1fr auto;
+    }
+}
+@media (min-width: 761px) {
+    .game[data-replay=""] {
+        & .controls::after,
+        & :is(#headlight, #restart-control, #sound-control) {
+            visibility: hidden;
+        }
+        /* Between the turn and brake buttons, where the switches were. */
+        @media (min-width: 1100px) {
+            & .replay-controls {
+                position: absolute;
+                z-index: 1;
+                top: 8px;
+                left: 50%;
+                translate: -50% 0;
+            }
+        }
+        @media (max-width: 1099px) {
+            & .control-buttons {
+                display: none;
+            }
+            & .replay-inputs {
+                display: flex;
+            }
+            & .replay-controls {
+                width: 616px;
+                grid-template-columns: auto 1fr auto;
+            }
+        }
+    }
+}
+.game[data-replay="bare"] {
+    & .control-buttons {
+        display: none;
+    }
+    & .replay-inputs,
+    & #replay-ride {
+        display: flex;
+    }
+}

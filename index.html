@@ -42,6 +42,7 @@
         <link rel="stylesheet" href="./css/game/medals.css" />
         <link rel="stylesheet" href="./css/game/ride.css" />
         <link rel="stylesheet" href="./css/game/controls.css" />
+        <link rel="stylesheet" href="./css/game/replay.css" />
         <link rel="stylesheet" href="./css/game/dialogs.css" />
         <link rel="stylesheet" href="./css/game/results.css" />
         <link rel="stylesheet" href="./css/game/settings.css" />
@@ -343,6 +344,77 @@
                 id="control-area"
                 aria-label="Bike controls"
             >
+                <div
+                    class="replay-controls"
+                    id="replay-controls"
+                    role="group"
+                    aria-label="Replay controls"
+                    hidden
+                >
+                    <div class="replay-line">
+                        <span id="replay-time">0:00.0</span>
+                        <div class="replay-track">
+                            <div
+                                class="replay-marks"
+                                id="replay-marks"
+                                aria-hidden="true"
+                            ></div>
+                            <span
+                                class="replay-finish"
+                                data-icon="flag"
+                                aria-hidden="true"
+                            ></span>
+                            <input
+                                type="range"
+                                id="replay-timeline"
+                                step="1"
+                                aria-label="Replay time"
+                            />
+                        </div>
+                        <span id="replay-length">0:00.0</span>
+                    </div>
+                    <div class="replay-buttons">
+                        <button class="secondary" id="replay-previous" aria-label="Previous apple">
+                            <span data-icon="skip-back" aria-hidden="true"></span>
+                            <span data-icon="apple" aria-hidden="true"></span>
+                        </button>
+                        <button class="secondary" id="replay-step-back" aria-label="Step back">
+                            <span data-icon="step-back" aria-hidden="true"></span>
+                        </button>
+                        <button class="secondary" id="replay-play" aria-label="Pause">
+                            <span data-icon="pause" aria-hidden="true"></span>
+                        </button>
+                        <button class="secondary" id="replay-step-forward" aria-label="Step forward">
+                            <span data-icon="step-forward" aria-hidden="true"></span>
+                        </button>
+                        <button class="secondary" id="replay-next" aria-label="Next apple">
+                            <span data-icon="apple" aria-hidden="true"></span>
+                            <span data-icon="skip-forward" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                    <div class="replay-pace">
+                        <div
+                            class="replay-speeds"
+                            role="group"
+                            aria-label="Replay speed"
+                        >
+                            <button data-speed="0.25" aria-pressed="false">.25×</button>
+                            <button data-speed="0.5" aria-pressed="false">.5×</button>
+                            <button data-speed="1" aria-pressed="true">1×</button>
+                            <button data-speed="2" aria-pressed="false">2×</button>
+                        </div>
+                        <button class="secondary" id="replay-ride">
+                            Ride It
+                        </button>
+                    </div>
+                    <div class="replay-inputs" aria-hidden="true">
+                        <span data-shows-input="back"><span data-icon="rotate-left"></span></span>
+                        <span data-shows-input="forward"><span data-icon="rotate-right"></span></span>
+                        <span data-shows-input="flip"><span data-icon="swap"></span></span>
+                        <span data-shows-input="down"><span data-icon="arrow-down"></span></span>
+                        <span data-shows-input="up"><span data-icon="arrow-up"></span></span>
+                    </div>
+                </div>
                 <div class="control-buttons" id="control-buttons">
                     <div class="controls">
                         <button
@@ -422,7 +494,7 @@
                                 data-icon="retry"
                                 aria-hidden="true"
                             ></span>
-                            <span class="caption">RESTART</span>
+                            <span class="caption" id="restart-caption">RESTART</span>
                         </button>
                         <button
                             class="control"
