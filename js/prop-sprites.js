@@ -199,6 +199,7 @@ import { DOORS } from "./door-props.js";
 import { OAK_BARRELS } from "./barrel-props.js";
 import { POTS } from "./pot-props.js";
 import { WINDOWS } from "./window-props.js";
+import { SWAN_BOATS } from "./swan-props.js";
 import { CLOCKS } from "./clock-props.js";
 import { BICYCLES_BOUNDS, drawBicycles, drawFountain, drawRailing, FOUNTAIN_BOUNDS, RAILING_BOUNDS } from "./square-props.js";
 import { TORCH_FLAME, TORCH_BODY_BOTTOM, drawTorchStand, drawSkeletonBody } from "./dungeon-props.js";
@@ -365,6 +366,7 @@ const CANOPY_SPRITES = {
   ...Object.fromEntries(Object.entries(NEON_SIGNS).map(([type, { bounds }]) => [type, { bounds, draw: (tools, part) => [drawNeonSign, drawNeonTubes, drawNeonHalo][part](tools, type) }])),
   ...POTS,
   ...WINDOWS,
+  ...SWAN_BOATS,
   ...CLOCKS,
   railing: { bounds: RAILING_BOUNDS, draw: drawRailing },
   // Its variant is how the bicycles stand.

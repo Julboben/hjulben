@@ -14,6 +14,7 @@ import { NEON_HEIGHT, NEON_SIGNS, drawNeonHalo, drawNeonSign, drawNeonTubes } fr
 import { JAR_LAYOUT_COUNT, POTS, jarsLayout } from '../js/pot-props.js';
 import { BICYCLES_BOUNDS, BICYCLES_ROW_COUNT, FOUNTAIN, FOUNTAIN_BOUNDS, RAILING_BOUNDS, RAILING_LENGTH, bicyclesRow, drawBicycles, drawFountain, drawFountainWater, drawRailing, fountainWater } from '../js/square-props.js';
 import { FRAMES } from '../js/street-props.js';
+import { SWAN_BOATS } from '../js/swan-props.js';
 import { SHOP_AWNINGS, WINDOWS, windowLit } from '../js/window-props.js';
 import { CLOTHESLINE, WALL_LINE, WASHING_FRAMES, drawClothesline, drawWallLine, washingBounds, washingFrame, washingLean, washingOn } from '../js/washing-props.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
@@ -93,12 +94,15 @@ rects('hot dog cart', drawHotDogCart, HOT_DOG_CART_BOUNDS);
 for (const [left, top, right, bottom] of rects('its lights', drawHotDogCartLights, HOT_DOG_CART_BOUNDS))
   assert.ok(Math.abs((left + right) / 2 - HATCH_CENTRE[0]) < 60 && top >= -80 && bottom <= -40, 'only the hatch and the bulbs light up');
 
-// A sign's tubes and their glow stay on its board.
-for (const [type, { bounds }] of Object.entries(NEON_SIGNS)) {
-  for (const draw of [drawNeonSign, drawNeonTubes, drawNeonHalo]) rects(type, (tools) => draw(tools, type), bounds);
+// A sign's tubes and their glow stay on its board. A reflection is only light,
+// so there is nothing of it to draw switched off.
+for (const [type, { bounds, soft }] of Object.entries(NEON_SIGNS)) {
+  for (const draw of soft ? [drawNeonTubes, drawNeonHalo] : [drawNeonSign, drawNeonTubes, drawNeonHalo]) rects(type, (tools) => draw(tools, type), bounds);
   assert.equal(fitOf(type, 900).body, -NEON_HEIGHT);
   assert.equal(fitOf(type, 900, { y: 100 }).body, 0);
 }
+
+for (const [type, { bounds, draw }] of Object.entries(SWAN_BOATS)) rects(type, draw, bounds);
 
 for (const [type, { bounds, draw }] of Object.entries(POTS)) rects(type, draw, bounds);
 // Every way the jars stand stays in their bounds, and a trail's jars differ.

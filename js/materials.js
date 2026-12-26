@@ -99,6 +99,11 @@ export const terrainMaterials = {
     spray: ['#c98f49','#e2ae62','#f3d6a0'],
     roost: HARD_ROOST
   },
+  'plaster-red': { fill: '#c4473a', layers: ['#d9695a', '#9c342c'], detail: '#7a282488', pattern: 'plaster', edge: '#5c221e', surface: '#ec9a86', vegetation: null, spray: ['#9c342c','#c4473a','#d9695a'], roost: HARD_ROOST },
+  'plaster-blue': { fill: '#5b8fb0', layers: ['#82b0ca', '#437391'], detail: '#2f587088', pattern: 'plaster', edge: '#2b4c60', surface: '#b5d6e4', vegetation: null, spray: ['#437391','#5b8fb0','#82b0ca'], roost: HARD_ROOST },
+  'plaster-green': { fill: '#6f9a78', layers: ['#93b898', '#547b5d'], detail: '#3b5c4488', pattern: 'plaster', edge: '#33503b', surface: '#bcd8bb', vegetation: null, spray: ['#547b5d','#6f9a78','#93b898'], roost: HARD_ROOST },
+  'plaster-white': { fill: '#ded8c8', layers: ['#efeadd', '#beb7a5'], detail: '#968f7e77', pattern: 'plaster', edge: '#6f6a5e', surface: '#fbf8ee', vegetation: null, spray: ['#beb7a5','#ded8c8','#efeadd'], roost: HARD_ROOST },
+  'yellowbrick': { fill: '#c39264', layers: ['#d8ab7c', '#a27448'], detail: '#77512f99', pattern: 'brick', edge: '#5a3d28', surface: '#ecca9c', vegetation: null, spray: ['#a27448','#c39264','#d8ab7c'], roost: HARD_ROOST },
   glass: {
     fill: '#9fcfd3', layers: ['#c4e6e6', '#82b6bd'], detail: '#ffffff99', pattern: 'glass',
     edge: '#4f8790', surface: '#d9f1ee', vegetation: null,

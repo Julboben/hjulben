@@ -37,6 +37,7 @@ import { RUBBLE_BOUNDS, WINCH_BOUNDS, WINCH_REACH } from "./mine-props.js";
 import { GOLD_REACH, SHAFT_REACH, shaftSpan } from "./cave-light-props.js";
 import { BUNTING, CRAB_RANGE } from "./coast-props.js";
 import { WINDOWS } from "./window-props.js";
+import { SWAN_BOATS } from "./swan-props.js";
 import { CLOCKS } from "./clock-props.js";
 import { FOUNTAIN, FOUNTAIN_BOUNDS } from "./square-props.js";
 
@@ -207,7 +208,7 @@ export const PROP_RISE = {
   "wind-turbine": -(TURBINE.hub.y - TURBINE.blade) + 4,
   "lookout-tower": -LOOKOUT.ridge + 4,
   fountain: FOUNTAIN.jet - FOUNTAIN.rim + 12,
-  ...Object.fromEntries(Object.entries({ ...WINDOWS, ...CLOCKS }).map(([type, { bounds }]) => [type, -bounds[1] + 4])),
+  ...Object.fromEntries(Object.entries({ ...WINDOWS, ...SWAN_BOATS, ...CLOCKS }).map(([type, { bounds }]) => [type, -bounds[1] + 4])),
 };
 // How far each prop's art hangs below its anchor, for culling.
 export const PROP_HANG = {
@@ -251,10 +252,12 @@ export const PROP_HANG = {
   "tutorial-lean-forward": 34,
   "tally-marks": 18,
   fountain: FOUNTAIN_BOUNDS[3],
-  ...Object.fromEntries(Object.entries({ ...WINDOWS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds[3]])),
+  ...Object.fromEntries(Object.entries({ ...WINDOWS, ...SWAN_BOATS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds[3]])),
 };
 // How far each prop's art reaches either side of its anchor, for culling.
 const PROP_REACH = {
+  "swan-boat": 128,
+  "swan-hull": 146,
   ...Object.fromEntries(Object.keys(HANGING_FLOWERS).map((type) => [type, HANGING_FLOWERS_BOUNDS[2]])),
   "goblins-gold": GOLD_REACH,
   crane: 180,
@@ -325,6 +328,7 @@ const PROP_REACH = {
 
 // Reach either side for culling, and where to sample the darkness around the light.
 export const PROP_GLOWS = {
+  "swan-hull": { reach: 146, darkOnly: true },
   lamp: { reach: 70, head: [0, LAMP_HEAD.y], darkOnly: true },
   buoy: { reach: 60, head: [0, BUOY_LAMP], darkOnly: true },
   "buoy-green": { reach: 60, head: [0, BUOY_LAMP], darkOnly: true },

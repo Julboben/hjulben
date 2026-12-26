@@ -271,7 +271,7 @@
       "file": "official/34-kerbside.json",
       "name": "Kerbside",
       "hash": "9cedf3d7",
-      "thumbnail": "thumbnails/official/kerbside-ff9d1ec4.webp"
+      "thumbnail": "thumbnails/official/kerbside-a90eb2a3.webp"
     },
     {
       "id": "official:killer-street",
@@ -279,7 +279,7 @@
       "file": "official/35-killer-street.json",
       "name": "Killer Street",
       "hash": "e74d621a",
-      "thumbnail": "thumbnails/official/killer-street-32cff853.webp"
+      "thumbnail": "thumbnails/official/killer-street-2d210216.webp"
     },
     {
       "id": "official:spin-cycle",
@@ -287,7 +287,7 @@
       "file": "official/36-spin-cycle.json",
       "name": "Spin Cycle",
       "hash": "6a077227",
-      "thumbnail": "thumbnails/official/spin-cycle-389df556.webp"
+      "thumbnail": "thumbnails/official/spin-cycle-13b65dc9.webp"
     },
     {
       "id": "official:night-shift",
@@ -295,7 +295,7 @@
       "file": "official/37-night-shift.json",
       "name": "Night Shift",
       "hash": "27793f91",
-      "thumbnail": "thumbnails/official/night-shift-371e2d15.webp"
+      "thumbnail": "thumbnails/official/night-shift-e6b14fd8.webp"
     },
     {
       "id": "official:brake-point",
@@ -303,7 +303,7 @@
       "file": "official/38-brake-point.json",
       "name": "Brake Point",
       "hash": "d9625596",
-      "thumbnail": "thumbnails/official/brake-point-98498415.webp"
+      "thumbnail": "thumbnails/official/brake-point-b6cbc143.webp"
     },
     {
       "id": "official:rooftops",
@@ -311,7 +311,7 @@
       "file": "official/39-rooftops.json",
       "name": "Rooftops",
       "hash": "bf8f3d48",
-      "thumbnail": "thumbnails/official/rooftops-e845461a.webp"
+      "thumbnail": "thumbnails/official/rooftops-0feefcdb.webp"
     },
     {
       "id": "official:copenhagen-rooftops",

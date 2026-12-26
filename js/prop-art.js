@@ -490,6 +490,7 @@ import { HOT_DOG_CART_BOUNDS, HATCH_CENTRE } from "./hot-dog-props.js";
 import { NEON_SIGNS, NEON_HEIGHT } from "./neon-props.js";
 import { POTS, POT_DEPTH, jarsLayout } from "./pot-props.js";
 import { SHOP_AWNINGS, WINDOWS, windowLit } from "./window-props.js";
+import { SWAN_BOATS } from "./swan-props.js";
 import { CLOCKS, drawClockHands } from "./clock-props.js";
 import { BICYCLES_BOUNDS, bicyclesRow, drawFountainWater, FOUNTAIN, FOUNTAIN_BOUNDS, RAILING_BOUNDS } from "./square-props.js";
 import { BARREL_DEPTH, OAK_BARRELS } from "./barrel-props.js";
@@ -862,7 +863,7 @@ const PROP_EXTENTS = {
   rabbit: [RABBIT_BOUNDS[0] - 2, RABBIT_BOUNDS[1] - 4, RABBIT_BOUNDS[2] + 2],
   graffiti: [GRAFFITI_BOUNDS[0], GRAFFITI_BOUNDS[1], GRAFFITI_BOUNDS[2]],
   ...Object.fromEntries(Object.entries(GRAFFITI_PIECES).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
-  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS, ...WINDOWS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
+  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS, ...WINDOWS, ...SWAN_BOATS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
   chimney: chimneyBounds("chimney").slice(0, 3),
   "chimney-small": chimneyBounds("chimney-small").slice(0, 3),
   "roof-fan": ROOF_FAN_BOUNDS.slice(0, 3),
@@ -1148,6 +1149,7 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
   if (NEON_SIGNS[type]) bottom = Math.max(bottom, NEON_SIGNS[type].bounds[3]);
   if (type === "clothesline-wall") bottom = Math.max(bottom, washingExtent(type, null)[3]);
   if (MEADOW_PLANTS.includes(type)) bottom = Math.max(bottom, MEADOW_BOUNDS[3]);
+  if (SWAN_BOATS[type]) bottom = Math.max(bottom, SWAN_BOATS[type].bounds[3]);
   if (POTS[type]) bottom = Math.max(bottom, POT_DEPTH);
   if (type === "fountain") bottom = Math.max(bottom, FOUNTAIN_BOUNDS[3]);
   if (CLOCKS[type]) bottom = Math.max(bottom, CLOCKS[type].bounds[3]);
@@ -2270,6 +2272,7 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       drawToGround(canopySprite(type), groundOffset);
       drawChimneyLead({ pixelRect }, type, groundOffset);
     }),
+    ...drawnAlike(Object.keys(SWAN_BOATS), ({ type }) => drawCanopy(type)),
     "roof-fan"({ type, x, scene }) {
       drawCanopy(type, roofFanFrame(scene.time || 0, propWind(scene).wind, propNoise(x, 88)));
     },
@@ -3358,15 +3361,17 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     } else if (NEON_SIGNS[type]) {
       ctx.translate(0, fit?.body ?? 0);
       ctx.globalCompositeOperation = "screen";
-      if (!emissive) {
+      const { small, soft, plain } = NEON_SIGNS[type];
+      if (!emissive && !small && !soft) {
         ctx.globalAlpha = 0.2;
         drawPixelDisc(0, 0, 60, NEON_SIGNS[type].glow, 2);
       }
-      ctx.globalAlpha = 0.5;
-      drawCanopy(type, 2);
+      ctx.globalAlpha = soft ? 0.12 : 0.5;
+      if (!plain) drawCanopy(type, 2);
       ctx.globalCompositeOperation = "source-over";
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = soft ? 0.3 : 1;
       drawCanopy(type, 1);
+      ctx.globalAlpha = 1;
     } else if (type === "fireflies") {
       const phase = propNoise(x, 103);
       for (let index = 0; insectsOut(weather) && index < FIREFLIES; index++) {
@@ -3399,6 +3404,11 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       drawTentDoorGlow({ pixelRect }, flicker);
       // The flaps again, over the light, for when one blows across the door.
       drawTentFlaps({ pixelRect }, tentFlaps(scene, x));
+    } else if (type === "swan-hull") {
+      // White enough to catch the lamps under the bridge.
+      ctx.globalAlpha = 0.62;
+      drawCanopy(type);
+      ctx.globalAlpha = 1;
     } else if (CLOCKS[type]) {
       // The dial, lit from behind.
       const { light: [cx, cy], glow } = CLOCKS[type];
