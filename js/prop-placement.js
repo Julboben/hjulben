@@ -1,6 +1,7 @@
 import { WATER_WHEEL, WATER_WHEEL_BOUNDS } from "./countryside-props.js";
 import { HOT_DOG_CART_WHEELS } from "./hot-dog-props.js";
 import { CHRISTIANIA_WHEELS, BENCH_ENDS } from "./city-props.js";
+import { BICYCLES_ENDS } from "./square-props.js";
 import {
   terrainAt,
   terrainSurfacesAt,
@@ -141,6 +142,7 @@ const GROUND_ALIGNED_PROP_SPANS = {
   tent: [-30, 30],
   "christiania-bike": CHRISTIANIA_WHEELS,
   bench: [BENCH_ENDS[0], BENCH_ENDS[1] + 4],
+  bicycles: BICYCLES_ENDS,
   fireplace: [-18, 18],
 };
 

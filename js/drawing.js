@@ -491,8 +491,9 @@ import {
 import { HOT_DOG_CART_BOUNDS, HATCH_CENTRE } from "./hot-dog-props.js";
 import { NEON_SIGNS, NEON_HEIGHT } from "./neon-props.js";
 import { POTS, POT_DEPTH, jarsLayout } from "./pot-props.js";
-import { WINDOWS, windowLit } from "./window-props.js";
+import { SHOP_AWNINGS, WINDOWS, windowLit } from "./window-props.js";
 import { CLOCKS, drawClockHands } from "./clock-props.js";
+import { BICYCLES_BOUNDS, bicyclesRow, drawFountainWater, FOUNTAIN, FOUNTAIN_BOUNDS, RAILING_BOUNDS } from "./square-props.js";
 import { MEADOW_PLANTS, MEADOW_BOUNDS } from "./meadow-props.js";
 import { CLOTHESLINE, WALL_LINE, washingFrame } from "./washing-props.js";
 import {
@@ -1047,6 +1048,10 @@ const PROP_EXTENTS = {
   // The flag flies out downwind, either way.
   flagpole: [-44, FLAGPOLE.top - 8, 44],
   "christiania-bike": [-34, -44, 42],
+  railing: RAILING_BOUNDS.slice(0, 3),
+  bicycles: BICYCLES_BOUNDS.slice(0, 3),
+  // The jet stands well over the bowl.
+  fountain: [FOUNTAIN_BOUNDS[0], FOUNTAIN.rim - FOUNTAIN.jet - 12, FOUNTAIN_BOUNDS[2]],
   bench: [-38, -44, 38],
   // Room for the smoke rising and blowing downwind, either way.
   fireplace: [-80, FIRE.smoke - 90, 80],
@@ -1165,6 +1170,7 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
   if (type === "clothesline-wall") bottom = Math.max(bottom, washingExtent(type, null)[3]);
   if (MEADOW_PLANTS.includes(type)) bottom = Math.max(bottom, MEADOW_BOUNDS[3]);
   if (POTS[type]) bottom = Math.max(bottom, POT_DEPTH);
+  if (type === "fountain") bottom = Math.max(bottom, FOUNTAIN_BOUNDS[3]);
   if (CLOCKS[type]) bottom = Math.max(bottom, CLOCKS[type].bounds[3]);
   if (type === "mine-lamp") bottom = Math.max(bottom, MINE_LAMP_BOUNDS[3]);
   if (type === "vulture") bottom = Math.max(bottom, VULTURE_ORBIT.y + 12);
@@ -2200,6 +2206,20 @@ export function createGameArt(ctx) {
     drawSprite(canopySprite(type, variant));
   }
 
+  /** Draws a sprite with every column moved up or down to the ground under it, in strips wherever the ground is level. */
+  function drawAlongGround(sprite, groundOffset) {
+    ctx.imageSmoothingEnabled = false;
+    const { canvas, left, top, width, height } = sprite;
+    const groundAt = (x) => Math.round(groundOffset(x + ART_PIXEL / 2) / ART_PIXEL) * ART_PIXEL;
+    for (let x = left; x < left + width; ) {
+      const ground = groundAt(x);
+      let end = x + ART_PIXEL;
+      while (end < left + width && groundAt(end) === ground) end += ART_PIXEL;
+      ctx.drawImage(canvas, (x - left) / ART_PIXEL, 0, (end - x) / ART_PIXEL, height / ART_PIXEL, x, top + ground, end - x, height);
+      x = end;
+    }
+  }
+
   /** Draws a sprite cut off along the ground, in strips wherever the ground is level. */
   function drawToGround(sprite, groundOffset) {
     ctx.imageSmoothingEnabled = false;
@@ -2893,6 +2913,17 @@ export function createGameArt(ctx) {
       const level = wall?.surface ?? null;
       const ripple = level === null || !scene.water ? 0 : scene.water.offset(x + (mirrored ? -ROD_FLOAT_X : ROD_FLOAT_X), y + level);
       drawFishingLine({ pixelRect }, ROD_TIP.y + snap(groundOffset(22)), level === null ? null : level + ripple + floatDip(time, propNoise(x, 98)));
+    } else if (type === "railing") {
+      drawAlongGround(canopySprite(type), groundOffset);
+    } else if (type === "bicycles") {
+      drawCanopy(type, bicyclesRow(x));
+    } else if (type === "fountain") {
+      drawToGround(canopySprite(type), (local) => groundOffset(local) + FOUNTAIN_BOUNDS[3]);
+      drawFountainWater({ pixelRect }, scene.time || 0, propNoise(x, 104));
+    } else if (SHOP_AWNINGS.has(type)) {
+      const { wind, downwind } = propWind(scene);
+      const frame = parasolFrame(scene.time || 0, wind, downwind, propNoise(x, 105));
+      drawToGround(canopySprite(type, frame === null ? 0 : frame + 2), (local) => groundOffset(local) + ART_PIXEL);
     } else if (CLOCKS[type]) {
       drawToGround(canopySprite(type), (local) => groundOffset(local) + CLOCKS[type].bounds[3]);
       drawClockHands({ pixelRect }, type, scene.clock ?? NO_SCENE.clock, false);

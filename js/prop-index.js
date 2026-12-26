@@ -35,6 +35,7 @@ import { GOLD_REACH, SHAFT_REACH, shaftSpan } from "./cave-light-props.js";
 import { BUNTING, CRAB_RANGE } from "./coast-props.js";
 import { WINDOWS } from "./window-props.js";
 import { CLOCKS } from "./clock-props.js";
+import { FOUNTAIN, FOUNTAIN_BOUNDS } from "./square-props.js";
 
 export const SCENERY_SHADOWS = {
   tree: { width: 16, alpha: 0.15, thickness: 3, lift: 36 },
@@ -129,6 +130,8 @@ export const SCENERY_SHADOWS = {
   flagpole: { width: 6, alpha: 0.12, thickness: 3, lift: 50 },
   "christiania-bike": { width: 28, alpha: 0.14, thickness: 3, lift: 10 },
   bench: { width: 30, alpha: 0.14, thickness: 3, lift: 12 },
+  bicycles: { width: 50, alpha: 0.12, thickness: 3, lift: 10 },
+  fountain: { width: 60, alpha: 0.15, thickness: 3, lift: 16 },
   mill: { width: 36, alpha: 0.15, thickness: 3, lift: 40 },
   "lookout-tower": { width: 64, alpha: 0.13, thickness: 3, lift: 40 },
   farmhouse: { width: 100, alpha: 0.15, thickness: 3, lift: 40 },
@@ -196,6 +199,7 @@ export const PROP_RISE = {
   stall: -STALL.sign.top + 4,
   "wind-turbine": -(TURBINE.hub.y - TURBINE.blade) + 4,
   "lookout-tower": -LOOKOUT.ridge + 4,
+  fountain: FOUNTAIN.jet - FOUNTAIN.rim + 12,
   ...Object.fromEntries(Object.entries({ ...WINDOWS, ...CLOCKS }).map(([type, { bounds }]) => [type, -bounds[1] + 4])),
 };
 // How far each prop's art hangs below its anchor, for culling.
@@ -237,6 +241,7 @@ export const PROP_HANG = {
   "tutorial-light": 34,
   "tutorial-lean-forward": 34,
   "tally-marks": 18,
+  fountain: FOUNTAIN_BOUNDS[3],
   ...Object.fromEntries(Object.entries({ ...WINDOWS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds[3]])),
 };
 // How far each prop's art reaches either side of its anchor, for culling.

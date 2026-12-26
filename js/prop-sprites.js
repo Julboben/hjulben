@@ -197,6 +197,7 @@ import { NEON_SIGNS, drawNeonSign, drawNeonTubes, drawNeonHalo } from "./neon-pr
 import { POTS } from "./pot-props.js";
 import { WINDOWS } from "./window-props.js";
 import { CLOCKS } from "./clock-props.js";
+import { BICYCLES_BOUNDS, drawBicycles, drawFountain, drawRailing, FOUNTAIN_BOUNDS, RAILING_BOUNDS } from "./square-props.js";
 import { TORCH_FLAME, TORCH_BODY_BOTTOM, drawTorchStand, drawSkeletonBody } from "./dungeon-props.js";
 import { TENT, drawTent, drawFireplace } from "./forest-props.js";
 import {
@@ -357,6 +358,10 @@ const CANOPY_SPRITES = {
   ...POTS,
   ...WINDOWS,
   ...CLOCKS,
+  railing: { bounds: RAILING_BOUNDS, draw: drawRailing },
+  // Its variant is how the bicycles stand.
+  bicycles: { bounds: BICYCLES_BOUNDS, draw: drawBicycles },
+  fountain: { bounds: FOUNTAIN_BOUNDS, draw: drawFountain },
   torch: { bounds: [-12, TORCH_FLAME.y - 2, 12, TORCH_BODY_BOTTOM], draw: drawTorchStand },
   skeleton: { bounds: [-22, -26, 30, 0], draw: drawSkeletonBody },
   tent: { bounds: [-TENT.half - 4, TENT.apex - 6, TENT.half + 4, 0], draw: drawTent },

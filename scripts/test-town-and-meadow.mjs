@@ -1,5 +1,5 @@
 // Washing lines, the hot dog cart, neon signs, potted plants, windows, clocks,
-// low mountain plants and insects: their art stays on the art grid and within the bounds it
+// railings, bicycles, a fountain, low mountain plants and insects: their art stays on the art grid and within the bounds it
 // is cached in, a wall line finds the walls it hangs between, the rest find the
 // ground, and whatever moves holds still at time 0.
 import assert from 'node:assert/strict';
@@ -12,7 +12,9 @@ import { BUTTERFLIES, BUTTERFLY_RANGE, FIREFLIES, FIREFLY_RANGE, butterflyAt, dr
 import { MEADOW_BOUNDS, MEADOW_PLANTS, MEADOW_SLOPE, drawMeadowPlant } from '../js/meadow-props.js';
 import { NEON_HEIGHT, NEON_SIGNS, drawNeonHalo, drawNeonSign, drawNeonTubes } from '../js/neon-props.js';
 import { JAR_LAYOUT_COUNT, POTS, jarsLayout } from '../js/pot-props.js';
-import { WINDOWS, windowLit } from '../js/window-props.js';
+import { BICYCLES_BOUNDS, BICYCLES_ROW_COUNT, FOUNTAIN, FOUNTAIN_BOUNDS, RAILING_BOUNDS, RAILING_LENGTH, bicyclesRow, drawBicycles, drawFountain, drawFountainWater, drawRailing, fountainWater } from '../js/square-props.js';
+import { FRAMES } from '../js/street-props.js';
+import { SHOP_AWNINGS, WINDOWS, windowLit } from '../js/window-props.js';
 import { CLOTHESLINE, WALL_LINE, WASHING_FRAMES, drawClothesline, drawWallLine, washingBounds, washingFrame, washingLean, washingOn } from '../js/washing-props.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
 
@@ -115,6 +117,36 @@ const facade = Array.from({ length: 200 }, (_, i) => windowLit(-900 + (i % 20) *
 const share = facade.filter(Boolean).length / facade.length;
 assert.ok(share > 0.4 && share < 0.7, `about half the windows are lit (${share})`);
 assert.equal(windowLit(-842, -398), windowLit(-842, -398), 'the same window every night');
+
+// An awning's flutter stays in its bounds, and its lit front stays under it.
+for (const type of SHOP_AWNINGS) {
+  const { bounds, draw } = WINDOWS[type];
+  for (let frame = 0; frame < FRAMES; frame++) rects(`${type} in frame ${frame}`, (tools) => draw(tools, frame + 2), bounds);
+  rects(`${type}'s lit front`, (tools) => draw(tools, 1), [bounds[0], -42, bounds[2], bounds[3]]);
+}
+
+// Railing panels a length apart share a post: the last post of one is drawn
+// just as the first of the next.
+{
+  const cells = new Map();
+  drawRailing({ pixelRect: (x, y, _width, _height, color) => cells.set(`${x},${y}`, color) });
+  rects('railing', drawRailing, RAILING_BOUNDS);
+  for (const [cell, color] of cells) {
+    const [x, y] = cell.split(',').map(Number);
+    const next = cells.get(`${x - RAILING_LENGTH},${y}`);
+    if (next) assert.equal(next, color, `the shared post matches at ${cell}`);
+  }
+}
+
+// However the bicycles stand they stay in their bounds, and a trail's differ.
+for (let row = 0; row < BICYCLES_ROW_COUNT; row++) rects(`bicycles ${row}`, (tools) => drawBicycles(tools, row), BICYCLES_BOUNDS);
+assert.equal(new Set(Array.from({ length: 40 }, (_, i) => bicyclesRow(i * 37))).size, BICYCLES_ROW_COUNT, 'all the rows turn up');
+
+// The fountain's water runs, without leaving the space it is culled by.
+rects('fountain', drawFountain, FOUNTAIN_BOUNDS);
+for (let time = 0; time < 6; time += 0.13)
+  rects(`fountain's water at ${time}`, (tools) => drawFountainWater(tools, time, 0.4), [FOUNTAIN_BOUNDS[0], FOUNTAIN.rim - FOUNTAIN.jet - 8, FOUNTAIN_BOUNDS[2], 0]);
+assert.notDeepEqual(fountainWater(1), fountainWater(1.2), 'the water runs');
 
 // Every clock, and its lit dial alone, stays in its bounds, and its hands keep
 // to its dial at any time of day. A dial reads the same from the left as from

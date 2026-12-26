@@ -1,7 +1,8 @@
 // @ts-check
 // Windows to set into a building's wall: a town window under a transom, a
-// window of two tall casements, a small attic or dormer window, a window with
-// its shutters folded open, a tall arched one, a round one and a shop window.
+// window of two tall casements, a small attic window, a dormer, a window with
+// its shutters folded open, a tall arched one, a round one and a shop window,
+// which may have an awning.
 // Each stands on its sill at y = 0, so a trail gives it the sill's height as
 // its y.
 //
@@ -12,9 +13,18 @@
 
 import { cellSheet } from "./cell-sheet.js";
 import { desertNoise } from "./desert-props.js";
+import { FRAMES } from "./street-props.js";
 
 const WHITE = { shade: "#a9aca4", base: "#d2d2c8", light: "#ecebe2" };
 const GREEN = { deep: "#1f3a2e", shade: "#2b4c3b", base: "#386150", light: "#4e7d66" };
+const WINE = { deep: "#3f1d1c", shade: "#5b2b28", base: "#7a3c36", light: "#a05c50" };
+const NAVY = { deep: "#1d2b38", shade: "#2a3d4e", base: "#3a5468", light: "#5a7b90" };
+const SLATE = { deep: "#2c3136", shade: "#3e454b", base: "#555e65", light: "#77828a" };
+const COPPER = { deep: "#26594c", shade: "#377565", base: "#4f9682", light: "#7bbfa8" };
+/** An awning's stripes: the colour takes turns with undyed cloth. */
+const CLOTH = { shade: "#b9ae97", base: "#e0d6bf", light: "#f3ecda" };
+const RED_CLOTH = { shade: "#7d2a26", base: "#ae3f37", light: "#c9584b" };
+const GREEN_CLOTH = { shade: "#274a39", base: "#3c6c53", light: "#558a6c" };
 const STONE = { shade: "#8d8a80", base: "#aeaa9e", light: "#cdc9bc" };
 const REVEAL = "#2a2a2a";
 const GLASS = { deep: "#2f4750", dark: "#3f5d68", base: "#557a85", sky: "#86aeb6", glint: "#d9eeec" };
@@ -185,24 +195,107 @@ function drawRoundWindow(tools, lit = 0) {
   sheet.flush(tools);
 }
 
-/** A shop window: three big panes in a painted wooden front, over a panelled riser and under a fascia. */
-function drawShopWindow(tools, lit = 0) {
-  const sheet = cellSheet();
+/**
+ * A shop window: three big panes in a wooden front painted `paint`, over a
+ * panelled riser and under a fascia. Its panes start at `top`.
+ */
+function drawShopfront(sheet, lit, paint, top = -58) {
   const half = 48;
   for (let y = -14; y < 0; y += 2)
     for (let x = -half; x < half; x += 2) {
       const inset = y > -12 && y < -2 && x > -half + 2 && x < half - 4 && (x + half) % 32 > 2;
-      sheet.put(x, y, x >= half - 2 ? GREEN.light : inset ? GREEN.shade : GREEN.base);
+      sheet.put(x, y, x >= half - 2 ? paint.light : inset ? paint.shade : paint.base);
     }
-  frame(sheet, -half, -62, 2 * half, 50, GREEN);
-  for (const left of [-44, -14, 16]) pane(sheet, left, -58, 28, 42, lit);
-  bar(sheet, -16, -58, 2, 42, GREEN);
-  bar(sheet, 14, -58, 2, 42, GREEN);
+  frame(sheet, -half, top - 4, 2 * half, -8 - top, paint);
+  for (const left of [-44, -14, 16]) pane(sheet, left, top, 28, -16 - top, lit);
+  bar(sheet, -16, top, 2, -16 - top, paint);
+  bar(sheet, 14, top, 2, -16 - top, paint);
+}
+
+/** The fascia over a shopfront, where its name would stand. */
+function fascia(sheet, paint) {
+  const half = 48;
   for (let y = -72; y < -62; y += 2)
     for (let x = -half - 2; x < half + 2; x += 2)
-      sheet.put(x, y, y === -72 ? GREEN.light : y === -64 ? GREEN.deep : x >= half ? GREEN.light : GREEN.base);
+      sheet.put(x, y, y === -72 ? paint.light : y === -64 ? paint.deep : x >= half ? paint.light : paint.base);
+}
+
+function drawShopWindow(tools, lit = 0) {
+  const sheet = cellSheet();
+  drawShopfront(sheet, lit, GREEN);
+  fascia(sheet, GREEN);
   sheet.flush(tools);
 }
+
+/** An awning: how far it reaches either side, from its top down to its hem, and how deep the valance and wide the stripes under it are. */
+const AWNING = { half: 52, top: -62, hem: -44, valance: 6, stripe: 13 };
+
+/**
+ * A shopfront under a striped cloth awning. Variant 0 has it hanging still,
+ * variant 1 is only the shop's lit front below it, and those from 2 have the
+ * valance in each frame of its flutter (see parasolFrame).
+ */
+const shopAwning = (front, cloth) => (tools, variant = 0) => {
+  const sheet = cellSheet();
+  const { half, top, hem, valance, stripe } = AWNING;
+  const flutter = variant < 2 ? null : (variant - 2) / FRAMES;
+  if (variant === 1) {
+    drawShopfront(sheet, 1, front, hem + valance + 2);
+    sheet.flush(tools);
+    return;
+  }
+  drawShopfront(sheet, 0, front);
+  fascia(sheet, front);
+  // The awning throws the top of the glass into shade.
+  for (let y = hem; y < hem + valance + 6; y += 2) for (let x = -44; x < 44; x += 2) sheet.put(x, y, GLASS.deep);
+  for (let y = top; y < hem + valance; y += 2) {
+    // It spreads a little as it comes forward.
+    const reach = y < hem ? half - 6 + snap(((y - top) / (hem - top)) * 6) : half;
+    for (let x = -reach; x < reach; x += 2) {
+      const across = ((x + 1) / reach) * half + half;
+      const strip = Math.floor(across / stripe);
+      const paint = strip % 2 ? CLOTH : cloth;
+      if (y < hem) {
+        sheet.put(x, y, y === top ? paint.light : y > hem - 4 ? paint.shade : (y - top) / (hem - top) < 0.4 ? paint.light : paint.base);
+        continue;
+      }
+      const lift = flutter === null ? 0 : Math.sin((flutter + strip * 0.21) * Math.PI * 2) * 1.6;
+      const scallop = Math.sin(((across % stripe) / stripe) * Math.PI) * valance;
+      if (y - hem < Math.max(2, scallop + lift)) sheet.put(x, y, y === hem ? paint.shade : paint.base);
+    }
+  }
+  sheet.flush(tools);
+};
+
+/**
+ * A dormer to stand on a sloping roof: a small window in a white front under
+ * its own little gable of slate or copper. Lit, only its window is drawn.
+ */
+const dormer = (roof) => (tools, lit = 0) => {
+  const sheet = cellSheet();
+  const half = 16, eaves = -34, peak = -48;
+  if (!lit) {
+    for (let y = eaves; y < 0; y += 2)
+      for (let x = -half; x < half; x += 2) sheet.put(x, y, x >= half - 2 ? WHITE.light : x < -half + 2 ? WHITE.shade : WHITE.base);
+    // The gable's face, then its roof in two slopes that meet at the peak.
+    for (let x = -half - 4; x < half + 4; x += 2) {
+      const line = snap(peak + ((Math.abs(x + 1) - 1) / (half + 3)) * (eaves + 4 - peak));
+      for (let y = line; y < eaves; y += 2) if (Math.abs(x + 1) < half) sheet.put(x, y, WHITE.shade);
+      sheet.put(x, line - 2, x > 0 ? roof.light : roof.base);
+      sheet.put(x, line, x > 0 ? roof.base : roof.shade);
+      sheet.put(x, line + 2, roof.deep);
+    }
+    for (let x = -half - 2; x < half + 2; x += 2) {
+      sheet.put(x, 0, roof.base);
+      sheet.put(x, 2, roof.shade);
+    }
+  }
+  frame(sheet, -12, -32, 24, 30, WHITE);
+  pane(sheet, -8, -28, 6, 22, lit);
+  pane(sheet, 2, -28, 6, 22, lit);
+  bar(sheet, -2, -28, 4, 22, WHITE);
+  sheet.flush(tools);
+};
 
 /** Whether the window at (x, y) has a lamp lit behind it after dark: about half do, a different few on every floor. */
 export const windowLit = (x, y) => desertNoise(snap(x), snap(y) + 83) < 0.55;
@@ -221,4 +314,11 @@ export const WINDOWS = {
   "window-arched": { bounds: [-20, -70, 20, 4], draw: drawArchedWindow, light: [0, -34] },
   "window-round": { bounds: [-16, -32, 18, 2], draw: drawRoundWindow, light: [0, -16] },
   "shop-window": { bounds: [-50, -72, 50, 0], draw: drawShopWindow, light: [0, -38] },
+  "shop-awning": { bounds: [-52, -72, 52, 0], draw: shopAwning(NAVY, RED_CLOTH), light: [0, -26] },
+  "shop-awning-green": { bounds: [-52, -72, 52, 0], draw: shopAwning(WINE, GREEN_CLOTH), light: [0, -26] },
+  dormer: { bounds: [-20, -50, 20, 4], draw: dormer(SLATE), light: [0, -17] },
+  "dormer-copper": { bounds: [-20, -50, 20, 4], draw: dormer(COPPER), light: [0, -17] },
 };
+
+/** The windows under an awning, whose sprite has a variant for each frame of its flutter. */
+export const SHOP_AWNINGS = new Set(["shop-awning", "shop-awning-green"]);
