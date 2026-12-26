@@ -1,0 +1,175 @@
+.trail-best[data-medal] {
+    color: var(--medal-color);
+}
+
+.trail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    @media (max-width: 520px) {
+        grid-template-columns: 1fr;
+    }
+}
+.trail-import {
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.trail-grid-empty {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+}
+.trail-import-status {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    &.error {
+        color: var(--color-danger-text);
+    }
+}
+
+.trail-card {
+    position: relative;
+    min-height: 70px;
+    padding: 13px;
+    display: grid;
+    grid-template-columns: 38px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-pixel);
+    text-align: left;
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 0.42;
+    }
+    /* A locked trail lies flat. */
+    &:is(:disabled, .unlocking) {
+        box-shadow: none;
+    }
+    /* A trail just opened, the first time Trails shows it (see trails-screen.js):
+       locked a moment longer, its lock over the preview's top left corner
+       and clear of the dimming, then lighting up a step at a time. */
+    &.unlocking > :not([data-icon="lock"]) {
+        opacity: 0.42;
+    }
+    & > [data-icon="lock"] {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        --px: 3px;
+        color: var(--color-text);
+        filter: drop-shadow(var(--px) var(--px) 0 var(--color-shadow));
+    }
+    &.lighting {
+        animation: trail-card-light 0.18s step-end;
+    }
+}
+@keyframes tally-count {
+    0% {
+        translate: 0 -3px;
+    }
+    25% {
+        translate: 0 -6px;
+    }
+    50% {
+        translate: 0 -3px;
+    }
+    75% {
+        translate: 0 0;
+    }
+}
+@keyframes trail-card-light {
+    0% {
+        opacity: 0.6;
+    }
+    33.33% {
+        opacity: 0.8;
+    }
+}
+/* Over the preview's top right corner, on trails where this rider has found the nisse. */
+.trail-nisse {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: flex;
+    padding: 4px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+}
+.trail-preview {
+    grid-column: 1 / -1;
+    display: block;
+    width: calc(100% + 26px);
+    height: auto;
+    aspect-ratio: 3 / 1;
+    margin: -13px -13px 0;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-paper);
+}
+.custom-trail-card {
+    border-color: var(--color-green-border);
+    background: var(--color-green-surface);
+    & .trail-number,
+    & .trail-best:not([data-medal]) {
+        color: var(--color-green);
+    }
+}
+.bonus-trail-card {
+    border-color: var(--color-gold-border);
+    background: var(--color-gold-surface);
+    & .trail-number {
+        color: var(--color-gold);
+    }
+}
+.trail-number {
+    color: var(--color-accent);
+    font-size: calc(var(--font-display-step) * 1.5);
+    line-height: 0.75;
+}
+.trail-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    & strong {
+        font-size: var(--text-md);
+    }
+}
+.trail-copy small,
+.trail-best {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+}
+/* The shaded coin after a best time on a trail card turns over once as the
+   card is picked. */
+.trail-best .medal-coin {
+    margin: -0.15em 0 0 0.6em;
+    vertical-align: middle;
+}
+.trail-card:is(:hover, :focus-visible, .menu-selected) .medal-coin {
+    animation: icon-frames 0.42s steps(var(--medal-frames), jump-none);
+}
+/* The medal ladder as one quiet line under a trail's status, with the medal
+   won in its colour. */
+.trail-medals {
+    gap: 4px 10px;
+    font-size: var(--text-2xs);
+    letter-spacing: 0.6px;
+    --px: 1px;
+    & li {
+        /* The medal stands on the digits' baseline, about as tall as they
+           are, so it lines up with them. Centring it in the line box puts it
+           low, as the font sits its digits high. */
+        align-items: baseline;
+        gap: 5px;
+    }
+    & .won {
+        color: var(--medal-color);
+    }
+}

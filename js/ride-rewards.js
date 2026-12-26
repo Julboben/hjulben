@@ -1,3 +1,4 @@
+// @ts-check
 import { trails, takeEditorFeats } from './trails.js';
 import { recordAchievements, recordNisse } from './storage.js';
 import { editorProgress, eggAchievements, eventAchievements, newlyEarned, statGains } from './achievements.js';

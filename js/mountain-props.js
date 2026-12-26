@@ -2,16 +2,18 @@
 // Mountain and snow props. Like every prop they sit on the 2-unit art grid,
 // have no outlines, and are lit from the right: shaded on the left and
 // underneath. Floor props stand on y = 0; icicles hang down from y = 0, which
-// drawing.js moves onto the overhang or cave roof it found above the anchor.
+// prop-art.js moves onto the overhang or cave roof it found above the anchor.
 //
 // Static parts are drawn once into sprites by prop-sprites.js; the parts that move
 // or follow the ground are drawn live from the functions exported here. Props
 // whose base must follow the slope (the pylon, the hut) are split like the
 // trees: a cached body that stops at a *_BODY_BOTTOM line, and a live base
-// that drawing.js draws down to the ground. The motion is decoration only and
+// that prop-art.js draws down to the ground. The motion is decoration only and
 // never touches the simulation, and with reduced motion (time 0) everything
 // stands still.
 import { STEEL } from "./city-props.js";
+import { clamp } from "./config.js";
+import { snap } from "./drawing-tools.js";
 import { PINE_TIERS } from "./forest-props.js";
 
 // The snow terrain's own colours, so drifts blend into it, with the warm
@@ -36,9 +38,6 @@ const CARROT = { base: "#f08a3a", shade: "#d9953a" };
 export const SMOKE = { light: "#d9dccb", shade: "#b9c4af" };
 // The hut's firelit window, from the lantern colours.
 export const HUT_LIGHT = { glass: "#ffe39a", core: "#fff3be", flame: "#f1b95d" };
-
-const snap = (value) => Math.round(value / 2) * 2;
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
 /** Fills `x`…`x + width` from `top` down to the ground under each column. */
 function downTo(pixelRect, x, top, width, color, groundOffset) {
@@ -152,8 +151,6 @@ const SHEAVES = [-18, -6, 6, 18];
 const SHEAVE_HALF = 24;
 // Units per second; one chair crosses the whole span in about 16 s.
 export const CHAIR_SPEED = 16;
-// How far below the rope the chair's art reaches.
-export const CHAIR_DROP = 58;
 
 /**
  * The rope's drop below CABLE_Y at local x: flat over the sheaves, then
@@ -168,7 +165,7 @@ export const CABLE_TOP = CABLE_Y + cableSag(CABLE_HALF);
 
 const pylonHalf = (py) => (py < -60 ? 4 : 6);
 
-// The tower number, drawn live by drawing.js so it never reads mirrored: its
+// The tower number, drawn live by prop-art.js so it never reads mirrored: its
 // centre on a plain pylon, and the colour.
 export const PYLON_NUMBER = { text: "7", x: 1, y: -122 - PYLON_LIFT, color: WOOD.dark };
 
@@ -317,7 +314,7 @@ export function icicleLengths(room, noise) {
 /**
  * Icicles hanging from y = 0 under an overhang or cave roof, at most `room`
  * long. Now and then one catches the light. `time` in seconds; 0 holds them
- * still. Returns the tip of the longest, where drawing.js lets meltwater drip.
+ * still. Returns the tip of the longest, where prop-art.js lets meltwater drip.
  */
 export function drawIcicles({ pixelRect }, room, noise, time = 0) {
   // Ice crust along the rock.
@@ -362,7 +359,7 @@ export function drawIcicles({ pixelRect }, room, noise, time = 0) {
 // Snow-covered pine
 // ---------------------------------------------------------------------------
 
-// The half width of a tier's row, exactly as drawPineTiers flares it.
+// The half width of a tier's row, exactly as drawPineTier flares it.
 const tierHalf = (row, rows, halfWidth) =>
   Math.max(2, Math.round((2 + (halfWidth - 2) * Math.pow(row / (rows - 1), 1.15)) / 2) * 2);
 
@@ -520,7 +517,7 @@ export function pineSnowPuffs({ age, strength }) {
   const out = { tips: [], ground: [] };
   const burst = age / 0.7;
   if (burst < 1)
-    PINE_TIERS.forEach(({ top, bottom, halfWidth }) => {
+    PINE_TIERS.forEach(({ bottom, halfWidth }) => {
       const tipY = bottom - 8;
       for (const side of [-1, 1])
         out.tips.push({
@@ -741,7 +738,7 @@ export function chimneySmoke(time, phase, wind = 0.25, downwind = -1) {
 // Snowman
 // ---------------------------------------------------------------------------
 
-// Where the snowman looks from; riderGaze in drawing.js says where it looks.
+// Where the snowman looks from; riderGaze in prop-art.js says where it looks.
 export const SNOWMAN_EYE_HEIGHT = -56;
 
 /**
@@ -784,7 +781,7 @@ export function drawSnowman({ pixelRect, pixelPath, drawPixelDisc }) {
 }
 
 /**
- * The coal eyes, which follow `gaze` (see riderGaze in drawing.js), the carrot nose that
+ * The coal eyes, which follow `gaze` (see riderGaze in prop-art.js), the carrot nose that
  * points the way they look, and a coal smile.
  */
 export function drawSnowmanFace({ pixelRect }, gaze = { x: 0, y: 0 }) {

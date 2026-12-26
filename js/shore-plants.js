@@ -9,8 +9,7 @@
 // time 0.
 
 import { desertNoise } from "./desert-props.js";
-
-const snap = (value) => Math.round(value / 2) * 2;
+import { snap } from "./drawing-tools.js";
 
 /**
  * A blade growing up from (x, ground), `height` tall and pushed `push` units

@@ -1,5 +1,5 @@
-// Opens the game and the editor in headless Chrome, served from the files the
-// deploy publishes (scripts/build-site.mjs) the way static hosting serves
+// Opens the game and the editor in headless Chrome, served the files the
+// deploy publishes (scripts/lib/site-files.mjs) the way static hosting serves
 // them, and fails on anything that reaches the console that
 // nobody put there on purpose: a failed request (a file that only exists on
 // the dev server, or that the deploy leaves out, say), an uncaught exception, or a warning or error logged
@@ -14,11 +14,8 @@
 // Needs Chrome, at CHROME_PATH or where macOS or Linux installs it. Without
 // it the test is skipped; CI has it.
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { chromePath, launchChrome, sleep, startStaticServer } from './lib/chrome.mjs';
-import { buildSite } from './lib/site-files.mjs';
+import { siteFiles } from './lib/site-files.mjs';
 
 const PAGES = ['index.html', 'editor.html'];
 // Mapped to the test server; reserved for testing, so it never resolves elsewhere.
@@ -34,12 +31,11 @@ if (!chromePath) {
   process.exit(0);
 }
 
-const site = mkdtempSync(join(tmpdir(), 'hjulben-site-'));
-process.once('exit', () => rmSync(site, { recursive: true, force: true }));
-buildSite(site);
+// Served from memory: writing them out first takes many seconds on a busy machine.
+const site = siteFiles();
 
 // The game and editor must get exactly the trails the leaderboard verifies.
-const readTrailData = file => JSON.parse(readFileSync(join(site, 'trails', file), 'utf8'));
+const readTrailData = file => JSON.parse(String(site.get(`trails/${file}`)));
 const catalog = readTrailData('catalog.json');
 const shipped = readTrailData('shipped.json');
 assert.deepEqual(shipped.trails.map(({ trail, ...entry }) => entry), catalog.trails);
@@ -48,7 +44,7 @@ for (const { trail, file } of shipped.trails) assert.deepEqual(trail, readTrailD
 const problems = [];
 let served = []; // what reached the server during the current visit
 const server = await startStaticServer({
-  root: site,
+  files: site,
   onRequest(pathname, status) {
     served.push(pathname);
     if (status >= 400) problems.push(`${status} ${pathname}`);

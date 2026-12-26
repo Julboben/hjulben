@@ -66,7 +66,7 @@
                 </button>
                 <span class="save-status" id="save-status"></span>
                 <div class="header-actions">
-                    <div class="history-actions" id="history">
+                    <div class="history-actions menu-anchor">
                         <button
                             id="undo"
                             class="icon-button"
@@ -90,12 +90,11 @@
                             title="Undo history"
                             aria-label="Undo history"
                             aria-haspopup="menu"
-                            aria-expanded="false"
-                            aria-controls="history-menu"
+                            popovertarget="history-menu"
                         >
                             <span data-icon="caret-down" aria-hidden="true"></span>
                         </button>
-                        <div class="undo-history" id="history-menu" hidden>
+                        <div class="popup-menu undo-history" id="history-menu" popover>
                             <div class="tool-menu-heading">Undo history</div>
                             <ol id="history-list" role="menu" aria-label="Undo history"></ol>
                         </div>
@@ -114,20 +113,19 @@
                     >
                         <span data-icon="save" aria-hidden="true"></span><span>SAVE DRAFT</span>
                     </button>
-                    <div class="more" id="more">
+                    <div class="menu-anchor">
                         <button
                             id="more-toggle"
                             class="icon-button"
                             title="More actions"
                             aria-label="More actions"
                             aria-haspopup="menu"
-                            aria-expanded="false"
-                            aria-controls="more-menu"
+                            popovertarget="more-menu"
                         >
                             <span data-icon="more" aria-hidden="true"></span>
                             <span class="more-badge" id="more-badge" hidden></span>
                         </button>
-                        <div class="more-menu" id="more-menu" hidden>
+                        <div class="popup-menu more-menu" id="more-menu" popover>
                             <div class="more-items" role="menu" aria-label="More actions">
                                 <button id="save-trail" role="menuitem" hidden>
                                     <span data-icon="publish" aria-hidden="true"></span><span id="save-trail-label">Publish</span
@@ -219,7 +217,7 @@
                     </div>
 
                     <div class="toolbox-footer">
-                        <div class="zoom-controls" id="zoom-controls">
+                        <div class="zoom-controls menu-anchor">
                             <button id="game-art" aria-pressed="false" aria-label="Show game art"><span data-icon="picture" aria-hidden="true"></span></button
                             ><button id="zoom-out" aria-label="Zoom out"><span data-icon="minus" aria-hidden="true"></span></button
                             ><button
@@ -228,11 +226,10 @@
                                 title="Zoom options (double-click for 100%)"
                                 aria-label="Zoom options"
                                 aria-haspopup="menu"
-                                aria-expanded="false"
-                                aria-controls="zoom-menu"
-                            ><span id="zoom-label">100%</span><span data-icon="caret-down" aria-hidden="true"></span></button
-                            ><button id="zoom-in" aria-label="Zoom in"><span data-icon="plus" aria-hidden="true"></span></button>
-                            <div class="tool-menu more-items zoom-menu" id="zoom-menu" role="menu" aria-label="Zoom" hidden></div>
+                                popovertarget="zoom-menu"
+                            ><span id="zoom-label">100%</span><span data-icon="caret-down" aria-hidden="true"></span></button>
+                            <div class="popup-menu tool-menu more-items zoom-menu" id="zoom-menu" role="menu" aria-label="Zoom" popover></div>
+                            <button id="zoom-in" aria-label="Zoom in"><span data-icon="plus" aria-hidden="true"></span></button>
                         </div>
                     </div>
                 </aside>
@@ -271,22 +268,33 @@
                         <button class="tool" data-tool="pan"><span aria-hidden="true"></span></button>
                         <button class="tool" data-tool="measure"><span aria-hidden="true"></span></button>
                         <span class="toolbar-divider" aria-hidden="true"></span>
-                        <button class="tool" data-tool="block"><span aria-hidden="true"></span></button>
-                        <button class="tool-menu-toggle" id="tool-menu-block" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Block options" title="Block options"><span data-icon="caret-down" aria-hidden="true"></span></button>
-                        <button class="tool" data-tool="cut"><span aria-hidden="true"></span></button>
-                        <button class="tool-menu-toggle" id="tool-menu-cut" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Cut options" title="Cut options"><span data-icon="caret-down" aria-hidden="true"></span></button>
+                        <div class="tool-with-menu menu-anchor">
+                            <button class="tool" data-tool="block"><span aria-hidden="true"></span></button>
+                            <button class="tool-menu-toggle" id="tool-menu-block" type="button" aria-haspopup="menu" popovertarget="block-menu" aria-label="Block options" title="Block options"><span data-icon="caret-down" aria-hidden="true"></span></button>
+                            <div class="popup-menu tool-menu more-items" id="block-menu" role="menu" aria-label="Block options" popover></div>
+                        </div>
+                        <div class="tool-with-menu menu-anchor">
+                            <button class="tool" data-tool="cut"><span aria-hidden="true"></span></button>
+                            <button class="tool-menu-toggle" id="tool-menu-cut" type="button" aria-haspopup="menu" popovertarget="cut-menu" aria-label="Cut options" title="Cut options"><span data-icon="caret-down" aria-hidden="true"></span></button>
+                            <div class="popup-menu tool-menu more-items" id="cut-menu" role="menu" aria-label="Cut options" popover></div>
+                        </div>
                         <span class="toolbar-divider" aria-hidden="true"></span>
-                        <button class="tool" data-tool="apple"><span aria-hidden="true"></span></button>
-                        <button class="tool-menu-toggle" id="tool-menu-apple" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Apple options" title="Apple options"><span data-icon="caret-down" aria-hidden="true"></span></button>
+                        <div class="tool-with-menu menu-anchor">
+                            <button class="tool" data-tool="apple"><span aria-hidden="true"></span></button>
+                            <button class="tool-menu-toggle" id="tool-menu-apple" type="button" aria-haspopup="menu" popovertarget="apple-menu" aria-label="Apple options" title="Apple options"><span data-icon="caret-down" aria-hidden="true"></span></button>
+                            <div class="popup-menu tool-menu more-items" id="apple-menu" role="menu" aria-label="Apple options" popover></div>
+                        </div>
                         <button class="tool" data-tool="spike"><span aria-hidden="true"></span></button>
                         <button class="tool" data-tool="prop"><span aria-hidden="true"></span></button>
                         <button class="tool-menu-toggle" id="tool-menu-prop" type="button" aria-haspopup="dialog" aria-label="Choose a prop" title="Choose a prop"><span data-icon="caret-down" aria-hidden="true"></span></button>
                         <button class="tool" data-tool="water"><span aria-hidden="true"></span></button>
                         <span class="toolbar-divider" aria-hidden="true"></span>
-                        <button class="tool" id="tool-marker" data-tool="start"><span aria-hidden="true"></span></button>
-                        <button class="tool-menu-toggle" id="tool-menu-marker" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Start and finish" title="Start and finish"><span data-icon="caret-down" aria-hidden="true"></span></button>
+                        <div class="tool-with-menu menu-anchor">
+                            <button class="tool" id="tool-marker" data-tool="start"><span aria-hidden="true"></span></button>
+                            <button class="tool-menu-toggle" id="tool-menu-marker" type="button" aria-haspopup="menu" popovertarget="marker-menu" aria-label="Start and finish" title="Start and finish"><span data-icon="caret-down" aria-hidden="true"></span></button>
+                            <div class="popup-menu tool-menu more-items" id="marker-menu" role="menu" aria-label="Start and finish" popover></div>
+                        </div>
                     </div>
-                    <div class="tool-menu more-items" id="tool-menu" role="menu" hidden></div>
                     <div
                         class="editor-toast"
                         id="editor-toast"
@@ -778,6 +786,9 @@
                                         <option value="fence">Fence</option>
                                         <option value="crates">Crates</option>
                                         <option value="apple">Decorative apple</option>
+                                        <option value="oak-barrel">Oak barrel</option>
+                                        <option value="oak-barrel-apples">Oak barrel of apples</option>
+                                        <option value="oak-barrels">Stack of oak barrels</option>
                                         <option value="ladder">Ladder</option>
                                         <option value="wheelbarrow">Wheelbarrow</option>
                                         <option value="scarecrow">Scarecrow</option>
@@ -793,6 +804,10 @@
                                         <option value="stall">Roadside stall</option>
                                         <option value="wind-turbine">Wind turbine</option>
                                         <option value="water-wheel" data-aliases="watermill mill wheel">Water wheel</option>
+                                        <option value="door">Plank door (green)</option>
+                                        <option value="door-blue">Plank door (blue)</option>
+                                        <option value="door-wood">Plank door (bare wood)</option>
+                                        <option value="nisse-door" data-aliases="gnome">Nisse door</option>
                                         <option value="lookout-tower" data-aliases="jagttårn hunting tower">Lookout tower</option>
                                     </optgroup>
                                     <optgroup label="Desert">
@@ -848,6 +863,9 @@
                                         <option value="street-clock" data-aliases="time station square">Street clock</option>
                                         <option value="cafe-table">Café table</option>
                                         <option value="hot-dog-cart">Pølsevogn (hot dog cart)</option>
+                                        <option value="street-door">Street door (green)</option>
+                                        <option value="street-door-blue">Street door (blue)</option>
+                                        <option value="street-door-red">Street door (red)</option>
                                         <option value="clothesline-wall">Clothesline between walls</option>
                                         <option value="neon-wheel">Neon wheel</option>
                                         <option value="neon-apple">Neon apple</option>

@@ -1,3 +1,4 @@
+// @ts-check
 // Static scenery grouped by rendering pass and by the reactions a ride can trigger.
 import { OVERHANGING_PROPS, PAINTED_PROPS, isPaintOnly, propRotation } from "./prop-rules.js";
 import { terrainGeometry } from "./terrain.js";
@@ -26,6 +27,8 @@ import { HATCH_CENTRE, HOT_DOG_CART_BOUNDS } from "./hot-dog-props.js";
 import { BUTTERFLY_RANGE, FIREFLY_RANGE } from "./insect-props.js";
 import { NEON_SIGNS } from "./neon-props.js";
 import { POTS, POT_DEPTH } from "./pot-props.js";
+import { BARREL_DEPTH, OAK_BARRELS } from "./barrel-props.js";
+import { DOORS, DOOR_DEPTH, NISSE_DOOR_HEART } from "./door-props.js";
 import { CLOTHESLINE, WALL_LINE } from "./washing-props.js";
 import { CYPRESSES, HANGING_FLOWERS, HANGING_FLOWERS_BOUNDS, WALL_TORCH } from "./garden-props.js";
 import { BIRCH_TOP, DEER_RANGE } from "./woods-props.js";
@@ -89,6 +92,9 @@ export const SCENERY_SHADOWS = {
   "snow-crag": { width: 34, alpha: 0.15, thickness: 3, lift: 30 },
   rubble: { width: 56, alpha: 0.15, thickness: 3, lift: 18 },
   barrel: { width: 12, alpha: 0.15, thickness: 3, lift: 16 },
+  "oak-barrel": { width: 12, alpha: 0.15, thickness: 3, lift: 16 },
+  "oak-barrel-apples": { width: 12, alpha: 0.15, thickness: 3, lift: 16 },
+  "oak-barrels": { width: 28, alpha: 0.15, thickness: 3, lift: 24 },
   barrels: { width: 46, alpha: 0.15, thickness: 3, lift: 20 },
   winch: { width: 34, alpha: 0.14, thickness: 3, lift: 40 },
   cow: { width: 36, alpha: 0.15, thickness: 3, lift: 22 },
@@ -180,6 +186,7 @@ export const PROP_RISE = {
   "agave-bloom": -AGAVE_BOUNDS["agave-bloom"][1] + 4,
   "prickly-pear": -PRICKLY_PEAR_BOUNDS[1] + 4,
   aerial: -AERIAL_BOUNDS[1] + 4,
+  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS }).map(([type, { bounds }]) => [type, -bounds[1] + 4])),
   "traffic-light": -TRAFFIC_BOUNDS[1] + 4,
   "bus-stop": -BUS_STOP_BOUNDS[1] + 4,
   "hot-dog-cart": -HOT_DOG_CART_BOUNDS[1] + 4,
@@ -220,6 +227,8 @@ export const PROP_HANG = {
   "parasol-blue": 48,
   "parasol-yellow": 48,
   ...Object.fromEntries(Object.keys(POTS).map((type) => [type, POT_DEPTH])),
+  ...Object.fromEntries(Object.keys(DOORS).map((type) => [type, DOOR_DEPTH])),
+  ...Object.fromEntries(Object.keys(OAK_BARRELS).map((type) => [type, BARREL_DEPTH])),
   bulrushes: 40,
   "bulrushes-small": 20,
   "lyme-grass": 30,
@@ -325,6 +334,7 @@ export const PROP_GLOWS = {
   "wall-torch": { reach: 100, head: [0, WALL_TORCH.flame], wallMounted: true },
   fireplace: { reach: 100, head: [0, FIRE.y - 10] },
   tent: { reach: 60, head: TENT_DOOR_CENTRE, darkOnly: true },
+  "nisse-door": { reach: 30, head: [NISSE_DOOR_HEART.x, NISSE_DOOR_HEART.y] },
   mushrooms: { reach: 40 },
   "traffic-light": { reach: 40, head: TRAFFIC_LAMPS.yellow },
   "bus-stop": { reach: 100, head: POSTER_CENTRE, darkOnly: true },

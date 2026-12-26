@@ -1,3 +1,4 @@
+// @ts-check
 // The on-screen readout for `?debug=1`: what the ride, the bike, the engine,
 // each wheel and the rider's crash probes are doing, refreshed ten times a
 // second. Reading it never changes the ride.

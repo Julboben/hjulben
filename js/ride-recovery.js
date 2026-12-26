@@ -1,3 +1,4 @@
+// @ts-check
 import { STEP } from './config.js';
 import { HOLD_ACTIONS } from './input.js';
 import { FLOURISH_SECONDS, GO_BACK_TAP, GO_BACK_TUMBLE, REWIND_SECONDS, SHORTEST_REWIND, goBackSpeed, rewindStep } from './rewind.js';

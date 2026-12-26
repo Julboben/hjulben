@@ -7,8 +7,7 @@
 // time 0.
 
 import { desertNoise } from "./desert-props.js";
-
-const snap = (value) => Math.round(value / 2) * 2;
+import { snap } from "./drawing-tools.js";
 
 /** Whether insects are out: never in rain, snow or a gale. */
 export const insectsOut = (weather) => !(weather?.rain > 0.1 || weather?.snow > 0.1 || weather?.wind > 0.7);

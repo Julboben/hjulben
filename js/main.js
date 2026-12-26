@@ -1,3 +1,4 @@
+// @ts-check
 // First, so it listens for a new release while the trails load.
 import './update-prompt.js';
 import { startGame } from './game.js';

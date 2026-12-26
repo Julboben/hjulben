@@ -15,7 +15,9 @@
 
 import { cellSheet } from "./cell-sheet.js";
 import { LANTERN_LIGHT, WATER, lanternSway } from "./cave-props.js";
+import { clamp } from "./config.js";
 import { desertNoise } from "./desert-props.js";
+import { snap } from "./drawing-tools.js";
 
 const IRON = { deep: "#2b302e", dark: "#3a403d", base: "#4a524d", light: "#5b645e", mid: "#7b857c", tip: "#8b978c" };
 const WOOD = { deep: "#3f3327", dark: "#4d3f2f", base: "#66543f", plank: "#806244", light: "#856d4f", tip: "#aa8a60", cut: "#c39664" };
@@ -23,9 +25,6 @@ const ROPE = { dark: "#8a7350", base: "#b59a6c", light: "#d9c08c" };
 const GOLD = { deep: "#7d5a2c", base: "#c98a35", light: "#f1b95d", tip: "#fff0b0" };
 const STONE = { dark: "#4a524d", base: "#697872", light: "#aeb5a7" };
 const CREAM = { shade: "#c9c4b4", base: "#f4e9d1", light: "#fffdf4" };
-
-const snap = (value) => Math.round(value / 2) * 2;
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
 /** The colour `t` of the way from `a` to `b`. */
 function mix(a, b, t) {

@@ -7,6 +7,7 @@
 import { terrainMaterials } from "../trails.js";
 import { $ } from "./dom.js";
 import { openPicker } from "./picker.js";
+import { bindPopupMenu } from "./popup-menu.js";
 import { render } from "./render.js";
 import { materialThumbnail, propThumbnail } from "./thumbnails.js";
 import {
@@ -20,19 +21,9 @@ import {
   toolSettings,
 } from "./tools.js";
 
-// The menu that is open, if any: a tool's name, or "marker" for the menu
-// Start and Finish share.
-let openFor = null;
-
-const items = () =>
-  [...$("tool-menu").children].filter((node) => node.getAttribute("role")?.startsWith("menuitem"));
-
-export const toolMenuOpen = () => openFor !== null;
-
 /** Choose a setting for `tool`, and take the tool up, ready to place. */
 function choose(tool, key, value) {
   rememberToolSetting(tool, key, value);
-  closeToolMenu();
   setTool(tool);
   render();
 }
@@ -101,7 +92,7 @@ function toolMenu(tool) {
         onChoose: chooseMaterial,
       }),
     );
-  return { label: `${info.title} options`, nodes: [heading(`${info.title}${key ? ` · ${key}` : ""}`), ...entries] };
+  return [heading(`${info.title}${key ? ` · ${key}` : ""}`), ...entries];
 }
 
 /** The menu Start and Finish share: either tool, then which way the start faces. */
@@ -111,7 +102,6 @@ function markerMenu() {
       checked: toolSettings.marker.tool === tool,
       key: TOOL_KEY_LABELS[tool],
       onChoose: () => {
-        closeToolMenu();
         setTool(tool);
         render();
       },
@@ -126,7 +116,7 @@ function markerMenu() {
       onChoose: () => choose("start", "facing", value),
     }),
   );
-  return { label: "Start and finish", nodes: [...tools, rule, heading("Start faces"), ...facing] };
+  return [...tools, rule, heading("Start faces"), ...facing];
 }
 
 /** A select of every option, for the picker to read and set. */
@@ -146,7 +136,6 @@ function optionsSelect(options, value) {
 // choosing always takes the tool up; closing them leaves the tool as it is.
 
 function chooseMaterial() {
-  closeToolMenu();
   const options = Object.keys(terrainMaterials).map((name) => [name, materialLabel(name)]);
   openPicker(optionsSelect(options, toolSettings.block.material), {
     title: "Material",
@@ -157,7 +146,6 @@ function chooseMaterial() {
 
 /** The prop picker, for the Prop tool's next prop. */
 export function chooseProp() {
-  closeToolMenu();
   const select = document.createElement("select");
   // A copy of the inspector's list, groups and all.
   select.append(...[...$("selection-prop-type").children].map((node) => node.cloneNode(true)));
@@ -169,64 +157,11 @@ export function chooseProp() {
   });
 }
 
-function openToolMenu(name, { focus = false } = {}) {
-  const { label, nodes } = name === "marker" ? markerMenu() : toolMenu(name);
-  const menu = $("tool-menu");
-  menu.replaceChildren(...nodes);
-  menu.setAttribute("aria-label", label);
-  menu.hidden = false;
-  openFor = name;
-  const toggle = $(`tool-menu-${name}`);
-  toggle.setAttribute("aria-expanded", "true");
-  // Above the tool's own button, kept inside the canvas. The toolbar wraps
-  // onto a second row on a narrow screen, so its top is measured.
-  const button =
-    name === "marker" ? $("tool-marker") : document.querySelector(`.toolbar [data-tool="${name}"]`) || toggle;
-  const area = $("canvas-wrap").getBoundingClientRect();
-  const left = button.getBoundingClientRect().left - area.left;
-  menu.style.left = `${Math.max(8, Math.min(left, area.width - menu.offsetWidth - 8))}px`;
-  menu.style.bottom = `${area.top + area.height - $("toolbar").getBoundingClientRect().top + 8}px`;
-  if (focus) items()[0]?.focus();
-}
-
-export function closeToolMenu({ restoreFocus = false } = {}) {
-  if (openFor === null) return;
-  const toggle = $(`tool-menu-${openFor}`);
-  toggle.setAttribute("aria-expanded", "false");
-  $("tool-menu").hidden = true;
-  openFor = null;
-  if (restoreFocus) toggle.focus();
-}
-
 export function bindToolbar() {
-  const menus = [...Object.keys(TOOL_INFO).filter((tool) => TOOL_INFO[tool].menu), "marker"];
   $("tool-menu-prop").addEventListener("click", chooseProp);
-  for (const name of menus)
-    $(`tool-menu-${name}`).addEventListener("click", (event) => {
-      if (openFor === name) closeToolMenu();
-      else {
-        closeToolMenu();
-        openToolMenu(name, { focus: event.detail === 0 });
-      }
-    });
-  const menu = $("tool-menu");
-  menu.addEventListener("keydown", (event) => {
-    const list = items();
-    const index = list.indexOf(document.activeElement);
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      const step = event.key === "ArrowDown" ? 1 : -1;
-      list[(index + step + list.length) % list.length]?.focus();
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      closeToolMenu({ restoreFocus: true });
-    }
-  });
-  document.addEventListener("pointerdown", (event) => {
-    if (openFor === null) return;
-    const target = event.target;
-    if (menu.contains?.(target) || $(`tool-menu-${openFor}`).contains?.(target)) return;
-    closeToolMenu();
-  });
+  for (const tool of Object.keys(TOOL_INFO).filter((name) => TOOL_INFO[name].menu)) {
+    const menu = $(`${tool}-menu`);
+    bindPopupMenu(menu, () => menu.replaceChildren(...toolMenu(tool)));
+  }
+  bindPopupMenu($("marker-menu"), () => $("marker-menu").replaceChildren(...markerMenu()));
 }

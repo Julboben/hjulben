@@ -9,7 +9,7 @@ import { SPARKLE_SIZES, drawSparkle } from "./flourish.js";
 
 // The canvas, in the medal's pixels: room round the medal for the sparkles
 // and above it for the drop. The medal comes to rest at REST_X, REST_Y;
-// game.css places the canvas so that sits on the card's edge.
+// css/game/results.css places the canvas so that sits on the card's edge.
 const WIDTH = 31;
 const HEIGHT = 34;
 const REST_X = 15;

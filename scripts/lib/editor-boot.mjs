@@ -1317,11 +1317,10 @@ if (kind === 'nisse') {
   // The Apple tool's ▾ menu offers the nisse; choosing it takes up the tool.
   toolButton('select').click();
   document.getElementById('tool-menu-apple').click();
-  const menu = document.getElementById('tool-menu');
-  const nisseItem = menu.children.find(item => item.children?.[1]?.textContent === 'Nisse');
-  out.menuShown = menu.hidden === false && Boolean(nisseItem);
+  const nisseItem = document.getElementById('apple-menu').children.find(item => item.children?.[1]?.textContent === 'Nisse');
+  out.menuOffers = Boolean(nisseItem);
   nisseItem?.click();
-  out.menuChose = [toolSettings.apple.kind, editor.tool, menu.hidden];
+  out.menuChose = [toolSettings.apple.kind, editor.tool];
 
   fire('pointerdown', world(300, 200));
   fire('pointerup');
@@ -1364,9 +1363,9 @@ if (kind === 'nisse') {
   editor.selection = null;
   document.getElementById('zoom-in').click();
   document.getElementById('zoom-menu-toggle').click();
-  out.zoomMenu = [zoomMenu.hidden, zoomMenu.children.map(node => node.children?.[1]?.textContent).filter(Boolean), zoomItem('Zoom to selection').disabled];
+  out.zoomMenu = [zoomMenu.children.map(node => node.children?.[1]?.textContent).filter(Boolean), zoomItem('Zoom to selection').disabled];
   zoomItem('Zoom to 100%').click();
-  out.zoomReset = [editor.zoom, zoomMenu.hidden, document.getElementById('zoom-label').textContent];
+  out.zoomReset = [editor.zoom, document.getElementById('zoom-label').textContent];
   key('@', { code: 'Digit2', shiftKey: true });
   out.zoomNoSelection = document.getElementById('editor-toast').textContent;
   editor.selection = { kind: 'nisse', index: 0 };
@@ -1379,17 +1378,17 @@ if (kind === 'nisse') {
 
   // Start and Finish share a button, which shows the one used last: its menu
   // takes up Finish, and G takes up Start again.
-  const marker = document.getElementById('tool-marker');
+  const marker = document.getElementById('tool-marker'), markerMenu = document.getElementById('marker-menu');
   const shows = () => [marker.dataset.tool, marker.firstElementChild.dataset.icon];
   out.markerButton = [shows()];
   document.getElementById('tool-menu-marker').click();
-  menu.children.find(item => item.children?.some(child => child.textContent === 'Finish'))?.click();
+  markerMenu.children.find(item => item.children?.some(child => child.textContent === 'Finish'))?.click();
   out.markerButton.push([...shows(), editor.tool, toolSettings.marker.tool]);
   key('g', { code: 'KeyG' });
   out.markerButton.push([...shows(), editor.tool]);
   // Its menu also sets which way the start faces.
   document.getElementById('tool-menu-marker').click();
-  menu.children.find(item => item.children?.some(child => child.textContent === 'Left'))?.click();
+  markerMenu.children.find(item => item.children?.some(child => child.textContent === 'Left'))?.click();
   out.markerButton.push(toolSettings.start.facing);
 
   // A change made in the inspector carries over to the next thing placed.

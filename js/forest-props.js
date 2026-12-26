@@ -11,6 +11,8 @@
 // is decoration and never touches the simulation.
 
 import { STEEL } from "./city-props.js";
+import { clamp } from "./config.js";
+import { snap } from "./drawing-tools.js";
 import { fireTongues } from "./fire.js";
 
 // Camping kit: a tent's fabric, its guy ropes, the boots by its door and the
@@ -21,11 +23,6 @@ const ROPE = { dark: "#b5bcae", base: "#f4e9d1", light: "#fffdf4" };
 const FABRIC = { dark: "#c9573a", base: "#ed774e", light: "#ffc295" };
 const BLADES = { dark: "#477158", base: "#58784d", light: "#618b66", tip: "#86a56a" };
 const INK = "#182321";
-
-const snap = (value) => Math.round(value / 2) * 2;
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-
-
 
 // The big pine's bough tiers, lowest first; the snowy pine shares them.
 export const PINE_TIERS = [
@@ -415,7 +412,7 @@ export const FIRE_TONGUES = fireTongues(20, 22);
 /**
  * A fireplace out in the open, about 40 across (1.5 m): a ring of rounded
  * stones, shaded on the left, round a bed of ash and two crossed logs. Its
- * fire is drawn live from fire.js at FIRE.y, and the smoke by drawing.js.
+ * fire is drawn live from fire.js at FIRE.y, and the smoke by prop-art.js.
  */
 export function drawFireplace({ pixelRect }) {
   // Ash and the logs, crossed.
@@ -637,7 +634,7 @@ export const TREE_SWAY_MAX = 4;
 /**
  * How far the top of a tree's crown standing at world x is pushed by the
  * wind at `time`, in world units along x in the tree's own frame (the base
- * of the crown never moves; see drawSwayingCanopy in drawing.js). Three
+ * of the crown never moves; see drawSwayingCanopy in prop-art.js). Three
  * parts, all scaled by the `wind` (0…1) and blown `downwind` (-1 left, 1
  * right):
  *   - a steady lean, only worth a pixel in a strong wind;

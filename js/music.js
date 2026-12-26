@@ -1,3 +1,4 @@
+// @ts-check
 // Procedural chiptune music in the voice of the sound effects: pulse-wave
 // leads, a triangle bass and noise drums, played by a small step sequencer
 // on the game's audio context. Each world has its own mood (key, mode,

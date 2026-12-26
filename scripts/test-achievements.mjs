@@ -10,7 +10,7 @@ import {
 } from '../js/achievements.js';
 import { createRide } from '../js/ride.js';
 import { createLimWatcher } from '../js/easter-eggs.js';
-import { isChristmas, isNewYear, isConstitutionDay, titleHoliday } from '../js/holidays.js';
+import { easterSunday, isChristmas, isEaster, isNewYear, isConstitutionDay, titleHoliday } from '../js/holidays.js';
 import { TITLES, UNLOCKS, trailUnlock, lookUnlock, unlockStatus } from '../js/unlocks.js';
 import { lookItem } from '../js/cosmetics.js';
 import icons from '../icons/pixel-icons.mjs';
@@ -180,7 +180,7 @@ const hasGold = id => {
 
   const run = {
     flips: 0, time: 30, medal: null, gold: 20, helmet: true, bike: 'elasto', night: false, rain: false, snow: false,
-    attempts: 3, previousBest: null, worldBest: null, custom: false, shared: false, christmas: false
+    attempts: 3, previousBest: null, worldBest: null, custom: false, shared: false, christmas: false, easter: false
   };
   const gold = { ...run, time: 19.5, medal: 'gold' };
   assert.deepEqual(finishAchievements(run), [], 'a plain finish earns nothing');
@@ -213,6 +213,7 @@ const hasGold = id => {
   assert.deepEqual(finishAchievements({ ...run, custom: true, shared: true }), ['homebrew', 'guest-rider']);
   assert.deepEqual(finishAchievements({ ...run, rain: true, snow: true }), ['singin-in-the-rain', 'snow-day']);
   assert.deepEqual(finishAchievements({ ...run, christmas: true }), ['jul-paa-hjul']);
+  assert.deepEqual(finishAchievements({ ...run, easter: true }), ['paaskeaeg']);
   // Christmas time runs from 1 December to Epiphany, by the local clock.
   assert.equal(isChristmas(new Date(2026, 10, 30, 23, 59)), false, 'not yet on 30 November');
   assert.equal(isChristmas(new Date(2026, 11, 1, 0, 0)), true, 'from the first of December');
@@ -233,6 +234,15 @@ const hasGold = id => {
   assert.equal(isConstitutionDay(new Date(2027, 5, 5, 0, 0)), true, 'Grundlovsdag');
   assert.equal(isConstitutionDay(new Date(2027, 5, 6, 0, 0)), false, 'and over on 6 June');
   assert.equal(titleHoliday(new Date(2027, 5, 5, 12)), 'constitution-day');
+  // Easter moves: some known Sundays, with the earliest and latest it can fall.
+  for (const [year, month, day] of [[1818, 3, 22], [1954, 4, 18], [1981, 4, 19], [2008, 3, 23], [2026, 4, 5], [2027, 3, 28], [2028, 4, 16], [2038, 4, 25], [2049, 4, 18]]) {
+    assert.deepEqual(easterSunday(year), new Date(year, month - 1, day), `Easter ${year}`);
+  }
+  assert.equal(isEaster(new Date(2027, 2, 20, 23, 59)), false, 'not yet the day before Palm Sunday');
+  assert.equal(isEaster(new Date(2027, 2, 21, 0, 0)), true, 'from Palm Sunday');
+  assert.equal(isEaster(new Date(2027, 2, 29, 23, 59)), true, 'to the end of Easter Monday, over the clocks going forward');
+  assert.equal(isEaster(new Date(2027, 2, 30, 0, 0)), false, 'and over on the Tuesday');
+  assert.equal(titleHoliday(new Date(2027, 2, 28)), 'easter');
   assert.deepEqual(finishAchievements({ ...run, previousBest: 30.0004 }), ['deja-vu'], 'matching to the millisecond');
   assert.deepEqual(finishAchievements({ ...run, time: 30.001, previousBest: 30 }), []);
   assert.deepEqual(finishAchievements({ ...run, time: 0.9, gold: null }), ['any-percent']);

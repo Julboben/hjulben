@@ -1,3 +1,4 @@
+// @ts-check
 // How the seated rider rises and sinks as drawn: off the seat in the air,
 // down into the bike on heavy landings, and a follow-through on bumps. The
 // drawn body steps by whole art pixels without ever flickering between two,

@@ -590,7 +590,7 @@ const GHOST_KEY_PREFIX = 'hjulben-ghost-v1:';
  * Ghosts saved since looks existed also carry the rider's `look` (see lookOf).
  * `slow` marks a run the game ran in slow motion for: fine as a ghost, never
  * sent to the world board.
- * @returns {{ time: number, splits: number[], startStep: number, seed: number, inputs: number[][], physics: number, look?: object, rider?: string, slow?: boolean } | null}
+ * @returns {{ time: number, splits: number[], startStep: number, seed: number, inputs: number[][], physics: number, look?: object, rider?: string, device?: import('./input.js').InputDevice, slow?: boolean } | null}
  */
 export function readGhost(trailKey) {
   const ghost = readJson(GHOST_KEY_PREFIX + trailKey, null);

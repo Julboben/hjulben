@@ -10,7 +10,7 @@ import {
 } from '../js/config.js';
 import {
   constrainDistanceVelocity, createDistanceConstraint,
-  createAreaConstraint, createSliderConstraint, createAxisLimitConstraint, signedTriangleArea, resetConstraintMultiplier,
+  createAreaConstraint, createSliderConstraint, createLegConstraint, signedTriangleArea, resetConstraintMultiplier,
   solveXpbdDistanceConstraint, solveXpbdConstraint, dampingPerIteration,
   dampDistanceConstraint, sweepCircleSegment, riderTorqueMultiplier,
   riderTerrainTorqueScale, riderTiltTorqueScale, riderSpinTorqueScale,
@@ -238,8 +238,8 @@ function pushMoment(points, before) {
   return points.reduce((sum, p, i) => [sum[0] + (p.x - before[i].x) / p.inverseMass, sum[1] + (p.y - before[i].y) / p.inverseMass], [0, 0]);
 }
 for (const make of [
-  (wheel, rearMount, frontMount, top) => createSliderConstraint(wheel, frontMount, rearMount, frontMount, { compliance: .0001 }),
-  (wheel, rearMount, frontMount, top) => createAxisLimitConstraint(wheel, frontMount, rearMount, frontMount, top, 30),
+  (wheel, rearMount, frontMount) => createSliderConstraint(wheel, frontMount, rearMount, frontMount, { compliance: .0001 }),
+  (wheel, rearMount, frontMount) => createLegConstraint(wheel, frontMount, rearMount, frontMount, { lower: -16, upper: 0 }),
 ]) {
   const rearMount = { x: 0, y: 0, ox: 0, oy: 0, inverseMass: .5 };
   const frontMount = { x: 50, y: 0, ox: 50, oy: 0, inverseMass: .5 };
@@ -247,7 +247,7 @@ for (const make of [
   const wheel = { x: 58, y: 26, ox: 58, oy: 26, inverseMass: 1 };
   const points = [wheel, rearMount, frontMount, top];
   const before = points.map(({ x, y }) => ({ x, y }));
-  const constraint = make(wheel, rearMount, frontMount, top);
+  const constraint = make(wheel, rearMount, frontMount);
   for (let i = 0; i < 4; i++) solveXpbdConstraint(constraint, 1 / 120);
   const moved = Math.hypot(wheel.x - before[0].x, wheel.y - before[0].y);
   const [px, py] = pushMoment(points, before);

@@ -1,0 +1,72 @@
+/* Credits: the text rolls up through a frame that fades out at both ends,
+   over the menu's trail. With reduced motion it is a plain list to scroll. */
+.credits {
+    position: relative;
+    height: min(520px, calc(var(--screen-small-height) - 210px));
+    min-height: 260px;
+    overflow: hidden;
+    outline: none;
+    mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+    cursor: default;
+    user-select: none;
+    &.credits-still {
+        overflow: auto;
+        mask-image: none;
+        user-select: auto;
+    }
+}
+/* Below the frame until the roll starts, so it never flashes in place. */
+.credits:not(.credits-still) .credits-roll {
+    transform: translateY(100vh);
+}
+.credits-roll {
+    display: grid;
+    gap: 44px;
+    padding-block: 12px;
+    text-align: center;
+    text-shadow: var(--shadow-pixel);
+}
+.credits-block {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    & h4 {
+        margin: 0 0 4px;
+        color: var(--color-accent);
+        font-size: var(--text-sm);
+        font-weight: var(--weight-heavy);
+        letter-spacing: 2px;
+    }
+    & strong {
+        font-size: calc(var(--font-display-step) * 2);
+        line-height: 1;
+    }
+    & p {
+        max-width: 36ch;
+        margin: 0;
+        color: var(--color-text-soft);
+        font-size: var(--text-md);
+        line-height: 1.5;
+    }
+}
+.credits-logo {
+    --px: 3px;
+}
+.credits-title {
+    text-transform: uppercase;
+    .credits-block & {
+        font-size: calc(var(--font-display-step) * 3);
+    }
+}
+.credits-coda {
+    width: 144px;
+    height: 88px;
+    image-rendering: pixelated;
+}
+.credits-end {
+    color: var(--color-green);
+}
+.credits-hint {
+    margin-top: 10px;
+    text-align: center;
+}

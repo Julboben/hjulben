@@ -76,6 +76,47 @@ export function spriteShape(sprite, spriteLeft, spriteTop, reach) {
   };
 }
 
+// What the apples are painted with at Easter, like eggs: one letter per sprite
+// pixel, over the fruit. The paint keeps clear of the fruit's edge, so the
+// colour and shape riders look for stay the same.
+const PAINT_ROWS = 4;
+const PAINTS = [
+  [
+    "...........",
+    ".b...b...b.",
+    "..b.b.b.b..",
+    "...b...b...",
+  ],
+  [
+    "...c..c..c.",
+    "...........",
+    ".c..c..c...",
+    "...........",
+  ],
+  [
+    "...........",
+    ".rrrrrrrrr.",
+    ".yryryryry.",
+    ".rrrrrrrrr.",
+  ],
+  [
+    "...........",
+    "...y...y...",
+    "..y.y.y.y..",
+    ".y...y...y.",
+  ],
+];
+
+/**
+ * An apple's Easter paint as rows laid over APPLE_SPRITE, "." where it is
+ * bare. Where the apple hangs picks it, so it is the same on every ride.
+ * @param {{ x: number, y: number }} apple
+ */
+export function applePaint({ x, y }) {
+  const paint = PAINTS[Math.floor(Math.abs(x * 0.37 + y * 0.11)) % PAINTS.length];
+  return APPLE_SPRITE.map((_, row) => paint[row - PAINT_ROWS] ?? "");
+}
+
 /** The drawn apple, as a shape the player can touch. */
 const appleShape = spriteShape(APPLE_SPRITE, SPRITE_LEFT, SPRITE_TOP, REACH);
 

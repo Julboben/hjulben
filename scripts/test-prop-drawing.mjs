@@ -1,9 +1,10 @@
 // Every prop type the editor offers draws without throwing: still and
 // moving, flipped and turned, and its glow by day and after dark. Drawing
-// code only fails when a line runs, so a stray name in one prop's branch
+// code only fails when a line runs, so a stray name in one prop's drawing
 // (a leftover variable after a refactor, say) breaks the game and the editor
 // for any trail that uses it, while every other check passes. This runs each
-// branch once against a canvas that accepts any call.
+// one against a canvas that accepts any call, and counts what it paints: a
+// type missing from PROP_ART in js/prop-art.js draws nothing, without an error.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { normalizeTrail } from '../js/trail-schema.js';
@@ -11,11 +12,14 @@ import { rectangle } from './lib/terrain-fixtures.mjs';
 
 const STYLE_KEYS = new Set(['fillStyle', 'strokeStyle', 'globalAlpha', 'lineWidth', 'globalCompositeOperation',
   'imageSmoothingEnabled', 'font', 'lineCap', 'lineJoin', 'textAlign', 'textBaseline', 'filter']);
+let painted = 0;
+const paint = () => { painted++; };
 // A 2D context that takes any drawing call and remembers any style set on it.
 const anyContext = () => new Proxy({
   getTransform: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }),
   createImageData: (width, height) => ({ data: new Uint8ClampedArray(width * height * 4) }),
   measureText: () => ({ width: 10 }),
+  fillRect: paint, drawImage: paint, fill: paint, stroke: paint,
 }, {
   get: (target, key) => (key in target ? target[key]
     : typeof key === 'string' && /^[a-z]/.test(key) && !STYLE_KEYS.has(key) ? () => {} : target[key]),
@@ -28,7 +32,8 @@ const { propWallFit } = await import('../js/prop-placement.js');
 const { GLOW_WORM_XS } = await import('../js/cave-props.js');
 
 const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
-const list = html.slice(html.indexOf('id="selection-prop-type"'));
+const from = html.indexOf('id="selection-prop-type"');
+const list = html.slice(from, html.indexOf('</select>', from));
 const types = [...new Set([...list.matchAll(/<option value="([a-z0-9-]+)"/g)].map((match) => match[1]))];
 assert.ok(types.length > 50, `found the editor's prop types (${types.length})`);
 
@@ -48,9 +53,12 @@ const scenes = [
   { time: 3.3, riderX: 610, riderY: 300, flight: { age: 0.05, dir: 1 } },
   { time: 3.3, riderX: 610, riderY: 300, flight: { age: 0.4, dir: -1 } },
 ];
+// These show only on a back wall or under water, which the trail here has none of.
+const UNSEEN = new Set(['gold-vein', 'rosette', 'bubbles']);
 const failures = [];
 for (const type of types) {
   const prop = { type, x: 600, y: 320 };
+  painted = 0;
   try {
     const fit = propWallFit(trail, prop);
     for (const scene of scenes)
@@ -58,6 +66,7 @@ for (const type of types) {
         for (const rotation of [0, 0.3])
           art.drawProp(type, 600, 320, 1, 0, () => 0, type === 'sign' ? 'HI' : '', fit, flip, scene, rotation);
     for (const dark of [false, true]) art.drawPropGlow(type, 600, 320, () => 0, false, 2, { trail, prop, fit, dark });
+    if (!painted && !UNSEEN.has(type)) failures.push(`${type}: draws nothing`);
   } catch (error) {
     failures.push(`${type}: ${error.message}`);
   }

@@ -2,7 +2,7 @@
 // Light for caves nobody has been in, where a hanging lantern would look out of
 // place: amber crystals glowing from the rock, goblin's gold (a real cave moss
 // that shines back what little light reaches it) and a shaft of daylight
-// through a crack in the roof. The blue crystal is in drawing.js, the mushrooms
+// through a crack in the roof. The blue crystal is in prop-art.js, the mushrooms
 // and glow-worms are in cave-props.js.
 //
 // Like every prop they sit on the 2-unit art grid and have no outlines. The
@@ -13,11 +13,10 @@
 // at time 0.
 
 import { desertNoise } from "./desert-props.js";
+import { snap } from "./drawing-tools.js";
 
 const AMBER = { deep: "#6b4a1f", dark: "#a3712a", base: "#d6a339", light: "#f3cf63", tip: "#fff4c0" };
 const MOSS = { deep: "#4a4e2b", dark: "#6d7034", base: "#98933e", light: "#c3b552", glint: "#e9d76f", tip: "#fff6b8" };
-
-const snap = (value) => Math.round(value / 2) * 2;
 
 // ------------------------------------------------------------ amber crystals
 

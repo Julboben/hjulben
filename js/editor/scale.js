@@ -1,3 +1,4 @@
+// @ts-check
 // Scale handles around the selected blocks and water: corners keep the
 // proportions, so a circle stays a circle and a square a square, and sides
 // stretch one way. Water on its own is just a rectangle, so its corners

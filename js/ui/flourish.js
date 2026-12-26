@@ -35,7 +35,7 @@ export function playAgain(element, className) {
 
 /**
  * Shows `item`, just opened, still locked a moment: a lock on it springs
- * open and hops off (lock-spring in game.css), and `opened` runs once it has
+ * open and hops off (lock-spring in css/game/base.css), and `opened` runs once it has
  * gone. While the lock is on, `item` has the class unlocking, for it to look
  * locked. With reduced motion `opened` simply runs.
  * @param {HTMLElement} item

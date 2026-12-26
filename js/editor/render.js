@@ -26,7 +26,7 @@ import {
   traceBoundary,
   traceBlock,
 } from "./blocks.js";
-import { $, art, canvas, ctx, terrainArt, tools } from "./dom.js";
+import { art, canvas, ctx, terrainArt, tools } from "./dom.js";
 import { drawMinimap } from "./minimap.js";
 import { drawOverlays } from "./overlays.js";
 import { anyHidden, hiddenItems, hiddenSignature, isBlockHidden } from "./locks.js";
@@ -527,11 +527,11 @@ function drawProps(layer, isHidden) {
   }
 }
 
-const GLOWING_PROPS = new Set(["lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS), "fireflies", "buoy", "buoy-green", "crane", "lantern", "mine-lamp", "torch", "wall-torch", "fireplace", "mushrooms", "glow-worms", "goblins-gold", "light-shaft", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower", ...Object.keys(WINDOWS), ...Object.keys(CLOCKS)]);
+const GLOWING_PROPS = new Set(["lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS), "fireflies", "buoy", "buoy-green", "crane", "lantern", "mine-lamp", "torch", "wall-torch", "fireplace", "nisse-door", "mushrooms", "glow-worms", "goblins-gold", "light-shaft", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower", ...Object.keys(WINDOWS), ...Object.keys(CLOCKS)]);
 
 /**
  * Street lamps, bus stops, hot dog carts, neon signs, fireflies, crane and wind-turbine lights, hut, farmhouse and other windows, clocks, tents and searchlights after dark;
- * lanterns, mine lamps, traffic lights, torches, mushrooms, glow-worms, goblin's gold,
+ * lanterns, mine lamps, traffic lights, torches, nisse doors, mushrooms, glow-worms, goblin's gold,
  * light shafts and a camera tower's tally light always.
  */
 function drawPropGlows(dark, isHidden) {

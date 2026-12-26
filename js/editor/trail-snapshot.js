@@ -1,3 +1,4 @@
+// @ts-check
 // Editing mutates objects in place, so identity alone can't tell whether an
 // item changed. Keep each block and object as JSON and reuse unchanged text
 // across undo steps. No step depends on the lifetime of an earlier one.

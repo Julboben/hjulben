@@ -1,3 +1,4 @@
+// @ts-check
 // Locking and hiding. A locked group, or a single locked item, is still drawn
 // but can't be picked, box-selected, cut or drawn onto. A hidden one isn't
 // drawn in the editor either, so what is behind it can be worked on; the trail

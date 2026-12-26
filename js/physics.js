@@ -1,3 +1,4 @@
+// @ts-check
 import { acos, hypot, pow } from './det-math.js';
 const EPSILON = 1e-8;
 
@@ -63,14 +64,6 @@ export function createLegConstraint(point, mount, axisStart, axisEnd, { complian
   return { type: 'leg', a: point, b: mount, axisStart, axisEnd, along: 0, across: 1, rest: 0, compliance, extensionCompliance, lower, upper, damping, reboundDamping, lambda: 0 };
 }
 
-// Keeps a wheel at least `minOffset` below its mount, measured across the
-// chassis axis on the side away from `top`. A distance limit alone is a circle
-// round the mount: on a hard hit the wheel can slip round it and come out
-// above the frame, and the springs then throw the bike over.
-export function createAxisLimitConstraint(point, mount, axisStart, axisEnd, top, minOffset) {
-  return { type: 'axisLimit', a: point, b: mount, axisStart, axisEnd, top, minOffset, damping: 0, lambda: 0 };
-}
-
 // Pushes `a` and `b` apart along a direction fixed to the chassis axis. The
 // two forces sit a leg's length apart, so on their own they would twist the
 // bike with nothing to answer them: the gradient on the axis ends turns that
@@ -108,17 +101,6 @@ function solveAxisOffset(constraint, along, across, target, alpha) {
     points[i].y += gradients[i * 2 + 1] * w;
   }
   return { offset, deltaLambda, ax: gradients[0] * inverseMass(a) * deltaLambda, ay: gradients[1] * inverseMass(a) * deltaLambda };
-}
-
-export function solveXpbdAxisLimitConstraint(constraint) {
-  const { a, b, axisStart, axisEnd, top, minOffset } = constraint;
-  const axisX = axisEnd.x - axisStart.x, axisY = axisEnd.y - axisStart.y;
-  const side = (top.x - (axisStart.x + axisEnd.x) / 2) * -axisY + (top.y - (axisStart.y + axisEnd.y) / 2) * axisX > 0 ? -1 : 1;
-  const axisLength = hypot(axisX, axisY) || EPSILON;
-  const offset = ((a.x - b.x) * -axisY + (a.y - b.y) * axisX) * side / axisLength;
-  if (offset >= minOffset) return { distance: offset, correctionDistance: 0, correctionX: 0, correctionY: 0, lambda: constraint.lambda };
-  const result = solveAxisOffset(constraint, 0, side, minOffset, 0);
-  return { distance: offset, correctionDistance: result.deltaLambda, correctionX: result.ax, correctionY: result.ay, lambda: constraint.lambda };
 }
 
 // The leg's offset from its mount along its direction.
@@ -225,7 +207,6 @@ export function solveXpbdConstraint(constraint, dt) {
   if (constraint.type === 'area') return solveXpbdAreaConstraint(constraint, dt);
   if (constraint.type === 'slider') return solveXpbdSliderConstraint(constraint, dt);
   if (constraint.type === 'leg') return solveXpbdLegConstraint(constraint, dt);
-  if (constraint.type === 'axisLimit') return solveXpbdAxisLimitConstraint(constraint);
   return solveXpbdDistanceConstraint(constraint, dt);
 }
 

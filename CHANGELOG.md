@@ -2,6 +2,30 @@
 
 Player-facing release notes. The game shows them under **What's new**, and each GitHub Release uses its section.
 
+## 0.8.12 — 2026-12-23
+
+### Heads up
+- The editor now needs Safari 26 or Firefox 147, or newer. The game itself runs on the same browsers as before.
+
+### New
+- From Palm Sunday to Easter Monday, a chick hatches from an egg on the Hjulben title, the apples are painted like Easter eggs and the rabbits carry baskets of them. Finish a trail in that time to earn "Påskeæg" and win the Eggshell helmet.
+- In the editor, you can now place plank doors, Copenhagen street doors, a nisse door, and oak barrels that are plain, full of apples or stacked.
+
+### Improved
+- Copenhagen Rooftops, Wet Feet and Wildwood have proper doors, and oak barrels stand about on Apple Valley and Wet Feet. Look for the nisse's own little front door on Mirage.
+- Trees, bushes, pines, vines, rocks, boulders, cacti and crates are redrawn in more detail, with most trees, bushes, rocks and cacti coming in more than one shape. Rocks and boulders also match the ground they lie on: mossy on grass, sandy in the desert and red on red rock.
+- Spectators come in many more looks, so a crowd is no longer the same three people.
+
+### Fixed
+- A new offline rider gets the achievements you earned in the editor before you had a rider at once, not only after a reload.
+- In the editor, only one menu is open at a time, none stays open behind Quick pick, and Escape and the arrow keys no longer change or move the selection while a menu is open.
+- In the editor, trying to share a trail with errors shows the list of them again.
+
+## 0.8.11 — 2026-12-21
+
+### New
+- Finish The Great Pyramids to win a pharaoh's nemes and Capstone, a gold bike colour with limestone wheels. Win gold there to be wrapped as a mummy, with a loose bandage that streams behind you.
+
 ## 0.8.10 — 2026-12-21
 
 ### New

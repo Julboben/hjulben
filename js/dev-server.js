@@ -1,3 +1,4 @@
+// @ts-check
 // The local dev server (scripts/dev.mjs) marks every file it serves with
 // this header, so the game can tell it from static hosting without asking
 // for anything that only exists locally. The value says whether the page may

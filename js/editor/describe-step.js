@@ -1,3 +1,4 @@
+// @ts-check
 // Words for an undo step, such as "moved 3 blocks, deleted the tree", so undo
 // and redo can say what they did. The words come from comparing the two states
 // rather than from each edit naming itself, so every edit is covered, including
@@ -79,7 +80,7 @@ export function describeStep(before, after, propNames = new Map()) {
   compareBlocks(changes, from.terrainBlocks || [], to.terrainBlocks || []);
   const named = lists(propNames);
   for (const [key, name] of Object.entries(named))
-    compareList(changes, key, name, from[key] || [], to[key] || []);
+    compareList(changes, name, from[key] || [], to[key] || []);
   compareFlags(changes, before.flags, after.flags, named.props);
   compareSettings(changes, from, to);
   return changes.words();
@@ -201,7 +202,7 @@ function groupVerb(from, to) {
  * Objects have no id. A list as long as before is compared item by item;
  * otherwise what is new and what is gone are counted, matched by content.
  */
-function compareList(changes, key, name, from, to) {
+function compareList(changes, name, from, to) {
   if (from.length !== to.length) {
     const unmatched = (items, others) => {
       const left = new Map();

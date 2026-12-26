@@ -71,7 +71,14 @@ class Element {
   focus() { document.activeElement = this; }
   blur() {}
   select() {}
-  click() { this.dispatch('click'); }
+  // A button that opens a popover tells it so, which is when the editor fills
+  // its menus. Nothing here is ever shown, so there is nothing to close.
+  click() {
+    this.dispatch('click');
+    if (this.popoverTarget) byId.get(this.popoverTarget).dispatch('beforetoggle', { newState: 'open' });
+  }
+  showPopover() {}
+  hidePopover() {}
   getContext(kind) { return contexts.get(this) || createContextStub(); }
   getBoundingClientRect() { return { left: 0, top: 0, width: 1200, height: 800 }; }
   querySelectorAll(selector) { return selectAll(selector); }
@@ -123,6 +130,8 @@ export function buildDom(html) {
       element.append(new Element('span'));
       byId.set(`tool:${tool}`, element);
     }
+    const popover = /popovertarget="([^"]+)"/.exec(attributes)?.[1];
+    if (popover) element.popoverTarget = popover;
     const type = /type="([^"]+)"/.exec(attributes)?.[1];
     if (type) element.type = type;
     if (/\bhidden\b/.test(attributes)) element.hidden = true;

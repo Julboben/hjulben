@@ -10,6 +10,9 @@ const API = '/api/leaderboard';
 // How old a board may get before a run start fetches it again: short enough
 // that riders racing each other see a new best within a few restarts.
 const REFRESH_MS = 10_000;
+// Opening a board or the ranking, flipping to another trail or coming back to
+// the tab fetches other riders' runs, unless they are only seconds old.
+export const BOARD_VIEW_MAX_AGE = 5_000;
 // How soon a board is asked for again after the server couldn't be reached.
 const RETRY_MS = 5_000;
 export const ONLINE_LEADERBOARD_EVENT = 'hjulben:online-leaderboard';

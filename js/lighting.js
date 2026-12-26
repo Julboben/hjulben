@@ -5,7 +5,7 @@
 // light, only reach the skin of the rock, and saturate in daylight, so by day
 // open ground looks just as it is drawn while caves stay dark.
 import { ART_PIXEL, createCanvas } from "./drawing-tools.js";
-import { craneLightOn, lanternFlicker, mushroomPulse } from "./drawing.js";
+import { craneLightOn, lanternFlicker, mushroomPulse } from "./prop-art.js";
 import { propPlacement, propPoint } from "./prop-placement.js";
 import { propRotation } from "./prop-rules.js";
 import { glareStrength, RAY_WARM, sunLight, sunRays, timeOfDayPalette } from "./scene-palette.js";
@@ -32,13 +32,14 @@ import { NEON_SIGNS } from "./neon-props.js";
 import { FIRE, TENT_DOOR_CENTRE } from "./forest-props.js";
 import { WINDOWS, windowLit } from "./window-props.js";
 import { CLOCKS } from "./clock-props.js";
+import { NISSE_DOOR_HEART } from "./door-props.js";
 import { lightsLevel } from "./wreck.js";
 
 const LIGHT_PROPS = new Set([
   "lantern", "mine-lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS),
   "buoy", "buoy-green", "torch", "wall-torch", "fireplace", "lamp", "mushrooms", "glow-worms",
   "crystal", "amber-crystal", "goblins-gold", "light-shaft", "crane", "hut", "farmhouse",
-  "wind-turbine", "tent", "watchtower", ...Object.keys(WINDOWS), ...Object.keys(CLOCKS),
+  "wind-turbine", "tent", "watchtower", "nisse-door", ...Object.keys(WINDOWS), ...Object.keys(CLOCKS),
 ]);
 
 // Per look of the day (the keyframes of time-of-day.js): the light open sky
@@ -709,6 +710,11 @@ export function createLighting(live, { still = false } = {}) {
         // than a torch's.
         const fire = at(0, FIRE.y - 10);
         lights.push({ kind: "lantern", phase: prop.x, x: fire.x, y: fire.y, radius: 190, color: LANTERN, flare: LANTERN_FLARE });
+      } else if (type === "nisse-door") {
+        // Firelight through the heart in the door, always: only enough to
+        // warm the wall around it.
+        const heart = at(NISSE_DOOR_HEART.x, NISSE_DOOR_HEART.y);
+        lights.push({ kind: "lantern", phase: prop.x, x: heart.x, y: heart.y, radius: 46, color: LANTERN, strength: 0.6, flare: LANTERN_FLARE });
       } else if (type === "tent") {
         // The lantern inside, after dark, glowing through the doorway.
         const door = at(...TENT_DOOR_CENTRE);
@@ -716,7 +722,7 @@ export function createLighting(live, { still = false } = {}) {
         lights.push({ kind: "lantern", phase: prop.x, x: door.x, y: door.y, radius: 90, color: LANTERN, strength: 0.7, flare: LANTERN_FLARE });
       } else if (type === "watchtower") {
         // A glow round the searchlight itself, after dark; its beam moves, so
-        // drawing.js draws that.
+        // prop-art.js draws that.
         const lamp = at(SEARCHLIGHT.x, SEARCHLIGHT.y);
         if (!darkAt(entry, lamp.x, lamp.y)) continue;
         lights.push({ x: lamp.x, y: lamp.y, radius: 56, color: LAMP, strength: 0.6, flare: LAMP_FLARE });
@@ -975,7 +981,7 @@ export function createLighting(live, { still = false } = {}) {
    * hides its glint. Draws in world space, as `draw` does, with its options.
    */
   function drawGlass(ctx, options, layer) {
-    const { trail, ride, cameraX, cameraY, width, height } = options;
+    const { trail, ride, cameraX, cameraY, width } = options;
     const sun = options.sun ?? sunLight({ width, cameraX, cameraY, weather: trail.weather, timeOfDay: trail.timeOfDay });
     if (sun.clouded === 1) return;
     // Broken panes are gone from the ride's own terrain, so they don't glint.

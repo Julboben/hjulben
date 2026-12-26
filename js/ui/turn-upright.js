@@ -4,7 +4,7 @@
 // hides the game behind this screen until it is turned back. A controller
 // lifts that: with real buttons in hand there is nothing to fit under the
 // trail, so the trail fills the sideways screen instead (see the short
-// landscape rule on .game in game.css).
+// landscape rule on .game in css/game/ride.css).
 import { $ } from "../state.js";
 import { loadControllerHeld, saveControllerHeld } from "../storage.js";
 

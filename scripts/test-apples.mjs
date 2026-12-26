@@ -1,6 +1,6 @@
 // Apples are taken exactly when the drawn wheels or the rider's hitbox touch the drawn apple.
 import assert from "node:assert/strict";
-import { APPLE_SPRITE, appleShine, playerTouchesApple } from "../js/apple.js";
+import { APPLE_SPRITE, applePaint, appleShine, playerTouchesApple } from "../js/apple.js";
 import { FRAME_REACH } from "../js/finish.js";
 
 // Apples hold still: the leftmost column spans x -12..-10 over y -4..4.
@@ -62,5 +62,20 @@ for (let t = 0; t < 0.5; t += 0.001) seen.add(appleShine(apple, t));
 for (let diagonal = 0; diagonal < diagonals; diagonal++) assert.ok(seen.has(diagonal), `the shine crosses diagonal ${diagonal}`);
 assert.equal(appleShine(apple, 1.5), null, "no shine between sweeps");
 assert.notEqual(appleShine({ x: 40, y: 0 }, 0), appleShine(apple, 0), "apples shine at their own times");
+
+// Easter's paint stays inside the fruit, clear of its edge, the stem and the
+// leaf, and an apple is painted the same on every ride.
+const paints = new Set();
+for (let x = 0; x < 400; x += 10) {
+  const paint = applePaint({ x, y: 200 });
+  assert.deepEqual(paint, applePaint({ x, y: 200 }));
+  paints.add(paint.join());
+  paint.forEach((line, row) => [...line].forEach((mark, column) => {
+    if (mark === ".") return;
+    for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]])
+      assert.match(APPLE_SPRITE[row + dy][column + dx] ?? ".", /[RDH]/, `paint at ${column}, ${row} is inside the fruit`);
+  }));
+}
+assert.ok(paints.size > 1, "apples are painted differently");
 
 console.log("Apple tests passed.");

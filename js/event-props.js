@@ -8,9 +8,11 @@
 // or follow the ground are drawn live from the functions here.
 //
 // Text (banner brands, the pit-board number, the halfway split) is left to
-// drawing.js, which draws it the right way round; this module only says where.
+// prop-art.js, which draws it the right way round; this module only says where.
 
 import { STEEL } from "./city-props.js";
+import { clamp } from "./config.js";
+import { snap } from "./drawing-tools.js";
 
 const RUBBER = { dark: "#3a403d", base: "#4a524d", light: "#5b645e" };
 const RED = { dark: "#a8322a", base: "#d63b2c", light: "#e8755b" };
@@ -32,16 +34,6 @@ const SKIN = {
   deep: { base: "#5e3726", light: "#7e4c35", shade: "#45271b" },
   light: { base: "#d99a72", light: "#f0bb93", shade: "#b47454" },
 };
-
-const snap = (value) => Math.round(value / 2) * 2;
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-
-// A box with its left side shaded and its right edge lit.
-function block({ pixelRect }, x, y, width, height, c) {
-  pixelRect(x, y, width, height, c.base, 2);
-  pixelRect(x, y, 2, height, c.dark, 2);
-  if (width > 4) pixelRect(x + width - 2, y, 2, height, c.light, 2);
-}
 
 // Rows of characters, one 2-unit cell each; `colors` maps a character to a
 // colour and anything else is left clear.
@@ -329,7 +321,7 @@ export function drawBanner({ pixelRect }, style, groundOffset) {
 }
 
 /**
- * A sponsor banner's cloth and logo, lettering left out (drawing.js draws it
+ * A sponsor banner's cloth and logo, lettering left out (prop-art.js draws it
  * the right way round at `bannerLayout(style).text`, rippling with the cloth;
  * see bannerRipple).
  */
@@ -353,9 +345,11 @@ export function drawBannerCloth(tools, style) {
 // ------------------------------------------------------------------ people
 
 /**
- * How a person looks: shirt, trousers and skin palettes, hair colour, and an
- * optional hat or hi-vis vest.
- * @typedef {{ shirt: any, legs: any, skin: any, hair: string, hat?: any, vest?: boolean }} PersonLook
+ * How a person looks: shirt, trousers and skin palettes, hair colour, and
+ * optionally a hat, a hi-vis vest, the colour of the stripes on their shirt or
+ * of a beard, long hair or a bun, and how much taller than 48 they stand.
+ * @typedef {{ shirt: any, legs: any, skin: any, hair: string, hat?: any, vest?: boolean,
+ *   stripe?: string, beard?: string, long?: boolean, bun?: boolean, height?: number }} PersonLook
  */
 
 /** Where a standing person's eyes are, above their feet. */
@@ -366,15 +360,17 @@ export const PERSON_EYES = -42;
  * "cheer" (arms up), "duck" (crouched, arms over the head), "wince" (hands on
  * the head) or "hold" (right arm left out, for a flag drawn live). Only the
  * head turns to `gaze` ({ x, y }, each -1, 0 or 1; see riderGaze in
- * drawing.js): to either side or out at the viewer, and up or down.
+ * prop-art.js): to either side or out at the viewer, and up or down.
  * @param {any} tools
  * @param {PersonLook} look
  * @param {string} pose
  * @param {{ x: number, y: number }} [gaze]
  */
 export function drawPerson({ pixelRect }, look, pose = "idle", gaze = { x: 1, y: 0 }) {
-  const { shirt, legs, skin, hair, hat, vest } = look;
+  const { shirt, legs, skin, hair, hat, vest, stripe, beard, long, bun, height = 0 } = look;
   const crouch = pose === "duck" ? 10 : 0;
+  // Everyone ducks to the same height; standing, the legs make the difference.
+  const leg = 16 + height;
   if (crouch) {
     pixelRect(-6, -8, 4, 6, legs.dark, 2);
     pixelRect(2, -8, 4, 6, legs.base, 2);
@@ -382,13 +378,13 @@ export function drawPerson({ pixelRect }, look, pose = "idle", gaze = { x: 1, y:
     pixelRect(-6, -14, 2, 6, legs.dark, 2);
     pixelRect(-6, -14, 12, 2, legs.light, 2);
   } else {
-    pixelRect(-6, -18, 4, 16, legs.dark, 2);
-    pixelRect(2, -18, 4, 16, legs.base, 2);
-    pixelRect(4, -18, 2, 16, legs.light, 2);
+    pixelRect(-6, -2 - leg, 4, leg, legs.dark, 2);
+    pixelRect(2, -2 - leg, 4, leg, legs.base, 2);
+    pixelRect(4, -2 - leg, 2, leg, legs.light, 2);
   }
   pixelRect(-6, -2, 4, 2, RUBBER.dark, 2);
   pixelRect(2, -2, 6, 2, RUBBER.dark, 2);
-  const top = -48 + crouch;
+  const top = crouch ? -48 + crouch : -48 - height;
   const shoulder = top + 14;
   // The far arm, behind the body.
   if (pose === "cheer") {
@@ -409,6 +405,7 @@ export function drawPerson({ pixelRect }, look, pose = "idle", gaze = { x: 1, y:
   pixelRect(-6, shoulder - 2, 12, 18, shirt.base, 2);
   pixelRect(-6, shoulder - 2, 2, 18, shirt.dark, 2);
   pixelRect(4, shoulder - 2, 2, 16, shirt.light, 2);
+  if (stripe) for (const down of [2, 8]) pixelRect(-6, shoulder + down, 12, 2, stripe, 2);
   if (vest) {
     pixelRect(-4, shoulder - 2, 8, 14, ORANGE.base, 2);
     pixelRect(-4, shoulder - 2, 2, 14, ORANGE.dark, 2);
@@ -437,6 +434,18 @@ export function drawPerson({ pixelRect }, look, pose = "idle", gaze = { x: 1, y:
     pixelRect(-6, top + 2, 2, 4, hair, 2);
     pixelRect(6, top + 2, 2, 4, hair, 2);
   }
+  if (long) {
+    if (gaze.x) pixelRect(across(-6, 4), top + 6, 4, 10, hair, 2);
+    else {
+      pixelRect(-6, top + 4, 2, 12, hair, 2);
+      pixelRect(6, top + 4, 2, 12, hair, 2);
+    }
+  }
+  if (bun) pixelRect(across(-6, 4), top - 2, 4, 4, hair, 2);
+  if (beard) {
+    pixelRect(-4, top + 10, 10, 4, beard, 2);
+    if (gaze.x) pixelRect(across(4, 2), eye + 2, 2, 2, beard, 2);
+  }
   if (hat) {
     pixelRect(-4, top - 2, 10, 4, hat.base, 2);
     pixelRect(-4, top - 2, 2, 4, hat.dark, 2);
@@ -463,12 +472,40 @@ export function drawPerson({ pixelRect }, look, pose = "idle", gaze = { x: 1, y:
 
 // --------------------------------------------------------------- spectators
 
-/** The three people in a group of spectators: x along the ground and look. */
-export const SPECTATORS = [
-  { x: -22, look: { shirt: RED, legs: DENIM, skin: SKIN.tan, hair: WOOD.dark } },
-  { x: 0, look: { shirt: YELLOW, legs: { dark: INK, base: RUBBER.dark, light: RUBBER.base }, skin: SKIN.fair, hair: WOOD.cut, hat: BLUE } },
-  { x: 22, look: { shirt: GREEN, legs: KHAKI, skin: SKIN.deep, hair: INK, hat: ORANGE } },
+const BLACK = { dark: INK, base: RUBBER.dark, light: RUBBER.base };
+const PURPLE = { dark: "#6d4a76", base: "#8d6397", light: "#b18bb8" };
+const CREAM = { dark: "#cfc9b4", base: WHITE.base, light: "#fffaf0" };
+/** @type {PersonLook[]} */
+const CROWD = [
+  { shirt: RED, legs: DENIM, skin: SKIN.tan, hair: WOOD.dark },
+  { shirt: YELLOW, legs: BLACK, skin: SKIN.fair, hair: WOOD.cut, hat: BLUE },
+  { shirt: GREEN, legs: KHAKI, skin: SKIN.deep, hair: INK, hat: ORANGE },
+  { shirt: BLUE, legs: KHAKI, skin: SKIN.fair, hair: "#a5522e", long: true, height: -2 },
+  { shirt: CREAM, stripe: RED.base, legs: DENIM, skin: SKIN.deep, hair: INK, bun: true, height: -4 },
+  { shirt: BLACK, legs: DENIM, skin: SKIN.fair, hair: "#8f8d84", beard: "#aeb0a4", height: 2 },
+  { shirt: ORANGE, legs: BLACK, skin: SKIN.tan, hair: INK, long: true },
+  { shirt: PURPLE, legs: DENIM, skin: SKIN.fair, hair: "#e0bd6e", bun: true },
+  { shirt: BLUE, stripe: WHITE.base, legs: KHAKI, skin: SKIN.tan, hair: WOOD.dark, hat: RED, height: -6 },
+  { shirt: CREAM, legs: BLACK, skin: SKIN.light, hair: "#8f8d84", hat: GREEN, beard: "#aeb0a4" },
+  { shirt: GREEN, legs: DENIM, skin: SKIN.tan, hair: INK, bun: true, height: -2 },
+  { shirt: RED, stripe: WHITE.base, legs: BLACK, skin: SKIN.deep, hair: INK, long: true, height: 2 },
+  { shirt: YELLOW, legs: DENIM, skin: SKIN.light, hair: "#a5522e", beard: "#a5522e" },
 ];
+const SPECTATOR_GAP = 22;
+
+/**
+ * The three people in a group of spectators at world `x`: their x along the
+ * ground and look. Who it is goes by where each one stands, so groups close
+ * enough to be seen together have nobody in common.
+ */
+export function spectatorGroup(x) {
+  const place = Math.round(x / SPECTATOR_GAP);
+  return [-1, 0, 1].map((side) => {
+    // Every fourth person along the list, so neighbours there don't stand together.
+    const index = ((place + side) * 4) % CROWD.length;
+    return { x: side * SPECTATOR_GAP, look: CROWD[(index + CROWD.length) % CROWD.length] };
+  });
+}
 /** How close the rider must be for spectators to cheer. */
 export const SPECTATOR_CHEER = { x: 200, y: 160 };
 /** How close a crash must be for the people at an event to duck, and for how many seconds. */
@@ -514,7 +551,7 @@ export function spectatorHop(time, index, phase) {
 
 // --------------------------------------------------------------- pit board
 
-/** The pit board's face, where drawing.js prints its number. */
+/** The pit board's face, where prop-art.js prints its number. */
 export const PIT_BOARD = { left: -18, top: -68, width: 36, height: 30 };
 /** Where the board's post starts, running down to the ground live. */
 export const PIT_BOARD_BOTTOM = -38;
@@ -910,7 +947,7 @@ export function drawSignPost({ pixelRect }, wooden, groundOffset) {
 /** The halfway flag's beacon (centre), the cloth's top left and its size in cells. */
 export const HALFWAY_BEACON = { x: 0, y: -116 };
 export const HALFWAY_CLOTH = { x: 2, y: -108, columns: 16, rows: 10 };
-/** The timing board under the flag, where drawing.js prints the split. */
+/** The timing board under the flag, where prop-art.js prints the split. */
 export const HALFWAY_BOARD = { left: 4, top: -82, width: 54, height: 16 };
 /** How close the rider must pass, above or below the flag, for it to count. */
 export const HALFWAY_REACH = 240;

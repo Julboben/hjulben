@@ -5,7 +5,7 @@
 // runs off.
 //
 // Like every prop it sits on the 2-unit art grid, has no outlines, and is lit
-// from the right: shaded on the left and underneath. It faces right; drawing.js
+// from the right: shaded on the left and underneath. It faces right; prop-art.js
 // turns it to face left. It walks the ground the same way Coda the corgi does:
 // prop-placement.js traces `fit` = { left, right } for it, the ground's y every
 // CAT_STEP units each way from its anchor, and corgiGround and corgiReach read
@@ -18,11 +18,10 @@
 // simulation. At time 0 (the editor, thumbnails, reduced motion) it sits still
 // at its anchor.
 
-import { CORGI_STEP, corgiGround, corgiReach } from "./corgi-props.js";
+import { clamp } from "./config.js";
+import { CORGI_STEP, corgiReach } from "./corgi-props.js";
 import { desertNoise } from "./desert-props.js";
-
-const snap = (value) => Math.round(value / 2) * 2;
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+import { snap } from "./drawing-tools.js";
 
 /** A cat's fixed 0…1 phase, from where it is placed, so each one differs. */
 export const catPhase = (x) => desertNoise(x, 87);

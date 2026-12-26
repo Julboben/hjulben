@@ -1,9 +1,10 @@
 // Cave props. Like every prop they sit on the 2-unit art grid, have no
 // outlines, and are lit from the right: shaded on the left and underneath.
-// Ceiling props are drawn hanging down from y = 0, which drawing.js moves onto
+// Ceiling props are drawn hanging down from y = 0, which prop-art.js moves onto
 // the cave ceiling it found above the prop's anchor. Floor props stand on y = 0.
 import { STEEL } from "./city-props.js";
 import { drawGrid } from "./corgi-props.js";
+import { snap } from "./drawing-tools.js";
 
 // Wrought iron, from the rubber greys.
 const IRON = { dark: "#3a403d", base: "#4a524d", light: "#5b645e" };
@@ -14,8 +15,6 @@ const STEM = { shade: "#aeb5a7", base: "#f4e9d1" };
 const BAT = { dark: "#3a403d", base: "#4d3f2f", light: "#66543f" };
 const ORE = { dark: "#4a524d", base: "#697872", light: "#aeb5a7", gold: "#f1b95d", gem: "#83d1ce" };
 export const LANTERN_LIGHT = { glass: "#ffe39a", core: "#fff3be", flame: "#f1b95d" };
-
-const snap = (value) => Math.round(value / 2) * 2;
 
 // ---------------------------------------------------------------------------
 // Ceiling props

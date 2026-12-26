@@ -7,6 +7,7 @@
 
 import { cellSheet } from "./cell-sheet.js";
 import { desertNoise } from "./desert-props.js";
+import { snap } from "./drawing-tools.js";
 
 const HEATHER = ["#6b3f63", "#8f5580", "#b5749f", "#d8a0c0"];
 const TWIG = { dark: "#3f4a38", base: "#55603f", leaf: "#66713f" };
@@ -14,8 +15,6 @@ const STEM = ["#3d6452", "#4f7550", "#6b8f57"];
 const EDELWEISS = { shade: "#b5c0bb", base: "#e2e4d8", light: "#fffdf4", eye: "#f1b95d" };
 const GENTIAN = { deep: "#22386f", dark: "#2f4f9c", base: "#4b73c9", light: "#7d9fe6" };
 const GLOBE = { dark: "#d9953a", base: "#f1b95d", light: "#ffe39a" };
-
-const snap = (value) => Math.round(value / 2) * 2;
 
 /** How far either side of the anchor the plants spread, and the most the ground may rise or fall under them. */
 export const MEADOW_HALF = 40;

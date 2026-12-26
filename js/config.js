@@ -1,3 +1,4 @@
+// @ts-check
 // Core dimensions and simulation timing.
 export const STEP = 1 / 120;
 export const MAX_STEPS_PER_FRAME = 4;

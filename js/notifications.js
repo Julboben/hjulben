@@ -56,9 +56,6 @@ export function notify(entry) {
   announce();
 }
 
-/** Whether the log has an entry with this key, read or not. */
-export const hasNotification = key => loadNotifications().items.some(item => item.key === key);
-
 /**
  * The entries a rider sees, newest first: their own and the device's.
  * @param {string | null} playerId

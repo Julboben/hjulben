@@ -96,6 +96,7 @@ import {
   LIZARD_BOUNDS,
   drawLizard,
 } from "./dry-props.js";
+import { CACTUS_BOUNDS, drawCactus, SMALL_CACTUS_BOUNDS, drawSmallCactus } from "./cactus-props.js";
 import { drawMinecart, TOOL_BOUNDS, drawTool } from "./cave-props.js";
 import { DRIFTWOOD_BOUNDS, drawDriftwood, SHIPWRECK_BOUNDS, drawShipwreck } from "./coast-props.js";
 import {
@@ -194,6 +195,8 @@ import {
 } from "./garden-props.js";
 import { HOT_DOG_CART_BOUNDS, drawHotDogCartLights, drawHotDogCart } from "./hot-dog-props.js";
 import { NEON_SIGNS, drawNeonSign, drawNeonTubes, drawNeonHalo } from "./neon-props.js";
+import { DOORS } from "./door-props.js";
+import { OAK_BARRELS } from "./barrel-props.js";
 import { POTS } from "./pot-props.js";
 import { WINDOWS } from "./window-props.js";
 import { CLOCKS } from "./clock-props.js";
@@ -256,6 +259,9 @@ function palmTrunkSprite(palm) {
 // Local bounds [left, top, right, bottom] of each canopy sprite, in world units.
 const CANOPY_SPRITES = {
   ...PLANT_SPRITES,
+  // Its variant is its shape (see cactusKind).
+  cactus: { bounds: CACTUS_BOUNDS, draw: drawCactus },
+  "cactus-small": { bounds: SMALL_CACTUS_BOUNDS, draw: drawSmallCactus },
   // The trunks; the fronds bend on their own (see palmFrondSprite).
   palm: palmTrunkSprite(PALMS.palm),
   "palm-small": palmTrunkSprite(PALMS["palm-small"]),
@@ -276,6 +282,8 @@ const CANOPY_SPRITES = {
   crane: { bounds: [-72, CRANE_LIGHTS[0][1] - 4, 174, CRANE_BODY_BOTTOM], draw: drawCrane },
   graffiti: { bounds: GRAFFITI_BOUNDS, draw: drawGraffiti },
   ...GRAFFITI_PIECES,
+  ...DOORS,
+  ...OAK_BARRELS,
   chimney: { bounds: chimneyBounds("chimney"), draw: (tools) => drawChimney(tools, "chimney") },
   "chimney-small": { bounds: chimneyBounds("chimney-small"), draw: (tools) => drawChimney(tools, "chimney-small") },
   // The roof fan and the air conditioner have a variant for each frame of
@@ -408,12 +416,16 @@ function paintSprite([left, top, right, bottom], draw) {
   };
 }
 
-/** A canopy's cached sprite; `variant` is how far a crown that bends is bent, which frame of its turn a fan is in, or whether a window is lit. */
-export function canopySprite(type, variant = 0) {
-  const key = variant ? `${type}:${variant}` : type;
+/**
+ * A canopy's cached sprite; `variant` is how far a crown that bends is bent, or
+ * which frame of its turn a fan is in, or whether a window is lit, and `kind` which shape of crown it is
+ * (see crownKind).
+ */
+export function canopySprite(type, variant = 0, kind = 0) {
+  const key = `${type}:${variant}:${kind}`;
   if (canopySprites.has(key)) return canopySprites.get(key);
   const { bounds, draw } = CANOPY_SPRITES[type];
-  const sprite = paintSprite(bounds, (tools) => draw(tools, variant));
+  const sprite = paintSprite(bounds, (tools) => draw(tools, variant, kind));
   canopySprites.set(key, sprite);
   return sprite;
 }

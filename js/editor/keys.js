@@ -1,3 +1,4 @@
+// @ts-check
 // Shortcuts go by the character a key types, not by where the key sits, so
 // they match what is printed on the keyboard whatever its layout: ⌘' is the
 // key marked ' on a Danish keyboard too, and Z the one marked Z on a German.

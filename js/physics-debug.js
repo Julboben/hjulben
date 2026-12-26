@@ -1,3 +1,4 @@
+// @ts-check
 const round = value => Number.isFinite(value) ? Number(value.toFixed(3)) : value;
 
 export function createPhysicsDebugger({ enabled, step, inspectPoint }) {

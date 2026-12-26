@@ -1,3 +1,4 @@
+// @ts-check
 import { GRAFFITI_PIECES } from "./graffiti-props.js";
 import { HANGING_FLOWERS } from "./garden-props.js";
 import { SCAFFOLDS } from "./scaffold-props.js";
@@ -38,6 +39,9 @@ export const CEILING_PROPS = new Set([
   "hanging-chains",
   "gibbet",
 ]);
+// Loose stones take the colour of the ground they lie on, but tip with it and
+// turn by hand like any other prop.
+export const LOOSE_STONES = new Set(["rock", "boulder"]);
 // Props that fit themselves to the rock around them: support beams and dungeon
 // bars reach up to the roof, as both kinds of column and a trestle do, a
 // scaffold rises to the planks laid across it or the wall behind it, a mine cart's rails
@@ -46,7 +50,7 @@ export const CEILING_PROPS = new Set([
 // wall, as a neon sign does, hanging flowers follow the edge they hang over, a
 // clothesline's posts and low plants the ground, and a wall line finds the walls
 // either side of it.
-export const ROCK_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "trestle", ...Object.keys(SCAFFOLDS), "dungeon-bars", "minecart", "stalagmites", "rock-column", "column", "rubble", "mine-lamp", "wall-torch", "clothesline", "clothesline-wall", ...Object.keys(NEON_SIGNS), ...MEADOW_PLANTS, ...OVERHANGING_PROPS]);
+export const ROCK_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "trestle", ...Object.keys(SCAFFOLDS), "dungeon-bars", "minecart", "stalagmites", "rock-column", "column", "rubble", ...LOOSE_STONES, "mine-lamp", "wall-torch", "clothesline", "clothesline-wall", ...Object.keys(NEON_SIGNS), ...MEADOW_PLANTS, ...OVERHANGING_PROPS]);
 // Props that fit themselves to the world or move through it keep their own
 // angle: ceiling, rock-fitted and water props, and the animals and effects
 // that wander, fly or shimmer, and the ski lift, whose chair hangs plumb, the
@@ -54,7 +58,7 @@ export const ROCK_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "trestle", 
 // graffiti turn about their anchor.
 const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "cat", "deer", "goat", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "gull", "pigeon", "crow", "heron", "flock", "geese", ...FARM_ANIMALS, "lizard", "fishing-rod", "heat-haze", "butterflies", "fireflies", "ski-lift", "smoke", "moss", "goblins-gold", "water-wheel"]);
 export const canRotate = (type) =>
-  !ROCK_FITTED_PROPS.has(type) &&
+  (!ROCK_FITTED_PROPS.has(type) || LOOSE_STONES.has(type)) &&
   !WATER_PROPS.has(type) &&
   !UNROTATABLE_PROPS.has(type);
 /** A prop's hand-set rotation in radians, clockwise; 0 where it can't turn. */

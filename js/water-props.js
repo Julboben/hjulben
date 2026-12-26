@@ -2,9 +2,11 @@
 // Water props. Like every prop they sit on the 2-unit art grid, have no
 // outlines, and are lit from the right: shaded on the left and underneath.
 // Each one finds the water body it belongs to (see waterPropBody), and
-// drawing.js moves it to where it lives in that body: lily pads and ducks onto
+// prop-art.js moves it to where it lives in that body: lily pads and ducks onto
 // the surface, fish to their swimming depth, and seaweed and reeds onto the
 // bed. Everything here is decoration and never touches the simulation.
+
+import { snap } from "./drawing-tools.js";
 
 /** @typedef {import('./types.js').Water} Water */
 
@@ -54,8 +56,6 @@ const MALLARD = {
   bill: "#f1b95d",
   eye: "#3a403d",
 };
-
-const snap = (value) => Math.round(value / 2) * 2;
 
 /** A fixed 0…1 value per prop and index, so each prop moves its own way. */
 export function waterPropNoise(x, n) {

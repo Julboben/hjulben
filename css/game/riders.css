@@ -1,0 +1,280 @@
+.save-slots {
+    display: grid;
+    gap: 9px;
+}
+.save-slot-row {
+    position: relative;
+}
+.save-slot {
+    width: 100%;
+    min-height: 88px;
+    padding: 13px 60px 13px 13px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--color-border);
+    background: var(--color-row);
+    color: var(--color-text);
+    box-shadow: var(--shadow-pixel);
+    text-align: left;
+    &:hover {
+        background: var(--color-surface-hover);
+    }
+    &[aria-pressed="true"] {
+        border-color: var(--color-accent);
+        outline: 2px solid var(--color-accent);
+        outline-offset: -4px;
+    }
+    @media (max-width: 520px) {
+        min-height: 74px;
+    }
+}
+.delete-save {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    transform: translateY(-50%);
+    border: 1px solid var(--color-danger-border);
+    background: var(--color-danger-surface);
+    color: var(--color-danger-text);
+    &:hover {
+        border-color: var(--color-danger);
+        background: var(--color-danger-surface-hover);
+        color: var(--color-text);
+    }
+}
+/* Removes an online rider from the server too; styled like Log in / Go online, in the danger colours. */
+.delete-online {
+    border-color: var(--color-danger-border);
+    background: var(--color-danger-surface);
+    color: var(--color-danger-text);
+    &:hover {
+        border-color: var(--color-danger);
+        background: var(--color-danger-surface-hover);
+        color: var(--color-text);
+    }
+}
+.load-game-help {
+    margin: 0 0 13px;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+}
+.save-slot-name {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+/* The rider's gender symbol, in blue or pink, in a box washed and edged in
+   the same colour: small beside their name, larger in the gender picker. */
+.gender-badge {
+    --px: 1px;
+    flex: none;
+    padding: 3px;
+    display: inline-flex;
+    border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+    border-radius: var(--radius-pixel);
+    background: color-mix(in srgb, currentColor 18%, transparent);
+    color: var(--color-gender-male);
+    &[data-gender="female"] {
+        color: var(--color-gender-female);
+    }
+}
+
+.save-slot-copy {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    & strong {
+        overflow: hidden;
+        font-size: var(--text-md);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    & small {
+        color: var(--color-text-muted);
+        font-size: var(--text-2xs);
+        line-height: 1.35;
+    }
+}
+.active-rider-art {
+    position: relative;
+    display: block;
+    width: 96px;
+    height: 67px;
+    overflow: hidden;
+    border: 1px solid var(--color-preview-border);
+    background: var(--color-paper);
+    @media (max-width: 520px) {
+        width: 82px;
+        height: 57px;
+    }
+}
+.active-save-bike {
+    display: block;
+    width: 96px;
+    height: 67px;
+    image-rendering: pixelated;
+    @media (max-width: 520px) {
+        width: 82px;
+        height: 57px;
+    }
+}
+.save-avatar {
+    flex: 0 0 auto;
+    overflow: hidden;
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border: 3px solid var(--color-avatar-border);
+    border-radius: var(--radius-round);
+    background: var(--color-male-bg);
+    color: var(--color-male);
+    font-size: 18px;
+    font-weight: var(--weight-heavy);
+    & canvas {
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+    }
+    &.empty {
+        background: var(--color-shell);
+        color: var(--color-text-muted);
+        border-style: dashed;
+    }
+    & [data-icon] {
+        --px: 3px;
+    }
+}
+
+.save-warning {
+    margin: 0 0 16px;
+    padding: 12px;
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-note);
+    color: var(--color-text-muted);
+    font-size: var(--text-md);
+    line-height: 1.6;
+}
+
+.save-name-field {
+    display: grid;
+    gap: 6px;
+    margin: 14px 0 6px;
+    & input {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 14px;
+        border: 1px solid var(--color-border);
+        border-radius: 0;
+        background: var(--color-shell);
+        color: var(--color-text);
+        box-shadow: inset 3px 3px 0 var(--color-shadow);
+        caret-color: var(--color-accent);
+        font: inherit;
+        font-size: var(--text-input);
+        font-weight: var(--weight-heavy);
+        letter-spacing: 1px;
+        appearance: none;
+        &::placeholder {
+            color: var(--color-text-muted);
+            opacity: 0.7;
+        }
+        &:hover {
+            border-color: var(--color-surface-hover);
+        }
+        &:focus {
+            border-color: var(--color-accent);
+            outline: 2px solid var(--color-accent);
+            outline-offset: -4px;
+        }
+        &[aria-invalid="true"] {
+            border-color: var(--color-danger);
+            outline-color: var(--color-danger);
+        }
+    }
+}
+.save-mode {
+    display: grid;
+    gap: 6px;
+    margin-top: 10px;
+    & small {
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+        line-height: 1.5;
+    }
+}
+.save-ghost {
+    display: grid;
+    gap: 6px;
+    margin-top: 10px;
+}
+.account-status {
+    margin: 10px 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    /* A live region stays in the page so screen readers hear its text; it
+       only takes up room while it has some. */
+    &:empty {
+        display: none;
+    }
+    &.error {
+        color: var(--color-danger-text);
+    }
+}
+.account-login {
+    margin-top: 14px;
+    padding-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--color-border);
+    & small {
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+}
+/* Returning riders log in here before the new-rider form. */
+.account-login-top {
+    margin: 0 0 14px;
+    padding: 0 0 12px;
+    border-top: 0;
+    border-bottom: 1px solid var(--color-border);
+}
+#save-login-status {
+    margin: -6px 0 14px;
+}
+.save-slot-row.has-link .save-slot {
+    padding-right: 150px;
+}
+.link-save {
+    position: absolute;
+    top: 50%;
+    right: 54px;
+    height: 34px;
+    padding: 0 9px;
+    transform: translateY(-50%);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-heavy);
+    letter-spacing: 0.4px;
+    &:hover {
+        border-color: var(--color-accent);
+    }
+    &:disabled {
+        opacity: 0.5;
+        cursor: progress;
+    }
+}

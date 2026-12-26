@@ -3,7 +3,7 @@
 // run code in. Used by scripts/test-console.mjs and scripts/render-trail.mjs.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -19,35 +19,47 @@ export const chromePath = [
 
 export const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+/** A file of the repo, by its path in it; undefined when there is none. */
+async function repoFile(file) {
+  const filePath = path.join(repoRoot, file);
+  if (!filePath.startsWith(repoRoot)) return undefined;
+  try {
+    return await readFile(filePath);
+  } catch (error) {
+    if (error.code !== 'ENOENT' && error.code !== 'EISDIR') throw error;
+    return undefined;
+  }
+}
+
 /**
- * Static hosting: the files in `root` (the repo, unless given) as they are,
- * and nothing else. `handle` may answer a request first (returning true);
- * every request is passed to `onRequest` with the status it got, so none can
- * go unseen.
- * @param {{ root?: string, onRequest?: (pathname: string, status: number) => void,
+ * Static hosting: the repo's files as they are, or only those in `files` (see
+ * siteFiles in site-files.mjs), and nothing else. `handle` may answer a request
+ * first (returning true); every request is passed to `onRequest` with the
+ * status it got, so none can go unseen. `cacheControl` says how long Chrome
+ * may keep a file.
+ * @param {{ files?: Map<string, Buffer | string>, cacheControl?: string,
+ *   onRequest?: (pathname: string, status: number) => void,
  *   handle?: (pathname: string, response: http.ServerResponse) => boolean }} [options]
  * @returns {Promise<http.Server>}
  */
-export function startStaticServer({ root = repoRoot, onRequest = () => {}, handle = () => false } = {}) {
+export function startStaticServer({ files, cacheControl = 'no-store', onRequest = () => {}, handle = () => false } = {}) {
   const server = http.createServer(async (request, response) => {
     const { pathname } = new URL(request.url, 'http://localhost');
     response.on('finish', () => onRequest(pathname, response.statusCode));
     if (handle(pathname, response)) return;
-    let filePath = path.normalize(path.join(root, decodeURIComponent(pathname)));
-    if (!filePath.startsWith(root)) { response.writeHead(403); return response.end(); }
-    try {
-      if ((await stat(filePath)).isDirectory()) filePath = path.join(filePath, 'index.html');
-      const content = await readFile(filePath);
-      response.writeHead(200, { 'Content-Type': contentType(filePath), 'Cache-Control': 'no-store' });
-      response.end(content);
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw error;
-      response.writeHead(404, { 'Cache-Control': 'no-store' });
-      response.end();
-    }
+    const file = decodeURIComponent(pathname).slice(1) || 'index.html';
+    const content = files ? files.get(file) : await repoFile(file);
+    if (content === undefined) response.writeHead(404, { 'Cache-Control': 'no-store' });
+    else response.writeHead(200, { 'Content-Type': contentType(file), 'Cache-Control': cacheControl });
+    response.end(content);
   });
   return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
+
+// How long Chrome gets to start.
+const STARTUP_MS = 30_000;
+// How long Chrome gets to quit when asked before it is killed.
+const CLOSE_MS = 5_000;
 
 /**
  * A connection to Chrome's DevTools protocol, attached to every page and
@@ -55,10 +67,6 @@ export function startStaticServer({ root = repoRoot, onRequest = () => {}, handl
  * @param {string} chromePath
  * @param {{ flags?: string[], onAttached?: (sessionId: string, targetInfo: any) => string[] }} [options]
  */
-const STARTUP_MS = 30_000;
-// How long Chrome gets to quit when asked before it is killed.
-const CLOSE_MS = 5_000;
-
 export async function launchChrome(chromePath, { flags = [], onAttached = () => [] } = {}) {
   const userDataDir = mkdtempSync(path.join(tmpdir(), 'hjulben-chrome-'));
   const allFlags = [
@@ -168,6 +176,9 @@ export async function launchChrome(chromePath, { flags = [], onAttached = () => 
         await exited;
         clearTimeout(stubborn);
       }
+      // Chrome can start Google's updater, which inherits this pipe and runs
+      // on for minutes. Left open, it would keep the script waiting for it.
+      chrome.stderr.destroy();
       // Leftovers in the temporary directory are no reason to fail.
       rmSync(userDataDir, { recursive: true, force: true, maxRetries: 3 });
     },

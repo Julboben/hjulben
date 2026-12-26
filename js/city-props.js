@@ -1,9 +1,12 @@
+// @ts-check
 // Street and building-site props, and a parked Christiania bike and a
 // Copenhagen bench. Like every prop they sit on the 2-unit art
 // grid, have no outlines, and are lit from the right: shaded on the left and
 // underneath. Static parts are drawn once into sprites by prop-sprites.js; the parts
 // that move, light up or follow the ground are drawn live from the constants
 // exported here.
+
+import { snap } from "./drawing-tools.js";
 
 // Galvanised steel, from the rock greys.
 export const STEEL = {
@@ -29,8 +32,6 @@ const PARK_GREEN = { dark: "#365345", base: "#3d6452", light: "#568061", bright:
 // The Christiania bike's Dannebrog pennant.
 const PENNANT = { pole: "#b5bcae", white: "#fffdf4", red: "#d63b2c", redDark: "#a8322a" };
 const INK = "#182321";
-
-const snap = (value) => Math.round(value / 2) * 2;
 
 // A ring of radius r around (cx, cy), one 2-unit cell at a time: `light` on
 // the upper right, `shade` on the lower left.

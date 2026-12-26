@@ -1,3 +1,4 @@
+// @ts-check
 // Online riders: passkey sign-up and login against /api/account, and the
 // cloud copy of the savegame. Passkeys live in the OS keychain or password
 // manager, so clearing site data never logs a rider out for good.
@@ -16,11 +17,6 @@ export class AccountError extends Error {
 
 export const passkeysSupported = () => typeof window !== 'undefined' && window.isSecureContext
   && typeof window.PublicKeyCredential === 'function' && Boolean(navigator.credentials?.create);
-
-// --- base64url <-> bytes (WebAuthn JSON uses base64url for every binary field)
-
-const fromB64url = text => Uint8Array.fromBase64(text, { alphabet: 'base64url' });
-const toB64url = buffer => new Uint8Array(buffer).toBase64({ alphabet: 'base64url', omitPadding: true });
 
 async function call(action, body, { method = 'POST', token = null } = {}) {
   let res;
@@ -47,52 +43,52 @@ function passkeyError(error) {
   return new AccountError('passkey failed');
 }
 
+const toB64url = buffer => new Uint8Array(buffer).toBase64({ alphabet: 'base64url', omitPadding: true });
+
+/**
+ * A passkey's answer as the JSON the server verifies. Read field by field and
+ * not with the credential's own toJSON(): a password manager that answers in
+ * the browser's place may hand over a look-alike, on which toJSON() throws.
+ *
+ * TODO: waiting for 1Password to fix this in its extension (Bitwarden did in
+ * 2025.7.0). Once it has, return `credential.toJSON()` from createPasskey and
+ * usePasskey, and delete this, toB64url and the look-alike passkeys in
+ * scripts/test-riders.mjs. Reports, last seen still failing in January 2026:
+ * https://www.1password.community/1password-at-home-31/issues-with-publickeycredential-tojson-and-passkeys-22343
+ *
+ * @param {any} credential
+ * @param {object} answer the fields of `response` that only this kind of answer has
+ */
+const passkeyJSON = (credential, answer) => ({
+  id: credential.id,
+  rawId: toB64url(credential.rawId),
+  type: credential.type,
+  authenticatorAttachment: credential.authenticatorAttachment ?? undefined,
+  clientExtensionResults: credential.getClientExtensionResults?.() ?? {},
+  response: { clientDataJSON: toB64url(credential.response.clientDataJSON), ...answer },
+});
+
 async function createPasskey(options) {
   const credential = /** @type {any} */ (await navigator.credentials.create({
-    publicKey: {
-      ...options,
-      challenge: fromB64url(options.challenge),
-      user: { ...options.user, id: fromB64url(options.user.id) },
-      excludeCredentials: (options.excludeCredentials ?? []).map(item => ({ ...item, id: fromB64url(item.id) })),
-    },
+    publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(options),
   }));
   const { response } = credential;
-  return {
-    id: credential.id,
-    rawId: toB64url(credential.rawId),
-    type: credential.type,
-    authenticatorAttachment: credential.authenticatorAttachment ?? undefined,
-    clientExtensionResults: credential.getClientExtensionResults?.() ?? {},
-    response: {
-      clientDataJSON: toB64url(response.clientDataJSON),
-      attestationObject: toB64url(response.attestationObject),
-      transports: response.getTransports?.() ?? [],
-    },
-  };
+  return passkeyJSON(credential, {
+    attestationObject: toB64url(response.attestationObject),
+    transports: response.getTransports?.() ?? [],
+  });
 }
 
 async function usePasskey(options) {
   const credential = /** @type {any} */ (await navigator.credentials.get({
-    publicKey: {
-      ...options,
-      challenge: fromB64url(options.challenge),
-      allowCredentials: (options.allowCredentials ?? []).map(item => ({ ...item, id: fromB64url(item.id) })),
-    },
+    publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options),
   }));
   const { response } = credential;
-  return {
-    id: credential.id,
-    rawId: toB64url(credential.rawId),
-    type: credential.type,
-    authenticatorAttachment: credential.authenticatorAttachment ?? undefined,
-    clientExtensionResults: credential.getClientExtensionResults?.() ?? {},
-    response: {
-      clientDataJSON: toB64url(response.clientDataJSON),
-      authenticatorData: toB64url(response.authenticatorData),
-      signature: toB64url(response.signature),
-      userHandle: response.userHandle ? toB64url(response.userHandle) : undefined,
-    },
-  };
+  return passkeyJSON(credential, {
+    authenticatorData: toB64url(response.authenticatorData),
+    signature: toB64url(response.signature),
+    userHandle: response.userHandle ? toB64url(response.userHandle) : undefined,
+  });
 }
 
 /**

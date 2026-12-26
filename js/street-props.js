@@ -13,9 +13,10 @@
 // Decoration only: nothing here touches the simulation, and all of it is still
 // at time 0.
 
-import { cellSheet } from "./cell-sheet.js";
+import { cellSheet, rect } from "./cell-sheet.js";
 import { turbineAngle } from "./countryside-props.js";
 import { desertNoise } from "./desert-props.js";
+import { snap } from "./drawing-tools.js";
 
 const STEEL = { deep: "#3a403d", dark: "#4a524d", base: "#697872", mid: "#8b978c", light: "#aeb5a7", tip: "#d9dccb" };
 const BLACK = { deep: "#182321", dark: "#2b302e", base: "#3a403d", light: "#5b645e" };
@@ -27,15 +28,7 @@ const YELLOW = { dark: "#d9953a", base: "#f1b95d", light: "#ffe39a" };
 const GREEN = { dark: "#2f5a52", base: "#3d6452", light: "#568061" };
 const RED = { dark: "#a8322a", base: "#d63b2c", light: "#e8755b" };
 
-const snap = (value) => Math.round(value / 2) * 2;
 const fraction = (value) => value - Math.floor(value);
-
-/** Fills a rectangle; `color` is a colour, or picks one from how far across and down it a cell is. */
-function rect(sheet, x, y, width, height, color) {
-  for (let row = 0; row < height; row += 2)
-    for (let column = 0; column < width; column += 2)
-      sheet.put(x + column, y + row, typeof color === "function" ? color(column, row) : color);
-}
 
 /** An upright box, shaded on the left and lit on the right. */
 const post = (sheet, x, y, width, height, c) =>
@@ -78,7 +71,7 @@ function drawPot(sheet, cx, bottom, height) {
   rect(sheet, cx - 4, bottom - height, 8, 2, CLAY.soot);
 }
 
-/** A brick chimney under a stone cap, with its clay pots. drawing.js cuts its foot to the roof. */
+/** A brick chimney under a stone cap, with its clay pots. prop-art.js cuts its foot to the roof. */
 export function drawChimney(tools, type) {
   const sheet = cellSheet();
   const { half, height, pots } = CHIMNEYS[type];

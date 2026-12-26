@@ -26,7 +26,6 @@ const CLOTH = { shade: "#b9ae97", base: "#e0d6bf", light: "#f3ecda" };
 const RED_CLOTH = { shade: "#7d2a26", base: "#ae3f37", light: "#c9584b" };
 const GREEN_CLOTH = { shade: "#274a39", base: "#3c6c53", light: "#558a6c" };
 const STONE = { shade: "#8d8a80", base: "#aeaa9e", light: "#cdc9bc" };
-const REVEAL = "#2a2a2a";
 const GLASS = { deep: "#2f4750", dark: "#3f5d68", base: "#557a85", sky: "#86aeb6", glint: "#d9eeec" };
 const LAMP = { deep: "#d99a4a", base: "#f2c66e", light: "#ffe39a", core: "#fff3be" };
 const CURTAIN = { shade: "#b98a5a", base: "#d8b27a" };

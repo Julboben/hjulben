@@ -1,3 +1,4 @@
+// @ts-check
 // Selection movement and snapping. Input owns the pointer and undo gesture.
 import { isCurvedEdge } from "../terrain-geometry.js";
 import { blocks, boundaryAt, selectedBlocks } from "./blocks.js";

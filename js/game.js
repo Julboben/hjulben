@@ -28,7 +28,7 @@ import { offerUpdate, putOffUpdate, reloadNow, setUpdatePrompt, updateForWorldBo
 import { createRenderer } from './render.js';
 import { createDebugHud } from './debug-hud.js';
 import { bikeExhaustPoint, drawnFrameAxles, riderPalette } from './bike-art.js';
-import { isChristmas } from './holidays.js';
+import { isChristmas, isEaster } from './holidays.js';
 import { RECORD_LOOK, legacyRider, lookItem, lookParts } from './cosmetics.js';
 import { createOverlay } from './ui/overlay.js';
 import { keyChoices, keyTextNodes, keyTextWords } from './ui/key-text.js';
@@ -366,7 +366,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
       night: isNight(timeOfDay), rain: (weather?.rain ?? 0) > 0, snow: (weather?.snow ?? 0) > 0,
       attempts, previousBest, worldBest, custom: session.activeTrail.source === 'custom',
       shared: session.activeTrail.source === 'custom' && currentTrailEntry()?.shared === true,
-      christmas: isChristmas()
+      christmas: isChristmas(), easter: isEaster()
     };
   }
 

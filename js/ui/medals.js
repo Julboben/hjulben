@@ -1,7 +1,7 @@
 // @ts-check
 // Medals as every screen shows them: the pixel medal in its medal's colour,
 // or the shaded coin of medal-art.js, with the medal's name for screen
-// readers. game.css colours anything marked with data-medal.
+// readers. css/game/medals.css colours anything marked with data-medal.
 import { timeText } from "../state.js";
 import { MEDALS, medalFor } from "../trail-schema.js";
 import { medalSprite } from "./medal-art.js";
@@ -32,7 +32,7 @@ export function medalItems(medals, time) {
 }
 
 /**
- * The shaded coin of `medal`, which game.css turns from its strip of frames.
+ * The shaded coin of `medal`, which css/game/medals.css turns from its strip of frames.
  * @param {string} medal
  */
 export function medalCoin(medal) {
@@ -65,4 +65,18 @@ export function markMedal(element, medals, time, { coin = false } = {}) {
   element.append(spoken);
   if (coin) element.append(medalCoin(medal));
   else element.dataset.iconAfter = "medal";
+}
+
+/**
+ * A trail's medal times as a quiet line under its status on a trail card or
+ * the board's trail, with the medal `best` won standing out.
+ * @param {MedalTimes} medals
+ * @param {number | null} best
+ */
+export function medalLadder(medals, best) {
+  const list = document.createElement("ul");
+  list.className = "medal-ladder trail-medals";
+  list.setAttribute("aria-label", "Medal times");
+  list.append(...medalItems(medals, best));
+  return list;
 }

@@ -5,10 +5,11 @@
 //
 // Drawn on a 2-unit art grid in local coordinates and lit from the right. Each
 // pot stands on the ground at y = 0 and goes on to POT_DEPTH below it, so
-// drawing.js can cut its foot to a slope.
+// prop-art.js can cut its foot to a slope.
 
 import { cellSheet } from "./cell-sheet.js";
 import { desertNoise } from "./desert-props.js";
+import { snap } from "./drawing-tools.js";
 
 const CLAY = { deep: "#7e4c35", dark: "#9a5c40", base: "#b8643a", light: "#d98b52", tip: "#f0b184" };
 const SOIL = "#45382b";
@@ -17,8 +18,6 @@ const LEAVES = ["#2c4a3e", "#3d6452", "#4f7550", "#6b8f57", "#93ad62"];
 const LEMON = { dark: "#b98a2c", base: "#e0b23c", light: "#f7d75c", tip: "#fff0a8" };
 const BLOSSOM = { base: "#f4e9d1", light: "#fffdf4" };
 const RED = { dark: "#a8322a", base: "#d63b2c", light: "#e8755b" };
-
-const snap = (value) => Math.round(value / 2) * 2;
 
 /** How far below its anchor a pot goes on. */
 export const POT_DEPTH = 8;

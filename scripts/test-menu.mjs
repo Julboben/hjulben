@@ -4,188 +4,36 @@
 // back, moving the selection between the column and the screen with the
 // keys, the narrower layout that gives home's buttons way to the screen,
 // the trails' thumbnails, drawn ahead, the previews drawn in the game,
-// which wait until their screen opens, the flights between the backdrop and
-// the ride (Continue and Resume ride into it, and Escape out of a ride the
-// rider has set off on), the trail Continue leads to, the ghost's label
-// that waits there until the rider sets off, the rewind a restart plays
-// (see test-rewind.mjs for its recorder), where the Garage keeps its
-// buttons, the medal times on the trail cards, riding a trail from its
-// board, and the logo's wheel rolling in.
+// which wait until their screen opens, where the Garage keeps its buttons,
+// the medal times on the trail cards, riding a trail from its board, the
+// logo's wheel rolling in, the bell with its panel and the server's news,
+// and the credits. Riding from the menu and back is in test-menu-rides.mjs,
+// and changing the controls in test-controls.mjs.
 //
 //   node scripts/test-menu.mjs
-//
-// Needs Chrome, at CHROME_PATH or where macOS or Linux installs it. Without
-// it the test is skipped; CI has it.
-import { chromePath, launchChrome, sleep, startStaticServer } from './lib/chrome.mjs';
+import { openMenuPage } from './lib/menu-page.mjs';
 
-const BOOT_TIMEOUT_MS = 20_000;
-const TOTAL_TIMEOUT_MS = 120_000;
+const { check, evaluate, finish, load, page, send } = await openMenuPage('Menu test');
 
-if (!chromePath) {
-  console.log('Menu test skipped: Chrome not found (set CHROME_PATH).');
-  process.exit(0);
-}
+// --- A first visit leads to Start riding: Trails waits for a rider.
+await load(1280, 800, 2);
+check('a first visit leaves Trails for when there is a rider', await evaluate(`document.getElementById('menu-trails').hidden`));
+await page(`
+  const { recordLeaderboardRun } = await import('/js/storage.js');
+  const { trailKey, leaderboardTrails } = await import('/js/state.js');
+  const key = trailKey(leaderboardTrails()[0]);
+  ['keys', 'pad', 'touch', undefined].forEach((device, i) => recordLeaderboardRun(key, { time: 40 + i, name: 'Rider' + i, device }));`);
+check('and the board has no RIDE without one, but its trail\'s medal times', await evaluate(`(() => {
+  document.getElementById('menu-leaderboard').click();
+  return document.getElementById('leaderboard-ride-bar').hidden && document.querySelectorAll('#leaderboard-trail-pick .trail-medals li').length === 3;
+})()`));
+const boardControls = await page(`
+  await t.until(() => document.querySelector('.leaderboard-time'), 'local leaderboard times');
+  return [...document.querySelectorAll('.leaderboard-time')].map(time => time.querySelector('.leaderboard-device')?.getAttribute('aria-label'));`);
+check('the board labels each control type and leaves older times unmarked',
+  boardControls.join() === 'Keyboard,Controller,Touch controls,', JSON.stringify(boardControls));
 
-const failures = [];
-const check = (label, condition, detail = '') => {
-  if (!condition) {
-    failures.push(label);
-    console.log('FAIL', label, detail);
-  } else console.log('ok  ', label);
-};
-
-// The repo as it is; the API answers nothing, as offline.
-const server = await startStaticServer({
-  handle(pathname, response) {
-    if (!pathname.startsWith('/api/')) return false;
-    response.writeHead(204, { 'Cache-Control': 'no-store' });
-    response.end();
-    return true;
-  },
-});
-const base = `http://127.0.0.1:${server.address().port}/`;
-const chrome = await launchChrome(chromePath);
-const timer = setTimeout(async () => { console.error('Menu test timed out.'); await chrome.close(); process.exit(1); }, TOTAL_TIMEOUT_MS);
-// Kept active: only the active tab gets animation frames, which the menu waits on.
-const { session, evaluate } = await chrome.openTab();
-
-/** Loads the game at `width` × `height` CSS pixels, `pixelRatio` device pixels each, and waits for the menu. */
-async function load(width, height, pixelRatio = 1) {
-  await chrome.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: pixelRatio, mobile: false }, session);
-  // The previous document can still have a fully loaded menu as navigation starts.
-  const previous = await evaluate('performance.timeOrigin');
-  const { errorText } = await chrome.send('Page.navigate', { url: base }, session);
-  if (errorText) throw new Error(`Loading ${base}: ${errorText}`);
-  const started = Date.now();
-  while (Date.now() - started < BOOT_TIMEOUT_MS) {
-    const ready = await evaluate(`performance.timeOrigin !== ${previous} && document.readyState === 'complete' && !document.querySelector('[data-booting]') && document.getElementById('menu-screen')?.hidden === false`).catch(error => {
-      if (/Execution context was destroyed|Cannot find context with specified id/.test(error.message)) return false;
-      throw error;
-    });
-    if (ready) return;
-    await sleep(100);
-  }
-  throw new Error(`The menu did not open within ${BOOT_TIMEOUT_MS / 1000} s`);
-}
-
-// Helpers in the page: the open screen, the selected control, and a key press.
-const PAGE_HELPERS = `
-  window.t = {
-    view: () => document.getElementById('menu-screen').dataset.view,
-    selected: () => document.querySelector('.menu-selected')?.id || null,
-    selectedInColumn: () => Boolean(document.querySelector('#menu-home .menu-selected')),
-    homeShown: () => document.getElementById('menu-home').getClientRects().length > 0,
-    marked: () => document.querySelector('#menu-home [aria-current="page"]')?.id || null,
-    click: id => document.getElementById(id).click(),
-    key: code => document.activeElement
-      .dispatchEvent(new KeyboardEvent('keydown', { code, key: code, bubbles: true, cancelable: true })),
-    frames: n => new Promise(resolve => { const step = () => (--n <= 0 ? resolve() : requestAnimationFrame(step)); requestAnimationFrame(step); }),
-    until: async (ready, label) => {
-      const end = performance.now() + 5000;
-      while (!ready()) {
-        if (performance.now() >= end) throw new Error('Timed out waiting for ' + label + ' in ' + t.view());
-        await t.frames(1);
-      }
-    },
-    // A canvas is clear until a preview, opaque sky and all, is painted into it.
-    painted: canvas => canvas.getContext('2d').getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data[3] > 0,
-    howArt: () => [...document.querySelectorAll('[data-how-art]')],
-  };`;
-const page = async expression => evaluate(`(async () => { ${expression} })()`);
-
-// A sideways phone opens the rotation prompt during startup, before any ride.
-await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: true }, session);
-await load(844, 390);
-check('a sideways phone finishes loading behind the rotation prompt', await evaluate(`document.getElementById('turn-upright').open`));
-await chrome.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false }, session);
-await evaluate(PAGE_HELPERS);
-await page('await t.frames(3)');
-check('turning upright reveals the menu', await evaluate(`!document.getElementById('turn-upright').open && t.homeShown()`));
-const controller = await page(`
-  const { PAD } = await import('/js/input.js');
-  const gas = document.querySelector('[data-action="up"]');
-  const lean = document.querySelector('[data-action="forward"]');
-  const axes = [0, 0];
-  const buttons = Array.from({ length: 16 }, (_, index) => ({ pressed: false, value: index === PAD.rt ? .25 : 0 }));
-  const pad = { connected: true, index: 0, id: 'Xbox', axes, buttons };
-  let pads = [pad];
-  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => pads });
-  await t.frames(2);
-  const pressed = gas.classList.contains('held');
-  axes[0] = .4;
-  await t.frames(2);
-  const leaning = lean.classList.contains('held');
-  let updates = 0;
-  const toggle = lean.classList.toggle.bind(lean.classList);
-  lean.classList.toggle = (...args) => {
-    if (args[0] === 'held') updates++;
-    return toggle(...args);
-  };
-  axes[0] = .5;
-  await t.frames(3);
-  delete lean.classList.toggle;
-  axes[0] = 0;
-  await t.frames(2);
-  const released = !lean.classList.contains('held') && gas.classList.contains('held');
-  const retry = document.getElementById('retry-key');
-  window.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
-  await t.frames(3);
-  const touch = retry.hidden && gas.classList.contains('held');
-  buttons[PAD.lt].value = .2;
-  await t.frames(2);
-  const reclaimed = !retry.hidden;
-  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyJ' }));
-  await t.frames(2);
-  const keys = retry.textContent === 'R';
-  pads = [null, { ...pad, index: 1 }];
-  await t.frames(2);
-  const switched = !retry.hidden && retry.textContent !== 'R';
-  delete navigator.getGamepads;
-  await t.frames(2);
-  return { leaning, updates, released, touch, reclaimed, keys, switched, disconnected: pressed && !gas.classList.contains('held') };`);
-check('moving the stick within one direction leaves the button display alone', controller.leaning && !controller.updates);
-check('centering the stick releases lean without releasing gas', controller.released);
-check('a held trigger leaves touch and keyboard prompts alone until a new press',
-  controller.touch && controller.reclaimed && controller.keys, JSON.stringify(controller));
-check('a second controller does not inherit held buttons from the first', controller.switched);
-check('unplugging a controller releases its held on-screen buttons', controller.disconnected);
-const pressures = await page(`
-  const { createInput, PAD } = await import('/js/input.js');
-  const buttons = Array.from({ length: 16 }, () => ({ pressed: false, value: 0 }));
-  const pad = { connected: true, index: 0, id: 'Xbox', axes: [0, 0], buttons };
-  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] });
-  const input = createInput({ element: document.body, buttons: [], isActive: () => true, onDevice() {}, onPress() {} });
-  function read(value) {
-    buttons[PAD.rt].value = buttons[PAD.lt].value = value;
-    input.pollGamepad();
-    return [input.pressure('up'), input.pressure('down')];
-  }
-  const curve = [0, .05, .15, .25, .5, .75, 1].map(read);
-  const steady = [.5, .49, .51, .49, .51].map(read);
-  const endpoints = [1, 0].map(read);
-  buttons[PAD.a].pressed = buttons[PAD.x].pressed = true;
-  const full = read(.5);
-  const devices = new Set();
-  input.noteRideDevices(devices);
-  const padOnly = [...devices].join();
-  buttons[PAD.a].pressed = buttons[PAD.x].pressed = false;
-  input.keyDown(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
-  const mixed = read(.5);
-  input.noteRideDevices(devices);
-  input.keyUp(new KeyboardEvent('keyup', { code: 'ArrowUp' }));
-  const released = read(.5);
-  delete navigator.getGamepads;
-  return { curve, steady, endpoints, full, mixed, released, padOnly, devices: [...devices] };`);
-check('the ride counts the controls used, including mixed inputs', pressures.padOnly === 'pad' && pressures.devices.join() === 'pad,keys');
-check('triggers give finer low throttle and a wider deadzone before braking',
-  JSON.stringify(pressures.curve) === JSON.stringify([[0, 0], [0, 0], [.05, 0], [.1, .1], [.35, .4], [.65, .7], [1, 1]]), JSON.stringify(pressures));
-check('small trigger movements hold a single replay input without delaying full pressure or release',
-  pressures.steady.every(([gas, brake]) => gas === .35 && brake === .4)
-  && JSON.stringify(pressures.endpoints) === '[[1,1],[0,0]]', JSON.stringify(pressures));
-check('digital controls override partial triggers only while held',
-  pressures.full.join() === '1,1' && pressures.mixed.join() === '1,0.4' && pressures.released.join() === '0.35,0.4', JSON.stringify(pressures));
-await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: false }, session);
-
+// --- Sound, on a page the next section leaves behind, as it swaps AudioContext.
 // A burst can arrive before the first gesture's deferred echo is ready.
 const echo = await page(`
   const { createAudio } = await import('/js/audio.js');
@@ -233,34 +81,15 @@ check('a frame scrape is audible nearby but silent out of earshot', echo.scrape)
 check('the first gesture leaves the echo for later', echo.initial === 0);
 check('an early firework and thunder share one ready echo', echo.ready && echo.total === 1);
 check('sound loses its high frequencies underwater and clears on resurfacing', echo.muffled);
-
-// --- A first visit leads to Start riding: Trails waits for a rider.
-await load(1280, 800, 2);
-await evaluate(PAGE_HELPERS);
-check('a first visit leaves Trails for when there is a rider', await evaluate(`document.getElementById('menu-trails').hidden`));
-await page(`
-  const { recordLeaderboardRun } = await import('/js/storage.js');
-  const { trailKey, leaderboardTrails } = await import('/js/state.js');
-  const key = trailKey(leaderboardTrails()[0]);
-  ['keys', 'pad', 'touch', undefined].forEach((device, i) => recordLeaderboardRun(key, { time: 40 + i, name: 'Rider' + i, device }));`);
-check('and the board has no RIDE without one, but its trail\'s medal times', await evaluate(`(() => {
-  document.getElementById('menu-leaderboard').click();
-  return document.getElementById('leaderboard-ride-bar').hidden && document.querySelectorAll('#leaderboard-trail-pick .trail-medals li').length === 3;
-})()`));
-const boardControls = await page(`
-  await t.until(() => document.querySelector('.leaderboard-time'), 'local leaderboard times');
-  return [...document.querySelectorAll('.leaderboard-time')].map(time => time.querySelector('.leaderboard-device')?.getAttribute('aria-label'));`);
-check('the board labels each control type and leaves older times unmarked',
-  boardControls.join() === 'Keyboard,Controller,Touch controls,', JSON.stringify(boardControls));
 // From here on there is a rider.
 await evaluate(`(async () => {
   const storage = await import('/js/storage.js'), { trails } = await import('/js/trails.js');
   storage.createSave(0, {}, trails.length, 'Tester');
+  storage.saveSeenHowTo();
 })()`);
 
 // --- A wide window: the column layout ------------------------------------
 await load(1280, 800, 2);
-await evaluate(PAGE_HELPERS);
 check('wide: the column layout', await page(`return getComputedStyle(document.getElementById('menu-screen')).getPropertyValue('--menu-layout').trim() === 'column'`));
 // The logo's wheel rolls in from the left edge as the game opens (see
 // js/ui/logo-roll.js), and Continue's arrow hops once it stands.
@@ -379,7 +208,6 @@ check('wide: the browser\'s back then goes home, not to the screen before', swit
 
 // --- A phone: home's buttons give way to the screen ------------------------
 await load(390, 844);
-await evaluate(PAGE_HELPERS);
 check('phone: no column layout', await page(`return getComputedStyle(document.getElementById('menu-screen')).getPropertyValue('--menu-layout').trim() === ''`));
 const phone = await page(`
   t.click('menu-trails'); await t.frames(2);
@@ -388,235 +216,6 @@ const phone = await page(`
   return { ...opened, back: t.view(), homeAgain: t.homeShown() };`);
 check('phone: Trails replaces home\'s buttons', phone.view === 'trails' && !phone.home, JSON.stringify(phone));
 check('phone: Back brings them back', phone.back === 'home' && phone.homeAgain, JSON.stringify(phone));
-
-// --- Continue: flying from the backdrop into the ride ------------------------
-// The rider has seen How to play, so Continue starts their next trail, the
-// one the backdrop shows. They have a best run there, which rides along as
-// their ghost.
-await evaluate(`(async () => {
-  const storage = await import('/js/storage.js'), state = await import('/js/state.js'), { RIDE_VERSION } = await import('/js/ride.js');
-  storage.saveSeenHowTo();
-  storage.saveGhost(state.trailKey(state.currentTrailEntry()), { time: 42.5, splits: [], startStep: 0, seed: 1, inputs: [], physics: RIDE_VERSION });
-})()`);
-
-// Send real touch sequences through Chrome so the buttons capture separate pointers.
-await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 }, session);
-const [gas, lean] = await page(`
-  t.click('menu-continue');
-  const screen = document.getElementById('menu-screen');
-  await t.until(() => screen.hidden, 'touch controls after Continue');
-  return ['up', 'forward'].map((action, index) => {
-    const box = document.querySelector('[data-action="' + action + '"]').getBoundingClientRect();
-    return { id: index + 1, x: box.left + box.width / 2, y: box.top + box.height / 2 };
-  });`);
-const touch = (type, touchPoints) => chrome.send('Input.dispatchTouchEvent', { type, touchPoints }, session);
-const held = () => evaluate(`Array.from(document.querySelectorAll('[data-action].held'), button => button.dataset.action)`);
-await touch('touchStart', [gas]);
-await touch('touchStart', [gas, lean]);
-const together = await held();
-await touch('touchCancel', []);
-const cancelled = await held();
-await touch('touchStart', [gas]);
-const again = await held();
-await touch('touchEnd', []);
-check('phone: gas and lean work together', together.includes('up') && together.includes('forward'), JSON.stringify(together));
-check('phone: cancelling both touches releases them and gas responds to the next tap',
-  !cancelled.length && again.length === 1 && again[0] === 'up' && !(await held()).length);
-await touch('touchStart', [gas, lean]);
-await chrome.send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'ArrowUp', key: 'ArrowUp' }, session);
-await touch('touchCancel', []);
-const keyboardOnly = await held();
-await chrome.send('Input.dispatchKeyEvent', { type: 'keyUp', code: 'ArrowUp', key: 'ArrowUp' }, session);
-check('phone: cancelling touches leaves gas held until the keyboard lets go',
-  keyboardOnly.length === 1 && keyboardOnly[0] === 'up' && !(await held()).length);
-await chrome.send('Emulation.setTouchEmulationEnabled', { enabled: false }, session);
-
-/** The ghost's label under the apple count, as shown. */
-const GHOST_LABEL = `
-  const label = document.getElementById('ghost-label');
-  const ghostLabel = { shown: !label.hidden && getComputedStyle(label).visibility === 'visible', text: label.textContent.replace(/\\s+/g, ' ').trim() };`;
-await load(1280, 800, 2);
-await evaluate(PAGE_HELPERS);
-// Picked while the page is still hidden as it loads, Continue takes the focus
-// once it shows, so Enter presses it.
-check('Continue has the focus once the page has loaded', await page(`return document.activeElement?.id === 'menu-continue'`));
-const flight = await page(`
-  const screen = document.getElementById('menu-screen'), game = document.getElementById('game');
-  performance.clearResourceTimings();
-  t.click('menu-continue'); await t.frames(2);
-  const flying = 'flying' in screen.dataset;
-  for (let i = 0; i < 180 && !screen.hidden; i++) await t.frames(1);
-  return { flying, landed: screen.hidden, riding: !game.classList.contains('menu-open'), arrived: 'arrived' in game.dataset };`);
-check('Continue flies from the backdrop into the ride', flight.flying && flight.landed && flight.riding && flight.arrived, JSON.stringify(flight));
-check('Continue reuses the backdrop terrain workers', await page(`
-  return !performance.getEntriesByType('resource').some(entry => entry.name.endsWith('/terrain-worker.js'));`));
-const waitingGhost = await page(`${GHOST_LABEL}
-  return { ...ghostLabel, said: document.getElementById('announcer').textContent };`);
-check('the ghost\'s label names it and its time before the rider sets off, and is read out', waitingGhost.shown && waitingGhost.text === 'You 0:42.5' && waitingGhost.said === 'Racing your best, 0:42.5.', JSON.stringify(waitingGhost));
-// Before the rider sets off there is nothing to resume: Escape flies out to
-// the menu with Continue and the trail moving behind it, and Escape again
-// flies back into the ride waiting there.
-const WAITING = `
-  const screen = document.getElementById('menu-screen'), backdrop = document.getElementById('menu-background');
-  const { session } = await import('/js/state.js');
-  t.key('Escape'); await t.frames(2);
-  const at = { open: !screen.hidden, flewOut: screen.dataset.flying === 'out', label: document.getElementById('active-save-label').textContent,
-    title: document.getElementById('active-save-title').textContent, trail: session.trail.name, veil: Number(getComputedStyle(screen, '::before').opacity) };
-  for (let i = 0; i < 180 && 'flying' in screen.dataset; i++) await t.frames(1);
-  const drawn = backdrop.toDataURL();
-  await t.frames(30);
-  const moving = backdrop.toDataURL() !== drawn;
-  t.key('Escape'); await t.frames(2);
-  const flying = 'flying' in screen.dataset;
-  for (let i = 0; i < 180 && !screen.hidden; i++) await t.frames(1);
-  return { ...at, moving, flying, landed: screen.hidden, waiting: !session.ride.started };`;
-const waiting = await page(WAITING);
-check('Escape before setting off flies out to Continue, the trail moving behind it', waiting.open && waiting.flewOut && waiting.label === 'CONTINUE' && waiting.title === waiting.trail && waiting.moving, JSON.stringify(waiting));
-check('and Escape flies back into the ride waiting there', waiting.flying && waiting.landed && waiting.waiting, JSON.stringify(waiting));
-// Setting off makes the ride one to resume.
-await page(`
-  const game = document.getElementById('game');
-  const { session } = await import('/js/state.js');
-  game.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp', key: 'ArrowUp', bubbles: true }));
-  for (let i = 0; i < 120 && !session.ride.started; i++) await t.frames(1);
-  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowUp', key: 'ArrowUp' }));`);
-// The fade takes half a second, which a busy machine draws in fewer frames.
-const setOffGhost = await page(`
-  const fading = document.getElementById('ghost-label');
-  for (let i = 0; i < 120 && getComputedStyle(fading).visibility === 'visible'; i++) await t.frames(1);${GHOST_LABEL}
-  return ghostLabel;`);
-check('and fades once they set off', !setOffGhost.shown, JSON.stringify(setOffGhost));
-// Escape mid-ride opens the menu at once, usable, while the backdrop flies
-// out of the ride behind it, which holds still there.
-const reopened = await page(`
-  const menu = document.getElementById('menu-screen'), backdrop = document.getElementById('menu-background');
-  t.key('Escape'); await t.frames(2);
-  const at = { flying: menu.dataset.flying, open: !menu.hidden, usable: !menu.inert, selected: t.selected(), label: document.getElementById('active-save-label').textContent };
-  for (let i = 0; i < 180 && 'flying' in menu.dataset; i++) await t.frames(1);
-  const screen = menu.getBoundingClientRect(), box = backdrop.getBoundingClientRect();
-  const landed = backdrop.toDataURL();
-  const context = backdrop.getContext('2d');
-  let draws = 0;
-  const transform = context.setTransform;
-  context.setTransform = function (...args) { draws++; return transform.apply(this, args); };
-  await t.frames(30);
-  delete context.setTransform;
-  return { ...at, landed: !('flying' in menu.dataset), styled: backdrop.hasAttribute('style'), fits: box.width === screen.width && box.height === screen.height,
-    still: backdrop.toDataURL() === landed, draws };`);
-check('Escape opens the menu at once, Resume ride picked', reopened.open && reopened.usable && reopened.selected === 'menu-continue' && reopened.label === 'RESUME RIDE', JSON.stringify(reopened));
-check('while the backdrop flies out of the ride, to land over the whole menu', reopened.flying === 'out' && reopened.landed && !reopened.styled && reopened.fits, JSON.stringify(reopened));
-check('and the ride behind the menu holds still, as a paused ride does', reopened.still, JSON.stringify(reopened));
-check('the menu leaves the paused ride on the canvas without redrawing it', reopened.draws === 0, JSON.stringify(reopened));
-// Resume ride flies back into the ride the backdrop shows; Escape on the
-// way can't stop it. Gas pressed in the menu is held when the ride carries on.
-const resumed = await page(`
-  const screen = document.getElementById('menu-screen'), game = document.getElementById('game');
-  const { session } = await import('/js/state.js');
-  const start = session.ride.elapsed;
-  t.key('ArrowUp');
-  t.click('menu-continue'); await t.frames(2);
-  const flying = 'flying' in screen.dataset;
-  t.key('Escape');
-  await t.until(() => screen.hidden && session.ride.elapsed >= start + .3, 'riding after Resume');
-  const throttle = session.ride.throttle;
-  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowUp', key: 'ArrowUp' }));
-  return { flying, landed: screen.hidden, riding: !game.classList.contains('menu-open'), throttle };`);
-check('Resume ride flies back into the ride, past an Escape', resumed.flying && resumed.landed && resumed.riding, JSON.stringify(resumed));
-check('gas pressed in the menu is held in the ride', resumed.throttle > 0.5, JSON.stringify(resumed));
-// Gas let go of in the rider's name field, which keeps its keys to itself, is
-// let go of in the ride too.
-const letGo = await page(`
-  const screen = document.getElementById('menu-screen');
-  const { session } = await import('/js/state.js');
-  const start = session.ride.elapsed;
-  t.key('Escape');
-  await t.until(() => !('flying' in screen.dataset), 'menu to settle');
-  t.key('ArrowUp');
-  document.getElementById('new-save-name').dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowUp', key: 'ArrowUp', bubbles: true }));
-  t.click('menu-continue');
-  await t.until(() => screen.hidden && session.ride.elapsed >= start + .3, 'riding after leaving the name field');
-  return { throttle: session.ride.throttle };`);
-check('gas let go of in the name field is let go of in the ride', letGo.throttle < 0.5, JSON.stringify(letGo));
-// Reduced motion turned on mid-flight lands the flight rather than leave the
-// menu stuck over the ride.
-await page(`
-  const screen = document.getElementById('menu-screen');
-  t.key('Escape');
-  for (let i = 0; i < 180 && 'flying' in screen.dataset; i++) await t.frames(1);
-  t.click('menu-continue'); await t.frames(2);`);
-await chrome.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }, session);
-const stilled = await page(`
-  const screen = document.getElementById('menu-screen');
-  for (let i = 0; i < 30 && !screen.hidden; i++) await t.frames(1);
-  return { landed: screen.hidden, usable: !screen.inert, riding: !document.getElementById('game').classList.contains('menu-open') };`);
-await chrome.send('Emulation.setEmulatedMedia', { features: [] }, session);
-// The page hears of the change a little later: wait for the game to before
-// the rewind checks, which reduced motion turns into plain restarts.
-await page(`
-  const state = await import('/js/state.js');
-  for (let i = 0; i < 60 && state.reducedMotion; i++) await t.frames(1);`);
-check('reduced motion turned on mid-flight lands it', stilled.landed && stilled.usable && stilled.riding, JSON.stringify(stilled));
-
-// --- Restarting: hands off the controls, the run rewinds to the start; with a
-// hand on them, or once one is pressed, it starts again at once under a flourish
-const RIDE = `
-  const game = document.getElementById('game');
-  const { session } = await import('/js/state.js');
-  const ride = (type, code) => (type === 'keyup' ? window : game).dispatchEvent(new KeyboardEvent(type, { code, key: code, bubbles: true }));
-  ride('keydown', 'ArrowUp');
-  for (let i = 0; i < 300 && session.ride.elapsed < 1.3; i++) await t.frames(1);`;
-const RIDE_AND_RESTART = `${RIDE}
-  ride('keyup', 'ArrowUp');
-  ride('keydown', 'KeyR'); ride('keyup', 'KeyR');
-  const rewinding = 'rewinding' in game.dataset;`;
-// The rewind is timed in seconds, not frames, so it is measured in seconds:
-// a slow machine draws it in fewer frames. Its first frame may count a little
-// of the time before R, so it can look a frame short of REWIND_SECONDS.
-const rewound = await page(`${RIDE_AND_RESTART}
-  const start = performance.now();
-  for (let i = 0; i < 120 && 'rewinding' in game.dataset; i++) await t.frames(1);
-  return { rewinding, seconds: (performance.now() - start) / 1000, back: !('rewinding' in game.dataset), elapsed: session.ride.elapsed, state: session.state };`);
-check('R rewinds a run to the start', rewound.rewinding && rewound.back && rewound.seconds > 0.35 && rewound.elapsed === 0 && rewound.state === 'running', JSON.stringify(rewound));
-const restartedGhost = await page(`${GHOST_LABEL}
-  return ghostLabel;`);
-check('and the ghost\'s label is back for the new run', restartedGhost.shown && restartedGhost.text === 'You 0:42.5', JSON.stringify(restartedGhost));
-// Losing the focus during a rewind skips to the new run, which waits paused.
-const blurred = await page(`${RIDE_AND_RESTART}
-  await t.frames(3);
-  window.dispatchEvent(new Event('blur'));
-  await t.frames(2);
-  const result = { rewinding, back: !('rewinding' in game.dataset), state: session.state, steps: session.ride.steps };
-  document.getElementById('pause-overlay').click(); await t.frames(2);
-  return result;`);
-check('and losing the focus during it starts the run paused', blurred.rewinding && blurred.back && blurred.state === 'paused' && blurred.steps === 0, JSON.stringify(blurred));
-const skipped = await page(`${RIDE_AND_RESTART}
-  await t.frames(2);
-  ride('keydown', 'ArrowUp'); await t.frames(2);
-  const result = { rewinding, back: !('rewinding' in game.dataset), flourish: 'rewound' in game.dataset, gas: session.ride.throttle };
-  ride('keyup', 'ArrowUp');
-  return result;`);
-check('and gas pressed during it skips to the run, gas held, under the flourish', skipped.rewinding && skipped.back && skipped.flourish && skipped.gas > 0, JSON.stringify(skipped));
-const instant = await page(`${RIDE}
-  ride('keydown', 'KeyR'); ride('keyup', 'KeyR');
-  const at = { rewinding: 'rewinding' in game.dataset, flourish: 'rewound' in game.dataset, steps: session.ride.steps };
-  for (let i = 0; i < 60 && 'rewound' in game.dataset; i++) await t.frames(1);
-  ride('keyup', 'ArrowUp');
-  return { ...at, ended: !('rewound' in game.dataset) };`);
-check('gas held at R starts the run again at once, under the flourish', !instant.rewinding && instant.flourish && instant.steps === 0 && instant.ended, JSON.stringify(instant));
-// A wait at the line isn't riding: a short ride after one restarts at once.
-const waited = await page(`
-  const game = document.getElementById('game');
-  const { session } = await import('/js/state.js');
-  const ride = (type, code) => (type === 'keyup' ? window : game).dispatchEvent(new KeyboardEvent(type, { code, key: code, bubbles: true }));
-  ride('keydown', 'KeyR'); ride('keyup', 'KeyR');
-  for (let i = 0; i < 120 && ('rewinding' in game.dataset || 'rewound' in game.dataset); i++) await t.frames(1);
-  await t.frames(90);
-  ride('keydown', 'ArrowUp');
-  for (let i = 0; i < 120 && session.ride.elapsed < 0.4; i++) await t.frames(1);
-  ride('keyup', 'ArrowUp');
-  ride('keydown', 'KeyR'); ride('keyup', 'KeyR');
-  return { rewinding: 'rewinding' in game.dataset, steps: session.ride.steps };`);
-check('a short ride after a wait at the line restarts at once', !waited.rewinding && waited.steps === 0, JSON.stringify(waited));
 
 // --- Buttons for a whole screen: in its head on a wide screen, where the page
 // has them on a phone. A screen starts on what it shows, not on them.
@@ -631,7 +230,6 @@ const placed = `
   const leads = { next: inHead('new-save-next'), status: inHead('save-status'), ride: inHead('how-ride'), pinned: getComputedStyle(document.getElementById('new-save-next-bar')).position === 'fixed' };
   return { garage, settings, leads };`;
 await load(1280, 800, 2);
-await evaluate(PAGE_HELPERS);
 const wideScreens = await page(placed);
 check('wide: the Garage\'s buttons sit in its head', wideScreens.garage.view === 'look' && wideScreens.garage.inHead && !wideScreens.garage.pinned, JSON.stringify(wideScreens.garage));
 check('wide: and Settings\' Reset and Credits, without the About heading', wideScreens.settings.view === 'settings' && wideScreens.settings.reset && wideScreens.settings.credits && !wideScreens.settings.about, JSON.stringify(wideScreens.settings));
@@ -647,13 +245,14 @@ await page(`
   backdrop.setTransform = function (...args) { t.backdropDrawn = true; return transform.apply(this, args); };
   t.restoreDrawing = () => { delete preview.drawImage; delete backdrop.setTransform; };`);
 for (const reduce of [true, false]) {
-  await chrome.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduce ? 'reduce' : 'no-preference' }] }, session);
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reduce ? 'reduce' : 'no-preference' }] });
   const motion = await page(`
     const state = await import('/js/state.js');
     for (let i = 0; i < 60 && state.reducedMotion !== ${reduce}; i++) await t.frames(1);
     t.previewDrawn = t.backdropDrawn = false;
+    // Stopped is seen by waiting; a restart ends the wait, so a busy machine can have longer.
     const start = await new Promise(requestAnimationFrame);
-    while (await new Promise(requestAnimationFrame) - start < 250) {
+    while (await new Promise(requestAnimationFrame) - start < ${reduce ? 250 : 5000}) {
       if (t.previewDrawn && t.backdropDrawn) break;
     }
     return { preview: t.previewDrawn, backdrop: t.backdropDrawn };`);
@@ -721,7 +320,6 @@ check('wide: Changelog asks first about an unsaved look', guarded.asked && guard
 // The narrowest wide screen has no room for the style step's buttons beside
 // its title, so they go under it, in one row with the ✕.
 await load(1080, 760);
-await evaluate(PAGE_HELPERS);
 const narrowHead = await page(`
   t.click('menu-first-ride'); await t.frames(2);
   document.getElementById('new-save-name').value = 'Tester';
@@ -737,7 +335,6 @@ const narrowHead = await page(`
   };`);
 check('wide: a narrow screen puts the style step\'s buttons under its title, in a row with the ✕', Object.values(narrowHead).every(Boolean), JSON.stringify(narrowHead));
 await load(390, 844);
-await evaluate(PAGE_HELPERS);
 const phoneScreens = await page(placed);
 check('phone: the Garage\'s buttons make a bar along the bottom', phoneScreens.garage.view === 'look' && !phoneScreens.garage.inHead && phoneScreens.garage.pinned, JSON.stringify(phoneScreens.garage));
 check('phone: and a new rider\'s Next and Let\'s Ride make one too', !phoneScreens.leads.next && !phoneScreens.leads.status && !phoneScreens.leads.ride && phoneScreens.leads.pinned, JSON.stringify(phoneScreens.leads));
@@ -787,33 +384,6 @@ check('a new rider\'s Next without a name asks for one', steps.unnamed.step === 
 check('and its steps lead to each other', steps.forward === 2 && steps.backward === 1, JSON.stringify(steps));
 check('and Back leaves the creator from its second step', steps.left === 'home', steps.left);
 
-// --- Continue leads on to the next trail not yet finished, not back to the
-// one opened last.
-await evaluate(`(async () => {
-  const storage = await import('/js/storage.js'), { trails, officialTrailEntries } = await import('/js/trails.js'), { trailKey } = await import('/js/state.js');
-  officialTrailEntries.slice(0, 2).forEach(entry => storage.saveBest(0, trailKey(entry), 30, trails.length));
-  storage.saveProgress(0, 0, 2, trails.length);
-})()`);
-await load(1280, 800, 2);
-const next = await evaluate(`(async () => {
-  const { trails } = await import('/js/trails.js');
-  return { title: document.getElementById('active-save-title').textContent, third: trails[2].name };
-})()`);
-check('Continue names the next trail not yet finished', next.title === next.third, JSON.stringify(next));
-// An earlier trail opened since, before the rider sets off on it, is the one
-// Continue leads back to. Picked from Trails, the menu closed on that screen,
-// whose veil home doesn't show even for a moment.
-await evaluate(PAGE_HELPERS);
-await page(`
-  const screen = document.getElementById('menu-screen');
-  t.click('menu-trails'); await t.frames(3);
-  document.querySelector('#menu-trail-grid .trail-card').click();
-  for (let i = 0; i < 180 && !screen.hidden; i++) await t.frames(1);
-  await t.frames(30);`);
-const earlier = await page(WAITING);
-check('Continue leads back to an earlier trail opened, not the next one', earlier.label === 'CONTINUE' && earlier.title === earlier.trail && earlier.title !== next.third && earlier.landed, JSON.stringify(earlier));
-check('and the menu opens on home without the veil of Trails, which it closed on', earlier.veil === 0, JSON.stringify(earlier));
-
 // --- A trail card and its board show its medal times, the one won in its
 // colour. The board rides the trail, or says what unlocks it.
 await evaluate(`(async () => {
@@ -821,7 +391,6 @@ await evaluate(`(async () => {
   storage.saveBest(0, trailKey(officialTrailEntries[0]), officialTrailEntries[0].trail.medals.silver, trails.length);
 })()`);
 await load(1280, 800, 2);
-await evaluate(PAGE_HELPERS);
 const cardMedals = await page(`
   t.click('menu-trails'); await t.frames(2);
   const items = [...document.querySelector('#menu-trail-grid .trail-card').querySelectorAll('.trail-medals li')];
@@ -857,7 +426,6 @@ await evaluate(`(async () => {
   storage.createSave(1, {}, trails.length, 'Spare');
 })()`);
 await load(1280, 800, 2);
-await evaluate(PAGE_HELPERS);
 const removal = await page(`
   const dialog = document.getElementById('ask-confirm');
   const riders = () => document.querySelectorAll('#save-slots .delete-save').length;
@@ -891,7 +459,6 @@ await evaluate(`(async () => {
   storage.saveActiveSlot(1);
 })()`);
 await load(1280, 800, 2);
-await evaluate(PAGE_HELPERS);
 const starts = await page(`
   const opened = async (button, before = () => {}) => {
     t.click(button); await t.frames(3);
@@ -925,123 +492,6 @@ check('Leaderboard opens on its trail', starts.board === 'leaderboard-trail-pick
 check('Settings opens on the tab it shows', starts.settings === 'settings-tab-controls', JSON.stringify(starts));
 check('Controls builds its keys and controller diagram on first use and keeps the diagram', starts.controls);
 check('Achievements, with nothing to act on, opens on Back', starts.achievements, JSON.stringify(starts));
-
-const remap = await page(`
-  t.click('menu-settings'); await t.frames(3);
-  const { session } = await import('/js/state.js');
-  const left = document.getElementById('left-control');
-  const binding = () => [...document.querySelectorAll('.key-binding')].find(button => button.textContent.startsWith('Lean left'));
-  const original = session.preferences.bindings.back.join();
-  binding().click();
-  t.click('settings-tab-general'); await t.frames(2);
-  document.getElementById('settings-tab-general').focus();
-  t.key('KeyJ');
-  const abandoned = session.preferences.bindings.back.join() === original;
-  t.click('settings-tab-controls');
-  binding().click();
-  t.key('Escape');
-  const cancelled = document.activeElement === binding() && !binding().classList.contains('listening') && t.view() === 'settings';
-  binding().click();
-  window.dispatchEvent(new StorageEvent('storage', { key: null }));
-  const listening = document.activeElement === binding() && binding().classList.contains('listening');
-  t.key('KeyJ');
-  const changed = document.activeElement === binding() && binding().querySelector('kbd').textContent === 'J'
-    && left.getAttribute('aria-keyshortcuts') === 'J' && !left.getAttribute('aria-label').includes('arrow');
-  binding().click();
-  t.key('KeyR');
-  const moved = !session.preferences.bindings.restart.length && session.preferences.bindings.back[0] === 'KeyR';
-  const retry = document.getElementById('retry-key');
-  const keyboardPrompts = () => {
-    window.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
-    t.key('KeyJ');
-  };
-  keyboardPrompts();
-  const restart = document.getElementById('restart-control');
-  const unbound = retry.hidden && !retry.textContent && !restart.hasAttribute('aria-keyshortcuts');
-  t.click('reset-settings');
-  t.click('settings-tab-general');
-  const disarmed = document.getElementById('reset-settings').textContent.trim() === 'RESET ALL SETTINGS';
-  t.click('settings-tab-controls');
-  document.querySelector('.key-reset').click();
-  keyboardPrompts();
-  const restored = !retry.hidden && retry.textContent === 'R' && restart.getAttribute('aria-keyshortcuts') === 'R'
-    && document.getElementById('headlight').getAttribute('aria-keyshortcuts') === 'L';
-  const reset = document.activeElement.matches('.key-reset') && session.preferences.bindings.back.join() === original;
-  t.click('menu-settings'); await t.frames(3);
-  return { abandoned, cancelled, listening, changed, moved, unbound, restored, disarmed, reset };`);
-check('leaving Controls stops a pending key change', remap.abandoned);
-check('Escape cancels remapping without leaving Settings', remap.cancelled);
-check('a theme refresh leaves the selected binding listening', remap.listening);
-check('rebinding lean keeps focus and announces only the new shortcut', remap.changed);
-check('taking a shortcut removes it from its previous action', remap.moved);
-check('Retry drops its badge when unbound and gets it back on reset', remap.unbound && remap.restored, JSON.stringify(remap));
-check('changing settings tabs cancels a pending reset', remap.disarmed);
-check('resetting keys restores the shortcuts and keeps focus on Reset', remap.reset);
-
-const diagram = await page(`
-  t.click('menu-settings'); await t.frames(3);
-  const figure = document.getElementById('gamepad-diagram');
-  figure.scrollIntoView();
-  const { PAD } = await import('/js/input.js');
-  const buttons = Array.from({ length: 16 }, (_, i) => ({ pressed: false, value: i === PAD.rt ? .25 : 0 }));
-  const pad = { connected: true, index: 0, id: 'Xbox', axes: [.4, 0], buttons };
-  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] });
-  await t.until(() => figure.querySelector('svg.live'), 'controller diagram to light up');
-  const lit = Boolean(figure.querySelector('svg .pressed'));
-  let changes = 0;
-  const observer = new MutationObserver(records => changes += records.length);
-  observer.observe(figure, { subtree: true, attributes: true });
-  await t.frames(4);
-  observer.disconnect();
-  delete navigator.getGamepads;
-  await t.until(() => !figure.querySelector('.connected'), 'controller disconnect');
-  const cleared = !figure.querySelector('.pressed, .live, .connected');
-  t.click('menu-settings'); await t.frames(3);
-  return { lit, changes, cleared };`);
-check('the controller diagram stays still for held inputs and clears on disconnect',
-  diagram.lit && !diagram.changes && diagram.cleared, JSON.stringify(diagram));
-
-const navigation = await page(`
-  const { PAD } = await import('/js/input.js');
-  const { session, DEFAULT_PREFERENCES } = await import('/js/state.js');
-  const { loadPreferences } = await import('/js/storage.js');
-  const buttons = Array.from({ length: 16 }, () => ({ pressed: false, value: 0 }));
-  const pad = { connected: true, index: 0, id: 'Xbox', axes: [0, 0], buttons };
-  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] });
-  const press = async index => {
-    buttons[index].pressed = true;
-    await t.frames(2);
-    buttons[index].pressed = false;
-    await t.frames(2);
-  };
-  const question = document.getElementById('ask-confirm');
-  question.showModal();
-  await press(PAD.b);
-  const dismissed = !question.open && t.view() === 'home';
-  if (question.open) question.close();
-  t.click('menu-settings'); await t.frames(3);
-  t.click('settings-tab-general');
-  const slider = document.getElementById('setting-volume');
-  slider.focus();
-  t.key('ArrowLeft');
-  const noLean = !document.getElementById('left-control').classList.contains('held');
-  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowLeft' }));
-  const original = slider.valueAsNumber;
-  await press(PAD.left);
-  const lower = original - Number(slider.step);
-  const adjusted = slider.valueAsNumber === lower && session.preferences.volume === lower
-    && loadPreferences(DEFAULT_PREFERENCES).volume === lower && document.activeElement === slider;
-  await press(PAD.right);
-  const restored = slider.valueAsNumber === original && document.activeElement === slider;
-  await press(PAD.down);
-  const moved = document.activeElement !== slider && t.view() === 'settings';
-  delete navigator.getGamepads;
-  t.click('menu-settings'); await t.frames(3);
-  return { dismissed, noLean, adjusted, restored, moved };`);
-check('controller Back dismisses a question on home', navigation.dismissed);
-check('adjusting volume with the keyboard does not hold a lean control', navigation.noLean);
-check('controller left and right adjust and save volume without losing focus', navigation.adjusted && navigation.restored);
-check('controller down leaves the volume slider', navigation.moved);
 
 // --- A question asked over the Leaderboard keeps the arrows: they pick its
 // answer and leave the board's trail alone.
@@ -1112,11 +562,86 @@ const worldNews = await page(`
 check('a run into the world top ten is logged, only its latest', worldNews.logged.length === 1 && worldNews.logged[0][0] === 'WORLD NO. 1' && worldNews.logged[0][1] === worldNews.expected, JSON.stringify(worldNews));
 check('and news about the ranking opens it, by points', worldNews.view === 'leaderboard' && worldNews.ranking && !worldNews.ride && worldNews.points === 'true', JSON.stringify(worldNews));
 
-clearTimeout(timer);
-await chrome.close();
-server.close();
-if (failures.length) {
-  console.error(`Menu test failed: ${failures.join('; ')}`);
-  process.exit(1);
-}
-console.log('Menu test passed.');
+// --- The bell hides away from home, its panel marks what was new and reads
+// it, and the back gesture closes the panel onto the bell.
+const bell = await page(`
+  const { notify, unreadCount } = await import('/js/notifications.js');
+  const { session } = await import('/js/state.js');
+  const button = document.getElementById('notification-bell'), panel = document.getElementById('notification-panel');
+  const rider = session.saveGame?.playerId ?? null;
+  const away = button.hidden;
+  t.click('menu-leaderboard'); await t.frames(3);
+  const home = { view: t.view(), bell: !button.hidden };
+  notify({ key: 'bell-test', playerId: null, label: 'NEW VERSION', icon: 'update', title: 'Test', text: '', opens: { view: 'changelog' } });
+  const before = { unread: unreadCount(rider), count: document.getElementById('notification-count').textContent, label: button.getAttribute('aria-label') };
+  t.click('notification-bell'); await t.frames(3);
+  const first = panel.querySelector('.notification');
+  const open = { panel: panel.open, marked: first.classList.contains('unread'), picked: first.classList.contains('menu-selected'), unread: unreadCount(rider), count: document.getElementById('notification-count').hidden };
+  notify({ key: 'bell-test-2', playerId: null, label: 'NEW VERSION', icon: 'update', title: 'Meanwhile', text: '', opens: { view: 'changelog' } });
+  const meanwhile = { title: panel.querySelector('.notification strong').textContent, unread: unreadCount(rider) };
+  history.back(); await t.until(() => !panel.open, 'the panel to close');
+  await t.frames(2);
+  const closed = { view: t.view(), selected: t.selected() };
+  t.click('notification-bell'); await t.frames(3);
+  const again = panel.querySelectorAll('.notification.unread').length;
+  panel.querySelector('.notification').click(); await t.frames(3);
+  const opened = { view: t.view(), panel: panel.open };
+  document.querySelector('#menu-changelog-view [data-menu-back]').click(); await t.frames(3);
+  return { away, home, before, open, meanwhile, closed, again, opened, back: t.view() };`);
+check('the bell is on home only', bell.away && bell.home.view === 'home' && bell.home.bell, JSON.stringify(bell));
+check('and counts what is unread', bell.before.unread > 0 && bell.before.count === String(bell.before.unread) && bell.before.label.includes(bell.before.count + ' unread'), JSON.stringify(bell));
+check('its panel marks what was new, picks the first and reads all', bell.open.panel && bell.open.marked && bell.open.picked && bell.open.unread === 0 && bell.open.count, JSON.stringify(bell));
+check('news while it is open shows there, read', bell.meanwhile.title === 'Meanwhile' && bell.meanwhile.unread === 0, JSON.stringify(bell));
+check('the back gesture closes it onto the bell', bell.closed.view === 'home' && bell.closed.selected === 'notification-bell', JSON.stringify(bell));
+check('opened again nothing is new, and an entry leads where it points', bell.again === 0 && bell.opened.view === 'changelog' && !bell.opened.panel && bell.back === 'home', JSON.stringify(bell));
+
+// --- The server's news about the rider's trails goes into the log, a page at
+// a time, each notice once.
+const news = await page(`
+  const { notificationsFor } = await import('/js/notifications.js');
+  const { leaderboardTrails, session } = await import('/js/state.js');
+  const entry = leaderboardTrails()[1], trail = entry.id + '@0123abcd';
+  const pages = [
+    { notifications: [{ id: 1, kind: 'record-lost', trail, name: 'Bo', time: 41.2, was: 42.5, at: Date.now() }], more: true },
+    { notifications: [{ id: 2, kind: 'top-ten-lost', trail, name: 'Bo', time: 40, at: Date.now() }, { id: 3, kind: 'ranking-top-ten-lost', name: 'Bo', rank: 11, gap: 1, at: Date.now() }], more: false },
+  ];
+  const asked = [], real = window.fetch;
+  window.fetch = async (url, options) => {
+    const after = new URL(url, location.href).searchParams.get('after');
+    if (after === null) return real(url, options);
+    asked.push(Number(after));
+    return Response.json(pages.shift() ?? { notifications: [], more: false });
+  };
+  Object.assign(session.saveGame, { token: 'test', playerId: 'p2' });
+  document.dispatchEvent(new Event('visibilitychange'));
+  await t.until(() => notificationsFor('p2').some(item => item.key.startsWith('ranking-top-ten-lost')), 'the news');
+  const items = notificationsFor('p2').filter(item => item.playerId === 'p2').map(item => [item.key, item.label, item.title, item.text]);
+  t.click('notification-bell'); await t.frames(3);
+  [...document.querySelectorAll('#notification-panel .notification')].find(button => button.textContent.includes('WORLD RECORD LOST')).click(); await t.frames(3);
+  const board = { view: t.view(), number: document.getElementById('leaderboard-trail-number').textContent };
+  t.click('menu-leaderboard'); await t.frames(3);
+  window.fetch = real;
+  return { asked, items, board, name: entry.name, id: entry.id };`);
+check('the server\'s news is fetched until there is no more', news.asked[0] === 0 && news.asked[1] === 1 && news.items.length === 3, JSON.stringify(news));
+check('and says who took what', news.items.some(([key, label, title, text]) => key === 'record-lost:p2:' + news.id && label === 'WORLD RECORD LOST' && title === news.name && text.startsWith('Bo beat your world record with'))
+  && news.items.some(([, , , text]) => text === 'Bo’s run put you at #11, 1 point from the top ten.'), JSON.stringify(news));
+check('a lost record opens its trail\'s board', news.board.view === 'leaderboard' && news.board.number === '02', JSON.stringify(news));
+
+// --- The credits roll, pause while held, and lead back to Settings.
+const credits = await page(`
+  t.click('menu-settings'); await t.frames(3);
+  t.click('show-credits'); await t.frames(4);
+  const frame = document.getElementById('credits'), roll = document.getElementById('credits-roll');
+  const state = () => roll.getAnimations()[0]?.playState ?? 'none';
+  const open = { view: t.view(), marked: t.marked(), blocks: roll.children.length, coda: t.painted(roll.querySelector('.credits-coda')), state: state() };
+  frame.dispatchEvent(new PointerEvent('pointerdown')); await t.frames(1);
+  const held = state();
+  frame.dispatchEvent(new PointerEvent('pointerup')); await t.frames(1);
+  const released = state();
+  document.querySelector('#menu-credits-view [data-menu-back]').click(); await t.frames(3);
+  return { open, held, released, back: t.view(), stopped: state() };`);
+check('the credits roll, with Coda drawn', credits.open.view === 'credits' && credits.open.marked === 'menu-settings' && credits.open.blocks > 5 && credits.open.coda && credits.open.state === 'running', JSON.stringify(credits));
+check('pause while held', credits.held === 'paused' && credits.released === 'running', JSON.stringify(credits));
+check('and lead back to Settings, stopped', credits.back === 'settings' && credits.stopped === 'none', JSON.stringify(credits));
+
+await finish();

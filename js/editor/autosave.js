@@ -1,3 +1,4 @@
+// @ts-check
 // Keeps the trail being edited in browser storage, so a refresh, a closed tab
 // or switching trails doesn't lose work. Loading picks it up again; see
 // loadTrailData.

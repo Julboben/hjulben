@@ -1,0 +1,269 @@
+* {
+    box-sizing: border-box;
+}
+/* Components set display: flex or grid, which would beat the hidden
+   attribute; this keeps hidden meaning hidden everywhere. */
+[hidden] {
+    display: none !important;
+}
+
+/* No rubber-band bounce or pull-to-refresh; the page still scrolls normally
+   when its content is genuinely taller than the screen. Manipulation also turns
+   off double-tap zoom, which a quick double tap during a run would set off. */
+html,
+body {
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    @media (max-width: 760px) {
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+    }
+}
+/* The screen's height: in a browser the visible viewport (dvh), or the
+   smallest one (svh) where the layout shouldn't move as the toolbar comes
+   and goes. Installed on an iPhone, the app's window, and with it dvh, svh
+   and a fixed box's inset: 0, ends short of the screen by the status bar,
+   though the page is drawn below it; an installed app has no toolbar, so
+   there the large viewport (lvh) is the screen. */
+html {
+    --screen-height: 100dvh;
+    --screen-small-height: 100svh;
+    width: 100%;
+    min-height: 100%;
+    background: var(--color-page);
+    @media (display-mode: standalone), (display-mode: fullscreen) {
+        --screen-height: 100lvh;
+        --screen-small-height: 100lvh;
+    }
+}
+body {
+    margin: 0;
+    min-height: var(--screen-height);
+    padding: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text);
+    background: var(--color-page);
+    font-family: var(--font-ui);
+    @media (max-width: 760px) {
+        padding: 10px;
+        align-items: flex-start;
+    }
+    @media (max-width: 520px) {
+        padding: 0;
+    }
+    /* Phones and handhelds ridden sideways with a controller: the game fills the screen. */
+    @media (orientation: landscape) and (pointer: coarse) and (max-height: 500px) {
+        padding: 0;
+    }
+}
+button,
+select {
+    font: inherit;
+}
+/* The pixel font has a single weight, so the bold the headings used to ask
+   for would only smear it; tracking is reset because its letters already
+   carry a one-block gap. */
+h2,
+.pause-title,
+.scene-label,
+.menu-view-head h3,
+.menu-action:not(.continue-save) > span,
+.continue-save-copy strong,
+.credits-block strong,
+.trail-number {
+    font-family: var(--font-display);
+    font-weight: var(--weight-regular);
+    font-synthesis: none;
+    letter-spacing: 0;
+}
+/* Safari zooms on a quick second tap unless the tapped element itself says
+   manipulation, so stepping through looks or menus never zooms the page. */
+button {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+button:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+}
+
+/* Sparkles round something just won (see flourish.js). */
+.sparkle-burst {
+    position: absolute;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+h2 {
+    margin: 0;
+    font-size: calc(var(--font-display-step) * 2);
+    line-height: 1;
+    white-space: pre-line;
+    @media (max-width: 350px) {
+        font-size: calc(var(--font-display-step) * 1.5);
+    }
+}
+
+.primary,
+.secondary {
+    width: 100%;
+    padding: 13px;
+    border: 0;
+    border-radius: var(--radius-pixel);
+    background: var(--color-accent);
+    color: var(--color-green-ink);
+    box-shadow: var(--shadow-pixel);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-heavy);
+    text-transform: uppercase;
+}
+.primary {
+    &:hover {
+        background: var(--color-accent-hover);
+    }
+}
+/* A button that stands on a shadow sinks into it as it is pressed (see
+   js/ui/press.js), leaving a pixel of it. */
+.pressed:is(
+    .icon-button, .primary, .menu-action, .save-slot, .trail-card,
+    .leaderboard-trail-copy, .leaderboard-step
+) {
+    --shadow-pixel: 1px 1px 0 var(--color-shadow);
+    translate: 2px 2px;
+}
+.pressed:is(.secondary, .menu-back, .leaderboard-pick) {
+    --shadow-pixel-small: 1px 1px 0 var(--color-shadow);
+    translate: 1px 1px;
+}
+.secondary {
+    padding: 11px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-pixel-small);
+    font-size: var(--text-md);
+    &:hover {
+        background: var(--color-surface-hover);
+    }
+}
+
+/* A button that is loading keeps its look: the wheel shows it is working. */
+button[aria-busy="true"]:disabled {
+    opacity: 1;
+    cursor: progress;
+}
+/* The small loading wheel has twice the detail of the other icons, drawn at
+   half their pixel size, so it takes about the same room. */
+[data-icon="wheel-spin"],
+[data-icon-before="wheel-spin"]::before {
+    --px: 1px;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+/* The lock rattles as a locked item is picked. */
+[data-icon="lock"].rattling {
+    animation: lock-rattle 0.27s step-end;
+}
+@keyframes lock-rattle {
+    0%,
+    33.33%,
+    66.67% {
+        translate: calc(-2 * var(--px)) 0;
+    }
+    16.67%,
+    50% {
+        translate: calc(2 * var(--px)) 0;
+    }
+    83.33% {
+        translate: calc(-1 * var(--px)) 0;
+    }
+}
+/* The lock on something just opened, the first time it is seen (see
+   springLock in flourish.js): the shackle springs up and the lock comes down
+   open, waits a moment, then hops off, fading a step at a time. It moves in
+   its own pixels, whatever their size. */
+[data-icon="lock"].springing {
+    animation: lock-spring 0.9s 0.4s step-end forwards;
+}
+@keyframes lock-spring {
+    0% {
+        translate: 0 calc(var(--px) * -1);
+    }
+    7.78% {
+        translate: 0 calc(var(--px) * -2);
+    }
+    15.56% {
+        --icon: var(--icon-unlock);
+        translate: 0 calc(var(--px) * -1);
+    }
+    23.33% {
+        translate: 0 0;
+    }
+    73.33% {
+        translate: 0 calc(var(--px) * -2);
+    }
+    80% {
+        translate: 0 calc(var(--px) * -4);
+        opacity: 0.7;
+    }
+    86.67% {
+        translate: 0 calc(var(--px) * -6);
+        opacity: 0.4;
+    }
+    93.33% {
+        translate: 0 calc(var(--px) * -7);
+        opacity: 0.15;
+    }
+    100% {
+        --icon: var(--icon-unlock);
+        opacity: 0;
+    }
+}
+
+kbd {
+    padding: 1px 4px;
+    border: 1px solid var(--color-kbd-border);
+    background: var(--color-shell);
+    color: var(--color-text);
+    font: inherit;
+    font-weight: var(--weight-heavy);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* Dev sandbox (see js/local-store.js). */
+html[data-sandbox] body::after {
+    content: "SANDBOX · ?sandbox=off to leave";
+    position: fixed;
+    z-index: 1000;
+    left: 50%;
+    bottom: 8px;
+    transform: translateX(-50%);
+    padding: 5px 9px;
+    border-radius: 4px;
+    background: var(--color-sandbox);
+    color: var(--color-sandbox-ink);
+    font: var(--weight-bold) var(--text-md)/1 var(--font-ui);
+    letter-spacing: 1px;
+    pointer-events: none;
+}

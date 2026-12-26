@@ -1,3 +1,4 @@
+// @ts-check
 // The Garage behind the rider in the customizer: a quiet, low-contrast room
 // (roller door, pegboard, a stack of tyres and a concrete floor) so the rider and
 // bike stand out. Drawn in world units on the art pixel grid, anchored to the

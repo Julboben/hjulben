@@ -1,0 +1,363 @@
+/* The Garage's rider: the name, then their gender. A long name is cut short
+   so the gender symbol and the save slot keep their places. */
+#garage-rider {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-transform: uppercase;
+    & .garage-rider-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.look-editor,
+.look-identity {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 4px;
+}
+.look-identity {
+    margin-top: 14px;
+}
+.look-top {
+    display: grid;
+    gap: 12px;
+}
+/* The Garage's tabs: an icon and the part's name. */
+.look-tabs {
+    margin-bottom: 0;
+}
+.look-tab {
+    gap: 8px;
+    padding: 6px 8px;
+    & b {
+        display: block;
+        overflow: hidden;
+        letter-spacing: 1px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    /* Too narrow for both side by side: the icon sits over the label. */
+    @media (max-width: 720px) {
+        flex-direction: column;
+        gap: 4px;
+        padding: 6px 2px;
+        font-size: var(--text-xs);
+    }
+}
+.look-tab-text {
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+    text-align: left;
+    @media (max-width: 520px) {
+        text-align: center;
+    }
+}
+.look-stage {
+    position: relative;
+    align-self: start;
+}
+.look-preview {
+    display: block;
+    width: 100%;
+    /* Not the 100% every canvas gets: Safari resolves that against the grid
+       row and stretches the preview, so its height comes from the ratio. */
+    height: auto;
+    aspect-ratio: 2;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    image-rendering: pixelated;
+    box-shadow: var(--shadow-pixel);
+}
+/* Turns the garage lights off in the preview, to show the bike's lights:
+   an unseen button over the switch drawn on the wall, placed from the
+   script, which outlines it on hover and focus. */
+.look-light {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    translate: -50% -50%;
+    border: 1px solid transparent;
+    background: none;
+    cursor: pointer;
+    &:hover {
+        border-color: var(--color-border);
+    }
+}
+/* Pets Coda: an unseen button over him, placed from the script, which
+   shows only the menu's selection ring. */
+.look-coda {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+/* Each block of the customizer sits on its own dark panel; its buttons
+   sit below, on the scenery like the rest of the menu's. */
+.look-section {
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    background: var(--color-panel);
+    box-shadow: var(--shadow-pixel);
+}
+.look-section {
+    display: grid;
+    gap: 8px;
+}
+.look-section-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-green);
+    & h4 {
+        margin: 0;
+        flex: 1;
+        font-size: var(--text-md);
+        font-weight: var(--weight-heavy);
+        letter-spacing: 1.5px;
+    }
+    & small {
+        color: var(--color-text-muted);
+        font-size: var(--text-xs);
+        letter-spacing: 1px;
+    }
+}
+.look-detail {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    & b {
+        color: var(--color-text);
+        font-size: var(--text-md);
+        letter-spacing: 1px;
+    }
+    & small {
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+}
+.look-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 6px;
+}
+.look-option {
+    position: relative;
+    padding: 5px 4px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    & canvas {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+        object-fit: contain;
+        image-rendering: pixelated;
+    }
+    & small {
+        max-width: 100%;
+        overflow: hidden;
+        color: var(--color-text-muted);
+        font-size: var(--text-xs);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+.look-option[aria-checked="true"],
+.look-chip[aria-checked="true"] {
+    border-color: var(--color-accent);
+    background: var(--color-option-checked);
+    outline: 2px solid var(--color-accent);
+    outline-offset: -4px;
+}
+.look-option[aria-checked="true"] small {
+    color: var(--color-text);
+}
+/* The orange check badge on the picked style or colour. */
+.look-option[aria-checked="true"],
+.look-chip[aria-checked="true"] {
+    &::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 14px;
+        height: 12px;
+        background: var(--color-accent);
+    }
+    &::before {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        right: 3px;
+        bottom: 3px;
+        width: 9px;
+        height: 6px;
+        background: var(--color-accent-ink);
+        mask: var(--icon-check) center / 100% 100% no-repeat;
+    }
+}
+/* Items a rider has yet to win: shown, but not wearable. One just won
+   still looks locked the first time it is seen, until its lock springs
+   open and hops off (see customizer.js). */
+.look-option:is(.locked, .unlocking) canvas,
+.look-chip:is(.locked, .unlocking) .look-chip-colors {
+    filter: grayscale(1) brightness(0.6);
+}
+/* Items a title unlocks are only held while it is: a gold corner, opposite
+   the check badge, and a gold edge while someone else holds it. */
+.look-option .look-title {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-top: 14px solid var(--color-gold);
+    border-right: 14px solid transparent;
+}
+.look-option.locked:has(.look-title) {
+    border-color: color-mix(in srgb, var(--color-gold) 45%, var(--color-border));
+}
+.look-option [data-icon="lock"],
+.look-chip [data-icon="lock"] {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    --px: 1px;
+}
+
+.look-chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    gap: 6px;
+}
+.look-chip {
+    position: relative;
+    height: 34px;
+    padding: 5px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+}
+.look-chip-colors {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--chip-a) 50%, var(--chip-b) 50%);
+    box-shadow: inset 0 0 0 1px var(--color-shade);
+}
+
+.look-history,
+.look-random {
+    --px: 2px;
+}
+/* A gap rather than the icon's margin, so the die stays centred when the
+   label is hidden on phones. */
+.look-random {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    &::before {
+        margin: 0;
+    }
+    /* Rolling, it tumbles once where the die lies, the frames' room round it
+       taken back out of the button. */
+    &[data-icon-before="dice-roll"]::before {
+        margin: calc(-6 * var(--px)) calc(-2 * var(--px)) calc(-2 * var(--px));
+        animation-iteration-count: 1;
+        animation-fill-mode: forwards;
+    }
+}
+.look-history {
+    display: grid;
+    place-items: center;
+    min-width: 40px;
+    &:disabled {
+        opacity: 0.45;
+        cursor: default;
+    }
+}
+/* On phones, and in the head beside the column, the die alone says it,
+   leaving room for Save Look and the title. */
+.look-random-text {
+    @media (max-width: 520px) {
+        display: none;
+    }
+    .menu-head-end & {
+        display: none;
+    }
+}
+/* Items just won: a NEW tag on a style, a dot on a colour, until the
+   Garage is left. The tag sits top left, clear of the lock and the check. */
+.look-new {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    padding: 1px 3px;
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-heavy);
+    letter-spacing: 1px;
+}
+.look-chip .look-new {
+    top: 2px;
+    left: 2px;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+}
+/* A tab with new items it hasn't shown yet. */
+.look-tab {
+    position: relative;
+}
+.look-tab-new {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 6px;
+    height: 6px;
+    background: var(--color-accent);
+}
+
+/* The gender choices: the menu's two-way switch, each half with the rider's
+   badge. On the picked half the badge sits on the ink colour, so its blue or
+   pink stays clear of the orange. */
+.look-gender {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    & .gender-badge {
+        --px: 2px;
+        padding: 4px;
+    }
+    &[aria-checked="true"] .gender-badge {
+        background: var(--color-accent-ink);
+    }
+}
+.look-chip:not([aria-checked="true"]):not(:disabled):hover,
+.look-option:not([aria-checked="true"]):not(:disabled):hover {
+    background: var(--color-surface-hover);
+}
+.look-skins {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+/* After .look-skins, so on phones the skins take this grid as well. */
+.look-options {
+    @media (max-width: 520px) {
+        grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    }
+}

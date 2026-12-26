@@ -4361,144 +4361,6 @@
       "inner": []
     },
     {
-      "id": "nisse-door-frame",
-      "material": "stone",
-      "layer": "back",
-      "group": "Nisse",
-      "outer": {
-        "id": "nisse-door-frame-boundary",
-        "nodes": [
-          {
-            "id": "nisse-door-frame-0",
-            "x": -2782,
-            "y": 350,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "nisse-door-frame-1",
-            "x": -2782,
-            "y": 318,
-            "mode": "corner",
-            "in": null,
-            "out": [
-              -2782,
-              305.9
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "nisse-door-frame-2",
-            "x": -2760,
-            "y": 296,
-            "mode": "corner",
-            "in": [
-              -2772.1,
-              296
-            ],
-            "out": [
-              -2747.9,
-              296
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "nisse-door-frame-3",
-            "x": -2738,
-            "y": 318,
-            "mode": "corner",
-            "in": [
-              -2738,
-              305.9
-            ],
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "nisse-door-frame-4",
-            "x": -2738,
-            "y": 350,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "nisse-door",
-      "material": "wood",
-      "layer": "back",
-      "group": "Nisse",
-      "outer": {
-        "id": "nisse-door-boundary",
-        "nodes": [
-          {
-            "id": "nisse-door-0",
-            "x": -2776,
-            "y": 350,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "nisse-door-1",
-            "x": -2776,
-            "y": 320,
-            "mode": "corner",
-            "in": null,
-            "out": [
-              -2776,
-              311.2
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "nisse-door-2",
-            "x": -2760,
-            "y": 304,
-            "mode": "corner",
-            "in": [
-              -2768.8,
-              304
-            ],
-            "out": [
-              -2751.2,
-              304
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "nisse-door-3",
-            "x": -2744,
-            "y": 320,
-            "mode": "corner",
-            "in": [
-              -2744,
-              311.2
-            ],
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "nisse-door-4",
-            "x": -2744,
-            "y": 350,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
       "id": "shelf-2",
       "material": "dirt",
       "group": "Chimney",
@@ -5407,6 +5269,12 @@
       "x": -2600,
       "y": 400,
       "type": "skull",
+      "layer": "back"
+    },
+    {
+      "x": -2760,
+      "y": 350,
+      "type": "nisse-door",
       "layer": "back"
     }
   ],

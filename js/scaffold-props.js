@@ -1,3 +1,4 @@
+// @ts-check
 // Scaffolds and trestles: timber and steel built around and under things.
 //
 // A scaffold fits itself to where it stands (see the fit in prop-placement.js). Copies
@@ -9,6 +10,7 @@
 // own boards. A trestle reaches from the ground up to whatever is built over it.
 
 import { STEEL } from "./city-props.js";
+import { snap } from "./drawing-tools.js";
 
 const WOOD = { dark: "#4d3f2f", base: "#66543f", plank: "#806244", light: "#856d4f", tip: "#aa8a60", cut: "#c39664" };
 const BRICK = { dark: "#71392f", base: "#8d493d", light: "#a65a49" };
@@ -32,8 +34,6 @@ export const SCAFFOLDS = {
 };
 // The tallest a scaffold grows, and how far above it a plank or wall is looked for.
 export const SCAFFOLD_REACH = 600;
-
-const snap = (value) => Math.round(value / 2) * 2;
 
 /**
  * A scaffold's lifts, given the heights above its feet of the level terrain

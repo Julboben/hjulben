@@ -1,3 +1,4 @@
+// @ts-check
 // Aligning, spacing and mirroring a selection, and changing what is drawn on top.
 // A mirror carries apples, props, spikes, water, the start and the finish
 // across with the blocks, as a rotation does. Order is the order of the

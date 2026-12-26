@@ -1,3 +1,4 @@
+// @ts-check
 // Button flashes and the toast over the canvas.
 import { validateTrail } from "../trail-schema.js";
 import { $ } from "./dom.js";

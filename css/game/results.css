@@ -1,0 +1,537 @@
+.modal .results-credit {
+    margin: -6px 0 0;
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-heavy);
+    letter-spacing: 1.5px;
+    overflow-wrap: anywhere;
+}
+.results {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+}
+.results-time {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 10px;
+    font-variant-numeric: tabular-nums;
+    & strong {
+        font-size: 30px;
+        letter-spacing: -1px;
+    }
+}
+.results-delta {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-heavy);
+    &.ahead {
+        color: var(--color-green);
+    }
+    &.behind {
+        color: var(--color-behind);
+    }
+}
+
+/* The medal ladder under a finished run's time, the medal won filled in. */
+.results-medals {
+    justify-content: center;
+    gap: 6px;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-heavy);
+    letter-spacing: 1px;
+    --px: 1.5px;
+    &:empty {
+        display: none;
+    }
+    & li {
+        align-items: center;
+        gap: 5px;
+        padding: 5px 8px;
+        border-radius: var(--radius-pixel);
+    }
+    & .won {
+        background: var(--medal-color);
+        color: var(--medal-ink);
+        box-shadow: var(--shadow-pixel-small);
+        &::before {
+            background: var(--medal-ink);
+        }
+    }
+}
+/* A medal the run has just won lands on the card's top edge, mostly above
+   it, so it adds nothing to the card and clears its badge. The canvas has
+   room round the medal for its sparkles and above it for its drop; the
+   medal rests 24 of its pixels down, two above the edge. The overlay keeps
+   room above the card for the ten pixels that stand out, even when the
+   results scroll, and small screens draw it at 2px a pixel. */
+.overlay {
+    --seal-px: 3px;
+    @media (max-width: 350px), (max-height: 500px) {
+        --seal-px: 2px;
+    }
+    &:has(.medal-seal:not([hidden])) {
+        padding-top: calc(10 * var(--seal-px) + env(safe-area-inset-top, 0px));
+    }
+    & .modal {
+        position: relative;
+    }
+}
+.medal-seal {
+    position: absolute;
+    z-index: 1;
+    top: calc(-24 * var(--seal-px));
+    left: 50%;
+    width: calc(31 * var(--seal-px));
+    height: calc(34 * var(--seal-px));
+    translate: -50% 0;
+    image-rendering: pixelated;
+    filter: drop-shadow(var(--seal-px) var(--seal-px) 0 var(--color-shadow));
+    pointer-events: none;
+}
+
+/* Under the medal times, how far the run was from the next medal, written
+   as the gap under the ladder is. */
+.modal .results-medal-gap {
+    margin-top: -4px;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-heavy);
+    line-height: 14px;
+    letter-spacing: 1.5px;
+    font-variant-numeric: tabular-nums;
+    & b {
+        color: var(--medal-color);
+        font-weight: inherit;
+    }
+}
+/* The rider to chase and the rider's own row, as on the leaderboard, with
+   the gap between them underneath. */
+.results-ladder {
+    display: grid;
+    gap: 3px;
+}
+.results-rows {
+    display: grid;
+    gap: 3px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+    & li {
+        display: grid;
+        grid-template-columns: 26px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px;
+        min-height: 30px;
+        padding: 6px 12px 6px 10px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-pixel);
+        background: var(--color-row);
+        color: var(--color-text);
+        font-size: var(--text-lg);
+        font-weight: var(--weight-heavy);
+        letter-spacing: 1px;
+    }
+    & .podium-1 {
+        background: var(--color-surface-raised);
+    }
+    /* Rows in the shape of the ladder's while the server times the run,
+       lit in turn as on the board. */
+    & .skeleton {
+        background: var(--color-row-open);
+        animation: skeleton-light 1.2s steps(1) calc(var(--row) * 0.3s) infinite;
+    }
+}
+.results-skeleton-rank::before {
+    content: "··";
+    color: var(--color-text-muted);
+}
+:is(.results-skeleton-name, .results-skeleton-time) {
+    height: 8px;
+    background: var(--color-surface-hover);
+}
+.results-skeleton-name {
+    width: 70%;
+    .skeleton + .skeleton & {
+        width: 55%;
+    }
+}
+.results-skeleton-time {
+    width: 46px;
+}
+.results-row-rank {
+    color: var(--color-text-muted);
+    font-size: var(--text-2xl);
+}
+.results-row-who {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+}
+.results-row-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.results-row-time {
+    color: var(--color-text-soft);
+    text-align: right;
+}
+.results-row-best {
+    margin-right: 8px;
+    color: var(--color-text-muted);
+    font-size: var(--text-2xs);
+    letter-spacing: 1.5px;
+}
+/* A rider the run just passed, under the rider's own row: quieter, tagged. */
+.results-rows .passed {
+    opacity: 0.75;
+}
+/* The rider's row climbs over the one the run passed (see climbLadder in
+   overlay.js), from --climb below its place, in whole pixels, and hops as it
+   gets there. The other drops into its own, and is tagged once it is down. */
+.results-rows.climbing {
+    & .mine {
+        position: relative;
+        z-index: 1;
+        animation: ladder-climb 0.71s step-end backwards;
+    }
+    & .passed {
+        --climb-way: -1;
+        opacity: 1;
+        animation: ladder-climb 0.71s step-end backwards;
+    }
+    & .results-row-passed,
+    & + .results-note #results-gap {
+        visibility: hidden;
+    }
+}
+@keyframes ladder-climb {
+    0% {
+        translate: 0 calc(var(--climb) * var(--climb-way, 1));
+    }
+    49.3% {
+        translate: 0 round(var(--climb) * var(--climb-way, 1) * 0.9, 1px);
+    }
+    57.75% {
+        translate: 0 round(var(--climb) * var(--climb-way, 1) * 0.7, 1px);
+    }
+    66.2% {
+        translate: 0 round(var(--climb) * var(--climb-way, 1) * 0.45, 1px);
+    }
+    74.65% {
+        translate: 0 round(var(--climb) * var(--climb-way, 1) * 0.2, 1px);
+    }
+    83.1% {
+        translate: 0 0;
+    }
+    91.55% {
+        translate: 0 min(0px, -2px * var(--climb-way, 1));
+    }
+}
+.results-row-passed {
+    flex: none;
+    color: var(--color-ahead);
+    font-size: var(--text-2xs);
+    letter-spacing: 1.5px;
+}
+/* After a new best: how the run moved the rider in the world ranking by
+   points, gold once they are in its top ten. It leads the buttons' group, so
+   a phone held sideways shows it in their column, where there is room. */
+.results-ranking {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px 8px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pixel);
+    background: var(--color-row);
+    text-align: left;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-heavy);
+    letter-spacing: 1.5px;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+    & > [data-icon] {
+        --px: 2px;
+        color: var(--color-gold);
+    }
+    &.top {
+        background: var(--color-gold-surface);
+        border-color: var(--color-gold-border);
+        & :is(strong, b) {
+            color: var(--color-gold);
+        }
+    }
+}
+.results-ranking-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    & strong {
+        color: var(--color-text);
+        font-size: var(--text-md);
+        letter-spacing: 1px;
+    }
+    & small {
+        font-size: var(--text-2xs);
+        letter-spacing: 1.2px;
+        & b {
+            color: var(--color-text);
+        }
+    }
+}
+.results-ranking-gain {
+    color: var(--color-ahead);
+}
+/* Along the line's bottom edge: the trail's score out of 100, what it scored
+   before the run in grey and what the run added in green, which fills in
+   once the line shows the answer. Registered, so the gradient's stop can be
+   animated. */
+@property --trail-now {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 0%;
+}
+.results-ranking-bar {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: linear-gradient(
+        to right,
+        var(--color-border) var(--trail-was),
+        var(--color-ahead) var(--trail-was) var(--trail-now),
+        var(--color-option-track) var(--trail-now)
+    );
+    animation: trail-score-fill 0.6s ease-out 0.2s backwards;
+    &[hidden] {
+        display: none;
+    }
+}
+@keyframes rank-tick {
+    0% {
+        translate: 0 -2px;
+    }
+    50% {
+        translate: 0 0;
+    }
+}
+@keyframes trail-score-fill {
+    from {
+        --trail-now: var(--trail-was);
+    }
+}
+.results-ranking-move {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    & b {
+        color: var(--color-text);
+        font-size: var(--text-2xl);
+        letter-spacing: 1px;
+        /* Counting up to a better rank, place by place (see overlay.js). */
+        &.ticking {
+            animation: rank-tick 0.08s step-end;
+        }
+    }
+    /* Its line's room is kept while it is empty as the server times the
+       run, so the line doesn't grow when the move comes in. */
+    & small {
+        min-height: 1lh;
+        color: var(--color-ahead);
+        font-size: var(--text-2xs);
+        letter-spacing: 1.2px;
+        &.held {
+            color: var(--color-text-muted);
+        }
+    }
+}
+/* The board and its size on the left, the gap on the right. */
+.modal .results-note {
+    /* One line, kept while the world board loads, so the card keeps its size. */
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    height: 14px;
+    padding: 0 2px;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-heavy);
+    line-height: 14px;
+    letter-spacing: 1.5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    /* On the narrowest phones the board gives way to the gap, which matters more. */
+    min-width: 0;
+    & #results-board {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        & [data-icon] {
+            margin: -1px 8px 0 0;
+        }
+    }
+    & #results-gap {
+        flex: none;
+    }
+    & [data-tone="behind"] {
+        color: var(--color-behind);
+    }
+    & [data-tone="ahead"] {
+        color: var(--color-green);
+    }
+    & [data-tone="leader"] {
+        color: var(--color-gold);
+    }
+}
+/* The results' two groups: the result, and the buttons. One column as the
+   card's own children, except on a phone held sideways, where one column
+   doesn't fit the screen: the result goes left, the buttons right. */
+.modal-main,
+.modal-buttons {
+    display: contents;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+    .overlay .modal {
+        width: min(720px, 100%);
+        flex-direction: row;
+        align-items: center;
+        gap: 24px;
+    }
+    .overlay :is(.modal-main, .modal-buttons) {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+    }
+    .overlay .modal-buttons {
+        flex: 0.8;
+    }
+    /* Over the result's column, the middle of the first 1 of the columns'
+       1.8 shares of the card's width inside its padding and the gap. */
+    .overlay .medal-seal {
+        left: calc(26px + (100% - 52px - 24px) / 1.8 / 2);
+    }
+}
+.results-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    /* Playtests have no Share button. */
+    &:has(#share-run[hidden]) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+/* Share stands out when the run is worth bragging about (see share-story.js). */
+#share-run.notable {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+/* Where the picture can't go to the system's share sheet: copy or save it. */
+.share-menu {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: 220px;
+    padding: 6px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pixel);
+    background: var(--color-modal);
+    color: var(--color-text);
+    box-shadow: var(--shadow-pixel);
+    &:popover-open {
+        display: grid;
+        /* A track no wider than the menu: the long link in a note would
+           otherwise stretch the buttons past its edge instead of ending in "…". */
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+    & button {
+        padding: 9px 10px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-pixel);
+        background: var(--color-row);
+        color: inherit;
+        font-size: var(--text-md);
+        font-weight: var(--weight-heavy);
+        letter-spacing: 1px;
+        text-align: left;
+        text-transform: uppercase;
+        &:hover {
+            background: var(--color-row-hover);
+        }
+    }
+    & small {
+        display: block;
+        margin-top: 3px;
+        overflow: hidden;
+        color: var(--color-text-muted);
+        font-size: var(--text-xs);
+        font-weight: normal;
+        letter-spacing: 0.5px;
+        text-overflow: ellipsis;
+        text-transform: none;
+        white-space: nowrap;
+    }
+}
+/* Retry, Replay and Share share a row as tiles, the icon over the label,
+   so three fit even on a narrow phone with a key badge after Retry. */
+:is(#secondary, #watch-replay, #share-run) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 4px 9px;
+    white-space: nowrap;
+    &::before {
+        margin: 0;
+    }
+    &[hidden] {
+        display: none;
+    }
+}
+/* Races the rider just ahead on the world board, under the tiles. */
+#race-rival {
+    grid-column: 1 / -1;
+}
+
+/* Dev-server only: saves the run for the replay bot. */
+#save-reference {
+    grid-column: 1 / -1;
+}
+#primary {
+    position: relative;
+}
+/* The badge follows the device in use (see promptKeys in game.js): a quiet
+   key outline, or a gamepad button in its own colour; hidden on a touch
+   screen, where there is no key to press. */
+.results-key {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    translate: 0 -50%;
+    font-size: var(--text-xs);
+    & kbd {
+        padding: 1px 5px;
+        border: 1px solid currentColor;
+        background: none;
+        color: inherit;
+        opacity: 0.55;
+    }
+    .secondary & {
+        position: static;
+        translate: none;
+        margin-left: 6px;
+        vertical-align: 1px;
+    }
+}

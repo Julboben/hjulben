@@ -1,3 +1,4 @@
+// @ts-check
 // Short dropdowns are shown as a row of buttons, one per option. Like the
 // picker in picker.js, the real <select> stays in the page, hidden, so every
 // existing listener and `.value = ...` keeps working; the buttons just mirror it.

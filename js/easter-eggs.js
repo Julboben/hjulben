@@ -1,3 +1,4 @@
+// @ts-check
 // Easter eggs for riders who open their dev tools: a cheat menu in the
 // browser console that cheats nothing, and Wolfenstein 3D's LIM code. Each one only
 // reports itself, so game.js can hand out its achievement (see

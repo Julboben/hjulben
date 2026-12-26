@@ -9,7 +9,7 @@ export const MEDAL_RADIUS = 7;
 const THICKNESS = 2.6;
 /** How many pixels across and down the medal is. */
 export const MEDAL_SIZE = 2 * MEDAL_RADIUS + 1;
-/** The frames of one turn in medalSprite's strip; game.css's .medal-coin steps through as many. */
+/** The frames of one turn in medalSprite's strip; css/game/medals.css's .medal-coin steps through as many. */
 export const MEDAL_FRAMES = 48;
 
 /** @typedef {"deep" | "shade" | "base" | "light" | "shine"} MedalTone */
@@ -46,7 +46,7 @@ const HALF_WIDTHS = Array.from({ length: MEDAL_SIZE }, (_, row) => {
 
 /**
  * The shades of the medal `element` is marked with by its data-medal, which
- * game.css gives as --medal-* properties.
+ * css/game/medals.css gives as --medal-* properties.
  * @param {Element} element
  * @returns {MedalShades}
  */

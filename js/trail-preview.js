@@ -1,3 +1,4 @@
+// @ts-check
 // Where a trail's thumbnail in the trail list looks, and the ground sampling
 // it is worked out from. No drawing here, so the editor can frame the
 // thumbnail without loading the game's renderer.

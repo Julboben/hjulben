@@ -6,6 +6,7 @@
 // wind blows (-1 left, 1 right).
 
 import { STEEL } from "./city-props.js";
+import { snap } from "./drawing-tools.js";
 import { HUT_LIGHT } from "./mountain-props.js";
 
 const WHITE = { dark: "#b5bcae", base: "#f4e9d1", light: "#fffdf4" };
@@ -13,8 +14,6 @@ const YELLOW = { dark: "#d9953a", base: "#f1b95d", light: "#ffe39a" };
 /** Dannebrog's red. */
 const RED = { dark: "#a8322a", base: "#d63b2c", light: "#e8755b" };
 const BLADES = { dark: "#477158", base: "#58784d", light: "#618b66" };
-
-const snap = (value) => Math.round(value / 2) * 2;
 
 // ------------------------------------------------------------------ flagpole
 
@@ -186,7 +185,7 @@ export function millAngle(time, wind = 0.25, phase = 0) {
  * The four sails turned to `angle`, round the hub at MILL.hub: each a stock
  * with a white lattice frame on its trailing side, and the hub over them.
  */
-export function drawMillSails({ pixelRect, pixelPath, drawPixelDisc }, angle) {
+export function drawMillSails({ pixelPath, drawPixelDisc }, angle) {
   const { x: hx, y: hy } = MILL.hub;
   for (let i = 0; i < 4; i++) {
     const a = angle + (i * Math.PI) / 2;
@@ -481,7 +480,7 @@ export function drawMailbox({ pixelRect, pixelPath }, groundOffset, lift = 0) {
  * A self-serve roadside stall: a little wooden stand with a tarred roof, a
  * crate of potatoes and punnets of strawberries on the counter, an honesty
  * box for the money, and a hand-painted sign on the roof. About 2.3 m wide,
- * its counter at table height. The sign's text is drawn by drawing.js.
+ * its counter at table height. The sign's text is drawn by prop-art.js.
  */
 export const STALL = { bodyBottom: -14, sign: { left: -40, top: -104, width: 80, height: 30 }, slot: { x: 24, y: -44 } };
 export const STALL_BOUNDS = [-42, STALL.sign.top, 42, STALL.bodyBottom];

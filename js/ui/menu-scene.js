@@ -1,3 +1,4 @@
+// @ts-check
 // The menu's backdrop: the rider's next trail, drawn live by the game's own
 // renderer at half the ride's zoom, with the rider waiting at the start. The
 // camera rests on the rider, glides along the trail to near its far end,

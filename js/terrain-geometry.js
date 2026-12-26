@@ -58,12 +58,7 @@ export function nextId(prefix) {
   return `${prefix}${idCounter.toString(36)}`;
 }
 
-export function resetIds() {
-  idCounter = 0;
-}
-
 const round = value => Math.round(value * SNAP) / SNAP;
-const key = value => Math.round(value * SNAP);
 
 // ---------------------------------------------------------------------------
 // Nodes and boundaries
@@ -106,10 +101,6 @@ export function createBlock(region, material = 'grass') {
   return { id: nextId('b'), material, outer: region.outer, inner: region.inner };
 }
 
-export function cloneBlock(block) {
-  return JSON.parse(JSON.stringify(block));
-}
-
 /** A rectangular block, the starting point for the Block tool. */
 export function rectangleBlock(left, top, right, bottom, material = 'grass') {
   const nodes = [
@@ -119,31 +110,6 @@ export function rectangleBlock(left, top, right, bottom, material = 'grass') {
     createNode(left, bottom, { edge: 'straight' }),
   ];
   return createBlock(createRegion(createBoundary(nodes)), material);
-}
-
-export function cloneNode(node) {
-  return {
-    ...node,
-    in: node.in ? [...node.in] : null,
-    out: node.out ? [...node.out] : null,
-  };
-}
-
-export function cloneBoundary(boundary) {
-  return { id: boundary.id, nodes: boundary.nodes.map(cloneNode) };
-}
-
-export function cloneRegion(region) {
-  return { outer: cloneBoundary(region.outer), inner: region.inner.map(cloneBoundary) };
-}
-
-export function cloneBlocks(blocks) {
-  return blocks.map(block => ({
-    id: block.id,
-    material: block.material,
-    ...(block.layer === 'back' ? { layer: 'back' } : {}),
-    ...cloneRegion(block),
-  }));
 }
 
 // ---------------------------------------------------------------------------
@@ -309,7 +275,7 @@ function normalizeBoundary(raw) {
   const nodes = Array.isArray(raw?.nodes) ? raw.nodes : [];
   return {
     id: typeof raw?.id === 'string' && raw.id ? raw.id : nextId('b'),
-    nodes: nodes.map((node, index) => normalizeNode(node, nextId('n'))),
+    nodes: nodes.map(node => normalizeNode(node, nextId('n'))),
   };
 }
 

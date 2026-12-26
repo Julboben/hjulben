@@ -1,5 +1,6 @@
+// @ts-check
 import { createTurnUpright } from './ui/turn-upright.js';
-import { showSwitch } from './ui/menu.js';
+import { showSwitch } from './ui/settings-screen.js';
 import { $, session } from './state.js';
 
 export function createGameDisplay({ game, menu, sounds, pauseGame, showMainMenu, resize }) {

@@ -6,7 +6,7 @@
 // interact key, see corgiSit), he sits and pants like a good dog.
 //
 // Like every prop it sits on the 2-unit art grid, has no outlines, and is lit
-// from the right: shaded on the left and underneath. It faces right; drawing.js
+// from the right: shaded on the left and underneath. It faces right; prop-art.js
 // turns it to face left. It is drawn live every frame (it never stands still
 // long enough to be worth a sprite), with each leg reaching down to the ground
 // under it so it walks over slopes. prop-placement.js traces the ground it can walk
@@ -21,11 +21,9 @@
 // The motion is decoration only and never touches the simulation. At time 0
 // (the editor, thumbnails, reduced motion) it sits still at its anchor.
 
+import { clamp } from "./config.js";
 import { desertNoise } from "./desert-props.js";
-
-/** Snaps a value onto the 2-unit art grid. */
-const snap = (value) => Math.round(value / 2) * 2;
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+import { snap } from "./drawing-tools.js";
 
 // A tri-colour Pembroke: a black saddle, rich tan points and white trim, all
 // from colours already in the game.

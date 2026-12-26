@@ -1,3 +1,4 @@
+// @ts-check
 // Scenery that reacts to the rider. Its state belongs to a run, not the simulation.
 import { RADIUS } from "./config.js";
 import { birdFlight, duckFlight, propWallFit, crabPropAt, rabbitPropAt, catPropAt, waterPropAt } from "./prop-placement.js";

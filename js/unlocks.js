@@ -1,3 +1,4 @@
+// @ts-check
 // What wins each reward in the game: the bonus trails and rider items that
 // aren't everyone's from the start. Shared by the game, the editor and the
 // server, so it stays free of the DOM.
@@ -93,6 +94,7 @@ export const UNLOCKS = Object.freeze({
 
   'look:helmet:dunce': { achievement: 'i-saw-that' },
   'look:helmet:nissehue': { achievement: 'jul-paa-hjul' }, // A trail finished at Christmas
+  'look:helmet:eggshell': { achievement: 'paaskeaeg' }, // A trail finished at Easter
   'look:helmet:crown': { title: 'crown' },
 
   // Extras, each with the chapter or achievement it suits.

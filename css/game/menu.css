@@ -1,0 +1,1022 @@
+/* A view's tab bar: tabs stand on a ledge, and the open one joins it like a
+   folder tab. The rider creator's steps take its look too, the current step
+   open, though they aren't tabs to a gamepad's bumpers, which keep to the
+   Garage's parts under them. */
+.menu-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 12px;
+    /* The same colour as the open tab, which flows into it. */
+    border-bottom: 3px solid var(--color-surface);
+    box-shadow: 0 3px 0 var(--color-shadow);
+}
+.menu-tab {
+    --px: 2px;
+    /* The tabs share the bar's full width. */
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    /* Stands on the rule. */
+    margin-bottom: 0;
+    padding: 9px 18px;
+    border: 1px solid var(--color-border);
+    border-bottom: 0;
+    border-radius: var(--radius-pixel) var(--radius-pixel) 0 0;
+    background: var(--color-panel);
+    color: var(--color-text-muted);
+    font-size: var(--text-md);
+    font-weight: var(--weight-heavy);
+    letter-spacing: 1px;
+    &:not([aria-selected="true"], [aria-current="step"]):hover {
+        background: var(--color-surface);
+        color: var(--color-text);
+    }
+    &[aria-selected="true"],
+    &[aria-current="step"] {
+        background: var(--color-surface);
+        color: var(--color-text);
+        /* The open tab's accent strip along its top. */
+        box-shadow: inset 0 3px 0 var(--color-accent);
+        &::before,
+        & [data-icon] {
+            color: var(--color-accent);
+        }
+    }
+}
+
+.menu-screen {
+    position: absolute;
+    z-index: 20;
+    inset: 0;
+    overflow: hidden;
+    /* Bars pinned to the bottom (.action-bar) pin to the menu's frame, which
+       is smaller than the window beside a phone's. */
+    contain: layout;
+    background: var(--color-paper);
+    &::after {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(
+            90deg,
+            var(--color-scenery-veil) 0%,
+            var(--color-scenery-veil-mid) 58%,
+            var(--color-scenery-veil-edge) 100%
+        );
+    }
+    @media (max-width: 760px) {
+        position: fixed;
+        height: var(--screen-height);
+    }
+}
+.menu-scroll {
+    /* The heights of the bar the title shrinks into away from home and of the
+       action bar pinned at the bottom (.action-bar), and the notch and home
+       indicator that bars reach under. */
+    --menu-bar: 76px;
+    --action-bar: 72px;
+    --menu-inset-top: 0px;
+    --menu-inset-bottom: 0px;
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    padding: clamp(18px, 4vw, 48px);
+    overflow: auto;
+    scrollbar-gutter: stable both-edges;
+    @media (max-width: 760px) {
+        --menu-inset-top: env(safe-area-inset-top, 0px);
+        --menu-inset-bottom: env(safe-area-inset-bottom, 0px);
+        padding: calc(24px + var(--menu-inset-top))
+            calc(14px + env(safe-area-inset-right, 0px))
+            calc(24px + var(--menu-inset-bottom))
+            calc(14px + env(safe-area-inset-left, 0px));
+    }
+    @media (max-width: 520px), (max-height: 500px) {
+        --menu-bar: 64px;
+    }
+    /* The bar starts at the very top, and a control picked with the keys or
+       a gamepad scrolls into view below it rather than under it. */
+    @media not all and (min-width: 1080px) and (min-height: 760px) {
+        .menu-screen:not([data-view="home"]) & {
+            padding-top: 0;
+            scroll-padding-top: calc(
+                var(--menu-bar) + var(--menu-inset-top) + 12px
+            );
+        }
+        /* Room for the action bar pinned at the bottom, so the end of the
+           screen and a picked control scroll clear of it. */
+        &:has(.action-bar:not([hidden], [hidden] *)) {
+            padding-bottom: calc(
+                24px + var(--action-bar) + var(--menu-inset-bottom)
+            );
+            scroll-padding-bottom: calc(
+                var(--action-bar) + var(--menu-inset-bottom) + 12px
+            );
+        }
+    }
+}
+.menu-background {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+/* Block layout with auto margins rather than a grid on .menu-scroll: grid
+   scroll containers drop their end padding when the content overflows. */
+.menu-dashboard {
+    position: relative;
+    z-index: 2;
+    width: min(760px, 100%);
+    margin-inline: auto;
+    /* Portrait phones: title at the top, home buttons at the bottom within thumb reach. */
+    @media (max-width: 520px) and (min-height: 600px) {
+        min-height: calc(
+            var(--screen-small-height) - 48px - env(safe-area-inset-top, 0px) -
+                env(safe-area-inset-bottom, 0px)
+        );
+        display: flex;
+        flex-direction: column;
+    }
+}
+.menu-view {
+    width: min(560px, 100%);
+    margin-inline: auto;
+}
+/* The logo and home's buttons; only the column layout boxes them together. */
+.menu-column {
+    display: contents;
+}
+#menu-home {
+    @media (max-width: 520px) and (min-height: 600px) {
+        margin-top: auto;
+    }
+}
+
+.menu-hero {
+    width: min(560px, 100%);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 24px;
+    margin: 0 auto 44px;
+    /* Drawn on the same block size as the wheel logo beside it, in whole
+       steps of the pixel font so its blocks stay on the pixel grid. */
+    & h2 {
+        font-size: calc(var(--font-display-step) * 4);
+        text-shadow: var(--shadow-pixel);
+        text-transform: uppercase;
+        @media (max-width: 520px) {
+            font-size: calc(var(--font-display-step) * 3);
+        }
+        @media (max-height: 500px) {
+            font-size: calc(var(--font-display-step) * 1.5);
+        }
+    }
+    /* The title's fireworks, egg and flag would be specks at its smallest, and run
+       off the top of the screen. */
+    & .menu-title-fireworks,
+    & .menu-title-egg,
+    & .menu-title-flag {
+        @media (max-height: 500px) {
+            display: none;
+        }
+    }
+    @media (max-width: 520px) {
+        grid-template-columns: 96px 1fr;
+        gap: 14px;
+    }
+    /* Short landscape phones: keep the menu buttons on screen. */
+    @media (max-height: 500px) {
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+}
+/* Short of the column layout, home's buttons give way to the open screen, and
+   the title shrinks into a bar that stays at the top while the screen
+   scrolls, with the screen's own title and Back beside it. The title floats,
+   so the screen's header (a flex box, which keeps clear of floats) starts
+   wherever the title ends. The version and changelog stay on home. */
+@media not all and (min-width: 1080px) and (min-height: 760px) {
+    .menu-screen:not([data-view="home"]) #menu-home {
+        display: none;
+    }
+    .menu-screen:not([data-view="home"]) .menu-dashboard {
+        width: min(560px, 100%);
+        /* Portrait phones stack home in a column; other screens need the float. */
+        display: block;
+        & .menu-hero {
+            position: sticky;
+            z-index: 3;
+            top: 0;
+            float: left;
+            width: auto;
+            height: calc(var(--menu-bar) + var(--menu-inset-top));
+            box-sizing: border-box;
+            margin: 0 18px 0 0;
+            padding-top: var(--menu-inset-top);
+            grid-template-columns: auto auto;
+            gap: 12px;
+            /* Paints the bar across the whole menu, notch included, without
+               widening what scrolls. */
+            border-image: linear-gradient(
+                    var(--color-shell) calc(100% - 3px),
+                    var(--color-shadow) 0
+                )
+                0 fill / / 100vmax 100vmax 0;
+            & h2 {
+                font-size: calc(var(--font-display-step) * 1.5);
+                line-height: 1;
+            }
+            & .app-version,
+            & .menu-title-fireworks,
+            & .menu-title-egg,
+            & .menu-title-flag {
+                display: none;
+            }
+            /* Phones keep the wheel and give the width to the screen's title. */
+            @media (max-width: 520px) {
+                margin-right: 14px;
+                & > div {
+                    display: none;
+                }
+            }
+        }
+        & .menu-logo {
+            --px: 1.5px;
+        }
+        & .menu-view-head {
+            position: sticky;
+            z-index: 4;
+            top: 0;
+            height: calc(var(--menu-bar) + var(--menu-inset-top));
+            box-sizing: border-box;
+            margin-bottom: 24px;
+            padding-top: var(--menu-inset-top);
+            & h3 {
+                --px: 2px;
+                font-size: calc(var(--font-display-step) * 1.5);
+                @media (min-width: 521px) {
+                    padding-left: 18px;
+                    border-left: 2px solid var(--color-border);
+                }
+            }
+        }
+    }
+}
+/* drainPreviews in js/ui/menu-previews.js waits for this animation by name before drawing previews. */
+@keyframes menu-view-in {
+    from {
+        opacity: 0;
+        translate: 16px 0;
+    }
+}
+/* Wide screens: the logo, Continue and home's buttons stay in a column on the
+   left of every screen, over the live trail (see js/ui/menu-scene.js). Home
+   leaves the space beside the column to the trail; another screen opens
+   there, over a darker veil, and closes with the ✕ in its header, Escape or
+   its button in the column. menu.js reads --menu-layout to aim the camera at
+   that space and to move the selection between the column and the screen. */
+@media (min-width: 1080px) and (min-height: 760px) {
+    .menu-screen {
+        --menu-layout: column;
+        --menu-gutter: 48px;
+        --menu-column: 380px;
+        --menu-column-gap: 56px;
+        /* Home's veil (::after) fades out to the right, leaving the trail
+           clear. An open screen fades in the rest of an even veil over it
+           (::before): clear on the left, which home's already covers, so
+           the column never lightens on the way, and as dark as the veil on
+           the right. The stop at 30% tops up home's there. */
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: 1;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                #10222642 30%,
+                var(--color-scenery-veil) 62%
+            );
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            @media (prefers-reduced-motion: reduce) {
+                transition: none;
+            }
+        }
+        &::after {
+            background: linear-gradient(
+                90deg,
+                var(--color-scenery-veil) 0%,
+                var(--color-scenery-veil-mid) 30%,
+                transparent 62%
+            );
+        }
+        &:not([data-view="home"])::before {
+            opacity: 1;
+        }
+    }
+    .menu-scroll {
+        /* The column and the open screen are as tall as the menu (see
+           .menu-column), so only the screen's body scrolls. */
+        container-type: size;
+        padding: 0 var(--menu-gutter);
+    }
+    .menu-dashboard {
+        width: auto;
+        margin: 0;
+        display: grid;
+        grid-template-columns: var(--menu-column) minmax(0, 1fr);
+        column-gap: var(--menu-column-gap);
+    }
+    .menu-column {
+        position: sticky;
+        top: 0;
+        height: 100cqh;
+        box-sizing: border-box;
+        /* Room either side for the selection ring, which the scrolling below
+           would clip otherwise, taken back out of the gaps around it. */
+        margin-inline: -8px;
+        padding: 40px 8px;
+        display: flex;
+        flex-direction: column;
+        /* A short window scrolls the column rather than cutting it off. */
+        overflow-y: auto;
+        /* The wheel and the name span the column: 32 blocks of 3px, a 16px
+           gap and the name in five steps of the pixel font, 3px shadow
+           included, come to --menu-column's 380px. */
+        & .menu-hero {
+            width: auto;
+            margin: 0 0 24px;
+            gap: 16px;
+            & h2 {
+                font-size: calc(var(--font-display-step) * 5);
+                line-height: 0.9;
+            }
+        }
+        & .menu-logo {
+            --px: 3px;
+        }
+        /* The wheel rolls in from beyond the column's edge, where the
+           scrolling would clip it. */
+        &:has(.menu-logo.rolling) {
+            overflow: visible;
+        }
+    }
+    .menu-screen:not([data-view="home"]) .menu-hero {
+        cursor: pointer;
+    }
+    /* The buttons sit at the foot of the column, by their names alone; the
+       trail behind shows what Continue's picture would. */
+    #menu-home {
+        width: auto;
+        margin: auto 0 0;
+        & .menu-actions {
+            width: auto;
+            margin: 0;
+        }
+        & .menu-action-row,
+        & .menu-action-compact {
+            min-height: 48px;
+            padding-block: 10px;
+        }
+        & .menu-action-row small,
+        & .active-rider-art {
+            display: none;
+        }
+        & .continue-save {
+            grid-template-columns: minmax(0, 1fr) 28px;
+            min-height: 84px;
+            padding: 14px 18px;
+        }
+        /* The button of the open screen. */
+        & .menu-action[aria-current="page"] {
+            border-color: var(--color-accent);
+            box-shadow:
+                inset 4px 0 0 var(--color-accent),
+                var(--shadow-pixel);
+        }
+    }
+    /* The screen's title and ✕ stay at the top, and its body scrolls below
+       them, fading out at its top edge rather than passing under the title. */
+    .menu-dashboard > .menu-view {
+        grid-column: 2;
+        grid-row: 1;
+        width: auto;
+        max-width: 720px;
+        height: 100cqh;
+        box-sizing: border-box;
+        margin: 0;
+        padding-top: 52px;
+        display: flex;
+        flex-direction: column;
+        /* A screen opening slides in beside the column. */
+        animation: menu-view-in 0.2s ease-out;
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+        }
+        /* Over the body, which a status under the head's buttons overlaps. */
+        & > .menu-view-head {
+            position: relative;
+            z-index: 1;
+            flex: none;
+            margin-bottom: 16px;
+        }
+    }
+    .menu-view-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        /* Room either side for the selection ring, which the scrolling would
+           clip otherwise, and at the top for the fade to start in. */
+        margin-inline: -8px;
+        padding: 20px 8px 44px;
+        mask-image: linear-gradient(transparent, black 20px);
+    }
+    /* Back closes the screen, so it shows as a ✕. */
+    .menu-view-head [data-menu-back] {
+        position: relative;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        font-size: 0;
+        &::before {
+            --icon: var(--icon-close);
+            --icon-w: 7;
+            --icon-h: 7;
+            position: absolute;
+            inset: 0;
+            margin: auto;
+        }
+    }
+}
+/* Flying between the menu and a ride (see startFlight in js/ui/menu.js),
+   the trail narrows to the ride's view or widens from it, leaving the
+   game's frame around it. Into the ride the menu and its veils fade off
+   it, and the ride's overlays fade in once it lands; out of it the menu
+   shows at once, over the flight. */
+.menu-screen[data-flying] {
+    background: transparent;
+}
+.menu-screen[data-flying="in"] {
+    &::before,
+    &::after,
+    & > :not(.menu-background) {
+        opacity: 0;
+        transition: opacity 0.3s ease-out;
+    }
+}
+.game[data-arrived] :is(.hud, .control-area) {
+    animation: arrive 0.3s ease-out;
+}
+@keyframes arrive {
+    from {
+        opacity: 0;
+    }
+}
+.app-version {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-soft);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-heavy);
+    letter-spacing: 2px;
+    cursor: pointer;
+    @media (max-width: 520px) {
+        font-size: var(--text-xs);
+    }
+    &:hover,
+    &:focus-visible {
+        color: var(--color-text);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}
+
+/* At Christmas the title wears a nissehue tilted onto its H, with lights
+   strung under its letters, over New Year fireworks burst over it, at Easter
+   a chick hatches from an egg standing in the H, and on Grundlovsdag
+   Dannebrog flies from a pole rising out of the H (see holidays.js). All
+   scale with the title: the hat's pixels are three fifths of the title's
+   blocks, the lights' two fifths and the others' half. The hat casts the
+   title's shadow; the lights hang in the gap above the version line, measured
+   from the middle of the line, where the letters sit whatever its height. The
+   fireworks, the egg and the flag's pole go behind the letters, so the title
+   is isolated to keep them in front of the menu's background, and reach
+   about three blocks over the title's box, as high as the hat. */
+#menu-title {
+    position: relative;
+    isolation: isolate;
+}
+.menu-title-hat,
+.menu-title-lights,
+.menu-title-fireworks,
+.menu-title-egg,
+.menu-title-flag {
+    position: absolute;
+    pointer-events: none;
+}
+.menu-title-hat {
+    --px: calc(1em * 0.6 / 18.6667);
+    top: calc(var(--px) * -4);
+    left: calc(var(--px) * -2);
+    filter: drop-shadow(var(--shadow-pixel));
+}
+.menu-title-lights {
+    --px: calc(1em * 0.4 / 18.6667);
+    top: calc(50% + var(--px) * 13.25);
+    left: calc(var(--px) * -3);
+}
+.menu-title-fireworks {
+    --px: calc(1em * 0.5 / 18.6667);
+    z-index: -1;
+    top: calc(50% - var(--px) * 24.6667);
+    left: calc(var(--px) * -2);
+}
+/* Centred on the H, the title's first seven blocks, with the egg's foot five
+   pixels down between its uprights. */
+.menu-title-egg {
+    --px: calc(1em * 0.5 / 18.6667);
+    z-index: -1;
+    top: calc(50% - var(--px) * 25);
+    left: calc(var(--px) * -2);
+}
+/* The pole's two pixels centred on the H's left upright, the title's first
+   two blocks. */
+.menu-title-flag {
+    --px: calc(1em * 0.5 / 18.6667);
+    z-index: -1;
+    top: calc(50% - var(--px) * 24.6667);
+    left: var(--px);
+}
+.menu-logo {
+    --px: 4px;
+    position: relative;
+    display: grid;
+    @media (max-width: 520px) {
+        --px: 3px;
+    }
+    @media (max-height: 500px) {
+        --px: 1.5px;
+    }
+}
+/* Rolling in, the script alone turns the wheel and moves the dirt: the icons'
+   own loops would spin the wheel on once it stands. */
+.menu-logo.rolling > [data-icon] {
+    animation: none;
+}
+/* The dirt the wheel throws up as it brakes (see js/ui/logo-roll.js), shown
+   by its animation alone. */
+.menu-logo-dust {
+    position: absolute;
+    top: calc(23 * var(--px));
+    left: calc(-6 * var(--px));
+    visibility: hidden;
+}
+.menu-action.continue-save {
+    min-height: 92px;
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) 28px;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 14px 11px 11px;
+    border-color: var(--color-green-border-dim);
+    background: var(--color-green-surface);
+    color: var(--color-text);
+    text-align: left;
+    &:hover {
+        border-color: var(--color-green-border);
+        background: var(--color-green-surface-hover);
+    }
+    &.menu-action-primary {
+        border-color: var(--color-accent-hover);
+        background: var(--color-accent);
+        color: var(--color-green-ink);
+    }
+    @media (max-width: 520px) {
+        grid-template-columns: 82px minmax(0, 1fr) 20px;
+        gap: 10px;
+    }
+    @media (max-height: 500px) {
+        min-height: 0;
+        padding-block: 8px;
+    }
+}
+.continue-save-copy {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    & strong {
+        max-width: 100%;
+        overflow: hidden;
+        font-size: calc(var(--font-display-step) * 1.5);
+        line-height: 0.8;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    & small {
+        color: var(--color-green-text-muted);
+        font-size: var(--text-xs);
+    }
+}
+.continue-save .save-label {
+    color: var(--color-green);
+    font-size: var(--text-2xl);
+    letter-spacing: 1px;
+}
+.continue-save.menu-action-primary {
+    & .save-label,
+    & .continue-arrow {
+        color: var(--color-green-ink);
+    }
+    & .continue-save-copy small {
+        color: var(--color-accent-ink-muted);
+    }
+}
+.continue-arrow {
+    --px: 3px;
+    color: var(--color-green);
+    /* It hops forward as Continue is picked. */
+    .continue-save.hopping & {
+        animation: arrow-hop 0.28s step-end;
+    }
+}
+@keyframes arrow-hop {
+    0%,
+    60% {
+        translate: var(--px) 0;
+    }
+    25% {
+        translate: calc(2 * var(--px)) 0;
+    }
+    85% {
+        translate: 0 0;
+    }
+}
+.save-label {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-heavy);
+    letter-spacing: 1.7px;
+}
+
+.menu-actions {
+    width: min(560px, 100%);
+    margin: 13px auto 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+.menu-action {
+    /* Full menu row unless marked .menu-action-half. */
+    grid-column: 1 / -1;
+    min-height: 76px;
+    padding: 15px 17px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pixel);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-pixel);
+    text-align: left;
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+    & span {
+        font-size: var(--text-2xl);
+        font-weight: var(--weight-heavy);
+        letter-spacing: 1px;
+    }
+    /* One extra block between letters: the font's own one-block gap packs
+       all-caps words like LEADERBOARD tight at this size. */
+    &:not(.continue-save) > span {
+        font-size: var(--font-display-step);
+        letter-spacing: 1px;
+    }
+    & small {
+        color: var(--color-text-muted);
+        font-size: var(--text-xs);
+    }
+}
+.menu-action-half {
+    grid-column: auto;
+}
+/* Stacked list rows: title on the left, description on the right. */
+.menu-action-row {
+    min-height: 58px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    & small {
+        text-align: right;
+    }
+    & span {
+        white-space: nowrap;
+    }
+}
+.menu-action-compact {
+    min-height: 58px;
+    align-items: center;
+    text-align: center;
+    & span {
+        font-size: var(--text-lg);
+    }
+}
+/* Phones and short landscape phones: shorter menu rows. After the modifiers
+   above, so these heights win over theirs. */
+@media (max-width: 520px) {
+    .menu-action {
+        min-height: 66px;
+    }
+    .menu-action-compact,
+    .menu-action-row {
+        min-height: 52px;
+        padding-block: 10px;
+    }
+}
+@media (max-height: 500px) {
+    .menu-action {
+        min-height: 58px;
+        padding: 10px 14px;
+    }
+    .menu-action-compact,
+    .menu-action-row {
+        min-height: 44px;
+    }
+}
+.menu-action:hover,
+.trail-card:hover,
+.look-option:not(:disabled):hover {
+    background: var(--color-surface-hover);
+}
+
+/* The same ring as keyboard focus, whether the mouse, the arrow keys or a
+   gamepad moved the selection here. */
+.menu-selected {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+    /* The selection ring is for keyboard and gamepad; touch screens don't need it. */
+    @media (hover: none) {
+        outline: none;
+    }
+}
+.menu-action-primary {
+    background: var(--color-accent);
+    color: var(--color-green-ink);
+    border-color: var(--color-accent-hover);
+    & small {
+        color: var(--color-accent-ink-muted);
+    }
+}
+/* Last, so the orange call to action never takes a dark hover colour. */
+.menu-action.menu-action-primary:hover {
+    border-color: var(--color-accent-hover);
+    background: var(--color-accent-hover);
+}
+/* The trail editor: a green row that stands out from the dark ones, since we
+   want riders to build trails. It needs a mouse, so touch-only phones and
+   tablets don't show it. After the hover rule above, so it keeps its green. */
+.menu-action.menu-editor {
+    border-color: var(--color-green-row-border);
+    background: var(--color-green-row);
+    & span {
+        color: var(--color-green);
+    }
+    &:hover {
+        background: var(--color-green-row-hover);
+    }
+    @media (hover: none) and (pointer: coarse) {
+        display: none;
+    }
+}
+.menu-view-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 15px;
+    /* So a title can shrink and cut its text instead of pushing Back out. */
+    & > div {
+        min-width: 0;
+    }
+    /* Buttons beside Back (see placeHeadButtons in js/ui/menu.js) line up
+       with it on the right. */
+    & > :first-child {
+        margin-right: auto;
+    }
+    & h3 {
+        --px: 3px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        font-size: calc(var(--font-display-step) * 2);
+        line-height: 0.9;
+        text-transform: uppercase;
+        /* Quieter than the title, so the screen's name reads first. */
+        &::before {
+            margin: 0 12px 0 0;
+            color: var(--color-text-muted);
+        }
+        /* The smallest phones fit the longest title beside Back on one line. */
+        @media (max-width: 350px) {
+            --px: 2px;
+            font-size: calc(var(--font-display-step) * 1.5);
+            &::before {
+                margin-right: 9px;
+            }
+        }
+    }
+}
+.menu-back {
+    padding: 9px 11px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-pixel-small);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-heavy);
+    /* Flat while there is nothing to press it for, such as to undo. */
+    &:disabled {
+        box-shadow: none;
+    }
+}
+
+/* A heading within a menu screen's list, with an optional note on the right. */
+.menu-section {
+    grid-column: 1 / -1;
+    margin: 8px 0 0;
+    padding: 9px 2px 4px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--color-border);
+    font-size: inherit;
+    font-weight: inherit;
+    &:first-child {
+        margin-top: 0;
+    }
+    /* Right under the screen's header, it names what the whole screen is for. */
+    .menu-view-body > &:first-child {
+        margin: -4px 0 12px;
+    }
+    & strong {
+        color: var(--color-green);
+        font-size: var(--text-md);
+        letter-spacing: 1.4px;
+    }
+    & small {
+        color: var(--color-text-muted);
+        font-size: var(--text-2xs);
+        text-align: right;
+    }
+}
+
+/* The buttons a screen leads on to: a customizer's, a new rider's Next and
+   How to play's Let's Ride. Short of the wide layout, which puts them in the
+   head beside the ✕ (see placeHeadButtons in js/ui/menu.js), they are pinned
+   in a bar along the bottom of the menu, over a phone's home indicator, lined
+   up with the screen's column above. */
+.action-bar,
+.action-bar-status {
+    --action-bar-left: max(
+        calc(14px + env(safe-area-inset-left, 0px)),
+        calc((100% - 560px) / 2)
+    );
+    --action-bar-right: max(
+        calc(14px + env(safe-area-inset-right, 0px)),
+        calc((100% - 560px) / 2)
+    );
+}
+.action-bar {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    & > * {
+        margin: 0;
+    }
+    & .primary {
+        flex: 1;
+    }
+    /* Save Look waits for a change. */
+    & .primary:disabled {
+        opacity: 0.45;
+        cursor: default;
+        box-shadow: none;
+    }
+    @media not all and (min-width: 1080px) and (min-height: 760px) {
+        position: fixed;
+        z-index: 3;
+        inset: auto 0 0;
+        box-sizing: border-box;
+        height: calc(var(--action-bar) + var(--menu-inset-bottom));
+        padding: 12px var(--action-bar-right)
+            calc(12px + var(--menu-inset-bottom)) var(--action-bar-left);
+        border-top: 3px solid var(--color-shadow);
+        background: var(--color-shell);
+    }
+}
+.menu-head-end > .action-bar .primary {
+    flex: none;
+    width: auto;
+}
+/* In the head, a screen's buttons join the ✕ at the end, at its size, so
+   it and the title sit at the same height on every screen. They keep a
+   group's 8px gap, apart from the ✕, and drop under the title together
+   when they don't fit beside it. */
+.menu-head-end {
+    display: contents;
+    @media (min-width: 1080px) and (min-height: 760px) {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 16px;
+        margin-left: auto;
+        .menu-view-head:has(> &) {
+            flex-wrap: wrap;
+            row-gap: 12px;
+        }
+    }
+}
+.menu-head-end > .action-bar > *,
+.menu-head-end > .settings-reset {
+    height: 36px;
+    padding-block: 0;
+}
+.menu-head-end > .settings-reset + .settings-reset {
+    margin-left: -8px;
+}
+/* What came of the bar's buttons, such as a passkey that failed, where the
+   rider is looking: just above the pinned bar, or under the head's buttons. */
+.action-bar-status {
+    @media not all and (min-width: 1080px) and (min-height: 760px) {
+        position: fixed;
+        z-index: 3;
+        inset: auto 0 calc(var(--action-bar) + var(--menu-inset-bottom));
+        margin: 0;
+        padding: 10px var(--action-bar-right) 10px var(--action-bar-left);
+        border-top: 3px solid var(--color-shadow);
+        background: var(--color-shell);
+    }
+    .menu-head-end > & {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        max-width: 380px;
+        margin: 0;
+        padding: 8px 12px;
+        border: 1px solid var(--color-border);
+        background: var(--color-shell);
+        box-shadow: var(--shadow-pixel);
+    }
+}
+
+.whats-new-badge {
+    margin-left: 6px;
+    padding: 1px 4px;
+    background: var(--color-accent);
+    color: var(--color-shell);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-heavy);
+    letter-spacing: 1px;
+    vertical-align: 1px;
+    display: inline-block;
+    animation: whats-new-pulse 1.2s ease-in-out infinite alternate;
+}
+/* On a menu row's big label, centred on the letters rather than sitting
+   on the baseline as it does beside the changelog's small text. */
+.menu-action span:has(> .whats-new-badge) {
+    display: inline-flex;
+    align-items: center;
+    & .whats-new-badge {
+        margin-left: 10px;
+        vertical-align: 0;
+    }
+}
+@keyframes whats-new-pulse {
+    from {
+        transform: scale(1);
+    }
+    to {
+        transform: scale(1.15);
+    }
+}

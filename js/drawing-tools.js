@@ -1,5 +1,14 @@
+// @ts-check
 // World units per art pixel. Gameplay art snaps to this grid; far parallax uses twice it.
 export const ART_PIXEL = 2;
+
+/** Snaps a value onto the art grid. */
+export const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
+
+/** The ground's rim rises this far above its surface, hiding the foot of what stands behind it. */
+export const RIM = 4;
+/** `pixelRect` for art whose foot is at y = 0, lifted on top of the ground's rim. */
+export const onRim = ({ pixelRect }) => (x, y, width, height, color) => pixelRect(x, y - RIM, width, height, color, ART_PIXEL);
 
 export function createCanvas(width, height) {
   if (typeof OffscreenCanvas !== "undefined")
