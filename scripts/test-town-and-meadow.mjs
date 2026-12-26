@@ -1,11 +1,12 @@
-// Washing lines, the hot dog cart, neon signs, potted plants, low mountain
-// plants and insects: their art stays on the art grid and within the bounds it
+// Washing lines, the hot dog cart, neon signs, potted plants, windows, clocks,
+// low mountain plants and insects: their art stays on the art grid and within the bounds it
 // is cached in, a wall line finds the walls it hangs between, the rest find the
 // ground, and whatever moves holds still at time 0.
 import assert from 'node:assert/strict';
 import { canFlip, normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { canRotate } from '../js/prop-rules.js';
 import { propSpan, propWallFit } from '../js/prop-placement.js';
+import { CLOCKS, drawClockHands } from '../js/clock-props.js';
 import { HATCH_CENTRE, HOT_DOG_CART_BOUNDS, drawHotDogCart, drawHotDogCartLights } from '../js/hot-dog-props.js';
 import { BUTTERFLIES, BUTTERFLY_RANGE, FIREFLIES, FIREFLY_RANGE, butterflyAt, drawButterfly, fireflyAt, insectsOut } from '../js/insect-props.js';
 import { MEADOW_BOUNDS, MEADOW_PLANTS, MEADOW_SLOPE, drawMeadowPlant } from '../js/meadow-props.js';
@@ -114,6 +115,37 @@ const facade = Array.from({ length: 200 }, (_, i) => windowLit(-900 + (i % 20) *
 const share = facade.filter(Boolean).length / facade.length;
 assert.ok(share > 0.4 && share < 0.7, `about half the windows are lit (${share})`);
 assert.equal(windowLit(-842, -398), windowLit(-842, -398), 'the same window every night');
+
+// Every clock, and its lit dial alone, stays in its bounds, and its hands keep
+// to its dial at any time of day. A dial reads the same from the left as from
+// the right, so it can't be flipped, which would turn its hands backwards.
+for (const [type, { bounds, draw, dial, light }] of Object.entries(CLOCKS)) {
+  rects(`${type} by day`, (tools) => draw(tools), bounds);
+  const face = [-dial.radius, dial.cy - dial.radius, dial.radius, dial.cy + dial.radius];
+  rects(`${type}'s lit dial`, (tools) => draw(tools, 1), face);
+  const colors = new Map();
+  draw({ pixelRect: (x, y, _width, _height, color) => colors.set(`${x},${y}`, color) }, 1);
+  for (const [cell, color] of colors) {
+    const [x, y] = cell.split(',').map(Number);
+    assert.equal(colors.get(`${-x - 2},${y}`), color, `${type}'s dial is the same on both sides`);
+  }
+  assert.deepEqual(light, [0, dial.cy], `${type} glows from the middle of its dial`);
+  assert.equal(canFlip(type), false, `${type} can't be flipped`);
+  const hands = (clock) => rects(`${type}'s hands at ${clock}`, (tools) => drawClockHands(tools, type, clock, false), face);
+  for (let clock = 0; clock < 24; clock += 0.37) hands(clock);
+  const reach = (clock) => {
+    const drawn = hands(clock);
+    return {
+      left: -Math.min(...drawn.map(([left]) => left)), right: Math.max(...drawn.map(([, , right]) => right)),
+      up: dial.cy - Math.min(...drawn.map(([, top]) => top)), down: Math.max(...drawn.map(([, , , bottom]) => bottom)) - dial.cy,
+    };
+  };
+  const noon = reach(12), three = reach(3), half = reach(6.5);
+  assert.ok(noon.up > dial.minute.length - 2 && noon.left === noon.right, `${type}'s hands both point straight up at twelve`);
+  assert.ok(three.right >= dial.hour.length - 1 && three.right > three.left && three.up === noon.up, `${type} shows three o'clock`);
+  assert.ok(half.down > dial.minute.length - 2 && half.up < noon.up, `${type}'s minute hand points down at half past`);
+  assert.deepEqual(hands(8), hands(20), `${type} shows the same at eight in the morning and the evening`);
+}
 
 // Low plants follow the ground, and grow only where there is some to grow on.
 for (const type of MEADOW_PLANTS)

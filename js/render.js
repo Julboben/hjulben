@@ -139,7 +139,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     glowMask = null,
     ghostHairLayer = null;
   // What props react to this frame; see drawProp.
-  let propScene = { time: 0, riderX: null, riderY: null, weather: resolveWeather(), landing: null };
+  let propScene = { time: 0, clock: 12, riderX: null, riderY: null, weather: resolveWeather(), landing: null };
   // The sun's place and strength for this frame (see sunLight), worked out
   // once in draw() for every shadow and the lighting.
   let frameSun = sunLight({ width: W });
@@ -426,7 +426,7 @@ export function createRenderer(canvas, { still = false } = {}) {
 
   // The glowing parts of props, drawn over the lit scene: the lighting pass
   // casts their light. Street lamps, bus stops, hot dog carts, neon signs, fireflies, buoys, crane lights
-  // and house windows only once it is dark around them; lanterns, mine lamps, traffic lights, mushrooms,
+  // house windows and clocks only once it is dark around them; lanterns, mine lamps, traffic lights, mushrooms,
   // glow-worms, goblin's gold and light shafts always.
   // Back-layer props sit behind the rider, the terrain and front props, so their glows are drawn
   // into a layer with those cut out of it first (see drawGlowsBehind).
@@ -455,7 +455,7 @@ export function createRenderer(canvas, { still = false } = {}) {
         offset,
         prop.flip,
         propScene.time,
-        { dark, trail, prop, fit, emissive: true, rotation, lit, rider: { x: propScene.riderX, y: propScene.riderY }, weather: propScene.weather, landing: propScene.landing, water: propScene.water, sky: prop.type === "light-shaft" ? ambientFor(trail).sky : undefined },
+        { dark, trail, prop, fit, emissive: true, rotation, lit, rider: { x: propScene.riderX, y: propScene.riderY }, weather: propScene.weather, clock: propScene.clock, landing: propScene.landing, water: propScene.water, sky: prop.type === "light-shaft" ? ambientFor(trail).sky : undefined },
       ];
       if (prop.layer === "front") gameArt.drawPropGlow(...glow);
       else
@@ -1401,6 +1401,8 @@ export function createRenderer(canvas, { still = false } = {}) {
     else crashStart ??= now;
     propScene = {
       time: reducedMotion ? 0 : now / 1000,
+      // The hour of the day on the trail's clocks, which a ride starts at.
+      clock: trail.timeOfDay + ride.elapsed / 3600,
       riderX: focus.x,
       riderY: focus.y,
       weather: resolveWeather(trail.weather),

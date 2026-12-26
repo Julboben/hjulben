@@ -492,6 +492,7 @@ import { HOT_DOG_CART_BOUNDS, HATCH_CENTRE } from "./hot-dog-props.js";
 import { NEON_SIGNS, NEON_HEIGHT } from "./neon-props.js";
 import { POTS, POT_DEPTH, jarsLayout } from "./pot-props.js";
 import { WINDOWS, windowLit } from "./window-props.js";
+import { CLOCKS, drawClockHands } from "./clock-props.js";
 import { MEADOW_PLANTS, MEADOW_BOUNDS } from "./meadow-props.js";
 import { CLOTHESLINE, WALL_LINE, washingFrame } from "./washing-props.js";
 import {
@@ -779,7 +780,7 @@ const WATCH_STEEP = 0.6;
 // ahead.
 /** How far insects at a local x are lifted to clear ground that rises under them. */
 const groundRise = (groundOffset, localX) => Math.min(0, Math.max(-40, Math.round(groundOffset(localX) / ART_PIXEL) * ART_PIXEL));
-const NO_SCENE = { time: 0, riderX: null, riderY: null, weather: resolveWeather(), landing: null };
+const NO_SCENE = { time: 0, clock: 12, riderX: null, riderY: null, weather: resolveWeather(), landing: null };
 
 /**
  * The wind on a prop: how hard it blows (`wind`, 0…1) and which way in the
@@ -1031,7 +1032,7 @@ const PROP_EXTENTS = {
   "hot-dog-cart": HOT_DOG_CART_BOUNDS.slice(0, 3),
   ...Object.fromEntries(Object.entries(NEON_SIGNS).map(([type, { bounds: [left, top, right] }]) => [type, [left, top - NEON_HEIGHT, right]])),
   ...Object.fromEntries(Object.entries(POTS).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
-  ...Object.fromEntries(Object.entries(WINDOWS).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
+  ...Object.fromEntries(Object.entries({ ...WINDOWS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
   ...Object.fromEntries(MEADOW_PLANTS.map((type) => [type, MEADOW_BOUNDS.slice(0, 3)])),
   // Room for posts on a slope, and for the furthest walls it can hang between.
   clothesline: [-CLOTHESLINE.half - 12, -CLOTHESLINE.height - 60, CLOTHESLINE.half + 12],
@@ -1164,6 +1165,7 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
   if (type === "clothesline-wall") bottom = Math.max(bottom, washingExtent(type, null)[3]);
   if (MEADOW_PLANTS.includes(type)) bottom = Math.max(bottom, MEADOW_BOUNDS[3]);
   if (POTS[type]) bottom = Math.max(bottom, POT_DEPTH);
+  if (CLOCKS[type]) bottom = Math.max(bottom, CLOCKS[type].bounds[3]);
   if (type === "mine-lamp") bottom = Math.max(bottom, MINE_LAMP_BOUNDS[3]);
   if (type === "vulture") bottom = Math.max(bottom, VULTURE_ORBIT.y + 12);
   if (type === "geese") bottom = Math.max(bottom, GEESE_SPAN.side);
@@ -2891,6 +2893,9 @@ export function createGameArt(ctx) {
       const level = wall?.surface ?? null;
       const ripple = level === null || !scene.water ? 0 : scene.water.offset(x + (mirrored ? -ROD_FLOAT_X : ROD_FLOAT_X), y + level);
       drawFishingLine({ pixelRect }, ROD_TIP.y + snap(groundOffset(22)), level === null ? null : level + ripple + floatDip(time, propNoise(x, 98)));
+    } else if (CLOCKS[type]) {
+      drawToGround(canopySprite(type), (local) => groundOffset(local) + CLOCKS[type].bounds[3]);
+      drawClockHands({ pixelRect }, type, scene.clock ?? NO_SCENE.clock, false);
     } else if (type === "jars") {
       drawToGround(canopySprite(type, jarsLayout(x)), (local) => groundOffset(local) + ART_PIXEL);
     } else if (BATHING_HUTS[type] || POTS[type] || WINDOWS[type] || AGAVE_BOUNDS[type] || type === "dead-tree" || type === "prickly-pear") {
@@ -3747,7 +3752,7 @@ export function createGameArt(ctx) {
     groundOffset = () => 0,
     flip = false,
     time = 0,
-    { dark = true, trail = null, prop = null, fit = null, emissive = false, rotation = 0, lit = false, rider = null, weather = NO_SCENE.weather, landing = null, water = null, sky = [255, 255, 255] } = {},
+    { dark = true, trail = null, prop = null, fit = null, emissive = false, rotation = 0, lit = false, rider = null, weather = NO_SCENE.weather, clock = NO_SCENE.clock, landing = null, water = null, sky = [255, 255, 255] } = {},
   ) {
     const dir = flip ? -1 : 1;
     const strength = dark ? 1 : 0.5;
@@ -4003,6 +4008,18 @@ export function createGameArt(ctx) {
       drawTentDoorGlow({ pixelRect }, flicker);
       // The flaps again, over the light, for when one blows across the door.
       drawTentFlaps({ pixelRect }, tentFlaps(scene, x));
+    } else if (type in CLOCKS) {
+      // The dial, lit from behind.
+      const { light: [cx, cy], glow } = CLOCKS[type];
+      if (!emissive) {
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = 0.16;
+        drawPixelDisc(cx, cy, glow, HUT_LIGHT.flame, 2);
+        ctx.globalCompositeOperation = "source-over";
+      }
+      ctx.globalAlpha = 1;
+      drawCanopy(type, 1);
+      drawClockHands({ pixelRect }, type, clock, true);
     } else if (type in WINDOWS) {
       // Lamplight behind about half the windows, each flickering on its own.
       if (windowLit(x, y)) {

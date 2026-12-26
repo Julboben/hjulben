@@ -196,6 +196,7 @@ import { HOT_DOG_CART_BOUNDS, drawHotDogCartLights, drawHotDogCart } from "./hot
 import { NEON_SIGNS, drawNeonSign, drawNeonTubes, drawNeonHalo } from "./neon-props.js";
 import { POTS } from "./pot-props.js";
 import { WINDOWS } from "./window-props.js";
+import { CLOCKS } from "./clock-props.js";
 import { TORCH_FLAME, TORCH_BODY_BOTTOM, drawTorchStand, drawSkeletonBody } from "./dungeon-props.js";
 import { TENT, drawTent, drawFireplace } from "./forest-props.js";
 import {
@@ -355,6 +356,7 @@ const CANOPY_SPRITES = {
   ...Object.fromEntries(Object.entries(NEON_SIGNS).map(([type, { bounds }]) => [type, { bounds, draw: (tools, part) => [drawNeonSign, drawNeonTubes, drawNeonHalo][part](tools, type) }])),
   ...POTS,
   ...WINDOWS,
+  ...CLOCKS,
   torch: { bounds: [-12, TORCH_FLAME.y - 2, 12, TORCH_BODY_BOTTOM], draw: drawTorchStand },
   skeleton: { bounds: [-22, -26, 30, 0], draw: drawSkeletonBody },
   tent: { bounds: [-TENT.half - 4, TENT.apex - 6, TENT.half + 4, 0], draw: drawTent },
