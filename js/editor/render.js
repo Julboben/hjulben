@@ -1,5 +1,7 @@
 // Drawing the trail, selection handles and live previews onto the canvas.
 import { NEON_SIGNS } from "../neon-props.js";
+import { WINDOWS } from "../window-props.js";
+import { CLOCKS } from "../clock-props.js";
 import { OVERHANGING_PROPS, PAINTED_PROPS, isPaintOnly, propRotation } from "../prop-rules.js";
 import { propAlignmentSlope, propGroundOffset, propWallFit } from "../prop-placement.js";
 import { RADIUS, WHEELBASE } from "../config.js";
@@ -502,7 +504,7 @@ export function finishY() {
  * stream the way the trail's wind blows.
  */
 function stillScene() {
-  return { time: 0, riderX: null, riderY: null, weather: resolveWeather(editor.trail.weather), landing: null };
+  return { time: 0, clock: editor.trail.timeOfDay, riderX: null, riderY: null, weather: resolveWeather(editor.trail.weather), landing: null };
 }
 
 function drawProps(layer, isHidden) {
@@ -525,10 +527,10 @@ function drawProps(layer, isHidden) {
   }
 }
 
-const GLOWING_PROPS = new Set(["lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS), "fireflies", "buoy", "buoy-green", "crane", "lantern", "mine-lamp", "torch", "wall-torch", "fireplace", "nisse-door", "mushrooms", "glow-worms", "goblins-gold", "light-shaft", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower"]);
+const GLOWING_PROPS = new Set(["lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS), "fireflies", "buoy", "buoy-green", "crane", "lantern", "mine-lamp", "torch", "wall-torch", "fireplace", "nisse-door", "mushrooms", "glow-worms", "goblins-gold", "light-shaft", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower", ...Object.keys(WINDOWS), ...Object.keys(CLOCKS)]);
 
 /**
- * Street lamps, bus stops, hot dog carts, neon signs, fireflies, crane and wind-turbine lights, hut and farmhouse windows, tents and searchlights after dark;
+ * Street lamps, bus stops, hot dog carts, neon signs, fireflies, crane and wind-turbine lights, hut, farmhouse and other windows, clocks, tents and searchlights after dark;
  * lanterns, mine lamps, traffic lights, torches, nisse doors, mushrooms, glow-worms, goblin's gold,
  * light shafts and a camera tower's tally light always.
  */
@@ -549,6 +551,7 @@ function drawPropGlows(dark, isHidden) {
         fit: propWallFit(editor.trail, prop),
         rotation: propRotation(prop),
         weather: stillScene().weather,
+        clock: editor.trail.timeOfDay,
         sky: ambientFor(editor.trail).sky,
       },
     );

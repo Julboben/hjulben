@@ -48,6 +48,14 @@ const PLANK_LENGTH = 34;
 // Sheet metal has an upright folded seam every this many art pixels, as on a
 // copper roof.
 const SEAM_SPACING = 12;
+// Clay roof tiles overlap in level courses, each tile rounded across, this
+// many art pixels wide and tall.
+const PANTILE_WIDTH = 7;
+const PANTILE_HEIGHT = 7;
+// Plaster is one even coat, with patches this many art pixels across where it
+// was mended or has weathered.
+const PATCH_WIDTH = 40;
+const PATCH_HEIGHT = 26;
 // Back walls are drawn as their material in shade, so they read as rock set
 // back behind the riding surface. Where no daylight reaches, as in a cave,
 // the shade is dark and a little cool, BACK_WALL_SHADE; where it does, the
@@ -207,6 +215,22 @@ function materialColors(name) {
     sheet:
       material.pattern === "sheet"
         ? { seam: compositeColor(material.detail, material.fill), glint: mixColor(fill, light, 0.65) }
+        : null,
+    // Each clay tile gets one of three tones, a lit roll down its middle and a
+    // shadow beside its gap and under its lower lip.
+    pantile:
+      material.pattern === "pantile"
+        ? {
+            gap: compositeColor(material.detail, material.fill),
+            faces: [fill, mixColor(fill, light, 0.2), mixColor(fill, dark, 0.22)],
+            roll: mixColor(fill, light, 0.7),
+            lip: mixColor(fill, dark, 0.7),
+          }
+        : null,
+    // Plaster is plain but for its patches, a lighter and a darker one, and cracks.
+    plaster:
+      material.pattern === "plaster"
+        ? { faces: [mixColor(fill, light, 0.35), mixColor(fill, dark, 0.22)], crack: compositeColor(material.detail, material.fill) }
         : null,
     vegetation: material.vegetation ? opaque(material.vegetation) : null,
     // Wall faces toward the sun (air on the right) and away from it.
@@ -438,6 +462,12 @@ export function rasterizeTerrainChunk(
         } else if (colors.wood) {
           color = woodShade(column0 + column, row0 + row, colors.wood);
           if (color !== colors.fill) what = 2;
+        } else if (colors.pantile) {
+          color = pantileShade(column0 + column, row0 + row, colors.pantile);
+          if (color !== colors.fill) what = 2;
+        } else if (colors.plaster) {
+          color = plasterShade(column0 + column, row0 + row, colors.plaster) ?? colors.fill;
+          if (color !== colors.fill) what = 2;
         } else if (colors.sheet) {
           const across = (((column0 + column) % SEAM_SPACING) + SEAM_SPACING) % SEAM_SPACING;
           if (across < 2) {
@@ -642,6 +672,51 @@ function courseShade(column, row, courses) {
 }
 
 /**
+ * The colour of a pixel of clay roof tiles at world art pixel (`column`,
+ * `row`): a dark gap between columns and under each tile's rounded lower lip, a
+ * lit roll down its middle, and between them the tile's own tone.
+ */
+function pantileShade(column, row, tile) {
+  const across = Math.floor(column / PANTILE_WIDTH);
+  const into = column - across * PANTILE_WIDTH;
+  if (into === 0) return tile.gap;
+  const lower = row + (into === 1 || into === PANTILE_WIDTH - 1 ? 1 : 0);
+  const course = Math.floor(lower / PANTILE_HEIGHT);
+  const within = lower - course * PANTILE_HEIGHT;
+  if (within === 0) return tile.gap;
+  if (within === PANTILE_HEIGHT - 1 || into === 1) return tile.lip;
+  if (into === 4) return tile.roll;
+  return tile.faces[Math.floor(hash2(across, course) * tile.faces.length)];
+}
+
+/**
+ * The colour of a pixel of plaster at world art pixel (`column`, `row`) where
+ * a patch, uneven at its edges, or a hairline crack marks it, or null where it
+ * is plain.
+ */
+function plasterShade(column, row, plaster) {
+  const down = Math.floor(row / PATCH_HEIGHT);
+  const along = column + (down & 1) * (PATCH_WIDTH >> 1);
+  const across = Math.floor(along / PATCH_WIDTH);
+  const x = along - across * PATCH_WIDTH,
+    y = row - down * PATCH_HEIGHT;
+  const seed = hash2(across, down);
+  if (seed < 0.45) {
+    const w = 8 + hash2(across + 3, down) * 9,
+      h = 3 + hash2(across, down + 9) * 5;
+    const cx = w + 1 + hash2(across + 11, down) * (PATCH_WIDTH - 2 * w - 2),
+      cy = h + 2 + hash2(across, down + 21) * (PATCH_HEIGHT - 2 * h - 4);
+    const ragged = (hash2(column >> 1, row >> 1) - 0.5) * 0.35;
+    if (((x - cx) / w) ** 2 + ((y - cy) / h) ** 2 < 1 + ragged) return plaster.faces[seed < 0.25 ? 0 : 1];
+  } else if (seed > 0.86) {
+    // A crack running down, a step aside every couple of rows.
+    const at = 12 + Math.floor(hash2(across + 5, down) * 14) + Math.floor(y / 3) - (y > 12 ? Math.floor((y - 12) / 2) : 0);
+    if (y > 3 && y < 21 && x === at) return plaster.crack;
+  }
+  return null;
+}
+
+/**
  * The colour of a wood-pattern pixel at world art pixel (`column`, `row`): a
  * dark seam between planks and at their butt joints, a lit row under the seam
  * above and a shaded one over the seam below, and between them the plank's own
@@ -678,7 +753,7 @@ function woodShade(column, row, wood) {
  */
 function wallShade(colors, reach, lit, faceColumn, y, pixel) {
   const worldRow = Math.floor(y / pixel);
-  if (!colors.brick && !colors.glass && !colors.stone && !colors.courses && !colors.wood) {
+  if (!colors.brick && !colors.glass && !colors.stone && !colors.courses && !colors.wood && !colors.pantile && !colors.plaster) {
     const course = Math.floor(worldRow / LEDGE_ROWS);
     const group = Math.floor(faceColumn / 3) * 2 + (lit ? 1 : 0);
     if (hash2(course, group) > LEDGE_CHANCE) {
@@ -756,7 +831,7 @@ function drawPebbles(
         const colors = materialColors(
           (terrainBodyAt(compiled, px, cy) || span.topBody).material,
         );
-        if (colors.glass || colors.stone || colors.courses || colors.wood || colors.sheet) continue;
+        if (colors.glass || colors.stone || colors.courses || colors.wood || colors.sheet || colors.pantile || colors.plaster) continue;
         for (
           let column = Math.floor((px - rx) / pixel) - column0;
           column <= Math.ceil((px + rx) / pixel) - column0;
