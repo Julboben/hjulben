@@ -1,8 +1,8 @@
 name: Slow tests
 
-# The playtest tools' checks (npm run test:slow) take a while, because the
-# replay bot searches. They only run when something the bot, the
-# physics or the trail renderer uses changes; the release workflows run them
+# The playtest and filming tools' checks (npm run test:slow) take a while,
+# because they search. They only run when something the bot, the physics, the
+# trail renderer or the film studio uses changes; the release workflows run them
 # every time, with everything else.
 on:
   push:
@@ -13,6 +13,10 @@ on:
       - 'scripts/playtest.mjs'
       - 'scripts/render-trail.mjs'
       - 'scripts/test-playtest.mjs'
+      - 'scripts/cast-crashes.mjs'
+      - 'scripts/film.mjs'
+      - 'scripts/cut-film.mjs'
+      - 'scripts/test-film.mjs'
       - 'scripts/run-tests.mjs'
       - 'scripts/lib/**'
       - 'package.json'
@@ -24,6 +28,10 @@ on:
       - 'scripts/playtest.mjs'
       - 'scripts/render-trail.mjs'
       - 'scripts/test-playtest.mjs'
+      - 'scripts/cast-crashes.mjs'
+      - 'scripts/film.mjs'
+      - 'scripts/cut-film.mjs'
+      - 'scripts/test-film.mjs'
       - 'scripts/run-tests.mjs'
       - 'scripts/lib/**'
       - 'package.json'
@@ -41,5 +49,5 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
-      - name: Playtest tools
+      - name: Playtest and filming tools
         run: npm run test:slow

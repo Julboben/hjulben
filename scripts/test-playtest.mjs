@@ -211,7 +211,7 @@ try {
     for (let at = 0, types = []; ; at += video.readUInt32BE(at)) {
       if (at < video.length) { types.push(video.subarray(at + 4, at + 8).toString()); continue; }
       assert.equal(at, video.length, 'the boxes fill the file exactly');
-      assert.deepEqual(types, ['ftyp', 'mdat', 'moov']);
+      assert.deepEqual(types, ['ftyp', 'moov', 'mdat']);
       break;
     }
     assert.ok(readdirSync(out).includes('overview.png'), 'and leaves the other images alone');
