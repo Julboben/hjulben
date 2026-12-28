@@ -1,5 +1,5 @@
 // Runs the checks: `npm test` the fast ones, side by side on every core;
-// `npm run test:slow` the playtest tools, whose bot searches take a while;
+// `npm run test:slow` the playtest and filming tools, whose searches take a while;
 // `npm run test:all` both, the slow ones last and alone. The searches count
 // simulation steps rather than time, so their results don't depend on the
 // machine's load; running them alone only makes them finish sooner.
@@ -52,7 +52,7 @@ const FAST = [
   check('overview', 'generate-trails-overview.mjs'),
   check('context', 'generate-authoring-context.mjs'),
 ];
-const SLOW = [test('playtest')];
+const SLOW = [test('playtest'), test('film')];
 
 const args = process.argv.slice(2);
 const verbose = args.includes('--verbose');

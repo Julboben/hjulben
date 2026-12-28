@@ -26,6 +26,35 @@ const DUST_LEAD = 0.14;
 const DUST_SECONDS = 0.5;
 const DUST_FRAMES = 6;
 
+/**
+ * How the wheel rolls in from `distance` of its own pixels away: how long it
+ * takes, and, `t` seconds in, how many pixels it is from its spot and which
+ * frame of the `logo-dust` icon flies, or null for none. The trailers roll it
+ * the same way (scripts/lib/cutting-page.mjs).
+ * @param {number} distance
+ */
+export function logoRoll(distance) {
+  const rollSeconds = Math.min(MOST_ROLL_SECONDS, Math.max(ROLL_SECONDS, (distance / ROLL_DISTANCE) * ROLL_SECONDS));
+  const dustFrom = rollSeconds - DUST_LEAD;
+  return {
+    seconds: rollSeconds + ROCK_SECONDS,
+    dustFrom,
+    wheelAt(/** @type {number} */ t) {
+      if (t < rollSeconds) return Math.round(OVERSHOOT - (distance + OVERSHOOT) * (1 - t / rollSeconds) ** 1.8);
+      return ROCKING.find(([, until]) => t - rollSeconds < until)?.[0] ?? 0;
+    },
+    dustAt(/** @type {number} */ t) {
+      const frame = Math.floor(((t - dustFrom) / DUST_SECONDS) * DUST_FRAMES);
+      return frame >= 0 && frame < DUST_FRAMES ? frame : null;
+    },
+  };
+}
+
+/** Which frame of the `logo-roll` icon shows the wheel turned as far as it is at `x`. */
+export function rollFrame(/** @type {number} */ x) {
+  return ((Math.round(x / FRAME_TRAVEL) % ROLL_FRAMES) + ROLL_FRAMES) % ROLL_FRAMES;
+}
+
 /** Which frame of a strip of `count` shows, as the icons' background-position. */
 const frameAt = (index, count) => `${(index / (count - 1)) * 100}% 0`;
 
@@ -41,14 +70,7 @@ export function rollLogoIn(logo, screen, stopped) {
   const wheel = /** @type {HTMLElement} */ (logo.firstElementChild);
   const pixel = parseFloat(getComputedStyle(logo).getPropertyValue("--px"));
   const distance = Math.ceil((logo.getBoundingClientRect().right - screen.getBoundingClientRect().left) / pixel);
-  const rollSeconds = Math.min(MOST_ROLL_SECONDS, Math.max(ROLL_SECONDS, (distance / ROLL_DISTANCE) * ROLL_SECONDS));
-  const seconds = rollSeconds + ROCK_SECONDS;
-
-  /** Where the wheel is `t` seconds in, in pixels from its spot. */
-  const wheelAt = t => {
-    if (t < rollSeconds) return Math.round(OVERSHOOT - (distance + OVERSHOOT) * (1 - t / rollSeconds) ** 1.8);
-    return ROCKING.find(([, until]) => t - rollSeconds < until)?.[0] ?? 0;
-  };
+  const { seconds, dustFrom, wheelAt } = logoRoll(distance);
   // One keyframe for each pixel it moves, held until the next.
   /** @type {Keyframe[]} */
   const keyframes = [];
@@ -57,11 +79,10 @@ export function rollLogoIn(logo, screen, stopped) {
     const x = wheelAt(t);
     if (x === last) continue;
     last = x;
-    const turned = Math.round(x / FRAME_TRAVEL) % ROLL_FRAMES;
     keyframes.push({
       offset: t / seconds, easing: "step-end",
       transform: `translateX(calc(${x} * var(--px)))`,
-      backgroundPosition: frameAt((turned + ROLL_FRAMES) % ROLL_FRAMES, ROLL_FRAMES),
+      backgroundPosition: frameAt(rollFrame(x), ROLL_FRAMES),
     });
   }
   keyframes.push({ offset: 1, transform: "none", backgroundPosition: frameAt(0, ROLL_FRAMES) });
@@ -75,7 +96,7 @@ export function rollLogoIn(logo, screen, stopped) {
       offset: index / DUST_FRAMES, easing: "step-end", visibility: "visible",
       backgroundPosition: frameAt(Math.min(index, DUST_FRAMES - 1), DUST_FRAMES),
     })),
-    { delay: (rollSeconds - DUST_LEAD) * 1000, duration: DUST_SECONDS * 1000 },
+    { delay: dustFrom * 1000, duration: DUST_SECONDS * 1000 },
   );
 
   logo.classList.add("rolling");
