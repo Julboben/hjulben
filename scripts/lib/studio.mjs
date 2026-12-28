@@ -4,13 +4,14 @@
 import { readFileSync } from 'node:fs';
 import { chromePath, launchChrome, sleep, startStaticServer } from './chrome.mjs';
 import { STEP } from '../../js/config.js';
+import { DEV_SERVER_HEADER, DEV_SERVER_READ_ONLY } from '../../js/dev-server.js';
 
 // An ordinary summer day, so no holiday dresses up the title.
 const DATE = Date.UTC(2026, 5, 16, 10);
 const BOOT_FRAMES = 600;
 // A ride goes one physics step a frame, so each step gets its own input. A
 // hair more than a step, so rounding never leaves one out.
-const STEP_MS = STEP * 1000 + 1e-6;
+const HAIR = 1e-6, STEP_MS = STEP * 1000 + HAIR;
 // The game fills the picture, without the page around it.
 const FILL = '.game { position: fixed !important; inset: 0; width: 100vw !important; height: 100vh !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }';
 // What lies over the ride, and the part of it that belongs to it.
@@ -26,16 +27,20 @@ export const createCamera = () => (window.hjulbenStudio.camera = create());`;
 
 /**
  * Opens the game.
- * @param {{ width: number, height: number, zoom?: number, seed?: number, soundSeconds?: number }} film
+ * @param {{ width: number, height: number, zoom?: number, seed?: number, soundSeconds?: number, custom?: boolean }} film
  *   the size of the picture in pixels. `zoom` is how many of them the page
- *   takes for one of its own, so a larger one shows less of the world, bigger
+ *   takes for one of its own, so a larger one shows less of the world, bigger.
+ *   `custom` loads the custom trails too, which would make a film of the menu
+ *   depend on the computer it is made on
  */
-export async function openStudio({ width, height, zoom = 2, seed = 1, soundSeconds = 120 }) {
+export async function openStudio({ width, height, zoom = 2, seed = 1, soundSeconds = 120, custom = false }) {
   if (!chromePath) throw new Error('Filming needs Chrome: install it or set CHROME_PATH.');
   const shots = new Map();
   const server = await startStaticServer({
     cacheControl: 'max-age=3600',
     handle(pathname, response) {
+      // The game asks only a dev server for custom trails (see js/trails.js).
+      if (custom && pathname === '/trails/catalog.json') response.setHeader(DEV_SERVER_HEADER, DEV_SERVER_READ_ONLY);
       if (pathname === ENCODER_PAGE) {
         response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         response.end('<!doctype html><meta charset="utf-8"><script type="module" src="/scripts/lib/encoder-page.mjs"></script>');
@@ -132,9 +137,8 @@ export async function openStudio({ width, height, zoom = 2, seed = 1, soundSecon
      * @param {{ seed?: number, inputs: number[][] }} run as saved for a replay
      */
     async openRide(trail, { seed = 1, inputs }) {
-      const tab = trail.startsWith('bonus:') ? 'bonus' : 'official';
       await page(`document.getElementById('menu-trails').click();`);
-      await page(`document.getElementById('trails-tab-${tab}').click();`);
+      await page(`document.getElementById('trails-tab-${trail.split(':')[0]}').click();`);
       // The seed is drawn as the trail is loaded (see initializeTrail in js/game.js).
       await page(`
         const { decodeInputs } = await import('/js/replay-codec.js');
@@ -181,8 +185,9 @@ export async function openStudio({ width, height, zoom = 2, seed = 1, soundSecon
       const spans = [];
       return {
         frame: async (slow = 1) => {
-          const ms = 1000 / fps / slow;
-          const [from, to] = await page(`const from = hjulbenStudio.soundTime; await hjulbenStudio.pass(${ms}, ${Math.min(ms, STEP_MS)}); return [from, hjulbenStudio.soundTime];`);
+          // As many equal ticks as it takes for none to be longer than a step.
+          const ms = 1000 / fps / slow, tick = ms / Math.ceil(ms / STEP_MS) + HAIR;
+          const [from, to] = await page(`const from = hjulbenStudio.soundTime; await hjulbenStudio.pass(${ms}, ${tick}); return [from, hjulbenStudio.soundTime];`);
           spans.push({ from, to, seconds: 1 / fps });
           return this.picture();
         },

@@ -166,7 +166,7 @@ async function main() {
   const found = [];
   // The longest runs first, so none is left to finish alone at the end.
   const queue = entries.toSorted((a, b) => statSync(b.replay).size - statSync(a.replay).size);
-  await Promise.all(Array.from({ length: Math.min(queue.length, availableParallelism() - 1) }, async () => {
+  await Promise.all(Array.from({ length: Math.min(queue.length, Math.max(1, availableParallelism() - 1)) }, async () => {
     const worker = new Worker(new URL(import.meta.url));
     while (queue.length) {
       const best = await new Promise((resolve, reject) => {

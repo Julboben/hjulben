@@ -168,6 +168,7 @@ async function mixSound({ shots, music, seconds }) {
     const tune = await renderMusic(music.trail, FIRST_NOTE + Math.max(...music.cues.map(({ at, to, from }) => from + to - at)));
     for (const { at, to, from } of music.cues) play(tune, FIRST_NOTE + from, at, to - at, music.volume ?? 1);
   }
+  const spoken = [];
   for (const { start, voice } of shots) {
     for (const { url, at = 0, volume = 1 } of voice) {
       const source = context.createBufferSource(), gain = context.createGain();
@@ -176,9 +177,20 @@ async function mixSound({ shots, music, seconds }) {
       source.connect(gain); gain.connect(context.destination);
       const begins = start + at, ends = begins + source.buffer.duration;
       source.start(begins);
-      rest.gain.setTargetAtTime(UNDER_SPEAKER, Math.max(0, begins - MAKE_WAY), MAKE_WAY / 3);
-      rest.gain.setTargetAtTime(1, ends, MAKE_WAY);
+      spoken.push({ from: Math.max(0, begins - MAKE_WAY), to: ends });
     }
+  }
+  // Lines that overlap, or follow each other closely, are one stretch: the end
+  // of the first would otherwise bring the rest back over the next.
+  const stretches = [];
+  for (const { from, to } of spoken.sort((a, b) => a.from - b.from)) {
+    const last = stretches.at(-1);
+    if (last && from <= last.to) last.to = Math.max(last.to, to);
+    else stretches.push({ from, to });
+  }
+  for (const { from, to } of stretches) {
+    rest.gain.setTargetAtTime(UNDER_SPEAKER, from, MAKE_WAY / 3);
+    rest.gain.setTargetAtTime(1, to, MAKE_WAY);
   }
   const mixed = await context.startRendering();
   const sides = [mixed.getChannelData(0), mixed.getChannelData(1)];

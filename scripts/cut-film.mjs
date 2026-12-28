@@ -80,7 +80,7 @@ function filming({ run, trail, from, crash, slow = 1, look = {}, screen = null, 
 /** Films a shot into `dir`: its frames, what each shows of the trail, and its sound. */
 async function shoot(shot, dir) {
   const { frames, slow, look, screen, before, doing, seed, across, ride } = shot;
-  await using studio = await openStudio({ width, height, zoom: width / across, seed, soundSeconds: Math.ceil((ride?.from ?? 0) + frames / fps + 30) });
+  await using studio = await openStudio({ width, height, zoom: width / across, seed, custom: Boolean(ride?.trail.startsWith('custom:')), soundSeconds: Math.ceil((ride?.from ?? 0) + frames / fps + 30) });
   await studio.openMenu({ look, preferences: { volume: 100, music: 'off' } });
   if (ride) {
     await studio.showRideOnly();

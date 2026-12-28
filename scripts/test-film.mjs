@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { STEP } from '../js/config.js';
 import { chromePath } from './lib/chrome.mjs';
 import { repoRoot } from './lib/trails.mjs';
 
@@ -41,8 +42,16 @@ try {
     assert.deepEqual(boxes(film), ['ftyp', 'moov', 'mdat'], 'the index comes before the pictures');
     assert.equal(film.includes('mp4a'), process.platform !== 'linux', 'a film has sound wherever Chrome can encode it');
 
+    // Second 1 to 2 ends before the crash, and at 25 frames a second no frame is a whole number of steps.
+    const early = run('film', dir + file, '--out', dir, '--size', '320x180', '--zoom', '0.5', '--fps', '25', '--from', '1', '--to', '2');
+    const [, reached] = early.match(/running at .*step (\d+)/);
+    assert.ok(Math.abs(Number(reached) - 2 / STEP) <= 1, `a second of film is a second of the ride, which ended at step ${reached}`);
+
+    const stills = () => readdirSync(dir).filter(name => name.endsWith('.png')).length;
     run('film', dir + file, '--out', dir, '--size', '320x180', '--zoom', '0.5', '--stills', '0.5', '--from', '1', '--to', '2');
-    assert.equal(readdirSync(dir).filter(name => name.endsWith('.png')).length, 2, '--stills takes a picture every so often');
+    assert.equal(stills(), 2, '--stills takes a picture every so often');
+    run('film', 'tests/replays/jetty-jump.json', '--out', dir, '--size', '320x180', '--zoom', '0.5', '--stills', '1000', '--from', '1000', '--to', '1001');
+    assert.equal(stills(), 2, 'a ride has nothing to show after its finish');
 
     // A tenth of a second of silence, for a speaker.
     const wav = Buffer.alloc(44 + 1600);

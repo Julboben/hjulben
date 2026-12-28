@@ -50,10 +50,10 @@ async function film(file) {
   const run = JSON.parse(readFileSync(file, 'utf8'));
   const inputs = run.inputs ?? run.stretches.flat();
   const trail = loadTrailArgument(option('--trail') ?? run.trail).id;
-  const length = inputs.reduce((sum, [count]) => sum + count, 0) * STEP;
+  const steps = inputs.reduce((sum, [count]) => sum + count, 0), length = steps * STEP;
   const from = Number(option('--from') ?? (run.crash ? Math.max(0, run.crash.time - BEFORE) : 0));
   const to = Number(option('--to') ?? (run.crash ? run.crash.time + AFTER : length));
-  await using studio = await openStudio({ width, height, zoom, soundSeconds: Math.ceil(to + 30) });
+  await using studio = await openStudio({ width, height, zoom, custom: trail.startsWith('custom:'), soundSeconds: Math.ceil(to + 30) });
   await studio.openMenu({ look: JSON.parse(option('--look') ?? '{}'), preferences: { volume: 100, music: args.includes('--music') ? 'on' : 'off' } });
   await studio.showRideOnly({ hud: args.includes('--hud') });
   await studio.openRide(trail, { seed: run.seed, inputs });
@@ -77,9 +77,11 @@ async function film(file) {
   }
   writeFileSync(outDir + name + '.mp4', await camera.finish());
   const { step, status, elapsed } = await studio.rideNow();
-  // The rewind ends in a new ride, which has no crash to compare.
-  if (run.crash && !args.includes('--rewind') && elapsed !== run.crash.elapsed) {
-    throw new Error(`${file}: the ride went another way than when it was cast, crashing at ${elapsed} s rather than ${run.crash.elapsed} s. Cast it again.`);
+  // A cast run's inputs end in its crash, so a film may stop before there is one
+  // to compare. The rewind ends in a new ride, which has none.
+  const crashDue = status !== 'running' || step >= steps;
+  if (run.crash && crashDue && !args.includes('--rewind') && elapsed !== run.crash.elapsed) {
+    throw new Error(`${file}: the ride went another way than when it was cast: ${status} at ${elapsed} s rather than crashed at ${run.crash.elapsed} s. Cast it again.`);
   }
   console.log(`${(outDir + name).replace(repoRoot, '')}.mp4: ${trail}, ${from.toFixed(1)}-${to.toFixed(1)} s (${status} at ${elapsed.toFixed(2)} s, step ${step})`);
 }

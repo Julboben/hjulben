@@ -167,9 +167,10 @@
     /**
      * Rides on to `step` without a film, in as few frames as will do: the game
      * takes a frame's steps with one input, so a frame ends where the run's changes.
+     * A ride that is won takes no more steps, so it ends there.
      */
     async rideTo(step, stepMs) {
-      while (session.ride.steps < step) {
+      while (session.ride.steps < step && session.state !== 'won') {
         const from = session.ride.steps;
         let count = 1;
         while (count < stepsAFrame && from + count < step && run[from + count] === run[from]) count++;
