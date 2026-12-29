@@ -59,8 +59,8 @@ export const UNLOCKS = Object.freeze({
   'look:outfit:sweater': { achievement: 'cold-snap' },
 
   // Outfits with headwear of their own, won together.
-  'look:outfit:guard': { trail: 'official:copenhagen-rooftops' },
-  'look:helmet:bearskin': { trail: 'official:copenhagen-rooftops' },
+  'look:outfit:guard': { trail: 'official:over-the-rooftops' },
+  'look:helmet:bearskin': { trail: 'official:over-the-rooftops' },
   'look:outfit:raincoat': { trail: 'official:thunderhead' }, // The career's worst weather
   'look:helmet:souwester': { trail: 'official:thunderhead' },
   'look:outfit:astronaut': { achievement: 'satellite' },

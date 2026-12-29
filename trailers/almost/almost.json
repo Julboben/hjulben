@@ -150,13 +150,13 @@
       "text": [{"text": "FLOATING ISLANDS"}]
     },
     {
-      "name": "Copenhagen",
+      "name": "Rooftops",
       "for": 1.0,
-      "run": "runs/good-copenhagen-rooftops.json",
+      "run": "runs/good-over-the-rooftops.json",
       "from": 48.7,
       "zoom": 1.25,
       "sound": 0.8,
-      "text": [{"text": "COPENHAGEN"}]
+      "text": [{"text": "ROOFTOPS"}]
     },
     {
       "name": "Garage",
