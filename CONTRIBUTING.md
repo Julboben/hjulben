@@ -91,6 +91,7 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── account.js      # Passkey sign-up/login and cloud save sync
 │   ├── notifications.js # The log behind the dashboard's bell
 │   ├── online-leaderboard.js # World leaderboard client
+│   ├── trail-of-the-day.js # The trail of the day, as the server tells it
 │   ├── challenge-link.js # Links that dare a friend to race a rider's best as a ghost
 │   └── terrain.js      # Heightfield and collision sampling
 ├── editor.html         # Standalone visual trail editor
@@ -273,6 +274,8 @@ The world board doesn't trust times sent by the browser. A finished run is sent 
 
 The Leaderboard's Riders tab ranks every online rider over the official and bonus trails as they are now. On each trail a rider has a time on, the world record scores 100 points and a slower time `100 × record ÷ time`; a rider's points are the sum, and their records the trails they hold the record on. It can be sorted by points or by records. The server knows which board is a trail's current one from the hashes `npm run trails` writes into `trails/catalog.json`, which it fetches from the deployed site (`netlify/lib/shipped-trails.mjs`), so times on an older version of a trail stop counting when the new one ships. A run that betters a rider's best on such a trail comes back with how it moved them in the ranking by points, which the results show under the ladder; the server ranks everyone before and after the run for it, in the run's transaction and in turn with other new bests, so only new bests pay for that.
 
+The trail of the day is one official trail, the same for everyone, that home shows in a card and the Leaderboard marks. `netlify/lib/trail-of-the-day.mjs` works it out from the date in Copenhagen and the career's order, so nothing is stored: the days go round the career's first, middle and last third, each in a shuffled order that never changes, so an easy trail comes up every third day and none comes back before the rest of its third. Adding, removing or moving an official trail changes which one is on, also in the middle of a day. A device asks once a day and keeps the answer until the day is over. A trail the rider hasn't unlocked shows as locked: its board can be looked at, but not ridden or watched. `npm run dev` tells the same trail as production, but has no world boards, so the card shows no place there.
+
 The Bonny Tyler's world record holder rides with glimmering curls, as if held by hairspray, when they wear the big curls (`RECORD_LOOK` and `recordLook` in `js/cosmetics.js`). The record is the time nobody has beaten, set first if others tie it. The glimmering curls are a hidden hair item that is never picked or saved, only shown. The game learns which records a rider holds from their standings and the runs they post, and keeps that on the device, so the holder glimmers offline too. Other riders see what the server shows, and it puts the glimmering curls only on the holder now (`shownLook` in `netlify/lib/looks.mjs`), whatever look anyone saved or rode in.
 
 Some gear is held rather than won: a title (`TITLES` in `js/unlocks.js`) unlocks it only while its rider holds the title, and the Garage marks it with a gold corner. The crown is the one title so far, held by the rider at the top of the ranking by records (`crownHolder` in `netlify/lib/looks.mjs`). The game hears whether its rider holds it with their standings and the runs they post, and keeps that on the device beside their records. A save keeps the crown in its look when the title is lost, so it comes back if the title does; until then the rider wears their starter helmet, and the server shows every other rider the same way.
@@ -281,7 +284,7 @@ When another rider takes an online rider's world record, or pushes them out of a
 
 The cloud save is merged on the server rather than replaced: best times keep the faster, progress and lifetime stats the higher, achievements and nisse finds the union, so a device that uploads a stale copy never wipes out another device's progress. Sessions last 180 days; one used in its last 30 days gets a fresh token with the reply, so a rider who keeps playing is never signed out.
 
-Server code lives in `netlify/functions/` (`account.mjs`, `leaderboard.mjs`) and `netlify/lib/`. It uses Neon Postgres and keeps no server-side sessions: logins and passkey challenges are HMAC-signed tokens. `_headers` sets the content security policy and the other security headers for every page.
+Server code lives in `netlify/functions/` (`account.mjs`, `leaderboard.mjs`, `trail-of-the-day.mjs`) and `netlify/lib/`. It uses Neon Postgres and keeps no server-side sessions: logins and passkey challenges are HMAC-signed tokens. `_headers` sets the content security policy and the other security headers for every page.
 
 Setup on Netlify:
 

@@ -71,3 +71,11 @@ export async function shippedTrailKeys(origin) {
 export async function shippedTrailNames(origin) {
   return (await shippedEntries(origin)).map(entry => ({ key: `${entry.id}@${entry.hash}`, name: entry.name }));
 }
+
+/**
+ * The catalog ids of the official trails, in career order.
+ * @returns {Promise<string[]>}
+ */
+export async function officialTrailIds(origin) {
+  return (await shippedEntries(origin)).filter(entry => entry.source === 'official').map(entry => entry.id);
+}

@@ -12,6 +12,7 @@ import {
 } from '../state.js';
 import { LEADERBOARD_SIZE, readBest, readGhost, readLeaderboard } from '../storage.js';
 import { normalizeAuthor } from '../trail-schema.js';
+import { TRAIL_OF_THE_DAY_EVENT, trailOfTheDay } from '../trail-of-the-day.js';
 import { officialTrailEntries, trails } from '../trails.js';
 import { boardRow, gapRow, isMine, loadingRow, openRow, runnerName } from './board-rows.js';
 import { markMedal, medalLadder } from './medals.js';
@@ -32,7 +33,7 @@ export function topTime(key) {
 }
 
 /** Whether the player may ride a trail, and so watch runs on it. */
-function canRide(entry) {
+export function canRide(entry) {
   if (entry.source === 'official') return Boolean(session.saveGame) && officialTrailEntries.indexOf(entry) <= session.unlockedTrail;
   if (entry.source === 'bonus') return bonusUnlock(entry).open;
   return true;
@@ -59,6 +60,13 @@ function replayFor(run, key) {
 function lockedOfficialHint(entry) {
   const index = officialTrailEntries.indexOf(entry) - 1;
   return 'FINISH ' + trailMarker(index) + ' ' + officialTrailEntries[index].name.toUpperCase() + ' TO UNLOCK';
+}
+
+/** When the next trail of the day comes, on the player's own clock. */
+function nextDayText(until) {
+  const next = new Date(until);
+  const midnight = next.getHours() === 0 && next.getMinutes() === 0;
+  return 'NEW ONE AT ' + (midnight ? 'MIDNIGHT' : next.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }));
 }
 
 /**
@@ -139,14 +147,18 @@ export function createLeaderboard({ isOpen, select, riderAvatar, onRide, onWatch
    * @param {(() => Promise<object | null>) | null} [replay]
    * @param {number | null} [record] the world record's time, on a world board,
    *   to show under each time the points it scores in the riders ranking
+   * @param {number} [since] when the day started, on the trail of the day's
+   *   board, to tell which runs were ridden today
    */
-  function leaderboardRow(run, rank, entry = null, replay = null, record = null) {
+  function leaderboardRow(run, rank, entry = null, replay = null, record = null, since = Infinity) {
     if (!run) return openRow(rank, rank > 1 ? '— — —' : 'NO RUNS YET · FINISH THE TRAIL TO CLAIM IT');
-    const date = run.date ? new Date(run.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase() : 'CAREER BEST';
+    const today = run.date >= since;
+    const date = today ? 'NEW TODAY' : run.date ? new Date(run.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase() : 'CAREER BEST';
     // A world board's runs are all online, so only this device's runs say
     // where they were ridden.
     const where = run.name && run.slot === null ? '' : run.slot === null ? 'NO SAVE · ' : 'SLOT ' + (run.slot + 1) + ' · ';
     const row = boardRow(rank, run, riderAvatar(run.look), where + date);
+    row.classList.toggle('new-today', today);
     const time = document.createElement('span');
     time.className = 'leaderboard-time';
     time.textContent = runTimeText(run.time);
@@ -220,10 +232,14 @@ export function createLeaderboard({ isOpen, select, riderAvatar, onRide, onWatch
       + (author ? ' · BY ' + author.toUpperCase() : '')
       + (standing?.total ? ' · ' + standing.total + (standing.total === 1 ? ' RIDER' : ' RIDERS') : '')
       + ' · ' + (trailIndex + 1) + ' / ' + entries.length;
+    const today = trailOfTheDay();
+    const day = today?.entry === entry ? today : null;
+    $('leaderboard-day').hidden = !day;
+    if (day) $('leaderboard-day-next').textContent = nextDayText(day.until);
     const watchable = canRide(entry);
     // Only the world board's top is the record the ranking scores against.
     const record = cachedOnlineBoard(key)?.[0]?.time ?? null;
-    const row = (run, place) => leaderboardRow(run, run?.rank ?? place, entry, run && watchable ? replayFor(run, key) : null, record);
+    const row = (run, place) => leaderboardRow(run, run?.rank ?? place, entry, run && watchable ? replayFor(run, key) : null, record, day?.since);
     const top = runs.slice(0, LEADERBOARD_SIZE);
     const rows = Array.from({ length: LEADERBOARD_SIZE }, (_, index) => loading ? loadingRow(index + 1) : row(top[index], index + 1));
     // A rider below the top sees their own row too, between the riders either side.
@@ -374,6 +390,9 @@ export function createLeaderboard({ isOpen, select, riderAvatar, onRide, onWatch
   // Fresh world results rebuild the board while the menu is on screen.
   window.addEventListener(ONLINE_LEADERBOARD_EVENT, () => {
     if (isOpen()) buildBoard();
+  });
+  window.addEventListener(TRAIL_OF_THE_DAY_EVENT, () => {
+    if (isBoardShown()) buildBoard();
   });
   window.addEventListener(ONLINE_RANKING_EVENT, () => {
     if (isOpen()) ranking.build();

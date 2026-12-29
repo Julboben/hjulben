@@ -555,6 +555,42 @@
                                         ></span>
                                     </button>
                                     <button
+                                        class="menu-action day-card"
+                                        id="menu-day"
+                                        hidden
+                                    >
+                                        <img
+                                            class="day-picture"
+                                            id="menu-day-picture"
+                                            alt=""
+                                            loading="lazy"
+                                        />
+                                        <span class="day-copy"
+                                            ><small class="day-label"
+                                                >TRAIL OF THE DAY</small
+                                            ><strong id="menu-day-name"></strong
+                                            ><small
+                                                class="day-detail"
+                                                id="menu-day-detail"
+                                            ></small
+                                        ></span>
+                                        <span
+                                            class="day-lock"
+                                            id="menu-day-lock"
+                                            data-icon="lock"
+                                            role="img"
+                                            aria-label="Locked"
+                                            hidden
+                                        ></span>
+                                        <span
+                                            class="day-place"
+                                            id="menu-day-place"
+                                            hidden
+                                            ><strong id="menu-day-rank"></strong
+                                            ><small id="menu-day-total"></small
+                                        ></span>
+                                    </button>
+                                    <button
                                         class="menu-action"
                                         id="menu-first-ride"
                                         hidden
@@ -927,6 +963,18 @@
                                     role="tabpanel"
                                     aria-labelledby="leaderboard-tab-trails"
                                 >
+                                    <p
+                                        class="leaderboard-day"
+                                        id="leaderboard-day"
+                                        hidden
+                                    >
+                                        <span
+                                            data-icon="hourglass"
+                                            aria-hidden="true"
+                                        ></span
+                                        ><span>TRAIL OF THE DAY</span
+                                        ><span id="leaderboard-day-next"></span>
+                                    </p>
                                     <div class="leaderboard-trail">
                                         <button
                                             type="button"

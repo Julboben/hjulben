@@ -22,7 +22,7 @@ const PAGES = ['index.html', 'editor.html'];
 const HOST = 'hjulben.test';
 // The API routes production has (netlify/functions); any other /api/ request
 // would be a 404 there too.
-const PRODUCTION_API = [/^\/api\/account\/[a-z-]+$/, /^\/api\/leaderboard$/];
+const PRODUCTION_API = [/^\/api\/account\/[a-z-]+$/, /^\/api\/leaderboard$/, /^\/api\/trail-of-the-day$/];
 const BOOT_TIMEOUT_MS = 20_000;
 const TOTAL_TIMEOUT_MS = 120_000;
 

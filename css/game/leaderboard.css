@@ -1,3 +1,25 @@
+/* Over the board of the trail of the day. */
+.leaderboard-day {
+    margin: 0 0 8px;
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid var(--color-gold-border);
+    background: var(--color-gold-surface);
+    color: var(--color-gold);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-heavy);
+    letter-spacing: 1px;
+    & [data-icon] {
+        --px: 1px;
+    }
+}
+#leaderboard-day-next {
+    margin-left: auto;
+    color: var(--color-text-muted);
+    text-align: right;
+}
 .leaderboard-trail {
     margin-bottom: 10px;
     display: grid;
@@ -207,6 +229,10 @@
         letter-spacing: 0.6px;
         text-overflow: ellipsis;
         white-space: nowrap;
+        .new-today & {
+            color: var(--color-gold);
+            font-weight: var(--weight-heavy);
+        }
     }
 }
 .leaderboard-device {
