@@ -70,8 +70,9 @@ h2,
 .pause-title,
 .scene-label,
 .menu-view-head h3,
-.menu-action:not(.continue-save) > span,
+.menu-action:not(.continue-save, .day-card) > span,
 .continue-save-copy strong,
+.day-copy strong,
 .credits-block strong,
 .trail-number {
     font-family: var(--font-display);

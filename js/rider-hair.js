@@ -1,18 +1,29 @@
-import { bodyPose, riderSeatedPose } from './bike-lamps.js';
+import { RIDER_HEAD, bodyPose, drawnHeadCentre, riderSeatedPose, thrownHead } from './bike-lamps.js';
 import { clamp, lerp } from './config.js';
 
 const HAIR_STEP = 1 / 120;
-const HAIR_MAX_STEPS = 4;
-// Where the hair's tail leaves the head: high on the back of the crown when
-// the hair is open, and out from under the back rim of a full-face or MX shell.
-const HAIR_ROOT = [-9, -46];
-const HAIR_SHELL_ROOT = [-9, -40];
+// A longer frame, such as coming back to the tab, is taken as this long.
+const HAIR_LONGEST_FRAME = .05;
+// Where the hair's tail leaves the head, from the head's centre: high on the
+// back of the crown when the hair is open, and out from under the back rim of
+// a full-face or MX shell. It is drawn from `inside` the head, which covers
+// that end, so no gap opens between them however the rider is turned.
+const HAIR_ROOT = { at: [-8, -2], inside: [-2, -2] };
+const HAIR_SHELL_ROOT = { at: [-8, 2], inside: [-3, 0] };
 const HAIR_REST = [-.55, .84];
 // How much the hair hangs the way HAIR_REST points in the world rather than
 // on the rider's body. Upright the two agree; as the rider tips, in a
 // wheelie or hanging off a cliff, the hair keeps hanging towards the ground
 // as it does once they are thrown off, instead of turning with them.
 const HAIR_WORLD = .9;
+// How far the hair's tail is kept off the rider's back: its half width clear
+// of their jersey, which would otherwise hide the start of it.
+const HAIR_CLEARANCE = 4;
+// How the hair's tail flutters as the wind catches it: the push to either side
+// in units per second squared, from none at the first speed (in units per
+// second) to all of it at the second, and how far the ends of a ponytail's
+// strands play on their own.
+const FLUTTER = { push: 450, speeds: [60, 400], strands: 1.5 };
 // The tails a hair cut can have (see lookParts().hair.tail): the lengths of
 // their chain's links, from the root out. A braid is longer than a ponytail.
 const HAIR_TAILS = {
@@ -30,7 +41,7 @@ const PONYTAIL_STRANDS = [
 ];
 
 // What trails behind the rider (see lookParts().accessory): where it leaves
-// the body and the way it hangs, in body coordinates as HAIR_ROOT and
+// the body and the way it hangs, in body coordinates as RIDER_HEAD and
 // HAIR_REST, its links' lengths, and its width from the root to the tip. A
 // cape hangs from the shoulders and flares out; a scarf's loose end streams
 // from the neck, and a ribbon from the shoulder. `gravity` scales the pull
@@ -101,9 +112,16 @@ export function riderBodyFrame(
       const offset = rotate(localX + seated.torsoDX, localY + seated.torsoDY, bodyDrop);
       return { x: mx + offset.x, y: my + offset.y };
     },
+    /** A point on the rider's head, from its centre. */
     headPoint(localX, localY) {
-      const offset = rotate(localX + seated.headDX, localY + seated.headDY, bodyDrop);
-      return { x: mx + offset.x, y: my + offset.y };
+      if (exact) {
+        const offset = rotate(RIDER_HEAD[0] + seated.headDX + localX, RIDER_HEAD[1] + seated.headDY + localY, bodyDrop);
+        return { x: mx + offset.x, y: my + offset.y };
+      }
+      // The drawn head moves as one piece, without turning as the body pitches.
+      const [headX, headY] = drawnHeadCentre(seated, suspension);
+      const x = (headX + localX) * flipVisual, y = headY + localY;
+      return { x: mx + cosAngle * x - sinAngle * y, y: my + sinAngle * x + cosAngle * y };
     },
     direction(localX, localY) {
       const direction = rotate(localX, localY, 0);
@@ -113,15 +131,23 @@ export function riderBodyFrame(
   };
 }
 
-/**
- * Where the hair's tail leaves the head on a bike pose, with `forward`, the
- * unit direction the rider faces along their body, which points from the
- * root into the head however the rider is turned.
- */
+/** Where the hair's tail leaves the head on a bike pose, and the point `inside` the head it is drawn from. */
 export function hairRoot(pose, exact, shelled = false) {
-  const [x, y] = shelled ? HAIR_SHELL_ROOT : HAIR_ROOT;
-  const frame = riderBodyFrame(pose, exact);
-  return { ...frame.headPoint(x, y), forward: frame.direction(1, 0) };
+  const { at, inside } = shelled ? HAIR_SHELL_ROOT : HAIR_ROOT;
+  const { headPoint } = riderBodyFrame(pose, exact);
+  return { ...headPoint(...at), inside: headPoint(...inside) };
+}
+
+/** Where the hair's tail leaves the thrown rider's head, from a ragdoll's points; see hairRoot. */
+export function freeHairRoot(points, shelled = false) {
+  const { at, inside } = shelled ? HAIR_SHELL_ROOT : HAIR_ROOT;
+  const { angle, facing } = thrownHead(points);
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const headPoint = ([x, y]) => ({
+    x: points.head.x + c * x * facing - s * y,
+    y: points.head.y + s * x * facing + c * y,
+  });
+  return { ...headPoint(at), inside: headPoint(inside) };
 }
 
 export function hairRestDirection(pose) {
@@ -150,12 +176,12 @@ export function hairBackSupport(pose) {
   return { top, bx, by, lengthSquared: bx * bx + by * by || 1, nx: dx / length, ny: dy / length };
 }
 
-function pushOutOfBack(point, back) {
+function pushOutOfBack(point, back, least) {
   const t = clamp(((point.x - back.top.x) * back.bx + (point.y - back.top.y) * back.by) / back.lengthSquared, 0, 1);
   const clearance = (point.x - back.top.x - back.bx * t) * back.nx + (point.y - back.top.y - back.by * t) * back.ny;
-  if (clearance < 2) {
-    point.x += back.nx * (2 - clearance);
-    point.y += back.ny * (2 - clearance);
+  if (clearance < least) {
+    point.x += back.nx * (least - clearance);
+    point.y += back.ny * (least - clearance);
   }
 }
 
@@ -201,28 +227,52 @@ export function freeAccessoryRestDirection(facing, shape) {
 /**
  * A chain of links trailing from `root`, swinging with the rider, pulled by
  * gravity and blown back by their speed, and kept off their back and the
- * ground: the simulation under the hair's tail and the accessories.
+ * ground: the simulation under the hair's tail and the accessories. `pull`
+ * scales gravity, `clearance` is how far it stays off the back, and a chain
+ * that `flutters` sways in the wind (see FLUTTER).
  */
-function createChain(root, rest, lengths, pull = 1) {
+function createChain(root, rest, lengths, { pull = 1, clearance = 2, flutters = false } = {}) {
   let { x, y } = root;
+  // `root` is where the chain hangs from in the last frame, and `anchor` where
+  // it did at the last step, up to a step earlier. Each point also keeps where
+  // it was from the anchor a step before (`bx`, `by`), for spine().
   const hair = {
     accumulator: 0,
     root: { ...root },
+    anchor: { ...root },
+    // How far through its flutter the chain is, in radians, and how much wind
+    // it is in, 0 to 1.
+    flutter: { phase: 0, wind: 0 },
     points: lengths.map(length => {
       x += rest.x * length;
       y += rest.y * length + length * .3 * pull;
-      return { x, y, px: x, py: y };
+      return { x, y, px: x, py: y, bx: x - root.x, by: y - root.y };
     })
   };
 
-  function step(h, from, to, blend, rest, back, groundAt) {
-    const anchor = { x: lerp(from.x, to.x, blend), y: lerp(from.y, to.y, blend) };
-    const anchorVX = anchor.x - hair.root.x, anchorVY = anchor.y - hair.root.y;
-    hair.root = anchor;
+  function step(h, anchor, { rest, back = null, groundAt = null, still = false }) {
+    const anchorVX = anchor.x - hair.anchor.x, anchorVY = anchor.y - hair.anchor.y;
+    for (const point of hair.points) {
+      point.bx = point.x - hair.anchor.x;
+      point.by = point.y - hair.anchor.y;
+    }
+    hair.anchor = anchor;
     const follow = 1 - Math.exp(-12 * h);
     const wind = 3.5 * h;
     const gravity = 620 * h * h * pull;
     const points = hair.points;
+    const { flutter } = hair;
+    const travelled = Math.hypot(anchorVX, anchorVY);
+    let flutterX = 0, flutterY = 0;
+    if (flutters && !still) {
+      const [from, to] = FLUTTER.speeds;
+      flutter.wind = lerp(flutter.wind, clamp((travelled / h - from) / (to - from), 0, 1), 1 - Math.exp(-8 * h));
+      flutter.phase += (8 + 8 * flutter.wind) * h;
+      // Across the way the rider is going.
+      const push = FLUTTER.push * flutter.wind * h * h / (travelled || 1);
+      flutterX = -anchorVY * push;
+      flutterY = anchorVX * push;
+    }
     let parent = anchor, parentDirection = rest;
     points.forEach((point, index) => {
       const along = index / (points.length - 1);
@@ -232,6 +282,13 @@ function createChain(root, rest, lengths, pull = 1) {
       point.px = point.x; point.py = point.y;
       point.x += vx;
       point.y += vy + gravity;
+      // Two waves that don't keep time with each other, so it never quite
+      // repeats. They run only a little behind down the chain: hair swings
+      // as one, where a longer lag would ripple it like cloth.
+      const lag = index * .28;
+      const sway = (.3 + along) * (Math.sin(flutter.phase - lag) + .5 * Math.sin(flutter.phase * .43 - lag * .5));
+      point.x += flutterX * sway;
+      point.y += flutterY * sway;
       let targetX = rest.x, targetY = rest.y;
       if (index > 0) {
         targetX = parentDirection.x * .85 + rest.x * .15;
@@ -254,7 +311,7 @@ function createChain(root, rest, lengths, pull = 1) {
         const distance = Math.hypot(dx, dy) || 1;
         point.x = chainParent.x + dx / distance * lengths[index];
         point.y = chainParent.y + dy / distance * lengths[index];
-        if (back) pushOutOfBack(point, back);
+        if (back) pushOutOfBack(point, back, clearance);
         chainParent = point;
       });
     }
@@ -275,26 +332,38 @@ function createChain(root, rest, lengths, pull = 1) {
 
   return {
     get root() { return hair.root; },
-    get points() { return hair.points; },
-    update(dt, { root, rest, back = null, groundAt = null }) {
+    get flutter() { return hair.flutter; },
+    update(dt, state) {
       if (dt <= 0) return;
-      const steps = Math.min(HAIR_MAX_STEPS, Math.floor((hair.accumulator + dt) / HAIR_STEP));
-      hair.accumulator = steps === HAIR_MAX_STEPS ? 0 : hair.accumulator + dt - steps * HAIR_STEP;
-      if (!steps) return;
-      const from = hair.root;
-      for (let index = 1; index <= steps; index++) step(HAIR_STEP, from, root, index / steps, rest, back, groundAt);
+      const { root } = state;
+      const time = Math.min(dt, HAIR_LONGEST_FRAME), from = hair.root, carried = hair.accumulator;
+      hair.root = { x: root.x, y: root.y };
+      hair.accumulator += time;
+      // Each step moves the anchor to where it was at that step's own moment
+      // in the frame. Given an even share of the frame instead, it would speed
+      // up and slow down as the steps in a frame vary, and shake the chain.
+      for (let at = HAIR_STEP - carried; hair.accumulator >= HAIR_STEP; at += HAIR_STEP) {
+        hair.accumulator -= HAIR_STEP;
+        const blend = at / time;
+        step(HAIR_STEP, { x: lerp(from.x, root.x, blend), y: lerp(from.y, root.y, blend) }, state);
+      }
     },
     // Runs the simulation with the rider held still, for posed illustrations.
     settle(seconds, state) {
-      for (let elapsed = 0; elapsed < seconds; elapsed += HAIR_STEP) step(HAIR_STEP, hair.root, state.root, 1, state.rest, state.back, state.groundAt);
+      hair.root = { x: state.root.x, y: state.root.y };
+      for (let elapsed = 0; elapsed < seconds; elapsed += HAIR_STEP) step(HAIR_STEP, hair.root, state);
     },
-    /** The chain's spine as drawn from `drawnRoot`, smoothed, the links nearest it pinned to it. */
+    /**
+     * The chain's spine as drawn from `drawnRoot`, smoothed. The whole chain
+     * is carried along with it, shaped as it was between the last two steps,
+     * so it doesn't lag behind by however long ago the last one was.
+     */
     spine(drawnRoot) {
-      const offsetX = drawnRoot.x - hair.root.x, offsetY = drawnRoot.y - hair.root.y;
-      const controls = [[drawnRoot.x, drawnRoot.y], ...hair.points.map((point, index) => {
-        const pinned = 1 - (index + 1) / hair.points.length;
-        return [point.x + offsetX * pinned, point.y + offsetY * pinned];
-      })];
+      const blend = hair.accumulator / HAIR_STEP;
+      const controls = [[drawnRoot.x, drawnRoot.y], ...hair.points.map(point => [
+        drawnRoot.x + lerp(point.bx, point.x - hair.anchor.x, blend),
+        drawnRoot.y + lerp(point.by, point.y - hair.anchor.y, blend),
+      ])];
       return catmullRom(controls, 2);
     }
   };
@@ -306,7 +375,7 @@ function createChain(root, rest, lengths, pull = 1) {
  * @param {string} tail  a key of HAIR_TAILS
  */
 export function createRiderHair(root, rest, tail) {
-  const chain = createChain(root, rest, HAIR_TAILS[tail]);
+  const chain = createChain(root, rest, HAIR_TAILS[tail], { clearance: HAIR_CLEARANCE, flutters: true });
   return {
     get root() { return chain.root; },
     update: chain.update,
@@ -314,8 +383,9 @@ export function createRiderHair(root, rest, tail) {
     /** @param {{ strands: string[], outline: string, shine: string }} colors */
     draw(pixelPath, drawnRoot, colors) {
       const spine = chain.spine(drawnRoot);
-      if (tail === 'braid') drawBraid(pixelPath, spine, colors, drawnRoot.forward);
-      else drawPonytail(pixelPath, spine, colors);
+      const inside = [drawnRoot.inside.x, drawnRoot.inside.y];
+      if (tail === 'braid') drawBraid(pixelPath, [inside, ...spine], colors);
+      else drawPonytail(pixelPath, inside, spine, colors, chain.flutter);
     }
   };
 }
@@ -329,15 +399,17 @@ function sideOf(points, index, amount) {
   return [points[index][0] - ty / length * amount, points[index][1] + tx / length * amount];
 }
 
-function drawPonytail(pixelPath, spine, colors) {
+function drawPonytail(pixelPath, inside, spine, colors, { phase, wind }) {
   const last = spine.length - 1;
-  const strands = PONYTAIL_STRANDS.map(({ offset, reach, width }) => {
+  const strands = PONYTAIL_STRANDS.map(({ offset, reach, width }, strandIndex) => {
+    const play = FLUTTER.strands * wind * Math.sin(phase * (1 + strandIndex * .23) + strandIndex * 2.1);
     const count = Math.max(2, Math.round(last * reach) + 1);
-    return spine.slice(0, count).map((point, index) => {
+    const strand = spine.slice(0, count).map((point, index) => {
       const along = index / (count - 1);
-      const [x, y] = sideOf(spine, index, offset * (1 + 1.5 * Math.sin(Math.PI * along)));
+      const [x, y] = sideOf(spine, index, offset * (1 + 1.5 * Math.sin(Math.PI * along)) + play * along * along);
       return { x, y, width: Math.max(1, Math.round(width * (1 - along * .7))) };
     });
+    return [{ x: inside[0], y: inside[1], width }, ...strand];
   });
   for (const pass of ['outline', 'fill']) strands.forEach((strand, strandIndex) => {
     for (let i = 1; i < strand.length; i++) {
@@ -357,13 +429,9 @@ function drawPonytail(pixelPath, spine, colors) {
  * line and the strands seem to cross. A dark tie crosses it a little above
  * the end, and below it the loose end is plain hair.
  */
-function drawBraid(pixelPath, spine, colors, forward) {
-  // The spine again, one art pixel (two units) between points, starting two
-  // pixels `forward` of the root, inside the head: the hair is drawn behind
-  // the rider, so the braid comes out of the back of the head with no gap
-  // however the rider is turned.
-  const [x, y] = spine[0];
-  const rope = [[x + forward.x * 4, y + forward.y * 4], [x + forward.x * 2, y + forward.y * 2], spine[0]];
+function drawBraid(pixelPath, spine, colors) {
+  // The spine again, one art pixel (two units) between points.
+  const rope = [spine[0]];
   let carried = 0;
   for (let i = 1; i < spine.length; i++) {
     const [ax, ay] = spine[i - 1], [bx, by] = spine[i];
@@ -433,7 +501,7 @@ function drawVine(pixelPath, spine) {
  */
 export function createRiderAccessory(root, rest, shape) {
   const { lengths, width: [rootWidth, tipWidth], gravity = 1, balloon = false, flowering = false, tip = 0, bandage = false } = ACCESSORIES[shape];
-  const chain = createChain(root, rest, lengths, gravity);
+  const chain = createChain(root, rest, lengths, { pull: gravity });
   return {
     behindHair: Boolean(ACCESSORIES[shape].behindHair),
     get root() { return chain.root; },
@@ -526,13 +594,19 @@ export function createRiderTrails(state, parts) {
      * @param {boolean} [tucked] whether the hair's tail is tucked under headwear (lookParts().tucksHair) and hidden
      */
     draw(pixelPath, drawnRoot, colors, tucked = false) {
-      const drawAccessory = () => {
-        const { x, y } = accessory.root;
-        accessory.draw(pixelPath, { x: x + drawnRoot.x - root.x, y: y + drawnRoot.y - root.y }, colors.accessory);
-      };
-      if (accessory?.behindHair) drawAccessory();
-      if (!tucked) tail?.draw(pixelPath, drawnRoot, colors.hair);
-      if (accessory && !accessory.behindHair) drawAccessory();
+      if (accessory?.behindHair) this.drawAccessory(pixelPath, drawnRoot, colors);
+      if (!tucked) this.drawTail(pixelPath, drawnRoot, colors);
+      if (!accessory?.behindHair) this.drawAccessory(pixelPath, drawnRoot, colors);
+    },
+    /** The hair's tail alone, for a thrown rider, whose body goes between it and the accessory. */
+    drawTail(pixelPath, drawnRoot, colors) {
+      tail?.draw(pixelPath, drawnRoot, colors.hair);
+    },
+    /** The accessory alone. */
+    drawAccessory(pixelPath, drawnRoot, colors) {
+      if (!accessory) return;
+      const { x, y } = accessory.root;
+      accessory.draw(pixelPath, { x: x + drawnRoot.x - root.x, y: y + drawnRoot.y - root.y }, colors.accessory);
     }
   };
 }

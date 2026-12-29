@@ -4,9 +4,9 @@
     "x": 3650,
     "y": null
   },
-  "description": "The City finale, at night across the rooftops. Fly the gaps between buildings off the low parapets: 90, 100, 100 and 100 units across. Pop up the box on the third roof, mind the spikes and keep away from the spinner above the last gap: jump long, not high. The flag halfway along saves your progress.",
+  "description": "The City finale, at night across the rooftops. Fly the gaps between buildings off the low parapets: 90, 100, 100 and 100 units across. Pop up the box on the third roof, mind the spikes and keep away from the spinner above the last gap: jump long, not high.",
   "lesson": "Gaps between buildings, with spikes and night.",
-  "alsoNew": "Sponsor banners, the halfway flag.",
+  "alsoNew": "Sponsor banners.",
   "world": "The City",
   "start": {
     "x": 90,

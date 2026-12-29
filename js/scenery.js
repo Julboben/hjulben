@@ -5,7 +5,7 @@ import { birdFlight, duckFlight, propWallFit, crabPropAt, rabbitPropAt, catPropA
 import { terrainAt, terrainCollisionsAt, terrainRaycastAt } from "./terrain.js";
 import { submergedFraction, waterBodies } from "./water.js";
 import { riderCollisionPoints } from "./ride.js";
-import { HALFWAY_REACH } from "./event-props.js";
+import { HALFWAY_REACH, HALFWAY_SIGHT } from "./event-props.js";
 import { STALL, STALL_COIN_DROP } from "./countryside-props.js";
 import { WATER_PROPS, FISH_DART } from "./water-props.js";
 import { SQUIRREL_HIDE_MAX } from "./forest-props.js";
@@ -97,7 +97,7 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
   // Halfway flags and mailboxes the rider has passed this ride: the split,
   // and when.
   const passes = new Map();
-  let passFromX = null;
+  let passFrom = null;
   // Each corgi's state (see corgiStep) for the current ride, and how many
   // woofs have gone off in view since game.js last asked, for the sound.
   const corgis = new Map();
@@ -106,6 +106,8 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
   // and the hardest knock a ball in view has taken since game.js last asked,
   // for the sound.
   const balls = new Map();
+  // The ride's step each ball was first pushed at.
+  const pushed = new Map();
   let pushersBefore = new Map();
   let ballKnock = 0;
   // When (scene time) a coin last went into each stall's honesty box.
@@ -124,20 +126,43 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
   // Rewinding draws earlier copies of the ride but keeps this run's scenery.
   function startRun() {
     flights.clear();
-    lastFocus = null;
-    focusSpeed = { x: 0, y: 0 };
     corgis.clear();
     balls.clear();
-    pushersBefore = new Map();
+    pushed.clear();
     passes.clear();
     payments.clear();
     coconuts.clear();
-    passFromX = null;
     swoops.clear();
     crashedAt = null;
+    forgetRider();
   }
 
-  function step({ ride, run, focus, scene, now, dt, cameraX, width, reducedMotion: reduceMotion }) {
+  // Where the rider was says nothing about their speed once they are moved.
+  function forgetRider() {
+    lastFocus = null;
+    focusSpeed = { x: 0, y: 0 };
+    pushersBefore = new Map();
+    passFrom = null;
+  }
+
+  /**
+   * Takes back what the ride set off after `step`, for a replay moved there:
+   * the animals that fled, the flags passed, the coconuts knocked down and
+   * the balls pushed since.
+   */
+  function rewindTo(step) {
+    for (const events of [flights, passes])
+      for (const [prop, event] of events) if (event.step > step) events.delete(prop);
+    for (const [palm, knocked] of coconuts) coconuts.set(palm, knocked.filter((coconut) => coconut.step <= step));
+    for (const [ball, at] of pushed) {
+      if (at <= step) continue;
+      pushed.delete(ball);
+      balls.delete(ball);
+    }
+    forgetRider();
+  }
+
+  function step({ ride, rewinding, focus, scene, now, dt, cameraX, width, reducedMotion: reduceMotion }) {
     spot = undefined;
     propScene = scene;
     frameNow = now;
@@ -146,7 +171,7 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
     watchCrash(ride, focus, now);
     watchHalfway(ride, focus, now);
     walkCorgis(focus, dt);
-    rollBalls(ride, run, dt);
+    rollBalls(ride, rewinding, dt);
   }
 
   function land(landing) {
@@ -154,7 +179,7 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
       const knocked = coconuts.get(palm) ?? [];
       const dir = coconutKnock(landing, palm.x, propAnchor(palm));
       if (dir === null || knocked.length >= COCONUTS.length) continue;
-      coconuts.set(palm, [...knocked, { time: landing.time, dir }]);
+      coconuts.set(palm, [...knocked, { step: landing.step, time: landing.time, dir }]);
     }
   }
 
@@ -205,10 +230,10 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
         const dir = x >= focus.x ? -1 : 1;
         const startX = dir < 0 ? cameraX + width + GEESE_ENTRY + 24 : cameraX - GEESE_ENTRY - 24;
         const flyY = y + propWallFit(trail, prop).centre;
-        flights.set(prop, { start: now, dir, from: { x: startX - x, y: flyY - y }, x: startX, y: flyY });
+        flights.set(prop, { step: ride.steps, start: now, dir, from: { x: startX - x, y: flyY - y }, x: startX, y: flyY });
       } else {
         const haste = prop.type === "flock" ? Math.min(1, closing / FLOCK_HASTE_SPEED) : 0;
-        flights.set(prop, { start: now, dir: x >= focus.x ? 1 : -1, from, x, y, haste });
+        flights.set(prop, { step: ride.steps, start: now, dir: x >= focus.x ? 1 : -1, from, x, y, haste });
       }
     }
   }
@@ -271,7 +296,7 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
   // Beach balls go wherever the wheels and the rider push them, for the rest
   // of the ride. The ball never pushes back. A rewind's earlier copy of the
   // ride pushes nothing: the balls roll on from where the run left them.
-  function rollBalls(ride, run, dt) {
+  function rollBalls(ride, rewinding, dt) {
     const props = bucketProps().balls;
     if (!props.length) return;
     // A long frame, such as coming back to the tab, is taken as a short one.
@@ -279,7 +304,7 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
     // getting one up to Sandcastle's flag is an achievement.
     const step = Math.min(dt, 0.05);
     const pushers = [];
-    if (ride === run) {
+    if (!rewinding) {
       const now = ballPushers(ride);
       for (const [name, { x, y, radius }] of Object.entries(now)) {
         const before = pushersBefore.get(name);
@@ -297,6 +322,7 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
         submerged: (x, y, radius) => submergedFraction(water, x, y, radius),
       });
       balls.set(prop, next);
+      if (state.resting && next !== state && !pushed.has(prop)) pushed.set(prop, ride.steps);
       if (next.knock && inView(next.x, BALL_RADIUS, next.y, BALL_RADIUS)) ballKnock = Math.max(ballKnock, next.knock);
     }
   }
@@ -421,17 +447,21 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
 
   // A halfway flag lights up once the rider rides past it, keeping the ride
   // time it was passed at for its timing board, and a mailbox's flag flips
-  // up. Purely visual.
+  // up. Riding by on another level, with terrain in between, doesn't count.
+  // Purely visual.
   function watchHalfway(ride, focus, now) {
-    const fromX = passFromX;
-    passFromX = ride.ragdoll ? null : focus.x;
-    if (!ride.started || ride.ragdoll || fromX === null || fromX === focus.x) return;
+    const from = passFrom;
+    passFrom = ride.ragdoll ? null : { x: focus.x, y: focus.y };
+    if (!ride.started || ride.ragdoll || from === null || from.x === focus.x) return;
     for (const prop of bucketProps().passable) {
       if (passes.has(prop)) continue;
-      if ((fromX - prop.x) * (focus.x - prop.x) > 0) continue;
+      if ((from.x - prop.x) * (focus.x - prop.x) > 0) continue;
       const y = propAnchor(prop);
-      if (!Number.isFinite(y) || Math.abs(focus.y - y) > HALFWAY_REACH) continue;
-      passes.set(prop, { split: ride.elapsed, start: now });
+      // Where the rider was right at the flag, as a long frame can end well past it.
+      const passY = from.y + (focus.y - from.y) * (prop.x - from.x) / (focus.x - from.x);
+      if (!Number.isFinite(y) || Math.abs(passY - y) > HALFWAY_REACH) continue;
+      if (terrainRaycastAt(trail, prop.x, passY, prop.x, y - HALFWAY_SIGHT)) continue;
+      passes.set(prop, { step: ride.steps, split: ride.elapsed, start: now });
     }
   }
 
@@ -454,7 +484,7 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
   }
 
   return {
-    reset, startRun, step, land, sceneFor, flyingOff,
+    reset, startRun, rewindTo, step, land, sceneFor, flyingOff,
     nearestSpot, interact, takeWoofs, takeBallKnock,
     canInteract: (type) => Boolean(INTERACTIONS[type]),
     passed: (prop) => passes.has(prop),

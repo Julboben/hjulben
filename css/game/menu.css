@@ -167,8 +167,9 @@
     align-items: center;
     gap: 24px;
     margin: 0 auto 44px;
-    /* Drawn on the same block size as the wheel logo beside it, in whole
-       steps of the pixel font so its blocks stay on the pixel grid. */
+    /* Drawn in whole steps of the pixel font, so its blocks stay on the pixel
+       grid. They are as big as the wheel logo's beside it, except on phones,
+       where a finer wheel is as tall as the name and version together. */
     & h2 {
         font-size: calc(var(--font-display-step) * 4);
         text-shadow: var(--shadow-pixel);
@@ -190,8 +191,11 @@
         }
     }
     @media (max-width: 520px) {
-        grid-template-columns: 96px 1fr;
         gap: 14px;
+    }
+    /* A short phone, such as an iPhone SE, has less room to spare. */
+    @media (max-width: 520px) and (max-height: 700px) {
+        margin-block: 6px 24px;
     }
     /* Short landscape phones: keep the menu buttons on screen. */
     @media (max-height: 500px) {
@@ -349,8 +353,13 @@
         padding: 40px 8px;
         display: flex;
         flex-direction: column;
-        /* A short window scrolls the column rather than cutting it off. */
+        /* A short window tightens the column's spaces, so all of it fits at
+           the layout's least height, and scrolls it rather than cutting it
+           off if it still doesn't. */
         overflow-y: auto;
+        @media (max-height: 839px) {
+            padding-block: 24px;
+        }
         /* The wheel and the name span the column: 32 blocks of 3px, a 16px
            gap and the name in five steps of the pixel font, 3px shadow
            included, come to --menu-column's 380px. */
@@ -358,6 +367,9 @@
             width: auto;
             margin: 0 0 24px;
             gap: 16px;
+            @media (max-height: 839px) {
+                margin-bottom: 10px;
+            }
             & h2 {
                 font-size: calc(var(--font-display-step) * 5);
                 line-height: 0.9;
@@ -383,6 +395,9 @@
         & .menu-actions {
             width: auto;
             margin: 0;
+            @media (max-height: 839px) {
+                row-gap: 8px;
+            }
         }
         & .menu-action-row,
         & .menu-action-compact {
@@ -475,7 +490,7 @@
         transition: opacity 0.3s ease-out;
     }
 }
-.game[data-arrived] :is(.hud, .control-area) {
+.game[data-arrived] :is(.hud, .control-area, .replay-controls) {
     animation: arrive 0.3s ease-out;
 }
 @keyframes arrive {
@@ -565,7 +580,7 @@
     position: relative;
     display: grid;
     @media (max-width: 520px) {
-        --px: 3px;
+        --px: 2px;
     }
     @media (max-height: 500px) {
         --px: 1.5px;
@@ -679,6 +694,10 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+    @media (max-width: 520px) and (max-height: 700px) {
+        margin-top: 2px;
+        row-gap: 8px;
+    }
 }
 .menu-action {
     /* Full menu row unless marked .menu-action-half. */
@@ -707,7 +726,7 @@
     }
     /* One extra block between letters: the font's own one-block gap packs
        all-caps words like LEADERBOARD tight at this size. */
-    &:not(.continue-save) > span {
+    &:not(.continue-save, .day-card) > span {
         font-size: var(--font-display-step);
         letter-spacing: 1px;
     }
@@ -763,6 +782,86 @@
         min-height: 44px;
     }
 }
+/* The trail of the day, in gold, or in the menu's own colours while it is
+   locked: its picture, what there is to do there, and the rider's place or a
+   lock. Where the menu is short of height it is one slim row of its name and
+   place. */
+.menu-action.day-card {
+    min-height: 78px;
+    padding: 9px 14px 9px 11px;
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    @media (max-width: 520px) {
+        grid-template-columns: 82px minmax(0, 1fr) auto;
+        gap: 10px;
+    }
+    @media (max-height: 700px), (min-width: 1080px) and (min-height: 760px) {
+        grid-template-columns: minmax(0, 1fr) auto;
+        min-height: 52px;
+        padding: 7px 17px;
+        & .day-picture,
+        & .day-detail {
+            display: none;
+        }
+    }
+    &:not(.locked) {
+        border-color: var(--color-gold-border);
+        background: var(--color-gold-surface);
+        &:hover {
+            border-color: var(--color-gold);
+        }
+    }
+    & span {
+        font-weight: var(--weight-regular);
+        letter-spacing: normal;
+    }
+}
+.day-picture {
+    width: 100%;
+    aspect-ratio: 5 / 3;
+    border: 1px solid var(--color-gold-border);
+    object-fit: cover;
+    .locked > & {
+        border-color: var(--color-border);
+        filter: grayscale(1) brightness(0.6);
+    }
+}
+.day-copy {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    & strong {
+        max-width: 100%;
+        overflow: hidden;
+        font-size: var(--font-display-step);
+        letter-spacing: 1px;
+        line-height: 0.8;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        .locked & {
+            color: var(--color-text-muted);
+        }
+    }
+    & .day-label {
+        color: var(--color-gold);
+        letter-spacing: 1.7px;
+    }
+}
+.day-lock {
+    --px: 2px;
+    color: var(--color-text-muted);
+}
+.day-place {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
 .menu-action:hover,
 .trail-card:hover,
 .look-option:not(:disabled):hover {

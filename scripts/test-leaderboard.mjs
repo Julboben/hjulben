@@ -3,6 +3,7 @@
 // there, the rider's own row below the top, the runs to watch, the arrows
 // from trail to trail and the list to pick one from; and the riders ranking
 // by points and by records, whose strips name each record and open its board.
+// Also home's card for the trail of the day, and that trail's board.
 // The offline board and the way in from the bell are in test-menu.mjs.
 //
 //   node scripts/test-leaderboard.mjs
@@ -15,6 +16,12 @@ const RIDER = { playerId: '00000000-0000-4000-8000-000000000001', token: 'test.t
 let keys = [];
 /** Holds the server's answers back while it is unsettled. */
 let gate = Promise.resolve();
+/** The answer to a run the rider posts. */
+const POSTED = { rank: 3, total: 20, time: 45, best: 45, improved: true, record: false, crown: false, runs: [], near: [], ahead: null, behind: null, ranking: null };
+/** What the server says is the trail of the day, or null where it can't. */
+let day = null;
+/** The days it tells before that one, each over three seconds after it was asked. */
+const shortDays = [];
 /** A run the game can play, on the first trail. */
 let replay = null;
 
@@ -44,8 +51,17 @@ function worldServer(query, rider) {
 const { check, evaluate, finish, load, page, send } = await openMenuPage('Leaderboard test', async response => {
   const { url, headers } = response.req;
   const { pathname, searchParams } = new URL(url, 'http://localhost');
+  if (pathname === '/api/trail-of-the-day' && day) {
+    const told = shortDays.length ? { ...shortDays.shift(), until: Date.now() + 3000 } : day;
+    response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(told));
+    return;
+  }
   if (pathname !== '/api/leaderboard') { response.writeHead(204).end(); return; }
   await gate;
+  if (response.req.method === 'POST') {
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(POSTED));
+    return;
+  }
   const answer = worldServer(searchParams, headers.authorization === 'Bearer ' + RIDER.token ? RIDER.name : null);
   response.writeHead(answer ? 200 : 500, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
   response.end(JSON.stringify(answer));
@@ -262,5 +278,90 @@ const watched = await page(`
   const { session } = await import('/js/state.js');
   return { number, trail: session.activeTrail.index };`);
 check('the Leaderboard opens on the current trail again, and a run there is watched', watched.number === '01' && watched.trail === 0, JSON.stringify(watched));
+
+// --- The trail of the day ----------------------------------------------------------
+const CARD = `
+  ${ROWS}
+  const card = document.getElementById('menu-day');
+  const told = () => ({ shown: !card.hidden, locked: card.classList.contains('locked'), name: text('menu-day-name'), detail: text('menu-day-detail'), lock: shown('menu-day-lock'), place: shown('menu-day-place') && text('menu-day-rank') + ' ' + text('menu-day-total') });
+  const names = (await import('/js/state.js')).leaderboardTrails().map(entry => entry.name);`;
+/** Makes the trail at `index` the trail of the day, from `since` on, and opens the game anew. */
+async function dayBreaks(index, since) {
+  day = { trail: keys[index].split('@')[0], since, until: Date.now() + 3_600_000 };
+  await page("localStorage.removeItem('hjulben-trail-of-the-day-v1');");
+  await load(1280, 800);
+}
+const none = await page(`${CARD} return told();`);
+check('home has no trail of the day until the server tells it', !none.shown, JSON.stringify(none));
+
+await dayBreaks(2, Date.UTC(2026, 11, 1));
+const lockedDay = await page(`
+  ${CARD}
+  await t.until(() => !card.hidden, 'the trail of the day');
+  const home = told();
+  card.click();
+  await t.until(() => document.querySelector('#leaderboard-list strong'), 'its board');
+  return {
+    home, names, number: text('leaderboard-trail-number'), strip: shown('leaderboard-day') && text('leaderboard-day-next'), today: texts('#leaderboard-list .new-today small'),
+    ride: document.getElementById('leaderboard-ride').disabled, watch: document.querySelectorAll('.leaderboard-watch').length, from: document.querySelector('#menu-home [aria-current]')?.id,
+  };`);
+check('a locked trail of the day says what unlocks it', lockedDay.home.locked && lockedDay.home.lock && lockedDay.home.name === lockedDay.names[2] && lockedDay.home.detail === `Finish ${lockedDay.names[1]} to unlock` && !lockedDay.home.place, JSON.stringify(lockedDay));
+check('and opens its board, to look at but not to ride or watch', lockedDay.number === '03' && lockedDay.ride && lockedDay.watch === 0 && lockedDay.from === 'menu-day', JSON.stringify(lockedDay));
+check('which says until when it is the trail of the day, and which runs are from today', /^NEW ONE AT /.test(lockedDay.strip) && lockedDay.today[0] === 'NEW TODAY', JSON.stringify(lockedDay));
+const other = await page(`
+  ${ROWS}
+  t.click('leaderboard-prev'); await t.frames(1);
+  const strip = shown('leaderboard-day');
+  document.querySelector('#menu-leaderboard-view [data-menu-back]').click(); await t.frames(2);
+  const back = t.selected();
+  t.click('menu-leaderboard'); await t.frames(2);
+  return { strip, back, from: document.querySelector('#menu-home [aria-current]')?.id };`);
+check('another trail\'s board doesn\'t, and closing it goes back to the card', !other.strip && other.back === 'menu-day' && other.from === 'menu-leaderboard', JSON.stringify(other));
+
+await dayBreaks(0, Date.now() - 3_600_000);
+const openDay = await page(`
+  ${CARD}
+  await t.until(() => shown('menu-day-place'), 'the rider\\'s place on it');
+  const home = told();
+  card.click();
+  await t.until(() => document.querySelector('#leaderboard-list .mine'), 'its board');
+  return { home, today: document.querySelectorAll('#leaderboard-list .new-today').length };`);
+check('an open one shows the rider\'s time to beat and their place', !openDay.home.locked && !openDay.home.lock && openDay.home.detail === 'Beat 1:01.0' && openDay.home.place === '#15 of 20', JSON.stringify(openDay));
+check('and no run from before it is new', openDay.today === 0, JSON.stringify(openDay));
+
+const faster = await page(`
+  ${CARD}
+  const { submitOnlineRun } = await import('/js/online-leaderboard.js');
+  await submitOnlineRun('${keys[0]}', { look: {}, token: '${RIDER.token}', playerId: '${RIDER.playerId}', run: { inputs: [], seed: 1, physics: 1 } });
+  return told();`);
+check('a run posted while home is open updates the card', faster.detail === 'Beat 0:45.0' && faster.place === '#3 of 20', JSON.stringify(faster));
+
+// The rider's best on this device is slower than their own on the world board.
+await page(`
+  const storage = await import('/js/storage.js'), { trails } = await import('/js/trails.js');
+  storage.saveBest(0, '${keys[0]}', 70, trails.length);`);
+await load(1280, 800);
+const elsewhere = await page(`${CARD} await t.until(() => shown('menu-day-place'), 'the place'); return told();`);
+check('the time to beat is the rider\'s fastest on any device', elsewhere.detail === 'Beat 1:01.0', JSON.stringify(elsewhere));
+
+day = null;
+await load(1280, 800);
+const kept = await page(`${CARD} return told();`);
+await page(`localStorage.setItem('hjulben-trail-of-the-day-v1', JSON.stringify({ trail: ${JSON.stringify(keys[0].split('@')[0])}, since: 0, until: Date.now() - 1 }));`);
+await load(1280, 800);
+const over = await page(`${CARD} return told();`);
+check('the device keeps it for the day, and drops it when the day is over', kept.shown && kept.name === openDay.home.name && !over.shown, JSON.stringify({ kept, over }));
+
+// A day that is over soon after the game has opened, and the next one.
+shortDays.push({ trail: keys[0].split('@')[0], since: 0 });
+await dayBreaks(2, 0);
+const midnight = await page(`
+  ${CARD}
+  await t.until(() => !card.hidden, 'the trail of the day');
+  const before = told();
+  const end = performance.now() + 10_000;
+  while (told().name === before.name && performance.now() < end) await t.frames(1);
+  return { before, after: told(), names };`);
+check('home left open past midnight goes on to the next trail', midnight.before.name === midnight.names[0] && midnight.after.shown && midnight.after.name === midnight.names[2], JSON.stringify(midnight));
 
 await finish();

@@ -405,7 +405,7 @@ export function myStanding(trail) {
 /**
  * Fetches the active online rider's place on every trail in one request,
  * unless that was done less than a minute ago (or `fresh` asks for it now).
- * Fires ONLINE_STANDINGS_EVENT when they arrive.
+ * Fires ONLINE_STANDINGS_EVENT when they arrive, as a run posted here does.
  */
 export function refreshMyStandings({ fresh = false } = {}) {
   const rider = viewer();
@@ -490,7 +490,10 @@ export async function submitOnlineRun(trail, { look, token, playerId, run }) {
     if (setBoard(trail, toBoard(data, playerId ?? null))) announce(trail);
     // The posted run's place, without asking for every trail again.
     const record = data.record === true;
-    if (standings && standings.playerId === playerId) standings.byTrail[trail] = { time: data.best, recordTime: toRuns(data.runs)[0]?.time ?? data.best, rank: data.rank, total: data.total, record };
+    if (standings && standings.playerId === playerId) {
+      standings.byTrail[trail] = { time: data.best, recordTime: toRuns(data.runs)[0]?.time ?? data.best, rank: data.rank, total: data.total, record };
+      window.dispatchEvent(new CustomEvent(ONLINE_STANDINGS_EVENT));
+    }
     if (playerId) keepHeld(playerId, { records: [...heldRecords(playerId).filter(board => board !== trail), ...(record ? [trail] : [])], titles: titlesOf(data) });
     lastFetch.set(trail, Date.now());
     failed.delete(trail);

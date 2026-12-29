@@ -10,7 +10,7 @@ import { ringArea } from './terrain-geometry.js';
 import { WATER_COLORS, createWaterSurface, deepWater, submergedFraction, waterAt, waterBodies } from './water.js';
 import { inWaterfall, waterfalls } from './waterfall.js';
 import { terrainSolidAt } from './terrain-runtime.js';
-import { RIDER_HAND, RIDER_HEAD, RIDER_PEG, riderKnee, riderMotion } from './bike-lamps.js';
+import { RIDER_HAND, RIDER_PEG, riderKnee, riderMotion } from './bike-lamps.js';
 import { riderBodyFrame } from './rider-hair.js';
 import { rainSlant, resolveWeather, windSign } from './weather.js';
 import { weatherGroundAt } from './weather-fall.js';
@@ -122,7 +122,7 @@ export function createEffects() {
     wheelSlip = spinAccumulator = 0;
     wheelDirt.rear.length = 0; wheelDirt.front.length = 0;
     dirtAccumulator.rear = 0; dirtAccumulator.front = 0;
-    for (const squish of [tyreSquish.rear, tyreSquish.front]) { squish.level = 0; squish.hold = 0; }
+    roundTyres();
     riderWet.boots = 0; riderWet.legs = 0; riderWet.body = 0; riderWet.head = 0;
     dripAccumulator.fill(0);
     bikeDrips.rear = bikeDrips.front = bikeDrips.frame = 0;
@@ -131,6 +131,10 @@ export function createEffects() {
     rain.drift = windSign(air) * rainSlant(air.wind);
     weather.time = 0; weather.flash = 0; weather.x = .5; weather.distance = .5;
     weather.nextLightning = trail.weather?.lightning ? 2.5 + Math.random() * 4 : Infinity;
+  }
+
+  function roundTyres() {
+    for (const squish of [tyreSquish.rear, tyreSquish.front]) { squish.level = 0; squish.hold = 0; }
   }
 
   function burst(x, y, color, count = 12) {
@@ -577,19 +581,19 @@ export function createEffects() {
       dirtAccumulator[name] += pickup * (rolled * .006 + slip * STEP * .02 + skid * STEP * 3);
       while (dirtAccumulator[name] >= 1) {
         dirtAccumulator[name]--;
-        stick(wheel, clumps);
+        stick(wheel, clumps, ride.steps);
       }
     }
   }
 
   /** A clump where the tyre meets the ground, replacing the driest one when the tyre is full. */
-  function stick(wheel, clumps) {
+  function stick(wheel, clumps, step) {
     const normal = wheel.contact;
     const down = normal ? Math.atan2(-normal.ny, -normal.nx) : TAU / 4;
     const spray = terrainMaterials[wheel.material].spray;
     const life = 7 + Math.random() * 4;
     const clump = {
-      angle: down - (wheel.spin || 0), life, max: life,
+      angle: down - (wheel.spin || 0), life, max: life, step,
       color: spray[Math.floor(Math.random() * 2)], size: Math.random() < .35 ? 2 : 1,
     };
     if (clumps.length < MAX_CLUMPS) clumps.push(clump);
@@ -644,25 +648,11 @@ export function createEffects() {
    * tyre drip briefly after passing through a waterfall.
    */
   function riderWetness(ride) {
-    const bodies = ride.water ?? [];
-    // On a dry trail without water the rider never gets wet.
-    if (!bodies.length && !rain.strength) return;
-    const joints = riderJoints(ride);
-    const falls = waterfalls(terrainGeometry(ride.trail), bodies);
-    const falling = point => inWaterfall(falls, point.x, point.y);
-    const under = point => bodies.length > 0 && (waterAt(bodies, point.x, point.y) !== null || falling(point));
-    const share = points => points.filter(under).length / points.length;
-    const { foot, knee, hip, shoulder, hand, head } = joints;
+    if (!canWet(ride)) return;
+    const joints = riderJoints(ride), { falls, falling, under } = waterAround(ride);
+    const { knee, shoulder, hand, head } = joints;
     fallSpray([head, shoulder, hand, knee].filter(falling));
-    const shin = midpoint(foot, knee), thigh = midpoint(knee, hip), chest = midpoint(hip, shoulder);
-    // The rain reaches the rider where it would land on them or below them,
-    // as it is drawn.
-    const rained = rain.strength > 0 && weatherGroundAt(trail, head.x, head.y, rain.drift).y >= head.y;
-    const rainWet = part => (rained ? RAIN_WET[part] * rain.strength : 0);
-    soak('boots', under(foot) ? 1 : 0, rainWet('boots'));
-    soak('legs', share([shin, knee, thigh, hip]), rainWet('legs'));
-    soak('body', share([hip, chest, shoulder, hand]), rainWet('body'));
-    soak('head', under(head) ? 1 : 0, rainWet('head'));
+    soakRider(riderWet, ride, joints);
     joints.drips.forEach(({ part, at: point }, index) => {
       const wet = riderWet[part];
       if (wet <= DRIP_FROM || under(point)) { dripAccumulator[index] = 0; return; }
@@ -693,6 +683,39 @@ export function createEffects() {
       const x = point.x - Math.sign(vx || ride.facing) * radius * .8, y = point.y + radius * .6;
       if (!under({ x, y })) drip(x, y, vx, vy);
     }
+  }
+
+  /** On a dry trail without water the rider never gets wet. */
+  const canWet = ride => Boolean(ride.water?.length) || rain.strength > 0;
+
+  /** The falling water around `ride`, and whether a point is in that, or under any water. */
+  function waterAround(ride) {
+    const bodies = ride.water ?? [];
+    const falls = waterfalls(terrainGeometry(ride.trail), bodies);
+    const falling = point => inWaterfall(falls, point.x, point.y);
+    const under = point => bodies.length > 0 && (waterAt(bodies, point.x, point.y) !== null || falling(point));
+    return { falls, falling, under };
+  }
+
+  /**
+   * Steps `wet`, how wet each part of the rider is, and nothing else, so a
+   * replay can work it out ahead of the picture.
+   * @param {import('./cosmetics.js').Wetness} wet
+   */
+  function soakRider(wet, ride, joints = riderJoints(ride)) {
+    if (!canWet(ride)) return;
+    const { under } = waterAround(ride);
+    const share = points => points.filter(under).length / points.length;
+    const { foot, knee, hip, shoulder, hand, head } = joints;
+    const shin = midpoint(foot, knee), thigh = midpoint(knee, hip), chest = midpoint(hip, shoulder);
+    // The rain reaches the rider where it would land on them or below them,
+    // as it is drawn.
+    const rained = rain.strength > 0 && weatherGroundAt(trail, head.x, head.y, rain.drift).y >= head.y;
+    const rainWet = part => (rained ? RAIN_WET[part] * rain.strength : 0);
+    wet.boots = soaked(wet.boots, under(foot) ? 1 : 0, rainWet('boots'));
+    wet.legs = soaked(wet.legs, share([shin, knee, thigh, hip]), rainWet('legs'));
+    wet.body = soaked(wet.body, share([hip, chest, shoulder, hand]), rainWet('body'));
+    wet.head = soaked(wet.head, under(head) ? 1 : 0, rainWet('head'));
   }
 
   function drip(x, y, vx, vy) {
@@ -726,15 +749,14 @@ export function createEffects() {
   }
 
   /**
-   * Moves a part's wetness towards how much of it is under water, `inWater`,
-   * quickly, or more slowly towards how wet the rain leaves it, `inRain`;
-   * past both it dries.
+   * A part's wetness, `wet`, a step on: towards how much of it is under
+   * water, `inWater`, quickly, or more slowly towards how wet the rain leaves
+   * it, `inRain`; past both it dries.
    */
-  function soak(part, inWater, inRain) {
-    const wet = riderWet[part];
-    if (inWater > wet) riderWet[part] = Math.min(inWater, wet + WET_SOAK * STEP);
-    else if (inRain > wet) riderWet[part] = Math.min(inRain, wet + RAIN_SOAK * rain.strength * STEP);
-    else riderWet[part] = Math.max(inWater, inRain, wet - WET_DRY * STEP);
+  function soaked(wet, inWater, inRain) {
+    if (inWater > wet) return Math.min(inWater, wet + WET_SOAK * STEP);
+    if (inRain > wet) return Math.min(inRain, wet + RAIN_SOAK * rain.strength * STEP);
+    return Math.max(inWater, inRain, wet - WET_DRY * STEP);
   }
 
   /** Advances weather by one step; returns a thunder strike when one happens. */
@@ -795,11 +817,21 @@ export function createEffects() {
   }
 
   /**
+   * Steps what the ride does to its tyres on the way to a moment of a replay,
+   * as the renderer's `follow` does the rest. A `dt` of 0 starts them afresh.
+   */
+  function follow(ride, dt) {
+    if (dt === 0) roundTyres();
+    else squishTyres(ride);
+  }
+
+  /**
    * Takes back what the ride left after `step`, for a rewind passing back
-   * over it: the tracks and skid marks laid since, and whatever was flying.
+   * over it: the tracks and skid marks laid and the dirt picked up since, and
+   * whatever was flying.
    */
   function rewindTo(step) {
-    for (const marks of [tyreTracks, skidMarks]) {
+    for (const marks of [tyreTracks, skidMarks, wheelDirt.rear, wheelDirt.front]) {
       const kept = marks.filter(mark => mark.step <= step);
       marks.splice(0, marks.length, ...kept);
     }
@@ -814,7 +846,7 @@ export function createEffects() {
     removeExpired(tyreTracks, MAX_TYRE_TRACKS);
   }
 
-  return { particles, skidMarks, tyreTracks, wheelDirt, tyreSquish, riderWet, weather, water, bubbles, reset, burst, dustPuff, exhaustPuff, exhaustWisp, sparks, engineSmoke, crashDebris, brakeMarks, layTracks, terrainSpray, splash, shatter, crack, waterWake, wheelGrime, squishTyres, riderWetness, stepWeather, carryWeather, rewindTo, update, prune };
+  return { particles, skidMarks, tyreTracks, wheelDirt, tyreSquish, riderWet, weather, water, bubbles, reset, burst, dustPuff, exhaustPuff, exhaustWisp, sparks, engineSmoke, crashDebris, brakeMarks, layTracks, terrainSpray, splash, shatter, crack, waterWake, wheelGrime, squishTyres, riderWetness, soakRider, stepWeather, carryWeather, follow, rewindTo, update, prune };
 }
 
 const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
@@ -848,7 +880,7 @@ export function riderJoints(ride) {
     hip: frame.bodyPoint(hip[0], hip[1]),
     shoulder: frame.bodyPoint(shoulder[0], shoulder[1]),
     hand: frame.bodyPoint(RIDER_HAND[0], RIDER_HAND[1]),
-    head: frame.headPoint(RIDER_HEAD[0], RIDER_HEAD[1]),
+    head: frame.headPoint(0, 0),
     // The boot drips from its toe and the jacket from its hem, behind the hip.
     drips: [
       { part: 'boots', at: moving(RIDER_PEG[0] + 4, RIDER_PEG[1] + 3) },

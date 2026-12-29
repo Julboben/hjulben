@@ -5,3 +5,5 @@ trails/custom/*
 !trails/custom/README.md
 trails/custom-catalog.json
 .playtest/
+# Finished films: their edit files and what they are cut from are kept instead.
+trailers/**/*.mp4

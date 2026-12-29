@@ -1,5 +1,5 @@
 // Runs the checks: `npm test` the fast ones, side by side on every core;
-// `npm run test:slow` the playtest tools, whose bot searches take a while;
+// `npm run test:slow` the playtest and filming tools, whose searches take a while;
 // `npm run test:all` both, the slow ones last and alone. The searches count
 // simulation steps rather than time, so their results don't depend on the
 // machine's load; running them alone only makes them finish sooner.
@@ -25,11 +25,13 @@ const FAST = [
   test('console'),
   test('controls'),
   test('leaderboard'),
+  test('replay-controls'),
   test('riders'),
   test('trails-screen'),
   test('garage'),
   test('settings'),
   test('achievements-screen'),
+  test('fireworks'),
   test('editor-dom'),
   test('editor-storage'),
   test('editor-menus'),
@@ -43,7 +45,7 @@ const FAST = [
     'trail-link', 'career', 'water', 'squirrel', 'rabbit', 'woods', 'garden', 'corgi', 'interactions', 'desert', 'coast',
     'mountain', 'alpine', 'mine', 'cave-light', 'street', 'scaffolds', 'town-and-meadow', 'plants-and-stones', 'doors-and-barrels', 'cat', 'flock', 'birds', 'farm-animals', 'shore', 'event', 'prison', 'spiders', 'dungeon', 'countryside', 'apples', 'nisse',
     'prop-drawing', 'spikes', 'cosmetics', 'achievements', 'storage', 'pending-runs',
-    'changelog', 'haptics', 'notifications', 'rewind', 'share', 'wreck',
+    'changelog', 'haptics', 'notifications', 'trail-of-the-day', 'rewind', 'share', 'wreck',
   ].map(test),
   check('icons', 'generate-icons.mjs'),
   { name: 'tokens', command: node('check-tokens.mjs') },
@@ -52,7 +54,7 @@ const FAST = [
   check('overview', 'generate-trails-overview.mjs'),
   check('context', 'generate-authoring-context.mjs'),
 ];
-const SLOW = [test('playtest')];
+const SLOW = [test('playtest'), test('film')];
 
 const args = process.argv.slice(2);
 const verbose = args.includes('--verbose');

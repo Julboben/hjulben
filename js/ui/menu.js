@@ -6,7 +6,8 @@ import {
   loadSaveSlots, loadActiveSlot, saveActiveSlot, loadPreferences,
   adoptGhostSetting, loadSeenVersion, saveSeenVersion, loadSeenHowTo, saveSeenHowTo, applyCloudSave, clearSaveToken
 } from '../storage.js';
-import { refreshMyStandings, WORLD_RECORDS_EVENT } from '../online-leaderboard.js';
+import { ONLINE_STANDINGS_EVENT, refreshMyStandings, WORLD_RECORDS_EVENT } from '../online-leaderboard.js';
+import { refreshTrailOfTheDay, TRAIL_OF_THE_DAY_EVENT } from '../trail-of-the-day.js';
 import { queueSaveSync, fetchCloudSave } from '../account.js';
 import { markRead, notificationsFor, notify } from '../notifications.js';
 import { playAgain } from './flourish.js';
@@ -14,6 +15,7 @@ import { rollLogoIn } from './logo-roll.js';
 import { ACTION_LABELS, keyLabel } from '../input.js';
 import { buildAchievements, earnedCount } from './achievements-screen.js';
 import { createCredits } from './credits.js';
+import { syncDayCard } from './day-card.js';
 import { createGarage } from './garage.js';
 import { createLeaderboard } from './leaderboard.js';
 import { createMenuScene } from './menu-scene.js';
@@ -130,7 +132,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     },
     trails: { element: 'menu-trail-view', button: 'menu-trails', start: () => $('menu-trail-grid').querySelector('.trail-card[aria-current]') },
     leaderboard: {
-      element: 'menu-leaderboard-view', button: 'menu-leaderboard',
+      element: 'menu-leaderboard-view',
       start: () => leaderboard.start(),
     },
     // A new rider starts on the name; the login shortcut is for returning riders.
@@ -147,11 +149,19 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   const onHome = () => currentView === 'home';
   const viewElement = view => $(VIEWS[view].element);
 
-  /** The home button that opens `view`, or led to it: Credits from Settings, a new rider from Riders. */
+  /** The home button that opens `view`, or led to it: Credits from Settings, a new rider from Riders, a board from the trail of the day. */
   function viewButton(view) {
     if (view === 'credits') return creditsFrom === 'settings' ? $('menu-settings') : null;
+    if (view === 'leaderboard') return $(boardFrom);
     if (view === 'save') return creatorFrom === 'riders' ? $('menu-riders') : null;
     return VIEWS[view].button ? $(VIEWS[view].button) : null;
+  }
+
+  /** Home's button that opened the Leaderboard: its own, or the trail of the day's. */
+  let boardFrom = 'menu-leaderboard';
+  function showLeaderboard(from = 'menu-leaderboard') {
+    boardFrom = from;
+    showView('leaderboard');
   }
 
   /** Whether the stylesheet lays the menu out as a column beside the open screen (see .menu-screen in css/game/menu.css). */
@@ -627,6 +637,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     $('garage-new-badge').hidden = !hasSave || !unseenGear(session.saveGame).length;
     $('menu-achievements').hidden = !hasSave;
     if (hasSave) $('menu-achievements-detail').textContent = earnedCount(progressOf(session.saveGame)) + ' / ' + ACHIEVEMENTS.length + ' earned';
+    syncDayCard();
     riders.build();
     drawBackground();
     drawActiveSaveIllustration();
@@ -634,6 +645,15 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     if (currentView === 'trails') trailsScreen.build();
     bell.sync();
   }
+
+  // Today's trail, and the rider's place on it, arrive after the menu opens.
+  for (const event of [TRAIL_OF_THE_DAY_EVENT, ONLINE_STANDINGS_EVENT]) window.addEventListener(event, () => {
+    if (isOpen()) syncDayCard();
+  });
+  // The day may have changed while the game was in the background.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && isOpen()) refreshTrailOfTheDay();
+  });
 
   /**
    * The controls in `area` the keys and a gamepad can pick. Skips those in
@@ -830,6 +850,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     refreshCloudSave();
     bell.refresh();
     refreshMyStandings();
+    refreshTrailOfTheDay();
   }
 
   /** Selects home's first button: back to the ride, or on with the rider. */
@@ -948,11 +969,11 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
     else if (opens.view === 'changelog') showChangelog();
     else if (opens.view === 'leaderboard') {
       leaderboard.openBoard(opens.trail.replace(/@.*/, ''));
-      showView('leaderboard');
+      showLeaderboard();
     } else if (opens.view === 'riders') {
       // The news is about the ranking by points.
       leaderboard.openRanking();
-      showView('leaderboard');
+      showLeaderboard();
     }
   }
 
@@ -1162,7 +1183,11 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   $('menu-trails').addEventListener('click', () => trailsScreen.show());
   $('menu-leaderboard').addEventListener('click', () => {
     leaderboard.open();
-    showView('leaderboard');
+    showLeaderboard();
+  });
+  $('menu-day').addEventListener('click', () => {
+    leaderboard.openBoard($('menu-day').dataset.trailId);
+    showLeaderboard('menu-day');
   });
   document.querySelectorAll('[data-menu-back]').forEach(button => button.addEventListener('click', goBack));
 
