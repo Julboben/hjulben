@@ -33603,6 +33603,18 @@
       "y": -388,
       "type": "pergola-wisteria",
       "layer": "back"
+    },
+    {
+      "x": 5500,
+      "y": -48,
+      "type": "wall-torch",
+      "layer": "back"
+    },
+    {
+      "x": 5580,
+      "y": -48,
+      "type": "wall-torch",
+      "layer": "back"
     }
   ],
   "spikes": [],
@@ -33622,9 +33634,9 @@
   "alsoNew": "An old town at sunset: timber-framed houses, a clock tower and a glass courtyard roof.",
   "world": "The City",
   "medals": {
-    "gold": 56,
-    "silver": 73,
-    "bronze": 98
+    "gold": 50,
+    "silver": 65,
+    "bronze": 88
   },
   "backdrop": "town",
   "preview": {
