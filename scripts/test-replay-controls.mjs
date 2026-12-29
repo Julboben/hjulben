@@ -101,9 +101,11 @@ const watch = ({ trail } = entry) => page(`${STATE}
   await t.until(() => document.querySelector('#leaderboard-list .leaderboard-watch'), 'the board');
   document.querySelector('#leaderboard-list .leaderboard-watch').click();
   await t.until(() => el('menu-screen').hidden, 'the replay');
-  await t.until(() => el('replay-marks').children.length === ${trail.apples.length}, 'the apples on the timeline');
+  await t.frames(2);`);
+await watch();
+const opened = await page(`${STATE}
+  await t.until(() => el('replay-marks').children.length === ${picked.length}, 'the apples on the timeline');
   return state();`);
-const opened = await watch();
 check('a replay plays with its controls, every apple marked', opened.shown && opened.state === 'running' && opened.play === 'Pause', JSON.stringify(opened));
 
 const paused = await page(`${STATE}
@@ -226,8 +228,8 @@ await watch(official.find(({ trail }) => trail.name === 'Wildwood'));
 const scene = await page(`${STATE}
   const show = async step => { timeline.value = step; timeline.dispatchEvent(new Event('input')); await t.frames(3); };
   const sky = () => { const { width, height } = el('canvas'); return el('canvas').getContext('2d').getImageData(0, 0, width, Math.floor(height * .7)).data.join(); };
-  t.click('replay-play'); await show(2450);
-  t.click('replay-play'); await t.until(() => state().step > 2560, 'the flag passed'); t.click('replay-play'); await t.frames(3);
+  t.click('replay-play'); await show(2500);
+  t.click('replay-play'); await t.until(() => state().step > 2540, 'the flag passed'); t.click('replay-play'); await t.frames(3);
   const at = state().step + 4;
   await show(at); const passed = sky();
   await show(at + 4); await show(at); const kept = sky() === passed;
