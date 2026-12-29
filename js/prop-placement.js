@@ -58,6 +58,7 @@ import { ART_PIXEL } from "./drawing-tools.js";
 import { CHIMNEYS } from "./street-props.js";
 import { terrainBodySpans, terrainSolidAt } from "./terrain-runtime.js";
 import { GLOW_WORM_XS, BEAM_HALF, LANTERN_TOP, WORM_SILK } from "./cave-props.js";
+import { ROOF_SPANS, roofColumns } from "./roof-line.js";
 import {
   longStalactiteXs,
   dripstoneKind,
@@ -414,8 +415,8 @@ export function mossSurface(solidAt, x, y) {
 
 // How far above its anchor a ceiling prop looks for the roof.
 export const CEILING_REACH = 160;
-// How far the roof over a colony of glow-worms or a cluster of long stalactites
-// may rise or fall from its middle.
+// How far the roof over a prop that follows it, such as a clump of hanging
+// roots, may rise or fall from its middle.
 export const ROOF_STEP = 36;
 // A lantern placed with no y hangs this far below the roof of the first cave.
 const LANTERN_DROP = 44;
@@ -539,10 +540,12 @@ function rockFit(trail, prop) {
       colors: rockColors(roof?.material),
       body: 0,
     };
-    // Glow-worms and long stalactites follow the roof, each on the rock right
-    // above it: offsets from the middle's, or null where the roof ends or steps
-    // away. With no roof found they hang level from the anchor.
-    const along = prop.type === "glow-worms" ? GLOW_WORM_XS : prop.type === "long-stalactites" ? longStalactiteXs(dripstoneKind(prop.x)) : null;
+    // Most of them follow the roof, each part on the rock right above it:
+    // offsets from the middle's, or null where the roof ends or steps away.
+    // With no roof found they hang level from the anchor.
+    const along = prop.type === "glow-worms" ? GLOW_WORM_XS
+      : prop.type === "long-stalactites" ? longStalactiteXs(dripstoneKind(prop.x))
+      : prop.type in ROOF_SPANS ? roofColumns(prop.type) : null;
     if (along)
       fit.roofs = along.map((local) => {
         if (!roof) return 0;
@@ -998,24 +1001,24 @@ export function propSpan(type, fit) {
     return [Math.max(-ceiling, -body - LANTERN_TOP) + 4, Math.max(0, body) + 4];
   }
   const below = {
-    "hanging-roots": 72,
-    stalactites: 36,
+    "hanging-roots": ROOF_STEP + 72,
+    stalactites: ROOF_STEP + 36,
     "long-stalactites": ROOF_STEP + LONG_STALACTITE_REACH,
     "glow-worms": ROOF_STEP + WORM_SILK + 12,
     "light-shaft": (fit?.drop ?? SHAFT_REACH) + 4,
     drip: (fit?.drop ?? 200) + 8,
     bats: 120,
     // Icicles, and the meltwater dripping off them to the floor.
-    icicles: Math.max(fit?.drop ?? ICICLE_REACH + 200, ICICLE_REACH) + 8,
+    icicles: Math.max(fit?.drop ?? ICICLE_REACH + 200, ROOF_STEP + ICICLE_REACH) + 8,
     spiderweb: WEB_HANG + 8,
-    cobweb: COBWEB_HANG + 4,
+    cobweb: ROOF_STEP + COBWEB_HANG + 4,
     spider: SPIDER_DROP + 16,
     cocoon: COCOON_HANG + 4,
     portcullis: PORTCULLIS.max + 8,
-    "hanging-chains": CHAINS_HANG + 4,
+    "hanging-chains": ROOF_STEP + CHAINS_HANG + 4,
     gibbet: GIBBET_HANG + 12,
   }[type];
-  const above = type === "bats" ? 120 : type === "glow-worms" || type === "long-stalactites" ? ROOF_STEP + 4 : 4;
+  const above = type === "bats" ? 120 : type in ROOF_SPANS || type === "glow-worms" || type === "long-stalactites" ? ROOF_STEP + 4 : 4;
   return [Math.max(0, -ceiling) + above, Math.max(0, ceiling + below)];
 }
 

@@ -287,6 +287,7 @@ import {
   BEAM_PACKING,
   propAlignmentSlope,
 } from "./prop-placement.js";
+import { ROOF_SPANS, roofLine } from "./roof-line.js";
 import {
   BEAM_HALF,
   TOOL_BOUNDS,
@@ -901,15 +902,15 @@ const PROP_EXTENTS = {
   "prickly-pear": PRICKLY_PEAR_BOUNDS.slice(0, 3),
   lizard: LIZARD_BOUNDS.slice(0, 3),
   ivy: [-24, -IVY.max - 10, 24],
-  "hanging-roots": [-16, -CEILING_REACH - 4, 16],
-  stalactites: [-20, -CEILING_REACH - 4, 20],
+  "hanging-roots": [-16, -CEILING_REACH - ROOF_STEP - 4, 16],
+  stalactites: [-20, -CEILING_REACH - ROOF_STEP - 4, 20],
   "long-stalactites": [-48, -CEILING_REACH - ROOF_STEP - 4, 48],
   "glow-worms": [-32, -CEILING_REACH - ROOF_STEP - 4, 34],
   "light-shaft": [shaftSpan(SHAFT_REACH)[0], -CEILING_REACH - 4, shaftSpan(SHAFT_REACH)[1]],
-  drip: [-10, -CEILING_REACH - 4, 10],
+  drip: [-10, -CEILING_REACH - ROOF_STEP - 4, 10],
   // Room for it swinging on its chain.
   lantern: [-24, -CEILING_REACH - 4, 24],
-  bats: [-16, -CEILING_REACH - 4, 18],
+  bats: [-16, -CEILING_REACH - ROOF_STEP - 4, 18],
   mushrooms: [-20, -34, 20],
   minecart: [-RAIL_REACH - 4, -52, RAIL_REACH + 4],
   beams: [-BEAM_HALF - 2, -BEAM_REACH - 12, BEAM_HALF + 2],
@@ -968,9 +969,9 @@ const PROP_EXTENTS = {
   // The rope and the chair on it reach well out either side of the tower.
   // The rope runs out either side and climbs above the tower to the right.
   "ski-lift": [-CABLE_HALF - 24, Math.min(PYLON_TOP, CABLE_TOP) - 4, CABLE_HALF + 24],
-  icicles: [-22, -CEILING_REACH - 4, 22],
-  spiderweb: [-36, -CEILING_REACH - 4, 36],
-  cobweb: [-40, -CEILING_REACH - 4, 40],
+  icicles: [-22, -CEILING_REACH - ROOF_STEP - 4, 22],
+  spiderweb: [-36, -CEILING_REACH - ROOF_STEP - 4, 36],
+  cobweb: [-40, -CEILING_REACH - ROOF_STEP - 4, 40],
   spider: [-14, -CEILING_REACH - 4, 14],
   cocoon: [-12, -CEILING_REACH - 4, 12],
   // Room for the snow a hard landing knocks off, and the cloud it raises.
@@ -1015,9 +1016,9 @@ const PROP_EXTENTS = {
   "escape-tunnel": [-28, -34, 28],
   "wanted-poster": [WANTED.left - 2, WANTED.top - 2, WANTED.left + WANTED.width + 2],
   "dungeon-bars": [-BARS.half - 2, -BARS.reach - 12, BARS.half + 2],
-  portcullis: [-PORTCULLIS.half - 2, -CEILING_REACH - 4, PORTCULLIS.half + 2],
-  "hanging-chains": [-26, -CEILING_REACH - 4, 26],
-  gibbet: [-40, -CEILING_REACH - 4, 40],
+  portcullis: [-PORTCULLIS.half - 2, -CEILING_REACH - ROOF_STEP - 4, PORTCULLIS.half + 2],
+  "hanging-chains": [-26, -CEILING_REACH - ROOF_STEP - 4, 26],
+  gibbet: [-40, -CEILING_REACH - ROOF_STEP - 4, 40],
   // Room for the sparks rising off the flame.
   torch: [-12, TORCH_FLAME.y - 36, 12],
   "wall-torch": [-12, WALL_TORCH.flame - WALL_TORCH.height - 36, 12],
@@ -1062,21 +1063,21 @@ const PROP_EXTENTS = {
 };
 // How far below its anchor each ceiling prop's art can reach.
 const CEILING_HANG = {
-  "hanging-roots": 72,
-  stalactites: 36,
+  "hanging-roots": ROOF_STEP + 72,
+  stalactites: ROOF_STEP + 36,
   "long-stalactites": ROOF_STEP + LONG_STALACTITE_REACH,
   "glow-worms": ROOF_STEP + WORM_SILK + 8,
   "light-shaft": SHAFT_REACH,
   drip: 260,
   lantern: 4,
-  bats: 20,
+  bats: ROOF_STEP + 20,
   icicles: 260,
   spiderweb: WEB_HANG,
-  cobweb: COBWEB_HANG,
+  cobweb: ROOF_STEP + COBWEB_HANG,
   spider: SPIDER_DROP + 12,
   cocoon: COCOON_HANG,
   portcullis: PORTCULLIS.max,
-  "hanging-chains": CHAINS_HANG,
+  "hanging-chains": ROOF_STEP + CHAINS_HANG,
   gibbet: GIBBET_HANG,
 };
 // The rings a frog's splash leaves on the water.
@@ -1253,11 +1254,12 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
 
   // A colony roosting on the roof, or scattering once startled
   // (`scene.flight`): each bat flutters off on its own path, away from the rider.
-  function drawBats(x, scene) {
+  function drawBats(x, scene, roofAt) {
     const tools = { pixelRect };
     const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
     const flight = scene.flight;
-    BAT_ROOSTS.forEach(([bx, by], index) => {
+    BAT_ROOSTS.forEach(([bx, down], index) => {
+      const by = down + (roofAt(bx + 2) ?? 0);
       if (!flight) {
         // Now and then one stretches a wing.
         const time = scene.time || 0;
@@ -1662,13 +1664,15 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
   /**
    * The drawing of a prop that hangs from the roof found above it, or from its
    * own anchor without one. `draw` starts at the roof, `roof` from the anchor,
-   * with `room` the drop below it and `fit` the rock it hangs from.
+   * with `room` the drop below it, `fit` the rock it hangs from and `line` the
+   * tools that follow the roof, for a prop in ROOF_SPANS.
    */
   const hanging = (draw) => (prop) => {
     const fit = prop.wall ?? NO_ROOF;
     const roof = Math.round((fit.ceiling ?? 0) / 2) * 2;
     ctx.translate(0, roof);
-    draw({ ...prop, fit, roof, room: Number.isFinite(fit.drop) ? fit.drop : Infinity, noise: (n) => propNoise(prop.x, n) });
+    const line = prop.type in ROOF_SPANS ? roofLine({ pixelRect }, prop.type, fit.roofs) : null;
+    draw({ ...prop, fit, roof, line, room: Number.isFinite(fit.drop) ? fit.drop : Infinity, noise: (n) => propNoise(prop.x, n) });
   };
 
   /** Moves to the rock face beside a wall prop, growing away from it: rock on the right (side 1) means grow left. */
@@ -2756,8 +2760,8 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       }
     },
     // Hanging from the roof above it: see hanging().
-    "hanging-roots": hanging(({ room, noise }) => drawHangingRoots({ pixelRect }, Math.min(64, room - 14), noise)),
-    stalactites: hanging(({ fit, room, noise }) => drawStalactites({ pixelRect }, fit.colors, Math.min(32, room - 24), noise)),
+    "hanging-roots": hanging(({ line, room, noise }) => drawHangingRoots(line, room - 14, noise)),
+    stalactites: hanging(({ line, fit, room, noise }) => drawStalactites(line, fit.colors, room - 24, noise)),
     "long-stalactites": hanging(({ type, x, wall, fit, room }) => {
       const kind = dripstoneKind(x);
       longStalactiteXs(kind).forEach((local, index) => {
@@ -2771,28 +2775,27 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       });
     }),
     "glow-worms": hanging(({ wall, room, noise }) => drawGlowWormSilk({ pixelRect }, wall?.roofs ?? GLOW_WORM_XS.map(() => 0), room - 24, noise)),
-    drip: hanging(({ fit, scene, noise }) => drawDrip({ pixelRect }, fit.colors, fit.drop, scene.time || 0, noise(4))),
-    icicles: hanging(({ fit, scene, room, noise }) => {
+    drip: hanging(({ line, fit, scene, noise }) => drawDrip({ pixelRect, ...line }, fit.colors, fit.drop, scene.time || 0, noise(4))),
+    icicles: hanging(({ line, fit, scene, room, noise }) => {
       // Meltwater drips off the longest icicle, just like a cave drip.
-      const tools = { pixelRect };
-      const tip = drawIcicles(tools, room - 24, noise, scene.time || 0);
+      const tip = drawIcicles(line, room - 24, noise, scene.time || 0);
       ctx.translate(tip.x, tip.y - 2);
       const drop = Number.isFinite(fit.drop) ? fit.drop - tip.y + 2 : null;
-      drawDrip(tools, { base: ICE.light, dark: ICE.base }, drop, scene.time || 0, noise(4));
+      drawDrip({ pixelRect, ...roofLine({ pixelRect }, "drip") }, { base: ICE.light, dark: ICE.base }, drop, scene.time || 0, noise(4));
     }),
-    spiderweb: hanging(({ x, y, mirrored, scene, roof, room, noise }) => {
+    spiderweb: hanging(({ line, x, y, mirrored, scene, roof, room, noise }) => {
       // The web trembles as the rider passes, and its spider scurries up
       // out of the way.
       const { hub } = webSize(room);
       const state = webState(scene, x, y + roof + hub);
       const sway = scene.time ? Math.sin(scene.time * 0.9 + noise(5) * 6) * propWind(scene, mirrored).wind : 0;
-      const { spider } = drawSpiderweb({ pixelRect, pixelPath }, room, noise, state, sway);
+      const { spider } = drawSpiderweb({ pixelRect, pixelPath }, line.roofAt, room, noise, state, sway);
       ctx.translate(spider[0], spider[1]);
       drawSpider({ pixelRect, drawPixelDisc }, state.dare < 1 && scene.time ? Math.floor(scene.time * 12) % 2 : 0);
     }),
-    cobweb: hanging(({ mirrored, scene, room, noise }) => {
+    cobweb: hanging(({ line, mirrored, scene, room, noise }) => {
       const { wind, downwind } = propWind(scene, mirrored);
-      drawCobweb({ pixelRect, pixelPath }, room, noise, scene.time || 0, wind, downwind);
+      drawCobweb({ pixelRect, pixelPath }, line.roofAt, room, noise, scene.time || 0, wind, downwind);
     }),
     spider: hanging(({ x, y, scene, roof, room, noise }) => {
       // Lets itself down on its thread, and climbs back up when the rider comes.
@@ -2804,19 +2807,19 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     cocoon: hanging(({ mirrored, scene, room, noise }) =>
       drawCocoon({ pixelRect, pixelPath }, room, cocoonMotion(scene.time || 0, propWind(scene, mirrored).wind, noise(7)))),
     // Grinds up into the roof as the rider comes, and down behind them.
-    portcullis: hanging(({ x, y, scene, roof, room }) =>
-      drawPortcullis({ pixelRect }, portcullisDrop(scene, x, y + roof + Math.min(room, PORTCULLIS.height), room))),
+    portcullis: hanging(({ line, x, y, scene, roof, room }) =>
+      drawPortcullis(line, portcullisDrop(scene, x, y + roof + Math.min(room, PORTCULLIS.height), room))),
     // Swaying in the draught, and swinging after a hard landing nearby, as the
     // gibbet and the lantern do too.
-    "hanging-chains": hanging(({ x, y, mirrored, scene, roof, room, noise }) =>
-      drawHangingChains({ pixelRect }, room, hangingSwing(scene.time || 0, propWind(scene, mirrored).wind, scene.landing, x, y + roof, noise(8), 1))),
-    gibbet: hanging(({ x, y, mirrored, scene, roof, room, noise }) => {
+    "hanging-chains": hanging(({ line, x, y, mirrored, scene, roof, room, noise }) =>
+      drawHangingChains({ pixelRect, ...line }, room, hangingSwing(scene.time || 0, propWind(scene, mirrored).wind, scene.landing, x, y + roof, noise(8), 1))),
+    gibbet: hanging(({ line, x, y, mirrored, scene, roof, room, noise }) => {
       const tools = { pixelRect };
-      const [cx, cy] = drawGibbetChain(tools, room, hangingSwing(scene.time || 0, propWind(scene, mirrored).wind, scene.landing, x, y + roof, noise(8), 0.7));
+      const [cx, cy] = drawGibbetChain({ pixelRect, ...line }, room, hangingSwing(scene.time || 0, propWind(scene, mirrored).wind, scene.landing, x, y + roof, noise(8), 0.7));
       ctx.translate(cx, cy);
       drawGibbetCage(tools);
     }),
-    bats: hanging(({ x, scene }) => drawBats(x, scene)),
+    bats: hanging(({ line, x, scene }) => drawBats(x, scene, line.roofAt)),
     lantern({ x, y, wall, scene }) {
       const fit = wall ?? NO_ROOF;
       const { chain, swing } = lanternHang(fit, scene, x, y);

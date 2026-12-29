@@ -71,6 +71,7 @@ Write functions as `export function drawThing({ pixelRect, pixelPath }, …)` an
 
 - **Static art goes in a sprite.** Draw everything that never changes into a function `drawThing(tools)` that draws down to y = 0 (or to its body's bottom). `prop-sprites.js` caches it once, so export its bounds as `[left, top, right, bottom]`.
 - **Ground contact is drawn live.** Feet, footings and drifts follow the slope through `groundOffset(localX)`, which gives the ground's y at a local x, relative to the anchor. Put these in a separate `drawThingFoot(tools, groundOffset)`.
+- **A prop that hangs follows the roof.** Give a wide one its width in `ROOF_SPANS` (`js/roof-line.js`) and draw what touches the rock with the tools `roofLine` gives it, so no side floats under a sloping roof.
 - **Moving parts are drawn live** from pure functions of time. For example, `liftChair(time, phase)` returns `{ x, y, alpha }` and `drawChair(tools, swing)` draws it.
 - **Logic goes in pure, exported functions.** Positions, timing and whether something reacts should be pure functions, so they can be unit-tested without a canvas.
 

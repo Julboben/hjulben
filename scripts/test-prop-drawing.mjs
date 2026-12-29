@@ -30,6 +30,7 @@ globalThis.OffscreenCanvas = class { constructor(width, height) { Object.assign(
 const { createGameArt } = await import('../js/drawing.js');
 const { propWallFit } = await import('../js/prop-placement.js');
 const { GLOW_WORM_XS } = await import('../js/cave-props.js');
+const { ROOF_SPANS, roofColumns, roofLine } = await import('../js/roof-line.js');
 
 const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
 const from = html.indexOf('id="selection-prop-type"');
@@ -76,14 +77,29 @@ assert.deepEqual(failures, [], `every prop draws:\n${failures.join('\n')}`);
 // Glow-worms sit on the roof right above each of them: they follow a slope,
 // and leave out the part past the roof's end.
 {
-  const ceiling = (points) => propWallFit(normalizeTrail({
+  const ceiling = (points, type = 'glow-worms') => propWallFit(normalizeTrail({
     ...trail, terrainBlocks: [rectangle(0, 320, 3000, 620, 'stone', 'ground'), { id: 'roof', material: 'stone', outer: { nodes: points.map(([x, y]) => ({ x, y })) }, inner: [] }],
-  }), { type: 'glow-worms', x: 600, y: 200 });
+  }), { type, x: 600, y: 200 });
   const sloped = ceiling([[300, 0], [900, 0], [900, 180], [300, 120]]);
   assert.ok(Math.abs(sloped.ceiling + 50) < 2, `the roof is found above the anchor (${sloped.ceiling})`);
   assert.ok(sloped.roofs.every((roof, index) => roof !== null && Math.abs(roof - (GLOW_WORM_XS[index] + 1) * 0.1) < 2), `worms follow the slope (${sloped.roofs})`);
   const ending = ceiling([[300, 0], [607, 0], [607, 150], [300, 150]]);
   assert.ok(ending.roofs.every((roof, index) => (roof === null) === (GLOW_WORM_XS[index] + 1 > 7)), `no worms past the end of the roof (${ending.roofs})`);
+  // The same goes for every other prop that spreads along the roof. None of it
+  // starts below the rock over it, where daylight would show between them.
+  for (const type of Object.keys(ROOF_SPANS)) {
+    const { roofs } = ceiling([[300, 0], [900, 0], [900, 300], [300, 0]], type);
+    const xs = roofColumns(type);
+    assert.ok(roofs.length === xs.length && roofs.every((roof, index) => Math.abs(roof - (xs[index] + 1) / 2) < 2), `${type} follows the slope (${roofs})`);
+    const tops = new Map();
+    const pixelRect = (x, y, width) => { for (let at = x; at < x + width; at += 2) tops.set(at, y); };
+    const line = roofLine({ pixelRect }, type, roofs);
+    for (const draw of [() => line.along(xs[0], 0, xs.length * 2, 2, '#000'), () => line.under(xs[0], -100, xs.length * 2, 200, '#000')]) {
+      tops.clear();
+      draw();
+      xs.forEach((x, index) => assert.ok(tops.get(x) <= roofs[index] && tops.get(x) > roofs[index] - 2, `${type} touches the roof at ${x}`));
+    }
+  }
 }
 
 // After dark a lit window shines in front of what is behind it only: the tree

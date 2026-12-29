@@ -94,11 +94,12 @@ export function webState(scene, x, y) {
 /**
  * An orb web hanging from the roof: three anchor threads, the spokes and
  * frame, and a spiral with a few broken rungs; its spider sits at the hub,
- * or up its anchor thread out of the way. `noise(n)` (0…1) varies the
+ * or up its anchor thread out of the way. `roofAt` is the roof the threads
+ * reach up to (see roofLine). `noise(n)` (0…1) varies the
  * spokes and breaks from web to web; `sway` (-1…1) leans the whole web in
  * the wind.
  */
-export function drawSpiderweb(tools, room, noise, state, sway = 0) {
+export function drawSpiderweb(tools, roofAt, room, noise, state, sway = 0) {
   const { pixelPath, pixelRect } = tools;
   const { hub, radius } = webSize(room);
   const hx = snap(sway * 2), hy = hub;
@@ -108,8 +109,10 @@ export function drawSpiderweb(tools, room, noise, state, sway = 0) {
     ((i + (noise(i) - 0.5) * 0.3) / WEB.spokes) * Math.PI * 2);
   const at = (angle, r) => [hx + Math.cos(angle) * r + shiver(r), hy + Math.sin(angle) * r * 0.92];
   // Anchor threads up to the roof.
-  for (const [ax, from] of [[-radius, Math.PI * 1.2], [radius - 4, Math.PI * 1.8], [0, Math.PI * 1.5]])
-    pixelPath([[ax, 0], at(from, radius)], SILK.dim, 1, 2);
+  for (const [ax, from] of [[-radius, Math.PI * 1.2], [radius - 4, Math.PI * 1.8], [0, Math.PI * 1.5]]) {
+    const roof = roofAt(ax);
+    if (roof !== null) pixelPath([[ax, roof], at(from, radius)], SILK.dim, 1, 2);
+  }
   // Frame and spokes.
   pixelPath([...angles, angles[0]].map((angle) => at(angle, radius)), SILK.dim, 1, 2);
   for (const angle of angles) pixelPath([at(angle, 4), at(angle, radius)], SILK.base, 1, 2);
@@ -147,32 +150,33 @@ export function cobwebSwing(time, wind, phase) {
 
 /**
  * A dusty sheet of cobweb sagging from the roof, with tatters hanging off it
- * that stir in the wind. `downwind` is -1 (left) or 1 (right).
+ * that stir in the wind. `downwind` is -1 (left) or 1 (right). It is slung
+ * between the roof at its two ends (`roofAt`, see roofLine).
  */
-export function drawCobweb(tools, room, noise, time = 0, wind = 0, downwind = -1) {
+export function drawCobweb(tools, roofAt, room, noise, time = 0, wind = 0, downwind = -1) {
   const { pixelPath, pixelRect } = tools;
   const { half } = COBWEB;
   const sag = Math.min(COBWEB.sag, Math.max(8, room - 20));
+  const left = roofAt(-half) ?? 0, right = roofAt(half) ?? 0;
+  // How far down the sheet is at x, `fraction` of the way from its ends' height to its lowest thread.
+  const sheet = (x, fraction) => snap(left + ((right - left) * (x + half)) / (half * 2) + sag * fraction * (1 - (x / half) ** 2));
   const curve = (fraction) => {
     const points = [];
-    for (let x = -half; x <= half; x += 4) {
-      const t = x / half;
-      points.push([x, snap(sag * fraction * (1 - t * t))]);
-    }
+    for (let x = -half; x <= half; x += 4) points.push([x, sheet(x, fraction)]);
     return points;
   };
   // Strands fanning down from the roof, then the sagging threads across them.
-  for (let x = -half + 12; x < half; x += 14) pixelPath([[x * 0.4, 0], [x, snap(sag * (1 - (x / half) ** 2))]], SILK.dim, 1, 2);
+  for (let x = -half + 12; x < half; x += 14) pixelPath([[x * 0.4, roofAt(x * 0.4) ?? sheet(x * 0.4, 0)], [x, sheet(x, 1)]], SILK.dim, 1, 2);
   for (const fraction of [0.35, 0.7, 1]) pixelPath(curve(fraction), fraction === 1 ? SILK.base : SILK.dim, 1, 2);
   // A haze of dust caught in the sheet.
   for (let i = 0; i < 10; i++) {
     const x = snap((noise(i) - 0.5) * half * 1.6);
-    const y = snap((1 - (x / half) ** 2) * sag * (0.2 + noise(i + 30) * 0.7));
+    const y = sheet(x, 0.2 + noise(i + 30) * 0.7);
     pixelRect(x, y, 2, 2, SILK.base, 2);
   }
   // Tatters.
   for (const [tx, length, n] of [[-16, 14, 1], [6, 18, 2], [20, 10, 3]]) {
-    const top = snap(sag * (1 - (tx / half) ** 2));
+    const top = sheet(tx, 1);
     const swing = cobwebSwing(time, wind, noise(40 + n)) * -downwind;
     pixelPath([[tx, top], [tx + swing * 0.5, top + length * 0.5], [tx + swing, top + length]], SILK.dim, 1, 2);
     pixelRect(snap(tx + swing), snap(top + length), 2, 2, SILK.base, 2);

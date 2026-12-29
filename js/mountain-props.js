@@ -15,6 +15,7 @@ import { STEEL } from "./city-props.js";
 import { clamp } from "./config.js";
 import { snap } from "./drawing-tools.js";
 import { PINE_TIERS } from "./forest-props.js";
+import { highestRoof } from "./roof-line.js";
 
 // The snow terrain's own colours, so drifts blend into it, with the warm
 // highlight the other props use where the sun hits.
@@ -312,47 +313,51 @@ export function icicleLengths(room, noise) {
 }
 
 /**
- * Icicles hanging from y = 0 under an overhang or cave roof, at most `room`
- * long. Now and then one catches the light. `time` in seconds; 0 holds them
+ * Icicles hanging under an overhang or cave roof, reaching at most `room`
+ * below y = 0, drawn with the tools of a roofLine. Now and then one catches the light. `time` in seconds; 0 holds them
  * still. Returns the tip of the longest, where prop-art.js lets meltwater drip.
  */
-export function drawIcicles({ pixelRect }, room, noise, time = 0) {
+export function drawIcicles({ roofAt, along, under }, room, noise, time = 0) {
   // Ice crust along the rock.
-  pixelRect(-20, 0, 40, 2, ICE.base, 2);
-  pixelRect(-18, 2, 36, 2, ICE.light, 2);
-  pixelRect(-20, 0, 2, 2, ICE.dark, 2);
-  pixelRect(14, 2, 4, 2, ICE.glint, 2);
-  const lengths = icicleLengths(room, noise);
-  let longest = 0;
+  along(-20, 0, 40, 2, ICE.base);
+  along(-18, 2, 36, 2, ICE.light);
+  along(-20, 0, 2, 2, ICE.dark);
+  along(14, 2, 4, 2, ICE.glint);
+  const roofs = ICICLES.map(([cx]) => roofAt(cx));
+  const lengths = icicleLengths(room - Math.max(...roofs), noise);
+  let longest = -1;
   ICICLES.forEach(([cx, , half], index) => {
-    const length = lengths[index];
-    if (length > lengths[longest]) longest = index;
-    for (let py = 4; py < length + 4; py += 2) {
-      const t = (py - 4) / length;
+    const length = lengths[index], roof = roofs[index], top = highestRoof(roofAt, cx - half, half * 2);
+    if (roof === null || top === null) return;
+    if (longest < 0 || length > lengths[longest]) longest = index;
+    // On a slope the root reaches up to the higher side of the roof.
+    for (let py = 4 + top - roof; py < length + 4; py += 2) {
+      const t = Math.max(0, py - 4) / length;
       // Tapering to a point, knobbly near the root.
       const knob = t < 0.5 && (py / 2 + index) % 5 === 0 ? 1 : 0;
       const width = Math.max(2, (Math.round(half * (1 - t)) + knob) * 2);
       const left = cx - Math.floor(width / 4) * 2;
       if (width < 4) {
-        pixelRect(left, py, 2, 2, t > 0.85 ? ICE.base : ICE.light, 2);
+        under(left, roof + py, 2, 2, t > 0.85 ? ICE.base : ICE.light);
         continue;
       }
-      pixelRect(left, py, width, 2, ICE.light, 2);
-      pixelRect(left, py, 2, 2, ICE.base, 2);
-      pixelRect(left + width - 2, py, 2, 2, ICE.glint, 2);
+      under(left, roof + py, width, 2, ICE.light);
+      under(left, roof + py, 2, 2, ICE.base);
+      under(left + width - 2, roof + py, 2, 2, ICE.glint);
     }
   });
+  if (longest < 0) return { x: 0, y: 4 };
   if (time) {
     // A glint slides down one icicle every couple of seconds.
     const beat = time / 2.3 + noise(7) * 5;
     const which = Math.floor(beat) % ICICLES.length;
-    const along = beat % 1;
-    if (along < 0.35) {
-      const gy = 4 + snap(lengths[which] * (along / 0.35) * 0.7);
-      pixelRect(ICICLES[which][0], gy, 2, 2, ICE.glint, 2);
+    const slid = beat % 1;
+    if (slid < 0.35 && roofs[which] !== null) {
+      const gy = roofs[which] + 4 + snap(lengths[which] * (slid / 0.35) * 0.7);
+      under(ICICLES[which][0], gy, 2, 2, ICE.glint);
     }
   }
-  return { x: ICICLES[longest][0], y: lengths[longest] + 4 };
+  return { x: ICICLES[longest][0], y: roofs[longest] + lengths[longest] + 4 };
 }
 
 // ---------------------------------------------------------------------------

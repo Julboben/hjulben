@@ -5,6 +5,7 @@
 import { STEEL } from "./city-props.js";
 import { drawGrid } from "./corgi-props.js";
 import { snap } from "./drawing-tools.js";
+import { highestRoof } from "./roof-line.js";
 
 // Wrought iron, from the rubber greys.
 const IRON = { dark: "#3a403d", base: "#4a524d", light: "#5b645e" };
@@ -23,29 +24,32 @@ export const LANTERN_LIGHT = { glass: "#ffe39a", core: "#fff3be", flame: "#f1b95
 const ROOT_STRANDS = [[-10, 0.45], [-6, 0.8], [-2, 0.6], [2, 1], [8, 0.55], [12, 0.35]];
 
 /**
- * Roots poking through a cave roof and hanging down, at most `room` long.
- * `noise(n)` is a fixed 0…1 value per prop, so each clump differs.
+ * Roots poking through a cave roof and hanging down, at most `room` below
+ * y = 0, drawn with the tools of a roofLine. `noise(n)` is a
+ * fixed 0…1 value per prop, so each clump differs.
  */
-export function drawHangingRoots({ pixelRect }, room, noise) {
+export function drawHangingRoots({ roofAt, along, under }, room, noise) {
   // Soil and root crowns where they come through the rock.
-  pixelRect(-14, 0, 30, 2, WOOD.dark, 2);
-  pixelRect(-10, 2, 24, 2, WOOD.dark, 2);
-  pixelRect(4, 0, 8, 2, WOOD.base, 2);
+  along(-14, 0, 30, 2, WOOD.dark);
+  along(-10, 2, 24, 2, WOOD.dark);
+  along(4, 0, 8, 2, WOOD.base);
   ROOT_STRANDS.forEach(([sx, share], index) => {
-    const length = snap(Math.max(8, Math.min(room, 20 + share * 44 * (0.7 + noise(index) * 0.6))));
+    const top = highestRoof(roofAt, sx - 2, 4);
+    if (top === null) return;
+    const length = snap(Math.max(8, Math.min(64, room - top, 20 + share * 44 * (0.7 + noise(index) * 0.6))));
     for (let py = 2; py < length; py += 2) {
       const t = py / length;
       const x = sx + (t < 0.35 ? 0 : Math.round(Math.sin(py * 0.15 + index * 1.7)) * 2);
       if (t < 0.35) {
         // Thick near the roof: shaded left, lit right.
-        pixelRect(x - 2, py, 2, 2, WOOD.dark, 2);
-        pixelRect(x, py, 2, 2, WOOD.light, 2);
+        under(x - 2, top + py, 2, 2, WOOD.dark);
+        under(x, top + py, 2, 2, WOOD.light);
       } else {
-        pixelRect(x, py, 2, 2, t > 0.85 ? WOOD.tip : WOOD.base, 2);
+        under(x, top + py, 2, 2, t > 0.85 ? WOOD.tip : WOOD.base);
       }
       // Now and then a rootlet twists off to one side.
       if (py % 12 === 6 && t > 0.3 && t < 0.85)
-        pixelRect(x + (index % 2 ? 2 : -2), py + 2, 2, 2, index % 2 ? WOOD.light : WOOD.dark, 2);
+        under(x + (index % 2 ? 2 : -2), top + py + 2, 2, 2, index % 2 ? WOOD.light : WOOD.dark);
     }
   });
 }
@@ -53,28 +57,31 @@ export function drawHangingRoots({ pixelRect }, room, noise) {
 const STALACTITES = [[-14, 12, 4], [-6, 26, 6], [6, 18, 4], [14, 8, 2]];
 
 /**
- * Rock icicles in the colours of the ceiling they grow from, at most `room`
- * long. The longest carries a bead of water at its tip.
+ * Rock icicles in the colours of the ceiling they grow from, reaching at most
+ * `room` below y = 0, drawn with the tools of a roofLine. The longest carries
+ * a bead of water at its tip.
  */
-export function drawStalactites({ pixelRect }, colors, room, noise) {
-  pixelRect(-18, 0, 36, 2, colors.base, 2);
-  pixelRect(-18, 0, 2, 2, colors.dark, 2);
+export function drawStalactites({ roofAt, along, under }, colors, room, noise) {
+  along(-18, 0, 36, 2, colors.base);
+  along(-18, 0, 2, 2, colors.dark);
   let longest = null;
   STALACTITES.forEach(([cx, base, half], index) => {
-    const length = snap(Math.max(6, Math.min(room, base * (0.8 + noise(index) * 0.4))));
-    for (let py = 2; py < length; py += 2) {
-      const t = py / length;
-      const width = Math.max(2, Math.round(half * (1 - t)) * 2);
+    const roof = roofAt(cx), top = highestRoof(roofAt, cx - half, half * 2);
+    if (roof === null || top === null) return;
+    const length = snap(Math.max(6, Math.min(32, room - roof, base * (0.8 + noise(index) * 0.4))));
+    // On a slope the root reaches up to the higher side of the roof.
+    for (let py = 2 + top - roof; py < length; py += 2) {
+      const width = Math.max(2, Math.round(half * (1 - Math.max(0, py) / length)) * 2);
       const left = cx - Math.floor(width / 4) * 2;
-      pixelRect(left, py, width, 2, colors.base, 2);
+      under(left, roof + py, width, 2, colors.base);
       if (width >= 4) {
-        pixelRect(left, py, 2, 2, colors.dark, 2);
-        pixelRect(left + width - 2, py, 2, 2, colors.light, 2);
+        under(left, roof + py, 2, 2, colors.dark);
+        under(left + width - 2, roof + py, 2, 2, colors.light);
       }
     }
-    if (!longest || length > longest.length) longest = { cx, length };
+    if (!longest || length > longest.length) longest = { cx, roof, length };
   });
-  pixelRect(longest.cx, longest.length, 2, 2, WATER.light, 2);
+  if (longest) under(longest.cx, longest.roof + longest.length, 2, 2, WATER.light);
 }
 
 // A colony of glow-worms, scattered like stars over the ceiling where it
@@ -132,12 +139,13 @@ export function drawGlowWormLights({ pixelRect }, roofs, time, noise) {
 /**
  * Water seeping through the roof: a bead swells, lets go, falls one art pixel
  * at a time and splashes into a puddle `drop` below. `time` in seconds; 0
- * holds the bead still. `phase` is a fixed 0…1 value per prop.
+ * holds the bead still. `phase` is a fixed 0…1 value per prop. `along` draws
+ * the nub along the roof (see roofLine).
  */
-export function drawDrip({ pixelRect }, colors, drop, time, phase) {
+export function drawDrip({ pixelRect, along }, colors, drop, time, phase) {
   // A wet nub on the ceiling.
-  pixelRect(-2, 0, 4, 2, colors.base, 2);
-  pixelRect(-2, 0, 2, 2, colors.dark, 2);
+  along(-2, 0, 4, 2, colors.base);
+  along(-2, 0, 2, 2, colors.dark);
   // The floor's rim overhangs the surface by 4 units and covers back props.
   const floor = Number.isFinite(drop) ? snap(drop) - 4 : null;
   if (floor !== null) {

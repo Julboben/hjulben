@@ -14,6 +14,7 @@ import { STEEL } from "./city-props.js";
 import { clamp } from "./config.js";
 import { snap } from "./drawing-tools.js";
 import { fireTongues } from "./fire.js";
+import { highestRoof } from "./roof-line.js";
 
 // Wrought iron, from the rubber greys.
 const IRON = { dark: "#3a403d", base: "#4a524d", light: "#5b645e", glint: "#8b978c" };
@@ -167,32 +168,32 @@ export function portcullisDrop(scene, x, y, room = Infinity) {
 /**
  * A portcullis hanging `drop` below the roof at y = 0: an iron-shod timber
  * lattice whose bars end in spikes at its foot. The rows are spaced up from
- * the spikes, so they ride up with the gate as it rises into the roof.
+ * the spikes, so they ride up with the gate as it rises into the roof, which
+ * may slope (`roofAt` and `under`, see roofLine).
  */
-export function drawPortcullis({ pixelRect }, drop) {
+export function drawPortcullis({ roofAt, under }, drop) {
   const foot = snap(drop) - 8;
+  const roofs = GATE_XS.map((x) => roofAt(x)).filter((roof) => roof !== null);
+  const top = Math.min(0, ...roofs, roofAt(-PORTCULLIS.half) ?? 0, roofAt(PORTCULLIS.half) ?? 0);
   // Cross rails, from the foot up into the roof.
-  for (let y = foot - 6; y > -4; y -= GATE_ROW) {
-    const top = Math.max(0, y);
-    const height = y + 6 - top;
-    if (height <= 0) continue;
-    pixelRect(-PORTCULLIS.half, top, PORTCULLIS.half * 2, height, WOOD.base, 2);
-    if (y >= 0) pixelRect(-PORTCULLIS.half, y, PORTCULLIS.half * 2, 2, WOOD.light, 2);
-    if (y + 4 >= 0) pixelRect(-PORTCULLIS.half, y + 4, PORTCULLIS.half * 2, 2, WOOD.dark, 2);
-    pixelRect(PORTCULLIS.half - 2, top, 2, height, WOOD.tip, 2);
+  for (let y = foot - 6; y > top - 4; y -= GATE_ROW) {
+    under(-PORTCULLIS.half, y, PORTCULLIS.half * 2, 6, WOOD.base);
+    under(-PORTCULLIS.half, y, PORTCULLIS.half * 2, 2, WOOD.light);
+    under(-PORTCULLIS.half, y + 4, PORTCULLIS.half * 2, 2, WOOD.dark);
+    under(PORTCULLIS.half - 2, y, 2, 6, WOOD.tip);
   }
   // Uprights, iron-shod, over the rails, with a rivet at each crossing.
   for (const x of GATE_XS) {
-    pixelRect(x - 2, 0, 2, foot, WOOD.dark, 2);
-    pixelRect(x, 0, 4, foot, WOOD.light, 2);
-    pixelRect(x + 2, 0, 2, foot, WOOD.tip, 2);
-    for (let y = foot - 4; y > 0; y -= GATE_ROW) pixelRect(x, y, 2, 2, IRON.glint, 2);
+    under(x - 2, top, 2, foot - top, WOOD.dark);
+    under(x, top, 4, foot - top, WOOD.light);
+    under(x + 2, top, 2, foot - top, WOOD.tip);
+    for (let y = foot - 4; y > top; y -= GATE_ROW) under(x, y, 2, 2, IRON.glint);
     // The iron spike at its foot.
-    pixelRect(x - 2, foot, 6, 2, IRON.base, 2);
-    pixelRect(x - 2, foot, 2, 2, IRON.dark, 2);
-    pixelRect(x - 2, foot + 2, 4, 2, IRON.base, 2);
-    pixelRect(x, foot + 2, 2, 2, IRON.light, 2);
-    pixelRect(x, foot + 4, 2, 2, IRON.glint, 2);
+    under(x - 2, foot, 6, 2, IRON.base);
+    under(x - 2, foot, 2, 2, IRON.dark);
+    under(x - 2, foot + 2, 4, 2, IRON.base);
+    under(x, foot + 2, 2, 2, IRON.light);
+    under(x, foot + 4, 2, 2, IRON.glint);
   }
 }
 
@@ -289,20 +290,22 @@ export const CHAINS = [
 export const CHAINS_HANG = 96;
 
 /**
- * Chains hanging from a ring bolt in the roof at y = 0, at most `room` long
- * so they clear the floor: one ends in an open manacle, one in a meat hook.
+ * Chains hanging from a plate bolted along the roof (`roofAt` and `along`, see
+ * roofLine), reaching at most `room` below y = 0 so they clear the floor: one ends in an open manacle, one in a meat hook.
  * `swing` (radians, see hangingSwing) sways them, the longer ones further.
  */
-export function drawHangingChains({ pixelRect }, room, swing = 0) {
+export function drawHangingChains({ pixelRect, roofAt, along }, room, swing = 0) {
   const tools = { pixelRect };
   // The bolt plate in the roof.
-  pixelRect(-16, 0, 32, 2, IRON.base, 2);
-  pixelRect(-16, 0, 2, 2, IRON.dark, 2);
-  pixelRect(14, 0, 2, 2, IRON.light, 2);
+  along(-16, 0, 32, 2, IRON.base);
+  along(-16, 0, 2, 2, IRON.dark);
+  along(14, 0, 2, 2, IRON.light);
   CHAINS.forEach(({ x, length, end }, index) => {
-    const reach = snap(clamp(Math.min(length, room - 24), 8, length));
+    const roof = highestRoof(roofAt, x - 2, 4);
+    if (roof === null) return;
+    const reach = snap(clamp(Math.min(length, room - roof - 24), 8, length));
     // Chains swing a little out of step with each other.
-    const [ex, ey] = chain(tools, x, 2, reach, swing * (1 - index * 0.15));
+    const [ex, ey] = chain(tools, x, roof + 2, reach, swing * (1 - index * 0.15));
     if (end === "manacle") {
       // An open cuff: a ring with its gap on the right.
       pixelRect(ex - 4, ey, 8, 2, IRON.light, 2);
@@ -404,14 +407,15 @@ export function drawGibbetCage({ pixelRect }) {
 }
 
 /**
- * A gibbet hanging from the roof at y = 0: its chain, as long as `room`
+ * A gibbet hanging from the roof at y = 0 by a plate that follows it (`along`,
+ * see roofLine): its chain, as long as `room`
  * allows, swung out by `swing` (radians, see hangingSwing), and the cage on
  * its end, kept upright. Returns where the cage's ring is, for drawing it.
  */
-export function drawGibbetChain({ pixelRect }, room, swing = 0) {
+export function drawGibbetChain({ pixelRect, along }, room, swing = 0) {
   const length = snap(clamp(room - GIBBET.height - 20, 8, GIBBET.chain));
-  pixelRect(-6, 0, 12, 2, IRON.base, 2);
-  pixelRect(-6, 0, 2, 2, IRON.dark, 2);
+  along(-6, 0, 12, 2, IRON.base);
+  along(-6, 0, 2, 2, IRON.dark);
   const [x, y] = chain({ pixelRect }, 0, 2, length, swing);
   return [x, y];
 }
