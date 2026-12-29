@@ -160,6 +160,10 @@
       "file": "thumbnails/official/over-the-rooftops-4c53c67d.webp",
       "from": "aed929ace8f5f2481ff1979c9cb49adc4c49d62e40608ddb8410f2ab55304c8e"
     },
+    "official:copenhagen": {
+      "file": "thumbnails/official/copenhagen-1f1a44c2.webp",
+      "from": "6afa317f658c086994c731bfb673fca3ec763fb08f66ce26d654a7f0c3539e4a"
+    },
     "official:sandcastle": {
       "file": "thumbnails/official/sandcastle-a34940f1.webp",
       "from": "184a6ef92c974cbfd0cd24cb9fdc2956f2248d2e9d48620032d621b8ff56e772"

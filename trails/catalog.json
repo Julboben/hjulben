@@ -322,9 +322,17 @@
       "thumbnail": "thumbnails/official/over-the-rooftops-4c53c67d.webp"
     },
     {
+      "id": "official:copenhagen",
+      "source": "official",
+      "file": "official/41-copenhagen.json",
+      "name": "Copenhagen",
+      "hash": "2b6b2e08",
+      "thumbnail": "thumbnails/official/copenhagen-1f1a44c2.webp"
+    },
+    {
       "id": "official:sandcastle",
       "source": "official",
-      "file": "official/41-sandcastle.json",
+      "file": "official/42-sandcastle.json",
       "name": "Sandcastle",
       "hash": "12328836",
       "thumbnail": "thumbnails/official/sandcastle-a34940f1.webp"
@@ -332,7 +340,7 @@
     {
       "id": "official:long-way-up",
       "source": "official",
-      "file": "official/42-long-way-up.json",
+      "file": "official/43-long-way-up.json",
       "name": "Long Way Up",
       "hash": "a6b83910",
       "thumbnail": "thumbnails/official/long-way-up-983c4bee.webp"
@@ -340,7 +348,7 @@
     {
       "id": "official:whiteout",
       "source": "official",
-      "file": "official/43-whiteout.json",
+      "file": "official/44-whiteout.json",
       "name": "Whiteout",
       "hash": "b43ed23e",
       "thumbnail": "thumbnails/official/whiteout-7914b318.webp"
@@ -348,7 +356,7 @@
     {
       "id": "official:big-air",
       "source": "official",
-      "file": "official/44-big-air.json",
+      "file": "official/45-big-air.json",
       "name": "Big Air",
       "hash": "ee49f218",
       "thumbnail": "thumbnails/official/big-air-323db868.webp"
@@ -356,7 +364,7 @@
     {
       "id": "official:thunderhead",
       "source": "official",
-      "file": "official/45-thunderhead.json",
+      "file": "official/46-thunderhead.json",
       "name": "Thunderhead",
       "hash": "eea1a079",
       "thumbnail": "thumbnails/official/thunderhead-1bc33c3c.webp"
@@ -364,7 +372,7 @@
     {
       "id": "official:elastic-summit",
       "source": "official",
-      "file": "official/46-elastic-summit.json",
+      "file": "official/47-elastic-summit.json",
       "name": "Elastic Summit",
       "hash": "d9115d18",
       "thumbnail": "thumbnails/official/elastic-summit-2ad11ed7.webp"
