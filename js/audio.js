@@ -95,6 +95,33 @@ function whiteNoise(context, seconds) {
 }
 
 /**
+ * The fizz of a rocket's fuel over a climb of one second: grains of high
+ * noise, packed close at first, sparser and fainter later. As nodes, each
+ * grain would take three on every launch, so they are worked out once.
+ */
+function fizz(context) {
+  const { sampleRate } = context;
+  const buffer = context.createBuffer(1, sampleRate, sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let at = .02; at < .8; at += .008 + Math.random() * .018 * (1 + at * 2)) {
+    const length = .01 + Math.random() * .02, peak = (.012 + Math.random() * .02) * (1 - at);
+    // A highpass biquad, as the Web Audio API works one out.
+    const w = 2 * Math.PI * (2500 + Math.random() * 2500) / sampleRate;
+    const alpha = Math.sin(w) / (2 * 10 ** (1 / 20)), cos = Math.cos(w), a0 = 1 + alpha;
+    const b = (1 + cos) / 2 / a0, a1 = -2 * cos / a0, a2 = (1 - alpha) / a0;
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0, start = Math.floor(at * sampleRate); i < length * sampleRate; i++) {
+      const x = Math.random() * 2 - 1, y = b * (x - 2 * x1 + x2) - a1 * y1 - a2 * y2;
+      x2 = x1; x1 = x; y2 = y1; y1 = y;
+      const time = i / sampleRate, attack = .003;
+      const level = time < attack ? time / attack : (.0001 / peak) ** ((time - attack) / (length - attack));
+      data[start + i] += y * peak * level;
+    }
+  }
+  return buffer;
+}
+
+/**
  * A periodic wave whose one cycle is `shape(t)` for t from 0 to 1, made of
  * its first `harmonics` partials.
  */
@@ -364,7 +391,7 @@ export function createAudio(getSnapshot) {
     audio = {
       context, output, master, engine, engineDrive, engineFilter, enginePipe, engineMuffler, engineGain, raspFilter, raspLevel,
       pitchDrift, levelDrift, noiseBuffer, skidFilter, skidGain, squealFilter, squealGain, rainGain, fallsGain, fallsFilter,
-      windFilter, windGain, brownBuffer: windBuffer, echo: null, music,
+      windFilter, windGain, brownBuffer: windBuffer, echo: null, fizzBuffer: null, music,
       rollFilter, rollGain, tread, ratchet, tickGain, chainFilter, chainGain,
       // The engine voice the oscillator and muffler are tuned to (see setVoice).
       voice: null,
@@ -1144,19 +1171,16 @@ export function createAudio(getSnapshot) {
       const pan = context.createStereoPanner();
       pan.pan.value = clamp((x - .5) * 1.6, -.8, .8);
       pan.connect(master);
-      const grain = (at, length, peak, type, frequency) => {
-        const source = context.createBufferSource();
-        const filter = context.createBiquadFilter();
-        const gain = context.createGain();
-        source.buffer = noiseBuffer;
-        filter.type = type; filter.frequency.value = frequency;
-        gain.gain.setValueAtTime(.0001, at);
-        gain.gain.exponentialRampToValueAtTime(peak, at + .003);
-        gain.gain.exponentialRampToValueAtTime(.0001, at + length);
-        source.connect(filter); filter.connect(gain); gain.connect(pan);
-        source.start(at, Math.random() * .9); source.stop(at + length + .02);
-      };
-      grain(start, .1, .07, 'lowpass', 450);
+      const puff = context.createBufferSource();
+      const puffFilter = context.createBiquadFilter();
+      const puffGain = context.createGain();
+      puff.buffer = noiseBuffer;
+      puffFilter.type = 'lowpass'; puffFilter.frequency.value = 450;
+      puffGain.gain.setValueAtTime(.0001, start);
+      puffGain.gain.exponentialRampToValueAtTime(.07, start + .003);
+      puffGain.gain.exponentialRampToValueAtTime(.0001, start + .1);
+      puff.connect(puffFilter); puffFilter.connect(puffGain); puffGain.connect(pan);
+      puff.start(start, Math.random() * .85); puff.stop(start + .12);
 
       // The rush: loud and bright as it leaves, duller and fainter as it climbs.
       const rush = context.createBufferSource();
@@ -1173,11 +1197,12 @@ export function createAudio(getSnapshot) {
       rush.connect(band); band.connect(gain); gain.connect(pan);
       rush.start(start, Math.random() * .5); rush.stop(start + flight + .02);
 
-      // The fizz on top: grains packed close at first, sparser and fainter later.
-      for (let at = .02; at < flight * .8; at += .008 + Math.random() * .018 * (1 + at * 2)) {
-        const away = 1 - at / flight;
-        grain(start + at, .01 + Math.random() * .02, (.012 + Math.random() * .02) * away, 'highpass', 2500 + Math.random() * 2500);
-      }
+      // The fizz on top, spread over the climb.
+      const fuel = context.createBufferSource();
+      fuel.buffer = audio.fizzBuffer ??= fizz(context);
+      fuel.playbackRate.value = 1 / flight;
+      fuel.connect(pan);
+      fuel.start(start);
     },
     /**
      * A firework bursting: a sharp report with no note to it, bouncing back

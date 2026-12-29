@@ -36,6 +36,8 @@ import { setPadLayout } from './ui/pad-names.js';
 import { createMenu, loadStoredState } from './ui/menu.js';
 import { $, session, currentTrailEntry, trailKey, trailMarker, activeTrailIndex, isRankedSource, bonusUnlock, riderLook, wornLook, holdsRecordLook, progressOf, debugMode, ghostMode, reducedMotion } from './state.js';
 import { isNight } from './time-of-day.js';
+import { hasBrightSky } from './scene-palette.js';
+import { ART_PIXEL } from './drawing-tools.js';
 import { waterAt } from './water.js';
 import { createGameDisplay } from './game-display.js';
 import { createRideRewards } from './ride-rewards.js';
@@ -78,7 +80,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
   const camera = createCamera();
   const effects = createEffects();
   // Looked up when a rocket goes up, as the sounds are made further down.
-  const fireworks = createFireworks({ onLaunch: (x, flight) => sounds.fireworkLaunch(x, flight), onBurst: x => sounds.fireworkBurst(x) });
+  const fireworks = createFireworks(/** @type {HTMLCanvasElement} */ ($('record-fireworks')), { onLaunch: (x, flight) => sounds.fireworkLaunch(x, flight), onBurst: x => sounds.fireworkBurst(x) });
   // Results closed by the browser (a second Escape, a phone's back gesture)
   // go to the menu, where the ride can be picked up again.
   const overlay = createOverlay({
@@ -182,9 +184,9 @@ export function startGame({ shared = null, challenge = null } = {}) {
         navigator.clipboard?.writeText(run).then(() => console.log('[Hjulben] Copied the run.'), () => {});
         return run;
       },
-      // The fireworks for a new world record, which the dev server's empty
-      // board never sets off.
-      celebrate() { celebrateRecord(); }
+      // The fireworks for a new world record over the results, which the dev
+      // server's empty board never sets off.
+      celebrate() { fireworks.play(); }
     };
     // In the editor's playtest, the same tools also answer from the editor
     // page's console, so there is no frame to pick.
@@ -1004,7 +1006,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
         }
         // A new world record gets a show, but only over its own results,
         // not over the next ride.
-        if (onResults && standing?.rank === 1 && standing.improved) celebrateRecord();
+        if (onResults && standing?.rank === 1 && standing.improved) fireworks.play();
         if (!heldRecordLook && holdsRecordLook(saveGame)) {
           const curls = lookItem(RECORD_LOOK.slot, RECORD_LOOK.id).name;
           overlay.toast(riderLook(saveGame)[RECORD_LOOK.slot] === RECORD_LOOK.id
@@ -1022,11 +1024,19 @@ export function startGame({ shared = null, challenge = null } = {}) {
     haptics.play(medalFor(medals, time) === 'gold' ? 'gold' : 'cheer');
   }
 
-  /** Fireworks over the trail, for a run the world board has just put first. */
-  function celebrateRecord() {
-    fireworks.play();
-    // The scene stops being drawn once the finish has settled; this wakes it.
-    redraw = true;
+  /** What the fireworks for a new world record are staged in: the scene at rest behind the results. */
+  function fireworksStage() {
+    const { parentElement: dialog } = $('record-fireworks'), { x, y, worldToDevice } = renderer.riderOnScreen();
+    return {
+      scene: /** @type {HTMLCanvasElement} */ ($('canvas')), card: dialog.querySelector('.modal'),
+      pills: document.querySelectorAll('.hud-pill'), notices: [$('achievement-popover')],
+      rider: { x, y }, pixel: worldToDevice * ART_PIXEL, bright: hasBrightSky(session.trail),
+      outline: (/** @type {boolean} */ cave) => {
+        // The outline is drawn over the scene, which this frame then draws again.
+        redraw = true;
+        return renderer.outline(rideFrame(), cave);
+      }
+    };
   }
 
   function wreckNearness(ride, event) {
@@ -1319,19 +1329,21 @@ export function startGame({ shared = null, challenge = null } = {}) {
 
   // --- Frame loop ----------------------------------------------------------
 
+  /** The ride as the renderer draws it, but for the time that has passed. */
+  const rideFrame = () => ({
+    ...rideScene(), camera, speed: bikeSpeed(session.ride), state: session.state,
+    full: session.preferences.scenery === 'full', debug: debugEnabled,
+    kick: kick === null ? null : kick / KICK_SECONDS
+  });
+
   /** Draws the ride `dt` seconds on, the ride and the ghost each `alpha` of the way to their next step. */
   function drawRide(dt, alpha = 1, ghostAlpha = 1) {
-    const scene = rideScene();
-    // Interpolation moves the wheels but not their previous positions.
-    const speed = bikeSpeed(scene.ride);
+    // Its speed is taken first, as interpolation moves the wheels but not their previous positions.
+    const scene = rideFrame();
     const restore = interpolateRide(scene.ride, alpha);
     // A finished ghost is no longer stepped: hold it where it stopped.
     const restoreGhost = scene.ghost ? interpolateRide(scene.ghost, scene.ghost.status === 'won' ? 1 : ghostAlpha) : null;
-    renderer.draw({
-      ...scene, camera, speed, state: session.state,
-      full: session.preferences.scenery === 'full', dt, debug: debugEnabled, fireworks,
-      kick: kick === null ? null : kick / KICK_SECONDS
-    });
+    renderer.draw({ ...scene, dt });
     restoreGhost?.();
     restore();
   }
@@ -1403,7 +1415,8 @@ export function startGame({ shared = null, challenge = null } = {}) {
       if (recovery.flourishing) recovery.stepFlourish(dt, ride);
       else overlay.setTimer(ride.elapsed);
       if (replay) showReplay();
-      const still = session.state === 'paused' || (session.state === 'won' && renderer.settled() && !fireworks.active() && !ghostRiding());
+      if (fireworks.active() && renderer.settled()) fireworks.step(dt, fireworksStage);
+      const still = session.state === 'paused' || (session.state === 'won' && renderer.settled() && !ghostRiding());
       if (!still || redraw) {
         redraw = false;
         drawRide(dt * speed, alpha, ghostAlpha);
@@ -1540,12 +1553,13 @@ export function startGame({ shared = null, challenge = null } = {}) {
   $('menu').addEventListener('click', () => { sounds.menuBack(); showMainMenu(); });
   function resize() {
     renderer.resize();
+    fireworks.refit();
     redraw = true;
   }
   window.addEventListener('resize', () => { resize(); menu.drawBackground(); });
   // A window dragged to a screen of another pixel density keeps its size, so
   // only the renderer notices; the dashboard backdrop is redrawn for it too.
-  renderer.onPixelRatioChange(() => { redraw = true; menu.drawBackground(); });
+  renderer.onPixelRatioChange(() => { fireworks.refit(); redraw = true; menu.drawBackground(); });
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe($('canvas'));
   window.addEventListener('gamepadconnected', () => { if (menu.isOpen()) sounds.menuMove(); });
 

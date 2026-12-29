@@ -31,6 +31,7 @@ const FAST = [
   test('garage'),
   test('settings'),
   test('achievements-screen'),
+  test('fireworks'),
   test('editor-dom'),
   test('editor-storage'),
   test('editor-menus'),

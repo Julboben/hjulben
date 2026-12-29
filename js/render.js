@@ -1390,14 +1390,16 @@ export function createRenderer(canvas, { still = false } = {}) {
    *   ride: any, ghost: any, camera: any, effects: any, state: string,
    *   look?: import('./cosmetics.js').Look | null, ghostLook?: import('./cosmetics.js').Look | null,
    *   ghostOpacity?: number,
-   *   full: boolean, dt: number, debug: boolean, kick?: number | null, run?: any, rewinding?: boolean
+   *   full: boolean, dt: number, debug: boolean, kick?: number | null, run?: any, rewinding?: boolean,
+   *   behind?: "sky" | "cave" | null
    * }} frame  `look` is the rider's, `ghostLook` the ghost's (the rider's by default);
    *   `ghostOpacity` how solid the ghost is, see-through as in a ride by default;
    *   `dt` is the seconds since the last frame, 0 for a still scene; `kick`
    *   is how far through kick-starting the engine the rider is, 0 to 1;
    *   `run` is what the scene belongs to (see startScene), `ride` itself
    *   unless copies of one ride are drawn; `rewinding`, that this one is drawn
-   *   on the way back, pushing nothing
+   *   on the way back, pushing nothing; `behind`, that only what stands in
+   *   front of the "sky", or of a "cave"'s back walls, is drawn (see outline)
    */
   function draw({
     ride,
@@ -1411,11 +1413,11 @@ export function createRenderer(canvas, { still = false } = {}) {
     full,
     dt,
     debug,
-    fireworks = null,
     kick = null,
     run = ride,
     rewinding = false,
     speed = 0,
+    behind = null,
   }) {
     const paused = state === "paused";
     wonFor = state === "won" ? wonFor + dt : 0;
@@ -1487,7 +1489,8 @@ export function createRenderer(canvas, { still = false } = {}) {
 
     ctx.setTransform(worldToDevice, 0, 0, worldToDevice, 0, 0);
     ctx.imageSmoothingEnabled = false;
-    const clouded = gameArt.drawBackground({
+    if (behind) ctx.clearRect(0, 0, W, H);
+    const clouded = behind ? 0 : gameArt.drawBackground({
       width: W,
       height: H,
       palette: trail,
@@ -1505,17 +1508,12 @@ export function createRenderer(canvas, { still = false } = {}) {
     wheelDirt = effects.wheelDirt;
     wheelSquish = effects.tyreSquish;
     riderWet = effects.riderWet;
-    // Fireworks go off in the sky behind the land and the buildings. They
-    // keep the real clock, as the scene's own slows to a stop at the finish.
-    if (fireworks?.active()) {
-      fireworks.update(paused ? 0 : dt, { x: cameraX, y: cameraY, width: W, height: H });
-      fireworks.draw(ctx);
-    }
     // The sun catches each layer's glass as it is drawn, so whatever stands
     // in front of a window hides its glint.
     const glassView = { trail, ride, cameraX, cameraY, width: W, height: H, sun: frameSun };
     backWallRenderer.draw(ctx, trail, cameraX, cameraY, W, H);
     lighting.drawGlass(ctx, glassView, "back");
+    if (behind === "cave") ctx.clearRect(cameraX, cameraY, W, H);
     drawProps("back", full);
     terrainRenderer.draw(ctx, ride.trail, cameraX, cameraY, W, H, propScene.time, propScene.weather);
     // Down the front of what holds the pool, but behind the rider, so a wide
@@ -1536,8 +1534,8 @@ export function createRenderer(canvas, { still = false } = {}) {
     drawNisseInRide(ride);
     // The mist where falls land rises behind the rider, so it never clouds them.
     for (const fall of falls) drawWaterfallMist(ctx, fall, propScene.time, effects.water.offset);
-    if (fog) drawFog(fog, focus, ride.facing);
-    drawGhost(ghost, ghostLook ?? look, ghostDt, ghostOpacity);
+    if (fog && !behind) drawFog(fog, focus, ride.facing);
+    if (!behind) drawGhost(ghost, ghostLook ?? look, ghostDt, ghostOpacity);
     drawFalls(falls, "end", effects.water.offset);
     hair = updateHair(hair, ride, look, ride.status === "won" ? 0 : animationDt);
     const geometry = drawRider(mainLayer, ride, look, ride.ragdoll ? "ragdoll" : state, debug);
@@ -1555,6 +1553,11 @@ export function createRenderer(canvas, { still = false } = {}) {
     const dryProps = drawProps("front", full, gameArt, null, false);
     if (wetProps || dryProps) drawXray(ride, look, ride.ragdoll ? "ragdoll" : state, full, area ?? riderArea(ride, geometry));
     drawParticles(effects.particles, false);
+    if (behind) {
+      ctx.restore();
+      settleWaves();
+      return;
+    }
     // Light the scene, then the glowing parts of props on top.
     lighting.draw(ctx, {
       trail,
@@ -1570,7 +1573,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       flip: flipVisual,
       sun: frameSun,
       still: reducedMotion,
-      lights: [...(fireworks?.lights() ?? []), ...sparkLights(effects.particles)],
+      lights: sparkLights(effects.particles),
     });
     drawPropGlows(ride, look, ride.ragdoll ? "ragdoll" : state, full);
     // Thrown off the bike, the rider can't interact, so there's no key to show.
@@ -1585,6 +1588,32 @@ export function createRenderer(canvas, { still = false } = {}) {
       air: propScene.weather, water: propScene.water, weather: effects.weather,
     });
     settleWaves();
+  }
+
+  /**
+   * The outline of what stands in front of the sky, or with `cave` of the back
+   * walls too: drawn one pixel for each of the art's, and 1 for each of them
+   * in `solid`. It is drawn on the game's canvas, so the scene must be drawn
+   * again after it.
+   * @param {any} scene as for draw
+   * @param {boolean} cave
+   */
+  function outline(scene, cave) {
+    draw({ ...scene, dt: 0, behind: cave ? "cave" : "sky" });
+    const width = W / ART_PIXEL, height = H / ART_PIXEL;
+    const layer = new OffscreenCanvas(width, height);
+    const context = layer.getContext("2d", { willReadFrequently: true });
+    context.imageSmoothingEnabled = false;
+    context.drawImage(canvas, 0, 0, width * pixelScale, height * pixelScale, 0, 0, width, height);
+    const picture = context.getImageData(0, 0, width, height);
+    const solid = new Uint8Array(width * height);
+    // Haze and shadows let the sky through; everything else hides it.
+    for (let i = 0; i < solid.length; i++) {
+      solid[i] = picture.data[i * 4 + 3] > 140 ? 1 : 0;
+      picture.data[i * 4 + 3] = solid[i] * 255;
+    }
+    context.putImageData(picture, 0, 0);
+    return { canvas: layer, solid };
   }
 
   /**
@@ -1678,6 +1707,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       interactLabel = String(label || "");
     },
     draw,
+    outline,
     drawFigure,
     popup,
     pointToApples,

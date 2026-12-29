@@ -1007,7 +1007,7 @@ export function createLighting(live, { still = false } = {}) {
       context.globalAlpha = 1;
     }
 
-    // `extra`: passing lights, like fireworks bursting over the trail. One
+    // `extra`: passing lights, like the sparks a frame strikes off rock. One
     // marked `faint`, like a spark's, only shows in the dark, as the bike's do.
     const lights = [...entry.props, ...extra.map((light) => (light.faint ? { ...light, glow: gloom(entry, light.x, light.y) } : light))];
     bikeLights(ride, flip, look, lights, { entry, still });

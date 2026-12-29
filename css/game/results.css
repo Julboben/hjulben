@@ -77,6 +77,13 @@
         position: relative;
     }
 }
+/* The show for a new world record (see fireworks.js), fitted over the ride's
+   picture: above the dimming, and behind the card, which comes after it. */
+.record-fireworks {
+    position: fixed;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
 .medal-seal {
     position: absolute;
     z-index: 1;
