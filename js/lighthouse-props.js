@@ -3,7 +3,8 @@
 // and white on a stone foot, with a glazed lantern under a copper dome on top.
 //
 // Drawn on a 2-unit art grid in local coordinates and lit from the right. It is
-// a cached sprite, with a second one of what shines after dark.
+// a cached sprite, with a second one of what shines after dark; the beams that
+// turn round it then are drawn live.
 
 import { cellSheet, rect } from "./cell-sheet.js";
 import { desertNoise } from "./desert-props.js";
@@ -155,4 +156,48 @@ export function drawLighthouse(tools, lit = 0) {
   if (!lit) paintLantern(sheet);
   paintGalleryRailing(sheet);
   sheet.flush(tools);
+}
+
+/** The light: how far its two beams reach, how fast they widen, how far apart their steps are, and how long a turn takes. */
+export const LIGHTHOUSE_BEAM = { length: 420, spread: 0.075, step: 4, turn: 12 };
+/** The colours of the beams, and of the lamp as one sweeps over the viewer. */
+export const LIGHTHOUSE_LIGHT = { beam: "#fff3be", flash: "#fff8dc" };
+/** The rings of the lamp's flash, each [radius, alpha], brighter towards the middle. */
+export const LIGHTHOUSE_FLASH = [[96, 0.05], [80, 0.06], [66, 0.07], [52, 0.09], [40, 0.12], [30, 0.18], [20, 0.3], [12, 0.5]];
+
+/**
+ * The lighthouse's two beams at `time`, back to back and turning round the
+ * tower, as strips of light { x, y, width, height, alpha } from the lamp. Seen
+ * from the side, a beam shortens as it turns towards the viewer or away, and
+ * the one coming nearer is wider and brighter. `flash`, 0 to 1, is how
+ * squarely one points at the viewer. At time 0 both reach out to the sides.
+ */
+export function lighthouseBeams(time) {
+  const { length, spread, step, turn } = LIGHTHOUSE_BEAM;
+  const angle = (time / turn) * 2 * Math.PI;
+  const strips = [];
+  for (const facing of [1, -1]) {
+    const sideways = Math.cos(angle) * facing;
+    const nearer = Math.sin(angle) * facing;
+    const side = Math.sign(sideways);
+    const reach = Math.abs(sideways) * length;
+    const strength = 0.62 * (1 + 0.5 * nearer);
+    // The far beam comes out from behind the lantern, the near one from its lens.
+    for (let out = nearer < 0 ? 24 : 8; out < reach; out += step) {
+      const along = out / reach;
+      const half = 6 + along * length * spread * (1 + 0.5 * nearer);
+      const fade = (1 - along) ** 1.3;
+      for (const [share, light] of [[1, 0.35], [0.7, 0.3], [0.4, 0.35]]) {
+        const tall = Math.max(2, snap(half * share));
+        strips.push({
+          x: LIGHTHOUSE_LAMP.x + (side > 0 ? out : -out - step),
+          y: LIGHTHOUSE_LAMP.y - tall,
+          width: step,
+          height: tall * 2,
+          alpha: strength * light * fade,
+        });
+      }
+    }
+  }
+  return { strips, flash: Math.abs(Math.sin(angle)) ** 12 };
 }

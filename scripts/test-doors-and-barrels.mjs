@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { BARREL_DEPTH, OAK_BARRELS } from '../js/barrel-props.js';
 import { HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_LOAD_BOUNDS, HOIST_REACH, HOIST_ROPE, TIMBER_RAILING_BOUNDS, TIMBER_RAILING_LENGTH, drawHoist, drawHoistLoad, drawHoistRope, drawTimberRailing } from '../js/harbour-props.js';
 import { DOORS, DOOR_DEPTH, NISSE_DOOR_HEART, drawNisseDoorHeart } from '../js/door-props.js';
-import { LIGHTHOUSE_BOUNDS, LIGHTHOUSE_LAMP, drawLighthouse } from '../js/lighthouse-props.js';
+import { LIGHTHOUSE_BEAM, LIGHTHOUSE_BOUNDS, LIGHTHOUSE_FLASH, LIGHTHOUSE_LAMP, drawLighthouse, lighthouseBeams } from '../js/lighthouse-props.js';
 import { NISSE_SPRITE } from '../js/nisse.js';
 import { ART } from '../js/player-shape.js';
 import { PROP_GLOWS, PROP_HANG, PROP_RISE } from '../js/prop-index.js';
@@ -88,6 +88,29 @@ assert.deepEqual(PROP_GLOWS['nisse-door'].head, [NISSE_DOOR_HEART.x, NISSE_DOOR_
   assert.ok(night.size < day.size && [...night].every((cell) => day.has(cell)));
   assert.deepEqual(PROP_GLOWS.lighthouse.head, [LIGHTHOUSE_LAMP.x, LIGHTHOUSE_LAMP.y]);
   assert.ok(PROP_RISE.lighthouse >= -LIGHTHOUSE_BOUNDS[1] && PROP_HANG.lighthouse >= LIGHTHOUSE_BOUNDS[3]);
+}
+
+// Its beams turn: out to both sides at first and when still, then one over the
+// viewer with a flash, and out to the sides again half a turn later. They stay
+// on the grid and within what is culled.
+{
+  const { length, turn } = LIGHTHOUSE_BEAM;
+  const reach = ({ strips }) => [Math.min(0, ...strips.map(({ x }) => x)), Math.max(0, ...strips.map(({ x, width }) => x + width))];
+  for (let time = 0; time < turn; time += 0.1) {
+    const { strips, flash } = lighthouseBeams(time);
+    assert.ok(flash >= 0 && flash <= 1);
+    for (const { x, y, width, height, alpha } of strips) {
+      for (const value of [x, y, width, height]) assert.ok(value % 2 === 0, 'a beam is on the art grid');
+      assert.ok(alpha > 0 && alpha < 1);
+      assert.ok(Math.max(-x, x + width) <= PROP_GLOWS.lighthouse.reach && y >= LIGHTHOUSE_BOUNDS[1] && y + height <= 0);
+    }
+  }
+  const [left, right] = reach(lighthouseBeams(0));
+  assert.ok(left <= -length && right >= length, 'both beams are out to the sides');
+  assert.ok(lighthouseBeams(0).flash < 0.01 && lighthouseBeams(turn / 4).flash > 0.99);
+  assert.deepEqual(reach(lighthouseBeams(turn / 4)), [0, 0], 'neither shows from the side as one sweeps over the viewer');
+  assert.deepEqual(reach(lighthouseBeams(turn / 2)), [left, right]);
+  assert.ok(LIGHTHOUSE_FLASH.every(([radius]) => radius <= PROP_GLOWS.lighthouse.reach));
 }
 
 const trail = normalizeTrail({

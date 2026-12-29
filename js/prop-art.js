@@ -495,7 +495,7 @@ import { SHOP_AWNINGS, WINDOWS, windowLit } from "./window-props.js";
 import { drawHoistRope, HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_REACH, HOIST_ROPE, TIMBER_RAILING_BOUNDS } from "./harbour-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
 import { CLOCKS, drawClockHands } from "./clock-props.js";
-import { LIGHTHOUSE_BOUNDS, LIGHTHOUSE_LAMP } from "./lighthouse-props.js";
+import { LIGHTHOUSE_BOUNDS, LIGHTHOUSE_FLASH, LIGHTHOUSE_LAMP, LIGHTHOUSE_LIGHT, lighthouseBeams } from "./lighthouse-props.js";
 import { BICYCLES_BOUNDS, bicyclesRow, drawFountainWater, FOUNTAIN, FOUNTAIN_BOUNDS, RAILING_BOUNDS } from "./square-props.js";
 import { BARREL_DEPTH, OAK_BARRELS } from "./barrel-props.js";
 import { DOORS, DOOR_DEPTH, NISSE_DOOR_HEART, drawNisseDoorHeart } from "./door-props.js";
@@ -3455,15 +3455,30 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       drawCanopy(type, 1);
       drawClockHands({ pixelRect }, type, clock, true);
     } else if (type === "lighthouse") {
-      // The lamp in its lantern, and the lamplit windows below it.
+      // The lamp in its lantern and the lamplit windows below it, then its
+      // beams, which move, so they are drawn here rather than baked into the
+      // lighting. The lamp flares as a beam sweeps over the viewer.
+      const { x: lampX, y: lampY } = LIGHTHOUSE_LAMP;
+      const { strips, flash } = lighthouseBeams(time);
       if (!emissive) {
         ctx.globalCompositeOperation = "screen";
         ctx.globalAlpha = 0.2;
-        drawPixelDisc(LIGHTHOUSE_LAMP.x, LIGHTHOUSE_LAMP.y, 46, HUT_LIGHT.flame, 2);
+        drawPixelDisc(lampX, lampY, 46, HUT_LIGHT.flame, 2);
         ctx.globalCompositeOperation = "source-over";
       }
       ctx.globalAlpha = 1;
       drawCanopy(type, 1);
+      ctx.globalCompositeOperation = "screen";
+      for (const { x: left, y: top, width, height, alpha } of strips) {
+        ctx.globalAlpha = alpha;
+        pixelRect(left, top, width, height, LIGHTHOUSE_LIGHT.beam, 2);
+      }
+      for (const [radius, alpha] of LIGHTHOUSE_FLASH) {
+        ctx.globalAlpha = alpha * flash;
+        drawPixelDisc(lampX, lampY, radius, LIGHTHOUSE_LIGHT.flash, 2);
+      }
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
     } else if (WINDOWS[type]) {
       // Lamplight behind about half the windows, each flickering on its own.
       if (windowLit(x, y)) {

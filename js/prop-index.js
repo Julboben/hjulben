@@ -40,7 +40,7 @@ import { WINDOWS } from "./window-props.js";
 import { HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_REACH } from "./harbour-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
 import { CLOCKS } from "./clock-props.js";
-import { LIGHTHOUSE_BOUNDS, LIGHTHOUSE_LAMP } from "./lighthouse-props.js";
+import { LIGHTHOUSE_BEAM, LIGHTHOUSE_BOUNDS, LIGHTHOUSE_LAMP } from "./lighthouse-props.js";
 import { FOUNTAIN, FOUNTAIN_BOUNDS } from "./square-props.js";
 
 export const SCENERY_SHADOWS = {
@@ -340,7 +340,8 @@ const PROP_REACH = {
 };
 
 // Reach either side for culling, and where to sample the darkness around the
-// light. An `airborne` light hangs in the air, over whatever stands in it.
+// light. An `airborne` light hangs in the air, over whatever stands in it, and
+// a `beam` reaches that far out to either side of its prop's own art.
 export const PROP_GLOWS = {
   "swan-hull": { reach: 146, darkOnly: true },
   lamp: { reach: 70, head: [0, LAMP_HEAD.y], darkOnly: true },
@@ -364,7 +365,7 @@ export const PROP_GLOWS = {
   "light-shaft": { reach: -shaftSpan(SHAFT_REACH)[0], airborne: true },
   "mine-lamp": { reach: 100 },
   hut: { reach: 60, head: HUT_WINDOW_CENTRE, darkOnly: true },
-  lighthouse: { reach: LIGHTHOUSE_BOUNDS[2], head: [LIGHTHOUSE_LAMP.x, LIGHTHOUSE_LAMP.y], darkOnly: true },
+  lighthouse: { reach: LIGHTHOUSE_BEAM.length + LIGHTHOUSE_BEAM.step, head: [LIGHTHOUSE_LAMP.x, LIGHTHOUSE_LAMP.y], darkOnly: true, beam: LIGHTHOUSE_BEAM.length },
   farmhouse: { reach: 100, head: farmhouseWindowCentre(2), darkOnly: true },
   ...Object.fromEntries(Object.entries(WINDOWS).map(([type, { bounds, light }]) => [type, { reach: Math.max(bounds[2], 22), head: light, darkOnly: true }])),
   ...Object.fromEntries(Object.entries(CLOCKS).map(([type, { light, glow }]) => [type, { reach: glow, head: light, darkOnly: true }])),
@@ -444,7 +445,8 @@ export function stackGlows(items, boxOf) {
     if (!box) continue;
     if (glows.some((glow) => glow.left < box.right && glow.right > box.left && glow.top < box.bottom && glow.bottom > box.top))
       covers.push({ item, order: index, ...box });
-    if (PROP_GLOWS[item.prop.type]) glows.push(box);
+    const glow = PROP_GLOWS[item.prop.type];
+    if (glow) glows.push({ ...box, left: box.left - (glow.beam ?? 0), right: box.right + (glow.beam ?? 0) });
   }
   return { order, covers };
 }
