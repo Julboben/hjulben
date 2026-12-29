@@ -1568,6 +1568,38 @@ export default {
     ..##.....
     ..#......
   `,
+  pause: `
+    ###.###
+    ###.###
+    ###.###
+    ###.###
+    ###.###
+    ###.###
+    ###.###
+    ###.###
+    ###.###
+  `,
+  // A replay's buttons: a step on, and on to the next apple.
+  'step-forward': `
+    ##.#...
+    ##.##..
+    ##.###.
+    ##.####
+    ##.###.
+    ##.##..
+    ##.#...
+  `,
+  'step-back': { mirror: 'step-forward' },
+  'skip-forward': `
+    #...
+    ##..
+    ###.
+    ####
+    ###.
+    ##..
+    #...
+  `,
+  'skip-back': { mirror: 'skip-forward' },
   flag: `
     #........
     #########

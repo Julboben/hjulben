@@ -40,6 +40,8 @@ import { waterAt } from './water.js';
 import { createGameDisplay } from './game-display.js';
 import { createRideRewards } from './ride-rewards.js';
 import { createReplay, startPlayback, createGhostRace } from './ride-playback.js';
+import { createReplayRun } from './replay-run.js';
+import { createReplayControls } from './ui/replay-controls.js';
 import { createRideRecovery } from './ride-recovery.js';
 
 /** @typedef {import('./ui/key-text.js').KeyPart} KeyPart */
@@ -56,6 +58,8 @@ const KICK_CATCHES = KICK_SECONDS / 2;
 const IDLE_SMOKE_INTERVAL = [.35, .45];
 const REV_SMOKE_INTERVAL = [.18, .26];
 const IDLE_SMOKE_SPEED = 40;
+// Milliseconds of each frame a replay may spend reading its run ahead.
+const REPLAY_READING = 4;
 const nextSmokeDelay = ([min, max]) => min + Math.random() * (max - min);
 // How far from the head's centre a head crash looks for the ground it hit.
 const HEAD_GROUND_REACH = 12;
@@ -69,6 +73,7 @@ const CRASH_COLORS = { spike: '#d95832', head: '#ed8b54', fall: '#ed8b54', water
  */
 export function startGame({ shared = null, challenge = null } = {}) {
   const game = $('game');
+  const focusGame = () => game.focus({ preventScroll: true });
   const renderer = createRenderer(/** @type {HTMLCanvasElement} */ ($('canvas')));
   const camera = createCamera();
   const effects = createEffects();
@@ -105,8 +110,9 @@ export function startGame({ shared = null, challenge = null } = {}) {
     indicators: [...document.querySelectorAll('[data-shows]')],
     // A rewind counts too: a ride control pressed during it skips to the run
     // and is held as it starts.
-    // So does the wait after going back, which a ride control ends.
-    isActive: () => (session.state === 'running' || session.state === 'rewinding' || (session.state === 'paused' && waitingHands !== null)) && !menu.isOpen(),
+    // So does the wait after going back, which a ride control ends. A replay
+    // has its own rider, and the controls work it instead (see replayKey).
+    isActive: () => !replay && (session.state === 'running' || session.state === 'rewinding' || (session.state === 'paused' && waitingHands !== null)) && !menu.isOpen(),
     onPress: handlePress,
     onDevice: () => syncDevice(),
   });
@@ -229,7 +235,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
   /**
    * A recorded run being played back instead of the player's input: its
    * trail, inputs and rider. Nothing a replay does is saved or earned.
-   * @type {{ source: string, index: number, data: any, inputs: any[], step: number, look: any, name: string } | null}
+   * @type {{ source: string, index: number, data: any, inputs: any[], step: number, look: any, name: string, run?: ReturnType<typeof createReplayRun> } | null}
    */
   let replay = null;
   /** The look of whoever is riding: a replay's rider, or the player. */
@@ -239,8 +245,12 @@ export function startGame({ shared = null, challenge = null } = {}) {
     const exhaust = bikeExhaustPoint({ ...drawnFrameAxles(ride), facing: ride.facing, look: shownLook() });
     return exhaust && !waterAt(ride.water, exhaust.x, exhaust.y) ? exhaust : null;
   };
-  /** The ride as the renderer draws it: the rider, the ghost and their looks, and the effects around them. */
-  const rideScene = () => ({ ride: session.ride, ghost: race.ghost?.ride ?? null, look: shownLook(), ghostLook: race.ghost?.look, effects });
+  /**
+   * The ride as the renderer draws it: the rider, the ghost and their looks,
+   * and the effects around them. Every moment of a replay is its own copy of
+   * the ride, so the scene belongs to the replay.
+   */
+  const rideScene = () => ({ ride: session.ride, run: replay ?? session.ride, ghost: race.ghost?.ride ?? null, look: shownLook(), ghostLook: race.ghost?.look, effects });
   /** Where the ride is drawn, for the menu to fly from or to: the game's canvas, its last view and the scene's clock. */
   const rideView = () => ({ canvas: $('canvas'), view: renderer.lastView(), clock: renderer.clock });
   /** The last finished run, for Watch Replay on the results. */
@@ -321,7 +331,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
   function applyPreferences() {
     const { preferences } = session;
     session.look = riderLook();
-    $('control-area').hidden = preferences.controls === 'hide';
+    syncControlArea();
     sounds.setVolume(preferences.volume / 100);
     sounds.setMusic(preferences.music === 'on');
     syncSound();
@@ -330,6 +340,12 @@ export function startGame({ shared = null, challenge = null } = {}) {
     syncButtonShortcuts();
     if (ghostMode() === 'off' && race.ghost?.kind !== 'rival') { race.clearGhost(); overlay.setGhost(null); }
     syncHeadlight();
+  }
+
+  /** Shows the bike's controls under the trail, unless they are hidden in the settings or a replay's take their place. */
+  function syncControlArea() {
+    $('control-area').hidden = Boolean(replay) || session.preferences.controls === 'hide';
+    game.toggleAttribute('data-replay', Boolean(replay));
   }
 
   function syncHeadlight() {
@@ -484,14 +500,66 @@ export function startGame({ shared = null, challenge = null } = {}) {
     session.rideSaveId = session.saveGame?.createdAt ?? null;
     session.gameLoopStarted = true;
     initializeTrail(replay.source, replay.index);
+    const { seed, helmet, apples } = session.ride;
     replay.step = startPlayback(session.ride, replay);
+    replay.run = createReplayRun(createRide(session.trail, { seed, helmet }), replay.inputs, replay.step, effects.soakRider);
+    replayControls.open(replay.run, { time: replay.data.time, apples: apples.length });
+    syncControlArea();
     setState('running');
     focusGame();
+  }
+
+  const replayControls = createReplayControls({
+    seek: seekReplay, pause: pauseGame, play: resumeGame, ride: startFresh, focusGame,
+    playing: () => session.state === 'running',
+  });
+
+  /** Shows the replay as it was after `step` steps, to play on from there. */
+  function seekReplay(step) {
+    replay.step = replay.run.clamp(step);
+    // Paused, the moment is drawn once, so the turn, the hair and the tyres
+    // can't ease into place over the next frames.
+    const ride = replay.run.at(replay.step, (passing, dt) => {
+      renderer.follow(passing, shownLook(), dt);
+      effects.follow(passing, dt);
+    });
+    session.ride = ride;
+    accumulator = 0;
+    effects.rewindTo(ride.steps);
+    Object.assign(effects.riderWet, replay.run.wetnessAt(replay.step));
+    renderer.rewindTo(ride.steps);
+    camera.snap = true;
+    overlay.clearToast();
+    overlay.setDirection(ride.facing);
+    overlay.setApples(ride.collected, ride.apples.length);
+    // Back from the finish, it waits to be played.
+    if (session.state === 'won') { setState('paused'); focusGame(); }
+    redraw = true;
+  }
+
+  /** Reads on and shows where the replay has got to, and what its rider holds. */
+  function showReplay() {
+    replay.run.readAhead(REPLAY_READING);
+    replayControls.update(replay.step, session.ride.elapsed, replay.run.heldAt(replay.step));
+  }
+
+  /** Works the replay with the keys bound to the ride. @returns {boolean} whether the key was for it */
+  function replayKey(event) {
+    if (event.metaKey || event.ctrlKey || event.altKey) return false;
+    // The replay's own buttons and timeline keep the keys that work them.
+    const { target } = event;
+    if (target === $('replay-timeline') ? /^(Arrow|Home|End|Page)/.test(event.code)
+      : target instanceof HTMLButtonElement && ['Enter', 'Space'].includes(event.code)) return true;
+    if (!replayControls.press(input.actionOf(event.code), { repeat: event.repeat, shift: event.shiftKey })) return false;
+    event.preventDefault();
+    return true;
   }
 
   function endReplay() {
     replay = null;
     overlay.setReplay(null);
+    replayControls.close();
+    syncControlArea();
   }
 
   function finishReplay() {
@@ -548,11 +616,10 @@ export function startGame({ shared = null, challenge = null } = {}) {
     if (next !== 'won') { overlay.hide(); fireworks.stop(); }
     $('crash-retry').hidden = next !== 'ragdoll';
     $('crash-retry').textContent = replay ? 'Ride This Trail' : 'Retry';
-    overlay.showPause(next === 'paused', pauseHint());
+    // A paused replay stays in full view, with its own button to play on.
+    overlay.showPause(next === 'paused' && !replay, pauseHint());
     holdWakeLock(next === 'running' || next === 'ragdoll');
   }
-
-  const focusGame = () => game.focus({ preventScroll: true });
 
   function startFresh() {
     // Retry means riding: during or after a replay it starts the rider's own run.
@@ -709,11 +776,14 @@ export function startGame({ shared = null, challenge = null } = {}) {
       return;
     }
     const { state } = session;
+    // The d-pad's lights and interact would come along with its speeds.
+    if (replay && source === 'pad' && (action === 'lights' || action === 'interact')) return;
+    if (replay && replayControls.press(action)) return;
     if (action === 'restart') startFresh();
     else if (action === 'tab-prev') startGoingBack();
     else if (action === 'pause') { if (state === 'running' || state === 'paused') togglePause(); }
     else if (action === 'menu') { sounds.menuBack(); showMainMenu(); }
-    else if (action === 'flip' && state === 'running' && !replay) {
+    else if (action === 'flip' && state === 'running') {
       if (source) rideDevices.add(source);
       flipDirection();
     }
@@ -723,7 +793,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     else if (action === 'interact') { if (state === 'running') interact(); }
     else if (action === 'confirm' || action === 'cancel') {
       if (state === 'paused') resumeGame();
-      else if (state === 'won' && action === 'confirm') { if (replay) startFresh(); else $('primary').click(); }
+      else if (state === 'won' && action === 'confirm') $('primary').click();
       else if (state === 'ragdoll' && action === 'confirm') startFresh();
     }
   }
@@ -996,7 +1066,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
             phonePattern: Math.round(clamp(event.impact / 12, 10, 40)),
           });
           // Shakes the snow off nearby snowy pines.
-          renderer.land((ride.rear.x + ride.front.x) / 2, (ride.rear.y + ride.front.y) / 2, clamp(.4 + (event.impact - HARD_LANDING_IMPACT) / 380, .4, 1));
+          renderer.land((ride.rear.x + ride.front.x) / 2, (ride.rear.y + ride.front.y) / 2, ride.steps, clamp(.4 + (event.impact - HARD_LANDING_IMPACT) / 380, .4, 1));
         }
         break;
       case 'suspension':
@@ -1196,7 +1266,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     // The animals, Coda and the beach balls carry on with the run, not
     // with each copy of it the rewind draws.
     renderer.draw({
-      ride, run: session.ride, ghost: null, camera, effects, look: shownLook(), state: ride.ragdoll ? 'ragdoll' : 'running',
+      ride, run: session.ride, rewinding: true, ghost: null, camera, effects, look: shownLook(), state: ride.ragdoll ? 'ragdoll' : 'running',
       full: session.preferences.scenery === 'full', dt, debug: debugEnabled
     });
     overlay.setTimer(ride.elapsed);
@@ -1280,14 +1350,17 @@ export function startGame({ shared = null, challenge = null } = {}) {
     else if (ride && !menu.isOpen() && recovery.goingBack) recovery.stepGoingBack(dt, backKeyHeld);
     else if (ride && !menu.isOpen()) {
       const { state } = session;
+      // A replay plays at the speed picked for it, and all around it too.
+      const speed = replay ? replayControls.speed : 1;
       if (state === 'running' || state === 'ragdoll') {
-        accumulator += dt;
+        accumulator += dt * speed;
+        const mostSteps = MAX_STEPS_PER_FRAME * Math.max(1, speed);
         let steps = 0;
         while (accumulator >= STEP) {
           physicsStep(); accumulator -= STEP;
           if (session.state !== 'running' && session.state !== 'ragdoll') { accumulator = 0; break; }
           // Drop time a slow frame cannot catch up on instead of spiralling.
-          if (++steps >= MAX_STEPS_PER_FRAME) { accumulator = Math.min(accumulator, STEP); break; }
+          if (++steps >= mostSteps) { accumulator = Math.min(accumulator, STEP); break; }
         }
         // Measured from the rider setting off, as waiting at the line is free.
         if (ride.started && state === 'running') { simulatedTime += steps * STEP; passedTime += elapsed; }
@@ -1329,10 +1402,11 @@ export function startGame({ shared = null, challenge = null } = {}) {
       const ghostAlpha = stepping || ghostRiding() ? accumulator / STEP : 1;
       if (recovery.flourishing) recovery.stepFlourish(dt, ride);
       else overlay.setTimer(ride.elapsed);
+      if (replay) showReplay();
       const still = session.state === 'paused' || (session.state === 'won' && renderer.settled() && !fireworks.active() && !ghostRiding());
       if (!still || redraw) {
         redraw = false;
-        drawRide(dt, alpha, ghostAlpha);
+        drawRide(dt * speed, alpha, ghostAlpha);
         if (!replay && !ballAtFinish && renderer.beachBalls().some(ball => ballAtFlag(ball, ride.flower))) {
           ballAtFinish = true;
           trackAchievements({ type: 'ball-at-flag', trail: currentTrailEntry()?.id });
@@ -1373,6 +1447,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
       if (!event.repeat) { backKeyHeld = true; startGoingBack(); }
       return;
     }
+    if (replay && replayKey(event)) return;
     input.keyDown(event);
   });
   // Auto-pause fires when focus leaves the game, so resuming must not need it.

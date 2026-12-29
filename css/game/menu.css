@@ -490,7 +490,7 @@
         transition: opacity 0.3s ease-out;
     }
 }
-.game[data-arrived] :is(.hud, .control-area) {
+.game[data-arrived] :is(.hud, .control-area, .replay-controls) {
     animation: arrive 0.3s ease-out;
 }
 @keyframes arrive {

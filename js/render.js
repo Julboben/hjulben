@@ -291,9 +291,9 @@ export function createRenderer(canvas, { still = false } = {}) {
     return Number.isFinite(prop.y) ? prop.y : propFooting(prop).y ?? fallLine(trail);
   }
 
-  /** A hard landing at x, y, `strength` 0…1, for the props to react to. */
-  function land(x, y, strength = 1) {
-    landing = { x, y, time: frameNow / 1000, strength: clamp(strength, 0, 1) };
+  /** A hard landing at x, y after `step` steps of the ride, `strength` 0…1, for the props to react to. */
+  function land(x, y, step, strength = 1) {
+    landing = { x, y, step, time: frameNow / 1000, strength: clamp(strength, 0, 1) };
     if (!reducedMotion) scenery.land(landing);
   }
 
@@ -388,12 +388,19 @@ export function createRenderer(canvas, { still = false } = {}) {
    * Starts the scene afresh for `run`, a new ride, or carries it on: the
    * animals that have fled, Coda, the beach balls, the flags passed, the
    * coins paid, the coconuts knocked down and the finish flower all belong to
-   * a run, which a rewind keeps while it draws earlier copies of the ride.
+   * a run, which a rewind and a replay keep while they draw copies of the ride.
    */
   function startScene(run) {
     if (sceneRun === run) return;
     sceneRun = run;
     scenery.startRun();
+    flowerOpened = null;
+    flowerLocked = false;
+  }
+
+  /** Takes the scene back to `step`, for a replay moved there: the finish flower is found open or shut. */
+  function rewindTo(step) {
+    scenery.rewindTo(step);
     flowerOpened = null;
     flowerLocked = false;
   }
@@ -794,6 +801,28 @@ export function createRenderer(canvas, { still = false } = {}) {
     flipVisual = ride.facing;
     hair = updateHair(null, ride, look, 0);
     hair?.settle(seconds, hairState(ride, flipVisual, look));
+  }
+
+  /** Eases the drawn bike round to the way the ride faces. */
+  function stepTurn(ride, dt) {
+    flipVisual = lerp(flipVisual, ride.facing, reducedMotion ? 1 : 1 - Math.exp(-18 * dt));
+    if (Math.abs(flipVisual - ride.facing) < 0.002) flipVisual = ride.facing;
+  }
+
+  /**
+   * Steps what follows the ride from frame to frame (the turn, the rider's
+   * seat and pedals, their hair) without drawing it, so a moment jumped to
+   * looks as it does ridden to. A `dt` of 0 starts it afresh.
+   */
+  function follow(ride, look, dt) {
+    if (dt === 0) {
+      flipVisual = ride.facing;
+      hair = null;
+    }
+    stepDrive(ride, dt);
+    stepFlex(ride, dt);
+    stepTurn(ride, dt);
+    hair = updateHair(hair, ride, look, dt);
   }
 
   /**
@@ -1349,13 +1378,14 @@ export function createRenderer(canvas, { still = false } = {}) {
    *   ride: any, ghost: any, camera: any, effects: any, state: string,
    *   look?: import('./cosmetics.js').Look | null, ghostLook?: import('./cosmetics.js').Look | null,
    *   ghostOpacity?: number,
-   *   full: boolean, dt: number, debug: boolean, kick?: number | null, run?: any
+   *   full: boolean, dt: number, debug: boolean, kick?: number | null, run?: any, rewinding?: boolean
    * }} frame  `look` is the rider's, `ghostLook` the ghost's (the rider's by default);
    *   `ghostOpacity` how solid the ghost is, see-through as in a ride by default;
    *   `dt` is the seconds since the last frame, 0 for a still scene; `kick`
    *   is how far through kick-starting the engine the rider is, 0 to 1;
-   *   `run` is the ride the scene belongs to (see startScene), `ride` itself
-   *   unless a rewind draws an earlier copy of it
+   *   `run` is what the scene belongs to (see startScene), `ride` itself
+   *   unless copies of one ride are drawn; `rewinding`, that this one is drawn
+   *   on the way back, pushing nothing
    */
   function draw({
     ride,
@@ -1372,6 +1402,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     fireworks = null,
     kick = null,
     run = ride,
+    rewinding = false,
     speed = 0,
   }) {
     const paused = state === "paused";
@@ -1419,7 +1450,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     effects.water.step(reducedMotion ? 0 : animationDt, propScene.weather);
     const settleWaves = floatOnWaves([ride, ghost], effects.water);
     startScene(run);
-    scenery.step({ ride, run, focus, scene: propScene, now, dt: animationDt, cameraX, width: W, reducedMotion });
+    scenery.step({ ride, rewinding, focus, scene: propScene, now, dt: animationDt, cameraX, width: W, reducedMotion });
     camera.follow(focus, {
       facing: ride.facing,
       loose: Boolean(ride.ragdoll),
@@ -1429,9 +1460,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       dt: animationDt,
       fallY: fallLine(trail),
     });
-    const flipSmoothing = reducedMotion ? 1 : 1 - Math.exp(-18 * dt);
-    flipVisual = lerp(flipVisual, ride.facing, flipSmoothing);
-    if (Math.abs(flipVisual - ride.facing) < 0.002) flipVisual = ride.facing;
+    stepTurn(ride, paused ? 0 : dt);
     const worldToDevice = pixelScale / ART_PIXEL;
     const view = camera.view();
     // Whole device pixels, so art on the world's pixel grid never straddles a pixel.
@@ -1624,6 +1653,8 @@ export function createRenderer(canvas, { still = false } = {}) {
     },
     setViewport,
     settleHair,
+    follow,
+    rewindTo,
     reset,
     land,
     takeWoofs: scenery.takeWoofs,

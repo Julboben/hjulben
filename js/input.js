@@ -348,6 +348,8 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
 
   return {
     held, pressure, down, leanInput, noteRideDevices, clear, clearTouches, paint, keyDown, holdKey, keyUp, pollGamepad, setBindings,
+    /** The action a key is bound to, if any. @param {string} code */
+    actionOf: code => codeActions.get(code),
     /** Whose labels the last pad read carries, for prompts. */
     get padLayout() { return pad.layout; },
     /** What the player is using, for prompts. */
