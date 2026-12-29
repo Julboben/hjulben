@@ -120,9 +120,9 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
   > Turning around in the air, four times, up a tower of ledges. Each kicker curls past vertical, so it throws you straight up and slightly back. Hold the gas all the way in, level the bike as it rises, press turn (Space) near the top and land facing back on the ledge above the run-up. The grass kicker lands you on the dirt ledge, the dirt kicker on the boardwalk, the boardwalk kicker on the stone ledge, and the stone kicker on the summit with the finish. Apples hang in three of the throws, so a full-speed run collects them on the way. A short throw drops you back onto the run-up below.
 
-- **26. Out and Back:** Ride out, collect, turn around, and finish behind where you started. Combines fords, deep water and turning around. *Also new:* Distant thunder. (gold 20 s, bot 23.6 s)
+- **26. Out and Back:** Riding the same ground both ways: the way home is another line. *Also new:* A stranded ferry, and the light that brings you home. (gold 28.5 s, bot 27.2 s)
 
-  > Ride out through the ford, hop the deep pool off its lip and splash through the wide ford to the far end. Collect the apple high on the bank, turn around (Space) and ride all the way back: through the ford, over the pool from the other side and past the start to the finish behind it. Thunder rolls in the distance; keep moving.
+  > The ferry has run aground in the night. Ride out to it on the low road, and home on the high one, with the lighthouse to guide you.
 
 - **27. Hanging Gardens:** Everything Lakeland taught, in one long ride: fords, deep water and turning around in the air, plus low ceilings and catching a ledge with the front wheel. *Also new:* The Hanging Gardens of Babylon: a terraced palace of sandstone and blue glazed brick, with waterfalls, aqueducts, hanging flowers, cypresses and a torch-lit cistern under it. (gold 190 s, bot 191.1 s)
 

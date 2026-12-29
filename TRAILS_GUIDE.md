@@ -50,7 +50,7 @@ Turning around (`Space`, `B` on a gamepad, **Flip** on touch) swaps which wheel 
 1. **Turn to reach a point behind you (Windfall).** You start facing east, with the first apple floating high above a slope just ahead, out of reach from the ground. Ride under it, down into a bowl and partway up the long ramp beyond. Let go, and as the bike rolls back, turn and drive down. The speed carries you up a west-facing kicker that throws you up to the apple. Then the trail ends in a dead end at a stack of hay bales with the last apple. The flower hangs over a dip behind a kicker you passed on the way, so you turn once more and hop to it, which repeats the hop from Apple Valley.
 2. **Turn to climb (Switchback).** Several roll-back turns zig-zag up between ramps to a tree house. Wildwood, the Woods finale, turns it on an island: ride past one out of reach, up a ramp, roll back and turn, and the hump at the ramp's foot throws you back up onto it.
 3. **Turn in the air (Boomerang).** Jump off a kicker, turn at the top of the jump, and land facing the other way on a ledge behind and above the takeoff.
-4. **Put it all together.** Out and Back needs turns on the ground and in the air. The Shaft is a vertical climb made entirely of switchbacks. Elastic Summit needs a switchback under pressure.
+4. **Put it all together.** Out and Back turns once, at the far end: ride up the curled bow of a stranded ferry, turn as the bike falls back, and carry that speed home over the bridge you rode under on the way out. The Shaft is a vertical climb made entirely of switchbacks. Elastic Summit needs a switchback under pressure.
 
 What building Windfall showed, measured in the physics:
 

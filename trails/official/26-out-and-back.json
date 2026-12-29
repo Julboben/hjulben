@@ -1,416 +1,5221 @@
 {
   "name": "Out and Back",
-  "finish": {
-    "x": -450,
-    "y": 270
-  },
-  "description": "Ride out through the ford, hop the deep pool off its lip and splash through the wide ford to the far end. Collect the apple high on the bank, turn around (Space) and ride all the way back: through the ford, over the pool from the other side and past the start to the finish behind it. Thunder rolls in the distance; keep moving.",
-  "lesson": "Ride out, collect, turn around, and finish behind where you started. Combines fords, deep water and turning around.",
-  "alsoNew": "Distant thunder.",
+  "description": "The ferry has run aground in the night. Ride out to it on the low road, and home on the high one, with the lighthouse to guide you.",
+  "lesson": "Riding the same ground both ways: the way home is another line.",
+  "alsoNew": "A stranded ferry, and the light that brings you home.",
   "world": "Lakeland",
   "start": {
-    "x": 90,
+    "x": 10,
     "y": null,
     "facing": 1
   },
+  "finish": {
+    "x": -266,
+    "y": 130
+  },
   "terrainBlocks": [
     {
-      "id": "ground",
-      "material": "grass",
+      "id": "bed",
+      "material": "dirt",
       "outer": {
-        "id": "ground-outer",
+        "id": "bed-o",
         "nodes": [
           {
-            "id": "ground-0",
-            "x": -1100,
-            "y": 1200,
+            "id": "bed-0",
+            "x": -2600,
+            "y": 560,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "ground-1",
-            "x": -1100,
-            "y": 100,
+            "id": "bed-1",
+            "x": -1400,
+            "y": 572,
+            "mode": "smooth",
+            "in": [
+              -1700,
+              572
+            ],
+            "out": [
+              -1100,
+              572
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bed-2",
+            "x": 1000,
+            "y": 560,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "ground-2",
-            "x": -720,
-            "y": 100,
+            "id": "bed-3",
+            "x": 3300,
+            "y": 570,
             "mode": "smooth",
             "in": [
-              -846.6667,
-              100
+              3000,
+              570
             ],
             "out": [
-              -680,
-              100
+              3600,
+              570
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-3",
-            "x": -600,
-            "y": 300,
+            "id": "bed-4",
+            "x": 4300,
+            "y": 552,
             "mode": "smooth",
             "in": [
-              -640,
-              300
+              4000,
+              552
             ],
             "out": [
-              -450,
-              300
+              4600,
+              552
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-4",
-            "x": -150,
-            "y": 300,
+            "id": "bed-5",
+            "x": 6200,
+            "y": 560,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bed-6",
+            "x": 6200,
+            "y": 1300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bed-7",
+            "x": -2600,
+            "y": 1300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "home",
+      "material": "grass",
+      "outer": {
+        "id": "home-o",
+        "nodes": [
+          {
+            "id": "home-0",
+            "x": -545,
+            "y": 600,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-1",
+            "x": -570,
+            "y": 470,
             "mode": "smooth",
             "in": [
-              -300,
-              300
+              -578,
+              510
             ],
             "out": [
-              -50,
-              300
+              -562,
+              430
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-5",
-            "x": 150,
-            "y": 300,
+            "id": "home-2",
+            "x": -540,
+            "y": 330,
             "mode": "smooth",
             "in": [
-              50,
-              300
+              -526,
+              370
             ],
             "out": [
-              200,
-              300
+              -554,
+              290
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-6",
-            "x": 300,
-            "y": 300,
-            "mode": "independent",
-            "in": [
-              247.5,
-              300
-            ],
-            "out": [
-              314,
-              307.7
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "ground-7",
-            "x": 340,
-            "y": 322,
-            "mode": "independent",
-            "in": [
-              326,
-              314.3
-            ],
-            "out": [
-              389,
-              322
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "ground-8",
-            "x": 480,
-            "y": 322,
-            "mode": "independent",
-            "in": [
-              431,
-              322
-            ],
-            "out": [
-              494,
-              314.3
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "ground-9",
-            "x": 520,
-            "y": 300,
-            "mode": "independent",
-            "in": [
-              506,
-              307.7
-            ],
-            "out": [
-              562,
-              300
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "ground-10",
-            "x": 640,
-            "y": 300,
+            "id": "home-3",
+            "x": -562,
+            "y": 220,
             "mode": "smooth",
             "in": [
-              600,
-              300
+              -566,
+              246
             ],
             "out": [
-              683.3333,
-              300
+              -558,
+              194
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-11",
+            "id": "home-4",
+            "x": -524,
+            "y": 172,
+            "mode": "smooth",
+            "in": [
+              -554,
+              172
+            ],
+            "out": [
+              -494,
+              172
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "home-5",
+            "x": -330,
+            "y": 168,
+            "mode": "smooth",
+            "in": [
+              -400,
+              168
+            ],
+            "out": [
+              -260,
+              168
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "home-6",
+            "x": -145,
+            "y": 170,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-7",
+            "x": -75,
+            "y": 292,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-8",
+            "x": -37,
+            "y": 302,
+            "mode": "smooth",
+            "in": [
+              -63,
+              302
+            ],
+            "out": [
+              -11,
+              302
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "home-9",
+            "x": 330,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-10",
+            "x": 385,
+            "y": 304,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-11",
+            "x": 430,
+            "y": 332,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-12",
+            "x": 720,
+            "y": 332,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-13",
             "x": 770,
+            "y": 302,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-14",
+            "x": 880,
             "y": 300,
             "mode": "smooth",
             "in": [
-              726.6667,
+              840,
               300
             ],
             "out": [
-              811.3333,
+              920,
               300
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-12",
-            "x": 894,
-            "y": 276,
-            "mode": "independent",
-            "in": [
-              850.6,
-              284.4
-            ],
-            "out": [
-              896.1,
-              274.6
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "ground-13",
-            "x": 900,
-            "y": 272,
+            "id": "home-15",
+            "x": 1000,
+            "y": 258,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "ground-14",
-            "x": 904,
-            "y": 390,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "ground-15",
-            "x": 966,
-            "y": 390,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "ground-16",
-            "x": 970,
-            "y": 272,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "ground-17",
-            "x": 976,
-            "y": 276,
-            "mode": "independent",
-            "in": [
-              973.9,
-              274.6
-            ],
-            "out": [
-              1019.4,
-              284.4
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "ground-18",
-            "x": 1100,
+            "id": "home-16",
+            "x": 1006,
             "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-17",
+            "x": 986,
+            "y": 380,
             "mode": "smooth",
             "in": [
-              1058.6667,
-              300
+              980,
+              340
             ],
             "out": [
-              1116.6667,
-              300
+              992,
+              420
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-19",
-            "x": 1150,
-            "y": 300,
+            "id": "home-18",
+            "x": 1010,
+            "y": 470,
             "mode": "smooth",
             "in": [
-              1133.3333,
-              300
+              1014,
+              430
             ],
             "out": [
-              1200,
-              300
+              1006,
+              510
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-20",
+            "id": "home-19",
+            "x": 996,
+            "y": 600,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "home-rock",
+      "material": "concrete",
+      "outer": {
+        "id": "home-rock-o",
+        "nodes": [
+          {
+            "id": "home-rock-0",
+            "x": -545,
+            "y": 600,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-rock-1",
+            "x": -570,
+            "y": 470,
+            "mode": "smooth",
+            "in": [
+              -578,
+              510
+            ],
+            "out": [
+              -562,
+              430
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "home-rock-2",
+            "x": -540,
+            "y": 330,
+            "mode": "smooth",
+            "in": [
+              -526,
+              370
+            ],
+            "out": [
+              -554,
+              290
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "home-rock-3",
+            "x": -562,
+            "y": 230,
+            "mode": "smooth",
+            "in": [
+              -566,
+              256
+            ],
+            "out": [
+              -558,
+              204
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "home-rock-4",
+            "x": -524,
+            "y": 186,
+            "mode": "smooth",
+            "in": [
+              -554,
+              186
+            ],
+            "out": [
+              -494,
+              186
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "home-rock-5",
+            "x": -330,
+            "y": 184,
+            "mode": "smooth",
+            "in": [
+              -400,
+              184
+            ],
+            "out": [
+              -260,
+              184
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "home-rock-6",
+            "x": -145,
+            "y": 180,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-rock-7",
+            "x": -75,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-rock-8",
+            "x": -37,
+            "y": 316,
+            "mode": "smooth",
+            "in": [
+              -63,
+              316
+            ],
+            "out": [
+              -11,
+              316
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "home-rock-9",
+            "x": 330,
+            "y": 314,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-rock-10",
+            "x": 385,
+            "y": 314,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-rock-11",
+            "x": 430,
+            "y": 338,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-rock-12",
+            "x": 720,
+            "y": 338,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-rock-13",
+            "x": 770,
+            "y": 312,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-rock-14",
+            "x": 880,
+            "y": 314,
+            "mode": "smooth",
+            "in": [
+              840,
+              314
+            ],
+            "out": [
+              920,
+              314
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "home-rock-15",
+            "x": 1000,
+            "y": 266,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-rock-16",
+            "x": 1006,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "home-rock-17",
+            "x": 986,
+            "y": 380,
+            "mode": "smooth",
+            "in": [
+              980,
+              340
+            ],
+            "out": [
+              992,
+              420
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "home-rock-18",
+            "x": 1010,
+            "y": 470,
+            "mode": "smooth",
+            "in": [
+              1014,
+              430
+            ],
+            "out": [
+              1006,
+              510
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "home-rock-19",
+            "x": 996,
+            "y": 600,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "islet",
+      "material": "grass",
+      "outer": {
+        "id": "islet-o",
+        "nodes": [
+          {
+            "id": "islet-0",
+            "x": 1106,
+            "y": 600,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-1",
+            "x": 1120,
+            "y": 450,
+            "mode": "smooth",
+            "in": [
+              1124,
+              490
+            ],
+            "out": [
+              1116,
+              410
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "islet-2",
+            "x": 1096,
+            "y": 360,
+            "mode": "smooth",
+            "in": [
+              1088,
+              400
+            ],
+            "out": [
+              1104,
+              320
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "islet-3",
+            "x": 1112,
+            "y": 290,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-4",
+            "x": 1112,
+            "y": 246,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-5",
             "x": 1300,
             "y": 300,
-            "mode": "independent",
+            "mode": "smooth",
             "in": [
-              1247.5,
+              1240,
               300
             ],
             "out": [
-              1314,
-              307.7
+              1360,
+              300
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-21",
-            "x": 1340,
-            "y": 322,
-            "mode": "independent",
+            "id": "islet-6",
+            "x": 1400,
+            "y": 296,
+            "mode": "smooth",
             "in": [
-              1326,
-              314.3
+              1360,
+              296
             ],
             "out": [
-              1417,
-              322
+              1440,
+              296
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-22",
-            "x": 1560,
-            "y": 322,
-            "mode": "independent",
+            "id": "islet-7",
+            "x": 1610,
+            "y": 302,
+            "mode": "smooth",
             "in": [
-              1483,
-              322
+              1570,
+              302
             ],
             "out": [
-              1574,
-              314.3
+              1650,
+              302
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-23",
-            "x": 1600,
+            "id": "islet-8",
+            "x": 1660,
+            "y": 308,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-9",
+            "x": 1716,
+            "y": 334,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-10",
+            "x": 2430,
+            "y": 334,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-11",
+            "x": 2496,
+            "y": 304,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-12",
+            "x": 2540,
             "y": 300,
-            "mode": "independent",
+            "mode": "smooth",
             "in": [
-              1586,
-              307.7
+              2520,
+              300
             ],
             "out": [
-              1635,
+              2560,
               300
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-24",
+            "id": "islet-13",
+            "x": 2620,
+            "y": 232,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-14",
+            "x": 2636,
+            "y": 224,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-15",
+            "x": 2880,
+            "y": 300,
+            "mode": "smooth",
+            "in": [
+              2810,
+              300
+            ],
+            "out": [
+              2950,
+              300
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "islet-16",
+            "x": 2990,
+            "y": 300,
+            "mode": "smooth",
+            "in": [
+              2960,
+              300
+            ],
+            "out": [
+              3020,
+              300
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "islet-17",
+            "x": 3056,
+            "y": 286,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-18",
+            "x": 3062,
+            "y": 330,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-19",
+            "x": 3040,
+            "y": 420,
+            "mode": "smooth",
+            "in": [
+              3034,
+              380
+            ],
+            "out": [
+              3046,
+              460
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "islet-20",
+            "x": 3066,
+            "y": 600,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "islet-rock",
+      "material": "concrete",
+      "outer": {
+        "id": "islet-rock-o",
+        "nodes": [
+          {
+            "id": "islet-rock-0",
+            "x": 1106,
+            "y": 600,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-rock-1",
+            "x": 1120,
+            "y": 450,
+            "mode": "smooth",
+            "in": [
+              1124,
+              490
+            ],
+            "out": [
+              1116,
+              410
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "islet-rock-2",
+            "x": 1096,
+            "y": 360,
+            "mode": "smooth",
+            "in": [
+              1088,
+              400
+            ],
+            "out": [
+              1104,
+              320
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "islet-rock-3",
+            "x": 1112,
+            "y": 290,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-rock-4",
+            "x": 1112,
+            "y": 254,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-rock-5",
+            "x": 1300,
+            "y": 314,
+            "mode": "smooth",
+            "in": [
+              1240,
+              314
+            ],
+            "out": [
+              1360,
+              314
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "islet-rock-6",
+            "x": 1400,
+            "y": 310,
+            "mode": "smooth",
+            "in": [
+              1360,
+              310
+            ],
+            "out": [
+              1440,
+              310
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "islet-rock-7",
+            "x": 1610,
+            "y": 316,
+            "mode": "smooth",
+            "in": [
+              1570,
+              316
+            ],
+            "out": [
+              1650,
+              316
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "islet-rock-8",
+            "x": 1660,
+            "y": 316,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-rock-9",
+            "x": 1716,
+            "y": 340,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-rock-10",
+            "x": 2430,
+            "y": 340,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-rock-11",
+            "x": 2496,
+            "y": 312,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-rock-12",
+            "x": 2540,
+            "y": 312,
+            "mode": "smooth",
+            "in": [
+              2520,
+              312
+            ],
+            "out": [
+              2560,
+              312
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "islet-rock-13",
+            "x": 2620,
+            "y": 240,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-rock-14",
+            "x": 2636,
+            "y": 232,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-rock-15",
+            "x": 2880,
+            "y": 314,
+            "mode": "smooth",
+            "in": [
+              2810,
+              314
+            ],
+            "out": [
+              2950,
+              314
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "islet-rock-16",
+            "x": 2990,
+            "y": 312,
+            "mode": "smooth",
+            "in": [
+              2960,
+              312
+            ],
+            "out": [
+              3020,
+              312
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "islet-rock-17",
+            "x": 3056,
+            "y": 294,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-rock-18",
+            "x": 3062,
+            "y": 330,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "islet-rock-19",
+            "x": 3040,
+            "y": 420,
+            "mode": "smooth",
+            "in": [
+              3034,
+              380
+            ],
+            "out": [
+              3046,
+              460
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "islet-rock-20",
+            "x": 3066,
+            "y": 600,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "causeway-0",
+      "material": "stone",
+      "outer": {
+        "id": "causeway-0-o",
+        "nodes": [
+          {
+            "id": "causeway-0-0",
+            "x": 374,
+            "y": 304,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "causeway-0-1",
+            "x": 432,
+            "y": 332,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "causeway-0-2",
+            "x": 722,
+            "y": 332,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "causeway-0-3",
+            "x": 776,
+            "y": 304,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "causeway-0-4",
+            "x": 786,
+            "y": 334,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "causeway-0-5",
+            "x": 736,
+            "y": 356,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "causeway-0-6",
+            "x": 420,
+            "y": 356,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "causeway-0-7",
+            "x": 364,
+            "y": 334,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "causeway-1",
+      "material": "stone",
+      "outer": {
+        "id": "causeway-1-o",
+        "nodes": [
+          {
+            "id": "causeway-1-0",
+            "x": 1656,
+            "y": 306,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "causeway-1-1",
+            "x": 1718,
+            "y": 334,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "causeway-1-2",
+            "x": 2432,
+            "y": 334,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "causeway-1-3",
+            "x": 2500,
+            "y": 306,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "causeway-1-4",
+            "x": 2510,
+            "y": 336,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "causeway-1-5",
+            "x": 2460,
+            "y": 358,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "causeway-1-6",
+            "x": 1696,
+            "y": 358,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "causeway-1-7",
+            "x": 1640,
+            "y": 336,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "bridge",
+      "material": "stone",
+      "group": "Bridge",
+      "outer": {
+        "id": "bridge-o",
+        "nodes": [
+          {
+            "id": "bridge-0",
+            "x": 1636,
+            "y": 180,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bridge-1",
             "x": 1700,
-            "y": 300,
+            "y": 188,
             "mode": "smooth",
             "in": [
-              1666.6667,
-              300
+              1670,
+              184
             ],
             "out": [
-              1760,
-              300
+              1730,
+              192
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-25",
-            "x": 1880,
-            "y": 300,
+            "id": "bridge-2",
+            "x": 1960,
+            "y": 158,
             "mode": "smooth",
             "in": [
-              1820,
-              300
+              1850,
+              158
             ],
             "out": [
-              1920,
-              300
+              2070,
+              158
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-26",
-            "x": 2000,
-            "y": 210,
-            "mode": "independent",
+            "id": "bridge-3",
+            "x": 2230,
+            "y": 188,
+            "mode": "smooth",
             "in": [
-              1958,
-              241.5
+              2160,
+              166
             ],
             "out": [
-              2014,
-              171.5
+              2300,
+              210
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-27",
-            "x": 2040,
-            "y": 100,
+            "id": "bridge-4",
+            "x": 2420,
+            "y": 252,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "ground-28",
-            "x": 2400,
-            "y": 100,
+            "id": "bridge-5",
+            "x": 2408,
+            "y": 270,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "ground-29",
-            "x": 2400,
-            "y": 1200,
+            "id": "bridge-6",
+            "x": 2230,
+            "y": 208,
+            "mode": "smooth",
+            "in": [
+              2300,
+              230
+            ],
+            "out": [
+              2160,
+              186
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bridge-7",
+            "x": 1960,
+            "y": 178,
+            "mode": "smooth",
+            "in": [
+              2070,
+              178
+            ],
+            "out": [
+              1850,
+              178
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bridge-8",
+            "x": 1700,
+            "y": 208,
+            "mode": "smooth",
+            "in": [
+              1730,
+              212
+            ],
+            "out": [
+              1670,
+              204
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bridge-9",
+            "x": 1690,
+            "y": 212,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bridge-10",
+            "x": 1668,
+            "y": 196,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bridge-11",
+            "x": 1650,
+            "y": 204,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "spandrel",
+      "material": "stone",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "spandrel-o",
+        "nodes": [
+          {
+            "id": "spandrel-0",
+            "x": 1684,
+            "y": 206,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "spandrel-1",
+            "x": 1960,
+            "y": 176,
+            "mode": "smooth",
+            "in": [
+              1850,
+              176
+            ],
+            "out": [
+              2070,
+              176
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "spandrel-2",
+            "x": 2230,
+            "y": 206,
+            "mode": "smooth",
+            "in": [
+              2160,
+              184
+            ],
+            "out": [
+              2300,
+              228
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "spandrel-3",
+            "x": 2404,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "spandrel-4",
+            "x": 2392,
+            "y": 346,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "spandrel-5",
+            "x": 1700,
+            "y": 346,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "spandrel-6",
+            "x": 1706,
+            "y": 290,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "spandrel-7",
+            "x": 1690,
+            "y": 262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "spandrel-8",
+            "x": 1700,
+            "y": 236,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [
+        {
+          "id": "spandrel-h0-o",
+          "nodes": [
+            {
+              "id": "spandrel-h0-4",
+              "x": 1900,
+              "y": 345,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "spandrel-h0-3",
+              "x": 1900,
+              "y": 268,
+              "mode": "smooth",
+              "in": [
+                1900,
+                307
+              ],
+              "out": [
+                1900,
+                229
+              ],
+              "edge": "curve"
+            },
+            {
+              "id": "spandrel-h0-2",
+              "x": 1822,
+              "y": 211.84,
+              "mode": "smooth",
+              "in": [
+                1864.9,
+                211.84
+              ],
+              "out": [
+                1779.1,
+                211.84
+              ],
+              "edge": "curve"
+            },
+            {
+              "id": "spandrel-h0-1",
+              "x": 1744,
+              "y": 268,
+              "mode": "independent",
+              "in": [
+                1744,
+                229
+              ],
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "spandrel-h0-0",
+              "x": 1744,
+              "y": 345,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            }
+          ]
+        },
+        {
+          "id": "spandrel-h1-o",
+          "nodes": [
+            {
+              "id": "spandrel-h1-4",
+              "x": 2110,
+              "y": 345,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "spandrel-h1-3",
+              "x": 2110,
+              "y": 258,
+              "mode": "smooth",
+              "in": [
+                2110,
+                301
+              ],
+              "out": [
+                2110,
+                215
+              ],
+              "edge": "curve"
+            },
+            {
+              "id": "spandrel-h1-2",
+              "x": 2024,
+              "y": 196.08,
+              "mode": "smooth",
+              "in": [
+                2071.3,
+                196.08
+              ],
+              "out": [
+                1976.7,
+                196.08
+              ],
+              "edge": "curve"
+            },
+            {
+              "id": "spandrel-h1-1",
+              "x": 1938,
+              "y": 258,
+              "mode": "independent",
+              "in": [
+                1938,
+                215
+              ],
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "spandrel-h1-0",
+              "x": 1938,
+              "y": 345,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            }
+          ]
+        },
+        {
+          "id": "spandrel-h2-o",
+          "nodes": [
+            {
+              "id": "spandrel-h2-4",
+              "x": 2300,
+              "y": 345,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "spandrel-h2-3",
+              "x": 2300,
+              "y": 282,
+              "mode": "smooth",
+              "in": [
+                2300,
+                319
+              ],
+              "out": [
+                2300,
+                245
+              ],
+              "edge": "curve"
+            },
+            {
+              "id": "spandrel-h2-2",
+              "x": 2226,
+              "y": 228.72,
+              "mode": "smooth",
+              "in": [
+                2266.7,
+                228.72
+              ],
+              "out": [
+                2185.3,
+                228.72
+              ],
+              "edge": "curve"
+            },
+            {
+              "id": "spandrel-h2-1",
+              "x": 2152,
+              "y": 282,
+              "mode": "independent",
+              "in": [
+                2152,
+                245
+              ],
+              "out": null,
+              "edge": "straight"
+            },
+            {
+              "id": "spandrel-h2-0",
+              "x": 2152,
+              "y": 345,
+              "mode": "corner",
+              "in": null,
+              "out": null,
+              "edge": "straight"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vs0-0",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs0-0-o",
+        "nodes": [
+          {
+            "id": "vs0-0-0",
+            "x": 1733,
+            "y": 263,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-0-1",
+            "x": 1745,
+            "y": 263,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-0-2",
+            "x": 1745,
+            "y": 273,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-0-3",
+            "x": 1733,
+            "y": 273,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs0-1",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs0-1-o",
+        "nodes": [
+          {
+            "id": "vs0-1-0",
+            "x": 1739.32,
+            "y": 239.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-1-1",
+            "x": 1751.32,
+            "y": 239.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-1-2",
+            "x": 1751.32,
+            "y": 249.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-1-3",
+            "x": 1739.32,
+            "y": 249.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs0-2",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs0-2-o",
+        "nodes": [
+          {
+            "id": "vs0-2-0",
+            "x": 1757.31,
+            "y": 219.75,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-2-1",
+            "x": 1769.31,
+            "y": 219.75,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-2-2",
+            "x": 1769.31,
+            "y": 229.75,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-2-3",
+            "x": 1757.31,
+            "y": 229.75,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs0-3",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs0-3-o",
+        "nodes": [
+          {
+            "id": "vs0-3-0",
+            "x": 1784.24,
+            "y": 206.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-3-1",
+            "x": 1796.24,
+            "y": 206.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-3-2",
+            "x": 1796.24,
+            "y": 216.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-3-3",
+            "x": 1784.24,
+            "y": 216.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs0-4",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs0-4-o",
+        "nodes": [
+          {
+            "id": "vs0-4-0",
+            "x": 1816,
+            "y": 201.84,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-4-1",
+            "x": 1828,
+            "y": 201.84,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-4-2",
+            "x": 1828,
+            "y": 211.84,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-4-3",
+            "x": 1816,
+            "y": 211.84,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs0-5",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs0-5-o",
+        "nodes": [
+          {
+            "id": "vs0-5-0",
+            "x": 1847.76,
+            "y": 206.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-5-1",
+            "x": 1859.76,
+            "y": 206.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-5-2",
+            "x": 1859.76,
+            "y": 216.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-5-3",
+            "x": 1847.76,
+            "y": 216.5,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs0-6",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs0-6-o",
+        "nodes": [
+          {
+            "id": "vs0-6-0",
+            "x": 1874.69,
+            "y": 219.75,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-6-1",
+            "x": 1886.69,
+            "y": 219.75,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-6-2",
+            "x": 1886.69,
+            "y": 229.75,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-6-3",
+            "x": 1874.69,
+            "y": 229.75,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs0-7",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs0-7-o",
+        "nodes": [
+          {
+            "id": "vs0-7-0",
+            "x": 1892.68,
+            "y": 239.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-7-1",
+            "x": 1904.68,
+            "y": 239.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-7-2",
+            "x": 1904.68,
+            "y": 249.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-7-3",
+            "x": 1892.68,
+            "y": 249.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs0-8",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs0-8-o",
+        "nodes": [
+          {
+            "id": "vs0-8-0",
+            "x": 1899,
+            "y": 263,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-8-1",
+            "x": 1911,
+            "y": 263,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-8-2",
+            "x": 1911,
+            "y": 273,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs0-8-3",
+            "x": 1899,
+            "y": 273,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs1-0",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs1-0-o",
+        "nodes": [
+          {
+            "id": "vs1-0-0",
+            "x": 1927,
+            "y": 253,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-0-1",
+            "x": 1939,
+            "y": 253,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-0-2",
+            "x": 1939,
+            "y": 263,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-0-3",
+            "x": 1927,
+            "y": 263,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs1-1",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs1-1-o",
+        "nodes": [
+          {
+            "id": "vs1-1-0",
+            "x": 1933.93,
+            "y": 227.39,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-1-1",
+            "x": 1945.93,
+            "y": 227.39,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-1-2",
+            "x": 1945.93,
+            "y": 237.39,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-1-3",
+            "x": 1933.93,
+            "y": 237.39,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs1-2",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs1-2-o",
+        "nodes": [
+          {
+            "id": "vs1-2-0",
+            "x": 1953.65,
+            "y": 205.68,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-2-1",
+            "x": 1965.65,
+            "y": 205.68,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-2-2",
+            "x": 1965.65,
+            "y": 215.68,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-2-3",
+            "x": 1953.65,
+            "y": 215.68,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs1-3",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs1-3-o",
+        "nodes": [
+          {
+            "id": "vs1-3-0",
+            "x": 1983.18,
+            "y": 191.17,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-3-1",
+            "x": 1995.18,
+            "y": 191.17,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-3-2",
+            "x": 1995.18,
+            "y": 201.17,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-3-3",
+            "x": 1983.18,
+            "y": 201.17,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs1-4",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs1-4-o",
+        "nodes": [
+          {
+            "id": "vs1-4-0",
+            "x": 2018,
+            "y": 186.08,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-4-1",
+            "x": 2030,
+            "y": 186.08,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-4-2",
+            "x": 2030,
+            "y": 196.08,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-4-3",
+            "x": 2018,
+            "y": 196.08,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs1-5",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs1-5-o",
+        "nodes": [
+          {
+            "id": "vs1-5-0",
+            "x": 2052.82,
+            "y": 191.17,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-5-1",
+            "x": 2064.82,
+            "y": 191.17,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-5-2",
+            "x": 2064.82,
+            "y": 201.17,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-5-3",
+            "x": 2052.82,
+            "y": 201.17,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs1-6",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs1-6-o",
+        "nodes": [
+          {
+            "id": "vs1-6-0",
+            "x": 2082.35,
+            "y": 205.68,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-6-1",
+            "x": 2094.35,
+            "y": 205.68,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-6-2",
+            "x": 2094.35,
+            "y": 215.68,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-6-3",
+            "x": 2082.35,
+            "y": 215.68,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs1-7",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs1-7-o",
+        "nodes": [
+          {
+            "id": "vs1-7-0",
+            "x": 2102.07,
+            "y": 227.39,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-7-1",
+            "x": 2114.07,
+            "y": 227.39,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-7-2",
+            "x": 2114.07,
+            "y": 237.39,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-7-3",
+            "x": 2102.07,
+            "y": 237.39,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs1-8",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs1-8-o",
+        "nodes": [
+          {
+            "id": "vs1-8-0",
+            "x": 2109,
+            "y": 253,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-8-1",
+            "x": 2121,
+            "y": 253,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-8-2",
+            "x": 2121,
+            "y": 263,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs1-8-3",
+            "x": 2109,
+            "y": 263,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs2-0",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs2-0-o",
+        "nodes": [
+          {
+            "id": "vs2-0-0",
+            "x": 2141,
+            "y": 277,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-0-1",
+            "x": 2153,
+            "y": 277,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-0-2",
+            "x": 2153,
+            "y": 287,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-0-3",
+            "x": 2141,
+            "y": 287,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs2-1",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs2-1-o",
+        "nodes": [
+          {
+            "id": "vs2-1-0",
+            "x": 2147.01,
+            "y": 254.7,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-1-1",
+            "x": 2159.01,
+            "y": 254.7,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-1-2",
+            "x": 2159.01,
+            "y": 264.7,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-1-3",
+            "x": 2147.01,
+            "y": 264.7,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs2-2",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs2-2-o",
+        "nodes": [
+          {
+            "id": "vs2-2-0",
+            "x": 2164.14,
+            "y": 235.79,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-2-1",
+            "x": 2176.14,
+            "y": 235.79,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-2-2",
+            "x": 2176.14,
+            "y": 245.79,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-2-3",
+            "x": 2164.14,
+            "y": 245.79,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs2-3",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs2-3-o",
+        "nodes": [
+          {
+            "id": "vs2-3-0",
+            "x": 2189.77,
+            "y": 223.16,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-3-1",
+            "x": 2201.77,
+            "y": 223.16,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-3-2",
+            "x": 2201.77,
+            "y": 233.16,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-3-3",
+            "x": 2189.77,
+            "y": 233.16,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs2-4",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs2-4-o",
+        "nodes": [
+          {
+            "id": "vs2-4-0",
+            "x": 2220,
+            "y": 218.72,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-4-1",
+            "x": 2232,
+            "y": 218.72,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-4-2",
+            "x": 2232,
+            "y": 228.72,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-4-3",
+            "x": 2220,
+            "y": 228.72,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs2-5",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs2-5-o",
+        "nodes": [
+          {
+            "id": "vs2-5-0",
+            "x": 2250.23,
+            "y": 223.16,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-5-1",
+            "x": 2262.23,
+            "y": 223.16,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-5-2",
+            "x": 2262.23,
+            "y": 233.16,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-5-3",
+            "x": 2250.23,
+            "y": 233.16,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs2-6",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs2-6-o",
+        "nodes": [
+          {
+            "id": "vs2-6-0",
+            "x": 2275.86,
+            "y": 235.79,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-6-1",
+            "x": 2287.86,
+            "y": 235.79,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-6-2",
+            "x": 2287.86,
+            "y": 245.79,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-6-3",
+            "x": 2275.86,
+            "y": 245.79,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs2-7",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs2-7-o",
+        "nodes": [
+          {
+            "id": "vs2-7-0",
+            "x": 2292.99,
+            "y": 254.7,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-7-1",
+            "x": 2304.99,
+            "y": 254.7,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-7-2",
+            "x": 2304.99,
+            "y": 264.7,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-7-3",
+            "x": 2292.99,
+            "y": 264.7,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "vs2-8",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "vs2-8-o",
+        "nodes": [
+          {
+            "id": "vs2-8-0",
+            "x": 2299,
+            "y": 277,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-8-1",
+            "x": 2311,
+            "y": 277,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-8-2",
+            "x": 2311,
+            "y": 287,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "vs2-8-3",
+            "x": 2299,
+            "y": 287,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "stump",
+      "material": "stone",
+      "layer": "back",
+      "group": "Bridge",
+      "outer": {
+        "id": "stump-o",
+        "nodes": [
+          {
+            "id": "stump-0",
+            "x": 1488,
+            "y": 304,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "stump-1",
+            "x": 1494,
+            "y": 240,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "stump-2",
+            "x": 1504,
+            "y": 228,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "stump-3",
+            "x": 1512,
+            "y": 236,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "stump-4",
+            "x": 1524,
+            "y": 214,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "stump-5",
+            "x": 1536,
+            "y": 226,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "stump-6",
+            "x": 1540,
+            "y": 304,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "skerry",
+      "material": "concrete",
+      "outer": {
+        "id": "skerry-o",
+        "nodes": [
+          {
+            "id": "skerry-0",
+            "x": 3470,
+            "y": 600,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "skerry-1",
+            "x": 3540,
+            "y": 452,
+            "mode": "smooth",
+            "in": [
+              3506,
+              482
+            ],
+            "out": [
+              3574,
+              422
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "skerry-2",
+            "x": 3650,
+            "y": 372,
+            "mode": "smooth",
+            "in": [
+              3610,
+              386
+            ],
+            "out": [
+              3690,
+              358
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "skerry-3",
+            "x": 3740,
+            "y": 346,
+            "mode": "smooth",
+            "in": [
+              3700,
+              354
+            ],
+            "out": [
+              3780,
+              338
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "skerry-4",
+            "x": 3806,
+            "y": 296,
+            "mode": "smooth",
+            "in": [
+              3780,
+              318
+            ],
+            "out": [
+              3832,
+              274
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "skerry-5",
+            "x": 3866,
+            "y": 262,
+            "mode": "smooth",
+            "in": [
+              3840,
+              268
+            ],
+            "out": [
+              3892,
+              256
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "skerry-6",
+            "x": 3936,
+            "y": 268,
+            "mode": "smooth",
+            "in": [
+              3912,
+              256
+            ],
+            "out": [
+              3960,
+              280
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "skerry-7",
+            "x": 3984,
+            "y": 318,
+            "mode": "smooth",
+            "in": [
+              3970,
+              302
+            ],
+            "out": [
+              3998,
+              334
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "skerry-8",
+            "x": 4060,
+            "y": 322,
+            "mode": "smooth",
+            "in": [
+              4030,
+              316
+            ],
+            "out": [
+              4090,
+              328
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "skerry-9",
+            "x": 4126,
+            "y": 372,
+            "mode": "smooth",
+            "in": [
+              4110,
+              342
+            ],
+            "out": [
+              4142,
+              402
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "skerry-10",
+            "x": 4170,
+            "y": 470,
+            "mode": "smooth",
+            "in": [
+              4156,
+              430
+            ],
+            "out": [
+              4184,
+              510
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "skerry-11",
+            "x": 4230,
+            "y": 600,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "skerry-2",
+      "material": "concrete",
+      "outer": {
+        "id": "skerry-2-o",
+        "nodes": [
+          {
+            "id": "skerry-2-0",
+            "x": 4330,
+            "y": 600,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "skerry-2-1",
+            "x": 4362,
+            "y": 400,
+            "mode": "smooth",
+            "in": [
+              4346,
+              440
+            ],
+            "out": [
+              4378,
+              360
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "skerry-2-2",
+            "x": 4400,
+            "y": 318,
+            "mode": "smooth",
+            "in": [
+              4376,
+              326
+            ],
+            "out": [
+              4424,
+              310
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "skerry-2-3",
+            "x": 4452,
+            "y": 308,
+            "mode": "smooth",
+            "in": [
+              4430,
+              302
+            ],
+            "out": [
+              4474,
+              314
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "skerry-2-4",
+            "x": 4496,
+            "y": 350,
+            "mode": "smooth",
+            "in": [
+              4480,
+              320
+            ],
+            "out": [
+              4512,
+              380
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "skerry-2-5",
+            "x": 4540,
+            "y": 600,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "hull",
+      "material": "wood",
+      "group": "Ferry",
+      "outer": {
+        "id": "hull-o",
+        "nodes": [
+          {
+            "id": "hull-0",
+            "x": 3157.57,
+            "y": 286.21,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "hull-1",
+            "x": 3228.94,
+            "y": 287.84,
+            "mode": "smooth",
+            "in": [
+              3205.3,
+              292.01
+            ],
+            "out": [
+              3252.58,
+              283.67
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "hull-2",
+            "x": 3790.28,
+            "y": 188.87,
+            "mode": "smooth",
+            "in": [
+              3760.74,
+              194.08
+            ],
+            "out": [
+              3819.82,
+              183.66
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "hull-3",
+            "x": 3872.43,
+            "y": 147.98,
+            "mode": "smooth",
+            "in": [
+              3851.92,
+              169.87
+            ],
+            "out": [
+              3892.94,
+              126.09
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "hull-4",
+            "x": 3912.75,
+            "y": 65.73,
+            "mode": "smooth",
+            "in": [
+              3910.78,
+              100.6
+            ],
+            "out": [
+              3914.72,
+              30.86
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "hull-5",
+            "x": 3905,
+            "y": -24.3,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "hull-6",
+            "x": 3920.41,
+            "y": -29.04,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "hull-7",
+            "x": 3963.03,
+            "y": 97.48,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "hull-8",
+            "x": 3957.23,
+            "y": 179.74,
+            "mode": "smooth",
+            "in": [
+              3957.93,
+              149.15
+            ],
+            "out": [
+              3956.53,
+              210.33
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "hull-9",
+            "x": 3899.05,
+            "y": 287.47,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "hull-10",
+            "x": 3219.54,
+            "y": 407.29,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "hull-11",
+            "x": 3157.33,
+            "y": 365.46,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "hull-band",
+      "material": "plaster",
+      "group": "Ferry",
+      "outer": {
+        "id": "hull-band-o",
+        "nodes": [
+          {
+            "id": "hull-band-0",
+            "x": 3161.27,
+            "y": 330.24,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "hull-band-1",
+            "x": 3957.58,
+            "y": 181.71,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "hull-band-2",
+            "x": 3951.2,
+            "y": 203.14,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "hull-band-3",
+            "x": 3160.11,
+            "y": 346.69,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "hull-low",
+      "material": "copper",
+      "group": "Ferry",
+      "outer": {
+        "id": "hull-low-o",
+        "nodes": [
+          {
+            "id": "hull-low-0",
+            "x": 3164.62,
+            "y": 372.3,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "hull-low-1",
+            "x": 3939.61,
+            "y": 229.55,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "hull-low-2",
+            "x": 3899.05,
+            "y": 287.47,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "hull-low-3",
+            "x": 3219.54,
+            "y": 407.29,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "saloon",
+      "material": "plaster",
+      "layer": "back",
+      "group": "Ferry",
+      "outer": {
+        "id": "saloon-o",
+        "nodes": [
+          {
+            "id": "saloon-0",
+            "x": 3318.39,
+            "y": 184.74,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "saloon-1",
+            "x": 3661.11,
+            "y": 124.31,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "saloon-2",
+            "x": 3676.73,
+            "y": 212.95,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "saloon-3",
+            "x": 3334.02,
+            "y": 273.38,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "saloon-strip",
+      "material": "brick",
+      "layer": "back",
+      "group": "Ferry",
+      "outer": {
+        "id": "saloon-strip-o",
+        "nodes": [
+          {
+            "id": "saloon-strip-0",
+            "x": 3330.9,
+            "y": 255.65,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "saloon-strip-1",
+            "x": 3673.61,
+            "y": 195.22,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "saloon-strip-2",
+            "x": 3676.73,
+            "y": 212.95,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "saloon-strip-3",
+            "x": 3334.02,
+            "y": 273.38,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "saloon-deck",
+      "material": "wood",
+      "layer": "back",
+      "group": "Ferry",
+      "outer": {
+        "id": "saloon-deck-o",
+        "nodes": [
+          {
+            "id": "saloon-deck-0",
+            "x": 3301.07,
+            "y": 178.66,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "saloon-deck-1",
+            "x": 3675.3,
+            "y": 112.67,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "saloon-deck-2",
+            "x": 3676.69,
+            "y": 120.55,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "saloon-deck-3",
+            "x": 3302.46,
+            "y": 186.54,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "wheelhouse",
+      "material": "wood",
+      "layer": "back",
+      "group": "Ferry",
+      "outer": {
+        "id": "wheelhouse-o",
+        "nodes": [
+          {
+            "id": "wheelhouse-0",
+            "x": 3349.39,
+            "y": 107.18,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "wheelhouse-1",
+            "x": 3487.27,
+            "y": 82.87,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "wheelhouse-2",
+            "x": 3498.03,
+            "y": 143.93,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "wheelhouse-3",
+            "x": 3360.16,
+            "y": 168.24,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "wheelhouse-roof",
+      "material": "copper",
+      "layer": "back",
+      "group": "Ferry",
+      "outer": {
+        "id": "wheelhouse-roof-o",
+        "nodes": [
+          {
+            "id": "wheelhouse-roof-0",
+            "x": 3335.84,
+            "y": 99.42,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "wheelhouse-roof-1",
+            "x": 3501.29,
+            "y": 70.25,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "wheelhouse-roof-2",
+            "x": 3503.02,
+            "y": 80.09,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "wheelhouse-roof-3",
+            "x": 3337.58,
+            "y": 109.27,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "mast",
+      "material": "wood",
+      "layer": "back",
+      "group": "Ferry",
+      "outer": {
+        "id": "mast-o",
+        "nodes": [
+          {
+            "id": "mast-0",
+            "x": 3446.5,
+            "y": 12.89,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mast-1",
+            "x": 3451.42,
+            "y": 12.02,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mast-2",
+            "x": 3462.88,
+            "y": 77.02,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "mast-3",
+            "x": 3457.96,
+            "y": 77.89,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "yard",
+      "material": "wood",
+      "layer": "back",
+      "group": "Ferry",
+      "outer": {
+        "id": "yard-o",
+        "nodes": [
+          {
+            "id": "yard-0",
+            "x": 3429.93,
+            "y": 34.09,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "yard-1",
+            "x": 3474.24,
+            "y": 26.27,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "yard-2",
+            "x": 3474.94,
+            "y": 30.21,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "yard-3",
+            "x": 3430.62,
+            "y": 38.03,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "funnel",
+      "material": "copper",
+      "layer": "back",
+      "group": "Ferry",
+      "outer": {
+        "id": "funnel-o",
+        "nodes": [
+          {
+            "id": "funnel-0",
+            "x": 3537.43,
+            "y": 136.98,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "funnel-1",
+            "x": 3526.67,
+            "y": 41.4,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "funnel-2",
+            "x": 3573.94,
+            "y": 33.07,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "funnel-3",
+            "x": 3594.55,
+            "y": 126.91,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "funnel-band",
+      "material": "plaster",
+      "layer": "back",
+      "group": "Ferry",
+      "outer": {
+        "id": "funnel-band-o",
+        "nodes": [
+          {
+            "id": "funnel-band-0",
+            "x": 3530.95,
+            "y": 77.2,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "funnel-band-1",
+            "x": 3528.81,
+            "y": 59.3,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "funnel-band-2",
+            "x": 3578.05,
+            "y": 50.62,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "funnel-band-3",
+            "x": 3582.16,
+            "y": 68.17,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "funnel-lip",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Ferry",
+      "outer": {
+        "id": "funnel-lip-o",
+        "nodes": [
+          {
+            "id": "funnel-lip-0",
+            "x": 3521.68,
+            "y": 36.19,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "funnel-lip-1",
+            "x": 3576.83,
+            "y": 26.46,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "funnel-lip-2",
+            "x": 3578.22,
+            "y": 34.34,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "funnel-lip-3",
+            "x": 3523.07,
+            "y": 44.06,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "davit486",
+      "material": "wood",
+      "layer": "back",
+      "group": "Ferry",
+      "outer": {
+        "id": "davit486-o",
+        "nodes": [
+          {
+            "id": "davit486-0",
+            "x": 3613.09,
+            "y": 70.84,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "davit486-1",
+            "x": 3618.01,
+            "y": 69.97,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "davit486-2",
+            "x": 3627.04,
+            "y": 121.18,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "davit486-3",
+            "x": 3622.12,
+            "y": 122.05,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "davit-arm486",
+      "material": "wood",
+      "layer": "back",
+      "group": "Ferry",
+      "outer": {
+        "id": "davit-arm486-o",
+        "nodes": [
+          {
+            "id": "davit-arm486-0",
+            "x": 3612.4,
+            "y": 66.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "davit-arm486-1",
+            "x": 3638,
+            "y": 62.39,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "davit-arm486-2",
+            "x": 3638.87,
+            "y": 67.31,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "davit-arm486-3",
+            "x": 3613.26,
+            "y": 71.83,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "fall486",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Ferry",
+      "outer": {
+        "id": "fall486-o",
+        "nodes": [
+          {
+            "id": "fall486-0",
+            "x": 3634.76,
+            "y": 67.02,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "fall486-1",
+            "x": 3636.73,
+            "y": 66.67,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "fall486-2",
+            "x": 3643.67,
+            "y": 106.06,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "fall486-3",
+            "x": 3641.7,
+            "y": 106.41,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "davit528",
+      "material": "wood",
+      "layer": "back",
+      "group": "Ferry",
+      "outer": {
+        "id": "davit528-o",
+        "nodes": [
+          {
+            "id": "davit528-0",
+            "x": 3654.45,
+            "y": 63.55,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "davit528-1",
+            "x": 3659.38,
+            "y": 62.68,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "davit528-2",
+            "x": 3668.41,
+            "y": 113.89,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "davit528-3",
+            "x": 3663.48,
+            "y": 114.76,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "davit-arm528",
+      "material": "wood",
+      "layer": "back",
+      "group": "Ferry",
+      "outer": {
+        "id": "davit-arm528-o",
+        "nodes": [
+          {
+            "id": "davit-arm528-0",
+            "x": 3653.76,
+            "y": 59.61,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "davit-arm528-1",
+            "x": 3679.36,
+            "y": 55.09,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "davit-arm528-2",
+            "x": 3680.23,
+            "y": 60.02,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "davit-arm528-3",
+            "x": 3654.63,
+            "y": 64.53,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "fall528",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Ferry",
+      "outer": {
+        "id": "fall528-o",
+        "nodes": [
+          {
+            "id": "fall528-0",
+            "x": 3676.12,
+            "y": 59.73,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "fall528-1",
+            "x": 3678.09,
+            "y": 59.38,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "fall528-2",
+            "x": 3685.03,
+            "y": 98.77,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "fall528-3",
+            "x": 3683.06,
+            "y": 99.12,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "bow-ramp",
+      "material": "copper",
+      "group": "Ferry",
+      "outer": {
+        "id": "bow-ramp-o",
+        "nodes": [
+          {
+            "id": "bow-ramp-0",
+            "x": 3847.28,
+            "y": 166.63,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bow-ramp-1",
+            "x": 3872.43,
+            "y": 147.98,
+            "mode": "smooth",
+            "in": [
+              3851.92,
+              169.87
+            ],
+            "out": [
+              3892.94,
+              126.09
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bow-ramp-2",
+            "x": 3912.75,
+            "y": 65.73,
+            "mode": "smooth",
+            "in": [
+              3910.78,
+              100.6
+            ],
+            "out": [
+              3914.72,
+              30.86
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bow-ramp-3",
+            "x": 3905,
+            "y": -24.3,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bow-ramp-4",
+            "x": 3920.41,
+            "y": -29.04,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bow-ramp-5",
+            "x": 3963.03,
+            "y": 97.48,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bow-ramp-6",
+            "x": 3961.17,
+            "y": 144.52,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "rib0",
+      "material": "concrete",
+      "group": "Ferry",
+      "outer": {
+        "id": "rib0-o",
+        "nodes": [
+          {
+            "id": "rib0-0",
+            "x": 3928.85,
+            "y": 133.97,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "rib0-1",
+            "x": 3964.3,
+            "y": 127.72,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "rib0-2",
+            "x": 3965.34,
+            "y": 133.63,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "rib0-3",
+            "x": 3929.89,
+            "y": 139.88,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "rib1",
+      "material": "concrete",
+      "group": "Ferry",
+      "outer": {
+        "id": "rib1-o",
+        "nodes": [
+          {
+            "id": "rib1-0",
+            "x": 3924.77,
+            "y": 102.19,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "rib1-1",
+            "x": 3955.79,
+            "y": 96.72,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "rib1-2",
+            "x": 3956.83,
+            "y": 102.63,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "rib1-3",
+            "x": 3925.81,
+            "y": 108.1,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "rib2",
+      "material": "concrete",
+      "group": "Ferry",
+      "outer": {
+        "id": "rib2-o",
+        "nodes": [
+          {
+            "id": "rib2-0",
+            "x": 3920.69,
+            "y": 70.42,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "rib2-1",
+            "x": 3947.28,
+            "y": 65.73,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "rib2-2",
+            "x": 3948.32,
+            "y": 71.64,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "rib2-3",
+            "x": 3921.73,
+            "y": 76.33,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "rib3",
+      "material": "concrete",
+      "group": "Ferry",
+      "outer": {
+        "id": "rib3-o",
+        "nodes": [
+          {
+            "id": "rib3-0",
+            "x": 3916.61,
+            "y": 38.65,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "rib3-1",
+            "x": 3938.77,
+            "y": 34.74,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "rib3-2",
+            "x": 3939.81,
+            "y": 40.65,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "rib3-3",
+            "x": 3917.65,
+            "y": 44.55,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "rib4",
+      "material": "concrete",
+      "group": "Ferry",
+      "outer": {
+        "id": "rib4-o",
+        "nodes": [
+          {
+            "id": "rib4-0",
+            "x": 3912.53,
+            "y": 6.87,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "rib4-1",
+            "x": 3930.26,
+            "y": 3.75,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "rib4-2",
+            "x": 3931.3,
+            "y": 9.65,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "rib4-3",
+            "x": 3913.57,
+            "y": 12.78,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "Keeper-w",
+      "material": "plaster",
+      "layer": "back",
+      "group": "Keeper",
+      "outer": {
+        "id": "Keeper-w-o",
+        "nodes": [
+          {
+            "id": "Keeper-w-0",
+            "x": -492,
+            "y": 108,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Keeper-w-1",
+            "x": -388,
+            "y": 108,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Keeper-w-2",
+            "x": -388,
+            "y": 172,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Keeper-w-3",
+            "x": -492,
+            "y": 172,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "Keeper-pl",
+      "material": "stone",
+      "layer": "back",
+      "group": "Keeper",
+      "outer": {
+        "id": "Keeper-pl-o",
+        "nodes": [
+          {
+            "id": "Keeper-pl-0",
+            "x": -495,
+            "y": 163,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Keeper-pl-1",
+            "x": -385,
+            "y": 163,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Keeper-pl-2",
+            "x": -385,
+            "y": 172,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Keeper-pl-3",
+            "x": -495,
+            "y": 172,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "Keeper-r",
+      "material": "rooftile",
+      "layer": "back",
+      "group": "Keeper",
+      "outer": {
+        "id": "Keeper-r-o",
+        "nodes": [
+          {
+            "id": "Keeper-r-0",
+            "x": -504,
+            "y": 110,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Keeper-r-1",
+            "x": -472,
+            "y": 60,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Keeper-r-2",
+            "x": -408,
+            "y": 60,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Keeper-r-3",
+            "x": -376,
+            "y": 110,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "Keeper-rr",
+      "material": "wood",
+      "layer": "back",
+      "group": "Keeper",
+      "outer": {
+        "id": "Keeper-rr-o",
+        "nodes": [
+          {
+            "id": "Keeper-rr-0",
+            "x": -475,
+            "y": 56,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Keeper-rr-1",
+            "x": -405,
+            "y": 56,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Keeper-rr-2",
+            "x": -405,
+            "y": 62,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Keeper-rr-3",
+            "x": -475,
+            "y": 62,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "Boathouse-w",
+      "material": "brick",
+      "layer": "back",
+      "group": "Boathouse",
+      "outer": {
+        "id": "Boathouse-w-o",
+        "nodes": [
+          {
+            "id": "Boathouse-w-0",
+            "x": 104,
+            "y": 216,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Boathouse-w-1",
+            "x": 280,
+            "y": 216,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Boathouse-w-2",
+            "x": 280,
+            "y": 301,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Boathouse-w-3",
+            "x": 104,
+            "y": 301,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "Boathouse-pl",
+      "material": "stone",
+      "layer": "back",
+      "group": "Boathouse",
+      "outer": {
+        "id": "Boathouse-pl-o",
+        "nodes": [
+          {
+            "id": "Boathouse-pl-0",
+            "x": 101,
+            "y": 291,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Boathouse-pl-1",
+            "x": 283,
+            "y": 291,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Boathouse-pl-2",
+            "x": 283,
+            "y": 301,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Boathouse-pl-3",
+            "x": 101,
+            "y": 301,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "Boathouse-r",
+      "material": "rooftile",
+      "layer": "back",
+      "group": "Boathouse",
+      "outer": {
+        "id": "Boathouse-r-o",
+        "nodes": [
+          {
+            "id": "Boathouse-r-0",
+            "x": 90,
+            "y": 220,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Boathouse-r-1",
+            "x": 126,
+            "y": 152,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Boathouse-r-2",
+            "x": 258,
+            "y": 152,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Boathouse-r-3",
+            "x": 294,
+            "y": 220,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "Boathouse-rr",
+      "material": "wood",
+      "layer": "back",
+      "group": "Boathouse",
+      "outer": {
+        "id": "Boathouse-rr-o",
+        "nodes": [
+          {
+            "id": "Boathouse-rr-0",
+            "x": 122,
+            "y": 148,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Boathouse-rr-1",
+            "x": 262,
+            "y": 148,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Boathouse-rr-2",
+            "x": 262,
+            "y": 154,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Boathouse-rr-3",
+            "x": 122,
+            "y": 154,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "Boathouse-ev",
+      "material": "concrete",
+      "layer": "back",
+      "group": "Boathouse",
+      "outer": {
+        "id": "Boathouse-ev-o",
+        "nodes": [
+          {
+            "id": "Boathouse-ev-0",
+            "x": 96,
+            "y": 216,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Boathouse-ev-1",
+            "x": 288,
+            "y": 216,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Boathouse-ev-2",
+            "x": 288,
+            "y": 223,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Boathouse-ev-3",
+            "x": 96,
+            "y": 223,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "Net shed-w",
+      "material": "wood",
+      "layer": "back",
+      "group": "Net shed",
+      "outer": {
+        "id": "Net shed-w-o",
+        "nodes": [
+          {
+            "id": "Net shed-w-0",
+            "x": 1398,
+            "y": 236,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Net shed-w-1",
+            "x": 1476,
+            "y": 236,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Net shed-w-2",
+            "x": 1476,
+            "y": 298,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Net shed-w-3",
+            "x": 1398,
+            "y": 298,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "Net shed-r",
+      "material": "copper",
+      "layer": "back",
+      "group": "Net shed",
+      "outer": {
+        "id": "Net shed-r-o",
+        "nodes": [
+          {
+            "id": "Net shed-r-0",
+            "x": 1388,
+            "y": 240,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Net shed-r-1",
+            "x": 1402,
+            "y": 206,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Net shed-r-2",
+            "x": 1472,
+            "y": 206,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Net shed-r-3",
+            "x": 1486,
+            "y": 240,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -423,198 +5228,852 @@
   ],
   "apples": [
     {
-      "x": 410,
-      "y": 260
+      "x": 574,
+      "y": 276
     },
     {
-      "x": 935,
-      "y": 230
+      "x": 2024,
+      "y": 296
     },
     {
-      "x": 1450,
-      "y": 260.1390058731598
+      "x": 3845,
+      "y": -87
     },
     {
-      "x": 1975,
-      "y": 170
+      "x": 1960,
+      "y": 116
     },
     {
-      "x": -200,
-      "y": 250
+      "x": 1500,
+      "y": 176
+    },
+    {
+      "x": 1010,
+      "y": 150
+    }
+  ],
+  "water": [
+    {
+      "x": -2600,
+      "y": 326,
+      "width": 2070,
+      "depth": 240
+    },
+    {
+      "x": 396,
+      "y": 322,
+      "width": 360,
+      "depth": 30
+    },
+    {
+      "x": 990,
+      "y": 326,
+      "width": 130,
+      "depth": 240
+    },
+    {
+      "x": 1680,
+      "y": 322,
+      "width": 790,
+      "depth": 30
+    },
+    {
+      "x": 3040,
+      "y": 326,
+      "width": 3160,
+      "depth": 240
     }
   ],
   "props": [
     {
-      "x": -900,
-      "y": null,
-      "type": "tree",
+      "x": 1822,
+      "y": 236,
+      "type": "lantern",
       "layer": "back"
     },
     {
-      "x": -760,
+      "x": 2024,
+      "y": 226,
+      "type": "lantern",
+      "layer": "back"
+    },
+    {
+      "x": 2226,
+      "y": 250,
+      "type": "lantern",
+      "layer": "back"
+    },
+    {
+      "x": 3368.78,
+      "y": 263.19,
+      "type": "door-blue",
+      "layer": "back",
+      "rotation": -10
+    },
+    {
+      "x": 3412.23,
+      "y": 233.19,
+      "type": "window",
+      "layer": "back",
+      "rotation": -10
+    },
+    {
+      "x": 3459.5,
+      "y": 224.85,
+      "type": "window",
+      "layer": "back",
+      "rotation": -10
+    },
+    {
+      "x": 3506.77,
+      "y": 216.52,
+      "type": "window",
+      "layer": "back",
+      "rotation": -10
+    },
+    {
+      "x": 3563.14,
+      "y": 191.03,
+      "type": "window",
+      "layer": "back",
+      "rotation": -10
+    },
+    {
+      "x": 3606.41,
+      "y": 182.7,
+      "type": "window",
+      "layer": "back",
+      "rotation": -10
+    },
+    {
+      "x": 3653.08,
+      "y": 171.47,
+      "type": "window-round",
+      "layer": "back",
+      "rotation": -10
+    },
+    {
+      "x": 3413.81,
+      "y": 138.47,
+      "type": "window-small",
+      "layer": "back",
+      "rotation": -10
+    },
+    {
+      "x": 3443.35,
+      "y": 133.26,
+      "type": "window-small",
+      "layer": "back",
+      "rotation": -10
+    },
+    {
+      "x": 3472.9,
+      "y": 128.05,
+      "type": "window-small",
+      "layer": "back",
+      "rotation": -10
+    },
+    {
+      "x": 3381.83,
+      "y": 164.42,
+      "type": "door-wood",
+      "layer": "back",
+      "rotation": -10
+    },
+    {
+      "x": 3742,
+      "y": null,
+      "type": "timber-railing",
+      "layer": "back"
+    },
+    {
+      "x": 3265.96,
+      "y": 342.42,
+      "type": "window-round",
+      "layer": "front",
+      "rotation": -10
+    },
+    {
+      "x": 3349.68,
+      "y": 327.83,
+      "type": "window-round",
+      "layer": "front",
+      "rotation": -10
+    },
+    {
+      "x": 3430.41,
+      "y": 313.25,
+      "type": "window-round",
+      "layer": "front",
+      "rotation": -10
+    },
+    {
+      "x": 3513.13,
+      "y": 298.66,
+      "type": "window-round",
+      "layer": "front",
+      "rotation": -10
+    },
+    {
+      "x": 3601.86,
+      "y": 284.07,
+      "type": "window-round",
+      "layer": "front",
+      "rotation": -10
+    },
+    {
+      "x": 3678.58,
+      "y": 269.49,
+      "type": "window-round",
+      "layer": "front",
+      "rotation": -10
+    },
+    {
+      "x": 3761.3,
+      "y": 254.9,
+      "type": "window-round",
+      "layer": "front",
+      "rotation": -10
+    },
+    {
+      "x": 3262.42,
+      "y": 281.94,
+      "type": "crates",
+      "layer": "back",
+      "rotation": -10
+    },
+    {
+      "x": 3307.72,
+      "y": 273.95,
+      "type": "oak-barrel",
+      "layer": "back",
+      "rotation": -10
+    },
+    {
+      "x": 3202.29,
+      "y": 286.45,
+      "type": "pennant",
+      "layer": "back",
+      "rotation": -10
+    },
+    {
+      "x": 3717.4,
+      "y": 201.72,
+      "type": "bench",
+      "layer": "back",
+      "rotation": -10
+    },
+    {
+      "x": 3756.79,
+      "y": 192.77,
+      "type": "lantern",
+      "layer": "back"
+    },
+    {
+      "x": -196,
+      "y": 170,
+      "type": "lighthouse",
+      "layer": "back"
+    },
+    {
+      "x": -468,
+      "y": 172,
+      "type": "door-blue",
+      "layer": "back"
+    },
+    {
+      "x": -422,
+      "y": 154,
+      "type": "window-shutters",
+      "layer": "back"
+    },
+    {
+      "x": -466,
+      "y": 68,
+      "type": "chimney-small",
+      "layer": "back"
+    },
+    {
+      "x": -466,
+      "y": 10,
+      "type": "smoke",
+      "layer": "back"
+    },
+    {
+      "x": -312,
+      "y": null,
+      "type": "bench",
+      "layer": "back"
+    },
+    {
+      "x": -352,
+      "y": null,
+      "type": "lamp",
+      "layer": "back"
+    },
+    {
+      "x": -520,
+      "y": null,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": -372,
+      "y": null,
+      "type": "flowers",
+      "layer": "back"
+    },
+    {
+      "x": -286,
+      "y": null,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": -250,
+      "y": null,
+      "type": "flowers",
+      "layer": "back"
+    },
+    {
+      "x": -160,
+      "y": null,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": -380,
+      "y": null,
+      "type": "pot-geranium",
+      "layer": "back"
+    },
+    {
+      "x": -512,
       "y": null,
       "type": "bush",
       "layer": "back"
     },
     {
-      "x": -280,
-      "y": null,
-      "type": "tree",
+      "x": -100,
+      "y": 240,
+      "type": "moss",
       "layer": "back"
     },
     {
-      "x": 120,
-      "y": null,
-      "type": "sign",
-      "layer": "front",
-      "text": "OUT →"
+      "x": -542,
+      "y": 250,
+      "type": "ivy",
+      "layer": "back"
     },
     {
-      "x": 290,
+      "x": -20,
+      "y": null,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": -26,
+      "y": null,
+      "type": "mushrooms",
+      "layer": "back"
+    },
+    {
+      "x": 58,
+      "y": null,
+      "type": "pine-small",
+      "layer": "back"
+    },
+    {
+      "x": 192,
+      "y": 301,
+      "type": "double-doors",
+      "layer": "back"
+    },
+    {
+      "x": 132,
+      "y": 276,
+      "type": "window-arched",
+      "layer": "back"
+    },
+    {
+      "x": 250,
+      "y": 276,
+      "type": "window-arched",
+      "layer": "back"
+    },
+    {
+      "x": 192,
+      "y": 196,
+      "type": "dormer",
+      "layer": "back"
+    },
+    {
+      "x": 328,
+      "y": null,
+      "type": "lobster-pots",
+      "layer": "back"
+    },
+    {
+      "x": 84,
+      "y": null,
+      "type": "lamp",
+      "layer": "back"
+    },
+    {
+      "x": 372,
+      "y": null,
+      "type": "lantern",
+      "layer": "back"
+    },
+    {
+      "x": 398,
       "y": null,
       "type": "reeds",
-      "layer": "front"
+      "layer": "back"
     },
     {
-      "x": 380,
-      "y": 302,
+      "x": 752,
+      "y": null,
+      "type": "reeds",
+      "layer": "back"
+    },
+    {
+      "x": 446,
+      "y": null,
+      "type": "bulrushes-small",
+      "layer": "back"
+    },
+    {
+      "x": 520,
+      "y": 322,
       "type": "lily",
       "layer": "back"
     },
     {
-      "x": 470,
-      "y": 302,
+      "x": 640,
+      "y": 322,
       "type": "lily",
       "layer": "back"
     },
     {
-      "x": 530,
-      "y": null,
-      "type": "reeds",
+      "x": 490,
+      "y": 322,
+      "type": "mooring-posts",
       "layer": "back"
     },
     {
-      "x": 700,
-      "y": null,
-      "type": "tree",
+      "x": 690,
+      "y": 322,
+      "type": "mooring-posts",
       "layer": "back"
     },
     {
-      "x": 2074.129326141473,
-      "y": 98.84195557302999,
-      "type": "sign",
-      "layer": "front",
-      "text": "Turn around"
-    },
-    {
-      "x": 935,
-      "y": 304,
+      "x": 610,
+      "y": 322,
       "type": "duck",
       "layer": "back"
     },
     {
-      "x": 930,
-      "y": 350,
+      "x": 802,
+      "y": null,
+      "type": "lantern",
+      "layer": "back"
+    },
+    {
+      "x": 850,
+      "y": null,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 846,
+      "y": null,
+      "type": "birch",
+      "layer": "back"
+    },
+    {
+      "x": 908,
+      "y": null,
+      "type": "upturned-boat",
+      "layer": "back"
+    },
+    {
+      "x": 968,
+      "y": null,
+      "type": "rock",
+      "layer": "back"
+    },
+    {
+      "x": 826,
+      "y": null,
+      "type": "flowers",
+      "layer": "back"
+    },
+    {
+      "x": 970,
+      "y": null,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 1054,
+      "y": 326,
+      "type": "buoy",
+      "layer": "back"
+    },
+    {
+      "x": 1040,
+      "y": 560,
+      "type": "seaweed",
+      "layer": "back"
+    },
+    {
+      "x": 1070,
+      "y": 430,
       "type": "fish",
       "layer": "back"
     },
     {
-      "x": 1080,
+      "x": 1180,
       "y": null,
-      "type": "reeds",
-      "layer": "front"
+      "type": "rock",
+      "layer": "back"
     },
     {
-      "x": 1220,
+      "x": 1240,
       "y": null,
-      "type": "bush",
+      "type": "grass",
       "layer": "back"
     },
     {
       "x": 1290,
       "y": null,
-      "type": "reeds",
-      "layer": "front"
-    },
-    {
-      "x": 1380,
-      "y": 302,
-      "type": "lily",
+      "type": "pine",
       "layer": "back"
     },
     {
-      "x": 1420,
-      "y": 302,
-      "type": "lily",
+      "x": 1336,
+      "y": null,
+      "type": "pine-small",
+      "layer": "back"
+    },
+    {
+      "x": 1560,
+      "y": null,
+      "type": "birch",
+      "layer": "back"
+    },
+    {
+      "x": 1366,
+      "y": null,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 1600,
+      "y": null,
+      "type": "bush",
+      "layer": "back"
+    },
+    {
+      "x": 1322,
+      "y": null,
+      "type": "mushrooms",
+      "layer": "back"
+    },
+    {
+      "x": 1590,
+      "y": null,
+      "type": "boulder",
       "layer": "back"
     },
     {
       "x": 1520,
-      "y": 302,
-      "type": "lily",
+      "y": null,
+      "type": "rubble",
       "layer": "back"
     },
     {
-      "x": 1610,
+      "x": 1500,
       "y": null,
+      "type": "flowers",
+      "layer": "back"
+    },
+    {
+      "x": 1700,
+      "y": 300,
+      "type": "moss",
+      "layer": "back"
+    },
+    {
+      "x": 1716,
+      "y": 316,
+      "type": "ivy",
+      "layer": "back"
+    },
+    {
+      "x": 2374,
+      "y": 328,
+      "type": "ivy",
+      "layer": "back"
+    },
+    {
+      "x": 1922,
+      "y": 324,
+      "type": "ivy",
+      "layer": "back"
+    },
+    {
+      "x": 1420,
+      "y": 298,
+      "type": "door-wood",
+      "layer": "back"
+    },
+    {
+      "x": 1450,
+      "y": 278,
+      "type": "window-small",
+      "layer": "back"
+    },
+    {
+      "x": 1352,
+      "y": null,
+      "type": "fireplace",
+      "layer": "back"
+    },
+    {
+      "x": 1756,
+      "y": 336,
       "type": "reeds",
       "layer": "back"
     },
     {
-      "x": 1760,
-      "y": null,
-      "type": "tree",
+      "x": 1900,
+      "y": 322,
+      "type": "lily",
       "layer": "back"
     },
     {
-      "x": 2150,
-      "y": 100,
-      "type": "tree",
+      "x": 2130,
+      "y": 336,
+      "type": "reeds",
       "layer": "back"
     },
     {
       "x": 2300,
-      "y": 100,
+      "y": 322,
+      "type": "lily",
+      "layer": "back"
+    },
+    {
+      "x": 2470,
+      "y": null,
+      "type": "bulrushes-small",
+      "layer": "back"
+    },
+    {
+      "x": 2330,
+      "y": 322,
+      "type": "frog",
+      "layer": "back"
+    },
+    {
+      "x": 2570,
+      "y": null,
+      "type": "pine",
+      "layer": "back"
+    },
+    {
+      "x": 2600,
+      "y": null,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 2790,
+      "y": null,
+      "type": "boulder",
+      "layer": "back"
+    },
+    {
+      "x": 2834,
+      "y": null,
+      "type": "pine-small",
+      "layer": "back"
+    },
+    {
+      "x": 2880,
+      "y": null,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 2928,
+      "y": null,
+      "type": "tent",
+      "layer": "back"
+    },
+    {
+      "x": 2866,
+      "y": null,
       "type": "bush",
+      "layer": "back"
+    },
+    {
+      "x": 2852,
+      "y": null,
+      "type": "birch",
+      "layer": "back"
+    },
+    {
+      "x": 2700,
+      "y": null,
+      "type": "lantern",
+      "layer": "back"
+    },
+    {
+      "x": 3090,
+      "y": 326,
+      "type": "mooring-posts",
+      "layer": "back"
+    },
+    {
+      "x": 2996,
+      "y": null,
+      "type": "bollard",
+      "layer": "back"
+    },
+    {
+      "x": 3020,
+      "y": null,
+      "type": "rock",
+      "layer": "back"
+    },
+    {
+      "x": 2960,
+      "y": null,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 3108,
+      "y": 326,
+      "type": "boat",
+      "layer": "back"
+    },
+    {
+      "x": 3700,
+      "y": null,
+      "type": "gull",
+      "layer": "back"
+    },
+    {
+      "x": 4040,
+      "y": null,
+      "type": "heron",
+      "layer": "back"
+    },
+    {
+      "x": 4440,
+      "y": null,
+      "type": "gull",
+      "layer": "back"
+    },
+    {
+      "x": 4076,
+      "y": null,
+      "type": "driftwood",
+      "layer": "back"
+    },
+    {
+      "x": 4210,
+      "y": 326,
+      "type": "buoy-green",
+      "layer": "back"
+    },
+    {
+      "x": 4560,
+      "y": 326,
+      "type": "buoy",
+      "layer": "back"
+    },
+    {
+      "x": 3200,
+      "y": 560,
+      "type": "seaweed",
+      "layer": "back"
+    },
+    {
+      "x": 3420,
+      "y": 560,
+      "type": "seaweed",
+      "layer": "back"
+    },
+    {
+      "x": 3330,
+      "y": 440,
+      "type": "fish",
+      "layer": "back"
+    },
+    {
+      "x": 4300,
+      "y": 450,
+      "type": "fish",
+      "layer": "back"
+    },
+    {
+      "x": 4300,
+      "y": 560,
+      "type": "seaweed",
+      "layer": "back"
+    },
+    {
+      "x": 4420,
+      "y": 560,
+      "type": "boulder",
+      "layer": "back"
+    },
+    {
+      "x": -930,
+      "y": 560,
+      "type": "seaweed",
+      "layer": "back"
+    },
+    {
+      "x": -880,
+      "y": 420,
+      "type": "fish",
+      "layer": "back"
+    },
+    {
+      "x": -1010,
+      "y": 326,
+      "type": "buoy-green",
+      "layer": "back"
+    },
+    {
+      "x": 2300,
+      "y": -60,
+      "type": "geese",
       "layer": "back"
     }
   ],
   "spikes": [],
-  "water": [
-    {
-      "x": 886.535670287662,
-      "y": 288.758144102896,
-      "width": 93.56779091733029,
-      "depth": 118.15869524821056
-    },
-    {
-      "x": 284.44140625,
-      "y": 303.07421875,
-      "width": 240,
-      "depth": 32
-    },
-    {
-      "x": 1300,
-      "y": 304.70189333916994,
-      "width": 305.26960838354034,
-      "depth": 32
-    }
-  ],
   "weather": {
-    "sun": 0.2,
-    "clouds": 0.85,
-    "fog": 0,
-    "rain": 0.5,
+    "sun": 0.3,
+    "clouds": 0.5,
+    "fog": 0.05,
+    "rain": 0.3,
     "snow": 0,
     "lightning": 0,
-    "wind": 0.55,
+    "wind": 0.45,
     "windDirection": "left"
   },
   "timeOfDay": 22,
   "backdrop": "mountains",
   "medals": {
-    "gold": 20,
-    "silver": 26,
-    "bronze": 35
+    "gold": 28.5,
+    "silver": 37,
+    "bronze": 50
   }
 }
