@@ -357,7 +357,7 @@
     },
     {
       "id": "home-rock",
-      "material": "concrete",
+      "material": "rock",
       "outer": {
         "id": "home-rock-o",
         "nodes": [
@@ -854,7 +854,7 @@
     },
     {
       "id": "islet-rock",
-      "material": "concrete",
+      "material": "rock",
       "outer": {
         "id": "islet-rock-o",
         "nodes": [
@@ -3098,7 +3098,7 @@
     },
     {
       "id": "skerry",
-      "material": "concrete",
+      "material": "rock",
       "outer": {
         "id": "skerry-o",
         "nodes": [
@@ -3276,7 +3276,7 @@
     },
     {
       "id": "skerry-2",
-      "material": "concrete",
+      "material": "rock",
       "outer": {
         "id": "skerry-2-o",
         "nodes": [

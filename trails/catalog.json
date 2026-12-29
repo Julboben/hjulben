@@ -191,7 +191,7 @@
       "file": "official/24-jetty-jump.json",
       "name": "Jetty Jump",
       "hash": "0dbaf5fa",
-      "thumbnail": "thumbnails/official/jetty-jump-50cfb658.webp"
+      "thumbnail": "thumbnails/official/jetty-jump-cd463b6c.webp"
     },
     {
       "id": "official:boomerang",
@@ -206,7 +206,7 @@
       "source": "official",
       "file": "official/26-out-and-back.json",
       "name": "Out and Back",
-      "hash": "a87e8b67",
+      "hash": "67efd44b",
       "thumbnail": "thumbnails/official/out-and-back-e18ca158.webp"
     },
     {
@@ -326,7 +326,7 @@
       "source": "official",
       "file": "official/41-copenhagen.json",
       "name": "Copenhagen",
-      "hash": "2b6b2e08",
+      "hash": "55c63b5c",
       "thumbnail": "thumbnails/official/copenhagen-1f1a44c2.webp"
     },
     {

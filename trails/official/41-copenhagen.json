@@ -7960,7 +7960,7 @@
     },
     {
       "id": "c183",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Market hall",
       "outer": {
@@ -8008,7 +8008,7 @@
     },
     {
       "id": "c184",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Market hall",
       "outer": {
@@ -8056,7 +8056,7 @@
     },
     {
       "id": "c185",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Market hall",
       "outer": {
@@ -8104,7 +8104,7 @@
     },
     {
       "id": "c186",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Market hall",
       "outer": {
@@ -8152,7 +8152,7 @@
     },
     {
       "id": "c187",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Market hall",
       "outer": {
@@ -8200,7 +8200,7 @@
     },
     {
       "id": "c188",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Market hall",
       "outer": {
@@ -8248,7 +8248,7 @@
     },
     {
       "id": "c189",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Market hall",
       "outer": {
@@ -8296,7 +8296,7 @@
     },
     {
       "id": "c190",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Market hall",
       "outer": {
@@ -8344,7 +8344,7 @@
     },
     {
       "id": "c191",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Market hall",
       "outer": {
@@ -8392,7 +8392,7 @@
     },
     {
       "id": "c192",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Market hall",
       "outer": {
@@ -8440,7 +8440,7 @@
     },
     {
       "id": "c193",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Market hall",
       "outer": {
@@ -8488,7 +8488,7 @@
     },
     {
       "id": "c194",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "outer": {
         "id": "c194-o",
@@ -8535,7 +8535,7 @@
     },
     {
       "id": "c195",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "outer": {
         "id": "c195-o",
@@ -34461,7 +34461,7 @@
     },
     {
       "id": "c645",
-      "material": "stone",
+      "material": "rock",
       "layer": "back",
       "group": "Mountain",
       "outer": {
@@ -43768,7 +43768,7 @@
     },
     {
       "id": "c824",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Memorial anchor",
       "outer": {
@@ -43864,7 +43864,7 @@
     },
     {
       "id": "c826",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Memorial anchor",
       "outer": {
@@ -44215,7 +44215,7 @@
     },
     {
       "id": "c827",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Memorial anchor",
       "outer": {
@@ -58500,7 +58500,7 @@
     },
     {
       "id": "g9",
-      "material": "concrete",
+      "material": "steel",
       "outer": {
         "id": "g9-o",
         "nodes": [
@@ -58546,7 +58546,7 @@
     },
     {
       "id": "g10",
-      "material": "concrete",
+      "material": "steel",
       "outer": {
         "id": "g10-o",
         "nodes": [
@@ -58592,7 +58592,7 @@
     },
     {
       "id": "g11",
-      "material": "concrete",
+      "material": "steel",
       "outer": {
         "id": "g11-o",
         "nodes": [
@@ -58638,7 +58638,7 @@
     },
     {
       "id": "g12",
-      "material": "concrete",
+      "material": "steel",
       "outer": {
         "id": "g12-o",
         "nodes": [
@@ -58684,7 +58684,7 @@
     },
     {
       "id": "g13",
-      "material": "concrete",
+      "material": "steel",
       "outer": {
         "id": "g13-o",
         "nodes": [
@@ -62071,7 +62071,7 @@
     },
     {
       "id": "g43",
-      "material": "stone",
+      "material": "rock",
       "outer": {
         "id": "g43-o",
         "nodes": [

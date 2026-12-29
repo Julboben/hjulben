@@ -5800,7 +5800,7 @@
     },
     {
       "id": "Coal bunker-heap",
-      "material": "concrete",
+      "material": "rock",
       "layer": "back",
       "group": "Coal bunker",
       "outer": {
@@ -5944,7 +5944,7 @@
     },
     {
       "id": "Coal bunker-s0",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Coal bunker",
       "outer": {
@@ -5992,7 +5992,7 @@
     },
     {
       "id": "Coal bunker-s1",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Coal bunker",
       "outer": {
@@ -6040,7 +6040,7 @@
     },
     {
       "id": "Coal bunker-s2",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Coal bunker",
       "outer": {
@@ -6088,7 +6088,7 @@
     },
     {
       "id": "Coal bunker-s3",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Coal bunker",
       "outer": {
@@ -6136,7 +6136,7 @@
     },
     {
       "id": "Coal bunker-s4",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Coal bunker",
       "outer": {
@@ -6184,7 +6184,7 @@
     },
     {
       "id": "Coal bunker-chute",
-      "material": "copper",
+      "material": "steel",
       "layer": "back",
       "group": "Coal bunker",
       "outer": {
@@ -6664,7 +6664,7 @@
     },
     {
       "id": "Harbour crane-turn",
-      "material": "copper",
+      "material": "steel",
       "layer": "back",
       "group": "Harbour crane",
       "outer": {
@@ -7048,7 +7048,7 @@
     },
     {
       "id": "Harbour crane-stay",
-      "material": "concrete",
+      "material": "steel",
       "layer": "back",
       "group": "Harbour crane",
       "outer": {
@@ -7144,7 +7144,7 @@
     },
     {
       "id": "Harbour crane-bucket",
-      "material": "copper",
+      "material": "steel",
       "layer": "back",
       "group": "Harbour crane",
       "outer": {
@@ -7192,7 +7192,7 @@
     },
     {
       "id": "Harbour crane-coal",
-      "material": "concrete",
+      "material": "rock",
       "layer": "back",
       "group": "Harbour crane",
       "outer": {
