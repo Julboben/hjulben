@@ -5,6 +5,7 @@ import { INTERACT_REACH, nearestInteraction } from '../js/interactions.js';
 import { createRide } from '../js/ride.js';
 import { createScenery } from '../js/scenery.js';
 import { createBlankTrail, normalizeTrail } from '../js/trail-schema.js';
+import { blockTrail, rectangle } from './lib/terrain-fixtures.mjs';
 
 const spot = (x, y = 300, extra = {}) => ({ x, y, hint: 60, ready: true, ...extra });
 
@@ -68,6 +69,32 @@ assert.ok(nearestInteraction([spot(250, 300, { reach: { x: 200, y: 10 } })], 100
   assert.deepEqual(seen(), { fled: true, passed: true, rolled: true }, 'moved on, all of it stays');
   scenery.rewindTo(20); frame(20, 700);
   assert.deepEqual(seen(), { fled: true, passed: false, rolled: false }, 'moved back, what came later is undone, and passing the flag by jumping over it does not count');
+}
+
+// A halfway flag or a mailbox counts as passed on its own level or on a jump
+// over it, but not from a level above or below with terrain in between.
+for (const type of ['halfway-flag', 'mailbox']) {
+  const prop = { type, x: 500, y: 300 };
+  const props = { interactive: [], startled: [], vultures: [], corgis: [], balls: [], passable: [prop], palms: [] };
+  const level = rectangle(0, 300, 1000, 340, 'grass', 'level');
+  const above = rectangle(0, 140, 1000, 170, 'grass', 'above');
+  const passes = (blocks, path) => {
+    const scenery = createScenery({ bucketProps: () => props, propAnchor: ({ y }) => y, inView: () => true });
+    scenery.reset(blockTrail(blocks));
+    scenery.startRun();
+    for (const [index, [x, y]] of path.entries())
+      scenery.step({ ride: { started: true, steps: index, elapsed: index }, focus: { x, y }, scene: { time: index }, now: index * 1000, dt: 1 / 60, cameraX: 0, width: 1000, reducedMotion: false });
+    return scenery.sceneFor(prop).passed?.split ?? null;
+  };
+  assert.equal(passes([level], [[490, 270], [510, 270]]), 1, `${type}: riding past it`);
+  assert.equal(passes([level], [[510, 270], [490, 270]]), 1, `${type}: riding past it the other way`);
+  assert.equal(passes([level], [[490, 110], [510, 110]]), 1, `${type}: jumping over it in the open`);
+  assert.equal(passes([level], [[490, 50], [510, 50]]), null, `${type}: far above it`);
+  assert.equal(passes([level], [[490, 400], [510, 400]]), null, `${type}: riding underneath it`);
+  assert.equal(passes([level, above], [[490, 110], [510, 110]]), null, `${type}: riding on the level above it`);
+  assert.equal(passes([level, above], [[490, 400], [510, 400], [510, 270], [490, 270]]), 3, `${type}: underneath it first, then past it`);
+  // At the lip of a drop, a long frame ends below the edge.
+  assert.equal(passes([rectangle(0, 300, 505, 340)], [[480, 270], [540, 310]]), 1, `${type}: past it and off the edge in one frame`);
 }
 
 console.log('Interaction tests passed.');

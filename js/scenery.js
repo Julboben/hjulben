@@ -5,7 +5,7 @@ import { birdFlight, duckFlight, propWallFit, crabPropAt, rabbitPropAt, catPropA
 import { terrainAt, terrainCollisionsAt, terrainRaycastAt } from "./terrain.js";
 import { submergedFraction, waterBodies } from "./water.js";
 import { riderCollisionPoints } from "./ride.js";
-import { HALFWAY_REACH } from "./event-props.js";
+import { HALFWAY_REACH, HALFWAY_SIGHT } from "./event-props.js";
 import { STALL, STALL_COIN_DROP } from "./countryside-props.js";
 import { WATER_PROPS, FISH_DART } from "./water-props.js";
 import { SQUIRREL_HIDE_MAX } from "./forest-props.js";
@@ -97,7 +97,7 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
   // Halfway flags and mailboxes the rider has passed this ride: the split,
   // and when.
   const passes = new Map();
-  let passFromX = null;
+  let passFrom = null;
   // Each corgi's state (see corgiStep) for the current ride, and how many
   // woofs have gone off in view since game.js last asked, for the sound.
   const corgis = new Map();
@@ -142,7 +142,7 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
     lastFocus = null;
     focusSpeed = { x: 0, y: 0 };
     pushersBefore = new Map();
-    passFromX = null;
+    passFrom = null;
   }
 
   /**
@@ -447,16 +447,20 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
 
   // A halfway flag lights up once the rider rides past it, keeping the ride
   // time it was passed at for its timing board, and a mailbox's flag flips
-  // up. Purely visual.
+  // up. Riding by on another level, with terrain in between, doesn't count.
+  // Purely visual.
   function watchHalfway(ride, focus, now) {
-    const fromX = passFromX;
-    passFromX = ride.ragdoll ? null : focus.x;
-    if (!ride.started || ride.ragdoll || fromX === null || fromX === focus.x) return;
+    const from = passFrom;
+    passFrom = ride.ragdoll ? null : { x: focus.x, y: focus.y };
+    if (!ride.started || ride.ragdoll || from === null || from.x === focus.x) return;
     for (const prop of bucketProps().passable) {
       if (passes.has(prop)) continue;
-      if ((fromX - prop.x) * (focus.x - prop.x) > 0) continue;
+      if ((from.x - prop.x) * (focus.x - prop.x) > 0) continue;
       const y = propAnchor(prop);
-      if (!Number.isFinite(y) || Math.abs(focus.y - y) > HALFWAY_REACH) continue;
+      // Where the rider was right at the flag, as a long frame can end well past it.
+      const passY = from.y + (focus.y - from.y) * (prop.x - from.x) / (focus.x - from.x);
+      if (!Number.isFinite(y) || Math.abs(passY - y) > HALFWAY_REACH) continue;
+      if (terrainRaycastAt(trail, prop.x, passY, prop.x, y - HALFWAY_SIGHT)) continue;
       passes.set(prop, { step: ride.steps, split: ride.elapsed, start: now });
     }
   }
