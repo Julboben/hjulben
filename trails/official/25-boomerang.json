@@ -1,203 +1,3016 @@
 {
   "name": "Boomerang",
-  "finish": {
-    "x": 780,
-    "y": null
-  },
-  "description": "Turning around in the air, four times, up a tower of ledges. Each kicker curls past vertical, so it throws you straight up and slightly back. Hold the gas all the way in, level the bike as it rises, press turn (Space) near the top and land facing back on the ledge above the run-up. The grass kicker lands you on the dirt ledge, the dirt kicker on the boardwalk, the boardwalk kicker on the stone ledge, and the stone kicker on the summit with the finish. Apples hang in three of the throws, so a full-speed run collects them on the way. A short throw drops you back onto the run-up below.",
-  "lesson": "Turning around in the air. Jump off a kicker, turn while airborne, and land facing back onto a ledge above where you took off.",
-  "alsoNew": "A frog on a lily pad.",
+  "description": "Up a river gorge, back and forth across one great waterfall. The river has worn the rock into curled walls that throw you straight up: hold the gas all the way in, level the bike as it rises, press turn (Space) near the top and land facing back on the ledge above. Miss a gap and the pools below catch you.",
+  "lesson": "Turning around in the air. Ride up a curled wall, turn as you hang, and land facing back on the ledge above.",
+  "alsoNew": "Waterfalls.",
   "world": "Lakeland",
   "start": {
-    "x": -100,
-    "y": null,
+    "x": 40,
+    "y": 288,
     "facing": 1
+  },
+  "finish": {
+    "x": 232,
+    "y": -769
   },
   "terrainBlocks": [
     {
-      "id": "ground",
+      "id": "bank-turf",
       "material": "grass",
       "outer": {
-        "id": "ground-outer",
+        "id": "bank-turf-o",
         "nodes": [
           {
-            "id": "ground-0",
-            "x": -1000,
-            "y": 1200,
+            "id": "bank-turf-0",
+            "x": -1500,
+            "y": 1300,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "ground-1",
-            "x": -1000,
-            "y": 100,
+            "id": "bank-turf-1",
+            "x": -1500,
+            "y": 260,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "ground-2",
-            "x": -720,
-            "y": 100,
-            "mode": "independent",
-            "in": null,
+            "id": "bank-turf-2",
+            "x": -900,
+            "y": 270,
+            "mode": "smooth",
+            "in": [
+              -1020,
+              270
+            ],
             "out": [
-              -680,
-              100
+              -780,
+              270
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-3",
-            "x": -600,
+            "id": "bank-turf-3",
+            "x": -420,
+            "y": 294,
+            "mode": "smooth",
+            "in": [
+              -510,
+              294
+            ],
+            "out": [
+              -330,
+              294
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-turf-4",
+            "x": -230,
             "y": 300,
             "mode": "smooth",
             "in": [
-              -640,
+              -270,
               300
             ],
             "out": [
-              -573.3,
+              -190,
               300
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-4",
-            "x": -520,
+            "id": "bank-turf-5",
+            "x": -172,
+            "y": 315,
+            "mode": "smooth",
+            "in": [
+              -192,
+              313
+            ],
+            "out": [
+              -152,
+              317
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-turf-6",
+            "x": -74,
+            "y": 315,
+            "mode": "smooth",
+            "in": [
+              -94,
+              317
+            ],
+            "out": [
+              -54,
+              313
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-turf-7",
+            "x": -26,
+            "y": 300,
+            "mode": "smooth",
+            "in": [
+              -56,
+              300
+            ],
+            "out": [
+              4,
+              300
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-turf-8",
+            "x": 380,
+            "y": 300,
+            "mode": "smooth",
+            "in": [
+              320,
+              300
+            ],
+            "out": [
+              440,
+              300
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-turf-9",
+            "x": 470,
+            "y": 326,
+            "mode": "smooth",
+            "in": [
+              440,
+              320
+            ],
+            "out": [
+              500,
+              332
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-turf-10",
+            "x": 560,
+            "y": 334,
+            "mode": "smooth",
+            "in": [
+              530,
+              334
+            ],
+            "out": [
+              590,
+              334
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-turf-11",
+            "x": 840,
+            "y": 334,
+            "mode": "smooth",
+            "in": [
+              810,
+              334
+            ],
+            "out": [
+              870,
+              334
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-turf-12",
+            "x": 930,
+            "y": 324,
+            "mode": "smooth",
+            "in": [
+              900,
+              330
+            ],
+            "out": [
+              960,
+              318
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-turf-13",
+            "x": 1010,
+            "y": 300,
+            "mode": "smooth",
+            "in": [
+              980,
+              300
+            ],
+            "out": [
+              1040,
+              300
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-turf-14",
+            "x": 1200,
+            "y": 296,
+            "mode": "smooth",
+            "in": [
+              1140,
+              296
+            ],
+            "out": [
+              1260,
+              296
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-turf-15",
+            "x": 1472,
             "y": 300,
             "mode": "independent",
             "in": [
-              -548,
+              1402,
               300
             ],
             "out": [
-              -506,
-              308.4
+              1509,
+              300
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-5",
-            "x": -480,
-            "y": 324,
+            "id": "bank-turf-16",
+            "x": 1575,
+            "y": 273,
             "mode": "independent",
             "in": [
-              -494,
-              315.6
+              1545,
+              291
             ],
             "out": [
-              -438,
-              324
+              1605,
+              256
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-6",
+            "id": "bank-turf-17",
+            "x": 1641,
+            "y": 202,
+            "mode": "independent",
+            "in": [
+              1628,
+              231
+            ],
+            "out": [
+              1653,
+              173
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-turf-18",
+            "x": 1645,
+            "y": 112,
+            "mode": "independent",
+            "in": [
+              1653,
+              141
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bank-turf-19",
+            "x": 1659,
+            "y": 109,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bank-turf-20",
+            "x": 1740,
+            "y": 104,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bank-turf-21",
+            "x": 1740,
+            "y": 1300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "bank",
+      "material": "rock",
+      "outer": {
+        "id": "bank-o",
+        "nodes": [
+          {
+            "id": "bank-0",
+            "x": -1500,
+            "y": 1300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bank-1",
+            "x": -1500,
+            "y": 260,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bank-2",
+            "x": -900,
+            "y": 280,
+            "mode": "smooth",
+            "in": [
+              -1020,
+              280
+            ],
+            "out": [
+              -780,
+              280
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-3",
+            "x": -420,
+            "y": 306,
+            "mode": "smooth",
+            "in": [
+              -510,
+              306
+            ],
+            "out": [
+              -330,
+              306
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-4",
+            "x": -230,
+            "y": 309,
+            "mode": "smooth",
+            "in": [
+              -270,
+              309
+            ],
+            "out": [
+              -190,
+              309
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-5",
+            "x": -172,
+            "y": 317,
+            "mode": "smooth",
+            "in": [
+              -192,
+              315
+            ],
+            "out": [
+              -152,
+              319
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-6",
+            "x": -74,
+            "y": 316,
+            "mode": "smooth",
+            "in": [
+              -94,
+              318
+            ],
+            "out": [
+              -54,
+              314
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-7",
+            "x": -26,
+            "y": 302,
+            "mode": "smooth",
+            "in": [
+              -56,
+              302
+            ],
+            "out": [
+              4,
+              302
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-8",
+            "x": 380,
+            "y": 308,
+            "mode": "smooth",
+            "in": [
+              320,
+              308
+            ],
+            "out": [
+              440,
+              308
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-9",
+            "x": 470,
+            "y": 328,
+            "mode": "smooth",
+            "in": [
+              440,
+              322
+            ],
+            "out": [
+              500,
+              334
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-10",
+            "x": 560,
+            "y": 334,
+            "mode": "smooth",
+            "in": [
+              530,
+              334
+            ],
+            "out": [
+              590,
+              334
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-11",
+            "x": 840,
+            "y": 334,
+            "mode": "smooth",
+            "in": [
+              810,
+              334
+            ],
+            "out": [
+              870,
+              334
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-12",
+            "x": 930,
+            "y": 326,
+            "mode": "smooth",
+            "in": [
+              900,
+              332
+            ],
+            "out": [
+              960,
+              320
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-13",
+            "x": 1010,
+            "y": 308,
+            "mode": "smooth",
+            "in": [
+              980,
+              308
+            ],
+            "out": [
+              1040,
+              308
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-14",
+            "x": 1200,
+            "y": 305,
+            "mode": "smooth",
+            "in": [
+              1140,
+              305
+            ],
+            "out": [
+              1260,
+              305
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-15",
+            "x": 1472,
+            "y": 303,
+            "mode": "independent",
+            "in": [
+              1402,
+              303
+            ],
+            "out": [
+              1509,
+              303
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-16",
+            "x": 1575,
+            "y": 273,
+            "mode": "independent",
+            "in": [
+              1545,
+              291
+            ],
+            "out": [
+              1605,
+              256
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-17",
+            "x": 1641,
+            "y": 202,
+            "mode": "independent",
+            "in": [
+              1628,
+              231
+            ],
+            "out": [
+              1653,
+              173
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-18",
+            "x": 1645,
+            "y": 112,
+            "mode": "independent",
+            "in": [
+              1653,
+              141
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bank-19",
+            "x": 1659,
+            "y": 109,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bank-20",
+            "x": 1740,
+            "y": 104,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bank-21",
+            "x": 1740,
+            "y": 1306,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "b-west-turf",
+      "material": "grass",
+      "outer": {
+        "id": "b-west-turf-o",
+        "nodes": [
+          {
+            "id": "b-west-turf-0",
+            "x": -340,
+            "y": -15,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-west-turf-1",
+            "x": -250,
+            "y": -85,
+            "mode": "smooth",
+            "in": [
+              -290,
+              -81
+            ],
+            "out": [
+              -210,
+              -89
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-turf-2",
+            "x": -160,
+            "y": -83,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-west-turf-3",
+            "x": -140,
+            "y": -69,
+            "mode": "smooth",
+            "in": [
+              -152,
+              -72
+            ],
+            "out": [
+              -128,
+              -66
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-turf-4",
+            "x": -90,
+            "y": -69,
+            "mode": "smooth",
+            "in": [
+              -104,
+              -67
+            ],
+            "out": [
+              -76,
+              -71
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-turf-5",
+            "x": -66,
+            "y": -83,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-west-turf-6",
+            "x": -9,
+            "y": -86,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-west-turf-7",
+            "x": 5,
+            "y": -83,
+            "mode": "independent",
+            "in": null,
+            "out": [
+              -3,
+              -54
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-turf-8",
+            "x": 9,
+            "y": 7,
+            "mode": "independent",
+            "in": [
+              -3,
+              -22
+            ],
+            "out": [
+              22,
+              36
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-turf-9",
+            "x": 75,
+            "y": 78,
+            "mode": "independent",
+            "in": [
+              45,
+              61
+            ],
+            "out": [
+              105,
+              96
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-turf-10",
+            "x": 178,
+            "y": 105,
+            "mode": "independent",
+            "in": [
+              141,
+              105
+            ],
+            "out": [
+              248,
+              105
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-turf-11",
+            "x": 420,
+            "y": 113,
+            "mode": "smooth",
+            "in": [
+              360,
+              109
+            ],
+            "out": [
+              480,
+              117
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-turf-12",
+            "x": 594,
+            "y": 121,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-west-turf-13",
+            "x": 606,
+            "y": 127,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-west-turf-14",
+            "x": 596,
+            "y": 149,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-west-turf-15",
+            "x": 467.14,
+            "y": 196.66,
+            "mode": "smooth",
+            "in": [
+              495.38,
+              199.61
+            ],
+            "out": [
+              438.9,
+              193.71
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-turf-16",
+            "x": 373.87,
+            "y": 199.2,
+            "mode": "smooth",
+            "in": [
+              402.11,
+              198.74
+            ],
+            "out": [
+              345.63,
+              199.66
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-turf-17",
+            "x": 277.28,
+            "y": 199.9,
+            "mode": "smooth",
+            "in": [
+              305.52,
+              196.33
+            ],
+            "out": [
+              249.04,
+              203.47
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-turf-18",
+            "x": 184.11,
+            "y": 197.8,
+            "mode": "smooth",
+            "in": [
+              212.35,
+              195.9
+            ],
+            "out": [
+              155.87,
+              199.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-turf-19",
+            "x": 93.12,
+            "y": 183.99,
+            "mode": "smooth",
+            "in": [
+              121.36,
+              185.75
+            ],
+            "out": [
+              64.88,
+              182.23
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-turf-20",
+            "x": -11.66,
+            "y": 190.61,
+            "mode": "smooth",
+            "in": [
+              16.58,
+              196.86
+            ],
+            "out": [
+              -39.9,
+              184.36
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-turf-21",
+            "x": -340,
+            "y": 201,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "b-west",
+      "material": "rock",
+      "outer": {
+        "id": "b-west-o",
+        "nodes": [
+          {
+            "id": "b-west-0",
+            "x": -340,
+            "y": -15,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-west-1",
+            "x": -250,
+            "y": -77,
+            "mode": "smooth",
+            "in": [
+              -290,
+              -73
+            ],
+            "out": [
+              -210,
+              -81
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-2",
+            "x": -160,
+            "y": -80,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-west-3",
+            "x": -140,
+            "y": -68,
+            "mode": "smooth",
+            "in": [
+              -152,
+              -71
+            ],
+            "out": [
+              -128,
+              -65
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-4",
+            "x": -90,
+            "y": -68,
+            "mode": "smooth",
+            "in": [
+              -104,
+              -66
+            ],
+            "out": [
+              -76,
+              -70
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-5",
+            "x": -66,
+            "y": -80,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-west-6",
+            "x": -9,
+            "y": -86,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-west-7",
+            "x": 5,
+            "y": -83,
+            "mode": "independent",
+            "in": null,
+            "out": [
+              -3,
+              -54
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-8",
+            "x": 9,
+            "y": 7,
+            "mode": "independent",
+            "in": [
+              -3,
+              -22
+            ],
+            "out": [
+              22,
+              36
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-9",
+            "x": 75,
+            "y": 78,
+            "mode": "independent",
+            "in": [
+              45,
+              61
+            ],
+            "out": [
+              105,
+              96
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-10",
+            "x": 178,
+            "y": 105,
+            "mode": "independent",
+            "in": [
+              141,
+              105
+            ],
+            "out": [
+              248,
+              105
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-11",
+            "x": 420,
+            "y": 122,
+            "mode": "smooth",
+            "in": [
+              360,
+              118
+            ],
+            "out": [
+              480,
+              126
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-12",
+            "x": 594,
+            "y": 130,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-west-13",
+            "x": 606,
+            "y": 131,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-west-14",
+            "x": 596,
+            "y": 149,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-west-15",
+            "x": 467.14,
+            "y": 196.66,
+            "mode": "smooth",
+            "in": [
+              495.38,
+              199.61
+            ],
+            "out": [
+              438.9,
+              193.71
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-16",
+            "x": 373.87,
+            "y": 199.2,
+            "mode": "smooth",
+            "in": [
+              402.11,
+              198.74
+            ],
+            "out": [
+              345.63,
+              199.66
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-17",
+            "x": 277.28,
+            "y": 199.9,
+            "mode": "smooth",
+            "in": [
+              305.52,
+              196.33
+            ],
+            "out": [
+              249.04,
+              203.47
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-18",
+            "x": 184.11,
+            "y": 197.8,
+            "mode": "smooth",
+            "in": [
+              212.35,
+              195.9
+            ],
+            "out": [
+              155.87,
+              199.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-19",
+            "x": 93.12,
+            "y": 183.99,
+            "mode": "smooth",
+            "in": [
+              121.36,
+              185.75
+            ],
+            "out": [
+              64.88,
+              182.23
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-20",
+            "x": -11.66,
+            "y": 190.61,
+            "mode": "smooth",
+            "in": [
+              16.58,
+              196.86
+            ],
+            "out": [
+              -39.9,
+              184.36
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-west-21",
+            "x": -340,
+            "y": 201,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "b-east-turf",
+      "material": "grass",
+      "outer": {
+        "id": "b-east-turf-o",
+        "nodes": [
+          {
+            "id": "b-east-turf-0",
+            "x": 808,
+            "y": 135,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-east-turf-1",
+            "x": 794,
+            "y": 107,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-east-turf-2",
+            "x": 802,
+            "y": 95,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-east-turf-3",
+            "x": 900,
+            "y": 107,
+            "mode": "smooth",
+            "in": [
+              860,
+              99
+            ],
+            "out": [
+              940,
+              115
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-turf-4",
+            "x": 1000,
+            "y": 111,
+            "mode": "smooth",
+            "in": [
+              950,
+              111
+            ],
+            "out": [
+              1050,
+              111
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-turf-5",
+            "x": 1380,
+            "y": 99,
+            "mode": "smooth",
+            "in": [
+              1290,
+              103
+            ],
+            "out": [
+              1470,
+              95
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-turf-6",
+            "x": 1552,
+            "y": 93,
+            "mode": "smooth",
+            "in": [
+              1532,
+              93
+            ],
+            "out": [
+              1572,
+              93
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-turf-7",
+            "x": 1567,
+            "y": 102,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-east-turf-8",
+            "x": 1552,
+            "y": 121,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-east-turf-9",
+            "x": 1455.87,
+            "y": 157.78,
+            "mode": "smooth",
+            "in": [
+              1481.28,
+              151.87
+            ],
+            "out": [
+              1430.46,
+              163.69
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-turf-10",
+            "x": 1369.57,
+            "y": 158.69,
+            "mode": "smooth",
+            "in": [
+              1394.98,
+              158.51
+            ],
+            "out": [
+              1344.16,
+              158.87
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-turf-11",
+            "x": 1282.98,
+            "y": 175.66,
+            "mode": "smooth",
+            "in": [
+              1308.39,
+              173.65
+            ],
+            "out": [
+              1257.57,
+              177.67
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-turf-12",
+            "x": 1179.79,
+            "y": 182.36,
+            "mode": "smooth",
+            "in": [
+              1205.2,
+              176.64
+            ],
+            "out": [
+              1154.38,
+              188.08
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-turf-13",
+            "x": 1081.65,
+            "y": 165.06,
+            "mode": "smooth",
+            "in": [
+              1107.06,
+              160.34
+            ],
+            "out": [
+              1056.24,
+              169.78
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-turf-14",
+            "x": 989.46,
+            "y": 159.58,
+            "mode": "smooth",
+            "in": [
+              1014.87,
+              162.41
+            ],
+            "out": [
+              964.05,
+              156.75
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-turf-15",
+            "x": 902.17,
+            "y": 153.76,
+            "mode": "smooth",
+            "in": [
+              927.58,
+              147.64
+            ],
+            "out": [
+              876.76,
+              159.88
+            ],
+            "edge": "curve"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "b-east",
+      "material": "rock",
+      "outer": {
+        "id": "b-east-o",
+        "nodes": [
+          {
+            "id": "b-east-0",
+            "x": 808,
+            "y": 135,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-east-1",
+            "x": 794,
+            "y": 107,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-east-2",
+            "x": 802,
+            "y": 98,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-east-3",
+            "x": 900,
+            "y": 116,
+            "mode": "smooth",
+            "in": [
+              860,
+              108
+            ],
+            "out": [
+              940,
+              124
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-4",
+            "x": 1000,
+            "y": 122,
+            "mode": "smooth",
+            "in": [
+              950,
+              122
+            ],
+            "out": [
+              1050,
+              122
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-5",
+            "x": 1380,
+            "y": 109,
+            "mode": "smooth",
+            "in": [
+              1290,
+              113
+            ],
+            "out": [
+              1470,
+              105
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-6",
+            "x": 1552,
+            "y": 101,
+            "mode": "smooth",
+            "in": [
+              1532,
+              101
+            ],
+            "out": [
+              1572,
+              101
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-7",
+            "x": 1567,
+            "y": 102,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-east-8",
+            "x": 1552,
+            "y": 121,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "b-east-9",
+            "x": 1455.87,
+            "y": 157.78,
+            "mode": "smooth",
+            "in": [
+              1481.28,
+              151.87
+            ],
+            "out": [
+              1430.46,
+              163.69
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-10",
+            "x": 1369.57,
+            "y": 158.69,
+            "mode": "smooth",
+            "in": [
+              1394.98,
+              158.51
+            ],
+            "out": [
+              1344.16,
+              158.87
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-11",
+            "x": 1282.98,
+            "y": 175.66,
+            "mode": "smooth",
+            "in": [
+              1308.39,
+              173.65
+            ],
+            "out": [
+              1257.57,
+              177.67
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-12",
+            "x": 1179.79,
+            "y": 182.36,
+            "mode": "smooth",
+            "in": [
+              1205.2,
+              176.64
+            ],
+            "out": [
+              1154.38,
+              188.08
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-13",
+            "x": 1081.65,
+            "y": 165.06,
+            "mode": "smooth",
+            "in": [
+              1107.06,
+              160.34
+            ],
+            "out": [
+              1056.24,
+              169.78
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-14",
+            "x": 989.46,
+            "y": 159.58,
+            "mode": "smooth",
+            "in": [
+              1014.87,
+              162.41
+            ],
+            "out": [
+              964.05,
+              156.75
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "b-east-15",
+            "x": 902.17,
+            "y": 153.76,
+            "mode": "smooth",
+            "in": [
+              927.58,
+              147.64
+            ],
+            "out": [
+              876.76,
+              159.88
+            ],
+            "edge": "curve"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "c-turf",
+      "material": "grass",
+      "outer": {
+        "id": "c-turf-o",
+        "nodes": [
+          {
+            "id": "c-turf-0",
+            "x": 83,
+            "y": -89,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "c-turf-1",
+            "x": 100,
+            "y": -100,
+            "mode": "smooth",
+            "in": [
+              86,
+              -98
+            ],
+            "out": [
+              114,
+              -102
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-2",
+            "x": 300,
+            "y": -94,
+            "mode": "smooth",
+            "in": [
+              220,
+              -96
+            ],
+            "out": [
+              380,
+              -92
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-3",
+            "x": 520,
+            "y": -90,
+            "mode": "smooth",
+            "in": [
+              480,
+              -90
+            ],
+            "out": [
+              560,
+              -90
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-4",
+            "x": 596,
+            "y": -76,
+            "mode": "smooth",
+            "in": [
+              574,
+              -82
+            ],
+            "out": [
+              618,
+              -70
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-5",
+            "x": 650,
+            "y": -70,
+            "mode": "smooth",
+            "in": [
+              630,
+              -70
+            ],
+            "out": [
+              670,
+              -70
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-6",
+            "x": 750,
+            "y": -70,
+            "mode": "smooth",
+            "in": [
+              730,
+              -70
+            ],
+            "out": [
+              770,
+              -70
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-7",
+            "x": 804,
+            "y": -76,
+            "mode": "smooth",
+            "in": [
+              782,
+              -70
+            ],
+            "out": [
+              826,
+              -82
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-8",
+            "x": 880,
+            "y": -90,
+            "mode": "smooth",
+            "in": [
+              840,
+              -90
+            ],
+            "out": [
+              920,
+              -90
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-9",
+            "x": 1100,
+            "y": -90,
+            "mode": "smooth",
+            "in": [
+              1040,
+              -90
+            ],
+            "out": [
+              1160,
+              -90
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-10",
+            "x": 1272,
+            "y": -90,
+            "mode": "independent",
+            "in": [
+              1202,
+              -90
+            ],
+            "out": [
+              1309,
+              -90
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-11",
+            "x": 1375,
+            "y": -117,
+            "mode": "independent",
+            "in": [
+              1345,
+              -99
+            ],
+            "out": [
+              1405,
+              -134
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-12",
+            "x": 1441,
+            "y": -188,
+            "mode": "independent",
+            "in": [
+              1428,
+              -159
+            ],
+            "out": [
+              1453,
+              -217
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-13",
+            "x": 1445,
+            "y": -278,
+            "mode": "independent",
+            "in": [
+              1453,
+              -249
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "c-turf-14",
+            "x": 1459,
+            "y": -281,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "c-turf-15",
+            "x": 1560,
+            "y": -286,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "c-turf-16",
+            "x": 1582,
+            "y": -270,
+            "mode": "smooth",
+            "in": [
+              1570,
+              -273
+            ],
+            "out": [
+              1594,
+              -267
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-17",
+            "x": 1656,
+            "y": -270,
+            "mode": "smooth",
+            "in": [
+              1642,
+              -268
+            ],
+            "out": [
+              1670,
+              -272
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-18",
+            "x": 1682,
+            "y": -286,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "c-turf-19",
+            "x": 1860,
+            "y": -250,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "c-turf-20",
+            "x": 1860,
+            "y": -150,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "c-turf-21",
+            "x": 1700,
+            "y": -156,
+            "mode": "smooth",
+            "in": [
+              1740,
+              -152
+            ],
+            "out": [
+              1660,
+              -160
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-22",
+            "x": 1560,
+            "y": -144,
+            "mode": "smooth",
+            "in": [
+              1600,
+              -154
+            ],
+            "out": [
+              1520,
+              -134
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-23",
+            "x": 1450,
+            "y": -96,
+            "mode": "smooth",
+            "in": [
+              1480,
+              -118
+            ],
+            "out": [
+              1420,
+              -74
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-24",
+            "x": 1370,
+            "y": -54,
+            "mode": "smooth",
+            "in": [
+              1404,
+              -64
+            ],
+            "out": [
+              1336,
+              -44
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-25",
+            "x": 1239.76,
+            "y": -35.11,
+            "mode": "smooth",
+            "in": [
+              1265.61,
+              -40.4
+            ],
+            "out": [
+              1213.91,
+              -29.82
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-26",
+            "x": 1129.5,
+            "y": -35.81,
+            "mode": "smooth",
+            "in": [
+              1155.35,
+              -36.66
+            ],
+            "out": [
+              1103.65,
+              -34.96
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-27",
+            "x": 1053.39,
+            "y": -27.3,
+            "mode": "smooth",
+            "in": [
+              1079.24,
+              -23
+            ],
+            "out": [
+              1027.54,
+              -31.6
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-28",
+            "x": 975.49,
+            "y": -37.86,
+            "mode": "smooth",
+            "in": [
+              1001.34,
+              -35.98
+            ],
+            "out": [
+              949.64,
+              -39.74
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-29",
+            "x": 862.85,
+            "y": -20.3,
+            "mode": "smooth",
+            "in": [
+              888.7,
+              -26.24
+            ],
+            "out": [
+              837,
+              -14.36
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-30",
+            "x": 776.69,
+            "y": -34.67,
+            "mode": "smooth",
+            "in": [
+              802.54,
+              -33.35
+            ],
+            "out": [
+              750.84,
+              -35.99
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-31",
+            "x": 676.06,
+            "y": -28.94,
+            "mode": "smooth",
+            "in": [
+              701.91,
+              -27.88
+            ],
+            "out": [
+              650.21,
+              -30
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-32",
+            "x": 585.51,
+            "y": -24.13,
+            "mode": "smooth",
+            "in": [
+              611.36,
+              -25.73
+            ],
+            "out": [
+              559.66,
+              -22.53
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-33",
+            "x": 489.63,
+            "y": -13.33,
+            "mode": "smooth",
+            "in": [
+              515.48,
+              -12.74
+            ],
+            "out": [
+              463.78,
+              -13.92
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-34",
+            "x": 419.99,
+            "y": -21.15,
+            "mode": "smooth",
+            "in": [
+              445.84,
+              -23.03
+            ],
+            "out": [
+              394.14,
+              -19.27
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-35",
+            "x": 315.2,
+            "y": -29.81,
+            "mode": "smooth",
+            "in": [
+              341.05,
+              -32.46
+            ],
+            "out": [
+              289.35,
+              -27.16
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-36",
+            "x": 238.13,
+            "y": -41.81,
+            "mode": "smooth",
+            "in": [
+              263.98,
+              -44.73
+            ],
+            "out": [
+              212.28,
+              -38.89
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-37",
+            "x": 94,
+            "y": -74,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "c",
+      "material": "rock",
+      "outer": {
+        "id": "c-o",
+        "nodes": [
+          {
+            "id": "c-0",
+            "x": 83,
+            "y": -89,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "c-1",
+            "x": 100,
+            "y": -94,
+            "mode": "smooth",
+            "in": [
+              86,
+              -92
+            ],
+            "out": [
+              114,
+              -96
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-2",
+            "x": 300,
+            "y": -85,
+            "mode": "smooth",
+            "in": [
+              220,
+              -87
+            ],
+            "out": [
+              380,
+              -83
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-3",
+            "x": 520,
+            "y": -82,
+            "mode": "smooth",
+            "in": [
+              480,
+              -82
+            ],
+            "out": [
+              560,
+              -82
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-4",
+            "x": 596,
+            "y": -74,
+            "mode": "smooth",
+            "in": [
+              574,
+              -80
+            ],
+            "out": [
+              618,
+              -68
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-5",
+            "x": 650,
+            "y": -70,
+            "mode": "smooth",
+            "in": [
+              630,
+              -70
+            ],
+            "out": [
+              670,
+              -70
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-6",
+            "x": 750,
+            "y": -70,
+            "mode": "smooth",
+            "in": [
+              730,
+              -70
+            ],
+            "out": [
+              770,
+              -70
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-7",
+            "x": 804,
+            "y": -74,
+            "mode": "smooth",
+            "in": [
+              782,
+              -68
+            ],
+            "out": [
+              826,
+              -80
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-8",
+            "x": 880,
+            "y": -82,
+            "mode": "smooth",
+            "in": [
+              840,
+              -82
+            ],
+            "out": [
+              920,
+              -82
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-9",
+            "x": 1100,
+            "y": -81,
+            "mode": "smooth",
+            "in": [
+              1040,
+              -81
+            ],
+            "out": [
+              1160,
+              -81
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-10",
+            "x": 1272,
+            "y": -87,
+            "mode": "independent",
+            "in": [
+              1202,
+              -87
+            ],
+            "out": [
+              1309,
+              -87
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-11",
+            "x": 1375,
+            "y": -117,
+            "mode": "independent",
+            "in": [
+              1345,
+              -99
+            ],
+            "out": [
+              1405,
+              -134
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-12",
+            "x": 1441,
+            "y": -188,
+            "mode": "independent",
+            "in": [
+              1428,
+              -159
+            ],
+            "out": [
+              1453,
+              -217
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-13",
+            "x": 1445,
+            "y": -278,
+            "mode": "independent",
+            "in": [
+              1453,
+              -249
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "c-14",
+            "x": 1459,
+            "y": -281,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "c-15",
+            "x": 1560,
+            "y": -284,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "c-16",
+            "x": 1582,
+            "y": -269,
+            "mode": "smooth",
+            "in": [
+              1570,
+              -272
+            ],
+            "out": [
+              1594,
+              -266
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-17",
+            "x": 1656,
+            "y": -269,
+            "mode": "smooth",
+            "in": [
+              1642,
+              -267
+            ],
+            "out": [
+              1670,
+              -271
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-18",
+            "x": 1682,
+            "y": -283,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "c-19",
+            "x": 1860,
+            "y": -242,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "c-20",
+            "x": 1860,
+            "y": -150,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "c-21",
+            "x": 1700,
+            "y": -156,
+            "mode": "smooth",
+            "in": [
+              1740,
+              -152
+            ],
+            "out": [
+              1660,
+              -160
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-22",
+            "x": 1560,
+            "y": -144,
+            "mode": "smooth",
+            "in": [
+              1600,
+              -154
+            ],
+            "out": [
+              1520,
+              -134
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-23",
+            "x": 1450,
+            "y": -96,
+            "mode": "smooth",
+            "in": [
+              1480,
+              -118
+            ],
+            "out": [
+              1420,
+              -74
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-24",
+            "x": 1370,
+            "y": -54,
+            "mode": "smooth",
+            "in": [
+              1404,
+              -64
+            ],
+            "out": [
+              1336,
+              -44
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-25",
+            "x": 1239.76,
+            "y": -35.11,
+            "mode": "smooth",
+            "in": [
+              1265.61,
+              -40.4
+            ],
+            "out": [
+              1213.91,
+              -29.82
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-26",
+            "x": 1129.5,
+            "y": -35.81,
+            "mode": "smooth",
+            "in": [
+              1155.35,
+              -36.66
+            ],
+            "out": [
+              1103.65,
+              -34.96
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-27",
+            "x": 1053.39,
+            "y": -27.3,
+            "mode": "smooth",
+            "in": [
+              1079.24,
+              -23
+            ],
+            "out": [
+              1027.54,
+              -31.6
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-28",
+            "x": 975.49,
+            "y": -37.86,
+            "mode": "smooth",
+            "in": [
+              1001.34,
+              -35.98
+            ],
+            "out": [
+              949.64,
+              -39.74
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-29",
+            "x": 862.85,
+            "y": -20.3,
+            "mode": "smooth",
+            "in": [
+              888.7,
+              -26.24
+            ],
+            "out": [
+              837,
+              -14.36
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-30",
+            "x": 776.69,
+            "y": -34.67,
+            "mode": "smooth",
+            "in": [
+              802.54,
+              -33.35
+            ],
+            "out": [
+              750.84,
+              -35.99
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-31",
+            "x": 676.06,
+            "y": -28.94,
+            "mode": "smooth",
+            "in": [
+              701.91,
+              -27.88
+            ],
+            "out": [
+              650.21,
+              -30
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-32",
+            "x": 585.51,
+            "y": -24.13,
+            "mode": "smooth",
+            "in": [
+              611.36,
+              -25.73
+            ],
+            "out": [
+              559.66,
+              -22.53
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-33",
+            "x": 489.63,
+            "y": -13.33,
+            "mode": "smooth",
+            "in": [
+              515.48,
+              -12.74
+            ],
+            "out": [
+              463.78,
+              -13.92
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-34",
+            "x": 419.99,
+            "y": -21.15,
+            "mode": "smooth",
+            "in": [
+              445.84,
+              -23.03
+            ],
+            "out": [
+              394.14,
+              -19.27
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-35",
+            "x": 315.2,
+            "y": -29.81,
+            "mode": "smooth",
+            "in": [
+              341.05,
+              -32.46
+            ],
+            "out": [
+              289.35,
+              -27.16
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-36",
+            "x": 238.13,
+            "y": -41.81,
+            "mode": "smooth",
+            "in": [
+              263.98,
+              -44.73
+            ],
+            "out": [
+              212.28,
+              -38.89
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-37",
+            "x": 94,
+            "y": -74,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "d-west-turf",
+      "material": "grass",
+      "outer": {
+        "id": "d-west-turf-o",
+        "nodes": [
+          {
+            "id": "d-west-turf-0",
             "x": -360,
-            "y": 324,
-            "mode": "independent",
-            "in": [
-              -402,
-              324
-            ],
-            "out": [
-              -346,
-              315.6
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "ground-7",
-            "x": -320,
-            "y": 300,
+            "y": -415,
             "mode": "corner",
-            "in": [
-              -334,
-              308.4
-            ],
+            "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "ground-8",
-            "x": 900,
-            "y": 300,
-            "mode": "independent",
-            "in": null,
-            "out": [
-              930.7829,
-              300
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "ground-9",
-            "x": 986.0365,
-            "y": 272.8728,
+            "id": "d-west-turf-1",
+            "x": -240,
+            "y": -477,
             "mode": "smooth",
             "in": [
-              960.8206,
-              290.5292
+              -290,
+              -473
             ],
             "out": [
-              1011.2524,
-              255.2164
+              -190,
+              -481
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-10",
-            "x": 1040.9539,
-            "y": 201.303,
+            "id": "d-west-turf-2",
+            "x": -164,
+            "y": -475,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "d-west-turf-3",
+            "x": -142,
+            "y": -461,
             "mode": "smooth",
             "in": [
-              1030.4255,
-              230.2295
+              -154,
+              -464
             ],
             "out": [
-              1051.4823,
-              172.3765
+              -130,
+              -458
             ],
             "edge": "curve"
           },
           {
-            "id": "ground-11",
-            "x": 1044.8889,
-            "y": 111.1771,
-            "mode": "corner",
+            "id": "d-west-turf-4",
+            "x": -84,
+            "y": -461,
+            "mode": "smooth",
             "in": [
-              1052.8561,
-              140.9112
+              -98,
+              -459
             ],
-            "out": null,
-            "edge": "straight"
+            "out": [
+              -70,
+              -463
+            ],
+            "edge": "curve"
           },
           {
-            "id": "ground-12",
-            "x": 1058.8889,
-            "y": 108.1771,
+            "id": "d-west-turf-5",
+            "x": -60,
+            "y": -475,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "ground-13",
-            "x": 1139.8889,
-            "y": 108.1771,
+            "id": "d-west-turf-6",
+            "x": 91,
+            "y": -476,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "ground-14",
-            "x": 1139.8889,
-            "y": 1200,
+            "id": "d-west-turf-7",
+            "x": 105,
+            "y": -473,
+            "mode": "independent",
+            "in": null,
+            "out": [
+              97,
+              -444
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-turf-8",
+            "x": 109,
+            "y": -383,
+            "mode": "independent",
+            "in": [
+              97,
+              -412
+            ],
+            "out": [
+              122,
+              -354
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-turf-9",
+            "x": 175,
+            "y": -312,
+            "mode": "independent",
+            "in": [
+              145,
+              -329
+            ],
+            "out": [
+              205,
+              -294
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-turf-10",
+            "x": 278,
+            "y": -285,
+            "mode": "independent",
+            "in": [
+              241,
+              -285
+            ],
+            "out": [
+              348,
+              -285
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-turf-11",
+            "x": 460,
+            "y": -277,
+            "mode": "smooth",
+            "in": [
+              420,
+              -281
+            ],
+            "out": [
+              500,
+              -273
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-turf-12",
+            "x": 592,
+            "y": -265,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "d-west-turf-13",
+            "x": 604,
+            "y": -257,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "d-west-turf-14",
+            "x": 592,
+            "y": -237,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "d-west-turf-15",
+            "x": 482.37,
+            "y": -209.97,
+            "mode": "smooth",
+            "in": [
+              507.76,
+              -207.88
+            ],
+            "out": [
+              456.98,
+              -212.06
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-turf-16",
+            "x": 394.57,
+            "y": -214.9,
+            "mode": "smooth",
+            "in": [
+              419.96,
+              -219.03
+            ],
+            "out": [
+              369.18,
+              -210.77
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-turf-17",
+            "x": 262,
+            "y": -239,
+            "mode": "smooth",
+            "in": [
+              292,
+              -235
+            ],
+            "out": [
+              232,
+              -243
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-turf-18",
+            "x": 190,
+            "y": -273,
+            "mode": "smooth",
+            "in": [
+              220,
+              -253
+            ],
+            "out": [
+              160,
+              -293
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-turf-19",
+            "x": 110,
+            "y": -325,
+            "mode": "smooth",
+            "in": [
+              144,
+              -309
+            ],
+            "out": [
+              76,
+              -341
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-turf-20",
+            "x": 0,
+            "y": -347,
+            "mode": "smooth",
+            "in": [
+              50,
+              -343
+            ],
+            "out": [
+              -50,
+              -351
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-turf-21",
+            "x": -200,
+            "y": -349,
+            "mode": "smooth",
+            "in": [
+              -150,
+              -353
+            ],
+            "out": [
+              -250,
+              -345
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-turf-22",
+            "x": -360,
+            "y": -325,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -208,369 +3021,300 @@
       "inner": []
     },
     {
-      "id": "massif",
-      "material": "stone",
+      "id": "d-west",
+      "material": "rock",
       "outer": {
-        "id": "massif-outer",
+        "id": "d-west-o",
         "nodes": [
           {
-            "id": "massif-0",
-            "x": 1139.8889,
-            "y": 1200,
+            "id": "d-west-0",
+            "x": -360,
+            "y": -415,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "massif-2",
-            "x": 1139.8889,
-            "y": -38.6465,
+            "id": "d-west-1",
+            "x": -240,
+            "y": -469,
+            "mode": "smooth",
+            "in": [
+              -290,
+              -465
+            ],
+            "out": [
+              -190,
+              -473
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-2",
+            "x": -164,
+            "y": -472,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "massif-3",
-            "x": 1194.8889,
-            "y": -98.6465,
+            "id": "d-west-3",
+            "x": -142,
+            "y": -460,
+            "mode": "smooth",
+            "in": [
+              -154,
+              -463
+            ],
+            "out": [
+              -130,
+              -457
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-4",
+            "x": -84,
+            "y": -460,
+            "mode": "smooth",
+            "in": [
+              -98,
+              -458
+            ],
+            "out": [
+              -70,
+              -462
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-5",
+            "x": -60,
+            "y": -472,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "massif-4",
-            "x": 1600,
-            "y": -98.6465,
+            "id": "d-west-6",
+            "x": 91,
+            "y": -476,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "massif-5",
-            "x": 1600,
-            "y": 1200,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "ledge-1",
-      "material": "dirt",
-      "outer": {
-        "id": "ledge-1-outer",
-        "nodes": [
-          {
-            "id": "ledge-1-0",
-            "x": 190.4296,
-            "y": 106,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "ledge-1-1",
-            "x": 190.4296,
-            "y": -96.6465,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "ledge-1-2",
-            "x": 204.4296,
-            "y": -93.6465,
+            "id": "d-west-7",
+            "x": 105,
+            "y": -473,
             "mode": "independent",
             "in": null,
             "out": [
-              197.5247,
-              -67.877
+              97,
+              -444
             ],
             "edge": "curve"
           },
           {
-            "id": "ledge-1-3",
-            "x": 207.84,
-            "y": -15.5374,
-            "mode": "smooth",
-            "in": [
-              198.7154,
-              -40.607
-            ],
-            "out": [
-              216.9646,
-              9.5323
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "ledge-1-4",
-            "x": 255.4351,
-            "y": 46.4898,
-            "mode": "smooth",
-            "in": [
-              233.5813,
-              31.1876
-            ],
-            "out": [
-              277.2889,
-              61.792
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "ledge-1-5",
-            "x": 330,
-            "y": 70,
-            "mode": "smooth",
-            "in": [
-              303.3214,
-              70
-            ],
-            "out": [
-              547,
-              70
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "ledge-1-6",
-            "x": 950,
-            "y": 40,
-            "mode": "corner",
-            "in": [
-              733,
-              40
-            ],
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "ledge-1-7",
-            "x": 950,
-            "y": 76,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "ledge-2",
-      "material": "wood",
-      "outer": {
-        "id": "ledge-2-outer",
-        "nodes": [
-          {
-            "id": "ledge-2-0",
-            "x": 279.4296,
-            "y": -98.6465,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "ledge-2-1",
-            "x": 279.4296,
-            "y": -128.6465,
+            "id": "d-west-8",
+            "x": 109,
+            "y": -383,
             "mode": "independent",
-            "in": null,
+            "in": [
+              97,
+              -412
+            ],
             "out": [
-              573.6293,
-              -128.6465
+              122,
+              -354
             ],
             "edge": "curve"
           },
           {
-            "id": "ledge-2-2",
-            "x": 1120,
-            "y": -128.6465,
-            "mode": "smooth",
-            "in": [
-              825.8004,
-              -128.6465
-            ],
-            "out": [
-              1150.7829,
-              -128.6465
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "ledge-2-3",
-            "x": 1206.0365,
-            "y": -155.7737,
-            "mode": "smooth",
-            "in": [
-              1180.8206,
-              -138.1173
-            ],
-            "out": [
-              1231.2524,
-              -173.43
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "ledge-2-4",
-            "x": 1260.9539,
-            "y": -227.3435,
-            "mode": "smooth",
-            "in": [
-              1250.4255,
-              -198.4169
-            ],
-            "out": [
-              1271.4823,
-              -256.27
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "ledge-2-5",
-            "x": 1264.8889,
-            "y": -317.4693,
-            "mode": "corner",
-            "in": [
-              1272.8561,
-              -287.7353
-            ],
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "ledge-2-6",
-            "x": 1278.8889,
-            "y": -320.4693,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "ledge-2-7",
-            "x": 1278.8889,
-            "y": -98.6465,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "ledge-3",
-      "material": "stone",
-      "outer": {
-        "id": "ledge-3-outer",
-        "nodes": [
-          {
-            "id": "ledge-3-0",
-            "x": 290.4296,
-            "y": -277.6465,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "ledge-3-1",
-            "x": 290.4296,
-            "y": -480.293,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "ledge-3-2",
-            "x": 304.4296,
-            "y": -477.293,
+            "id": "d-west-9",
+            "x": 175,
+            "y": -312,
             "mode": "independent",
-            "in": null,
+            "in": [
+              145,
+              -329
+            ],
             "out": [
-              297.5247,
-              -451.5234
+              205,
+              -294
             ],
             "edge": "curve"
           },
           {
-            "id": "ledge-3-3",
-            "x": 307.84,
-            "y": -399.1839,
+            "id": "d-west-10",
+            "x": 278,
+            "y": -285,
+            "mode": "independent",
+            "in": [
+              241,
+              -285
+            ],
+            "out": [
+              348,
+              -285
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-11",
+            "x": 460,
+            "y": -268,
             "mode": "smooth",
             "in": [
-              298.7154,
-              -424.2535
+              420,
+              -272
             ],
             "out": [
-              316.9646,
-              -374.1142
+              500,
+              -264
             ],
             "edge": "curve"
           },
           {
-            "id": "ledge-3-4",
-            "x": 355.4351,
-            "y": -337.1567,
-            "mode": "smooth",
-            "in": [
-              333.5813,
-              -352.4589
-            ],
-            "out": [
-              377.2889,
-              -321.8545
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "ledge-3-5",
-            "x": 430,
-            "y": -313.6465,
-            "mode": "smooth",
-            "in": [
-              403.3214,
-              -313.6465
-            ],
-            "out": [
-              690.7111,
-              -313.6465
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "ledge-3-6",
-            "x": 1174.8889,
-            "y": -343.6465,
+            "id": "d-west-12",
+            "x": 592,
+            "y": -256,
             "mode": "corner",
-            "in": [
-              914.1778,
-              -343.6465
-            ],
+            "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "ledge-3-7",
-            "x": 1174.8889,
-            "y": -307.6465,
+            "id": "d-west-13",
+            "x": 604,
+            "y": -253,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "d-west-14",
+            "x": 592,
+            "y": -237,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "d-west-15",
+            "x": 482.37,
+            "y": -209.97,
+            "mode": "smooth",
+            "in": [
+              507.76,
+              -207.88
+            ],
+            "out": [
+              456.98,
+              -212.06
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-16",
+            "x": 394.57,
+            "y": -214.9,
+            "mode": "smooth",
+            "in": [
+              419.96,
+              -219.03
+            ],
+            "out": [
+              369.18,
+              -210.77
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-17",
+            "x": 262,
+            "y": -239,
+            "mode": "smooth",
+            "in": [
+              292,
+              -235
+            ],
+            "out": [
+              232,
+              -243
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-18",
+            "x": 190,
+            "y": -273,
+            "mode": "smooth",
+            "in": [
+              220,
+              -253
+            ],
+            "out": [
+              160,
+              -293
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-19",
+            "x": 110,
+            "y": -325,
+            "mode": "smooth",
+            "in": [
+              144,
+              -309
+            ],
+            "out": [
+              76,
+              -341
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-20",
+            "x": 0,
+            "y": -347,
+            "mode": "smooth",
+            "in": [
+              50,
+              -343
+            ],
+            "out": [
+              -50,
+              -351
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-21",
+            "x": -200,
+            "y": -349,
+            "mode": "smooth",
+            "in": [
+              -150,
+              -353
+            ],
+            "out": [
+              -250,
+              -345
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-west-22",
+            "x": -360,
+            "y": -325,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -581,63 +3325,3462 @@
       "inner": []
     },
     {
-      "id": "summit",
+      "id": "d-east-turf",
       "material": "grass",
       "outer": {
-        "id": "summit-outer",
+        "id": "d-east-turf-o",
         "nodes": [
           {
-            "id": "summit-0",
-            "x": 379.4296,
-            "y": -467.293,
+            "id": "d-east-turf-0",
+            "x": 806,
+            "y": -257,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "summit-1",
-            "x": 379.4296,
-            "y": -517.293,
+            "id": "d-east-turf-1",
+            "x": 792,
+            "y": -287,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "summit-2",
-            "x": 860,
-            "y": -517.293,
+            "id": "d-east-turf-2",
+            "x": 802,
+            "y": -299,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "summit-3",
-            "x": 900,
-            "y": -551.293,
-            "mode": "corner",
+            "id": "d-east-turf-3",
+            "x": 880,
+            "y": -285,
+            "mode": "smooth",
             "in": [
-              882,
-              -517.293
+              840,
+              -293
+            ],
+            "out": [
+              920,
+              -277
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-east-turf-4",
+            "x": 980,
+            "y": -280,
+            "mode": "smooth",
+            "in": [
+              930,
+              -280
+            ],
+            "out": [
+              1030,
+              -280
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-east-turf-5",
+            "x": 1200,
+            "y": -289,
+            "mode": "smooth",
+            "in": [
+              1120,
+              -285
+            ],
+            "out": [
+              1280,
+              -293
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-east-turf-6",
+            "x": 1352,
+            "y": -297,
+            "mode": "smooth",
+            "in": [
+              1332,
+              -297
+            ],
+            "out": [
+              1372,
+              -297
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-east-turf-7",
+            "x": 1367,
+            "y": -288,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "d-east-turf-8",
+            "x": 1350,
+            "y": -267,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "d-east-turf-9",
+            "x": 1265.93,
+            "y": -236.26,
+            "mode": "smooth",
+            "in": [
+              1290.48,
+              -240.73
+            ],
+            "out": [
+              1241.38,
+              -231.79
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-east-turf-10",
+            "x": 1149.46,
+            "y": -222.8,
+            "mode": "smooth",
+            "in": [
+              1174.01,
+              -217.95
+            ],
+            "out": [
+              1124.91,
+              -227.65
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-east-turf-11",
+            "x": 1061.8,
+            "y": -205.11,
+            "mode": "smooth",
+            "in": [
+              1086.35,
+              -201.19
+            ],
+            "out": [
+              1037.25,
+              -209.03
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-east-turf-12",
+            "x": 994.1,
+            "y": -230.67,
+            "mode": "smooth",
+            "in": [
+              1018.65,
+              -230.07
+            ],
+            "out": [
+              969.55,
+              -231.27
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-east-turf-13",
+            "x": 905.01,
+            "y": -235.55,
+            "mode": "smooth",
+            "in": [
+              929.56,
+              -241.46
+            ],
+            "out": [
+              880.46,
+              -229.64
+            ],
+            "edge": "curve"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "d-east",
+      "material": "rock",
+      "outer": {
+        "id": "d-east-o",
+        "nodes": [
+          {
+            "id": "d-east-0",
+            "x": 806,
+            "y": -257,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "d-east-1",
+            "x": 792,
+            "y": -287,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "d-east-2",
+            "x": 802,
+            "y": -296,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "d-east-3",
+            "x": 880,
+            "y": -276,
+            "mode": "smooth",
+            "in": [
+              840,
+              -284
+            ],
+            "out": [
+              920,
+              -268
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-east-4",
+            "x": 980,
+            "y": -269,
+            "mode": "smooth",
+            "in": [
+              930,
+              -269
+            ],
+            "out": [
+              1030,
+              -269
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-east-5",
+            "x": 1200,
+            "y": -279,
+            "mode": "smooth",
+            "in": [
+              1120,
+              -275
+            ],
+            "out": [
+              1280,
+              -283
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-east-6",
+            "x": 1352,
+            "y": -289,
+            "mode": "smooth",
+            "in": [
+              1332,
+              -289
+            ],
+            "out": [
+              1372,
+              -289
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-east-7",
+            "x": 1367,
+            "y": -288,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "d-east-8",
+            "x": 1350,
+            "y": -267,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "d-east-9",
+            "x": 1265.93,
+            "y": -236.26,
+            "mode": "smooth",
+            "in": [
+              1290.48,
+              -240.73
+            ],
+            "out": [
+              1241.38,
+              -231.79
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-east-10",
+            "x": 1149.46,
+            "y": -222.8,
+            "mode": "smooth",
+            "in": [
+              1174.01,
+              -217.95
+            ],
+            "out": [
+              1124.91,
+              -227.65
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-east-11",
+            "x": 1061.8,
+            "y": -205.11,
+            "mode": "smooth",
+            "in": [
+              1086.35,
+              -201.19
+            ],
+            "out": [
+              1037.25,
+              -209.03
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-east-12",
+            "x": 994.1,
+            "y": -230.67,
+            "mode": "smooth",
+            "in": [
+              1018.65,
+              -230.07
+            ],
+            "out": [
+              969.55,
+              -231.27
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "d-east-13",
+            "x": 905.01,
+            "y": -235.55,
+            "mode": "smooth",
+            "in": [
+              929.56,
+              -241.46
+            ],
+            "out": [
+              880.46,
+              -229.64
+            ],
+            "edge": "curve"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "e-west-turf",
+      "material": "grass",
+      "outer": {
+        "id": "e-west-turf-o",
+        "nodes": [
+          {
+            "id": "e-west-turf-0",
+            "x": 183,
+            "y": -479,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-west-turf-1",
+            "x": 200,
+            "y": -490,
+            "mode": "smooth",
+            "in": [
+              186,
+              -488
+            ],
+            "out": [
+              214,
+              -492
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-west-turf-2",
+            "x": 340,
+            "y": -483,
+            "mode": "smooth",
+            "in": [
+              280,
+              -486
+            ],
+            "out": [
+              400,
+              -480
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-west-turf-3",
+            "x": 480,
+            "y": -478,
+            "mode": "smooth",
+            "in": [
+              440,
+              -478
+            ],
+            "out": [
+              520,
+              -478
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-west-turf-4",
+            "x": 596,
+            "y": -494,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-west-turf-5",
+            "x": 606,
+            "y": -484,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-west-turf-6",
+            "x": 594,
+            "y": -456,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-west-turf-7",
+            "x": 509.59,
+            "y": -404.3,
+            "mode": "smooth",
+            "in": [
+              534.86,
+              -409.69
+            ],
+            "out": [
+              484.32,
+              -398.91
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-west-turf-8",
+            "x": 420.18,
+            "y": -407.87,
+            "mode": "smooth",
+            "in": [
+              445.45,
+              -404.73
+            ],
+            "out": [
+              394.91,
+              -411.01
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-west-turf-9",
+            "x": 297.63,
+            "y": -422.03,
+            "mode": "smooth",
+            "in": [
+              322.9,
+              -416.09
+            ],
+            "out": [
+              272.36,
+              -427.97
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-west-turf-10",
+            "x": 194,
+            "y": -464,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "e-west",
+      "material": "rock",
+      "outer": {
+        "id": "e-west-o",
+        "nodes": [
+          {
+            "id": "e-west-0",
+            "x": 183,
+            "y": -479,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-west-1",
+            "x": 200,
+            "y": -484,
+            "mode": "smooth",
+            "in": [
+              186,
+              -482
+            ],
+            "out": [
+              214,
+              -486
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-west-2",
+            "x": 340,
+            "y": -473,
+            "mode": "smooth",
+            "in": [
+              280,
+              -476
+            ],
+            "out": [
+              400,
+              -470
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-west-3",
+            "x": 480,
+            "y": -469,
+            "mode": "smooth",
+            "in": [
+              440,
+              -469
+            ],
+            "out": [
+              520,
+              -469
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-west-4",
+            "x": 596,
+            "y": -491,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-west-5",
+            "x": 606,
+            "y": -484,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-west-6",
+            "x": 594,
+            "y": -456,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-west-7",
+            "x": 509.59,
+            "y": -404.3,
+            "mode": "smooth",
+            "in": [
+              534.86,
+              -409.69
+            ],
+            "out": [
+              484.32,
+              -398.91
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-west-8",
+            "x": 420.18,
+            "y": -407.87,
+            "mode": "smooth",
+            "in": [
+              445.45,
+              -404.73
+            ],
+            "out": [
+              394.91,
+              -411.01
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-west-9",
+            "x": 297.63,
+            "y": -422.03,
+            "mode": "smooth",
+            "in": [
+              322.9,
+              -416.09
+            ],
+            "out": [
+              272.36,
+              -427.97
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-west-10",
+            "x": 194,
+            "y": -464,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "e-east-turf",
+      "material": "grass",
+      "outer": {
+        "id": "e-east-turf-o",
+        "nodes": [
+          {
+            "id": "e-east-turf-0",
+            "x": 788,
+            "y": -444,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-east-turf-1",
+            "x": 794,
+            "y": -466,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-east-turf-2",
+            "x": 806,
+            "y": -472,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-east-turf-3",
+            "x": 900,
+            "y": -477,
+            "mode": "smooth",
+            "in": [
+              860,
+              -475
+            ],
+            "out": [
+              940,
+              -479
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-turf-4",
+            "x": 1040,
+            "y": -480,
+            "mode": "smooth",
+            "in": [
+              980,
+              -480
+            ],
+            "out": [
+              1100,
+              -480
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-turf-5",
+            "x": 1172,
+            "y": -480,
+            "mode": "independent",
+            "in": [
+              1102,
+              -480
+            ],
+            "out": [
+              1209,
+              -480
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-turf-6",
+            "x": 1275,
+            "y": -507,
+            "mode": "independent",
+            "in": [
+              1245,
+              -489
+            ],
+            "out": [
+              1305,
+              -524
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-turf-7",
+            "x": 1341,
+            "y": -578,
+            "mode": "independent",
+            "in": [
+              1328,
+              -549
+            ],
+            "out": [
+              1353,
+              -607
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-turf-8",
+            "x": 1345,
+            "y": -668,
+            "mode": "independent",
+            "in": [
+              1353,
+              -639
             ],
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "summit-4",
-            "x": 916,
-            "y": -551.293,
+            "id": "e-east-turf-9",
+            "x": 1359,
+            "y": -671,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "summit-5",
-            "x": 916,
-            "y": -467.293,
+            "id": "e-east-turf-10",
+            "x": 1480,
+            "y": -678,
+            "mode": "smooth",
+            "in": [
+              1430,
+              -676
+            ],
+            "out": [
+              1530,
+              -680
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-turf-11",
+            "x": 1564,
+            "y": -676,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-east-turf-12",
+            "x": 1586,
+            "y": -660,
+            "mode": "smooth",
+            "in": [
+              1574,
+              -663
+            ],
+            "out": [
+              1598,
+              -657
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-turf-13",
+            "x": 1654,
+            "y": -660,
+            "mode": "smooth",
+            "in": [
+              1640,
+              -658
+            ],
+            "out": [
+              1668,
+              -662
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-turf-14",
+            "x": 1680,
+            "y": -674,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-east-turf-15",
+            "x": 1900,
+            "y": -640,
+            "mode": "smooth",
+            "in": [
+              1820,
+              -644
+            ],
+            "out": [
+              1980,
+              -636
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-turf-16",
+            "x": 2160,
+            "y": -630,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-east-turf-17",
+            "x": 2160,
+            "y": -420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-east-turf-18",
+            "x": 1800,
+            "y": -470,
+            "mode": "smooth",
+            "in": [
+              1860,
+              -440
+            ],
+            "out": [
+              1740,
+              -500
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-turf-19",
+            "x": 1620,
+            "y": -538,
+            "mode": "smooth",
+            "in": [
+              1680,
+              -528
+            ],
+            "out": [
+              1560,
+              -548
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-turf-20",
+            "x": 1450,
+            "y": -536,
+            "mode": "smooth",
+            "in": [
+              1500,
+              -544
+            ],
+            "out": [
+              1400,
+              -528
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-turf-21",
+            "x": 1340,
+            "y": -488,
+            "mode": "smooth",
+            "in": [
+              1370,
+              -508
+            ],
+            "out": [
+              1310,
+              -468
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-turf-22",
+            "x": 1260,
+            "y": -442,
+            "mode": "smooth",
+            "in": [
+              1294,
+              -450
+            ],
+            "out": [
+              1226,
+              -434
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-turf-23",
+            "x": 1098.06,
+            "y": -403.86,
+            "mode": "smooth",
+            "in": [
+              1127.18,
+              -400.1
+            ],
+            "out": [
+              1068.94,
+              -407.62
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-turf-24",
+            "x": 1020.68,
+            "y": -407.37,
+            "mode": "smooth",
+            "in": [
+              1049.8,
+              -410
+            ],
+            "out": [
+              991.56,
+              -404.74
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-turf-25",
+            "x": 898.57,
+            "y": -396.53,
+            "mode": "smooth",
+            "in": [
+              927.69,
+              -392.82
+            ],
+            "out": [
+              869.45,
+              -400.24
+            ],
+            "edge": "curve"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "e-east",
+      "material": "rock",
+      "outer": {
+        "id": "e-east-o",
+        "nodes": [
+          {
+            "id": "e-east-0",
+            "x": 788,
+            "y": -444,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-east-1",
+            "x": 794,
+            "y": -464,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-east-2",
+            "x": 806,
+            "y": -466,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-east-3",
+            "x": 900,
+            "y": -468,
+            "mode": "smooth",
+            "in": [
+              860,
+              -466
+            ],
+            "out": [
+              940,
+              -470
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-4",
+            "x": 1040,
+            "y": -471,
+            "mode": "smooth",
+            "in": [
+              980,
+              -471
+            ],
+            "out": [
+              1100,
+              -471
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-5",
+            "x": 1172,
+            "y": -477,
+            "mode": "independent",
+            "in": [
+              1102,
+              -477
+            ],
+            "out": [
+              1209,
+              -477
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-6",
+            "x": 1275,
+            "y": -507,
+            "mode": "independent",
+            "in": [
+              1245,
+              -489
+            ],
+            "out": [
+              1305,
+              -524
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-7",
+            "x": 1341,
+            "y": -578,
+            "mode": "independent",
+            "in": [
+              1328,
+              -549
+            ],
+            "out": [
+              1353,
+              -607
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-8",
+            "x": 1345,
+            "y": -668,
+            "mode": "independent",
+            "in": [
+              1353,
+              -639
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-east-9",
+            "x": 1359,
+            "y": -671,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-east-10",
+            "x": 1480,
+            "y": -671,
+            "mode": "smooth",
+            "in": [
+              1430,
+              -669
+            ],
+            "out": [
+              1530,
+              -673
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-11",
+            "x": 1564,
+            "y": -674,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-east-12",
+            "x": 1586,
+            "y": -659,
+            "mode": "smooth",
+            "in": [
+              1574,
+              -662
+            ],
+            "out": [
+              1598,
+              -656
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-13",
+            "x": 1654,
+            "y": -659,
+            "mode": "smooth",
+            "in": [
+              1640,
+              -657
+            ],
+            "out": [
+              1668,
+              -661
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-14",
+            "x": 1680,
+            "y": -672,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-east-15",
+            "x": 1900,
+            "y": -632,
+            "mode": "smooth",
+            "in": [
+              1820,
+              -636
+            ],
+            "out": [
+              1980,
+              -628
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-16",
+            "x": 2160,
+            "y": -620,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-east-17",
+            "x": 2160,
+            "y": -420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-east-18",
+            "x": 1800,
+            "y": -470,
+            "mode": "smooth",
+            "in": [
+              1860,
+              -440
+            ],
+            "out": [
+              1740,
+              -500
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-19",
+            "x": 1620,
+            "y": -538,
+            "mode": "smooth",
+            "in": [
+              1680,
+              -528
+            ],
+            "out": [
+              1560,
+              -548
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-20",
+            "x": 1450,
+            "y": -536,
+            "mode": "smooth",
+            "in": [
+              1500,
+              -544
+            ],
+            "out": [
+              1400,
+              -528
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-21",
+            "x": 1340,
+            "y": -488,
+            "mode": "smooth",
+            "in": [
+              1370,
+              -508
+            ],
+            "out": [
+              1310,
+              -468
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-22",
+            "x": 1260,
+            "y": -442,
+            "mode": "smooth",
+            "in": [
+              1294,
+              -450
+            ],
+            "out": [
+              1226,
+              -434
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-23",
+            "x": 1098.06,
+            "y": -403.86,
+            "mode": "smooth",
+            "in": [
+              1127.18,
+              -400.1
+            ],
+            "out": [
+              1068.94,
+              -407.62
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-24",
+            "x": 1020.68,
+            "y": -407.37,
+            "mode": "smooth",
+            "in": [
+              1049.8,
+              -410
+            ],
+            "out": [
+              991.56,
+              -404.74
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-25",
+            "x": 898.57,
+            "y": -396.53,
+            "mode": "smooth",
+            "in": [
+              927.69,
+              -392.82
+            ],
+            "out": [
+              869.45,
+              -400.24
+            ],
+            "edge": "curve"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "plateau-turf",
+      "material": "grass",
+      "outer": {
+        "id": "plateau-turf-o",
+        "nodes": [
+          {
+            "id": "plateau-turf-34",
+            "x": 1256,
+            "y": -657,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "plateau-turf-33",
+            "x": 1134.37,
+            "y": -594.38,
+            "mode": "smooth",
+            "in": [
+              1160.5,
+              -600.92
+            ],
+            "out": [
+              1108.24,
+              -587.84
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-32",
+            "x": 1017.22,
+            "y": -572.46,
+            "mode": "smooth",
+            "in": [
+              1043.35,
+              -569.65
+            ],
+            "out": [
+              991.09,
+              -575.27
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-31",
+            "x": 930.02,
+            "y": -591.97,
+            "mode": "smooth",
+            "in": [
+              956.15,
+              -591.07
+            ],
+            "out": [
+              903.89,
+              -592.87
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-30",
+            "x": 849.02,
+            "y": -575.6,
+            "mode": "smooth",
+            "in": [
+              875.15,
+              -578.87
+            ],
+            "out": [
+              822.89,
+              -572.33
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-29",
+            "x": 767.74,
+            "y": -592.69,
+            "mode": "smooth",
+            "in": [
+              793.87,
+              -586.13
+            ],
+            "out": [
+              741.61,
+              -599.25
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-28",
+            "x": 664.93,
+            "y": -567.15,
+            "mode": "smooth",
+            "in": [
+              691.06,
+              -573.86
+            ],
+            "out": [
+              638.8,
+              -560.44
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-27",
+            "x": 566.28,
+            "y": -599.14,
+            "mode": "smooth",
+            "in": [
+              592.41,
+              -593.36
+            ],
+            "out": [
+              540.15,
+              -604.92
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-26",
+            "x": 468.8,
+            "y": -583.51,
+            "mode": "smooth",
+            "in": [
+              494.93,
+              -588.85
+            ],
+            "out": [
+              442.67,
+              -578.17
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-25",
+            "x": 340,
+            "y": -641,
+            "mode": "smooth",
+            "in": [
+              380,
+              -629
+            ],
+            "out": [
+              300,
+              -653
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-24",
+            "x": 230,
+            "y": -671,
+            "mode": "smooth",
+            "in": [
+              274,
+              -663
+            ],
+            "out": [
+              186,
+              -679
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-23",
+            "x": 90,
+            "y": -695,
+            "mode": "smooth",
+            "in": [
+              140,
+              -691
+            ],
+            "out": [
+              40,
+              -699
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-22",
+            "x": -60,
+            "y": -709,
+            "mode": "smooth",
+            "in": [
+              0,
+              -707
+            ],
+            "out": [
+              -120,
+              -711
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-21",
+            "x": -260,
+            "y": -735,
+            "mode": "independent",
+            "in": [
+              -210,
+              -721
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "plateau-turf-20",
+            "x": -420,
+            "y": -815,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "plateau-turf-19",
+            "x": -1500,
+            "y": -795,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "plateau-turf-18",
+            "x": -1500,
+            "y": -1035,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "plateau-turf-17",
+            "x": -420,
+            "y": -1021,
+            "mode": "smooth",
+            "in": [
+              -510,
+              -1021
+            ],
+            "out": [
+              -330,
+              -1021
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-16",
+            "x": -140,
+            "y": -1009,
+            "mode": "smooth",
+            "in": [
+              -200,
+              -1013
+            ],
+            "out": [
+              -80,
+              -1005
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-15",
+            "x": -24,
+            "y": -993,
+            "mode": "smooth",
+            "in": [
+              -50,
+              -1003
+            ],
+            "out": [
+              2,
+              -983
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-14",
+            "x": 14,
+            "y": -937,
+            "mode": "independent",
+            "in": [
+              12,
+              -953
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "plateau-turf-13",
+            "x": 2,
+            "y": -915,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "plateau-turf-12",
+            "x": 30,
+            "y": -825,
+            "mode": "smooth",
+            "in": [
+              14,
+              -859
+            ],
+            "out": [
+              46,
+              -791
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-11",
+            "x": 100,
+            "y": -749,
+            "mode": "smooth",
+            "in": [
+              66,
+              -769
+            ],
+            "out": [
+              134,
+              -729
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-10",
+            "x": 215,
+            "y": -719,
+            "mode": "smooth",
+            "in": [
+              165,
+              -719
+            ],
+            "out": [
+              265,
+              -719
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-9",
+            "x": 340,
+            "y": -709,
+            "mode": "smooth",
+            "in": [
+              294,
+              -717
+            ],
+            "out": [
+              386,
+              -701
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-8",
+            "x": 470,
+            "y": -679,
+            "mode": "smooth",
+            "in": [
+              440,
+              -683
+            ],
+            "out": [
+              500,
+              -675
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-7",
+            "x": 550,
+            "y": -663,
+            "mode": "smooth",
+            "in": [
+              530,
+              -667
+            ],
+            "out": [
+              570,
+              -659
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-6",
+            "x": 610,
+            "y": -660,
+            "mode": "smooth",
+            "in": [
+              590,
+              -660
+            ],
+            "out": [
+              630,
+              -660
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-5",
+            "x": 790,
+            "y": -660,
+            "mode": "smooth",
+            "in": [
+              770,
+              -660
+            ],
+            "out": [
+              810,
+              -660
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-4",
+            "x": 850,
+            "y": -663,
+            "mode": "smooth",
+            "in": [
+              830,
+              -659
+            ],
+            "out": [
+              870,
+              -667
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-3",
+            "x": 920,
+            "y": -675,
+            "mode": "smooth",
+            "in": [
+              880,
+              -675
+            ],
+            "out": [
+              960,
+              -675
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-2",
+            "x": 1080,
+            "y": -679,
+            "mode": "smooth",
+            "in": [
+              1010,
+              -677
+            ],
+            "out": [
+              1150,
+              -681
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-turf-1",
+            "x": 1250,
+            "y": -685,
+            "mode": "independent",
+            "in": [
+              1236,
+              -687
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "plateau-turf-0",
+            "x": 1267,
+            "y": -674,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "plateau",
+      "material": "rock",
+      "outer": {
+        "id": "plateau-o",
+        "nodes": [
+          {
+            "id": "plateau-34",
+            "x": 1256,
+            "y": -657,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "plateau-33",
+            "x": 1134.37,
+            "y": -594.38,
+            "mode": "smooth",
+            "in": [
+              1160.5,
+              -600.92
+            ],
+            "out": [
+              1108.24,
+              -587.84
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-32",
+            "x": 1017.22,
+            "y": -572.46,
+            "mode": "smooth",
+            "in": [
+              1043.35,
+              -569.65
+            ],
+            "out": [
+              991.09,
+              -575.27
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-31",
+            "x": 930.02,
+            "y": -591.97,
+            "mode": "smooth",
+            "in": [
+              956.15,
+              -591.07
+            ],
+            "out": [
+              903.89,
+              -592.87
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-30",
+            "x": 849.02,
+            "y": -575.6,
+            "mode": "smooth",
+            "in": [
+              875.15,
+              -578.87
+            ],
+            "out": [
+              822.89,
+              -572.33
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-29",
+            "x": 767.74,
+            "y": -592.69,
+            "mode": "smooth",
+            "in": [
+              793.87,
+              -586.13
+            ],
+            "out": [
+              741.61,
+              -599.25
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-28",
+            "x": 664.93,
+            "y": -567.15,
+            "mode": "smooth",
+            "in": [
+              691.06,
+              -573.86
+            ],
+            "out": [
+              638.8,
+              -560.44
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-27",
+            "x": 566.28,
+            "y": -599.14,
+            "mode": "smooth",
+            "in": [
+              592.41,
+              -593.36
+            ],
+            "out": [
+              540.15,
+              -604.92
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-26",
+            "x": 468.8,
+            "y": -583.51,
+            "mode": "smooth",
+            "in": [
+              494.93,
+              -588.85
+            ],
+            "out": [
+              442.67,
+              -578.17
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-25",
+            "x": 340,
+            "y": -641,
+            "mode": "smooth",
+            "in": [
+              380,
+              -629
+            ],
+            "out": [
+              300,
+              -653
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-24",
+            "x": 230,
+            "y": -671,
+            "mode": "smooth",
+            "in": [
+              274,
+              -663
+            ],
+            "out": [
+              186,
+              -679
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-23",
+            "x": 90,
+            "y": -695,
+            "mode": "smooth",
+            "in": [
+              140,
+              -691
+            ],
+            "out": [
+              40,
+              -699
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-22",
+            "x": -60,
+            "y": -709,
+            "mode": "smooth",
+            "in": [
+              0,
+              -707
+            ],
+            "out": [
+              -120,
+              -711
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-21",
+            "x": -260,
+            "y": -735,
+            "mode": "independent",
+            "in": [
+              -210,
+              -721
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "plateau-20",
+            "x": -420,
+            "y": -815,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "plateau-19",
+            "x": -1500,
+            "y": -795,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "plateau-18",
+            "x": -1500,
+            "y": -1025,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "plateau-17",
+            "x": -420,
+            "y": -1011,
+            "mode": "smooth",
+            "in": [
+              -510,
+              -1011
+            ],
+            "out": [
+              -330,
+              -1011
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-16",
+            "x": -140,
+            "y": -1000,
+            "mode": "smooth",
+            "in": [
+              -200,
+              -1004
+            ],
+            "out": [
+              -80,
+              -996
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-15",
+            "x": -24,
+            "y": -987,
+            "mode": "smooth",
+            "in": [
+              -50,
+              -997
+            ],
+            "out": [
+              2,
+              -977
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-14",
+            "x": 14,
+            "y": -937,
+            "mode": "independent",
+            "in": [
+              12,
+              -953
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "plateau-13",
+            "x": 2,
+            "y": -915,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "plateau-12",
+            "x": 30,
+            "y": -823,
+            "mode": "smooth",
+            "in": [
+              14,
+              -857
+            ],
+            "out": [
+              46,
+              -789
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-11",
+            "x": 100,
+            "y": -745,
+            "mode": "smooth",
+            "in": [
+              66,
+              -765
+            ],
+            "out": [
+              134,
+              -725
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-10",
+            "x": 215,
+            "y": -710,
+            "mode": "smooth",
+            "in": [
+              165,
+              -710
+            ],
+            "out": [
+              265,
+              -710
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-9",
+            "x": 340,
+            "y": -699,
+            "mode": "smooth",
+            "in": [
+              294,
+              -707
+            ],
+            "out": [
+              386,
+              -691
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-8",
+            "x": 470,
+            "y": -671,
+            "mode": "smooth",
+            "in": [
+              440,
+              -675
+            ],
+            "out": [
+              500,
+              -667
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-7",
+            "x": 550,
+            "y": -661,
+            "mode": "smooth",
+            "in": [
+              530,
+              -665
+            ],
+            "out": [
+              570,
+              -657
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-6",
+            "x": 610,
+            "y": -660,
+            "mode": "smooth",
+            "in": [
+              590,
+              -660
+            ],
+            "out": [
+              630,
+              -660
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-5",
+            "x": 790,
+            "y": -660,
+            "mode": "smooth",
+            "in": [
+              770,
+              -660
+            ],
+            "out": [
+              810,
+              -660
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-4",
+            "x": 850,
+            "y": -661,
+            "mode": "smooth",
+            "in": [
+              830,
+              -657
+            ],
+            "out": [
+              870,
+              -665
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-3",
+            "x": 920,
+            "y": -667,
+            "mode": "smooth",
+            "in": [
+              880,
+              -667
+            ],
+            "out": [
+              960,
+              -667
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-2",
+            "x": 1080,
+            "y": -670,
+            "mode": "smooth",
+            "in": [
+              1010,
+              -668
+            ],
+            "out": [
+              1150,
+              -672
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "plateau-1",
+            "x": 1250,
+            "y": -679,
+            "mode": "independent",
+            "in": [
+              1236,
+              -681
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "plateau-0",
+            "x": 1267,
+            "y": -674,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "east",
+      "material": "rock",
+      "outer": {
+        "id": "east-o",
+        "nodes": [
+          {
+            "id": "east-0",
+            "x": 1700,
+            "y": 1300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "east-1",
+            "x": 1716,
+            "y": 150,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "east-2",
+            "x": 1736,
+            "y": 112,
+            "mode": "smooth",
+            "in": [
+              1722,
+              130
+            ],
+            "out": [
+              1750,
+              94
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-3",
+            "x": 1774,
+            "y": 40,
+            "mode": "smooth",
+            "in": [
+              1772,
+              76
+            ],
+            "out": [
+              1776,
+              4
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-4",
+            "x": 1752,
+            "y": -40,
+            "mode": "smooth",
+            "in": [
+              1758,
+              -6
+            ],
+            "out": [
+              1746,
+              -74
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-5",
+            "x": 1786,
+            "y": -110,
+            "mode": "smooth",
+            "in": [
+              1778,
+              -80
+            ],
+            "out": [
+              1794,
+              -140
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-6",
+            "x": 1806,
+            "y": -190,
+            "mode": "smooth",
+            "in": [
+              1804,
+              -154
+            ],
+            "out": [
+              1808,
+              -226
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-7",
+            "x": 1772,
+            "y": -290,
+            "mode": "smooth",
+            "in": [
+              1776,
+              -250
+            ],
+            "out": [
+              1768,
+              -330
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-8",
+            "x": 1796,
+            "y": -380,
+            "mode": "smooth",
+            "in": [
+              1788,
+              -346
+            ],
+            "out": [
+              1804,
+              -414
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-9",
+            "x": 1838,
+            "y": -478,
+            "mode": "smooth",
+            "in": [
+              1828,
+              -448
+            ],
+            "out": [
+              1848,
+              -508
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-10",
+            "x": 1980,
+            "y": -560,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "east-11",
+            "x": 2100,
+            "y": -597.91,
+            "mode": "smooth",
+            "in": [
+              2040,
+              -583.91
+            ],
+            "out": [
+              2160,
+              -611.91
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-12",
+            "x": 2400,
+            "y": -634.19,
+            "mode": "smooth",
+            "in": [
+              2310,
+              -634.19
+            ],
+            "out": [
+              2490,
+              -634.19
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-13",
+            "x": 3300,
+            "y": -661.4,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "east-14",
+            "x": 3300,
+            "y": 1300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "west",
+      "material": "rock",
+      "outer": {
+        "id": "west-o",
+        "nodes": [
+          {
+            "id": "west-0",
+            "x": -1500,
+            "y": 1300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "west-1",
+            "x": -1500,
+            "y": -879.07,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "west-2",
+            "x": -700,
+            "y": -842.79,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "west-3",
+            "x": -420,
+            "y": -788.37,
+            "mode": "smooth",
+            "in": [
+              -460,
+              -818.37
+            ],
+            "out": [
+              -380,
+              -758.37
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "west-4",
+            "x": -330,
+            "y": -724.88,
+            "mode": "smooth",
+            "in": [
+              -350,
+              -754.88
+            ],
+            "out": [
+              -310,
+              -694.88
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "west-5",
+            "x": -300,
+            "y": -606.98,
+            "mode": "smooth",
+            "in": [
+              -310,
+              -656.98
+            ],
+            "out": [
+              -290,
+              -556.98
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "west-6",
+            "x": -230,
+            "y": -516.28,
+            "mode": "smooth",
+            "in": [
+              -250,
+              -556.28
+            ],
+            "out": [
+              -210,
+              -476.28
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "west-7",
+            "x": -210,
+            "y": -398.37,
+            "mode": "smooth",
+            "in": [
+              -204,
+              -438.37
+            ],
+            "out": [
+              -216,
+              -358.37
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "west-8",
+            "x": -250,
+            "y": -271.4,
+            "mode": "smooth",
+            "in": [
+              -236,
+              -311.4
+            ],
+            "out": [
+              -264,
+              -231.4
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "west-9",
+            "x": -190,
+            "y": -180.7,
+            "mode": "smooth",
+            "in": [
+              -210,
+              -220.7
+            ],
+            "out": [
+              -170,
+              -140.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "west-10",
+            "x": -210,
+            "y": -99.07,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "west-11",
+            "x": -180,
+            "y": -26.51,
+            "mode": "smooth",
+            "in": [
+              -188,
+              -66.51
+            ],
+            "out": [
+              -172,
+              13.49
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "west-12",
+            "x": -230,
+            "y": 82.33,
+            "mode": "smooth",
+            "in": [
+              -210,
+              42.33
+            ],
+            "out": [
+              -250,
+              122.33
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "west-13",
+            "x": -330,
+            "y": 163.95,
+            "mode": "smooth",
+            "in": [
+              -300,
+              133.95
+            ],
+            "out": [
+              -360,
+              193.95
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "west-14",
+            "x": -380,
+            "y": 254.65,
+            "mode": "smooth",
+            "in": [
+              -370,
+              224.65
+            ],
+            "out": [
+              -390,
+              284.65
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "west-15",
+            "x": -420,
+            "y": 304,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "west-16",
+            "x": -420,
+            "y": 1300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "wet-high",
+      "material": "rock",
+      "layer": "back",
+      "group": "Cliff",
+      "outer": {
+        "id": "wet-high-o",
+        "nodes": [
+          {
+            "id": "wet-high-13",
+            "x": 852,
+            "y": -655,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "wet-high-12",
+            "x": 880,
+            "y": -597.91,
+            "mode": "smooth",
+            "in": [
+              894,
+              -627.91
+            ],
+            "out": [
+              866,
+              -567.91
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-11",
+            "x": 842,
+            "y": -507.21,
+            "mode": "smooth",
+            "in": [
+              828,
+              -547.21
+            ],
+            "out": [
+              856,
+              -467.21
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-10",
+            "x": 880,
+            "y": -398.37,
+            "mode": "smooth",
+            "in": [
+              894,
+              -438.37
+            ],
+            "out": [
+              866,
+              -358.37
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-9",
+            "x": 846,
+            "y": -289.53,
+            "mode": "smooth",
+            "in": [
+              834,
+              -329.53
+            ],
+            "out": [
+              858,
+              -249.53
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-8",
+            "x": 884,
+            "y": -189.77,
+            "mode": "independent",
+            "in": [
+              900,
+              -229.77
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "wet-high-7",
+            "x": 856,
+            "y": -74,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "wet-high-6",
+            "x": 548,
+            "y": -74,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "wet-high-5",
+            "x": 520,
+            "y": -207.91,
+            "mode": "smooth",
+            "in": [
+              500,
+              -167.91
+            ],
+            "out": [
+              540,
+              -247.91
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-4",
+            "x": 566,
+            "y": -316.74,
+            "mode": "smooth",
+            "in": [
+              580,
+              -276.74
+            ],
+            "out": [
+              552,
+              -356.74
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-3",
+            "x": 530,
+            "y": -407.44,
+            "mode": "smooth",
+            "in": [
+              516,
+              -367.44
+            ],
+            "out": [
+              544,
+              -447.44
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-2",
+            "x": 560,
+            "y": -516.28,
+            "mode": "smooth",
+            "in": [
+              576,
+              -486.28
+            ],
+            "out": [
+              544,
+              -546.28
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-1",
+            "x": 520,
+            "y": -606.98,
+            "mode": "independent",
+            "in": [
+              506,
+              -576.98
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "wet-high-0",
+            "x": 548,
+            "y": -655,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "wet-low",
+      "material": "rock",
+      "layer": "back",
+      "group": "Cliff",
+      "outer": {
+        "id": "wet-low-o",
+        "nodes": [
+          {
+            "id": "wet-low-9",
+            "x": 868,
+            "y": -70,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "wet-low-8",
+            "x": 900,
+            "y": 0.7,
+            "mode": "smooth",
+            "in": [
+              916,
+              -29.3
+            ],
+            "out": [
+              884,
+              30.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-7",
+            "x": 856,
+            "y": 91.4,
+            "mode": "smooth",
+            "in": [
+              846,
+              51.4
+            ],
+            "out": [
+              866,
+              131.4
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-6",
+            "x": 884,
+            "y": 209.3,
+            "mode": "independent",
+            "in": [
+              864,
+              169.3
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "wet-low-5",
+            "x": 930,
+            "y": 330,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "wet-low-4",
+            "x": 470,
+            "y": 330,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "wet-low-3",
+            "x": 512,
+            "y": 200.23,
+            "mode": "smooth",
+            "in": [
+              492,
+              240.23
+            ],
+            "out": [
+              532,
+              160.23
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-2",
+            "x": 552,
+            "y": 100.47,
+            "mode": "smooth",
+            "in": [
+              570,
+              130.47
+            ],
+            "out": [
+              534,
+              70.47
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-1",
+            "x": 500,
+            "y": 9.77,
+            "mode": "independent",
+            "in": [
+              486,
+              49.77
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "wet-low-0",
+            "x": 528,
+            "y": -70,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "col-b",
+      "material": "rock",
+      "layer": "back",
+      "group": "Cliff",
+      "outer": {
+        "id": "col-b-o",
+        "nodes": [
+          {
+            "id": "col-b-5",
+            "x": 1400,
+            "y": 121,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-b-4",
+            "x": 1341.68,
+            "y": 229.5,
+            "mode": "independent",
+            "in": [
+              1327.1,
+              199.5
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-b-3",
+            "x": 1385.42,
+            "y": 306,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-b-2",
+            "x": 1149.44,
+            "y": 306,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-b-1",
+            "x": 1178.6,
+            "y": 193.5,
+            "mode": "independent",
+            "in": [
+              1193.18,
+              223.5
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-b-0",
+            "x": 1130,
+            "y": 121,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "col-c",
+      "material": "rock",
+      "layer": "back",
+      "group": "Cliff",
+      "outer": {
+        "id": "col-c-o",
+        "nodes": [
+          {
+            "id": "col-c-5",
+            "x": 470,
+            "y": -74,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-c-4",
+            "x": 422.48,
+            "y": 41.5,
+            "mode": "independent",
+            "in": [
+              410.6,
+              11.5
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-c-3",
+            "x": 458.12,
+            "y": 125,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-c-2",
+            "x": 265.84,
+            "y": 125,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-c-1",
+            "x": 289.6,
+            "y": 5.5,
+            "mode": "independent",
+            "in": [
+              301.48,
+              35.5
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-c-0",
+            "x": 250,
+            "y": -74,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "col-d",
+      "material": "rock",
+      "layer": "back",
+      "group": "Cliff",
+      "outer": {
+        "id": "col-d-o",
+        "nodes": [
+          {
+            "id": "col-d-5",
+            "x": 1240,
+            "y": -269,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-d-4",
+            "x": 1188.16,
+            "y": -159.5,
+            "mode": "independent",
+            "in": [
+              1175.2,
+              -189.5
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-d-3",
+            "x": 1227.04,
+            "y": -82,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-d-2",
+            "x": 1017.28,
+            "y": -82,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-d-1",
+            "x": 1043.2,
+            "y": -195.5,
+            "mode": "independent",
+            "in": [
+              1056.16,
+              -165.5
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-d-0",
+            "x": 1000,
+            "y": -269,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "col-e",
+      "material": "rock",
+      "layer": "back",
+      "group": "Cliff",
+      "outer": {
+        "id": "col-e-o",
+        "nodes": [
+          {
+            "id": "col-e-5",
+            "x": 500,
+            "y": -464,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-e-4",
+            "x": 456.8,
+            "y": -350.5,
+            "mode": "independent",
+            "in": [
+              446,
+              -380.5
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-e-3",
+            "x": 489.2,
+            "y": -269,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-e-2",
+            "x": 314.4,
+            "y": -269,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-e-1",
+            "x": 336,
+            "y": -386.5,
+            "mode": "independent",
+            "in": [
+              346.8,
+              -356.5
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-e-0",
+            "x": 300,
+            "y": -464,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "col-f",
+      "material": "rock",
+      "layer": "back",
+      "group": "Cliff",
+      "outer": {
+        "id": "col-f-o",
+        "nodes": [
+          {
+            "id": "col-f-5",
+            "x": 1130,
+            "y": -655,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-f-4",
+            "x": 1086.8,
+            "y": -546.5,
+            "mode": "independent",
+            "in": [
+              1076,
+              -576.5
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-f-3",
+            "x": 1119.2,
+            "y": -470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-f-2",
+            "x": 944.4,
+            "y": -470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-f-1",
+            "x": 966,
+            "y": -582.5,
+            "mode": "independent",
+            "in": [
+              976.8,
+              -552.5
+            ],
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "col-f-0",
+            "x": 930,
+            "y": -655,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -650,218 +6793,912 @@
   ],
   "apples": [
     {
-      "x": 380,
-      "y": 262
+      "x": 650,
+      "y": 274
     },
     {
-      "x": 990,
-      "y": 5
+      "x": 1588,
+      "y": 8
     },
     {
-      "x": 760,
-      "y": -165
+      "x": 742,
+      "y": 43
     },
     {
-      "x": 1190,
-      "y": -440
+      "x": 1636,
+      "y": -326
     },
     {
-      "x": 390,
-      "y": -610
+      "x": 688,
+      "y": -335
+    },
+    {
+      "x": 66,
+      "y": -897
+    }
+  ],
+  "water": [
+    {
+      "x": 548,
+      "y": -671,
+      "width": 304,
+      "depth": 14,
+      "spill": {
+        "width": 128,
+        "position": 50
+      }
+    },
+    {
+      "x": 570,
+      "y": -82,
+      "width": 260,
+      "depth": 14,
+      "spill": {
+        "width": 156,
+        "position": 42
+      }
+    },
+    {
+      "x": 440,
+      "y": 314,
+      "width": 510,
+      "depth": 24
+    },
+    {
+      "x": -164,
+      "y": -472,
+      "width": 104,
+      "depth": 11,
+      "spill": {
+        "width": 34,
+        "position": 50
+      }
+    },
+    {
+      "x": -164,
+      "y": -80,
+      "width": 98,
+      "depth": 11,
+      "spill": {
+        "width": 42,
+        "position": 46
+      }
+    },
+    {
+      "x": -196,
+      "y": 304,
+      "width": 146,
+      "depth": 11
+    },
+    {
+      "x": 1562,
+      "y": -673,
+      "width": 118,
+      "depth": 13,
+      "spill": {
+        "width": 42,
+        "position": 52
+      }
+    },
+    {
+      "x": 1560,
+      "y": -283,
+      "width": 122,
+      "depth": 13,
+      "spill": {
+        "width": 34,
+        "position": 84
+      }
     }
   ],
   "props": [
     {
-      "x": -880,
-      "y": null,
-      "type": "tree",
+      "x": -350,
+      "y": 300,
+      "type": "pine-small",
       "layer": "back"
-    },
-    {
-      "x": -790,
-      "y": null,
-      "type": "bush",
-      "layer": "back"
-    },
-    {
-      "x": -560,
-      "y": null,
-      "type": "reeds",
-      "layer": "front"
-    },
-    {
-      "x": -470,
-      "y": 302,
-      "type": "lily",
-      "layer": "back"
-    },
-    {
-      "x": -420,
-      "y": 302,
-      "type": "lily",
-      "layer": "back"
-    },
-    {
-      "x": -360,
-      "y": 302,
-      "type": "lily",
-      "layer": "back"
-    },
-    {
-      "x": -400,
-      "y": 302,
-      "type": "duck",
-      "layer": "front",
-      "flip": true
-    },
-    {
-      "x": -440,
-      "y": 316,
-      "type": "fish",
-      "layer": "front"
     },
     {
       "x": -290,
-      "y": null,
-      "type": "reeds",
-      "layer": "front"
-    },
-    {
-      "x": 40,
-      "y": null,
-      "type": "flowers",
-      "layer": "front"
-    },
-    {
-      "x": 470,
       "y": 300,
       "type": "bush",
       "layer": "back"
     },
     {
-      "x": 600,
+      "x": -236,
       "y": 300,
-      "type": "flowers",
-      "layer": "front"
+      "type": "fern",
+      "layer": "back"
     },
     {
-      "x": 760,
+      "x": -30,
       "y": 300,
-      "type": "sign",
-      "layer": "front",
-      "text": "TURN IN AIR"
+      "type": "boulder",
+      "layer": "back"
+    },
+    {
+      "x": 110,
+      "y": 300,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 352,
+      "y": 300,
+      "type": "rock",
+      "layer": "back"
+    },
+    {
+      "x": 418,
+      "y": 314,
+      "type": "fishing-rod",
+      "layer": "back"
+    },
+    {
+      "x": 392,
+      "y": 300,
+      "type": "bucket",
+      "layer": "back"
+    },
+    {
+      "x": 462,
+      "y": 334,
+      "type": "reeds",
+      "layer": "back"
+    },
+    {
+      "x": 520,
+      "y": 314,
+      "type": "lily",
+      "layer": "back"
+    },
+    {
+      "x": 588,
+      "y": 314,
+      "type": "lily",
+      "layer": "back"
+    },
+    {
+      "x": 905,
+      "y": 314,
+      "type": "frog",
+      "layer": "back"
+    },
+    {
+      "x": 925,
+      "y": 330,
+      "type": "reeds",
+      "layer": "back"
+    },
+    {
+      "x": 1030,
+      "y": 300,
+      "type": "boulder",
+      "layer": "back"
+    },
+    {
+      "x": 1090,
+      "y": 300,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 1150,
+      "y": 300,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 1230,
+      "y": 300,
+      "type": "sapling",
+      "layer": "back"
+    },
+    {
+      "x": 868,
+      "y": 334,
+      "type": "heron",
+      "layer": "back"
+    },
+    {
+      "x": 60,
+      "y": 300,
+      "type": "flowers",
+      "layer": "back"
+    },
+    {
+      "x": -10,
+      "y": 300,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 1330,
+      "y": 300,
+      "type": "fallen-log",
+      "layer": "back"
+    },
+    {
+      "x": 1420,
+      "y": 300,
+      "type": "bush",
+      "layer": "back"
+    },
+    {
+      "x": 180,
+      "y": 240,
+      "type": "butterflies",
+      "layer": "back"
+    },
+    {
+      "x": 540,
+      "y": 294,
+      "type": "dragonfly",
+      "layer": "back"
+    },
+    {
+      "x": 850,
+      "y": 294,
+      "type": "dragonfly",
+      "layer": "back"
+    },
+    {
+      "x": 205,
+      "y": 300,
+      "type": "tent",
+      "layer": "back"
+    },
+    {
+      "x": 300,
+      "y": 300,
+      "type": "fireplace",
+      "layer": "back"
+    },
+    {
+      "x": 610,
+      "y": 320,
+      "type": "fish",
+      "layer": "back"
+    },
+    {
+      "x": 800,
+      "y": 320,
+      "type": "fish",
+      "layer": "back"
+    },
+    {
+      "x": 450,
+      "y": 332,
+      "type": "bulrushes-small",
+      "layer": "back"
+    },
+    {
+      "x": 272,
+      "y": -717,
+      "type": "bench",
+      "layer": "back"
+    },
+    {
+      "x": 1070,
+      "y": -480,
+      "type": "rock",
+      "layer": "back"
+    },
+    {
+      "x": 1130,
+      "y": 300,
+      "type": "squirrel",
+      "layer": "back"
+    },
+    {
+      "x": 250,
+      "y": 105,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 330,
+      "y": 108,
+      "type": "bush",
+      "layer": "back"
+    },
+    {
+      "x": 420,
+      "y": 113,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 500,
+      "y": 115,
+      "type": "sapling",
+      "layer": "back"
+    },
+    {
+      "x": 930,
+      "y": 109,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 1020,
+      "y": 111,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 1090,
+      "y": 109,
+      "type": "pine-small",
+      "layer": "back"
+    },
+    {
+      "x": 1180,
+      "y": 107,
+      "type": "boulder",
+      "layer": "back"
+    },
+    {
+      "x": 1290,
+      "y": 103,
+      "type": "bush",
+      "layer": "back"
+    },
+    {
+      "x": 1390,
+      "y": 99,
+      "type": "flowers",
+      "layer": "back"
+    },
+    {
+      "x": 1470,
+      "y": 95,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 190,
+      "y": -98,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 290,
+      "y": -94,
+      "type": "pine-small",
+      "layer": "back"
+    },
+    {
+      "x": 390,
+      "y": -92,
+      "type": "bush",
+      "layer": "back"
+    },
+    {
+      "x": 480,
+      "y": -90,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 540,
+      "y": -86,
+      "type": "rock",
+      "layer": "back"
+    },
+    {
+      "x": 900,
+      "y": -90,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 980,
+      "y": -90,
+      "type": "sapling",
+      "layer": "back"
+    },
+    {
+      "x": 1060,
+      "y": -90,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 1150,
+      "y": -90,
+      "type": "bush",
+      "layer": "back"
+    },
+    {
+      "x": 1220,
+      "y": -90,
+      "type": "flowers",
+      "layer": "back"
+    },
+    {
+      "x": 330,
+      "y": -282,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 420,
+      "y": -278,
+      "type": "pine-small",
+      "layer": "back"
+    },
+    {
+      "x": 510,
+      "y": -273,
+      "type": "grass",
+      "layer": "back"
     },
     {
       "x": 880,
-      "y": 41.1,
-      "type": "arrow-sign",
-      "layer": "front",
-      "flip": true
-    },
-    {
-      "x": 640,
-      "y": 55,
-      "type": "bush",
-      "layer": "back"
-    },
-    {
-      "x": 620,
-      "y": -128.6,
-      "type": "halfway-flag",
+      "y": -285,
+      "type": "fern",
       "layer": "back"
     },
     {
       "x": 960,
-      "y": -128.6,
-      "type": "bird",
-      "layer": "front"
+      "y": -281,
+      "type": "bush",
+      "layer": "back"
     },
     {
-      "x": 1080,
-      "y": -342.4,
-      "type": "arrow-sign",
-      "layer": "front",
-      "flip": true
+      "x": 1060,
+      "y": -283,
+      "type": "grass",
+      "layer": "back"
     },
     {
-      "x": 760,
-      "y": -326,
-      "type": "cairn",
+      "x": 1130,
+      "y": -286,
+      "type": "boulder",
+      "layer": "back"
+    },
+    {
+      "x": 1230,
+      "y": -291,
+      "type": "pine-small",
+      "layer": "back"
+    },
+    {
+      "x": 290,
+      "y": -485,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 380,
+      "y": -481,
+      "type": "bush",
+      "layer": "back"
+    },
+    {
+      "x": 480,
+      "y": -478,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 890,
+      "y": -477,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 970,
+      "y": -479,
+      "type": "pine-small",
+      "layer": "back"
+    },
+    {
+      "x": 1130,
+      "y": -479,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 1190,
+      "y": -683,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 1100,
+      "y": -680,
+      "type": "pine",
+      "layer": "back"
+    },
+    {
+      "x": 1010,
+      "y": -677,
+      "type": "birch",
+      "layer": "back"
+    },
+    {
+      "x": 940,
+      "y": -675,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 890,
+      "y": -671,
+      "type": "rock",
       "layer": "back"
     },
     {
       "x": 560,
-      "y": -517.3,
-      "type": "tree",
+      "y": -659,
+      "type": "reeds",
       "layer": "back"
     },
     {
-      "x": 660,
-      "y": -517.3,
-      "type": "flowers",
-      "layer": "front"
+      "x": 430,
+      "y": -689,
+      "type": "heather",
+      "layer": "back"
     },
     {
-      "x": 830,
-      "y": -517.3,
+      "x": 352,
+      "y": -706,
+      "type": "birch",
+      "layer": "back"
+    },
+    {
+      "x": 158,
+      "y": -727,
+      "type": "cairn",
+      "layer": "back"
+    },
+    {
+      "x": -70,
+      "y": -1003,
+      "type": "pine",
+      "layer": "back"
+    },
+    {
+      "x": -140,
+      "y": -1009,
+      "type": "pine-small",
+      "layer": "back"
+    },
+    {
+      "x": -220,
+      "y": -1013,
+      "type": "pine",
+      "layer": "back"
+    },
+    {
+      "x": -320,
+      "y": -1017,
+      "type": "birch",
+      "layer": "back"
+    },
+    {
+      "x": -430,
+      "y": -1021,
+      "type": "pine",
+      "layer": "back"
+    },
+    {
+      "x": -30,
+      "y": -993,
       "type": "bush",
       "layer": "back"
     },
     {
-      "x": 1340,
-      "y": -98.6,
-      "type": "tree",
+      "x": 900,
+      "y": -865,
+      "type": "geese",
+      "layer": "back"
+    },
+    {
+      "x": 2160,
+      "y": -606.98,
+      "type": "pine",
+      "layer": "back"
+    },
+    {
+      "x": 2090,
+      "y": -592.47,
+      "type": "pine-small",
+      "layer": "back"
+    },
+    {
+      "x": 2260,
+      "y": -617.86,
+      "type": "birch",
+      "layer": "back"
+    },
+    {
+      "x": 2360,
+      "y": -630.56,
+      "type": "pine",
+      "layer": "back"
+    },
+    {
+      "x": 2480,
+      "y": -636,
+      "type": "pine",
+      "layer": "back"
+    },
+    {
+      "x": 1716,
+      "y": -670,
+      "type": "pine",
+      "layer": "back"
+    },
+    {
+      "x": 1440,
+      "y": -672,
+      "type": "birch",
+      "layer": "back"
+    },
+    {
+      "x": 1780,
+      "y": -648,
+      "type": "pine",
+      "layer": "back"
+    },
+    {
+      "x": 1880,
+      "y": -642,
+      "type": "pine-small",
+      "layer": "back"
+    },
+    {
+      "x": 1572,
+      "y": -660,
+      "type": "reeds",
+      "layer": "back"
+    },
+    {
+      "x": 1540,
+      "y": -284,
+      "type": "pine-small",
+      "layer": "back"
+    },
+    {
+      "x": 1720,
+      "y": -284,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 1700,
+      "y": 104,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 1450,
+      "y": -284,
+      "type": "bush",
+      "layer": "back"
+    },
+    {
+      "x": -36,
+      "y": -85,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": -186,
+      "y": -83,
+      "type": "pine-small",
+      "layer": "back"
+    },
+    {
+      "x": 30,
+      "y": -471,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": -20,
+      "y": -475,
+      "type": "pine-small",
+      "layer": "back"
+    },
+    {
+      "x": -196,
+      "y": -475,
+      "type": "bush",
+      "layer": "back"
+    },
+    {
+      "x": 300,
+      "y": 218.36,
+      "type": "hanging-roots",
+      "layer": "back"
+    },
+    {
+      "x": 1330,
+      "y": 185.54,
+      "type": "hanging-roots",
+      "layer": "back"
+    },
+    {
+      "x": 1050,
+      "y": -7.86,
+      "type": "hanging-roots",
+      "layer": "back"
+    },
+    {
+      "x": 1290,
+      "y": -223.15,
+      "type": "hanging-roots",
+      "layer": "back"
+    },
+    {
+      "x": 430,
+      "y": -1.32,
+      "type": "hanging-roots",
+      "layer": "back"
+    },
+    {
+      "x": 1000,
+      "y": -384.92,
+      "type": "hanging-roots",
+      "layer": "back"
+    },
+    {
+      "x": 330,
+      "y": -203.9,
+      "type": "hanging-roots",
+      "layer": "back"
+    },
+    {
+      "x": 960,
+      "y": -566.72,
+      "type": "hanging-roots",
+      "layer": "back"
+    },
+    {
+      "x": 440,
+      "y": -570.04,
+      "type": "hanging-roots",
+      "layer": "back"
+    },
+    {
+      "x": 60,
+      "y": -320.66,
+      "type": "hanging-roots",
+      "layer": "back"
+    },
+    {
+      "x": 500,
+      "y": 190.18,
+      "type": "moss",
+      "layer": "back"
+    },
+    {
+      "x": 1180,
+      "y": 182.32,
+      "type": "moss",
+      "layer": "back"
+    },
+    {
+      "x": 210,
+      "y": -44.67,
+      "type": "moss",
+      "layer": "back"
+    },
+    {
+      "x": 880,
+      "y": -24.15,
+      "type": "moss",
+      "layer": "back"
+    },
+    {
+      "x": 430,
+      "y": -215.48,
+      "type": "moss",
+      "layer": "back"
+    },
+    {
+      "x": 860,
+      "y": -240.47,
+      "type": "moss",
+      "layer": "back"
+    },
+    {
+      "x": 500,
+      "y": -402.88,
+      "type": "moss",
+      "layer": "back"
+    },
+    {
+      "x": 1130,
+      "y": -406.96,
+      "type": "moss",
+      "layer": "back"
+    },
+    {
+      "x": 520,
+      "y": -596.01,
+      "type": "moss",
+      "layer": "back"
+    },
+    {
+      "x": 900,
+      "y": -588.07,
+      "type": "moss",
       "layer": "back"
     },
     {
       "x": 1480,
-      "y": -98.6,
-      "type": "bush",
+      "y": -114.43,
+      "type": "moss",
       "layer": "back"
     },
     {
-      "x": 1142,
-      "y": 40,
+      "x": 200,
+      "y": -461.27,
       "type": "moss",
-      "layer": "front"
+      "layer": "back"
     },
     {
-      "x": 188.11409218732433,
-      "y": 108.82294555719574,
-      "type": "ivy",
-      "layer": "front"
+      "x": 1400,
+      "y": -522.05,
+      "type": "moss",
+      "layer": "back"
     },
     {
-      "x": 189.1107278784275,
-      "y": 4.60976267054815,
-      "type": "ivy",
-      "layer": "front"
+      "x": 1662,
+      "y": 180,
+      "type": "moss",
+      "layer": "back"
+    },
+    {
+      "x": 1452,
+      "y": -190,
+      "type": "moss",
+      "layer": "back"
+    },
+    {
+      "x": 1352,
+      "y": -580,
+      "type": "moss",
+      "layer": "back"
+    },
+    {
+      "x": -14,
+      "y": 15,
+      "type": "moss",
+      "layer": "back"
+    },
+    {
+      "x": 86,
+      "y": -385,
+      "type": "moss",
+      "layer": "back"
     }
   ],
   "spikes": [],
-  "water": [
-    {
-      "x": -541.9,
-      "y": 302.5,
-      "width": 240,
-      "depth": 32
-    }
-  ],
   "weather": {
-    "sun": 0.5,
-    "clouds": 0.5,
-    "fog": 0,
-    "rain": 0.15,
+    "sun": 0.7,
+    "clouds": 0.35,
+    "fog": 0.08,
+    "rain": 0,
     "snow": 0,
     "lightning": 0,
-    "wind": 0.3,
+    "wind": 0.25,
     "windDirection": "left"
   },
   "timeOfDay": 7,
   "backdrop": "mountains",
   "medals": {
-    "gold": 19.5,
-    "silver": 25,
-    "bronze": 33
+    "gold": 47.5,
+    "silver": 62,
+    "bronze": 83
+  },
+  "preview": {
+    "x": 720,
+    "y": 38
   }
 }
