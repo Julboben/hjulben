@@ -31,6 +31,7 @@ import {
   hairRoot,
   hairRestDirection,
   freeHairRestDirection,
+  freeHairRoot,
   hairBackSupport,
   accessoryRoot,
   accessoryRestDirection,
@@ -744,11 +745,9 @@ export function createRenderer(canvas, { still = false } = {}) {
   }
 
   function currentHairRoot(ride, exact, flip = flipVisual, look = null) {
-    if (ride.ragdoll) {
-      const head = ride.ragdoll.points.head;
-      return { x: head.x - ride.facing * 6, y: head.y, forward: { x: ride.facing, y: 0 } };
-    }
     const shelled = look ? !lookParts(look).bareHead : false;
+    // A shell knocked off leaves the hair open.
+    if (ride.ragdoll) return freeHairRoot(ride.ragdoll.points, shelled && !ride.ragdoll.helmet);
     return hairRoot(riderPose(ride, flip), exact, shelled);
   }
 
@@ -770,6 +769,8 @@ export function createRenderer(canvas, { still = false } = {}) {
         ? freeHairRestDirection(ride.facing)
         : hairRestDirection(pose),
       back: ride.ragdoll ? null : hairBackSupport(pose),
+      // No flutter in the wind with reduced motion.
+      still: reducedMotion,
       // The floor under each strand, not the topmost surface: under an
       // overhang the topmost one is above the rider, and clamping to it drew
       // the hair as a pole up to the peak.
@@ -968,7 +969,9 @@ export function createRenderer(canvas, { still = false } = {}) {
 
   function drawRider(layer, ride, look, state, debug = false) {
     const { art, tools } = layer;
-    if (hair) hair.draw(tools.pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look), tailTucked(ride, look));
+    const root = hair && currentHairRoot(ride, false, flipVisual, look);
+    if (ride.ragdoll) hair?.drawAccessory(tools.pixelPath, root, riderParts(look));
+    else hair?.draw(tools.pixelPath, root, riderParts(look), tailTucked(ride, look));
     const geometry = bikeGeometry(ride);
     if (layer === mainLayer) drawBikeShadow(ride, geometry);
     art.drawBike(bikeDrawing(ride, look, flipVisual, state, geometry));
@@ -977,7 +980,9 @@ export function createRenderer(canvas, { still = false } = {}) {
       for (const part of ride.wreck.parts) art.drawBikePart(part, look);
     }
     if (debug) drawPhysicsOverlay(ride.vehicle, ride);
-    if (ride.ragdoll) art.drawRagdoll(drawnRagdoll(ride), look, riderWet, riderGlimmer());
+    if (ride.ragdoll) art.drawRagdoll(drawnRagdoll(ride), look, riderWet, riderGlimmer(), () => {
+      if (!tailTucked(ride, look)) hair?.drawTail(tools.pixelPath, root, riderParts(look));
+    });
     return geometry;
   }
 
@@ -1069,8 +1074,8 @@ export function createRenderer(canvas, { still = false } = {}) {
 
   // The hair is many overlapping strokes, so drawing them straight at ghost
   // alpha stacks them up nearly opaque. Draw it solid off screen, then blend
-  // the result once. A `tucked` tail stays hidden (see tailTucked).
-  function drawGhostHair(root, look, opacity, tucked) {
+  // the result once. `paint` draws the hair, given the layer's pixelPath.
+  function drawGhostHair(root, opacity, paint) {
     const box = layerBox({
       left: root.x - GHOST_HAIR_REACH,
       right: root.x + GHOST_HAIR_REACH,
@@ -1080,7 +1085,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (!box) return;
     const { x0, y0, width, height } = box;
     ghostHairLayer = placeLayer(ghostHairLayer, box);
-    ghostHair.draw(ghostHairLayer.tools.pixelPath, root, lookParts(look), tucked);
+    paint(ghostHairLayer.tools.pixelPath);
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = opacity;
@@ -1104,7 +1109,12 @@ export function createRenderer(canvas, { still = false } = {}) {
       )
     )
       return;
-    if (ghostHair) drawGhostHair(currentHairRoot(ghost, false, ghost.facing, look), look, opacity, tailTucked(ghost, look));
+    const root = ghostHair && currentHairRoot(ghost, false, ghost.facing, look);
+    const parts = lookParts(look), tucked = tailTucked(ghost, look);
+    if (ghostHair) drawGhostHair(root, opacity, path => {
+      if (ghost.ragdoll) ghostHair.drawAccessory(path, root, parts);
+      else ghostHair.draw(path, root, parts, tucked);
+    });
     ctx.globalAlpha = opacity;
     for (const part of ghost.wreck.parts) gameArt.drawBikePart(part, look);
     gameArt.drawBike({
@@ -1120,7 +1130,9 @@ export function createRenderer(canvas, { still = false } = {}) {
       reducedMotion,
       glimmer: riderGlimmer(),
     });
-    if (ghost.ragdoll) gameArt.drawRagdoll(drawnRagdoll(ghost), look, null, riderGlimmer());
+    if (ghost.ragdoll) gameArt.drawRagdoll(drawnRagdoll(ghost), look, null, riderGlimmer(), () => {
+      if (ghostHair && !tucked) drawGhostHair(root, opacity, path => ghostHair.drawTail(path, root, parts));
+    });
     ctx.globalAlpha = 1;
   }
 

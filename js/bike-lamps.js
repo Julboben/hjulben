@@ -15,7 +15,7 @@
 // spot, which turns white-hot under hard braking.
 
 import { WHEELBASE, clamp } from "./config.js";
-import { cos, hypot, sin } from "./det-math.js";
+import { atan2, cos, hypot, sin } from "./det-math.js";
 import { RIDER_UPPER_FLEX, riderFlex } from "./rider-flex.js";
 
 export const BIKE_LAMPS = {
@@ -137,6 +137,27 @@ export function posedBodyPoint([x, y], { drop, pitch }) {
   const c = cos(pitch),
     s = sin(pitch);
   return [x * c - y * s, x * s + y * c + Math.round(drop / 2) * 2];
+}
+
+/**
+ * Where drawBike centres the rider's head on the bike's body, for the seated
+ * pose and the body's pose. It moves with the body as one piece, by whole art
+ * pixels, so its own pixels never slip against each other as the body pitches.
+ */
+export function drawnHeadCentre(seated, { drop, pitch }) {
+  const x = RIDER_HEAD[0] + seated.headDX, y = RIDER_HEAD[1] + seated.headDY;
+  const [posedX, posedY] = posedBodyPoint([x, y], { drop, pitch });
+  return [x + Math.round((posedX - x) / 2) * 2, y + Math.round((posedY - y) / 2) * 2];
+}
+
+/**
+ * How the thrown rider's head is turned, from a ragdoll's points: `angle`,
+ * which follows the neck, and the way it faces. The neck points along
+ * (1, -10) with the head level.
+ */
+export function thrownHead({ head, shoulder }) {
+  const facing = head.drawFacing ?? 1;
+  return { facing, angle: atan2(head.y - shoulder.y, head.x - shoulder.x) - atan2(-10, facing) };
 }
 
 const RIDER_REST_HIP = [-11, -26];

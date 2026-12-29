@@ -10,7 +10,7 @@ import { ringArea } from './terrain-geometry.js';
 import { WATER_COLORS, createWaterSurface, deepWater, submergedFraction, waterAt, waterBodies } from './water.js';
 import { inWaterfall, waterfalls } from './waterfall.js';
 import { terrainSolidAt } from './terrain-runtime.js';
-import { RIDER_HAND, RIDER_HEAD, RIDER_PEG, riderKnee, riderMotion } from './bike-lamps.js';
+import { RIDER_HAND, RIDER_PEG, riderKnee, riderMotion } from './bike-lamps.js';
 import { riderBodyFrame } from './rider-hair.js';
 import { rainSlant, resolveWeather, windSign } from './weather.js';
 import { weatherGroundAt } from './weather-fall.js';
@@ -880,7 +880,7 @@ export function riderJoints(ride) {
     hip: frame.bodyPoint(hip[0], hip[1]),
     shoulder: frame.bodyPoint(shoulder[0], shoulder[1]),
     hand: frame.bodyPoint(RIDER_HAND[0], RIDER_HAND[1]),
-    head: frame.headPoint(RIDER_HEAD[0], RIDER_HEAD[1]),
+    head: frame.headPoint(0, 0),
     // The boot drips from its toe and the jacket from its hem, behind the hip.
     drips: [
       { part: 'boots', at: moving(RIDER_PEG[0] + 4, RIDER_PEG[1] + 3) },

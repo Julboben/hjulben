@@ -7,14 +7,15 @@ import { lookParts, wetLookParts } from "./cosmetics.js";
 import {
   BIKE_LAMPS,
   RIDER_HAND,
-  RIDER_HEAD,
   RIDER_PEG,
   bodyPose,
+  drawnHeadCentre,
   lampColors,
   lampLenses,
   posedBodyPoint,
   riderKnee,
   riderSeatedPose,
+  thrownHead,
 } from "./bike-lamps.js";
 
 /** The flat colour palette the rider art reads, for a look (see cosmetics.js). */
@@ -1401,14 +1402,9 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
       bodyRect(hand[0] - 2, hand[1] - 2, 6, 4, colors.gloves);
       bodyRect(hand[0], hand[1] - 2, 4, 2, colors.glovesLight);
 
-      // The head is the same one the ragdoll shows, centred on the neck. It
-      // moves with the body as one piece, by whole art pixels, so its own
-      // pixels never slip against each other as the body pitches.
-      const [headX, headY] = [RIDER_HEAD[0] + seated.headDX, RIDER_HEAD[1] + seated.headDY];
-      const headDX = Math.round((headX * pc - headY * ps - headX) / 2) * 2,
-        headDY = Math.round((headX * ps + headY * pc + drop - headY) / 2) * 2;
-      const head = (x, y, width, height, color) =>
-        rect(x + headX + headDX, y + headY + headDY, width, height, color);
+      // The head is the same one the ragdoll shows, centred on the neck.
+      const [headX, headY] = drawnHeadCentre(seated, pose);
+      const head = (x, y, width, height, color) => rect(x + headX, y + headY, width, height, color);
       drawRiderHead(head, parts, colors, { glimmer });
     }
 
@@ -1477,14 +1473,17 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
 
   /**
    * Draws the thrown rider, `wet` as riderWetness says, and the helmet if it
-   * has been knocked off; `glimmer` as for drawBike.
+   * has been knocked off; `glimmer` as for drawBike. `drawHair` draws the
+   * hair's tail, between the body and the head: under the body, an arm flung
+   * across it would cut it off from the head.
    */
-  function drawRagdoll(ragdoll, look, wet = null, glimmer = null) {
+  function drawRagdoll(ragdoll, look, wet = null, glimmer = null, drawHair = null) {
     const p = ragdoll.points;
     const parts = wetLookParts(lookParts(look), wet);
     const colors = parts.palette;
     const outline = "#263b36";
-    const facing = p.head.drawFacing ?? 1;
+    // The helmet tumbles with the rider.
+    const { angle: headAngle, facing } = thrownHead(p);
 
     const point = (joint) => [joint.x, joint.y];
 
@@ -1493,12 +1492,6 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
       a.x + (b.x - a.x) * amount,
       a.y + (b.y - a.y) * amount,
     ];
-
-    // The original shoulder-to-head vector is (1, -10).
-    // Recover a body-oriented frame so the helmet tumbles with the rider.
-    const headAngle =
-      Math.atan2(p.head.y - p.shoulder.y, p.head.x - p.shoulder.x) -
-      Math.atan2(-10, facing);
 
     const fc = Math.cos(headAngle);
     const fs = Math.sin(headAngle);
@@ -1744,6 +1737,8 @@ export function createBikeArt(ctx, { pixelRect, pixelPath }) {
       2,
     );
     pixelRect(p.hand.x - 1, p.hand.y - 1, 2, 2, colors.glovesLight, 2);
+
+    drawHair?.();
 
     // HEAD
     // Cached and mirrored correctly; follows the head/shoulder axis. Bare
