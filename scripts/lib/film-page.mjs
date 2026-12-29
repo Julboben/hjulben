@@ -3,15 +3,12 @@
 // one sheet of stills for whoever can look at images but not play a video.
 import { STEP } from '../../js/config.js';
 import { drawScene } from '../../js/scene-preview.js';
-import { writeMp4 } from './mp4.mjs';
+import { createVideoEncoder } from './video-encoder.mjs';
 
 const CONTROLS = { height: 64, font: 'ui-monospace, Menlo, monospace', labelWidth: 112 };
 // How long TURN stays lit: turning takes a single step, too short to see.
 const TURN_SHOWN = Math.round(0.25 / STEP);
 const STILLS = { count: 12, columns: 3, width: 600, gap: 6 };
-// The encoder is fed this many frames ahead, so a long film doesn't fill the memory.
-const QUEUE = 8;
-const H264 = 'avc1.640028';
 
 /**
  * @param {{ trail: any, rideAt: (step: number) => any, inputs: any[],
@@ -34,18 +31,7 @@ export async function filmRun({ trail, rideAt, inputs, frames, view, size, scale
     Math.ceil(STILLS.count / STILLS.columns) * (stillHeight + STILLS.gap) - STILLS.gap);
   const sheetCtx = sheet.getContext('2d');
 
-  const encoded = [];
-  let config = null, failure = null;
-  const encoder = new VideoEncoder({
-    output(chunk, metadata) {
-      config ??= metadata?.decoderConfig && new Uint8Array(metadata.decoderConfig.description);
-      const data = new Uint8Array(chunk.byteLength);
-      chunk.copyTo(data);
-      encoded.push({ data, key: chunk.type === 'key' });
-    },
-    error(error) { failure = error; },
-  });
-  encoder.configure({ codec: H264, width: canvas.width, height: canvas.height, framerate: fps, bitrate: 4e6, avc: { format: 'avc' } });
+  const encoder = createVideoEncoder({ width: canvas.width, height: canvas.height, fps, bitrate: 4e6 });
 
   for (const [index, { step, x, y }] of frames.entries()) {
     const camera = drawScene(scene, {
@@ -60,15 +46,10 @@ export async function filmRun({ trail, rideAt, inputs, frames, view, size, scale
       sheetCtx.drawImage(canvas, still % STILLS.columns * (STILLS.width + STILLS.gap),
         Math.floor(still / STILLS.columns) * (stillHeight + STILLS.gap), STILLS.width, stillHeight);
     }
-    while (encoder.encodeQueueSize > QUEUE && !failure) await new Promise(resolve => encoder.addEventListener('dequeue', resolve, { once: true }));
-    if (failure) throw failure;
-    const frame = new VideoFrame(canvas, { timestamp: Math.round(index * 1e6 / fps), duration: Math.round(1e6 / fps) });
-    encoder.encode(frame, { keyFrame: index % fps === 0 });
-    frame.close();
+    await encoder.add(canvas);
   }
-  await encoder.flush();
   const stills = new Uint8Array(await (await sheet.convertToBlob()).arrayBuffer());
-  const video = writeMp4({ width: canvas.width, height: canvas.height, fps, config, frames: encoded });
+  const video = await encoder.finish();
   return { video: video.toBase64(), stills: stills.toBase64() };
 }
 

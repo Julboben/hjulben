@@ -8,7 +8,7 @@ import {
   sameLook, isColorless, partName, randomLook, lookParts, outfitShape, wetLookParts, ownsWith, ownedLook, shownItemsForSlot, newlyUnlockedItems,
   gearCard, extraHiddenBy, RECORD_LOOK, recordLook
 } from '../js/cosmetics.js';
-import { hasHairTail, hasTrailArt, hairRoot } from '../js/rider-hair.js';
+import { createRiderAccessory, createRiderHair, freeAccessoryRestDirection, freeHairRestDirection, freeHairRoot, hasHairTail, hasTrailArt, hairRoot, riderBodyFrame } from '../js/rider-hair.js';
 import { lookUnlock } from '../js/unlocks.js';
 import { readFileSync } from 'node:fs';
 import { createGameArt } from '../js/drawing.js';
@@ -365,6 +365,73 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   assert.equal(partName(STARTER_LOOKS.female, hairPart), 'Auburn ponytail');
 }
 
+// What trails behind a rider going at a steady speed holds still against them,
+// however the screen's frames fall between its steps, but for the flutter of
+// their hair, which moves smoothly.
+{
+  const colors = { strands: ['#a', '#b', '#c'], outline: '#d', shine: '#e', fill: '#f', light: '#g', shade: '#h' };
+  const makers = {
+    ponytail: root => createRiderHair(root, freeHairRestDirection(1), 'ponytail'),
+    braid: root => createRiderHair(root, freeHairRestDirection(1), 'braid'),
+    scarf: root => createRiderAccessory(root, freeAccessoryRestDirection(1, 'scarf'), 'scarf'),
+  };
+  for (const [name, make] of Object.entries(makers)) for (const still of [true, false]) for (const rate of [60, 75, 90, 120, 144, 240]) {
+    const speed = 400, trailing = make({ x: 0, y: 0 });
+    const rest = name === 'scarf' ? freeAccessoryRestDirection(1, 'scarf') : freeHairRestDirection(1);
+    let x = 0, least = Infinity, most = -Infinity, lowest = -Infinity, highest = Infinity, before = null, jump = 0;
+    for (let frame = 0; frame < rate * 4; frame++) {
+      // Never exactly on time, as on a real screen.
+      const dt = (1 + .03 * Math.sin(frame * 1.7)) / rate;
+      x += speed * dt;
+      trailing.update(dt, { root: { x, y: 0 }, rest, still });
+      if (frame < rate * 3) continue;
+      let end = 0, sum = 0, drawn = 0;
+      trailing.draw(points => {
+        for (const [px, py] of points) { end = Math.min(end, px - x); sum += py; drawn++; }
+      }, { x, y: 0, inside: { x: x + 6, y: 0 } }, colors);
+      least = Math.min(least, end);
+      most = Math.max(most, end);
+      const height = sum / drawn;
+      lowest = Math.max(lowest, height);
+      highest = Math.min(highest, height);
+      if (before !== null) jump = Math.max(jump, Math.abs(height - before));
+      before = height;
+    }
+    assert.ok(least < -5, `the ${name} streams back`);
+    if (!still && name !== 'scarf') {
+      assert.ok(lowest - highest > 2, `the ${name} flutters at ${rate} Hz, over ${(lowest - highest).toFixed(1)} units`);
+      // The braid is drawn from whole art pixels, two units wide.
+      assert.ok(jump < (name === 'braid' ? 2 : 1), `the ${name} flutters smoothly at ${rate} Hz, not jumping ${jump.toFixed(1)} units`);
+      continue;
+    }
+    assert.ok(most - least < (name === 'braid' ? 2.01 : .1), `the ${name} holds still at ${rate} Hz, not moving ${(most - least).toFixed(1)} units`);
+  }
+}
+
+// The hair's tail is drawn from inside the head and leaves it at the back,
+// so it never comes away from it: ridden and leaning any way, facing either
+// way, or thrown with the head turned any way.
+{
+  const clear = (root, head, back, name) => {
+    const inside = Math.hypot(root.inside.x - head.x, root.inside.y - head.y);
+    assert.ok(inside < 5, `${name}: the tail starts in the head, ${inside.toFixed(1)} units from its centre`);
+    const out = (root.x - head.x) * back.x + (root.y - head.y) * back.y;
+    assert.ok(out > 6 && out < 9, `${name}: the tail leaves by the back of the head, ${out.toFixed(1)} units out`);
+  };
+  for (const shelled of [false, true]) for (let turn = 0; turn < 16; turn++) for (const facing of [-1, 1]) {
+    const angle = turn * Math.PI / 8, c = Math.cos(angle), s = Math.sin(angle);
+    const name = `${facing < 0 ? 'left' : 'right'} at ${turn * 22.5}°${shelled ? ' in a shell' : ''}`;
+    for (const leanVisual of [-1, 0, 1]) for (const compression of [0, 14]) for (const exact of [false, true]) {
+      const pose = { rear: { x: 0, y: 0, compression }, front: { x: 50 * c, y: 50 * s, compression: 0 }, facing, leanVisual };
+      const head = riderBodyFrame(pose, exact).headPoint(0, 0);
+      clear(hairRoot(pose, exact, shelled), head, { x: -facing * c, y: -facing * s }, `riding ${name}`);
+    }
+    const head = { x: 100, y: 100, drawFacing: facing };
+    const shoulder = { x: 100 - facing * c - 10 * s, y: 100 - facing * s + 10 * c };
+    clear(freeHairRoot({ head, shoulder }, shelled), head, { x: -facing * c, y: -facing * s }, `thrown ${name}`);
+  }
+}
+
 // --- Saves -----------------------------------------------------------------------
 
 {
@@ -628,7 +695,7 @@ const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   const openRoot = hairRoot(levelPose, true, false);
   const shellRoot = hairRoot(levelPose, true, true);
   assert.equal(shellRoot.x, openRoot.x);
-  assert.equal(shellRoot.y - openRoot.y, 6, 'a full-shell helmet drops the ponytail root to the nape');
+  assert.equal(shellRoot.y - openRoot.y, 4, 'a full-shell helmet drops the ponytail root to the nape');
 
   const nisse = lookParts({ ...STARTER_LOOKS.male, outfit: 'nisse' }).palette;
   assert.notEqual(nisse.glovesLight, nisse.jacketLight, 'dark gloves do not take a bright jacket highlight');

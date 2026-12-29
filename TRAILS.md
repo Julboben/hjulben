@@ -180,9 +180,9 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
   > Speed alone will not solve this trail. Brake before steep drops, lean back to resist stoppies, and accelerate cleanly out of bowls.
 
-- **39. Rooftops:** Gaps between buildings, with spikes and night. *Also new:* Sponsor banners, the halfway flag. (gold 18 s, bot 20.4 s)
+- **39. Rooftops:** Gaps between buildings, with spikes and night. *Also new:* Sponsor banners. (gold 18 s, bot 20.4 s)
 
-  > The City finale, at night across the rooftops. Fly the gaps between buildings off the low parapets: 90, 100, 100 and 100 units across. Pop up the box on the third roof, mind the spikes and keep away from the spinner above the last gap: jump long, not high. The flag halfway along saves your progress.
+  > The City finale, at night across the rooftops. Fly the gaps between buildings off the low parapets: 90, 100, 100 and 100 units across. Pop up the box on the third roof, mind the spikes and keep away from the spinner above the last gap: jump long, not high.
 
 - **40. Copenhagen Rooftops:** The City, all at once: kerbs and steps, a scaffold to climb, hops and gaps across the roofs, and a glass roof that breaks under you. A long run where only the gaps between roofs end it. *Also new:* A sunny Copenhagen street drawn from terrain, the spire of Vor Frelsers Kirke and a glass courtyard roof. (gold 56 s, bot 60.8 s)
 

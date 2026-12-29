@@ -951,6 +951,8 @@ export const HALFWAY_CLOTH = { x: 2, y: -108, columns: 16, rows: 10 };
 export const HALFWAY_BOARD = { left: 4, top: -82, width: 54, height: 16 };
 /** How close the rider must pass, above or below the flag, for it to count. */
 export const HALFWAY_REACH = 240;
+/** How far up the pole the rider must have a clear line to, clear of the ground the flag stands in. */
+export const HALFWAY_SIGHT = 20;
 /** Seconds the flash lasts when the flag lights up. */
 export const HALFWAY_FLASH = 0.6;
 

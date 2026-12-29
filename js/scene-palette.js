@@ -1,4 +1,4 @@
-import { mixHex } from "./drawing-tools.js";
+import { mixHex, parseColor } from "./drawing-tools.js";
 import { normalizeHour, dayBlend, isNight } from "./time-of-day.js";
 import { WEATHER_DEFAULTS } from "./weather.js";
 
@@ -201,6 +201,12 @@ export function hourPalette(hour) {
 /** The sky, hill and light colours a trail is drawn with, for its hour. */
 export function timeOfDayPalette(trail = {}) {
   return hourPalette(trail.timeOfDay);
+}
+
+/** Whether a trail's sky is bright enough overhead to wash pale lights out, as it is until dusk. */
+export function hasBrightSky(trail = {}) {
+  const [red, green, blue] = parseColor(timeOfDayPalette(trail).skyTop);
+  return red * 0.3 + green * 0.59 + blue * 0.11 > 140;
 }
 
 /** A trail's fog, 0…1. */

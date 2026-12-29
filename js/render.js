@@ -31,6 +31,7 @@ import {
   hairRoot,
   hairRestDirection,
   freeHairRestDirection,
+  freeHairRoot,
   hairBackSupport,
   accessoryRoot,
   accessoryRestDirection,
@@ -291,9 +292,9 @@ export function createRenderer(canvas, { still = false } = {}) {
     return Number.isFinite(prop.y) ? prop.y : propFooting(prop).y ?? fallLine(trail);
   }
 
-  /** A hard landing at x, y, `strength` 0…1, for the props to react to. */
-  function land(x, y, strength = 1) {
-    landing = { x, y, time: frameNow / 1000, strength: clamp(strength, 0, 1) };
+  /** A hard landing at x, y after `step` steps of the ride, `strength` 0…1, for the props to react to. */
+  function land(x, y, step, strength = 1) {
+    landing = { x, y, step, time: frameNow / 1000, strength: clamp(strength, 0, 1) };
     if (!reducedMotion) scenery.land(landing);
   }
 
@@ -388,12 +389,19 @@ export function createRenderer(canvas, { still = false } = {}) {
    * Starts the scene afresh for `run`, a new ride, or carries it on: the
    * animals that have fled, Coda, the beach balls, the flags passed, the
    * coins paid, the coconuts knocked down and the finish flower all belong to
-   * a run, which a rewind keeps while it draws earlier copies of the ride.
+   * a run, which a rewind and a replay keep while they draw copies of the ride.
    */
   function startScene(run) {
     if (sceneRun === run) return;
     sceneRun = run;
     scenery.startRun();
+    flowerOpened = null;
+    flowerLocked = false;
+  }
+
+  /** Takes the scene back to `step`, for a replay moved there: the finish flower is found open or shut. */
+  function rewindTo(step) {
+    scenery.rewindTo(step);
     flowerOpened = null;
     flowerLocked = false;
   }
@@ -737,11 +745,9 @@ export function createRenderer(canvas, { still = false } = {}) {
   }
 
   function currentHairRoot(ride, exact, flip = flipVisual, look = null) {
-    if (ride.ragdoll) {
-      const head = ride.ragdoll.points.head;
-      return { x: head.x - ride.facing * 6, y: head.y, forward: { x: ride.facing, y: 0 } };
-    }
     const shelled = look ? !lookParts(look).bareHead : false;
+    // A shell knocked off leaves the hair open.
+    if (ride.ragdoll) return freeHairRoot(ride.ragdoll.points, shelled && !ride.ragdoll.helmet);
     return hairRoot(riderPose(ride, flip), exact, shelled);
   }
 
@@ -763,6 +769,8 @@ export function createRenderer(canvas, { still = false } = {}) {
         ? freeHairRestDirection(ride.facing)
         : hairRestDirection(pose),
       back: ride.ragdoll ? null : hairBackSupport(pose),
+      // No flutter in the wind with reduced motion.
+      still: reducedMotion,
       // The floor under each strand, not the topmost surface: under an
       // overhang the topmost one is above the rider, and clamping to it drew
       // the hair as a pole up to the peak.
@@ -794,6 +802,28 @@ export function createRenderer(canvas, { still = false } = {}) {
     flipVisual = ride.facing;
     hair = updateHair(null, ride, look, 0);
     hair?.settle(seconds, hairState(ride, flipVisual, look));
+  }
+
+  /** Eases the drawn bike round to the way the ride faces. */
+  function stepTurn(ride, dt) {
+    flipVisual = lerp(flipVisual, ride.facing, reducedMotion ? 1 : 1 - Math.exp(-18 * dt));
+    if (Math.abs(flipVisual - ride.facing) < 0.002) flipVisual = ride.facing;
+  }
+
+  /**
+   * Steps what follows the ride from frame to frame (the turn, the rider's
+   * seat and pedals, their hair) without drawing it, so a moment jumped to
+   * looks as it does ridden to. A `dt` of 0 starts it afresh.
+   */
+  function follow(ride, look, dt) {
+    if (dt === 0) {
+      flipVisual = ride.facing;
+      hair = null;
+    }
+    stepDrive(ride, dt);
+    stepFlex(ride, dt);
+    stepTurn(ride, dt);
+    hair = updateHair(hair, ride, look, dt);
   }
 
   /**
@@ -939,7 +969,9 @@ export function createRenderer(canvas, { still = false } = {}) {
 
   function drawRider(layer, ride, look, state, debug = false) {
     const { art, tools } = layer;
-    if (hair) hair.draw(tools.pixelPath, currentHairRoot(ride, false, flipVisual, look), riderParts(look), tailTucked(ride, look));
+    const root = hair && currentHairRoot(ride, false, flipVisual, look);
+    if (ride.ragdoll) hair?.drawAccessory(tools.pixelPath, root, riderParts(look));
+    else hair?.draw(tools.pixelPath, root, riderParts(look), tailTucked(ride, look));
     const geometry = bikeGeometry(ride);
     if (layer === mainLayer) drawBikeShadow(ride, geometry);
     art.drawBike(bikeDrawing(ride, look, flipVisual, state, geometry));
@@ -948,7 +980,9 @@ export function createRenderer(canvas, { still = false } = {}) {
       for (const part of ride.wreck.parts) art.drawBikePart(part, look);
     }
     if (debug) drawPhysicsOverlay(ride.vehicle, ride);
-    if (ride.ragdoll) art.drawRagdoll(drawnRagdoll(ride), look, riderWet, riderGlimmer());
+    if (ride.ragdoll) art.drawRagdoll(drawnRagdoll(ride), look, riderWet, riderGlimmer(), () => {
+      if (!tailTucked(ride, look)) hair?.drawTail(tools.pixelPath, root, riderParts(look));
+    });
     return geometry;
   }
 
@@ -1040,8 +1074,8 @@ export function createRenderer(canvas, { still = false } = {}) {
 
   // The hair is many overlapping strokes, so drawing them straight at ghost
   // alpha stacks them up nearly opaque. Draw it solid off screen, then blend
-  // the result once. A `tucked` tail stays hidden (see tailTucked).
-  function drawGhostHair(root, look, opacity, tucked) {
+  // the result once. `paint` draws the hair, given the layer's pixelPath.
+  function drawGhostHair(root, opacity, paint) {
     const box = layerBox({
       left: root.x - GHOST_HAIR_REACH,
       right: root.x + GHOST_HAIR_REACH,
@@ -1051,7 +1085,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (!box) return;
     const { x0, y0, width, height } = box;
     ghostHairLayer = placeLayer(ghostHairLayer, box);
-    ghostHair.draw(ghostHairLayer.tools.pixelPath, root, lookParts(look), tucked);
+    paint(ghostHairLayer.tools.pixelPath);
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = opacity;
@@ -1075,7 +1109,12 @@ export function createRenderer(canvas, { still = false } = {}) {
       )
     )
       return;
-    if (ghostHair) drawGhostHair(currentHairRoot(ghost, false, ghost.facing, look), look, opacity, tailTucked(ghost, look));
+    const root = ghostHair && currentHairRoot(ghost, false, ghost.facing, look);
+    const parts = lookParts(look), tucked = tailTucked(ghost, look);
+    if (ghostHair) drawGhostHair(root, opacity, path => {
+      if (ghost.ragdoll) ghostHair.drawAccessory(path, root, parts);
+      else ghostHair.draw(path, root, parts, tucked);
+    });
     ctx.globalAlpha = opacity;
     for (const part of ghost.wreck.parts) gameArt.drawBikePart(part, look);
     gameArt.drawBike({
@@ -1091,7 +1130,9 @@ export function createRenderer(canvas, { still = false } = {}) {
       reducedMotion,
       glimmer: riderGlimmer(),
     });
-    if (ghost.ragdoll) gameArt.drawRagdoll(drawnRagdoll(ghost), look, null, riderGlimmer());
+    if (ghost.ragdoll) gameArt.drawRagdoll(drawnRagdoll(ghost), look, null, riderGlimmer(), () => {
+      if (ghostHair && !tucked) drawGhostHair(root, opacity, path => ghostHair.drawTail(path, root, parts));
+    });
     ctx.globalAlpha = 1;
   }
 
@@ -1349,13 +1390,16 @@ export function createRenderer(canvas, { still = false } = {}) {
    *   ride: any, ghost: any, camera: any, effects: any, state: string,
    *   look?: import('./cosmetics.js').Look | null, ghostLook?: import('./cosmetics.js').Look | null,
    *   ghostOpacity?: number,
-   *   full: boolean, dt: number, debug: boolean, kick?: number | null, run?: any
+   *   full: boolean, dt: number, debug: boolean, kick?: number | null, run?: any, rewinding?: boolean,
+   *   behind?: "sky" | "cave" | null
    * }} frame  `look` is the rider's, `ghostLook` the ghost's (the rider's by default);
    *   `ghostOpacity` how solid the ghost is, see-through as in a ride by default;
    *   `dt` is the seconds since the last frame, 0 for a still scene; `kick`
    *   is how far through kick-starting the engine the rider is, 0 to 1;
-   *   `run` is the ride the scene belongs to (see startScene), `ride` itself
-   *   unless a rewind draws an earlier copy of it
+   *   `run` is what the scene belongs to (see startScene), `ride` itself
+   *   unless copies of one ride are drawn; `rewinding`, that this one is drawn
+   *   on the way back, pushing nothing; `behind`, that only what stands in
+   *   front of the "sky", or of a "cave"'s back walls, is drawn (see outline)
    */
   function draw({
     ride,
@@ -1369,10 +1413,11 @@ export function createRenderer(canvas, { still = false } = {}) {
     full,
     dt,
     debug,
-    fireworks = null,
     kick = null,
     run = ride,
+    rewinding = false,
     speed = 0,
+    behind = null,
   }) {
     const paused = state === "paused";
     wonFor = state === "won" ? wonFor + dt : 0;
@@ -1421,7 +1466,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     effects.water.step(reducedMotion ? 0 : animationDt, propScene.weather);
     const settleWaves = floatOnWaves([ride, ghost], effects.water);
     startScene(run);
-    scenery.step({ ride, run, focus, scene: propScene, now, dt: animationDt, cameraX, width: W, reducedMotion });
+    scenery.step({ ride, rewinding, focus, scene: propScene, now, dt: animationDt, cameraX, width: W, reducedMotion });
     camera.follow(focus, {
       facing: ride.facing,
       loose: Boolean(ride.ragdoll),
@@ -1431,9 +1476,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       dt: animationDt,
       fallY: fallLine(trail),
     });
-    const flipSmoothing = reducedMotion ? 1 : 1 - Math.exp(-18 * dt);
-    flipVisual = lerp(flipVisual, ride.facing, flipSmoothing);
-    if (Math.abs(flipVisual - ride.facing) < 0.002) flipVisual = ride.facing;
+    stepTurn(ride, paused ? 0 : dt);
     const worldToDevice = pixelScale / ART_PIXEL;
     const view = camera.view();
     // Whole device pixels, so art on the world's pixel grid never straddles a pixel.
@@ -1448,7 +1491,8 @@ export function createRenderer(canvas, { still = false } = {}) {
 
     ctx.setTransform(worldToDevice, 0, 0, worldToDevice, 0, 0);
     ctx.imageSmoothingEnabled = false;
-    const clouded = gameArt.drawBackground({
+    if (behind) ctx.clearRect(0, 0, W, H);
+    const clouded = behind ? 0 : gameArt.drawBackground({
       width: W,
       height: H,
       palette: trail,
@@ -1466,17 +1510,12 @@ export function createRenderer(canvas, { still = false } = {}) {
     wheelDirt = effects.wheelDirt;
     wheelSquish = effects.tyreSquish;
     riderWet = effects.riderWet;
-    // Fireworks go off in the sky behind the land and the buildings. They
-    // keep the real clock, as the scene's own slows to a stop at the finish.
-    if (fireworks?.active()) {
-      fireworks.update(paused ? 0 : dt, { x: cameraX, y: cameraY, width: W, height: H });
-      fireworks.draw(ctx);
-    }
     // The sun catches each layer's glass as it is drawn, so whatever stands
     // in front of a window hides its glint.
     const glassView = { trail, ride, cameraX, cameraY, width: W, height: H, sun: frameSun };
     backWallRenderer.draw(ctx, trail, cameraX, cameraY, W, H);
     lighting.drawGlass(ctx, glassView, "back");
+    if (behind === "cave") ctx.clearRect(cameraX, cameraY, W, H);
     drawProps("back", full);
     terrainRenderer.draw(ctx, ride.trail, cameraX, cameraY, W, H, propScene.time, propScene.weather);
     // Down the front of what holds the pool, but behind the rider, so a wide
@@ -1497,8 +1536,8 @@ export function createRenderer(canvas, { still = false } = {}) {
     drawNisseInRide(ride);
     // The mist where falls land rises behind the rider, so it never clouds them.
     for (const fall of falls) drawWaterfallMist(ctx, fall, propScene.time, effects.water.offset);
-    if (fog) drawFog(fog, focus, ride.facing);
-    drawGhost(ghost, ghostLook ?? look, ghostDt, ghostOpacity);
+    if (fog && !behind) drawFog(fog, focus, ride.facing);
+    if (!behind) drawGhost(ghost, ghostLook ?? look, ghostDt, ghostOpacity);
     drawFalls(falls, "end", effects.water.offset);
     hair = updateHair(hair, ride, look, ride.status === "won" ? 0 : animationDt);
     const geometry = drawRider(mainLayer, ride, look, ride.ragdoll ? "ragdoll" : state, debug);
@@ -1516,6 +1555,11 @@ export function createRenderer(canvas, { still = false } = {}) {
     const dryProps = drawProps("front", full, gameArt, null, false);
     if (wetProps || dryProps) drawXray(ride, look, ride.ragdoll ? "ragdoll" : state, full, area ?? riderArea(ride, geometry));
     drawParticles(effects.particles, false);
+    if (behind) {
+      ctx.restore();
+      settleWaves();
+      return;
+    }
     // Light the scene, then the glowing parts of props on top.
     lighting.draw(ctx, {
       trail,
@@ -1531,7 +1575,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       flip: flipVisual,
       sun: frameSun,
       still: reducedMotion,
-      lights: [...(fireworks?.lights() ?? []), ...sparkLights(effects.particles)],
+      lights: sparkLights(effects.particles),
     });
     drawPropGlows(ride, look, ride.ragdoll ? "ragdoll" : state, full);
     // Thrown off the bike, the rider can't interact, so there's no key to show.
@@ -1546,6 +1590,32 @@ export function createRenderer(canvas, { still = false } = {}) {
       air: propScene.weather, water: propScene.water, weather: effects.weather,
     });
     settleWaves();
+  }
+
+  /**
+   * The outline of what stands in front of the sky, or with `cave` of the back
+   * walls too: drawn one pixel for each of the art's, and 1 for each of them
+   * in `solid`. It is drawn on the game's canvas, so the scene must be drawn
+   * again after it.
+   * @param {any} scene as for draw
+   * @param {boolean} cave
+   */
+  function outline(scene, cave) {
+    draw({ ...scene, dt: 0, behind: cave ? "cave" : "sky" });
+    const width = W / ART_PIXEL, height = H / ART_PIXEL;
+    const layer = new OffscreenCanvas(width, height);
+    const context = layer.getContext("2d", { willReadFrequently: true });
+    context.imageSmoothingEnabled = false;
+    context.drawImage(canvas, 0, 0, width * pixelScale, height * pixelScale, 0, 0, width, height);
+    const picture = context.getImageData(0, 0, width, height);
+    const solid = new Uint8Array(width * height);
+    // Haze and shadows let the sky through; everything else hides it.
+    for (let i = 0; i < solid.length; i++) {
+      solid[i] = picture.data[i * 4 + 3] > 140 ? 1 : 0;
+      picture.data[i * 4 + 3] = solid[i] * 255;
+    }
+    context.putImageData(picture, 0, 0);
+    return { canvas: layer, solid };
   }
 
   /**
@@ -1626,6 +1696,8 @@ export function createRenderer(canvas, { still = false } = {}) {
     },
     setViewport,
     settleHair,
+    follow,
+    rewindTo,
     reset,
     land,
     takeWoofs: scenery.takeWoofs,
@@ -1637,6 +1709,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       interactLabel = String(label || "");
     },
     draw,
+    outline,
     drawFigure,
     popup,
     pointToApples,

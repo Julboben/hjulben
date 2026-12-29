@@ -4,10 +4,11 @@ import path from 'node:path';
 import { DEV_SERVER_HEADER, DEV_SERVER_PING, DEV_SERVER_READ_ONLY, DEV_SERVER_WRITABLE } from '../js/dev-server.js';
 import { RIDE_VERSION, simulateRun } from '../js/ride.js';
 import { decodeInputs } from '../js/replay-codec.js';
+import { trailOfTheDay } from '../netlify/lib/trail-of-the-day.mjs';
 import { validRows } from '../netlify/lib/verify-run.mjs';
 import { catalogId, generateTrailCatalog } from './generate-trail-catalog.mjs';
 import { contentType } from './lib/mime-types.mjs';
-import { loadCatalogTrails, replayFile } from './lib/trails.mjs';
+import { loadCatalogTrails, readJson as readRepoJson, replayFile } from './lib/trails.mjs';
 import './watch-trails.mjs';
 
 const projectRoot = path.resolve(import.meta.dirname, '..');
@@ -158,6 +159,11 @@ const server = http.createServer(async (request, response) => {
     // Before the API's checks: a phone on the network asks too, and is told
     // the server is running even though it may not write.
     if (pathname === DEV_SERVER_PING) { response.writeHead(204, { 'Cache-Control': 'no-store', ...devServerHeader(hostname) }); return response.end(); }
+    // Before them too, so a phone on the network shows it as production would.
+    if (pathname === '/api/trail-of-the-day') {
+      const { trails } = readRepoJson('trails/catalog.json');
+      return sendJson(response, 200, trailOfTheDay(trails.filter(({ source }) => source === 'official').map(({ id }) => id)));
+    }
     if (pathname.startsWith('/api/')) {
       if (!LOCAL_HOSTS.includes(hostname)) return sendJson(response, 403, { error: 'The trail API only accepts local requests.' });
       // A page on another site can't be allowed to write trail files or
