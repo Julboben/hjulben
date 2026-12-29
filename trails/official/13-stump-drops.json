@@ -681,7 +681,7 @@
   "water": [],
   "weather": {
     "sun": 0.75,
-    "clouds": 1,
+    "clouds": 0.75,
     "fog": 0,
     "rain": 0.55,
     "snow": 0,
@@ -689,7 +689,7 @@
     "wind": 0.25,
     "windDirection": "left"
   },
-  "timeOfDay": 12,
+  "timeOfDay": 20,
   "lesson": "Small drops and step-downs, landing rear wheel first.",
   "alsoNew": "The squirrel, stone dike props.",
   "world": "The Woods",

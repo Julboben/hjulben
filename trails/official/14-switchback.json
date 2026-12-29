@@ -477,6 +477,24 @@
       "y": 146.67720845241152,
       "type": "ivy",
       "layer": "back"
+    },
+    {
+      "x": 2492,
+      "y": null,
+      "type": "lantern",
+      "layer": "back"
+    },
+    {
+      "x": 1200,
+      "y": null,
+      "type": "lantern",
+      "layer": "back"
+    },
+    {
+      "x": 892,
+      "y": null,
+      "type": "lantern",
+      "layer": "back"
     }
   ],
   "spikes": [],
@@ -491,7 +509,7 @@
     "wind": 0.35,
     "windDirection": "left"
   },
-  "timeOfDay": 19,
+  "timeOfDay": 22,
   "lesson": "Turn around again and again to climb to a tree house, zig-zagging up between ramps. Combines wheelies, steep descents, drops and turning around.",
   "alsoNew": "Light rain, a tree house at the top.",
   "world": "The Woods",

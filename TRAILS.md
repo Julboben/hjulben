@@ -46,7 +46,7 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
 ## The Woods
 
-*Dirt, `forest` backdrop, cut wood, morning to evening. Teaches balance.*
+*Dirt, `forest` backdrop, cut wood, from dawn round to night. Teaches balance.*
 
 - **10. Splinter Ridge:** Steeper rollers and sharper crests. Ease off over the top, and lean forward when the front wheel gets light. *Also new:* Dirt, the forest backdrop, pines, cut stumps, roots and moss. (gold 16.5 s, bot 30.3 s)
 
@@ -102,7 +102,7 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
 ## Lakeland
 
-*Grass and dirt, `hills` and `mountains` backdrops, morning, rain, and a palace by the sea at the end (`coast` backdrop, sandstone). Teaches water, and turning around in the air.*
+*Grass and dirt, `hills` and `mountains` backdrops, rain, mostly mornings with a harbour at dusk and a ride at night, and a palace by the sea at the end (`coast` backdrop, sandstone). Teaches water, and turning around in the air.*
 
 - **22. Wet Feet:** Shallow fords that drag on the bike and slow it down: carry speed through them, hop across them, and build your run-up on dry ground. *Also new:* Reeds, lilies, a watermill on its millpond. (gold 15 s, bot 14.4 s)
 

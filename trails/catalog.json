@@ -103,7 +103,7 @@
       "file": "official/13-stump-drops.json",
       "name": "Stump Drops",
       "hash": "b47b170f",
-      "thumbnail": "thumbnails/official/stump-drops-9a60c873.webp"
+      "thumbnail": "thumbnails/official/stump-drops-bf90dd33.webp"
     },
     {
       "id": "official:switchback",
@@ -111,7 +111,7 @@
       "file": "official/14-switchback.json",
       "name": "Switchback",
       "hash": "4bd181c7",
-      "thumbnail": "thumbnails/official/switchback-8eb739d6.webp"
+      "thumbnail": "thumbnails/official/switchback-6b366d0a.webp"
     },
     {
       "id": "official:wildwood",
@@ -191,7 +191,7 @@
       "file": "official/24-jetty-jump.json",
       "name": "Jetty Jump",
       "hash": "cd0660cd",
-      "thumbnail": "thumbnails/official/jetty-jump-ea5a195b.webp"
+      "thumbnail": "thumbnails/official/jetty-jump-79575c3e.webp"
     },
     {
       "id": "official:boomerang",
@@ -207,7 +207,7 @@
       "file": "official/26-out-and-back.json",
       "name": "Out and Back",
       "hash": "0f4e8bb0",
-      "thumbnail": "thumbnails/official/out-and-back-0e3e7e34.webp"
+      "thumbnail": "thumbnails/official/out-and-back-13b5b1ef.webp"
     },
     {
       "id": "official:hanging-gardens",
