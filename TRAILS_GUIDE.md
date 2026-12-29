@@ -81,6 +81,7 @@ What building Windfall showed, measured in the physics:
 | Open gaps | Hoodoo Crossing | Mirage | Rooftops, Big Air |
 | Fords | Wet Feet | Deep End | Out and Back |
 | Deep water | Deep End | Jetty Jump | Elastic Summit |
+| Catching a ledge with the front wheel | Jetty Jump | Hanging Gardens | Over the Rooftops, Sandcastle |
 | Turning in the air | Boomerang | Out and Back | Big Air |
 | Low ceilings | Low Bridge | Sinkhole | Spin Cycle |
 | Step-ups | Kerbside | Rooftops | Elastic Summit |
