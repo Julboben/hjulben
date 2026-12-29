@@ -35,6 +35,15 @@ const STONE_WIDTH = 15;
 const STONE_HEIGHT = 10;
 const STONE_FLATTEN = 1.4;
 const STONE_GROWTH = 3;
+// Natural rock is cracked into blocks about this many art pixels wide and tall.
+// A pixel belongs to the block nearest to it, its distance counted in blocks
+// each way and weighed by the reaches, and some blocks are up to ROCK_UNEVEN
+// smaller than their neighbours.
+const ROCK_WIDTH = 30;
+const ROCK_HEIGHT = 17;
+const ROCK_REACH_ACROSS = 18.6;
+const ROCK_REACH_DOWN = 21.25;
+const ROCK_UNEVEN = 7;
 // Cut blocks and glazed tiles are laid in level courses, each shifted half a
 // block from the one below; their sizes are in art pixels.
 const COURSES = {
@@ -48,6 +57,11 @@ const PLANK_LENGTH = 34;
 // Sheet metal has an upright folded seam every this many art pixels, as on a
 // copper roof.
 const SEAM_SPACING = 12;
+// Steel is riveted from plates this many art pixels wide and tall, each row
+// shifted half a plate, with a rivet every RIVET_SPACING along their edges.
+const PLATE_WIDTH = 44;
+const PLATE_HEIGHT = 22;
+const RIVET_SPACING = 5;
 // Clay roof tiles overlap in level courses, each tile rounded across, this
 // many art pixels wide and tall.
 const PANTILE_WIDTH = 7;
@@ -197,6 +211,17 @@ function materialColors(name) {
             bottom: dark,
           }
         : null,
+    // Each block of rock gets one of five face tones, some with a lit upper
+    // edge, and a dark crack or only a soft line where it meets the next.
+    rock:
+      material.pattern === "rock"
+        ? {
+            crack: compositeColor(material.detail, material.fill),
+            soft: mixColor(fill, dark, 0.7),
+            lit: mixColor(fill, light, 0.75),
+            faces: [fill, mixColor(fill, light, 0.16), mixColor(fill, dark, 0.2), mixColor(fill, dark, 0.38), mixColor(fill, light, 0.3)],
+          }
+        : null,
     // Each block or tile gets one of four tones close to each other, a lit top
     // and a shaded bottom.
     courses: COURSES[material.pattern]
@@ -226,6 +251,19 @@ function materialColors(name) {
     sheet:
       material.pattern === "sheet"
         ? { seam: compositeColor(material.detail, material.fill), glint: mixColor(fill, light, 0.65) }
+        : null,
+    // Each plate gets one of three tones, a lit upper edge, rivets with a shadow
+    // under them, and here and there a run of rust.
+    plates:
+      material.pattern === "plates"
+        ? {
+            seam: compositeColor(material.detail, material.fill),
+            faces: [fill, mixColor(fill, light, 0.1), mixColor(fill, dark, 0.12)],
+            top: mixColor(fill, light, 0.6),
+            rivet: light,
+            shadow: mixColor(fill, dark, 0.6),
+            rust: compositeColor(material.rust, material.fill),
+          }
         : null,
     // Each clay tile gets one of three tones, a lit roll down its middle and a
     // shadow beside its gap and under its lower lip.
@@ -389,7 +427,8 @@ export function rasterizeTerrainChunk(
   }
   const spansAt = (column) => spans[column + WALL_REACH] || [];
   const bodiesAt = (column) => bodySpans[column + WALL_REACH] || [];
-  const stoneCell = cachedStoneCells(column0, row0, width, height);
+  const stoneCell = cachedCells(stoneGrid, stoneCellAt, column0, row0, width, height);
+  const rockCell = cachedCells(rockGrid, rockCellAt, column0, row0, width, height);
   // Columns from `column` to the nearest air at `y` in one direction, or 0.
   const airDistance = (column, y, direction) => {
     for (let step = 1; step <= WALL_REACH; step++)
@@ -484,6 +523,12 @@ export function rasterizeTerrainChunk(
           }
         } else if (colors.stone) {
           color = stoneShade(stoneCell, column0 + column, row0 + row, colors.stone);
+          if (color !== colors.fill) what = 2;
+        } else if (colors.rock) {
+          color = rockShade(rockCell, column0 + column, row0 + row, colors.rock);
+          if (color !== colors.fill) what = 2;
+        } else if (colors.plates) {
+          color = plateShade(column0 + column, row0 + row, colors.plates);
           if (color !== colors.fill) what = 2;
         } else if (colors.courses) {
           color = courseShade(column0 + column, row0 + row, colors.courses);
@@ -659,24 +704,77 @@ function stoneCellAt(stones, column, row) {
 }
 
 /**
- * `stoneCellAt`, remembered for the pixels of one chunk and a margin of two,
- * since every pixel's shade looks at the stones around it. Only those pixels
- * may be asked for.
+ * Rock breaks into beds of angular blocks that lean across the page: where the
+ * world art pixel (`column`, `row`) lies along and across them, in blocks.
  */
-function cachedStoneCells(column0, row0, width, height) {
+const rockAcross = (column, row) => (column + row * 0.45) / ROCK_WIDTH;
+const rockDown = (column, row) => (row - column * 0.14) / ROCK_HEIGHT;
+
+/** The blocks of rock around `columns` × `rows` world art pixels from (`left`, `top`), as stoneGrid has the stones. */
+function rockGrid(left, top, columns, rows) {
+  const right = left + columns - 1,
+    bottom = top + rows - 1;
+  const first = Math.floor(rockDown(right, top)) - 1,
+    last = Math.floor(rockDown(left, bottom)) + 1;
+  const firstAcross = Math.floor(rockAcross(left, top)) - 1,
+    lastAcross = Math.floor(rockAcross(right, bottom)) + 1;
+  const stride = lastAcross - firstAcross + 1;
+  const count = (last - first + 1) * stride;
+  const x = new Float64Array(count),
+    y = new Float64Array(count),
+    shrink = new Float64Array(count);
+  for (let r = first; r <= last; r++)
+    for (let c = firstAcross; c <= lastAcross; c++) {
+      const index = (r - first) * stride + c - firstAcross;
+      x[index] = c + 0.1 + hash2(c, r + 77) * 0.8;
+      y[index] = r + 0.15 + hash2(c + 501, r) * 0.7;
+      shrink[index] = hash2(c, r + 900) * ROCK_UNEVEN;
+    }
+  return { first, firstAcross, stride, x, y, shrink };
+}
+
+/** Which block of `rocks` (see rockGrid) the world art pixel (`column`, `row`) belongs to, as an id. */
+function rockCellAt(rocks, column, row) {
+  const along = rockAcross(column, row),
+    down = rockDown(column, row);
+  const across = Math.floor(along),
+    near = Math.floor(down);
+  let best = Infinity,
+    id = 0;
+  for (let r = near - 1; r <= near + 1; r++) {
+    const offset = (r - rocks.first) * rocks.stride - rocks.firstAcross;
+    for (let c = across - 1; c <= across + 1; c++) {
+      // Adding the two ways up, rather than rounding them off, gives corners.
+      const distance = Math.abs(along - rocks.x[offset + c]) * ROCK_REACH_ACROSS
+        + Math.abs(down - rocks.y[offset + c]) * ROCK_REACH_DOWN + rocks.shrink[offset + c];
+      if (distance < best) {
+        best = distance;
+        id = Math.imul(c, 73856093) ^ Math.imul(r, 19349663);
+      }
+    }
+  }
+  return id;
+}
+
+/**
+ * `cellAt`, stoneCellAt or rockCellAt, in the grid `gridOf` makes, remembered
+ * for the pixels of one chunk and a margin of two, since every pixel's shade
+ * looks at the cells around it. Only those pixels may be asked for.
+ */
+function cachedCells(gridOf, cellAt, column0, row0, width, height) {
   const span = width + 4;
   let cells = null,
     known = null,
-    stones = null;
+    grid = null;
   return (column, row) => {
     if (!cells) {
       cells = new Int32Array(span * (height + 4));
       known = new Uint8Array(cells.length);
-      stones = stoneGrid(column0 - 2, row0 - 2, span, height + 4);
+      grid = gridOf(column0 - 2, row0 - 2, span, height + 4);
     }
     const index = (row - row0 + 2) * span + column - column0 + 2;
     if (!known[index]) {
-      cells[index] = stoneCellAt(stones, column, row);
+      cells[index] = cellAt(grid, column, row);
       known[index] = 1;
     }
     return cells[index];
@@ -695,6 +793,52 @@ function stoneShade(cellAt, column, row, stone) {
   if (mortar(column, row - 1, cellAt(column, row - 1))) return stone.top;
   if (mortar(column, row + 1, id)) return stone.bottom;
   return stone.faces[Math.floor(hash2(id, 7) * stone.faces.length)];
+}
+
+/**
+ * The colour of a pixel of natural rock at world art pixel (`column`, `row`):
+ * a crack along about half the joins between its blocks, so the rock reads as
+ * one mass rather than a wall, a lit upper edge, and between them the block's
+ * own tone with a few short marks.
+ */
+function rockShade(cellAt, column, row, rock) {
+  const id = cellAt(column, row),
+    above = cellAt(column, row - 1),
+    below = cellAt(column, row + 1),
+    right = cellAt(column + 1, row);
+  if (id !== below && hash2(id ^ below, 3) < 0.5) return rock.crack;
+  if (id !== right && hash2(id ^ right, 3) < 0.5) return rock.soft;
+  if (id !== above && hash2(id, 9) < 0.7) return rock.lit;
+  if (hash2(column >> 2, row) < 0.035) return rock.soft;
+  return rock.faces[Math.floor(hash2(id, 7) * rock.faces.length)];
+}
+
+/**
+ * The colour of a pixel of riveted steel at world art pixel (`column`, `row`):
+ * a dark seam between plates with a lit edge under it, a row of rivets along
+ * the top and foot of each, and between them the plate's own tone, with a run
+ * of rust down some.
+ */
+function plateShade(column, row, plates) {
+  const course = Math.floor(row / PLATE_HEIGHT);
+  const down = row - course * PLATE_HEIGHT;
+  const along = column + (course & 1) * (PLATE_WIDTH / 2);
+  const plate = Math.floor(along / PLATE_WIDTH);
+  const into = along - plate * PLATE_WIDTH;
+  if (down === 0 || into === 0) return plates.seam;
+  if (down === 1) return plates.top;
+  if (into % RIVET_SPACING === 3) {
+    if (down === 3 || down === PLATE_HEIGHT - 3) return plates.rivet;
+    if (down === 4 || down === PLATE_HEIGHT - 2) return plates.shadow;
+  }
+  const seed = hash2(plate, course + 40);
+  if (seed < 0.3 && down > 4) {
+    // Two art pixels wide, the second ending a little higher.
+    const from = 6 + Math.floor(seed * 100);
+    const length = 4 + Math.floor(hash2(plate + 9, course) * 9);
+    if ((into === from && down < 5 + length) || (into === from + 1 && down < length)) return plates.rust;
+  }
+  return plates.faces[Math.floor(hash2(plate, course) * plates.faces.length)];
 }
 
 /**
@@ -895,7 +1039,7 @@ function woodShade(column, row, wood) {
  */
 function wallShade(colors, reach, lit, faceColumn, y, pixel) {
   const worldRow = Math.floor(y / pixel);
-  if (!colors.brick && !colors.glass && !colors.stone && !colors.courses && !colors.wood && !colors.pantile && !colors.straw && !colors.plaster) {
+  if (!colors.brick && !colors.glass && !colors.stone && !colors.plates && !colors.courses && !colors.wood && !colors.pantile && !colors.straw && !colors.plaster) {
     const course = Math.floor(worldRow / LEDGE_ROWS);
     const group = Math.floor(faceColumn / 3) * 2 + (lit ? 1 : 0);
     if (hash2(course, group) > LEDGE_CHANCE) {
@@ -973,7 +1117,7 @@ function drawPebbles(
         const colors = materialColors(
           (terrainBodyAt(compiled, px, cy) || span.topBody).material,
         );
-        if (colors.glass || colors.stone || colors.courses || colors.wood || colors.sheet || colors.pantile || colors.straw || colors.plaster) continue;
+        if (colors.glass || colors.stone || colors.rock || colors.plates || colors.courses || colors.wood || colors.sheet || colors.pantile || colors.straw || colors.plaster) continue;
         for (
           let column = Math.floor((px - rx) / pixel) - column0;
           column <= Math.ceil((px + rx) / pixel) - column0;

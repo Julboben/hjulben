@@ -265,7 +265,35 @@ for (const name of ['rooftile', 'plaster']) {
   check('an oval block is loose hay, not a bale', middle(1200, 300) !== middle(300, 300));
 }
 
-// 3h. Sandstone and glazed tiles are laid in courses: mortar between them, each
+// 3h. Rock is cracked into blocks with lit edges but keeps no even joints, and
+// steel is riveted in level plates. Both continue across chunk edges, along the
+// slant of the rock too.
+for (const name of ['rock', 'steel']) {
+  const compiled = terrainGeometry(normalizeTrail(blockTrail([rectangle(-400, 300, 800, 900, name)])));
+  const material = terrainMaterials[name];
+  const dark = compositeColor(material.detail, material.fill).join(',');
+  for (const [left, top] of [[256, 384], [-128, 512]]) {
+    const whole = rasterizeTerrainChunk(compiled, left, top, 128, 128);
+    const colorAt = (column, row) => whole.data.slice((row * 128 + column) * 4, (row * 128 + column) * 4 + 3).join(',');
+    const darkIn = row => Array.from({ length: 128 }, (_, column) => column).filter(column => colorAt(column, row) === dark).length;
+    const rows = Array.from({ length: 128 }, (_, row) => row);
+    if (name === 'rock') {
+      check('rock has cracks', rows.some(row => darkIn(row) > 0));
+      check('rock has no level joints', rows.every(row => darkIn(row) < 64));
+    } else {
+      const seams = rows.filter(row => darkIn(row) === 128);
+      check('steel plates lie in level rows', seams.length >= 5 && seams.every((row, index) => !index || row - seams[index - 1] === 22), `(${seams})`);
+      check('steel has rivets', rows.some(row => Array.from({ length: 128 }, (_, column) => column).filter(column => colorAt(column, row) === rgb(material.layers[0])).length > 20));
+    }
+    const quarters = [[0, 0], [64, 0], [0, 64], [64, 64]].map(([column, row]) => ({ column, row, raster: rasterizeTerrainChunk(compiled, left + column * 2, top + row * 2, 64, 64) }));
+    check(`${name} matches across chunk edges`, quarters.every(({ column, row, raster }) => raster.data.every((value, index) => {
+      const pixel = index >> 2;
+      return value === whole.data[((row + (pixel >> 6)) * 128 + column + (pixel & 63)) * 4 + (index & 3)];
+    })));
+  }
+}
+
+// 3i. Sandstone and glazed tiles are laid in courses: mortar between them, each
 // course shifted half a block, and they continue across chunk edges.
 for (const [name, width, height] of [['sandstone', 26, 12], ['glazed', 12, 6]]) {
   const compiled = terrainGeometry(normalizeTrail(blockTrail([rectangle(0, 300, 800, 700, name)])));

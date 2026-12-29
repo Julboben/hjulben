@@ -56,6 +56,12 @@ export const terrainMaterials = {
     spray: ['#a95d3b','#c7744a','#e3a273'],
     roost: HARD_ROOST
   },
+  rock: {
+    fill: '#777a7c', layers: ['#a3a5a2', '#53575d'], detail: '#363a40dd', pattern: 'rock',
+    edge: '#33373c', surface: '#b0b1ab', vegetation: null,
+    spray: ['#53575d','#777a7c','#a3a5a2'],
+    roost: HARD_ROOST
+  },
   snow: {
     fill: '#aebbc0', layers: ['#cbd5d6', '#929fa5'], detail: '#74838a55',
     edge: '#687a7e', surface: '#eef3ed', vegetation: null,
@@ -97,6 +103,13 @@ export const terrainMaterials = {
     fill: '#4f9a7c', layers: ['#7cc2a0', '#36735f'], detail: '#2b5d4ecc', pattern: 'sheet',
     edge: '#234a40', surface: '#93d1b0', vegetation: null,
     spray: ['#36735f','#4f9a7c','#93d1b0'],
+    roost: HARD_ROOST
+  },
+  steel: {
+    fill: '#6d8590', layers: ['#9db3ba', '#4a606c'], detail: '#2c3d47dd', pattern: 'plates',
+    rust: '#925e42a6',
+    edge: '#263640', surface: '#b4c6ca', vegetation: null,
+    spray: ['#4a606c','#6d8590','#b4c6ca'],
     roost: HARD_ROOST
   },
   rooftile: {
