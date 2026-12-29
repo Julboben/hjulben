@@ -245,8 +245,12 @@ export function startGame({ shared = null, challenge = null } = {}) {
     const exhaust = bikeExhaustPoint({ ...drawnFrameAxles(ride), facing: ride.facing, look: shownLook() });
     return exhaust && !waterAt(ride.water, exhaust.x, exhaust.y) ? exhaust : null;
   };
-  /** The ride as the renderer draws it: the rider, the ghost and their looks, and the effects around them. */
-  const rideScene = () => ({ ride: session.ride, ghost: race.ghost?.ride ?? null, look: shownLook(), ghostLook: race.ghost?.look, effects });
+  /**
+   * The ride as the renderer draws it: the rider, the ghost and their looks,
+   * and the effects around them. Every moment of a replay is its own copy of
+   * the ride, so the scene belongs to the replay.
+   */
+  const rideScene = () => ({ ride: session.ride, run: replay ?? session.ride, ghost: race.ghost?.ride ?? null, look: shownLook(), ghostLook: race.ghost?.look, effects });
   /** Where the ride is drawn, for the menu to fly from or to: the game's canvas, its last view and the scene's clock. */
   const rideView = () => ({ canvas: $('canvas'), view: renderer.lastView(), clock: renderer.clock });
   /** The last finished run, for Watch Replay on the results. */
@@ -498,7 +502,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     initializeTrail(replay.source, replay.index);
     const { seed, helmet, apples } = session.ride;
     replay.step = startPlayback(session.ride, replay);
-    replay.run = createReplayRun(createRide(session.trail, { seed, helmet }), replay.inputs, replay.step);
+    replay.run = createReplayRun(createRide(session.trail, { seed, helmet }), replay.inputs, replay.step, effects.soakRider);
     replayControls.open(replay.run, { time: replay.data.time, apples: apples.length });
     syncControlArea();
     setState('running');
@@ -513,12 +517,17 @@ export function startGame({ shared = null, challenge = null } = {}) {
   /** Shows the replay as it was after `step` steps, to play on from there. */
   function seekReplay(step) {
     replay.step = replay.run.clamp(step);
-    // Paused, the moment is drawn once, so the turn and the hair can't ease
-    // into place over the next frames.
-    const ride = replay.run.at(replay.step, (passing, dt) => renderer.follow(passing, shownLook(), dt));
+    // Paused, the moment is drawn once, so the turn, the hair and the tyres
+    // can't ease into place over the next frames.
+    const ride = replay.run.at(replay.step, (passing, dt) => {
+      renderer.follow(passing, shownLook(), dt);
+      effects.follow(passing, dt);
+    });
     session.ride = ride;
     accumulator = 0;
     effects.rewindTo(ride.steps);
+    Object.assign(effects.riderWet, replay.run.wetnessAt(replay.step));
+    renderer.rewindTo(ride.steps);
     camera.snap = true;
     overlay.clearToast();
     overlay.setDirection(ride.facing);
@@ -769,7 +778,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     const { state } = session;
     // The d-pad's lights and interact would come along with its speeds.
     if (replay && source === 'pad' && (action === 'lights' || action === 'interact')) return;
-    if (replay && !(state === 'won' && action === 'confirm') && replayControls.press(action)) return;
+    if (replay && replayControls.press(action)) return;
     if (action === 'restart') startFresh();
     else if (action === 'tab-prev') startGoingBack();
     else if (action === 'pause') { if (state === 'running' || state === 'paused') togglePause(); }
@@ -784,7 +793,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     else if (action === 'interact') { if (state === 'running') interact(); }
     else if (action === 'confirm' || action === 'cancel') {
       if (state === 'paused') resumeGame();
-      else if (state === 'won' && action === 'confirm') { if (replay) startFresh(); else $('primary').click(); }
+      else if (state === 'won' && action === 'confirm') $('primary').click();
       else if (state === 'ragdoll' && action === 'confirm') startFresh();
     }
   }
@@ -1057,7 +1066,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
             phonePattern: Math.round(clamp(event.impact / 12, 10, 40)),
           });
           // Shakes the snow off nearby snowy pines.
-          renderer.land((ride.rear.x + ride.front.x) / 2, (ride.rear.y + ride.front.y) / 2, clamp(.4 + (event.impact - HARD_LANDING_IMPACT) / 380, .4, 1));
+          renderer.land((ride.rear.x + ride.front.x) / 2, (ride.rear.y + ride.front.y) / 2, ride.steps, clamp(.4 + (event.impact - HARD_LANDING_IMPACT) / 380, .4, 1));
         }
         break;
       case 'suspension':
@@ -1257,7 +1266,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     // The animals, Coda and the beach balls carry on with the run, not
     // with each copy of it the rewind draws.
     renderer.draw({
-      ride, run: session.ride, ghost: null, camera, effects, look: shownLook(), state: ride.ragdoll ? 'ragdoll' : 'running',
+      ride, run: session.ride, rewinding: true, ghost: null, camera, effects, look: shownLook(), state: ride.ragdoll ? 'ragdoll' : 'running',
       full: session.preferences.scenery === 'full', dt, debug: debugEnabled
     });
     overlay.setTimer(ride.elapsed);

@@ -21,8 +21,10 @@ const LEAD_IN = Math.round(.5 / STEP);
  * @param {import('./types.js').Ride} ride a fresh ride on the run's trail, with its seed, which reading ahead uses up
  * @param {import('./types.js').RideInput[]} inputs the recording, one input a step
  * @param {number} first the step the replay starts at
+ * @param {(wet: import('./cosmetics.js').Wetness, ride: import('./types.js').Ride) => void} soak
+ *   steps how wet the rider is (soakRider in js/effects.js), which takes too long to dry to be ridden to
  */
-export function createReplayRun(ride, inputs, first) {
+export function createReplayRun(ride, inputs, first, soak) {
   const recorder = createRewindRecorder();
   recorder.start(ride, ride.seed);
   // The last moment that can be shown: the step before the finish, so playing
@@ -30,11 +32,18 @@ export function createReplayRun(ride, inputs, first) {
   const last = Math.max(first, inputs.length - 1);
   /** The steps the apples were picked up at, as far as the run has been read. @type {number[]} */
   const apples = [];
+  const wet = { boots: 0, legs: 0, body: 0, head: 0 };
+  /** How wet the rider is after each step from `first`. */
+  const wetness = [{ ...wet }];
 
   function readStep() {
     const input = inputs[recorder.steps];
     stepRide(ride, input);
     recorder.note(ride, input);
+    if (recorder.steps > first) {
+      soak(wet, ride);
+      wetness.push({ ...wet });
+    }
     while (apples.length < ride.collected) apples.push(recorder.steps);
   }
 
@@ -71,6 +80,12 @@ export function createReplayRun(ride, inputs, first) {
         follow(ride, STEP);
       }
       return ride;
+    },
+
+    /** How wet the rider is after `step` steps. */
+    wetnessAt(step) {
+      readTo(step);
+      return wetness[step - first];
     },
 
     /** The moment the apple before `step` was picked up, or the start. */

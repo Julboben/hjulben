@@ -6,15 +6,18 @@
 //
 //   node scripts/test-replay-controls.mjs
 import assert from 'node:assert/strict';
+import { createEffects } from '../js/effects.js';
 import { decodeInputs } from '../js/replay-codec.js';
 import { createReplayRun } from '../js/replay-run.js';
 import { createRide, stepRide, RIDE_VERSION } from '../js/ride.js';
 import { openMenuPage } from './lib/menu-page.mjs';
 import { loadCatalogTrails, readJson, replayFile } from './lib/trails.mjs';
 
-const entry = loadCatalogTrails('official')[0];
-const fixture = readJson('tests/replays/' + replayFile(entry));
+const official = loadCatalogTrails('official');
+const recording = entry => readJson('tests/replays/' + replayFile(entry));
+const entry = official[0], fixture = recording(entry);
 const inputs = decodeInputs(fixture.inputs);
+const dry = () => {};
 
 // --- The run -----------------------------------------------------------------
 const pose = ride => [ride.rear.x, ride.rear.y, ride.front.x, ride.front.y, ride.collected, ride.elapsed];
@@ -27,7 +30,7 @@ for (const input of inputs) {
   poses.push(pose(live));
   if (live.collected > before) picked.push(poses.length - 1);
 }
-const run = createReplayRun(createRide(entry.trail, { seed: fixture.seed }), inputs, 0);
+const run = createReplayRun(createRide(entry.trail, { seed: fixture.seed }), inputs, 0, dry);
 for (const step of [900, 0, 61, inputs.length - 1, 300]) assert.deepEqual(pose(run.at(step)), poses[step], `step ${step} is shown as it was ridden`);
 assert.equal(run.clamp(1e9), inputs.length - 1, 'the last moment shown is just before the finish');
 assert.equal(run.nextApple(0), picked[0], 'the next apple is the first');
@@ -37,7 +40,7 @@ assert.equal(run.previousApple(picked[0]), run.first, 'before the first apple is
 assert.deepEqual(run.apples, picked, 'the apples are marked where they were picked up');
 {
   const input = (facing, held = {}) => ({ facing, leanInput: 0, accelerating: 0, braking: 0, ...held });
-  const turning = createReplayRun(createRide(entry.trail), [input(1, { accelerating: 1 }), input(1, { leanInput: -.4 }), input(-1, { braking: 1 }), ...Array(60).fill(input(-1))], 0);
+  const turning = createReplayRun(createRide(entry.trail), [input(1, { accelerating: 1 }), input(1, { leanInput: -.4 }), input(-1, { braking: 1 }), ...Array(60).fill(input(-1))], 0, dry);
   assert.deepEqual([1, 2, 3, 60].map(step => [...turning.heldAt(step)]), [['up'], ['back'], ['down', 'flip'], []], 'what the rider holds, and a turn for a moment');
 }
 {
@@ -45,13 +48,35 @@ assert.deepEqual(run.apples, picked, 'the apples are marked where they were pick
   assert.deepEqual(pose(run.at(300, (ride, dt) => passed.push([ride.steps, dt]))), poses[300], 'followed on its way there, the moment is the same');
   assert.deepEqual([passed[0], passed.at(-1)[0]], [[240, 0], 300], 'the half second before it is ridden through');
 }
+const wade = official.find(({ trail }) => trail.name === 'Wet Feet');
+/** The step the rider's boots are soaked at there. */
+let soaked = 0;
+{
+  // Wet Feet, ridden through its water: how wet the rider is at a moment is
+  // what it was when ridden to, whichever moments were shown before it.
+  const { seed, inputs: encoded } = recording(wade);
+  const waded = decodeInputs(encoded), ride = createRide(wade.trail, { seed }), effects = createEffects();
+  effects.reset(wade.trail);
+  const wet = [{ ...effects.riderWet }];
+  for (const input of waded) {
+    stepRide(ride, input);
+    effects.riderWetness(ride);
+    wet.push({ ...effects.riderWet });
+  }
+  soaked = wet.findIndex(({ boots }) => boots === 1);
+  const last = waded.length - 1;
+  assert.ok(soaked > 0 && wet[last].legs > 0, 'the rider gets wet');
+  const shown = createReplayRun(createRide(wade.trail, { seed }), waded, 0, effects.soakRider);
+  for (const step of [last, 0, soaked, soaked - 60, last - 30]) assert.deepEqual(shown.wetnessAt(step), wet[step], `the rider is as wet at step ${step} as when it was ridden`);
+}
 console.log('Replay run checks passed.');
 
 // --- The controls --------------------------------------------------------------
-const replay = { time: fixture.outcome.elapsed, splits: [], startStep: 0, seed: fixture.seed, inputs: fixture.inputs, physics: RIDE_VERSION };
+const saved = ({ outcome, seed, inputs }) => ({ time: outcome.elapsed, splits: [], startStep: 0, seed, inputs, physics: RIDE_VERSION });
 const look = { hair: 'ponytail' };
 const { check, evaluate, finish, load, page, send } = await openMenuPage('Replay controls test', response => {
   const query = new URL(response.req.url, 'http://localhost').searchParams;
+  const replay = saved(recording(official.find(({ id }) => query.get('trail')?.startsWith(id + '@')) ?? entry));
   const answer = query.has('ghost') ? { ghost: { name: 'Rider1', look, replay } }
     : { total: 1, near: [], runs: [{ rank: 1, time: replay.time, name: 'Rider1', look, date: Date.UTC(2026, 11, 1), replay: true }] };
   response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -69,12 +94,14 @@ const STATE = `
   const el = id => document.getElementById(id), timeline = el('replay-timeline');
   const state = () => ({ state: session.state, step: Number(timeline.value), collected: session.ride.collected, shown: !el('replay-controls').hidden, play: el('replay-play').getAttribute('aria-label') });
   const key = (code, more = {}) => el('game').dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true, cancelable: true, ...more }));`;
-const watch = () => page(`${STATE}
+/** Watches the run on the board of an official trail. */
+const watch = ({ trail } = entry) => page(`${STATE}
   t.click('menu-leaderboard');
+  while (el('leaderboard-trail-name').textContent !== ${JSON.stringify(trail.name.toUpperCase())}) t.click('leaderboard-next');
   await t.until(() => document.querySelector('#leaderboard-list .leaderboard-watch'), 'the board');
   document.querySelector('#leaderboard-list .leaderboard-watch').click();
   await t.until(() => el('menu-screen').hidden, 'the replay');
-  await t.until(() => el('replay-marks').children.length === ${picked.length}, 'the apples on the timeline');
+  await t.until(() => el('replay-marks').children.length === ${trail.apples.length}, 'the apples on the timeline');
   return state();`);
 const opened = await watch();
 check('a replay plays with its controls, every apple marked', opened.shown && opened.state === 'running' && opened.play === 'Pause', JSON.stringify(opened));
@@ -139,6 +166,14 @@ const jumps = await page(`${STATE}
   return { turn: await same(${turn}), fastest: await same(${fastest}) };`);
 check('a moment looks the same wherever it is jumped to from', jumps.turn && jumps.fastest, JSON.stringify(jumps));
 
+const resting = await page(`${STATE}
+  // Just after the turn, while the bike is on its way round.
+  timeline.value = ${turn - 50}; timeline.dispatchEvent(new Event('input')); await t.frames(3);
+  const shown = el('canvas').toDataURL(), looks = [];
+  for (let again = 0; again < 3; again++) { window.dispatchEvent(new Event('resize')); await t.frames(3); looks.push(el('canvas').toDataURL() === shown); }
+  return looks;`);
+check('drawn again while paused, it holds still', resting.every(Boolean), JSON.stringify(resting));
+
 // A drag with a real mouse: the replay waits while it lasts, then plays on.
 const spot = await page(`${STATE}
   t.click('replay-previous'); t.click('replay-play'); await t.frames(2);
@@ -159,11 +194,62 @@ const ended = await page(`${STATE}
   return { won, again: state(), retry: !el('crash-retry').hidden };`);
 check('it still finishes, and Play then starts it over', ended.won.retry && !ended.retry && ended.again.state === 'running' && ended.again.step < 60, JSON.stringify(ended));
 
+const again = await page(`${STATE}
+  timeline.value = timeline.max; timeline.dispatchEvent(new Event('input'));
+  await t.until(() => session.state === 'won', 'the finish');
+  const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 }));
+  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [{ connected: true, index: 0, id: 'Xbox', axes: [0, 0], buttons }] });
+  await t.frames(3);
+  buttons[0] = { pressed: true, value: 1 }; await t.frames(3);
+  buttons[0] = { pressed: false, value: 0 }; await t.frames(3);
+  delete navigator.getGamepads;
+  return state();`);
+check('so does A on a controller', again.shown && again.state === 'running' && again.step < 60, JSON.stringify(again));
+
 const rode = await page(`${STATE}
   t.click('replay-ride'); await t.frames(3);
   key('ArrowUp'); await t.frames(3);
   return { ...state(), started: session.ride.started, gas: el('up-control').classList.contains('held'), controls: el('control-area').getClientRects().length > 0, icons: !el('replay-inputs').hidden, named: !el('replay-label').hidden };`);
 check('Ride It starts the player\'s own run with the bike\'s controls back', !rode.shown && !rode.icons && !rode.named && rode.started && rode.gas && rode.controls, JSON.stringify(rode));
+
+// --- The scene -------------------------------------------------------------------
+// Wildwood's halfway flag flips to the rider's split as it is passed. Stepping
+// on from there must leave it so, unlike jumping there from the start. Only
+// the picture above the bike is compared, clear of the tracks it leaves.
+// A rider who has finished the trails before it may watch its runs.
+await evaluate(`(async () => {
+  const storage = await import('/js/storage.js'), { trails } = await import('/js/trails.js'), { leaderboardTrails, trailKey } = await import('/js/state.js');
+  for (const entry of leaderboardTrails().slice(0, trails.length)) storage.saveBest(0, trailKey(entry), 999, trails.length);
+})()`);
+await load(1280, 800);
+await watch(official.find(({ trail }) => trail.name === 'Wildwood'));
+const scene = await page(`${STATE}
+  const show = async step => { timeline.value = step; timeline.dispatchEvent(new Event('input')); await t.frames(3); };
+  const sky = () => { const { width, height } = el('canvas'); return el('canvas').getContext('2d').getImageData(0, 0, width, Math.floor(height * .7)).data.join(); };
+  t.click('replay-play'); await show(2450);
+  t.click('replay-play'); await t.until(() => state().step > 2560, 'the flag passed'); t.click('replay-play'); await t.frames(3);
+  const at = state().step + 4;
+  await show(at); const passed = sky();
+  await show(at + 4); await show(at); const kept = sky() === passed;
+  await show(0); await show(at);
+  return { kept, jumped: sky() === passed };`);
+check('what the ride set off stays as the replay is stepped through, and is undone by going back before it', scene.kept && !scene.jumped, JSON.stringify(scene));
+
+// With reduced motion the scene holds still, so once the rider has waded
+// through, going back must bring back the same picture. It is of well before
+// the water, whose ripples carry on.
+await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+await load(1280, 800);
+await watch(wade);
+const dried = await page(`${STATE}
+  const show = async step => { timeline.value = step; timeline.dispatchEvent(new Event('input')); await t.frames(3); return el('canvas').toDataURL(); };
+  t.click('replay-play');
+  const before = await show(${soaked - 480});
+  await show(${soaked - 60});
+  t.click('replay-play'); await t.until(() => state().step > ${soaked}, 'the water'); t.click('replay-play'); await t.frames(3);
+  return await show(${soaked - 480}) === before;`);
+check('back before the water, the rider is dry again', dried);
+await send('Emulation.setEmulatedMedia', { features: [] });
 
 // --- Phones --------------------------------------------------------------------
 /** How the replay is laid out on a phone this tall. */
