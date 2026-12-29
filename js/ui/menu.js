@@ -652,9 +652,7 @@ export function createMenu({ sounds, input, onStartTrail, onStartBonus, onStartC
   });
   // The day may have changed while the game was in the background.
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden || !isOpen()) return;
-    refreshTrailOfTheDay();
-    syncDayCard();
+    if (!document.hidden && isOpen()) refreshTrailOfTheDay();
   });
 
   /**

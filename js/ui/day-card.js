@@ -18,13 +18,14 @@ export function syncDayCard() {
   const key = trailKey(entry);
   const open = canRide(entry);
   const standing = open ? myStanding(key) : null;
-  const best = open ? readBest(session.activeSaveSlot, key, trails.length) ?? standing?.time ?? null : null;
+  // The rider may have gone faster on another device.
+  const times = [readBest(session.activeSaveSlot, key, trails.length), standing?.time].filter(Number.isFinite);
   card.dataset.trailId = entry.id;
   card.classList.toggle('locked', !open);
   /** @type {HTMLImageElement} */ ($('menu-day-picture')).src = `trails/${entry.thumbnail}`;
   $('menu-day-name').textContent = entry.name;
   $('menu-day-detail').textContent = !open ? `Finish ${officialTrailEntries[officialTrailEntries.indexOf(entry) - 1].name} to unlock`
-    : best === null ? 'Set your first time' : `Beat ${timeText(best)}`;
+    : times.length ? `Beat ${timeText(Math.min(...times))}` : 'Set your first time';
   $('menu-day-lock').hidden = open;
   $('menu-day-place').hidden = !standing;
   if (standing) {
