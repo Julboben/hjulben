@@ -499,9 +499,10 @@ export function createRenderer(canvas, { still = false } = {}) {
   }
 
   // Draws back-layer glows into a scratch layer, cuts out everything in
-  // front of them (later back props, the terrain, front props, the bike and
-  // rider), and lays what is left over the scene. All of it is confined to the
-  // box the glows can reach, as drawXray is, rather than the whole view.
+  // front of them (later back props, the terrain, the flower, spikes and
+  // apples, front props, the bike and rider), and lays what is left over the
+  // scene. All of it is confined to the box the glows can reach, as drawXray
+  // is, rather than the whole view.
   function drawGlowsBehind(glows, ride, look, state, full) {
     const area = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
     for (const item of glows) {
@@ -516,11 +517,12 @@ export function createRenderer(canvas, { still = false } = {}) {
     glowLayer = placeLayer(glowLayer, box);
     glowMask = placeLayer(glowMask, box);
     const context = glowLayer.context;
-    // From the back forwards, so a prop hides only the glows behind it.
+    // From the back forwards, so a prop hides only the glows behind it: a sign
+    // on a lit window is cut out before its own light is drawn.
     const covers = glowStack().covers.filter(cover => cover.left < area.right && cover.right > area.left && cover.top < area.bottom && cover.bottom > area.top);
     let next = 0;
     for (const item of glows.sort((a, b) => a.order - b.order)) {
-      for (; next < covers.length && covers[next].order < item.order; next++) cutCover(covers[next], full, box);
+      for (; next < covers.length && covers[next].order <= item.order; next++) cutCover(covers[next], full, box);
       glowLayer.art.drawPropGlow(...item.glow);
     }
     // The rest are in front of every glow, so one cut does for them all.
@@ -538,6 +540,9 @@ export function createRenderer(canvas, { still = false } = {}) {
       propScene.time,
       propScene.weather,
     );
+    drawGoal(glowMask.art);
+    drawSpikes(ride, glowMask.art);
+    drawApples(ride, glowMask.art);
     drawProps("front", full, glowMask.art, area);
     drawRider(glowMask, ride, look, state);
     context.setTransform(1, 0, 0, 1, 0, 0);
@@ -1363,20 +1368,20 @@ export function createRenderer(canvas, { still = false } = {}) {
   // The flower turns by the scene clock rather than the ride's, so it moves
   // in the menu's scenes too, where the ride never starts, and settles with
   // the rest of the scene at the finish.
-  function drawGoal() {
+  function drawGoal(art = gameArt) {
     if (!inView(trail.finish.x, 65)) return;
     const goalY = finishHeight(trail);
     if (inView(trail.finish.x, 65, goalY, 115))
-      gameArt.drawFlag(trail.finish.x, goalY, flowerOpened, propScene.time);
+      art.drawFlag(trail.finish.x, goalY, flowerOpened, propScene.time);
   }
 
   // The shine is only decoration, so it follows the scene clock and is left
   // out with reduced motion.
-  function drawApples(ride) {
+  function drawApples(ride, art = gameArt) {
     for (const apple of ride.apples) {
       if (apple.taken || !inView(apple.x, 30, apple.y)) continue;
       const shine = reducedMotion ? null : appleShine(apple, sceneClock / 1000);
-      gameArt.drawApple(apple.x, apple.y, shine, propScene.easter ? applePaint(apple) : null);
+      art.drawApple(apple.x, apple.y, shine, propScene.easter ? applePaint(apple) : null);
     }
   }
 
@@ -1388,10 +1393,10 @@ export function createRenderer(canvas, { still = false } = {}) {
     drawNisse({ pixelRect }, nisse.x, nisse.y, reducedMotion ? 0 : nisseWiggle(nisse, sceneClock / 1000));
   }
 
-  function drawSpikes(ride) {
+  function drawSpikes(ride, art = gameArt) {
     for (const spike of ride.spikes) {
       if (!inView(spike.x, spike.radius + 10, spike.y)) continue;
-      gameArt.drawSpike(
+      art.drawSpike(
         spike.x,
         spike.y,
         spike.radius,
