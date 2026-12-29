@@ -6234,6 +6234,198 @@
       "inner": []
     },
     {
+      "id": "coal brace0",
+      "material": "wood",
+      "layer": "back",
+      "group": "Coal pier",
+      "outer": {
+        "id": "coal brace0-o",
+        "nodes": [
+          {
+            "id": "coal brace0-0",
+            "x": 5062,
+            "y": 220,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "coal brace0-1",
+            "x": 5072,
+            "y": 220,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "coal brace0-2",
+            "x": 5172,
+            "y": 318,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "coal brace0-3",
+            "x": 5162,
+            "y": 318,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "coal brace1",
+      "material": "wood",
+      "layer": "back",
+      "group": "Coal pier",
+      "outer": {
+        "id": "coal brace1-o",
+        "nodes": [
+          {
+            "id": "coal brace1-0",
+            "x": 5182,
+            "y": 220,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "coal brace1-1",
+            "x": 5192,
+            "y": 220,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "coal brace1-2",
+            "x": 5292,
+            "y": 318,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "coal brace1-3",
+            "x": 5282,
+            "y": 318,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "coal brace2",
+      "material": "wood",
+      "layer": "back",
+      "group": "Coal pier",
+      "outer": {
+        "id": "coal brace2-o",
+        "nodes": [
+          {
+            "id": "coal brace2-0",
+            "x": 5302,
+            "y": 220,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "coal brace2-1",
+            "x": 5312,
+            "y": 220,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "coal brace2-2",
+            "x": 5412,
+            "y": 318,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "coal brace2-3",
+            "x": 5402,
+            "y": 318,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "coal brace3",
+      "material": "wood",
+      "layer": "back",
+      "group": "Coal pier",
+      "outer": {
+        "id": "coal brace3-o",
+        "nodes": [
+          {
+            "id": "coal brace3-0",
+            "x": 5422,
+            "y": 220,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "coal brace3-1",
+            "x": 5432,
+            "y": 220,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "coal brace3-2",
+            "x": 5532,
+            "y": 318,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "coal brace3-3",
+            "x": 5522,
+            "y": 318,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
       "id": "Harbour crane-l1",
       "material": "wood",
       "layer": "back",
@@ -8731,7 +8923,7 @@
           {
             "id": "Ferry top rail-p0-0",
             "x": 8168,
-            "y": 27,
+            "y": 17,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8739,8 +8931,8 @@
           },
           {
             "id": "Ferry top rail-p0-1",
-            "x": 8172,
-            "y": 27,
+            "x": 8174,
+            "y": 17,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8748,7 +8940,7 @@
           },
           {
             "id": "Ferry top rail-p0-2",
-            "x": 8172,
+            "x": 8174,
             "y": 51,
             "mode": "corner",
             "in": null,
@@ -8778,8 +8970,8 @@
         "nodes": [
           {
             "id": "Ferry top rail-p1-0",
-            "x": 8204,
-            "y": 27,
+            "x": 8214,
+            "y": 17,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8787,8 +8979,8 @@
           },
           {
             "id": "Ferry top rail-p1-1",
-            "x": 8208,
-            "y": 27,
+            "x": 8220,
+            "y": 17,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8796,7 +8988,7 @@
           },
           {
             "id": "Ferry top rail-p1-2",
-            "x": 8208,
+            "x": 8220,
             "y": 51,
             "mode": "corner",
             "in": null,
@@ -8805,7 +8997,7 @@
           },
           {
             "id": "Ferry top rail-p1-3",
-            "x": 8204,
+            "x": 8214,
             "y": 51,
             "mode": "corner",
             "in": null,
@@ -8826,8 +9018,8 @@
         "nodes": [
           {
             "id": "Ferry top rail-t-0",
-            "x": 8165,
-            "y": 23,
+            "x": 8166,
+            "y": 15,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8835,8 +9027,8 @@
           },
           {
             "id": "Ferry top rail-t-1",
-            "x": 8211,
-            "y": 23,
+            "x": 8222,
+            "y": 15,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8844,8 +9036,8 @@
           },
           {
             "id": "Ferry top rail-t-2",
-            "x": 8211,
-            "y": 28,
+            "x": 8222,
+            "y": 23,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8853,8 +9045,8 @@
           },
           {
             "id": "Ferry top rail-t-3",
-            "x": 8165,
-            "y": 28,
+            "x": 8166,
+            "y": 23,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8874,8 +9066,8 @@
         "nodes": [
           {
             "id": "Ferry top rail-m-0",
-            "x": 8168,
-            "y": 38,
+            "x": 8174,
+            "y": 34,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8883,8 +9075,8 @@
           },
           {
             "id": "Ferry top rail-m-1",
-            "x": 8208,
-            "y": 38,
+            "x": 8214,
+            "y": 34,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8892,8 +9084,8 @@
           },
           {
             "id": "Ferry top rail-m-2",
-            "x": 8208,
-            "y": 41,
+            "x": 8214,
+            "y": 40,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8901,8 +9093,8 @@
           },
           {
             "id": "Ferry top rail-m-3",
-            "x": 8168,
-            "y": 41,
+            "x": 8174,
+            "y": 40,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -9328,7 +9520,7 @@
     {
       "x": 1690,
       "y": 326,
-      "width": 7800,
+      "width": 7850,
       "depth": 220
     }
   ],
@@ -9833,13 +10025,13 @@
       "flip": true
     },
     {
-      "x": 2004,
+      "x": 1966,
       "y": 326,
       "type": "boat",
       "layer": "back"
     },
     {
-      "x": 2220,
+      "x": 2470,
       "y": 326,
       "type": "boat",
       "layer": "back",
@@ -9870,7 +10062,7 @@
       "layer": "back"
     },
     {
-      "x": 3268,
+      "x": 3556,
       "y": null,
       "type": "fishing-rod",
       "layer": "back"
@@ -10008,7 +10200,7 @@
       "layer": "back"
     },
     {
-      "x": 4990,
+      "x": 4960,
       "y": null,
       "type": "lamp",
       "layer": "back"
