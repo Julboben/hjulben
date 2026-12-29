@@ -236,7 +236,36 @@ for (const name of ['rooftile', 'plaster']) {
   }));
 }
 
-// 3g. Sandstone and glazed tiles are laid in courses: mortar between them, each
+// 3g. Hay is loose straw with a cut edge along its foot, and continues across
+// chunk edges. A round block of it is a rolled bale, whose coil is centred on
+// the block wherever that stands.
+{
+  const hay = terrainMaterials.hay;
+  const foot = compositeColor(hay.detail, hay.fill).join(',');
+  const compiled = terrainGeometry(normalizeTrail(blockTrail([rectangle(0, 300, 800, 700, 'dirt'), rectangle(200, 100, 600, 310, 'hay', 'stack')])));
+  const whole = rasterizeTerrainChunk(compiled, 256, 128, 128, 128);
+  check('a haystack has a cut edge along its foot', Array.from({ length: 128 }, (_, column) => column).every(column => pixelAt(whole, 256, 128, 257 + column * 2, 309) === foot));
+  const colors = new Set();
+  for (let offset = 0; offset < whole.data.length; offset += 4) colors.add(whole.data.slice(offset, offset + 3).join(','));
+  check('hay has bright strands', colors.has(rgb(hay.layers[0])));
+  const quarters = [[256, 128], [384, 128], [256, 256], [384, 256]].map(([left, top]) => ({ left, top, raster: rasterizeTerrainChunk(compiled, left, top, 64, 64) }));
+  check('hay matches across chunk edges', quarters.every(({ left, top, raster }) => raster.data.every((value, index) => {
+    const pixel = index >> 2;
+    return value === whole.data[(((top - 128) / 2 + (pixel >> 6)) * 128 + (left - 256) / 2 + (pixel & 63)) * 4 + (index & 3)];
+  })));
+
+  const round = (cx, cy, rx, ry) => polygonBlock(Array.from({ length: 48 }, (_, index) => {
+    const angle = index / 48 * Math.PI * 2;
+    return [cx + Math.cos(angle) * rx, cy + Math.sin(angle) * ry];
+  }), 'hay', `round-${cx}`);
+  const shapes = terrainGeometry(normalizeTrail(blockTrail([rectangle(0, 700, 2000, 900, 'dirt'), round(300, 300, 40, 40), round(714, 418, 40, 40), round(1200, 300, 80, 40)])));
+  // The middle of each shape, inside the shading along its sides.
+  const middle = (cx, cy) => rasterizeTerrainChunk(shapes, cx - 16, cy - 16, 16, 16).data.join(',');
+  check('a rolled bale looks the same wherever it stands', middle(300, 300) === middle(714, 418));
+  check('an oval block is loose hay, not a bale', middle(1200, 300) !== middle(300, 300));
+}
+
+// 3h. Sandstone and glazed tiles are laid in courses: mortar between them, each
 // course shifted half a block, and they continue across chunk edges.
 for (const [name, width, height] of [['sandstone', 26, 12], ['glazed', 12, 6]]) {
   const compiled = terrainGeometry(normalizeTrail(blockTrail([rectangle(0, 300, 800, 700, name)])));

@@ -87,6 +87,12 @@ export const terrainMaterials = {
     spray: ['#7c5434','#a87a4b','#d2ad7c'],
     roost: HARD_ROOST
   },
+  hay: {
+    fill: '#dcae58', layers: ['#f2cf80', '#b58539'], detail: '#8a602acc', pattern: 'straw',
+    edge: '#6e4c25', surface: '#f7dd97', vegetation: '#e3b962',
+    spray: ['#b58539','#dcae58','#f7dd97'],
+    roost: { amount: 1.6, lift: 1.3, reach: 1, chunks: .3, fall: .5, hang: 1.8, landing: 2 }
+  },
   copper: {
     fill: '#4f9a7c', layers: ['#7cc2a0', '#36735f'], detail: '#2b5d4ecc', pattern: 'sheet',
     edge: '#234a40', surface: '#93d1b0', vegetation: null,

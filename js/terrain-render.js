@@ -1,6 +1,7 @@
 import { terrainMaterials } from "./materials.js";
 import { daylightField, lightFieldBlend } from "./light-field.js";
 import { backWallGeometry, terrainAt, terrainGeometry } from "./terrain.js";
+import { ringArea } from "./terrain-geometry.js";
 import { trailBackWalls, trailTerrainBlocks } from "./trail-schema.js";
 import { ART_PIXEL, createCanvas, compositeColor } from "./drawing-tools.js";
 import { drawStartPennant } from "./prop-art.js";
@@ -51,6 +52,12 @@ const SEAM_SPACING = 12;
 // many art pixels wide and tall.
 const PANTILE_WIDTH = 7;
 const PANTILE_HEIGHT = 7;
+// Straw lies in level courses this many art pixels tall, and shows its cut
+// ends this far up from a block's foot. A round block is a rolled bale, whose
+// coil winds outwards this many units a turn.
+const STRAW_COURSE = 9;
+const STRAW_FOOT = 4;
+const BALE_COIL = 11;
 // Plaster is one even coat, with patches this many art pixels across where it
 // was mended or has weathered.
 const PATCH_WIDTH = 40;
@@ -229,6 +236,19 @@ function materialColors(name) {
             faces: [fill, mixColor(fill, light, 0.2), mixColor(fill, dark, 0.22)],
             roll: mixColor(fill, light, 0.7),
             lip: mixColor(fill, dark, 0.7),
+          }
+        : null,
+    // Strands from dark to bright over the fill, darker still under a course's
+    // ragged ends and darkest along the block's foot.
+    straw:
+      material.pattern === "straw"
+        ? {
+            foot: compositeColor(material.detail, material.fill),
+            shadow: mixColor(fill, dark, 0.75),
+            dark: mixColor(fill, dark, 0.42),
+            base: fill,
+            light: mixColor(fill, light, 0.6),
+            bright: light,
           }
         : null,
     // Beams over plaster, from their shaded side to their lit one.
@@ -474,6 +494,15 @@ export function rasterizeTerrainChunk(
         } else if (colors.pantile) {
           color = pantileShade(column0 + column, row0 + row, colors.pantile);
           if (color !== colors.fill) what = 2;
+        } else if (colors.straw) {
+          const body = bodyIn(own, y) || span.topBody;
+          const bale = rolledBale(body);
+          if (bale) color = baleShade(x, y, bale, colors.straw);
+          else {
+            const foot = own.find((part) => part.topBody === body && y >= part.top && y < part.bottom)?.bottom ?? span.bottom;
+            color = strawShade(column0 + column, row0 + row, Math.floor((foot - y) / pixel), colors.straw);
+          }
+          if (color !== colors.fill) what = 2;
         } else if (colors.plaster) {
           color =
             (colors.timber && timberShade(x, y, (bodyIn(own, y) || span.topBody).bounds, colors.timber)) ??
@@ -703,6 +732,65 @@ function pantileShade(column, row, tile) {
 }
 
 /**
+ * The colour of a pixel of loose straw at world art pixel (`column`, `row`),
+ * `fromFoot` rows above the foot of its block: upright strands in courses with
+ * ragged ends, as on a thatched roof, over a thick cut edge.
+ */
+function strawShade(column, row, fromFoot, straw) {
+  if (fromFoot < STRAW_FOOT) {
+    if (fromFoot <= 0) return straw.foot;
+    if (fromFoot === STRAW_FOOT - 1) return straw.shadow;
+    const seed = hash2(column, 5);
+    return seed < 0.3 ? straw.base : seed < 0.55 ? straw.shadow : straw.dark;
+  }
+  const lower = row + Math.floor(hash2(column >> 1, 0) * 3);
+  const course = Math.floor(lower / STRAW_COURSE);
+  if (lower - course * STRAW_COURSE === STRAW_COURSE - 1)
+    return hash2(column >> 1, course + 71) < 0.8 ? straw.shadow : straw.dark;
+  // Each column's strands start at a height of their own.
+  const strand = Math.floor((row + hash2(column, 13) * 6) / 5);
+  const seed = hash2(column * 7 + 1, strand);
+  if (seed < 0.13) return straw.dark;
+  if (seed > 0.95) return straw.bright;
+  return seed > 0.8 ? straw.light : straw.base;
+}
+
+const rolledBales = new WeakMap();
+
+/** The centre of a round block of straw, a rolled bale seen from its end, or null for any other shape. */
+function rolledBale(body) {
+  if (rolledBales.has(body)) return rolledBales.get(body);
+  const { left, right, top, bottom } = body.bounds;
+  const width = right - left,
+    height = bottom - top;
+  // A round shape is as wide as it is tall and fills π/4 of its box.
+  const filled = Math.abs(ringArea(body.rings[0])) / (width * height);
+  const round = body.rings.length === 1 && Math.abs(width - height) < width * 0.1 && Math.abs(filled - Math.PI / 4) < 0.05;
+  const bale = round ? { x: (left + right) / 2, y: (top + bottom) / 2 } : null;
+  rolledBales.set(body, bale);
+  return bale;
+}
+
+/** The colour of a rolled bale at (x, y): a broken dark coil, with light and dark strands along its turns. */
+function baleShade(x, y, bale, straw) {
+  const dx = x - bale.x,
+    dy = y - bale.y;
+  const distance = Math.sqrt(dx * dx + dy * dy);
+  if (distance < 3) return straw.foot;
+  const angle = Math.atan2(dy, dx) / (2 * Math.PI) + 0.5;
+  const along = distance / BALE_COIL + angle;
+  const turn = Math.floor(along);
+  const into = (along - turn) * BALE_COIL;
+  // Outer turns are longer, so they break into more strands.
+  const strand = Math.floor(angle * (6 + turn * 7));
+  const seed = hash2(strand, turn + 3);
+  if (into < 2) return seed < 0.2 ? straw.dark : straw.shadow;
+  if (into < 4.2 && seed > 0.45) return straw.light;
+  if (into >= 6 && into < 8 && hash2(strand + 40, turn) < 0.4) return straw.dark;
+  return straw.base;
+}
+
+/**
  * The colour of a pixel of plaster at world art pixel (`column`, `row`) where
  * a patch, uneven at its edges, or a hairline crack marks it, or null where it
  * is plain.
@@ -807,7 +895,7 @@ function woodShade(column, row, wood) {
  */
 function wallShade(colors, reach, lit, faceColumn, y, pixel) {
   const worldRow = Math.floor(y / pixel);
-  if (!colors.brick && !colors.glass && !colors.stone && !colors.courses && !colors.wood && !colors.pantile && !colors.plaster) {
+  if (!colors.brick && !colors.glass && !colors.stone && !colors.courses && !colors.wood && !colors.pantile && !colors.straw && !colors.plaster) {
     const course = Math.floor(worldRow / LEDGE_ROWS);
     const group = Math.floor(faceColumn / 3) * 2 + (lit ? 1 : 0);
     if (hash2(course, group) > LEDGE_CHANCE) {
@@ -885,7 +973,7 @@ function drawPebbles(
         const colors = materialColors(
           (terrainBodyAt(compiled, px, cy) || span.topBody).material,
         );
-        if (colors.glass || colors.stone || colors.courses || colors.wood || colors.sheet || colors.pantile || colors.plaster) continue;
+        if (colors.glass || colors.stone || colors.courses || colors.wood || colors.sheet || colors.pantile || colors.straw || colors.plaster) continue;
         for (
           let column = Math.floor((px - rx) / pixel) - column0;
           column <= Math.ceil((px + rx) / pixel) - column0;
@@ -912,7 +1000,7 @@ function drawPebbles(
 }
 
 // At the top of a cliff the rim sticks one art pixel out past the face, and on
-// grassy materials a few strands hang over it. Everything is decided from world
+// grass and hay a few strands hang over it. Everything is decided from world
 // geometry and world columns, so a lip split across two chunks still matches.
 function drawCliffLips(
   spansAt,
@@ -978,8 +1066,8 @@ function drawCliffLips(
   }
 }
 
-// Grass tufts on every gentle, open floor of a material that grows them,
-// including cave floors, drawn with pixel lines.
+// Tufts of grass, or stray straws on hay, on every gentle, open floor of a
+// material that has them, including cave floors, drawn with pixel lines.
 function drawTufts(compiled, originX, worldRight, pixel, column0, row0, put) {
   for (
     let i = Math.floor((originX - 16) / 45);

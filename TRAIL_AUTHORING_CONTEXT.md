@@ -182,7 +182,7 @@ In the editor, pick **Back wall** as the **Layer** of the Block tool to draw bac
 
 Back walls aren't only for caves. Anything the rider should pass in front of can be a back wall: a row of apartment buildings behind a street, a barn, a bridge, a church, a factory. Back walls are drawn in shade, darker than the terrain, which sets them behind the riding line. Where daylight reaches them, as in a street or a hall with windows, the shade keeps their material's colour; where it doesn't, as in a cave or deep in a narrow gap, it is darker and cooler. The shade is the same at every time of day, with the time of day's light falling on them as on everything else. Build them like the terrain, out of blocks of the materials:
 
-- **A building:** a `brick`, `plaster`, `timber`, `stone` or `concrete` back wall for the facade, with a roof of `rooftile` or `copper`, a roof edge, chimneys and an upper storey as further back-wall blocks on top.
+- **A building:** a `brick`, `plaster`, `timber`, `stone` or `concrete` back wall for the facade, with a roof of `rooftile`, `copper` or `hay` (thatch), a roof edge, chimneys and an upper storey as further back-wall blocks on top.
 - **Windows:** set a window prop into the facade, `window`, `window-casement`, `window-small` and so on (see Props), with its sill's height as its `y`. For a window of another size or shape, cut it out of the facade as a cave (an `inner` boundary, or the Cut tool), then fill the hole with a `glass` back wall of the same shape. That glass shows what lies behind it, the sky and the city in the backdrop. Don't lay glass over a facade without cutting the hole first, or the wall shows through the pane.
 - **Details:** sills, balconies, cornices, awnings, shopfronts, doors and flower boxes are small blocks too (`wood`, `stone`, `concrete`), and props such as `flowers` can stand on them. Detail drawn this way can be as rich as the setting calls for. A detail laid over a wall shows because it is drawn after the wall in a material of its own: one in the wall's own material, a `stone` sill on a `stone` facade, is invisible, and validation says so.
 - **Rideable buildings** are ordinary terrain: the rider rides on their roofs and against their walls. In this side view the whole block is the building's front, so give it windows and details the same way. A window cut into terrain and filled with `glass` terrain is solid glass the rider can land on and break (see Terrain materials).
@@ -248,6 +248,7 @@ Each block sets its own material with its `material` property. Available presets
 | `yellowbrick` | The same in pale yellow brick |
 | `glazed` | Small glossy blue tiles with a gold edge, for gates and palaces |
 | `wood`   | Staggered wooden planks with grain and knots |
+| `hay` | Golden straw in loose layers, for haystacks and thatched roofs; a round block is a rolled bale |
 | `copper` | Weathered green sheet metal with upright seams, for roofs and pipes |
 | `rooftile` | Red clay roof tiles in overlapping rows |
 | `plaster` | Smooth yellow-painted wall with worn patches and a few cracks, for houses |
@@ -1963,6 +1964,12 @@ export const terrainMaterials = {
     edge: '#4a2f1d', surface: '#c39360', vegetation: null,
     spray: ['#7c5434','#a87a4b','#d2ad7c'],
     roost: HARD_ROOST
+  },
+  hay: {
+    fill: '#dcae58', layers: ['#f2cf80', '#b58539'], detail: '#8a602acc', pattern: 'straw',
+    edge: '#6e4c25', surface: '#f7dd97', vegetation: '#e3b962',
+    spray: ['#b58539','#dcae58','#f7dd97'],
+    roost: { amount: 1.6, lift: 1.3, reach: 1, chunks: .3, fall: .5, hang: 1.8, landing: 2 }
   },
   copper: {
     fill: '#4f9a7c', layers: ['#7cc2a0', '#36735f'], detail: '#2b5d4ecc', pattern: 'sheet',
