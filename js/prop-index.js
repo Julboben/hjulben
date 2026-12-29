@@ -37,6 +37,7 @@ import { RUBBLE_BOUNDS, WINCH_BOUNDS, WINCH_REACH } from "./mine-props.js";
 import { GOLD_REACH, SHAFT_REACH, shaftSpan } from "./cave-light-props.js";
 import { BUNTING, CRAB_RANGE } from "./coast-props.js";
 import { WINDOWS } from "./window-props.js";
+import { HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_REACH } from "./harbour-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
 import { CLOCKS } from "./clock-props.js";
 import { FOUNTAIN, FOUNTAIN_BOUNDS } from "./square-props.js";
@@ -98,6 +99,8 @@ export const SCENERY_SHADOWS = {
   "oak-barrels": { width: 28, alpha: 0.15, thickness: 3, lift: 24 },
   barrels: { width: 46, alpha: 0.15, thickness: 3, lift: 20 },
   winch: { width: 34, alpha: 0.14, thickness: 3, lift: 40 },
+  bollard: { width: 12, alpha: 0.15, thickness: 3, lift: 14 },
+  "fish-rack": { width: 60, alpha: 0.12, thickness: 3, lift: 36 },
   cow: { width: 36, alpha: 0.15, thickness: 3, lift: 22 },
   "cow-black": { width: 36, alpha: 0.15, thickness: 3, lift: 22 },
   "upturned-boat": { width: 52, alpha: 0.15, thickness: 3, lift: 22 },
@@ -187,7 +190,8 @@ export const PROP_RISE = {
   "agave-bloom": -AGAVE_BOUNDS["agave-bloom"][1] + 4,
   "prickly-pear": -PRICKLY_PEAR_BOUNDS[1] + 4,
   aerial: -AERIAL_BOUNDS[1] + 4,
-  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS }).map(([type, { bounds }]) => [type, -bounds[1] + 4])),
+  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS, ...HARBOUR }).map(([type, { bounds }]) => [type, -bounds[1] + 4])),
+  "loft-hoist": -HOIST_BOUNDS[1] + 4,
   "traffic-light": -TRAFFIC_BOUNDS[1] + 4,
   "bus-stop": -BUS_STOP_BOUNDS[1] + 4,
   "hot-dog-cart": -HOT_DOG_CART_BOUNDS[1] + 4,
@@ -230,6 +234,8 @@ export const PROP_HANG = {
   ...Object.fromEntries(Object.keys(POTS).map((type) => [type, POT_DEPTH])),
   ...Object.fromEntries(Object.keys(DOORS).map((type) => [type, DOOR_DEPTH])),
   ...Object.fromEntries(Object.keys(OAK_BARRELS).map((type) => [type, BARREL_DEPTH])),
+  ...Object.fromEntries(Object.keys(HARBOUR).map((type) => [type, HARBOUR_DEPTH])),
+  "loft-hoist": HOIST_HANG,
   bulrushes: 40,
   "bulrushes-small": 20,
   "lyme-grass": 30,
@@ -288,6 +294,8 @@ const PROP_REACH = {
   rubble: RUBBLE_BOUNDS[2] + 4,
   "gold-vein": 84,
   winch: WINCH_REACH,
+  "loft-hoist": HOIST_REACH,
+  "fish-rack": HARBOUR["fish-rack"].bounds[2] + 4,
   cow: FARM_BOUNDS.cow[2] + 4,
   "cow-black": FARM_BOUNDS["cow-black"][2] + 4,
   sheep: FARM_RANGE + 50,

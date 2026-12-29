@@ -492,6 +492,7 @@ import { HOT_DOG_CART_BOUNDS, HATCH_CENTRE } from "./hot-dog-props.js";
 import { NEON_SIGNS, NEON_HEIGHT } from "./neon-props.js";
 import { POTS, POT_DEPTH, jarsLayout } from "./pot-props.js";
 import { SHOP_AWNINGS, WINDOWS, windowLit } from "./window-props.js";
+import { drawHoistRope, HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_REACH, HOIST_ROPE, TIMBER_RAILING_BOUNDS } from "./harbour-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
 import { CLOCKS, drawClockHands } from "./clock-props.js";
 import { BICYCLES_BOUNDS, bicyclesRow, drawFountainWater, FOUNTAIN, FOUNTAIN_BOUNDS, RAILING_BOUNDS } from "./square-props.js";
@@ -870,7 +871,7 @@ const PROP_EXTENTS = {
   rabbit: [RABBIT_BOUNDS[0] - 2, RABBIT_BOUNDS[1] - 4, RABBIT_BOUNDS[2] + 2],
   graffiti: [GRAFFITI_BOUNDS[0], GRAFFITI_BOUNDS[1], GRAFFITI_BOUNDS[2]],
   ...Object.fromEntries(Object.entries(GRAFFITI_PIECES).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
-  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS, ...WINDOWS, ...SWAN_BOATS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
+  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS, ...HARBOUR, ...WINDOWS, ...SWAN_BOATS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
   chimney: chimneyBounds("chimney").slice(0, 3),
   "chimney-small": chimneyBounds("chimney-small").slice(0, 3),
   "roof-fan": ROOF_FAN_BOUNDS.slice(0, 3),
@@ -1036,6 +1037,8 @@ const PROP_EXTENTS = {
   flagpole: [-44, FLAGPOLE.top - 8, 44],
   "christiania-bike": [-34, -44, 42],
   railing: RAILING_BOUNDS.slice(0, 3),
+  "timber-railing": TIMBER_RAILING_BOUNDS.slice(0, 3),
+  "loft-hoist": [HOIST_BOUNDS[0], HOIST_BOUNDS[1], HOIST_REACH],
   bicycles: BICYCLES_BOUNDS.slice(0, 3),
   // The jet stands well over the bowl.
   fountain: [FOUNTAIN_BOUNDS[0], FOUNTAIN.rim - FOUNTAIN.jet - 12, FOUNTAIN_BOUNDS[2]],
@@ -1164,6 +1167,8 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
   if (CLOCKS[type]) bottom = Math.max(bottom, CLOCKS[type].bounds[3]);
   if (DOORS[type]) bottom = Math.max(bottom, DOOR_DEPTH);
   if (WINDOWS[type]) bottom = Math.max(bottom, WINDOWS[type].bounds[3]);
+  if (HARBOUR[type]) bottom = Math.max(bottom, HARBOUR_DEPTH);
+  if (type === "loft-hoist") bottom = Math.max(bottom, HOIST_HANG);
   if (OAK_BARRELS[type]) bottom = Math.max(bottom, BARREL_DEPTH);
   if (type === "mine-lamp") bottom = Math.max(bottom, MINE_LAMP_BOUNDS[3]);
   if (type === "vulture") bottom = Math.max(bottom, VULTURE_ORBIT.y + 12);
@@ -2178,12 +2183,12 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       const ripple = level === null || !scene.water ? 0 : scene.water.offset(x + (mirrored ? -ROD_FLOAT_X : ROD_FLOAT_X), y + level);
       drawFishingLine({ pixelRect }, ROD_TIP.y + snap(groundOffset(22)), level === null ? null : level + ripple + floatDip(time, propNoise(x, 98)));
     },
-    ...drawnAlike([...Object.keys(BATHING_HUTS), ...Object.keys(POTS), ...Object.keys(DOORS), ...Object.keys(OAK_BARRELS), ...Object.keys(WINDOWS), ...Object.keys(AGAVE_BOUNDS), "dead-tree", "prickly-pear"], ({ type, groundOffset }) => {
+    ...drawnAlike([...Object.keys(BATHING_HUTS), ...Object.keys(POTS), ...Object.keys(DOORS), ...Object.keys(OAK_BARRELS), ...Object.keys(HARBOUR), ...Object.keys(WINDOWS), ...Object.keys(AGAVE_BOUNDS), "dead-tree", "prickly-pear"], ({ type, groundOffset }) => {
       drawToGround(canopySprite(type), (local) => groundOffset(local) + ART_PIXEL);
     }),
-    railing({ type, groundOffset }) {
+    ...drawnAlike(["railing", "timber-railing"], ({ type, groundOffset }) => {
       drawAlongGround(canopySprite(type), groundOffset);
-    },
+    }),
     bicycles({ type, x }) {
       drawCanopy(type, bicyclesRow(x));
     },
@@ -2875,6 +2880,15 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       drawCanopy(type);
       ctx.translate(endX, endY);
       drawCanopy("kibble");
+    },
+    "loft-hoist"({ type, x, y, mirrored, scene }) {
+      // Its sacks swing in the wind, as a winch's bucket does.
+      const dir = mirrored ? -1 : 1;
+      const swing = hangingSwing(scene.time || 0, propWind(scene).wind, scene.landing, x + HOIST_ROPE.x * dir, y + HOIST_ROPE.y, propNoise(x, 86), 0.8);
+      const [endX, endY] = drawHoistRope({ pixelRect }, swing * dir);
+      drawCanopy(type);
+      ctx.translate(endX, endY);
+      drawCanopy("hoist-load");
     },
     beams({ groundOffset, wall }) {
       const roofs = wall?.roofs || [];

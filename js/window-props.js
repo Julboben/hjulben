@@ -3,8 +3,8 @@
 // window of two tall casements, a small attic window, a dormer, a window with
 // its shutters folded open, a tall arched one, a round one and a shop window,
 // which may have an awning. Each stands on its sill at y = 0, so a trail gives
-// it the sill's height as its y. The glazed door is here too rather than with
-// the other doors in door-props.js, as its glass lights up like a window's.
+// it the sill's height as its y. The glazed doors are here too rather than with
+// the other doors in door-props.js, as their glass lights up like a window's.
 //
 // Drawn on a 2-unit art grid in local coordinates and lit from the right.
 // Variant 0 is the glass by day, dark with the sky caught in it; variant 1 has
@@ -13,7 +13,7 @@
 
 import { cellSheet } from "./cell-sheet.js";
 import { desertNoise } from "./desert-props.js";
-import { DOORWAY_BOUNDS, drawDoorway } from "./door-props.js";
+import { DOORWAY_BOUNDS, DOUBLE_DOOR_PAINT, DOUBLE_DOORS_BOUNDS, drawDoorway, drawDoubleDoors } from "./door-props.js";
 import { onRim, RIM } from "./drawing-tools.js";
 import { FRAMES } from "./street-props.js";
 
@@ -298,6 +298,23 @@ function drawGlazedDoor(tools, lit = 0) {
   glass.flush(tools);
 }
 
+/** A pair of green boarded doors with six panes in the top of each. Lit, only their glass is drawn. */
+function drawGlazedDoubleDoors(tools, lit = 0) {
+  const sheet = cellSheet();
+  if (!lit) drawDoubleDoors(onRim(tools), DOUBLE_DOOR_PAINT.green, -34);
+  for (const left of [-46, 8]) {
+    if (!lit) {
+      bar(sheet, left, -70 - RIM, 38, 30, WHITE);
+      bar(sheet, left, -40 - RIM, 38, 2, { base: WHITE.shade, light: WHITE.base });
+    }
+    for (const column of [2, 14, 26]) {
+      pane(sheet, left + column, -68 - RIM, 10, 12, lit);
+      pane(sheet, left + column, -54 - RIM, 10, 14, lit);
+    }
+  }
+  sheet.flush(tools);
+}
+
 /**
  * A dormer to stand on a sloping roof: a small window in a white front under
  * its own little gable of slate or copper. Lit, only its window is drawn.
@@ -348,6 +365,7 @@ export const WINDOWS = {
   "shop-awning": { bounds: [-52, -72, 52, 0], draw: shopAwning(NAVY, RED_CLOTH), light: [0, -26] },
   "shop-awning-green": { bounds: [-52, -72, 52, 0], draw: shopAwning(WINE, GREEN_CLOTH), light: [0, -26] },
   "door-glazed": { bounds: DOORWAY_BOUNDS, draw: drawGlazedDoor, light: [0, -42 - RIM] },
+  "double-doors-green": { bounds: DOUBLE_DOORS_BOUNDS, draw: drawGlazedDoubleDoors, light: [26, -54 - RIM] },
   dormer: { bounds: [-20, -50, 20, 4], draw: dormer(SLATE), light: [0, -17] },
   "dormer-copper": { bounds: [-20, -50, 20, 4], draw: dormer(COPPER), light: [0, -17] },
 };

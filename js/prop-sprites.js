@@ -202,6 +202,7 @@ import { DOORS } from "./door-props.js";
 import { OAK_BARRELS } from "./barrel-props.js";
 import { POTS } from "./pot-props.js";
 import { WINDOWS } from "./window-props.js";
+import { drawHoist, drawHoistLoad, drawTimberRailing, HARBOUR, HOIST_BOUNDS, HOIST_LOAD_BOUNDS, TIMBER_RAILING_BOUNDS } from "./harbour-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
 import { CLOCKS } from "./clock-props.js";
 import { BICYCLES_BOUNDS, drawBicycles, drawFountain, drawRailing, FOUNTAIN_BOUNDS, RAILING_BOUNDS } from "./square-props.js";
@@ -291,6 +292,7 @@ const CANOPY_SPRITES = {
   ...GRAFFITI_PIECES,
   ...DOORS,
   ...OAK_BARRELS,
+  ...HARBOUR,
   chimney: { bounds: chimneyBounds("chimney"), draw: (tools) => drawChimney(tools, "chimney") },
   "chimney-small": { bounds: chimneyBounds("chimney-small"), draw: (tools) => drawChimney(tools, "chimney-small") },
   // The roof fan and the air conditioner have a variant for each frame of
@@ -375,6 +377,9 @@ const CANOPY_SPRITES = {
   ...SWAN_BOATS,
   ...CLOCKS,
   railing: { bounds: RAILING_BOUNDS, draw: drawRailing },
+  "timber-railing": { bounds: TIMBER_RAILING_BOUNDS, draw: drawTimberRailing },
+  "loft-hoist": { bounds: HOIST_BOUNDS, draw: drawHoist },
+  "hoist-load": { bounds: HOIST_LOAD_BOUNDS, draw: drawHoistLoad },
   // Its variant is how the bicycles stand.
   bicycles: { bounds: BICYCLES_BOUNDS, draw: drawBicycles },
   fountain: { bounds: FOUNTAIN_BOUNDS, draw: drawFountain },

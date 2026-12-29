@@ -1,13 +1,16 @@
-// The doors that stand against back walls, and the oak barrels beside them:
+// The doors that stand against back walls, the oak barrels beside them and the
+// props of a harbour:
 // their art stays on the grid and within the bounds it is cached in, a footing
 // reaches the ground below a slope, and a nisse fits through its own door.
 import assert from 'node:assert/strict';
 import { BARREL_DEPTH, OAK_BARRELS } from '../js/barrel-props.js';
+import { HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_LOAD_BOUNDS, HOIST_REACH, HOIST_ROPE, TIMBER_RAILING_BOUNDS, TIMBER_RAILING_LENGTH, drawHoist, drawHoistLoad, drawHoistRope, drawTimberRailing } from '../js/harbour-props.js';
 import { DOORS, DOOR_DEPTH, NISSE_DOOR_HEART, drawNisseDoorHeart } from '../js/door-props.js';
 import { NISSE_SPRITE } from '../js/nisse.js';
 import { ART } from '../js/player-shape.js';
 import { PROP_GLOWS, PROP_HANG, PROP_RISE } from '../js/prop-index.js';
-import { normalizeTrail, validateTrail } from '../js/trail-schema.js';
+import { hangingSwing } from '../js/dungeon-props.js';
+import { canFlip, normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
 
 /** The rectangles `draw` draws, each checked to be on the art grid and within `bounds`. */
@@ -27,11 +30,11 @@ function rects(name, draw, [left, top, right, bottom]) {
 
 const extent = (list) => [0, 1, 2, 3].map((side) => Math[side < 2 ? 'min' : 'max'](...list.map((rect) => rect[side])));
 
-const props = { ...DOORS, ...OAK_BARRELS };
+const props = { ...DOORS, ...OAK_BARRELS, ...HARBOUR };
 for (const [type, { bounds, draw }] of Object.entries(props)) {
   const drawn = extent(rects(type, draw, bounds));
   assert.deepEqual(drawn, bounds, `${type} fills its bounds, so none of its sprite is wasted`);
-  assert.equal(drawn[3], type in DOORS ? DOOR_DEPTH : BARREL_DEPTH, `${type} has a footing for ground that falls away`);
+  assert.equal(drawn[3], type in DOORS ? DOOR_DEPTH : type in HARBOUR ? HARBOUR_DEPTH : BARREL_DEPTH, `${type} has a footing for ground that falls away`);
   assert.ok(PROP_RISE[type] >= -bounds[1] && PROP_HANG[type] >= bounds[3], `${type} is not culled while part of it shows`);
 }
 
@@ -44,11 +47,42 @@ assert.equal((left + right) / 2, NISSE_DOOR_HEART.x);
 assert.ok(NISSE_DOOR_HEART.y > top && NISSE_DOOR_HEART.y < bottom);
 assert.deepEqual(PROP_GLOWS['nisse-door'].head, [NISSE_DOOR_HEART.x, NISSE_DOOR_HEART.y]);
 
+// Panels of timber railing a length apart share a post: the last post of one is
+// drawn just as the first of the next.
+{
+  assert.deepEqual(extent(rects('timber-railing', drawTimberRailing, TIMBER_RAILING_BOUNDS)), TIMBER_RAILING_BOUNDS);
+  const cells = new Map();
+  drawTimberRailing({
+    pixelRect: (x, y, width, height, color) => {
+      for (let u = x; u < x + width; u += 2) for (let v = y; v < y + height; v += 2) cells.set(`${u},${v}`, color);
+    },
+  });
+  for (const [cell, color] of cells) {
+    const [x, y] = cell.split(',').map(Number);
+    const next = cells.get(`${x - TIMBER_RAILING_LENGTH},${y}`);
+    if (next) assert.equal(next, color, `the shared post matches at ${cell}`);
+  }
+}
+
+// A loft hoist's rope hangs straight down when still, and in the hardest swing
+// its load stays within what is culled. It faces the way its beam points.
+{
+  assert.deepEqual(extent(rects('loft-hoist', drawHoist, HOIST_BOUNDS)), HOIST_BOUNDS);
+  assert.deepEqual(extent(rects('hoist-load', drawHoistLoad, HOIST_LOAD_BOUNDS)), HOIST_LOAD_BOUNDS);
+  assert.deepEqual(drawHoistRope({ pixelRect() {} }, 0), [HOIST_ROPE.x, HOIST_ROPE.y + HOIST_ROPE.length]);
+  const landing = (time) => ({ x: 0, y: 0, time: time - 0.3, strength: 1 });
+  const swing = Math.max(...Array.from({ length: 400 }, (_, i) => Math.abs(hangingSwing(1 + i / 20, 1, landing(1 + i / 20), 1, 0, 0, 0.8))));
+  const [x, y] = drawHoistRope({ pixelRect() {} }, swing);
+  assert.ok(x + HOIST_LOAD_BOUNDS[2] <= HOIST_REACH, `the load swings out to ${x + HOIST_LOAD_BOUNDS[2]}`);
+  assert.equal(y + HOIST_LOAD_BOUNDS[3], HOIST_HANG);
+  assert.ok(canFlip('loft-hoist'));
+}
+
 const trail = normalizeTrail({
   name: 'Doors and barrels', start: { x: 120, y: null, facing: 1 }, finish: { x: 2800, y: null }, apples: [], spikes: [],
-  props: Object.keys(props).map((type, index) => ({ type, x: 400 + index * 100, y: null, layer: 'back' })),
+  props: [...Object.keys(props), 'timber-railing', 'loft-hoist', 'double-doors-green'].map((type, index) => ({ type, x: 400 + index * 100, y: null, layer: 'back' })),
   terrainBlocks: [rectangle(0, 320, 3000, 620, 'grass', 'ground')],
 });
-assert.deepEqual(validateTrail(trail).filter(({ text }) => /unknown type/.test(text)), [], 'every door and barrel is a known prop');
+assert.deepEqual(validateTrail(trail).filter(({ text }) => /unknown type/.test(text)), [], 'every one is a known prop');
 
-console.log('Door and barrel tests passed.');
+console.log('Door, barrel and harbour prop tests passed.');
