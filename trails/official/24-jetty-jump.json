@@ -5,9 +5,6 @@
     "y": 72
   },
   "description": "The one where you hang off a jetty by your front wheel. Every edge in this harbour is a little too high to land on cleanly, but the front wheel can catch it: keep the gas on and work the lean, and the bike pulls itself up.\n\n1. The stone quay, over a ford: the first catch, with apple 1 just past the edge. A miss only costs the time to ride back for another run-up.\n2. The high pier and its boathouse, over deep water. Apple 2 hangs just under the edge.\n3. The barges: come down off the pier and hop from one to the next, through apple 3 low between them.\n4. The coal pier, in two steps. Apple 4 floats above the first edge, and apple 5 hangs just under the second, higher one.\n5. The breakwater: a calm stretch past the harbour light, to build speed for the last jump.\n6. The ferry has just cast off: catch its stern, through apple 6 under the edge. The flower hangs over the foredeck.\n\nA rider with enough speed can clear the coal pier's edges without hanging from them.",
-  "alsoNew": "A working harbour in the rain: a ferryman's cottage, a warehouse, a boathouse, a houseboat, a coal crane and a ferry just leaving.",
-  "lesson": "Catching a ledge with the front wheel.",
-  "world": "Lakeland",
   "start": {
     "x": -180,
     "y": null,
@@ -747,7 +744,7 @@
           {
             "id": "jetty-1-4",
             "x": 2344,
-            "y": 258.4105963828334,
+            "y": 258.4106,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -755,8 +752,8 @@
           },
           {
             "id": "jetty-1-5",
-            "x": 2285.279553441202,
-            "y": 291.83608134707214,
+            "x": 2285.2796,
+            "y": 291.8361,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -765,7 +762,7 @@
           {
             "id": "jetty-1-6",
             "x": 2200,
-            "y": 316.66430576666266,
+            "y": 316.6643,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -1042,106 +1039,106 @@
           },
           {
             "id": "pier-2-5",
-            "x": 3569.996594950605,
-            "y": 311.9999996376762,
+            "x": 3569.9966,
+            "y": 312,
             "mode": "smooth",
             "in": [
-              3585.2596922775574,
-              312.0327936709658
+              3585.2597,
+              312.0328
             ],
             "out": [
-              3554.7334976236525,
-              311.96720560438655
+              3554.7335,
+              311.9672
             ],
             "edge": "curve"
           },
           {
             "id": "pier-2-6",
-            "x": 3522.003781614987,
-            "y": 299.61752069936273,
+            "x": 3522.0038,
+            "y": 299.6175,
             "mode": "smooth",
             "in": [
-              3538.822017257214,
-              306.9878480225309
+              3538.822,
+              306.9878
             ],
             "out": [
-              3505.18554597276,
-              292.24719337619456
+              3505.1855,
+              292.2472
             ],
             "edge": "curve"
           },
           {
             "id": "pier-2-7",
-            "x": 3469.031260153492,
-            "y": 271.0026906857355,
+            "x": 3469.0313,
+            "y": 271.0027,
             "mode": "smooth",
             "in": [
-              3487.3546599130677,
-              282.2611814937566
+              3487.3547,
+              282.2612
             ],
             "out": [
-              3450.7078603939162,
-              259.7441998777144
+              3450.7079,
+              259.7442
             ],
             "edge": "curve"
           },
           {
             "id": "pier-2-8",
-            "x": 3413.527761227665,
-            "y": 234.74760096818306,
+            "x": 3413.5278,
+            "y": 234.7476,
             "mode": "smooth",
             "in": [
-              3431.9232133785395,
-              247.2063298943575
+              3431.9232,
+              247.2063
             ],
             "out": [
-              3395.1323090767905,
-              222.28887204200862
+              3395.1323,
+              222.2889
             ],
             "edge": "curve"
           },
           {
             "id": "pier-2-9",
-            "x": 3360.492968494747,
-            "y": 199.0144025538152,
+            "x": 3360.493,
+            "y": 199.0144,
             "mode": "smooth",
             "in": [
-              3377.125708539744,
-              209.907924578075
+              3377.1257,
+              209.9079
             ],
             "out": [
-              3343.8602284497497,
-              188.12088052955536
+              3343.8602,
+              188.1209
             ],
             "edge": "curve"
           },
           {
             "id": "pier-2-10",
-            "x": 3315.9684250365135,
-            "y": 172.28882374250105,
+            "x": 3315.9684,
+            "y": 172.2888,
             "mode": "smooth",
             "in": [
-              3328.5542425429835,
-              178.7110336649609
+              3328.5542,
+              178.711
             ],
             "out": [
-              3303.3826075300435,
-              165.8666138200412
+              3303.3826,
+              165.8666
             ],
             "edge": "curve"
           },
           {
             "id": "pier-2-11",
-            "x": 3289.995233366683,
-            "y": 162.9999992899752,
+            "x": 3289.9952,
+            "y": 163,
             "mode": "smooth",
             "in": [
-              3293.3424958908636,
-              163.00923782723643
+              3293.3425,
+              163.0092
             ],
             "out": [
-              3286.647970842502,
-              162.99076075271395
+              3286.648,
+              162.9908
             ],
             "edge": "curve"
           },
@@ -2019,7 +2016,7 @@
           {
             "id": "pier-4-4",
             "x": 5720,
-            "y": 160.41059638283338,
+            "y": 160.4106,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -2027,8 +2024,8 @@
           },
           {
             "id": "pier-4-5",
-            "x": 5661.279553441203,
-            "y": 193.83608134707214,
+            "x": 5661.2796,
+            "y": 193.8361,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -2037,7 +2034,7 @@
           {
             "id": "pier-4-6",
             "x": 5576,
-            "y": 218.66430576666266,
+            "y": 218.6643,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -2446,91 +2443,91 @@
           },
           {
             "id": "pier-5-5",
-            "x": 6817.060532942283,
-            "y": 299.2600600520688,
+            "x": 6817.0605,
+            "y": 299.2601,
             "mode": "smooth",
             "in": [
-              6841.687655987983,
-              309.30217230361666
+              6841.6877,
+              309.3022
             ],
             "out": [
-              6792.433409896584,
-              289.21794780052096
+              6792.4334,
+              289.2179
             ],
             "edge": "curve"
           },
           {
             "id": "pier-5-6",
-            "x": 6734.080425408485,
-            "y": 259.74091311200647,
+            "x": 6734.0804,
+            "y": 259.7409,
             "mode": "smooth",
             "in": [
-              6764.139114822677,
-              275.42369814661186
+              6764.1391,
+              275.4237
             ],
             "out": [
-              6704.0217359942935,
-              244.05812807740108
+              6704.0217,
+              244.0581
             ],
             "edge": "curve"
           },
           {
             "id": "pier-5-7",
-            "x": 6640.932346124587,
-            "y": 208.96009627059348,
+            "x": 6640.9323,
+            "y": 208.9601,
             "mode": "smooth",
             "in": [
-              6672.235219644524,
-              226.48969731222383
+              6672.2352,
+              226.4897
             ],
             "out": [
-              6609.62947260465,
-              191.43049522896314
+              6609.6295,
+              191.4305
             ],
             "edge": "curve"
           },
           {
             "id": "pier-5-8",
-            "x": 6550.779540763084,
-            "y": 158.44830902893935,
+            "x": 6550.7795,
+            "y": 158.4483,
             "mode": "smooth",
             "in": [
-              6578.810652003462,
-              173.9391781358344
+              6578.8107,
+              173.9392
             ],
             "out": [
-              6522.748429522706,
-              142.9574399220443
+              6522.7484,
+              142.9574
             ],
             "edge": "curve"
           },
           {
             "id": "pier-5-9",
-            "x": 6477.544558249166,
-            "y": 120.01336678328096,
+            "x": 6477.5446,
+            "y": 120.0134,
             "mode": "smooth",
             "in": [
-              6497.462589539383,
-              129.45531513198097
+              6497.4626,
+              129.4553
             ],
             "out": [
-              6457.6265269589485,
-              110.57141843458095
+              6457.6265,
+              110.5714
             ],
             "edge": "curve"
           },
           {
             "id": "pier-5-10",
-            "x": 6439.993283940716,
-            "y": 105.99999859045455,
+            "x": 6439.9933,
+            "y": 106,
             "mode": "smooth",
             "in": [
-              6441.360822376583,
-              106.00439841536902
+              6441.3608,
+              106.0044
             ],
             "out": [
-              6438.625745504848,
-              105.99559876554008
+              6438.6257,
+              105.9956
             ],
             "edge": "curve"
           },
@@ -4742,18 +4739,9 @@
         "id": "Pier 2 bracing-a0-o",
         "nodes": [
           {
-            "id": "Pier 2 bracing-a0-0",
-            "x": 2709.7,
-            "y": 170.9,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "Pier 2 bracing-a0-1",
-            "x": 2817.7,
-            "y": 301.9,
+            "id": "Pier 2 bracing-a0-3",
+            "x": 2714.3,
+            "y": 167.1,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -4769,9 +4757,18 @@
             "edge": "straight"
           },
           {
-            "id": "Pier 2 bracing-a0-3",
-            "x": 2714.3,
-            "y": 167.1,
+            "id": "Pier 2 bracing-a0-1",
+            "x": 2817.7,
+            "y": 301.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Pier 2 bracing-a0-0",
+            "x": 2709.7,
+            "y": 170.9,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -4790,18 +4787,9 @@
         "id": "Pier 2 bracing-b0-o",
         "nodes": [
           {
-            "id": "Pier 2 bracing-b0-0",
-            "x": 2817.7,
-            "y": 167.1,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "Pier 2 bracing-b0-1",
-            "x": 2709.7,
-            "y": 298.1,
+            "id": "Pier 2 bracing-b0-3",
+            "x": 2822.3,
+            "y": 170.9,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -4817,9 +4805,18 @@
             "edge": "straight"
           },
           {
-            "id": "Pier 2 bracing-b0-3",
-            "x": 2822.3,
-            "y": 170.9,
+            "id": "Pier 2 bracing-b0-1",
+            "x": 2709.7,
+            "y": 298.1,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Pier 2 bracing-b0-0",
+            "x": 2817.7,
+            "y": 167.1,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -4838,18 +4835,9 @@
         "id": "Pier 2 bracing-a1-o",
         "nodes": [
           {
-            "id": "Pier 2 bracing-a1-0",
-            "x": 2949.7,
-            "y": 170.9,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "Pier 2 bracing-a1-1",
-            "x": 3057.7,
-            "y": 301.9,
+            "id": "Pier 2 bracing-a1-3",
+            "x": 2954.3,
+            "y": 167.1,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -4865,9 +4853,18 @@
             "edge": "straight"
           },
           {
-            "id": "Pier 2 bracing-a1-3",
-            "x": 2954.3,
-            "y": 167.1,
+            "id": "Pier 2 bracing-a1-1",
+            "x": 3057.7,
+            "y": 301.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Pier 2 bracing-a1-0",
+            "x": 2949.7,
+            "y": 170.9,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -4886,18 +4883,9 @@
         "id": "Pier 2 bracing-b1-o",
         "nodes": [
           {
-            "id": "Pier 2 bracing-b1-0",
-            "x": 3057.7,
-            "y": 167.1,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "Pier 2 bracing-b1-1",
-            "x": 2949.7,
-            "y": 298.1,
+            "id": "Pier 2 bracing-b1-3",
+            "x": 3062.3,
+            "y": 170.9,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -4913,9 +4901,18 @@
             "edge": "straight"
           },
           {
-            "id": "Pier 2 bracing-b1-3",
-            "x": 3062.3,
-            "y": 170.9,
+            "id": "Pier 2 bracing-b1-1",
+            "x": 2949.7,
+            "y": 298.1,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Pier 2 bracing-b1-0",
+            "x": 3057.7,
+            "y": 167.1,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -4934,18 +4931,9 @@
         "id": "Pier 2 bracing-a2-o",
         "nodes": [
           {
-            "id": "Pier 2 bracing-a2-0",
-            "x": 3069.7,
-            "y": 170.9,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "Pier 2 bracing-a2-1",
-            "x": 3177.7,
-            "y": 301.9,
+            "id": "Pier 2 bracing-a2-3",
+            "x": 3074.3,
+            "y": 167.1,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -4961,9 +4949,18 @@
             "edge": "straight"
           },
           {
-            "id": "Pier 2 bracing-a2-3",
-            "x": 3074.3,
-            "y": 167.1,
+            "id": "Pier 2 bracing-a2-1",
+            "x": 3177.7,
+            "y": 301.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Pier 2 bracing-a2-0",
+            "x": 3069.7,
+            "y": 170.9,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -4982,18 +4979,9 @@
         "id": "Pier 2 bracing-b2-o",
         "nodes": [
           {
-            "id": "Pier 2 bracing-b2-0",
-            "x": 3177.7,
-            "y": 167.1,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "Pier 2 bracing-b2-1",
-            "x": 3069.7,
-            "y": 298.1,
+            "id": "Pier 2 bracing-b2-3",
+            "x": 3182.3,
+            "y": 170.9,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -5009,9 +4997,18 @@
             "edge": "straight"
           },
           {
-            "id": "Pier 2 bracing-b2-3",
-            "x": 3182.3,
-            "y": 170.9,
+            "id": "Pier 2 bracing-b2-1",
+            "x": 3069.7,
+            "y": 298.1,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Pier 2 bracing-b2-0",
+            "x": 3177.7,
+            "y": 167.1,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -5714,18 +5711,9 @@
         "id": "Coal bunker-x1-o",
         "nodes": [
           {
-            "id": "Coal bunker-x1-0",
-            "x": 5276.1,
-            "y": 198.1,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "Coal bunker-x1-1",
-            "x": 5366.1,
-            "y": 106.1,
+            "id": "Coal bunker-x1-3",
+            "x": 5271.9,
+            "y": 193.9,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -5741,9 +5729,18 @@
             "edge": "straight"
           },
           {
-            "id": "Coal bunker-x1-3",
-            "x": 5271.9,
-            "y": 193.9,
+            "id": "Coal bunker-x1-1",
+            "x": 5366.1,
+            "y": 106.1,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Coal bunker-x1-0",
+            "x": 5276.1,
+            "y": 198.1,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -5762,18 +5759,9 @@
         "id": "Coal bunker-x2-o",
         "nodes": [
           {
-            "id": "Coal bunker-x2-0",
-            "x": 5468.1,
-            "y": 193.9,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "Coal bunker-x2-1",
-            "x": 5376.1,
-            "y": 101.9,
+            "id": "Coal bunker-x2-3",
+            "x": 5463.9,
+            "y": 198.1,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -5789,9 +5777,18 @@
             "edge": "straight"
           },
           {
-            "id": "Coal bunker-x2-3",
-            "x": 5463.9,
-            "y": 198.1,
+            "id": "Coal bunker-x2-1",
+            "x": 5376.1,
+            "y": 101.9,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Coal bunker-x2-0",
+            "x": 5468.1,
+            "y": 193.9,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -6530,18 +6527,9 @@
         "id": "Harbour crane-x1-o",
         "nodes": [
           {
-            "id": "Harbour crane-x1-0",
-            "x": 6159.2,
-            "y": 66.7,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "Harbour crane-x1-1",
-            "x": 6247.2,
-            "y": 26.7,
+            "id": "Harbour crane-x1-3",
+            "x": 6156.8,
+            "y": 61.3,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -6557,9 +6545,18 @@
             "edge": "straight"
           },
           {
-            "id": "Harbour crane-x1-3",
-            "x": 6156.8,
-            "y": 61.3,
+            "id": "Harbour crane-x1-1",
+            "x": 6247.2,
+            "y": 26.7,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Harbour crane-x1-0",
+            "x": 6159.2,
+            "y": 66.7,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -6578,18 +6575,9 @@
         "id": "Harbour crane-x2-o",
         "nodes": [
           {
-            "id": "Harbour crane-x2-0",
-            "x": 6255.2,
-            "y": 61.3,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "Harbour crane-x2-1",
-            "x": 6167.2,
-            "y": 21.3,
+            "id": "Harbour crane-x2-3",
+            "x": 6252.8,
+            "y": 66.7,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -6605,9 +6593,18 @@
             "edge": "straight"
           },
           {
-            "id": "Harbour crane-x2-3",
-            "x": 6252.8,
-            "y": 66.7,
+            "id": "Harbour crane-x2-1",
+            "x": 6167.2,
+            "y": 21.3,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Harbour crane-x2-0",
+            "x": 6255.2,
+            "y": 61.3,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -6818,18 +6815,9 @@
         "id": "Harbour crane-jib1-o",
         "nodes": [
           {
-            "id": "Harbour crane-jib1-0",
-            "x": 6244.1,
-            "y": -4.6,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "Harbour crane-jib1-1",
-            "x": 6434.1,
-            "y": -124.6,
+            "id": "Harbour crane-jib1-3",
+            "x": 6239.9,
+            "y": -11.4,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -6845,9 +6833,18 @@
             "edge": "straight"
           },
           {
-            "id": "Harbour crane-jib1-3",
-            "x": 6239.9,
-            "y": -11.4,
+            "id": "Harbour crane-jib1-1",
+            "x": 6434.1,
+            "y": -124.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Harbour crane-jib1-0",
+            "x": 6244.1,
+            "y": -4.6,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -6866,18 +6863,9 @@
         "id": "Harbour crane-jib2-o",
         "nodes": [
           {
-            "id": "Harbour crane-jib2-0",
-            "x": 6237.1,
-            "y": -55.2,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "Harbour crane-jib2-1",
-            "x": 6433.1,
-            "y": -131.2,
+            "id": "Harbour crane-jib2-3",
+            "x": 6234.9,
+            "y": -60.8,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -6893,9 +6881,18 @@
             "edge": "straight"
           },
           {
-            "id": "Harbour crane-jib2-3",
-            "x": 6234.9,
-            "y": -60.8,
+            "id": "Harbour crane-jib2-1",
+            "x": 6433.1,
+            "y": -131.2,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Harbour crane-jib2-0",
+            "x": 6237.1,
+            "y": -55.2,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -6914,18 +6911,9 @@
         "id": "Harbour crane-j0-o",
         "nodes": [
           {
-            "id": "Harbour crane-j0-0",
-            "x": 6276.5,
-            "y": -27.7,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "Harbour crane-j0-1",
-            "x": 6282.5,
-            "y": -74.7,
+            "id": "Harbour crane-j0-3",
+            "x": 6271.5,
+            "y": -28.3,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -6941,9 +6929,18 @@
             "edge": "straight"
           },
           {
-            "id": "Harbour crane-j0-3",
-            "x": 6271.5,
-            "y": -28.3,
+            "id": "Harbour crane-j0-1",
+            "x": 6282.5,
+            "y": -74.7,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Harbour crane-j0-0",
+            "x": 6276.5,
+            "y": -27.7,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -6962,18 +6959,9 @@
         "id": "Harbour crane-j1-o",
         "nodes": [
           {
-            "id": "Harbour crane-j1-0",
-            "x": 6320.5,
-            "y": -55.6,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "Harbour crane-j1-1",
-            "x": 6326.5,
-            "y": -91.6,
+            "id": "Harbour crane-j1-3",
+            "x": 6315.5,
+            "y": -56.4,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -6989,9 +6977,18 @@
             "edge": "straight"
           },
           {
-            "id": "Harbour crane-j1-3",
-            "x": 6315.5,
-            "y": -56.4,
+            "id": "Harbour crane-j1-1",
+            "x": 6326.5,
+            "y": -91.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Harbour crane-j1-0",
+            "x": 6320.5,
+            "y": -55.6,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -7010,18 +7007,9 @@
         "id": "Harbour crane-j2-o",
         "nodes": [
           {
-            "id": "Harbour crane-j2-0",
-            "x": 6364.5,
-            "y": -83.6,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "Harbour crane-j2-1",
-            "x": 6368.5,
-            "y": -107.6,
+            "id": "Harbour crane-j2-3",
+            "x": 6359.5,
+            "y": -84.4,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -7037,9 +7025,18 @@
             "edge": "straight"
           },
           {
-            "id": "Harbour crane-j2-3",
-            "x": 6359.5,
-            "y": -84.4,
+            "id": "Harbour crane-j2-1",
+            "x": 6368.5,
+            "y": -107.6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Harbour crane-j2-0",
+            "x": 6364.5,
+            "y": -83.6,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -7058,18 +7055,9 @@
         "id": "Harbour crane-stay-o",
         "nodes": [
           {
-            "id": "Harbour crane-stay-0",
-            "x": 6166.2,
-            "y": -79,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "Harbour crane-stay-1",
-            "x": 6428.2,
-            "y": -131,
+            "id": "Harbour crane-stay-3",
+            "x": 6165.8,
+            "y": -81,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -7085,9 +7073,18 @@
             "edge": "straight"
           },
           {
-            "id": "Harbour crane-stay-3",
-            "x": 6165.8,
-            "y": -81,
+            "id": "Harbour crane-stay-1",
+            "x": 6428.2,
+            "y": -131,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "Harbour crane-stay-0",
+            "x": 6166.2,
+            "y": -79,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -8461,7 +8458,7 @@
         "nodes": [
           {
             "id": "Ferry bow ramp-r0-0",
-            "x": 8672.079470198676,
+            "x": 8672.0795,
             "y": 88,
             "mode": "corner",
             "in": null,
@@ -8470,7 +8467,7 @@
           },
           {
             "id": "Ferry bow ramp-r0-1",
-            "x": 8747.337748344371,
+            "x": 8747.3377,
             "y": 88,
             "mode": "corner",
             "in": null,
@@ -8479,7 +8476,7 @@
           },
           {
             "id": "Ferry bow ramp-r0-2",
-            "x": 8747.337748344371,
+            "x": 8747.3377,
             "y": 94,
             "mode": "corner",
             "in": null,
@@ -8488,7 +8485,7 @@
           },
           {
             "id": "Ferry bow ramp-r0-3",
-            "x": 8672.079470198676,
+            "x": 8672.0795,
             "y": 94,
             "mode": "corner",
             "in": null,
@@ -8508,7 +8505,7 @@
         "nodes": [
           {
             "id": "Ferry bow ramp-r1-0",
-            "x": 8678.384105960266,
+            "x": 8678.3841,
             "y": 54,
             "mode": "corner",
             "in": null,
@@ -8517,7 +8514,7 @@
           },
           {
             "id": "Ferry bow ramp-r1-1",
-            "x": 8740.132450331126,
+            "x": 8740.1325,
             "y": 54,
             "mode": "corner",
             "in": null,
@@ -8526,7 +8523,7 @@
           },
           {
             "id": "Ferry bow ramp-r1-2",
-            "x": 8740.132450331126,
+            "x": 8740.1325,
             "y": 60,
             "mode": "corner",
             "in": null,
@@ -8535,7 +8532,7 @@
           },
           {
             "id": "Ferry bow ramp-r1-3",
-            "x": 8678.384105960266,
+            "x": 8678.3841,
             "y": 60,
             "mode": "corner",
             "in": null,
@@ -8555,7 +8552,7 @@
         "nodes": [
           {
             "id": "Ferry bow ramp-r2-0",
-            "x": 8684.688741721855,
+            "x": 8684.6887,
             "y": 20,
             "mode": "corner",
             "in": null,
@@ -8564,7 +8561,7 @@
           },
           {
             "id": "Ferry bow ramp-r2-1",
-            "x": 8732.927152317881,
+            "x": 8732.9272,
             "y": 20,
             "mode": "corner",
             "in": null,
@@ -8573,7 +8570,7 @@
           },
           {
             "id": "Ferry bow ramp-r2-2",
-            "x": 8732.927152317881,
+            "x": 8732.9272,
             "y": 26,
             "mode": "corner",
             "in": null,
@@ -8582,7 +8579,7 @@
           },
           {
             "id": "Ferry bow ramp-r2-3",
-            "x": 8684.688741721855,
+            "x": 8684.6887,
             "y": 26,
             "mode": "corner",
             "in": null,
@@ -8602,7 +8599,7 @@
         "nodes": [
           {
             "id": "Ferry bow ramp-r3-0",
-            "x": 8690.993377483444,
+            "x": 8690.9934,
             "y": -14,
             "mode": "corner",
             "in": null,
@@ -8611,7 +8608,7 @@
           },
           {
             "id": "Ferry bow ramp-r3-1",
-            "x": 8725.721854304637,
+            "x": 8725.7219,
             "y": -14,
             "mode": "corner",
             "in": null,
@@ -8620,7 +8617,7 @@
           },
           {
             "id": "Ferry bow ramp-r3-2",
-            "x": 8725.721854304637,
+            "x": 8725.7219,
             "y": -8,
             "mode": "corner",
             "in": null,
@@ -8629,7 +8626,7 @@
           },
           {
             "id": "Ferry bow ramp-r3-3",
-            "x": 8690.993377483444,
+            "x": 8690.9934,
             "y": -8,
             "mode": "corner",
             "in": null,
@@ -8665,20 +8662,6 @@
     {
       "x": 7974,
       "y": 200
-    }
-  ],
-  "water": [
-    {
-      "x": 690,
-      "y": 320,
-      "width": 150,
-      "depth": 30
-    },
-    {
-      "x": 1690,
-      "y": 326,
-      "width": 7850,
-      "depth": 220
     }
   ],
   "props": [
@@ -8935,12 +8918,6 @@
       "layer": "back"
     },
     {
-      "x": 812,
-      "y": null,
-      "type": "heron",
-      "layer": "back"
-    },
-    {
       "x": 1151,
       "y": -18,
       "type": "door-wood",
@@ -9175,8 +9152,8 @@
       "layer": "back"
     },
     {
-      "x": 1936,
-      "y": 222,
+      "x": 1923.3489589091657,
+      "y": 230,
       "type": "gull",
       "layer": "back",
       "flip": true
@@ -9411,7 +9388,7 @@
       "layer": "back"
     },
     {
-      "x": 6172,
+      "x": 6162,
       "y": -82,
       "type": "gull",
       "layer": "back"
@@ -9501,8 +9478,8 @@
       "layer": "back"
     },
     {
-      "x": 7040,
-      "y": null,
+      "x": 6950,
+      "y": 263.39750024842476,
       "type": "gull",
       "layer": "back"
     },
@@ -9516,12 +9493,6 @@
       "x": 7120,
       "y": 292,
       "type": "boulder",
-      "layer": "back"
-    },
-    {
-      "x": 6906,
-      "y": null,
-      "type": "heron",
       "layer": "back"
     },
     {
@@ -9932,6 +9903,20 @@
     }
   ],
   "spikes": [],
+  "water": [
+    {
+      "x": 690,
+      "y": 320,
+      "width": 150,
+      "depth": 30
+    },
+    {
+      "x": 1690,
+      "y": 326,
+      "width": 7850,
+      "depth": 220
+    }
+  ],
   "weather": {
     "sun": 0.3,
     "clouds": 0.75,
@@ -9943,10 +9928,17 @@
     "windDirection": "left"
   },
   "timeOfDay": 20,
+  "alsoNew": "A working harbour in the rain: a ferryman's cottage, a warehouse, a boathouse, a houseboat, a coal crane and a ferry just leaving.",
+  "lesson": "Catching a ledge with the front wheel.",
+  "world": "Lakeland",
   "backdrop": "mountains",
   "medals": {
     "gold": 26.1,
     "silver": 34.5,
     "bronze": 46
+  },
+  "preview": {
+    "x": 6216,
+    "y": -60
   }
 }
