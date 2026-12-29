@@ -86,6 +86,8 @@ const paused = await page(`${STATE}
 check('Pause holds it, with the picture in full view', paused.before.state === 'paused' && paused.before.play === 'Play' && paused.after.step === paused.before.step && !paused.overlay, JSON.stringify(paused));
 
 const moved = await page(`${STATE}
+  // From the start: how far it played before it was paused is up to the machine.
+  timeline.value = timeline.min; timeline.dispatchEvent(new Event('input')); await t.frames(2);
   const from = state().step, steps = {};
   t.click('replay-step-forward'); await t.frames(2); steps.on = state().step - from;
   t.click('replay-step-back'); await t.frames(2); steps.back = state().step - from;
