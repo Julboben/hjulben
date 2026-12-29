@@ -28,6 +28,8 @@ import {
   drawCypressFoot,
   FLOWERS_HANG,
   FLOWERS_SWAY_MAX,
+  PERGOLAS,
+  PERGOLA_BOUNDS,
 } from "./garden-props.js";
 import {
   PALM_BOUNDS,
@@ -103,7 +105,7 @@ import {
   LAMP_LIGHT,
   drawLampGlass,
 } from "./city-props.js";
-import { TRESTLE_BAY, SCAFFOLDS, scaffoldTop, drawScaffoldBucket } from "./scaffold-props.js";
+import { TRESTLE_BAY, POSTS, SCAFFOLDS, scaffoldTop, drawScaffoldBucket } from "./scaffold-props.js";
 import {
   FLOCK_HALF,
   GEESE_HEIGHT,
@@ -556,6 +558,8 @@ import {
 import {
   unfittedScaffold,
   UNFITTED_TRESTLE,
+  UNFITTED_POST,
+  UNFITTED_PERGOLA,
   canopySprite,
   flowersSprite,
   frondSprite,
@@ -563,6 +567,8 @@ import {
   amberSprite,
   scaffoldSprite,
   trestleSprite,
+  postSprite,
+  pergolaSprite,
   BIRDS,
   posedSprite,
   HOOFED_PROPS,
@@ -852,6 +858,7 @@ const PROP_EXTENTS = {
   scaffolding: [-112, -332, 116],
   "scaffolding-timber": [-92, -240, 92],
   trestle: [-10, -200, TRESTLE_BAY + 10],
+  ...Object.fromEntries(Object.keys(PERGOLAS).map((type) => [type, PERGOLA_BOUNDS.slice(0, 3)])),
   bird: [-12, -20, 12],
   flock: [-FLOCK_HALF, -20, FLOCK_HALF],
   // Shown in the editor flying left, the way they cross a rider riding right.
@@ -1084,6 +1091,7 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
     const span = propSpan(type, fit ?? UNFITTED_TRESTLE);
     [left, top, right] = [-12, -span[0], TRESTLE_BAY + 12];
   }
+  if (type in POSTS) [left, top, right] = [-POSTS[type], -propSpan(type, fit ?? UNFITTED_POST)[0], POSTS[type]];
   // A water wheel turns round its hub, which may stand well above its anchor.
   if (type === "water-wheel") top = (fit?.hub ?? 0) + WATER_WHEEL_BOUNDS[1];
   if (flip) [left, right] = [-right, -left];
@@ -1127,8 +1135,9 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
     groundOffset(0),
     groundOffset(right),
   );
-  // A trestle's posts may stand well below its anchor, under the ramp it is on.
+  // A trestle's posts, or a post of its own, may stand well below the anchor, under the ramp it is on.
   if (type === "trestle") bottom = Math.max(bottom, propSpan(type, fit ?? UNFITTED_TRESTLE)[1]);
+  if (type in POSTS) bottom = Math.max(bottom, propSpan(type, fit ?? UNFITTED_POST)[1]);
   if (type === "tyre") bottom = Math.max(bottom, TYRE_SINK);
   if (type === "car-wreck") bottom = Math.max(bottom, WRECK_SINK);
   if (type === "driftwood") bottom = Math.max(bottom, DRIFTWOOD_BOUNDS[3]);
@@ -1154,6 +1163,7 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
   if (type === "fountain") bottom = Math.max(bottom, FOUNTAIN_BOUNDS[3]);
   if (CLOCKS[type]) bottom = Math.max(bottom, CLOCKS[type].bounds[3]);
   if (DOORS[type]) bottom = Math.max(bottom, DOOR_DEPTH);
+  if (WINDOWS[type]) bottom = Math.max(bottom, WINDOWS[type].bounds[3]);
   if (OAK_BARRELS[type]) bottom = Math.max(bottom, BARREL_DEPTH);
   if (type === "mine-lamp") bottom = Math.max(bottom, MINE_LAMP_BOUNDS[3]);
   if (type === "vulture") bottom = Math.max(bottom, VULTURE_ORBIT.y + 12);
@@ -2036,6 +2046,12 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     trestle({ wall }) {
       drawSprite(trestleSprite(wall ?? UNFITTED_TRESTLE));
     },
+    ...drawnAlike(Object.keys(POSTS), ({ type, wall }) => {
+      drawSprite(postSprite(type, wall ?? UNFITTED_POST));
+    }),
+    ...drawnAlike(Object.keys(PERGOLAS), ({ type, x, wall }) => {
+      drawSprite(pergolaSprite(type, wall ?? UNFITTED_PERGOLA, x));
+    }),
     bird({ x, mirrored, scene }) {
       const tools = { pixelRect };
       const flight = scene.flight;

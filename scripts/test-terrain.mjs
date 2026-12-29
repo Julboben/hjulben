@@ -171,6 +171,33 @@ const ledgeTrail = trailOf(
 );
 assert.equal(propAlignmentSlope(ledgeTrail, { x: 525, y: 250, type: "crates" }), 0, "a ledge over a prop doesn't tip it");
 
+// A door right under a balcony stands on the street, not on the balcony.
+const balconyTrail = trailOf(
+  [
+    polygonBlock([[0, 250], [800, 250], [800, 400], [0, 400]], "stone", "street"),
+    polygonBlock([[450, 180], [600, 180], [600, 190], [450, 190]], "stone", "balcony"),
+  ],
+  { finish: { x: 700, y: null }, start: { x: 20, y: null, facing: 1 } },
+);
+const underBalcony = propGroundOffset(balconyTrail, { x: 525, y: 250, type: "street-door" });
+assert.deepEqual([-20, 0, 20].map(underBalcony), [0, 0, 0], "a balcony over a prop doesn't lift its foot");
+
+// A chimney on a house in the back wall follows the slope of its roof, and not
+// the wall of the taller house behind it. Clear of any roof it keeps a flat foot.
+const backWall = (points, id) => ({ ...polygonBlock(points, "rooftile", id), layer: "back" });
+const gableTrail = trailOf(
+  [
+    polygonBlock([[0, 250], [800, 250], [800, 400], [0, 400]], "stone", "street"),
+    backWall([[300, -100], [700, -100], [700, 250], [300, 250]], "tower"),
+    backWall([[400, 100], [500, 0], [600, 100]], "gable"),
+  ],
+  { finish: { x: 700, y: null }, start: { x: 20, y: null, facing: 1 } },
+);
+const onGable = propGroundOffset(gableTrail, { x: 540, y: 40, type: "chimney" });
+assert.deepEqual([-20, 0, 20].map((x) => Math.round(onGable(x))), [-20, 0, 20], "a chimney's foot follows a back wall's roof");
+assert.equal(propGroundOffset(gableTrail, { x: 540, y: -40, type: "chimney" })(20), 0, "a chimney clear of any roof keeps a flat foot");
+assert.equal(propGroundOffset(gableTrail, { x: 540, y: 40, type: "window" })(20), 0, "a window on a gable keeps its level sill");
+
 // A rotated prop is posed by hand: its rotation replaces the slope, and its
 // trunks and posts no longer reach for the ground.
 const tiltedFence = { ...fence, rotation: 30 };

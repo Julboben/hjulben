@@ -38,7 +38,7 @@ import {
 } from "./desert-props.js";
 import { backWallPaint, onBackWall } from "./painted-props.js";
 import { GEESE_HEIGHT, GEESE_SPAN } from "./flock-props.js";
-import { SCAFFOLDS, SCAFFOLD_REACH, scaffoldLifts, TRESTLE_BAY, TRESTLE_REACH, scaffoldTop } from "./scaffold-props.js";
+import { SCAFFOLDS, SCAFFOLD_REACH, scaffoldLifts, TRESTLE_BAY, POSTS, POST_ALONE, POST_REACH, scaffoldTop } from "./scaffold-props.js";
 import { IVY, SQUIRREL_STEP, SQUIRREL_RANGE, SQUIRREL_STEP_UP, SQUIRREL_LENGTH } from "./forest-props.js";
 import { goldSurface, SHAFT_SLANT, SHAFT_REACH } from "./cave-light-props.js";
 import { terrainMaterials } from "./materials.js";
@@ -49,10 +49,14 @@ import {
   PILLAR_SIDES,
   PILLAR,
   HANGING_FLOWERS_BOUNDS,
+  PERGOLA,
+  PERGOLAS,
+  PERGOLA_BOUNDS,
   WALL_TORCH_BOUNDS,
 } from "./garden-props.js";
 import { ART_PIXEL } from "./drawing-tools.js";
-import { terrainSolidAt } from "./terrain-runtime.js";
+import { CHIMNEYS } from "./street-props.js";
+import { terrainBodySpans, terrainSolidAt } from "./terrain-runtime.js";
 import { GLOW_WORM_XS, BEAM_HALF, LANTERN_TOP, WORM_SILK } from "./cave-props.js";
 import {
   longStalactiteXs,
@@ -510,21 +514,18 @@ function scaffoldFit(trail, prop, y) {
 }
 
 /**
- * A trestle's two posts: each stands on the ground nearest the anchor that
- * has something built over it, and reaches up to the underside of that, as
- * offsets from the anchor; null where there is no such ground within reach.
- * So it can be placed anywhere under a ramp, or on top of it with no y.
+ * Where a post at world x stands and what it holds up: the ground nearest
+ * height y that has something built over it, and the underside of that, as
+ * offsets from y; null where there is no such ground within reach. So a post
+ * can be placed anywhere under a ramp, or on top of it with no y.
  */
-function trestleFit(trail, x, y) {
-  const posts = [0, TRESTLE_BAY].map((local) => {
-    const surfaces = terrainSurfacesAt(trail, x + local).sort((a, b) => a.y - b.y);
-    const covered = surfaces
-      .map((surface, i) => ({ floor: surface, roof: surfaces[i - 1] }))
-      .filter(({ floor, roof }) => floor.entering && roof && !roof.entering && floor.y - roof.y <= TRESTLE_REACH)
-      .sort((a, b) => Math.abs(a.floor.y - y) - Math.abs(b.floor.y - y))[0];
-    return covered ? { floor: covered.floor.y - y, roof: covered.roof.y - y } : null;
-  });
-  return { posts };
+function postFit(trail, x, y) {
+  const surfaces = terrainSurfacesAt(trail, x).sort((a, b) => a.y - b.y);
+  const covered = surfaces
+    .map((surface, i) => ({ floor: surface, roof: surfaces[i - 1] }))
+    .filter(({ floor, roof }) => floor.entering && roof && !roof.entering && floor.y - roof.y <= POST_REACH)
+    .sort((a, b) => Math.abs(a.floor.y - y) - Math.abs(b.floor.y - y))[0];
+  return covered ? { floor: covered.floor.y - y, roof: covered.roof.y - y } : null;
 }
 
 function rockFit(trail, prop) {
@@ -560,7 +561,9 @@ function rockFit(trail, prop) {
     return fit;
   }
   if (prop.type in SCAFFOLDS) return scaffoldFit(trail, prop, y);
-  if (prop.type === "trestle") return trestleFit(trail, prop.x, y);
+  if (prop.type === "trestle") return { posts: [0, TRESTLE_BAY].map((local) => postFit(trail, prop.x + local, y)) };
+  if (prop.type in POSTS) return postFit(trail, prop.x, y) ?? { floor: 0, roof: -POST_ALONE };
+  if (prop.type in PERGOLAS) return { grounds: PERGOLA.posts.map(propGroundOffset(trail, prop)) };
   if (prop.type === "beams") {
     const roofs = [];
     for (let local = -BEAM_HALF; local < BEAM_HALF; local += 2) {
@@ -970,6 +973,8 @@ export function propSpan(type, fit) {
     const posts = (fit?.posts ?? []).filter(Boolean);
     return [Math.max(0, ...posts.map((post) => -(post.roof ?? 0))) + 8, Math.max(0, ...posts.map((post) => post.floor)) + 8];
   }
+  if (type in POSTS) return [Math.max(48 - (fit?.floor ?? 0), -(fit?.roof ?? -POST_ALONE)) + 8, Math.max(0, fit?.floor ?? 0) + 8];
+  if (type in PERGOLAS) return [-PERGOLA_BOUNDS[1], Math.max(0, ...(fit?.grounds ?? [])) + 4];
   if (type === "dungeon-bars") {
     const roofs = (fit?.roofs ?? []).filter((roof) => roof !== null);
     return [Math.max(BARS.height + 8, ...roofs.map((roof) => -roof)) + 4, 4];
@@ -1046,14 +1051,31 @@ export function propGroundOffset(trail, prop) {
   const standing = propGroundHeight(trail, prop);
   if (standing === null) return () => 0;
   const originY = Number.isFinite(prop.y) ? prop.y : standing;
-  // A floating prop keeps a trail base. A planted one follows the ground across
-  // its whole width, and its search reaches above its anchor so the uphill end
-  // of a sloping footprint is found.
-  if (!isPlanted(trail, prop)) return () => 0;
-  const reference = standing - PROP_SLOPE_WINDOW;
+  // A floating prop keeps a trail base, unless it is a chimney on the roof of a
+  // house in the back wall. A planted one follows the ground across its whole
+  // width, uphill of its anchor too, but not onto a ledge or balcony over it.
+  if (!isPlanted(trail, prop)) return (CHIMNEYS[prop.type] && backRoofOffset(trail, prop, standing)) || (() => 0);
   return (localX) => {
-    const y = surfaceAt(trail, prop.x + localX, reference);
+    const y = propEndGround(trail, prop.x + localX, standing) ?? surfaceAt(trail, prop.x + localX, standing);
     return y === null ? 0 : y - originY;
+  };
+}
+
+/**
+ * How the back-wall roof a prop stands on runs under it, or null when there is
+ * none at its height. It follows the top of that one block, as a taller house
+ * may stand behind it.
+ */
+function backRoofOffset(trail, prop, standing) {
+  const walls = backWallGeometry(trail);
+  if (!walls) return null;
+  const topsAt = (x) => terrainBodySpans(walls, x).map(({ top, topBody }) => ({ top, body: topBody, away: Math.abs(top - standing) }));
+  const nearest = (tops) => tops.reduce((best, top) => (!best || top.away <= best.away ? top : best), null);
+  const roof = nearest(topsAt(prop.x));
+  if (!roof || roof.away > PLANTED_TOLERANCE) return null;
+  return (localX) => {
+    const under = nearest(topsAt(prop.x + localX).filter(({ body }) => body === roof.body));
+    return under ? under.top - standing : 0;
   };
 }
 

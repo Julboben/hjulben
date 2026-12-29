@@ -1,7 +1,8 @@
-// Scaffolds and trestles fit themselves to where they stand: a scaffold's lifts
+// Scaffolds, trestles, posts and pergolas fit themselves to where they stand: a scaffold's lifts
 // sit on the planks laid across its row, or it rises to the wall behind it, or
-// stands alone in the open; a trestle's posts reach from the ground up to what
-// is built over it. Their art stays on the art grid and within its bounds.
+// stands alone in the open; a trestle's posts, and a post of its own, reach from
+// the ground up to what is built over them; each of a pergola's posts runs down
+// to its own ground. Their art stays on the art grid and within its bounds.
 import assert from 'node:assert/strict';
 import { normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
@@ -10,6 +11,9 @@ import { propSpan, propWallFit } from '../js/prop-placement.js';
 import {
   SCAFFOLDS,
   TRESTLE_BAY,
+  POSTS,
+  POST_ALONE,
+  drawPost,
   drawScaffolding,
   drawScaffoldingTimber,
   drawScaffoldBucket,
@@ -17,6 +21,7 @@ import {
   scaffoldLifts,
   scaffoldTop,
 } from '../js/scaffold-props.js';
+import { PERGOLA, PERGOLAS, PERGOLA_BOUNDS, drawPergola } from '../js/garden-props.js';
 
 // Ground at 400 everywhere.
 const ground = () => rectangle(-2000, 400, 4000, 800, 'stone', 'ground');
@@ -137,6 +142,40 @@ for (const type of Object.keys(SCAFFOLDS)) {
   assert.ok(rise >= Math.max(...fit.posts.map((post) => -post.roof)) && hang >= 0, 'its span covers its posts');
   const highest = Math.min(...fit.posts.map((post) => post.roof)) - 8;
   checkArt('trestle', (tools) => drawTrestle(tools, fit.posts), [-12, highest, TRESTLE_BAY + 12, 8]);
+}
+
+// A post reaches from the ground up to the awning over it, whether placed under
+// the awning or on it, and stands its own height out in the open.
+{
+  const awning = rectangle(100, 200, 300, 230, 'wood', 'awning');
+  for (const type of Object.keys(POSTS)) {
+    const t = trail([awning], [prop(type, 200, 400), prop(type, 200, 330), prop(type, 200, null), prop(type, 600, 400)]);
+    const [on, below, above, open] = t.props.map((p) => propWallFit(t, p));
+    assert.deepEqual(on, { floor: 0, roof: -170 });
+    assert.deepEqual(below, { floor: 70, roof: -100 });
+    assert.deepEqual(above, { floor: 200, roof: 30 });
+    assert.deepEqual(open, { floor: 0, roof: -POST_ALONE });
+    assert.ok(!canRotate(type));
+    for (const fit of [on, below, above, open]) {
+      const [rise, hang] = propSpan(type, fit);
+      checkArt(type, (tools) => drawPost(tools, type, fit), [-POSTS[type], -rise, POSTS[type], hang]);
+    }
+  }
+}
+
+// Each of a pergola's posts stands on its own ground, on a roof sloping down
+// to the right.
+{
+  const roof = { ...rectangle(0, 0, 1, 1, 'rooftile', 'roof'), outer: { id: 'roof-outer', nodes: [[0, 180], [400, 220], [400, 260], [0, 260]].map(([x, y], i) => ({ id: `p${i}`, x, y, mode: 'corner', in: null, out: null, edge: 'straight' })) } };
+  for (const type of Object.keys(PERGOLAS)) {
+    const t = trail([roof], [prop(type, 200, 200)]);
+    const { grounds } = propWallFit(t, t.props[0]);
+    grounds.forEach((ground, i) => assert.ok(Math.abs(ground - PERGOLA.posts[i] / 10) < 1, `${type} post ${i} stands on the roof`));
+    const [left, top, right] = PERGOLA_BOUNDS;
+    const [rise, hang] = propSpan(type, { grounds });
+    assert.ok(rise >= -top);
+    checkArt(type, (tools) => drawPergola(tools, type, grounds, 200), [left, top, right, hang]);
+  }
 }
 
 /** Checks `draw` draws something, all of it on the art grid and within `bounds`. */

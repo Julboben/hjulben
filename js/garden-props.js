@@ -1,7 +1,8 @@
 // @ts-check
-// What dresses a palace garden: flowers hanging over a ledge, slim cypresses,
-// fluted sandstone columns that reach from the floor to the roof, rosettes
-// painted on a wall, and torches in bronze brackets for the cellars.
+// What dresses a garden: flowers hanging over a ledge, slim cypresses, fluted
+// sandstone columns that reach from the floor to the roof, rosettes painted on
+// a wall, torches in bronze brackets for the cellars, and a pergola, bare or
+// overgrown with wisteria.
 //
 // Drawn on a 2-unit art grid in local coordinates and lit from the right. The
 // flowers hang from the edge at y = 0 and the other props stand on the ground
@@ -9,11 +10,12 @@
 // hangs from, its flame a fire from fire.js drawn in the glow pass. The hanging flowers are drawn in
 // front of the terrain but behind the rider, and leave the surface itself bare
 // between a few tufts, so the line to ride always shows (see drawProps in
-// render.js). Flowers and columns are fitted to the terrain by propWallFit.
+// render.js). Flowers, columns and pergolas are fitted to the terrain by propWallFit.
 
 import { cellSheet } from "./cell-sheet.js";
 import { desertNoise } from "./desert-props.js";
 import { snap } from "./drawing-tools.js";
+import { PAD, WOOD } from "./scaffold-props.js";
 
 // ---------------------------------------------------------- hanging flowers
 
@@ -379,4 +381,89 @@ export function drawRosette({ pixelRect }) {
     [...line].forEach((key, column) => {
       if (key !== ".") pixelRect(column * 2 - 8, row * 2 - 8, 2, 2, ROSETTE_COLORS[key], 2);
     }));
+}
+
+// ------------------------------------------------------------------ pergola
+
+/** A pergola's posts, how tall it stands over its anchor and how far it reaches either side. */
+export const PERGOLA = { posts: [-72, 0, 72], height: 88, half: 88 };
+/** Each pergola, and whether wisteria grows over it. */
+export const PERGOLAS = { pergola: false, "pergola-wisteria": true };
+/** Bounds of a pergola on level ground, with room for the leaves at its corners. */
+export const PERGOLA_BOUNDS = [-100, -PERGOLA.height - 12, 100, 0];
+
+/**
+ * A timber pergola: posts on stones, braced to the beam they carry, with
+ * rafters laid across it. Each post runs down to its own ground, in `grounds`
+ * as offsets from the anchor. The wisteria grows as it does at world x `seed`.
+ * @param {{ pixelRect: (...args: any[]) => void }} tools
+ * @param {string} type
+ * @param {number[]} grounds
+ * @param {number} seed
+ */
+export function drawPergola(tools, type, grounds, seed) {
+  const { pixelRect } = tools;
+  const { posts, height, half } = PERGOLA;
+  const top = -height;
+  posts.forEach((x, i) => {
+    const foot = snap(grounds[i]);
+    pixelRect(x - 4, top + 14, 8, foot - top - 14, WOOD.plank, 2);
+    pixelRect(x - 4, top + 14, 2, foot - top - 14, WOOD.dark, 2);
+    pixelRect(x + 2, top + 14, 2, foot - top - 14, WOOD.tip, 2);
+    pixelRect(x - 6, foot - 4, 12, 4, PAD.base, 2);
+    pixelRect(x - 6, foot - 4, 12, 2, PAD.light, 2);
+    for (let out = 0; out <= 12; out += 2)
+      for (const at of [x - 8 - out, x + 4 + out]) {
+        pixelRect(at, top + 28 - out, 4, 2, WOOD.light, 2);
+        pixelRect(at, top + 30 - out, 4, 2, WOOD.dark, 2);
+      }
+  });
+  // The beam along the front, its ends undercut.
+  pixelRect(-half, top + 8, half * 2, 2, WOOD.tip, 2);
+  pixelRect(-half, top + 10, half * 2, 4, WOOD.plank, 2);
+  pixelRect(-half + 4, top + 14, half * 2 - 8, 2, WOOD.dark, 2);
+  // The rafters lie across it, seen end on.
+  for (let x = -80; x <= 80; x += 16) {
+    pixelRect(x - 2, top, 4, 8, WOOD.plank, 2);
+    pixelRect(x - 2, top, 4, 2, WOOD.cut, 2);
+    pixelRect(x - 2, top + 8, 4, 2, WOOD.dark, 2);
+  }
+  if (PERGOLAS[type]) drawWisteria(tools, grounds, seed);
+}
+
+function drawWisteria(tools, grounds, seed) {
+  const sheet = cellSheet();
+  const noise = (i, n) => desertNoise(n, i + seed * 0.37);
+  const { posts, height, half } = PERGOLA;
+  const top = -height;
+  // A stem winds up each outer post.
+  [0, posts.length - 1].forEach((post, k) => {
+    for (let y = snap(grounds[post]) - 2; y > top + 8; y -= 2) {
+      const x = posts[post] + snap(Math.sin(y * 0.11 + k * 2) * 5);
+      sheet.put(x, y, WOOD.dark);
+      sheet.put(x + 2, y, WOOD.base);
+      if (y % 8 === 0 && noise(y, k) > 0.35) leaf(sheet, x, y, y % 16 ? 1 : -1, LEAVES[noise(y, k + 3) > 0.5 ? 2 : 1]);
+    }
+  });
+  // Leaves over the top, the shaded ones first, and thinner towards the middle
+  // so the timber shows.
+  [[14, 12], [8, 10], [2, 10], [-2, 8]].forEach(([down, spread], layer) => {
+    for (let i = 0; i < 44; i++) {
+      const x = snap(-half + i * 4.1 + (noise(i, 40 + layer) - 0.5) * 6);
+      if (noise(i, 50 + layer) > 0.5 + (Math.abs(x) / half) * 0.6) continue;
+      leaf(sheet, x, top + down + snap((noise(i, 60 + layer) - 0.5) * spread), i % 2 ? 1 : -1, LEAVES[layer]);
+    }
+  });
+  // The blossom hangs in long clusters, tapering to a point.
+  [-78, -56, -40, -22, 16, 34, 52, 66, 82].forEach((middle, i) => {
+    const x = snap(middle + (noise(i, 70) - 0.5) * 6), length = 14 + snap(noise(i, 71) * 14);
+    for (let down = 0; down <= length; down += 2) {
+      const wide = down < 4 ? 2 : down < length * 0.6 ? 4 : down < length - 2 ? 2 : 0;
+      for (let out = -wide; out <= wide; out += 2) {
+        const light = noise(i * 31 + down, 72 + out);
+        sheet.put(x + out, top + 16 + down, out === -wide && wide ? PURPLE.dark : light > 0.72 ? PURPLE.tip : light > 0.36 ? PURPLE.light : PURPLE.base);
+      }
+    }
+  });
+  sheet.flush(tools);
 }

@@ -1,5 +1,5 @@
 // @ts-check
-// Scaffolds and trestles: timber and steel built around and under things.
+// Scaffolds, trestles and posts: timber and iron built around and under things.
 //
 // A scaffold fits itself to where it stands (see the fit in prop-placement.js). Copies
 // placed side by side, a frame apart, measure as one scaffold, so their lifts
@@ -7,12 +7,14 @@
 // the rider can ride them; the highest plank sets its height, with a guard rail
 // above it. With no planks it rises to the top of the back wall behind it, and
 // out in the open it stands a lift or two tall. Lifts it adds of its own carry its
-// own boards. A trestle reaches from the ground up to whatever is built over it.
+// own boards. A trestle and a post reach from the ground up to whatever is
+// built over them.
 
 import { STEEL } from "./city-props.js";
+import { IRON } from "./square-props.js";
 import { snap } from "./drawing-tools.js";
 
-const WOOD = { dark: "#4d3f2f", base: "#66543f", plank: "#806244", light: "#856d4f", tip: "#aa8a60", cut: "#c39664" };
+export const WOOD = { dark: "#4d3f2f", base: "#66543f", plank: "#806244", light: "#856d4f", tip: "#aa8a60", cut: "#c39664" };
 const BRICK = { dark: "#71392f", base: "#8d493d", light: "#a65a49" };
 const WHITE = { shade: "#f4e9d1", base: "#fffdf4" };
 const PAINT = { base: "#568f98" };
@@ -21,7 +23,7 @@ const ROPE = { dark: "#aa8a60", base: "#c39664", light: "#d9b884" };
 // where it hangs from its ties.
 const NET = { fold: "#3f6b4f", mesh: "#5f8f62" };
 // The flat stones timber poles stand on.
-const PAD = { base: "#c2a674", light: "#d9b884" };
+export const PAD = { shade: "#8d7a56", base: "#c2a674", light: "#d9b884" };
 
 /**
  * Each scaffold's frame: where its uprights stand, how far apart its lifts are,
@@ -259,9 +261,10 @@ export function drawScaffoldBucket(tools, lifts, sway = 0) {
   pixelRect(30, end + 4, 12, 2, WHITE.shade, 2);
 }
 
-// A trestle bay: two posts this far apart, each reaching up to this far.
+// A trestle bay: two posts this far apart.
 export const TRESTLE_BAY = 80;
-export const TRESTLE_REACH = 560;
+// How far up a trestle and a post reach for something to hold up.
+export const POST_REACH = 560;
 
 /**
  * A timber trestle bay holding up a ramp or a walkway: a post at each end
@@ -294,4 +297,71 @@ export function drawTrestle(tools, posts) {
     pixelRect(xs[i] - 6, post.floor - 4, 14, 2, PAD.light, 2);
     lash(tools, xs[i] - 2, post.roof + 8);
   });
+}
+
+/** Half the width of each post's head, the widest part of it. */
+export const POSTS = { "post-timber": 28, "post-iron": 20 };
+/** How tall a post stands with nothing built over it. */
+export const POST_ALONE = 120;
+
+/**
+ * A post holding up a roof, an awning or a deck, from its `floor` up to the
+ * `roof` over it, both offsets from the anchor. The timber one stands on a
+ * stone and braces the beam at its head; the cast-iron one has a stepped foot,
+ * a collar and a curled bracket either side.
+ */
+export function drawPost(tools, type, { floor, roof }) {
+  // On the art grid, and never so low that its head meets its foot.
+  const foot = snap(floor), top = Math.min(foot - 48, snap(roof));
+  (type === "post-iron" ? ironPost : timberPost)(tools, top, foot);
+}
+
+function timberPost({ pixelRect }, top, foot) {
+  for (let i = 0; i <= 18; i += 2)
+    for (const x of [-8 - i, 4 + i]) {
+      pixelRect(x, top + 24 - i, 4, 4, WOOD.base, 2);
+      pixelRect(x, top + 24 - i, 4, 2, WOOD.light, 2);
+    }
+  pixelRect(-4, top, 8, foot - top, WOOD.base, 2);
+  pixelRect(-4, top, 2, foot - top, WOOD.dark, 2);
+  pixelRect(2, top, 2, foot - top, WOOD.light, 2);
+  // Cracks along the grain.
+  for (let y = top + 36; y < foot - 14; y += 26) pixelRect(-2, y, 2, 10, WOOD.dark, 2);
+  // The beam across its head, sawn at both ends.
+  pixelRect(-28, top, 56, 8, WOOD.base, 2);
+  pixelRect(-28, top, 56, 2, WOOD.tip, 2);
+  pixelRect(-28, top + 6, 56, 2, WOOD.dark, 2);
+  for (const x of [-28, 26]) pixelRect(x, top, 2, 8, WOOD.cut, 2);
+  pixelRect(-8, foot - 6, 16, 6, PAD.base, 2);
+  pixelRect(-8, foot - 6, 16, 2, PAD.light, 2);
+  pixelRect(-8, foot - 2, 16, 2, PAD.shade, 2);
+}
+
+// The cells of an iron bracket, out from the post and down from the roof: the
+// curve that carries the plate, and the curl in the corner over it.
+const BRACKET = [[2, 20], [4, 18], [4, 16], [6, 14], [8, 12], [10, 10], [12, 8], [14, 8], [16, 6], [18, 4]];
+const CURL = [[8, 4], [10, 6], [6, 6], [6, 8], [8, 8]];
+
+function ironPost({ pixelRect }, top, foot) {
+  // A round section `half` wide either side of the middle, lit from the right.
+  const section = (half, y, height) => {
+    pixelRect(-half, y, half * 2, height, IRON.base, 2);
+    pixelRect(half - 2, y, 2, height, IRON.light, 2);
+  };
+  section(2, top, foot - top);
+  pixelRect(-8, foot - 4, 16, 4, IRON.shade, 2);
+  pixelRect(-8, foot - 4, 16, 2, IRON.light, 2);
+  section(6, foot - 10, 6);
+  section(4, foot - 18, 8);
+  pixelRect(-6, foot - 20, 12, 2, IRON.light, 2);
+  pixelRect(-4, top + 24, 8, 2, IRON.light, 2);
+  pixelRect(-4, top + 26, 8, 2, IRON.shade, 2);
+  section(4, top + 4, 6);
+  pixelRect(-20, top, 40, 2, IRON.base, 2);
+  pixelRect(-20, top + 2, 40, 2, IRON.shade, 2);
+  for (const [out, down] of BRACKET) {
+    pixelRect(-out - 2, top + down, 2, 2, IRON.base, 2);
+    pixelRect(out, top + down, 2, 2, IRON.light, 2);
+  }
+  for (const [out, down] of CURL) for (const x of [-out - 2, out]) pixelRect(x, top + down, 2, 2, IRON.base, 2);
 }

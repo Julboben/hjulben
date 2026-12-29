@@ -48,7 +48,7 @@ import { resolveWeather } from "./weather.js";
 import { drawBubbles } from "./water-props.js";
 import { vultureSwoop } from "./desert-props.js";
 import { BALL_RADIUS } from "./coast-props.js";
-import { indexProps, SCENERY_SHADOWS, PROP_RISE, PROP_HANG, PROP_GLOWS } from "./prop-index.js";
+import { indexProps, stackGlows, SCENERY_SHADOWS, PROP_RISE, PROP_HANG, PROP_GLOWS } from "./prop-index.js";
 import { crackLines, glassPane } from "./glass.js";
 import { createScenery } from "./scenery.js";
 
@@ -437,8 +437,8 @@ export function createRenderer(canvas, { still = false } = {}) {
   // casts their light. Street lamps, bus stops, hot dog carts, neon signs, fireflies, buoys, crane lights
   // house windows and clocks only once it is dark around them; lanterns, mine lamps, traffic lights, mushrooms,
   // glow-worms, goblin's gold and light shafts always.
-  // Back-layer props sit behind the rider, the terrain and front props, so their glows are drawn
-  // into a layer with those cut out of it first (see drawGlowsBehind).
+  // Back-layer props sit behind the rider, the terrain, front props and the back props after them,
+  // so their glows are drawn into a layer with those cut out of it first (see drawGlowsBehind).
   function drawPropGlows(ride, look, state, full) {
     const behind = [];
     for (const prop of bucketProps().glowing) {
@@ -470,6 +470,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       else
         behind.push({
           glow,
+          order: source.airborne ? Infinity : glowStack().order.get(prop) ?? -1,
           // The box the glow can reach, in world units: the one inView checked.
           left: prop.x - reach,
           right: prop.x + reach,
@@ -480,10 +481,27 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (behind.length) drawGlowsBehind(behind, ride, look, state, full);
   }
 
+  // The world-space box a prop's art keeps to, or null where it isn't drawn.
+  // A light's own reach is tighter than the usual margin for its art.
+  function artBox({ prop, rotation, reach }) {
+    const { y, span } = propFooting(prop);
+    if (y === null) return null;
+    reach = Math.min(reach, PROP_GLOWS[prop.type]?.reach ?? Infinity);
+    let rise = span ? span[0] : PROP_RISE[prop.type] ?? 90;
+    let hang = span ? span[1] : PROP_HANG[prop.type] ?? 0;
+    if (rotation) rise = hang = Math.max(rise, hang, reach);
+    return { left: prop.x - reach, right: prop.x + reach, top: y - rise, bottom: y + hang };
+  }
+
+  function glowStack() {
+    const props = bucketProps();
+    return (props.glowStack ??= stackGlows(props.layers.back.all, artBox));
+  }
+
   // Draws back-layer glows into a scratch layer, cuts out everything in
-  // front of them (the terrain, front props, the bike and rider), and lays
-  // what is left over the scene. All of it is confined to the box the glows
-  // can reach, as drawXray is, rather than the whole view.
+  // front of them (later back props, the terrain, front props, the bike and
+  // rider), and lays what is left over the scene. All of it is confined to the
+  // box the glows can reach, as drawXray is, rather than the whole view.
   function drawGlowsBehind(glows, ride, look, state, full) {
     const area = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
     for (const item of glows) {
@@ -497,7 +515,16 @@ export function createRenderer(canvas, { still = false } = {}) {
     const { x0, y0, width, height, transform } = box;
     glowLayer = placeLayer(glowLayer, box);
     glowMask = placeLayer(glowMask, box);
-    for (const item of glows) glowLayer.art.drawPropGlow(...item.glow);
+    const context = glowLayer.context;
+    // From the back forwards, so a prop hides only the glows behind it.
+    const covers = glowStack().covers.filter(cover => cover.left < area.right && cover.right > area.left && cover.top < area.bottom && cover.bottom > area.top);
+    let next = 0;
+    for (const item of glows.sort((a, b) => a.order - b.order)) {
+      for (; next < covers.length && covers[next].order < item.order; next++) cutCover(covers[next], full, box);
+      glowLayer.art.drawPropGlow(...item.glow);
+    }
+    // The rest are in front of every glow, so one cut does for them all.
+    drawPropItems(covers.slice(next).map(cover => cover.item), full, glowMask.art, area);
     // The world the box covers, on the art grid, for the terrain's chunks.
     const viewX = Math.floor((x0 - transform.e) / transform.a / ART_PIXEL) * ART_PIXEL,
       viewY = Math.floor((y0 - transform.f) / transform.d / ART_PIXEL) * ART_PIXEL;
@@ -513,7 +540,6 @@ export function createRenderer(canvas, { still = false } = {}) {
     );
     drawProps("front", full, glowMask.art, area);
     drawRider(glowMask, ride, look, state);
-    const context = glowLayer.context;
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.globalCompositeOperation = "destination-out";
     context.drawImage(glowMask.canvas, 0, 0, width, height, 0, 0, width, height);
@@ -524,14 +550,39 @@ export function createRenderer(canvas, { still = false } = {}) {
     ctx.restore();
   }
 
+  // Cuts one back prop out of the glows drawn so far. Its box of the mask is
+  // cleared again, as the next prop may be behind the glows to come.
+  function cutCover(cover, full, box) {
+    const near = layerBox(cover);
+    if (!near) return;
+    const left = Math.max(near.x0, box.x0) - box.x0,
+      top = Math.max(near.y0, box.y0) - box.y0;
+    const width = Math.min(near.x0 + near.width, box.x0 + box.width) - box.x0 - left,
+      height = Math.min(near.y0 + near.height, box.y0 + box.height) - box.y0 - top;
+    if (width <= 0 || height <= 0 || !drawPropItems([cover.item], full, glowMask.art, cover)) return;
+    const glows = glowLayer.context, mask = glowMask.context;
+    glows.save();
+    glows.setTransform(1, 0, 0, 1, 0, 0);
+    glows.globalCompositeOperation = "destination-out";
+    glows.drawImage(glowMask.canvas, left, top, width, height, left, top, width, height);
+    glows.restore();
+    mask.save();
+    mask.setTransform(1, 0, 0, 1, 0, 0);
+    mask.clearRect(left, top, width, height);
+    mask.restore();
+  }
+
   // `area` limits drawing to props that can reach a world-space box
   // { left, top, right, bottom }, and `wet` to water props (true) or the
   // others (false); returns how many props were drawn. Squirrels come last, so
   // one climbs up the front of its tree's trunk.
   function drawProps(layer, full, art = gameArt, area = null, wet = null) {
-    let drawn = 0;
     const drawnLayer = bucketProps().layers[layer];
-    const props = wet === null ? drawnLayer.all : wet ? drawnLayer.wet : drawnLayer.dry;
+    return drawPropItems(wet === null ? drawnLayer.all : wet ? drawnLayer.wet : drawnLayer.dry, full, art, area);
+  }
+
+  function drawPropItems(props, full, art, area) {
+    let drawn = 0;
     for (const { prop, rotation, reach } of props) {
       // A beach ball is drawn wherever it has rolled to.
       const ball = prop.type === "beach-ball" && scenery.ball(prop);

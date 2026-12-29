@@ -22,6 +22,7 @@ const SKID_VOICES = {
   snow: { band: 1300, q: 1.2, level: .55, squeal: .2, squealAt: 850 },
   concrete: { band: 1000, q: .8, level: .4, squeal: 1, squealAt: 1250 },
   brick: { band: 850, q: .7, level: .5, squeal: .6, squealAt: 1100 },
+  yellowbrick: { band: 850, q: .7, level: .5, squeal: .6, squealAt: 1100 },
   stone: { band: 1500, q: 1.5, level: .6, squeal: .35, squealAt: 1600 },
   sandstone: { band: 1250, q: 1, level: .6, squeal: .3, squealAt: 1400 },
   redrock: { band: 1100, q: .9, level: .65, squeal: .25, squealAt: 1300 },
@@ -30,6 +31,10 @@ const SKID_VOICES = {
   copper: { band: 1800, q: 1.8, level: .45, squeal: .9, squealAt: 1700 },
   rooftile: { band: 1000, q: 1, level: .5, squeal: .6, squealAt: 1300 },
   plaster: { band: 1000, q: .8, level: .4, squeal: .8, squealAt: 1200 },
+  "plaster-white": { band: 1000, q: .8, level: .4, squeal: .8, squealAt: 1200 },
+  "plaster-red": { band: 1000, q: .8, level: .4, squeal: .8, squealAt: 1200 },
+  "plaster-blue": { band: 1000, q: .8, level: .4, squeal: .8, squealAt: 1200 },
+  timber: { band: 500, q: 1.1, level: .55, squeal: .5, squealAt: 900 },
   glass: { band: 2600, q: 2, level: .3, squeal: 1, squealAt: 2100 },
 };
 
@@ -72,6 +77,7 @@ const ROLL_VOICES = {
   snow: { band: 950, q: .9, level: .7 },
   concrete: { band: 230, q: 1.2, level: .55 },
   brick: { band: 380, q: .8, level: .75 },
+  yellowbrick: { band: 380, q: .8, level: .75 },
   stone: { band: 650, q: 1, level: .65 },
   sandstone: { band: 560, q: .8, level: .7 },
   redrock: { band: 600, q: .7, level: .75 },
@@ -80,6 +86,10 @@ const ROLL_VOICES = {
   copper: { band: 300, q: 2, level: .75 },
   rooftile: { band: 420, q: 1.1, level: .75 },
   plaster: { band: 260, q: 1.1, level: .55 },
+  "plaster-white": { band: 260, q: 1.1, level: .55 },
+  "plaster-red": { band: 260, q: 1.1, level: .55 },
+  "plaster-blue": { band: 260, q: 1.1, level: .55 },
+  timber: { band: 260, q: 1.4, level: .7 },
   glass: { band: 1900, q: 2, level: .3 },
 };
 /** Ground speed, in px/s, at which the rolling is at its loudest. */

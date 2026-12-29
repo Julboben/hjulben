@@ -9,7 +9,7 @@
 import { cellSheet } from "./cell-sheet.js";
 import { desertNoise } from "./desert-props.js";
 
-const IRON = { shade: "#1b2523", base: "#2a3633", light: "#51625c" };
+export const IRON = { shade: "#1b2523", base: "#2a3633", light: "#51625c" };
 const STONE = { deep: "#6f6d65", shade: "#8d8a80", base: "#aeaa9e", light: "#cdc9bc", tip: "#e2dfd3" };
 const WATER = { deep: "#3f7486", base: "#5f9fb0", light: "#a5d3dc", foam: "#eef8f6" };
 const TYRE = { shade: "#20282a", base: "#38424a", spoke: "#7f8b8c" };

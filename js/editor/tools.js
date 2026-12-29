@@ -20,7 +20,7 @@ export const propTypeOptions = () =>
     option.textContent,
   ]);
 
-export const materialLabel = (name) => name[0].toUpperCase() + name.slice(1);
+export const materialLabel = (name) => name[0].toUpperCase() + name.slice(1).replaceAll("-", " ");
 
 export const BLOCK_LAYERS = [
   ["terrain", "Terrain"],

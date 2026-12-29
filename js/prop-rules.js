@@ -1,7 +1,7 @@
 // @ts-check
 import { GRAFFITI_PIECES } from "./graffiti-props.js";
-import { HANGING_FLOWERS } from "./garden-props.js";
-import { SCAFFOLDS } from "./scaffold-props.js";
+import { HANGING_FLOWERS, PERGOLAS } from "./garden-props.js";
+import { POSTS, SCAFFOLDS } from "./scaffold-props.js";
 import { NEON_SIGNS } from "./neon-props.js";
 import { MEADOW_PLANTS } from "./meadow-props.js";
 import { FARM_ANIMALS } from "./farm-animal-props.js";
@@ -43,14 +43,14 @@ export const CEILING_PROPS = new Set([
 // turn by hand like any other prop.
 export const LOOSE_STONES = new Set(["rock", "boulder"]);
 // Props that fit themselves to the rock around them: support beams and dungeon
-// bars reach up to the roof, as both kinds of column and a trestle do, a
+// bars reach up to the roof, as both kinds of column, a trestle and a post do, a
 // scaffold rises to the planks laid across it or the wall behind it, a mine cart's rails
 // run along the floor to the walls, stalagmites and rubble take the colours of
 // the floor they are on, a mine lamp and a wall torch find their height on the
 // wall, as a neon sign does, hanging flowers follow the edge they hang over, a
-// clothesline's posts and low plants the ground, and a wall line finds the walls
+// clothesline's and a pergola's posts and low plants the ground, and a wall line finds the walls
 // either side of it.
-export const ROCK_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "trestle", ...Object.keys(SCAFFOLDS), "dungeon-bars", "minecart", "stalagmites", "rock-column", "column", "rubble", ...LOOSE_STONES, "mine-lamp", "wall-torch", "clothesline", "clothesline-wall", ...Object.keys(NEON_SIGNS), ...MEADOW_PLANTS, ...OVERHANGING_PROPS]);
+export const ROCK_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "trestle", ...Object.keys(POSTS), ...Object.keys(PERGOLAS), ...Object.keys(SCAFFOLDS), "dungeon-bars", "minecart", "stalagmites", "rock-column", "column", "rubble", ...LOOSE_STONES, "mine-lamp", "wall-torch", "clothesline", "clothesline-wall", ...Object.keys(NEON_SIGNS), ...MEADOW_PLANTS, ...OVERHANGING_PROPS]);
 // Props that fit themselves to the world or move through it keep their own
 // angle: ceiling, rock-fitted and water props, and the animals and effects
 // that wander, fly or shimmer, and the ski lift, whose chair hangs plumb, the

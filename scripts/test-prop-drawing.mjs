@@ -72,7 +72,6 @@ for (const type of types) {
   }
 }
 assert.deepEqual(failures, [], `every prop draws:\n${failures.join('\n')}`);
-console.log(`Prop drawing tests passed (${types.length} types).`);
 
 // Glow-worms sit on the roof right above each of them: they follow a slope,
 // and leave out the part past the roof's end.
@@ -86,3 +85,17 @@ console.log(`Prop drawing tests passed (${types.length} types).`);
   const ending = ceiling([[300, 0], [607, 0], [607, 150], [300, 150]]);
   assert.ok(ending.roofs.every((roof, index) => (roof === null) === (GLOW_WORM_XS[index] + 1 > 7)), `no worms past the end of the roof (${ending.roofs})`);
 }
+
+// After dark a lit window shines in front of what is behind it only: the tree
+// and the flowers drawn after it hide its light, while the bush drawn before
+// it and the tree further along don't.
+{
+  const { stackGlows } = await import('../js/prop-index.js');
+  const items = [['bush', 0], ['window', 0], ['flowers', 0], ['tree', 10], ['tree', 400]].map(([type, x]) => ({ prop: { type, x } }));
+  const { order, covers } = stackGlows(items, ({ prop }) => ({ left: prop.x - 20, right: prop.x + 20, top: -40, bottom: 0 }));
+  assert.deepEqual(covers.map((cover) => cover.item), [items[2], items[3]], 'only what stands in front of a lit window hides it');
+  assert.ok(covers.every((cover) => cover.order > order.get(items[1].prop)), 'and it is drawn after the window');
+  assert.deepEqual(stackGlows(items, () => null).covers, [], 'props that are not drawn hide nothing');
+}
+
+console.log(`Prop drawing tests passed (${types.length} types).`);

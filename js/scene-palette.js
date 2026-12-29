@@ -220,7 +220,7 @@ export function fogColor(trail = {}) {
   return mixHex(time.sky, time.cloud, 0.65);
 }
 
-export const BACKDROPS = ["hills", "mountains", "forest", "desert", "city", "coast"];
+export const BACKDROPS = ["hills", "mountains", "forest", "desert", "city", "town", "coast"];
 
 // Daylight colours of each theme; the time of day shades them. Hills use the
 // time of day's own hill colours, so they look exactly as before.
@@ -229,6 +229,7 @@ const BACKDROP_COLORS = {
   forest: { far: "#9db2a1", near: "#71907a", tree: "#5a7a63" },
   desert: { far: "#d0ad88", accent: "#bf9873", near: "#dcc59f", tree: "#8c9c6b" },
   city: { far: "#9eaab0", near: "#7d8c90", tree: "#6f7d82", window: "#b9c7ca" },
+  town: { far: "#9eaab0", near: "#7d8c90", tree: "#6f7d82", window: "#b9c7ca" },
   coast: { far: "#5f9fae", accent: "#a6d3d2", island: "#6a9a72", near: "#6f9668", sand: "#e3d2a6", tree: "#557d5a" },
 };
 

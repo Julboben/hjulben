@@ -31,10 +31,8 @@ const PAINT = {
 /** How far a door's footing reaches below its anchor, for ground that falls away. */
 export const DOOR_DEPTH = 16;
 
-/** A plank door 54 tall in a timber frame, on iron strap hinges, with a doorstep. */
-function drawPlankDoor(tools, paint) {
-  const rect = onRim(tools);
-  // The frame: two posts under a lintel.
+/** A doorway 54 tall and 28 wide between its posts: a timber frame over a stone doorstep and its footing. */
+export function drawDoorway(rect) {
   rect(-18, -56, 2, 52, TIMBER.dark);
   rect(-16, -56, 2, 52, TIMBER.base);
   rect(14, -56, 2, 52, TIMBER.mid);
@@ -42,6 +40,16 @@ function drawPlankDoor(tools, paint) {
   rect(-20, -62, 40, 2, TIMBER.light);
   rect(-20, -60, 40, 2, TIMBER.mid);
   rect(-20, -58, 40, 2, TIMBER.dark);
+  rect(-22, -4, 44, 2, STONE.light);
+  rect(-22, -2, 44, 4, STONE.base);
+  for (const x of [-22, -6, 10]) rect(x, -2, 2, 2, STONE.dark);
+  rect(-22, 2, 44, RIM + DOOR_DEPTH - 2, STONE.dark);
+}
+
+/** A plank door on iron strap hinges. */
+function drawPlankDoor(tools, paint) {
+  const rect = onRim(tools);
+  drawDoorway(rect);
   // The planks, each lit along its right edge, in shade under the lintel.
   rect(-14, -56, 28, 52, paint.base);
   for (const x of [-14, -8, -2, 4, 10]) rect(x, -56, 2, 52, paint.gap);
@@ -58,11 +66,6 @@ function drawPlankDoor(tools, paint) {
   rect(8, -32, 4, 2, IRON.light);
   rect(8, -30, 2, 4, IRON.dark);
   rect(10, -30, 2, 4, IRON.light);
-  // The doorstep and its footing.
-  rect(-22, -4, 44, 2, STONE.light);
-  rect(-22, -2, 44, 4, STONE.base);
-  for (const x of [-22, -6, 10]) rect(x, -2, 2, 2, STONE.dark);
-  rect(-22, 2, 44, RIM + DOOR_DEPTH - 2, STONE.dark);
 }
 
 /** A panelled double door under a three-paned fanlight, in a stone surround up two steps. */
@@ -167,7 +170,8 @@ function drawNisseDoor(tools, paint) {
   }
 }
 
-const PLANK_BOUNDS = [-22, -62 - RIM, 22, DOOR_DEPTH];
+/** The bounds of a door in a doorway (see drawDoorway). */
+export const DOORWAY_BOUNDS = [-22, -62 - RIM, 22, DOOR_DEPTH];
 const STREET_BOUNDS = [-30, -92 - RIM, 30, DOOR_DEPTH];
 
 /**
@@ -175,9 +179,9 @@ const STREET_BOUNDS = [-30, -92 - RIM, 30, DOOR_DEPTH];
  * @type {Record<string, { bounds: number[], draw: (tools: any) => void }>}
  */
 export const DOORS = {
-  door: { bounds: PLANK_BOUNDS, draw: (tools) => drawPlankDoor(tools, PAINT.green) },
-  "door-blue": { bounds: PLANK_BOUNDS, draw: (tools) => drawPlankDoor(tools, PAINT.blue) },
-  "door-wood": { bounds: PLANK_BOUNDS, draw: (tools) => drawPlankDoor(tools, PAINT.wood) },
+  door: { bounds: DOORWAY_BOUNDS, draw: (tools) => drawPlankDoor(tools, PAINT.green) },
+  "door-blue": { bounds: DOORWAY_BOUNDS, draw: (tools) => drawPlankDoor(tools, PAINT.blue) },
+  "door-wood": { bounds: DOORWAY_BOUNDS, draw: (tools) => drawPlankDoor(tools, PAINT.wood) },
   "street-door": { bounds: STREET_BOUNDS, draw: (tools) => drawStreetDoor(tools, PAINT.green) },
   "street-door-blue": { bounds: STREET_BOUNDS, draw: (tools) => drawStreetDoor(tools, PAINT.blue) },
   "street-door-red": { bounds: STREET_BOUNDS, draw: (tools) => drawStreetDoor(tools, PAINT.red) },

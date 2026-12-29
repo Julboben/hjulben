@@ -30,7 +30,7 @@ import { POTS, POT_DEPTH } from "./pot-props.js";
 import { BARREL_DEPTH, OAK_BARRELS } from "./barrel-props.js";
 import { DOORS, DOOR_DEPTH, NISSE_DOOR_HEART } from "./door-props.js";
 import { CLOTHESLINE, WALL_LINE } from "./washing-props.js";
-import { CYPRESSES, HANGING_FLOWERS, HANGING_FLOWERS_BOUNDS, WALL_TORCH } from "./garden-props.js";
+import { CYPRESSES, HANGING_FLOWERS, HANGING_FLOWERS_BOUNDS, PERGOLAS, PERGOLA_BOUNDS, WALL_TORCH } from "./garden-props.js";
 import { BIRCH_TOP, DEER_RANGE } from "./woods-props.js";
 import { BENT_TREE_BOUNDS, GOAT_RANGE } from "./alpine-props.js";
 import { RUBBLE_BOUNDS, WINCH_BOUNDS, WINCH_REACH } from "./mine-props.js";
@@ -265,6 +265,7 @@ const PROP_REACH = {
   scaffolding: 120,
   "scaffolding-timber": 96,
   trestle: 100,
+  ...Object.fromEntries(Object.keys(PERGOLAS).map((type) => [type, PERGOLA_BOUNDS[2] + 4])),
   minecart: 150,
   bats: 220,
   fish: FISH_RANGE + 120,
@@ -326,7 +327,8 @@ const PROP_REACH = {
   "wind-turbine": TURBINE.blade + 8,
 };
 
-// Reach either side for culling, and where to sample the darkness around the light.
+// Reach either side for culling, and where to sample the darkness around the
+// light. An `airborne` light hangs in the air, over whatever stands in it.
 export const PROP_GLOWS = {
   "swan-hull": { reach: 146, darkOnly: true },
   lamp: { reach: 70, head: [0, LAMP_HEAD.y], darkOnly: true },
@@ -344,10 +346,10 @@ export const PROP_GLOWS = {
   "bus-stop": { reach: 100, head: POSTER_CENTRE, darkOnly: true },
   "hot-dog-cart": { reach: 80, head: HATCH_CENTRE, darkOnly: true },
   ...Object.fromEntries(Object.keys(NEON_SIGNS).map((type) => [type, { reach: 60, head: [0, 0], wallMounted: true, darkOnly: true }])),
-  fireflies: { reach: FIREFLY_RANGE.x, darkOnly: true },
+  fireflies: { reach: FIREFLY_RANGE.x, darkOnly: true, airborne: true },
   "glow-worms": { reach: 40 },
   "goblins-gold": { reach: GOLD_REACH },
-  "light-shaft": { reach: -shaftSpan(SHAFT_REACH)[0] },
+  "light-shaft": { reach: -shaftSpan(SHAFT_REACH)[0], airborne: true },
   "mine-lamp": { reach: 100 },
   hut: { reach: 60, head: HUT_WINDOW_CENTRE, darkOnly: true },
   farmhouse: { reach: 100, head: farmhouseWindowCentre(2), darkOnly: true },
@@ -356,7 +358,7 @@ export const PROP_GLOWS = {
   "wind-turbine": { reach: 20, head: [TURBINE.light.x, TURBINE.light.y], darkOnly: true },
   "camera-tower": { reach: 30, head: [CAMERA_TALLY.x, CAMERA_TALLY.y] },
   "halfway-flag": { reach: 30, head: [HALFWAY_BEACON.x, HALFWAY_BEACON.y] },
-  watchtower: { reach: SEARCHLIGHT_BEAM.length + 20, head: [SEARCHLIGHT.x, SEARCHLIGHT.y], darkOnly: true },
+  watchtower: { reach: SEARCHLIGHT_BEAM.length + 20, head: [SEARCHLIGHT.x, SEARCHLIGHT.y], darkOnly: true, airborne: true },
 };
 
 export function indexProps(trail, canInteract) {
@@ -366,6 +368,8 @@ export function indexProps(trail, canInteract) {
     props: trail?.props,
     geometry: terrainGeometry(trail),
     footings: new Map(),
+    // Which back props hide which glows, worked out when a trail first glows.
+    glowStack: null,
     // Drawn props by layer, and by whether they are water props; squirrels
     // come last, so one climbs up the front of its tree's trunk. What hangs
     // over an edge is a layer of its own, between the terrain and the rider.
@@ -411,4 +415,23 @@ export function indexProps(trail, canInteract) {
     if (canInteract(prop.type)) buckets.interactive.push(prop);
   }
   return buckets;
+}
+
+/**
+ * The order the back props `items` are drawn in, and the ones that stand in
+ * front of a glowing one, which their art would hide by day: a tree before a
+ * lit window, or flowers on its sill. `boxOf` gives the box an item's art
+ * keeps to, or null where it isn't drawn.
+ */
+export function stackGlows(items, boxOf) {
+  const order = new Map(), covers = [], glows = [];
+  for (const [index, item] of items.entries()) {
+    order.set(item.prop, index);
+    const box = boxOf(item);
+    if (!box) continue;
+    if (glows.some((glow) => glow.left < box.right && glow.right > box.left && glow.top < box.bottom && glow.bottom > box.top))
+      covers.push({ item, order: index, ...box });
+    if (PROP_GLOWS[item.prop.type]) glows.push(box);
+  }
+  return { order, covers };
 }

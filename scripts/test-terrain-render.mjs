@@ -214,7 +214,29 @@ for (const name of ['rooftile', 'plaster']) {
   check(`${name} matches across chunk edges`, matches(left, 0) && matches(right, 64));
 }
 
-// 3f. Sandstone and glazed tiles are laid in courses: mortar between them, each
+// 3f. A timber wall's frame fits its own block: a post at both ends and a rail
+// along the top and foot, wherever it stands, and plaster showing in between.
+{
+  const [left, top, width, height] = [150, 310, 300, 150];
+  const compiled = terrainGeometry(normalizeTrail(blockTrail([rectangle(0, 700, 800, 900, 'dirt'), rectangle(left, top, left + width, top + height, 'timber')])));
+  const { beams, fill } = terrainMaterials.timber;
+  const chunk = rasterizeTerrainChunk(compiled, left, top, width / 2, height / 2);
+  const colorAt = (column, row) => chunk.data.slice((row * width / 2 + column) * 4, (row * width / 2 + column) * 4 + 3).join(',');
+  const isBeam = (column, row) => beams.map(rgb).includes(colorAt(column, row));
+  const foot = height / 2 - 1;
+  check('a timber wall has a rail along its foot', Array.from({ length: width / 2 - 24 }, (_, column) => column + 12).every(column => isBeam(column, foot - 2)));
+  check('a timber wall shows plaster', Array.from({ length: width / 2 }, (_, column) => column).some(column => colorAt(column, 16) === rgb(fill)));
+  const posts = Array.from({ length: width / 2 }, (_, column) => column).filter(column => [8, 14, 20].every(row => isBeam(column, row)));
+  check('a timber wall has a post at both ends, right at the open air', [0, 1, 2, 3].every(column => posts.includes(column) && posts.includes(width / 2 - 1 - column)), `(${posts})`);
+  check('a timber wall has posts between its bays', posts.length >= 8, `(${posts})`);
+  const right = rasterizeTerrainChunk(compiled, left + 128, top, width / 2 - 64, height / 2);
+  check('timber matches across chunk edges', right.data.every((value, index) => {
+    const pixel = index >> 2, columns = width / 2 - 64;
+    return value === chunk.data[(Math.floor(pixel / columns) * width / 2 + 64 + pixel % columns) * 4 + (index & 3)];
+  }));
+}
+
+// 3g. Sandstone and glazed tiles are laid in courses: mortar between them, each
 // course shifted half a block, and they continue across chunk edges.
 for (const [name, width, height] of [['sandstone', 26, 12], ['glazed', 12, 6]]) {
   const compiled = terrainGeometry(normalizeTrail(blockTrail([rectangle(0, 300, 800, 700, name)])));
@@ -454,14 +476,14 @@ for (const [what, fail] of [
     getContext() { return this.context; }
   };
   const art = createGameArt(recorder());
-  for (const [index, timeOfDay] of [12, 19, 0, 5, 20].entries()) {
+  for (const backdrop of ['city', 'town']) for (const [index, timeOfDay] of [12, 19, 0, 5, 20].entries()) {
     fills.length = 0;
-    art.drawBackground({ width: 800, height: 400, palette: { backdrop: 'city', timeOfDay }, cameraX: 9000 + index * 777 });
+    art.drawBackground({ width: 800, height: 400, palette: { backdrop, timeOfDay }, cameraX: 9000 + index * 777 });
     // Tall fills are the sky and the building bodies; windows are 4 tall.
     const bodies = fills.filter(([, , , , height]) => height > 40);
     const colours = new Set(bodies.map(([colour]) => colour));
     const lit = bodies.filter(([colour]) => colour === '#ffeaa8').length;
-    check(`city buildings at ${timeOfDay}:00 are filled with building colours only`, colours.size === 3 && lit === 0 && bodies.length > 0, `(${[...colours].join(', ')})`);
+    check(`${backdrop} buildings at ${timeOfDay}:00 are filled with building colours only`, colours.size === 3 && lit === 0 && bodies.length > 0, `(${[...colours].join(', ')})`);
   }
   // The coast's sea reaches a level horizon, and an island over it is painted
   // in its own colours right down to the water.

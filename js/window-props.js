@@ -2,9 +2,9 @@
 // Windows to set into a building's wall: a town window under a transom, a
 // window of two tall casements, a small attic window, a dormer, a window with
 // its shutters folded open, a tall arched one, a round one and a shop window,
-// which may have an awning.
-// Each stands on its sill at y = 0, so a trail gives it the sill's height as
-// its y.
+// which may have an awning. Each stands on its sill at y = 0, so a trail gives
+// it the sill's height as its y. The glazed door is here too rather than with
+// the other doors in door-props.js, as its glass lights up like a window's.
 //
 // Drawn on a 2-unit art grid in local coordinates and lit from the right.
 // Variant 0 is the glass by day, dark with the sky caught in it; variant 1 has
@@ -13,12 +13,15 @@
 
 import { cellSheet } from "./cell-sheet.js";
 import { desertNoise } from "./desert-props.js";
+import { DOORWAY_BOUNDS, drawDoorway } from "./door-props.js";
+import { onRim, RIM } from "./drawing-tools.js";
 import { FRAMES } from "./street-props.js";
 
 const WHITE = { shade: "#a9aca4", base: "#d2d2c8", light: "#ecebe2" };
 const GREEN = { deep: "#1f3a2e", shade: "#2b4c3b", base: "#386150", light: "#4e7d66" };
 const WINE = { deep: "#3f1d1c", shade: "#5b2b28", base: "#7a3c36", light: "#a05c50" };
 const NAVY = { deep: "#1d2b38", shade: "#2a3d4e", base: "#3a5468", light: "#5a7b90" };
+const BLUE_GREY = { deep: "#2c3940", shade: "#3a4a52", base: "#4d6470", light: "#6b8793" };
 const SLATE = { deep: "#2c3136", shade: "#3e454b", base: "#555e65", light: "#77828a" };
 const COPPER = { deep: "#26594c", shade: "#377565", base: "#4f9682", light: "#7bbfa8" };
 /** An awning's stripes: the colour takes turns with undyed cloth. */
@@ -26,6 +29,7 @@ const CLOTH = { shade: "#b9ae97", base: "#e0d6bf", light: "#f3ecda" };
 const RED_CLOTH = { shade: "#7d2a26", base: "#ae3f37", light: "#c9584b" };
 const GREEN_CLOTH = { shade: "#274a39", base: "#3c6c53", light: "#558a6c" };
 const STONE = { shade: "#8d8a80", base: "#aeaa9e", light: "#cdc9bc" };
+const BRASS = { base: "#d9953a", light: "#ffe39a" };
 const GLASS = { deep: "#2f4750", dark: "#3f5d68", base: "#557a85", sky: "#86aeb6", glint: "#d9eeec" };
 const LAMP = { deep: "#d99a4a", base: "#f2c66e", light: "#ffe39a", core: "#fff3be" };
 const CURTAIN = { shade: "#b98a5a", base: "#d8b27a" };
@@ -266,6 +270,34 @@ const shopAwning = (front, cloth) => (tools, variant = 0) => {
   sheet.flush(tools);
 };
 
+/** A house door with four panes over two panels, in a timber doorway up a step. Lit, only its glass is drawn. */
+function drawGlazedDoor(tools, lit = 0) {
+  const rect = onRim(tools);
+  const glass = cellSheet();
+  for (const x of [-10, 2])
+    for (const y of [-52, -40]) pane(glass, x, y - RIM, 8, 10, lit);
+  if (!lit) {
+    drawDoorway(rect);
+    const { shade, base, light } = BLUE_GREY;
+    rect(-14, -56, 28, 52, base);
+    rect(-14, -56, 28, 2, shade);
+    rect(-14, -56, 2, 52, shade);
+    rect(12, -56, 2, 52, light);
+    // The bars between the panes.
+    rect(-2, -52, 4, 22, light);
+    rect(-10, -42, 20, 2, light);
+    for (const x of [-10, 2]) {
+      rect(x, -22, 8, 14, shade);
+      rect(x + 2, -20, 4, 12, base);
+      rect(x + 6, -20, 2, 12, light);
+      rect(x + 2, -8, 6, 2, light);
+    }
+    rect(8, -26, 4, 2, BRASS.light);
+    rect(10, -24, 2, 2, BRASS.base);
+  }
+  glass.flush(tools);
+}
+
 /**
  * A dormer to stand on a sloping roof: a small window in a white front under
  * its own little gable of slate or copper. Lit, only its window is drawn.
@@ -315,6 +347,7 @@ export const WINDOWS = {
   "shop-window": { bounds: [-50, -72, 50, 0], draw: drawShopWindow, light: [0, -38] },
   "shop-awning": { bounds: [-52, -72, 52, 0], draw: shopAwning(NAVY, RED_CLOTH), light: [0, -26] },
   "shop-awning-green": { bounds: [-52, -72, 52, 0], draw: shopAwning(WINE, GREEN_CLOTH), light: [0, -26] },
+  "door-glazed": { bounds: DOORWAY_BOUNDS, draw: drawGlazedDoor, light: [0, -42 - RIM] },
   dormer: { bounds: [-20, -50, 20, 4], draw: dormer(SLATE), light: [0, -17] },
   "dormer-copper": { bounds: [-20, -50, 20, 4], draw: dormer(COPPER), light: [0, -17] },
 };

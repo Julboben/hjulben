@@ -26,7 +26,6 @@ const CHUNK_MARGIN = 24;
 const PAINTS_IN_FLIGHT = 2;
 // And how many chunks beyond the view, on every side, it paints ahead.
 const PAINT_AHEAD = 1;
-const BRICK_COLOR = "#4e2e2a99";
 const GLASS_GLINT_REPEAT = 48;
 // Stones sit on a jittered grid this many art pixels apart, alternate rows
 // shifted half a stone like masonry; distances count rows this much more than
@@ -56,6 +55,11 @@ const PANTILE_HEIGHT = 7;
 // was mended or has weathered.
 const PATCH_WIDTH = 40;
 const PATCH_HEIGHT = 26;
+// A timber frame has beams this many units thick. Its bays and storeys are
+// near these sizes, stretched to fit a whole number of them into the block.
+const BEAM = 8;
+const TIMBER_BAY = 64;
+const TIMBER_STOREY = 70;
 // Back walls are drawn as their material in shade, so they read as rock set
 // back behind the riding surface. Where no daylight reaches, as in a cave,
 // the shade is dark and a little cool, BACK_WALL_SHADE; where it does, the
@@ -170,7 +174,7 @@ function materialColors(name) {
     detail: compositeColor(material.detail, material.fill),
     brick:
       material.pattern === "brick"
-        ? compositeColor(BRICK_COLOR, material.fill)
+        ? compositeColor(material.mortar, material.fill)
         : null,
     glass:
       material.pattern === "glass"
@@ -227,9 +231,14 @@ function materialColors(name) {
             lip: mixColor(fill, dark, 0.7),
           }
         : null,
+    // Beams over plaster, from their shaded side to their lit one.
+    timber:
+      material.pattern === "timber"
+        ? { dark: opaque(material.beams[0]), base: opaque(material.beams[1]), light: opaque(material.beams[2]) }
+        : null,
     // Plaster is plain but for its patches, a lighter and a darker one, and cracks.
     plaster:
-      material.pattern === "plaster"
+      material.pattern === "plaster" || material.pattern === "timber"
         ? { faces: [mixColor(fill, light, 0.35), mixColor(fill, dark, 0.22)], crack: compositeColor(material.detail, material.fill) }
         : null,
     vegetation: material.vegetation ? opaque(material.vegetation) : null,
@@ -466,7 +475,10 @@ export function rasterizeTerrainChunk(
           color = pantileShade(column0 + column, row0 + row, colors.pantile);
           if (color !== colors.fill) what = 2;
         } else if (colors.plaster) {
-          color = plasterShade(column0 + column, row0 + row, colors.plaster) ?? colors.fill;
+          color =
+            (colors.timber && timberShade(x, y, (bodyIn(own, y) || span.topBody).bounds, colors.timber)) ??
+            plasterShade(column0 + column, row0 + row, colors.plaster) ??
+            colors.fill;
           if (color !== colors.fill) what = 2;
         } else if (colors.sheet) {
           const across = (((column0 + column) % SEAM_SPACING) + SEAM_SPACING) % SEAM_SPACING;
@@ -513,8 +525,9 @@ export function rasterizeTerrainChunk(
           }
         }
         // Wall faces: a lit band toward the sun, shade on the far side, and
-        // the odd ledge. Only steep faces count, so slopes are left alone.
-        if (!open) {
+        // the odd ledge. Only steep faces count, so slopes are left alone. A
+        // timber frame has corner posts there instead, lit on their own.
+        if (!open || colors.timber) {
           put(column, row, color, what);
           continue;
         }
@@ -714,6 +727,47 @@ function plasterShade(column, row, plaster) {
     if (y > 3 && y < 21 && x === at) return plaster.crack;
   }
   return null;
+}
+
+/**
+ * The colour of a timber frame at (x, y) in a wall with these `bounds`, or
+ * null between its beams. Unlike the other patterns it is fitted to its block,
+ * so every wall has a post at both ends and a rail along its top and foot.
+ */
+function timberShade(x, y, { left, right, top, bottom }, timber) {
+  const bays = Math.max(1, Math.round((right - left) / TIMBER_BAY));
+  const storeys = Math.max(1, Math.round((bottom - top) / TIMBER_STOREY));
+  const bayWidth = (right - left) / bays;
+  const storeyHeight = (bottom - top) / storeys;
+  const bay = Math.min(bays - 1, Math.floor((x - left) / bayWidth));
+  const storey = Math.min(storeys - 1, Math.floor((y - top) / storeyHeight));
+  const tone = (fromLit) => (fromLit < ART_PIXEL ? timber.light : fromLit >= BEAM - ART_PIXEL ? timber.dark : timber.base);
+  // The rails lie over the posts. The outermost beams stay within the wall,
+  // and the others are centred on their line.
+  for (const line of [storey, storey + 1]) {
+    const from = beamFrom(line, storeys, top, bottom);
+    if (y >= from && y < from + BEAM) return tone(y - from);
+  }
+  for (const line of [bay, bay + 1]) {
+    const from = beamFrom(line, bays, left, right);
+    // Lit from the right.
+    if (x >= from && x < from + BEAM) return tone(from + BEAM - x - ART_PIXEL / 2);
+  }
+  // A brace leans inwards from the foot of each corner post.
+  if (bays > 1 && (bay === 0 || bay === bays - 1)) {
+    const inwards = bay === 0 ? x - left : right - x;
+    const up = (top + (storey + 1) * storeyHeight - y) / storeyHeight;
+    const off = inwards - BEAM - 1 - up * bayWidth * 0.2;
+    if (Math.abs(off) < 3) return off < -1 ? timber.dark : off >= 1 ? timber.light : timber.base;
+  }
+  return null;
+}
+
+/** Where the beam on grid line `line` of `count` spaces between `from` and `to` starts. */
+function beamFrom(line, count, from, to) {
+  if (line === 0) return from;
+  if (line === count) return to - BEAM;
+  return Math.round((from + (line * (to - from)) / count) / ART_PIXEL) * ART_PIXEL - BEAM / 2;
 }
 
 /**

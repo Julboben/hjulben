@@ -151,7 +151,8 @@ export function backdropLayers(theme, c) {
     ];
   }
 
-  if (theme === "city") {
+  if (theme === "city" || theme === "town") {
+    const town = theme === "town";
     // At night only a few nearby windows shine as brightly as the streetlights.
     const farLight = c.night ? `${c.lit}88` : c.lit;
     const nearLight = c.night ? `${c.lit}bd` : c.lit;
@@ -160,28 +161,41 @@ export function backdropLayers(theme, c) {
       farBase = 292,
       nearBase = 304;
     const q = (value) => Math.round(value / 4) * 4;
-    // Mostly mid-height towers, with the odd very tall one.
+    // Mostly mid-height towers, with the odd very tall one. A town's houses
+    // are low and much of a height, to their eaves.
     const farHeight = (k) => {
       const n = backdropNoise(k * 3 + 5);
-      return q(44 + n * 30);
+      return town ? q(44 + n * 30) : q(40 + n * n * 140);
     };
-    const nearHeight = (k) => q(26 + backdropNoise(k * 5 + 2) * 26);
+    const nearHeight = (k) => {
+      const n = backdropNoise(k * 5 + 2);
+      return town ? q(26 + n * 26) : q(28 + n * 64);
+    };
+    // How far a town's roof rises over the eaves of far house k, `away` from
+    // its middle: a gable, or now and then a church's spire or a dome.
+    const farRoof = (k, away) => {
+      const pick = backdropNoise(k * 11 + 3);
+      const finial = away < 3 ? 14 : 0;
+      if (pick > 0.86 && away < 10) return 34 + Math.max(0, 56 - away * 8) + finial;
+      if (pick > 0.8 && pick <= 0.86) return 4 + Math.sqrt(Math.max(0, 256 - away * away)) * 1.5 + finial;
+      return Math.max(0, 14 - away);
+    };
     const far = (x) => {
       const k = Math.floor(x / farSlot),
         local = x - k * farSlot;
       const h = farHeight(k);
+      if (town) return q(farBase - h - farRoof(k, Math.abs(local + 2 - farSlot / 2)));
       // Tall towers step in at the top.
-      const away = Math.abs(local + 2 - farSlot / 2), pick = backdropNoise(k * 11 + 3);
-      if (pick > 0.86 && away < 10) return q(farBase - h - 34 - Math.max(0, 56 - away * 8) - (away < 3 ? 14 : 0));
-      if (pick > 0.8 && pick <= 0.86) return q(farBase - h - 4 - Math.sqrt(Math.max(0, 256 - away * away)) * 1.5 - (away < 3 ? 14 : 0));
-      return q(farBase - h - Math.max(0, 14 - away));
+      const setback = h > 110 && (local < 8 || local >= farSlot - 8) ? 12 : 0;
+      return farBase - h + setback;
     };
     const near = (x) => {
       const k = Math.floor(x / nearSlot),
         local = x - k * nearSlot;
       // A narrow alley between buildings.
       if (local < 4 || local >= nearSlot - 4) return nearBase;
-      return q(nearBase - nearHeight(k) - Math.min(14, local - 4, nearSlot - 8 - local));
+      const roof = town ? Math.min(14, local - 4, nearSlot - 8 - local) : 0;
+      return q(nearBase - nearHeight(k) - roof);
     };
     return [
       {
@@ -202,7 +216,7 @@ export function backdropLayers(theme, c) {
           )
             return;
           context.fillStyle = farLight;
-          for (let wy = y + 12; wy <= farBase - 12; wy += 16)
+          for (let wy = farBase - farHeight(k) + 12; wy <= farBase - 12; wy += 16)
             if (backdropNoise(k * 97 + local * 13 + wy) > 0.82)
               context.fillRect(x, wy, step, 4);
         },
@@ -235,7 +249,7 @@ export function backdropLayers(theme, c) {
             (local - 8) % 8 >= 4
           )
             return;
-          for (let wy = nearBase - nearHeight(k) + 6; wy <= nearBase - 12; wy += 12) {
+          for (let wy = nearBase - nearHeight(k) + 8; wy <= nearBase - 12; wy += 12) {
             const on =
               c.lit &&
               backdropNoise(
