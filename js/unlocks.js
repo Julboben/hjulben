@@ -12,9 +12,11 @@
 //   achievement  an achievement (see achievements.js) earned
 //   title        a title (see TITLES) held online right now: the reward is
 //                only worn while it is held, and locks again once it is lost
-// Every part given must be met. Keeping every rule here shows the whole
-// progression in one place; scripts/test-achievements.mjs checks that each
-// key and rule points at something that exists.
+// Every part given must be met. A rule can also name a trail that is gone:
+//   keptFrom     finishing it won the reward before, and whoever did keeps it
+// Keeping every rule here shows the whole progression in one place;
+// scripts/test-achievements.mjs checks that each key and rule points at
+// something that exists.
 import { achievement } from './achievements.js';
 
 export const UNLOCKS = Object.freeze({
@@ -59,8 +61,9 @@ export const UNLOCKS = Object.freeze({
   'look:outfit:sweater': { achievement: 'cold-snap' },
 
   // Outfits with headwear of their own, won together.
-  'look:outfit:guard': { trail: 'official:over-the-rooftops' },
-  'look:helmet:bearskin': { trail: 'official:over-the-rooftops' },
+  // The royal guard is the city's own, first won on the trail that is now Over the Rooftops.
+  'look:outfit:guard': { trail: 'official:copenhagen', keptFrom: 'official:copenhagen-rooftops' },
+  'look:helmet:bearskin': { trail: 'official:copenhagen', keptFrom: 'official:copenhagen-rooftops' },
   'look:outfit:raincoat': { trail: 'official:thunderhead' }, // The career's worst weather
   'look:helmet:souwester': { trail: 'official:thunderhead' },
   'look:outfit:astronaut': { achievement: 'satellite' },
@@ -121,7 +124,7 @@ export const TITLES = Object.freeze({
 });
 
 /**
- * @typedef {{ trails?: number, golds?: number, trail?: string, gold?: string, achievement?: string, title?: string }} UnlockRule
+ * @typedef {{ trails?: number, golds?: number, trail?: string, gold?: string, achievement?: string, title?: string, keptFrom?: string }} UnlockRule
  * @typedef {{
  *   trails: number, golds: number,
  *   finished: (trailId: string) => boolean,
@@ -162,7 +165,8 @@ export function unlockStatus(rule, progress, trailName = () => 'a trail') {
     parts.push(wanted && !wanted.secret ? `EARN “${wanted.name.toUpperCase()}”` : 'EARN A SECRET ACHIEVEMENT');
   }
   if (rule.title) parts.push(TITLES[rule.title]);
-  const open = Boolean(progress
+  const kept = Boolean(rule.keptFrom && progress?.finished(rule.keptFrom));
+  const open = kept || Boolean(progress
     && progress.trails >= (rule.trails || 0)
     && progress.golds >= (rule.golds || 0)
     && (!rule.trail || progress.finished(rule.trail))

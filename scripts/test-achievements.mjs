@@ -54,8 +54,9 @@ const hasGold = id => {
     else if (kind === 'look') assert.ok(lookItem(rest[0], rest[1]), `${key} is a rider item`);
     else assert.fail(`${key} is a trail or look reward`);
     for (const [part, value] of Object.entries(rule)) {
-      assert.ok(['trails', 'golds', 'trail', 'gold', 'achievement', 'title'].includes(part), `${key}.${part} is a rule part`);
+      assert.ok(['trails', 'golds', 'trail', 'gold', 'achievement', 'title', 'keptFrom'].includes(part), `${key}.${part} is a rule part`);
       if (part === 'trail') assert.ok(trailIds.has(value), `${key} asks for a trail in the catalog`);
+      else if (part === 'keptFrom') assert.ok(!trailIds.has(value), `${key} is kept from a trail nobody can finish any more`);
       else if (part === 'gold') assert.ok(hasGold(value), `${key} asks for gold on a catalog trail with medals`);
       else if (part === 'achievement') assert.ok(achievement(value), `${key} asks for a known achievement`);
       else if (part === 'title') assert.ok(Object.hasOwn(TITLES, value), `${key} asks for a known title`);
@@ -87,6 +88,14 @@ const hasGold = id => {
   assert.equal(unlockStatus(trailRule, progress({ finished: [trailRule.trail] })).open, true);
   assert.equal(unlockStatus(trailRule, null).hint, 'FINISH A TRAIL TO UNLOCK');
   assert.equal(unlockStatus(trailRule, null, () => 'The Bonny Tyler').hint, 'FINISH THE BONNY TYLER TO UNLOCK');
+
+  // A reward that moved to another trail stays with whoever won it on the old one.
+  const movedRule = { trail: 'bonus:the-bonny-tyler', keptFrom: 'official:gone' };
+  assert.equal(unlockStatus(movedRule, null).open, false);
+  assert.equal(unlockStatus(movedRule, progress()).open, false);
+  assert.equal(unlockStatus(movedRule, progress({ finished: [movedRule.trail] })).open, true, 'won on its new trail');
+  assert.equal(unlockStatus(movedRule, progress({ finished: [movedRule.keptFrom] })).open, true, 'or kept from the old');
+  assert.equal(unlockStatus(movedRule, null, () => 'The Bonny Tyler').hint, 'FINISH THE BONNY TYLER TO UNLOCK', 'the hint asks for the new trail only');
 
   const goldRule = { gold: 'bonus:the-bonny-tyler' };
   assert.equal(unlockStatus(goldRule, everything).open, false, 'finishing is not enough, nor golds elsewhere');
