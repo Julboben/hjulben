@@ -40,6 +40,7 @@
         }
     }
     &.menu-open > .viewport,
+    &.menu-open > .replay-controls,
     &.menu-open > .control-area {
         visibility: hidden;
     }
@@ -75,7 +76,7 @@
             aspect-ratio: auto;
             border-radius: 0;
         }
-        &:not([data-replay]) > .control-area {
+        & > .control-area {
             display: none;
         }
     }
@@ -380,27 +381,9 @@ canvas {
 .ghost-time {
     color: var(--color-hud-text-soft);
 }
-/* What is playing back, just above the trail name. */
-.replay-label {
-    position: absolute;
-    z-index: 3;
-    left: 17px;
-    bottom: 44px;
-    display: flex;
-    align-items: center;
-    gap: 7px;
+/* Who is being watched, where the ghost raced is named otherwise. */
+.replay-label [data-icon] {
     color: var(--color-accent);
-    font-size: var(--text-md);
-    font-weight: var(--weight-heavy);
-    letter-spacing: 1.5px;
-    text-shadow: var(--shadow-text-scene);
-    text-transform: uppercase;
-    white-space: nowrap;
-    @media (max-width: 520px) {
-        left: 11px;
-        bottom: 38px;
-        font-size: var(--text-sm);
-    }
 }
 .scene-label {
     position: absolute;
@@ -783,6 +766,7 @@ canvas {
     & .toast,
     & .modal,
     & .control-area,
+    & .replay-controls,
     & .icon-button,
     & .dashboard-settings,
     & .setting-options,

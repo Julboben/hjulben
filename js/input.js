@@ -89,8 +89,6 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
     // Which pad was read, and whose labels its buttons carry.
     index: -1, layout: /** @type {import('./ui/pad-names.js').PadLayout} */ ('xbox'),
   };
-  /** What a replay's rider holds, which the ride controls show instead. @type {Set<string> | null} */
-  let mirrored = null;
   /** @type {number[]} */
   let pressed = [];
   // The prompts follow what the player last used: a key, a touch, or a pad
@@ -173,14 +171,8 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
   }
 
   function paint() {
-    for (const button of buttons) button.classList.toggle('held', mirrored ? mirrored.has(button.dataset.action || '') : down(button.dataset.action || ''));
+    for (const button of buttons) button.classList.toggle('held', down(button.dataset.action || ''));
     for (const button of indicators) button.classList.toggle('held', down(button.dataset.shows || ''));
-  }
-
-  /** Shows what a replay's rider holds on the ride controls, or with null, what the player does. */
-  function mirror(/** @type {Set<string> | null} */ held) {
-    mirrored = held;
-    paint();
   }
 
   function pressKey(set, code) {
@@ -355,7 +347,7 @@ export function createInput({ element, buttons, indicators = [], isActive, onPre
   }
 
   return {
-    held, pressure, down, leanInput, noteRideDevices, clear, clearTouches, paint, mirror, keyDown, holdKey, keyUp, pollGamepad, setBindings,
+    held, pressure, down, leanInput, noteRideDevices, clear, clearTouches, paint, keyDown, holdKey, keyUp, pollGamepad, setBindings,
     /** The action a key is bound to, if any. @param {string} code */
     actionOf: code => codeActions.get(code),
     /** Whose labels the last pad read carries, for prompts. */

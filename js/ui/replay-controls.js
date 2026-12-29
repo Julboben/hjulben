@@ -1,8 +1,7 @@
 // @ts-check
 // The controls of a replay: a timeline with the apples where they were picked
-// up, buttons to pause, step and go from apple to apple, and its speed. The
-// bike's own controls show what the rider is doing meanwhile (`mirror` in
-// js/input.js), or small icons do where they don't fit (css/game/replay.css).
+// up, and buttons to pause, step, go from apple to apple and change its speed.
+// Icons over the picture show what the rider is doing meanwhile.
 import { STEP } from '../config.js';
 import { $, timeText } from '../state.js';
 
@@ -25,10 +24,9 @@ const MOST_ICONS = 12;
  *   player's own, and the rest play and pause it
  */
 export function createReplayControls({ seek, play, pause, playing, ride, focusGame }) {
-  const root = $('replay-controls'), marks = $('replay-marks');
+  const root = $('replay-controls'), inputs = $('replay-inputs'), marks = $('replay-marks');
   const timeline = /** @type {HTMLInputElement} */ ($('replay-timeline'));
-  const speedButtons = /** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll('[data-speed]'));
-  const inputIcons = /** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll('[data-shows-input]'));
+  const inputIcons = /** @type {NodeListOf<HTMLElement>} */ (inputs.querySelectorAll('[data-shows-input]'));
 
   /** @type {ReturnType<typeof import('../replay-run.js').createReplayRun> | null} */
   let run = null;
@@ -38,7 +36,8 @@ export function createReplayControls({ seek, play, pause, playing, ride, focusGa
 
   function setSpeed(next) {
     speed = next;
-    for (const button of speedButtons) button.setAttribute('aria-pressed', String(Number(button.dataset.speed) === speed));
+    $('replay-speed').textContent = speed + '×';
+    $('replay-speed').setAttribute('aria-label', 'Speed ' + speed + '×');
   }
 
   /** How far along the timeline a step is, from 0 to 1. */
@@ -95,9 +94,7 @@ export function createReplayControls({ seek, play, pause, playing, ride, focusGa
   onClick('replay-previous', () => actions.apple(-1));
   onClick('replay-next', () => actions.apple(1));
   onClick('replay-ride', ride);
-  for (const button of speedButtons) {
-    button.addEventListener('click', () => { setSpeed(Number(button.dataset.speed)); focusGame(); });
-  }
+  onClick('replay-speed', () => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]));
 
   // The replay waits while the timeline is held, and plays on from where it
   // is let go. A key on it moves it without holding it.
@@ -131,12 +128,12 @@ export function createReplayControls({ seek, play, pause, playing, ride, focusGa
       marks.toggleAttribute('data-ticks', apples > MOST_ICONS);
       $('replay-length').textContent = timeText(time);
       setSpeed(1);
-      root.hidden = false;
+      root.hidden = inputs.hidden = false;
     },
 
     close() {
       run = null;
-      root.hidden = true;
+      root.hidden = inputs.hidden = true;
     },
 
     /**

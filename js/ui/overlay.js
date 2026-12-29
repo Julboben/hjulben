@@ -127,7 +127,7 @@ export function createOverlay({ onDismiss, onCard } = {}) {
   function setReplay(name) {
     const label = $("replay-label");
     label.hidden = !name;
-    label.textContent = name ? "Replay · " + name : "";
+    $("replay-name").textContent = name ? "Replay · " + name : "";
   }
 
   /**

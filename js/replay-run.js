@@ -13,6 +13,9 @@ import { stepRide } from './ride.js';
 const PREVIOUS_REACH = Math.round(.5 / STEP);
 // Turning around takes a single step, so its button stays lit this long.
 const TURN_SHOWN = Math.round(.2 / STEP);
+// How long before a moment it is ridden to for what follows the ride as drawn,
+// enough for the rider's hair to swing as it did.
+const LEAD_IN = Math.round(.5 / STEP);
 
 /**
  * @param {import('./types.js').Ride} ride a fresh ride on the run's trail, with its seed, which reading ahead uses up
@@ -51,10 +54,23 @@ export function createReplayRun(ride, inputs, first) {
     /** The nearest moment to `step` that can be shown. */
     clamp: step => Math.min(last, Math.max(first, Math.round(step))),
 
-    /** The ride as it was after `step` steps. */
-    at(step) {
+    /**
+     * The ride as it was after `step` steps. `follow` is shown the ride on
+     * its way there, with the seconds since it last was, 0 at first.
+     * @param {number} step
+     * @param {(ride: import('./types.js').Ride, dt: number) => void} [follow]
+     */
+    at(step, follow) {
       readTo(step);
-      return recorder.at(step);
+      if (!follow) return recorder.at(step);
+      const from = Math.max(first, step - LEAD_IN);
+      const ride = recorder.at(from);
+      follow(ride, 0);
+      for (let at = from; at < step; at++) {
+        stepRide(ride, inputs[at]);
+        follow(ride, STEP);
+      }
+      return ride;
     },
 
     /** The moment the apple before `step` was picked up, or the start. */

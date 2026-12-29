@@ -796,6 +796,28 @@ export function createRenderer(canvas, { still = false } = {}) {
     hair?.settle(seconds, hairState(ride, flipVisual, look));
   }
 
+  /** Eases the drawn bike round to the way the ride faces. */
+  function stepTurn(ride, dt) {
+    flipVisual = lerp(flipVisual, ride.facing, reducedMotion ? 1 : 1 - Math.exp(-18 * dt));
+    if (Math.abs(flipVisual - ride.facing) < 0.002) flipVisual = ride.facing;
+  }
+
+  /**
+   * Steps what follows the ride from frame to frame (the turn, the rider's
+   * seat and pedals, their hair) without drawing it, so a moment jumped to
+   * looks as it does ridden to. A `dt` of 0 starts it afresh.
+   */
+  function follow(ride, look, dt) {
+    if (dt === 0) {
+      flipVisual = ride.facing;
+      hair = null;
+    }
+    stepDrive(ride, dt);
+    stepFlex(ride, dt);
+    stepTurn(ride, dt);
+    hair = updateHair(hair, ride, look, dt);
+  }
+
   /**
    * Steps the engine tremor, a tap on the gear lever as the bike sets off
    * from standing at the start, and the cranks a pedalled bike turns
@@ -1429,9 +1451,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       dt: animationDt,
       fallY: fallLine(trail),
     });
-    const flipSmoothing = reducedMotion ? 1 : 1 - Math.exp(-18 * dt);
-    flipVisual = lerp(flipVisual, ride.facing, flipSmoothing);
-    if (Math.abs(flipVisual - ride.facing) < 0.002) flipVisual = ride.facing;
+    stepTurn(ride, dt);
     const worldToDevice = pixelScale / ART_PIXEL;
     const view = camera.view();
     // Whole device pixels, so art on the world's pixel grid never straddles a pixel.
@@ -1624,6 +1644,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     },
     setViewport,
     settleHair,
+    follow,
     reset,
     land,
     takeWoofs: scenery.takeWoofs,

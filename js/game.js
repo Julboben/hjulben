@@ -42,7 +42,6 @@ import { createRideRewards } from './ride-rewards.js';
 import { createReplay, startPlayback, createGhostRace } from './ride-playback.js';
 import { createReplayRun } from './replay-run.js';
 import { createReplayControls } from './ui/replay-controls.js';
-import { SIDEWAYS } from './ui/turn-upright.js';
 import { createRideRecovery } from './ride-recovery.js';
 
 /** @typedef {import('./ui/key-text.js').KeyPart} KeyPart */
@@ -339,21 +338,11 @@ export function startGame({ shared = null, challenge = null } = {}) {
     syncHeadlight();
   }
 
-  const sideways = window.matchMedia(SIDEWAYS);
-  /**
-   * Shows the controls under the trail, unless they are hidden in the
-   * settings or the phone is held sideways. A replay's are always there,
-   * without the bike's (`bare`) where those are hidden.
-   */
+  /** Shows the bike's controls under the trail, unless they are hidden in the settings or a replay's take their place. */
   function syncControlArea() {
-    const hide = session.preferences.controls === 'hide';
-    $('control-area').hidden = hide && !replay;
-    if (replay) game.dataset.replay = hide || sideways.matches ? 'bare' : '';
-    else delete game.dataset.replay;
-    $('restart-caption').textContent = replay ? 'RIDE IT' : 'RESTART';
-    $('restart-control').setAttribute('aria-label', replay ? 'Ride this trail' : 'Restart');
+    $('control-area').hidden = Boolean(replay) || session.preferences.controls === 'hide';
+    game.toggleAttribute('data-replay', Boolean(replay));
   }
-  sideways.addEventListener('change', syncControlArea);
 
   function syncHeadlight() {
     const on = session.preferences.headlight !== 'off';
@@ -524,7 +513,9 @@ export function startGame({ shared = null, challenge = null } = {}) {
   /** Shows the replay as it was after `step` steps, to play on from there. */
   function seekReplay(step) {
     replay.step = replay.run.clamp(step);
-    const ride = replay.run.at(replay.step);
+    // Paused, the moment is drawn once, so the turn and the hair can't ease
+    // into place over the next frames.
+    const ride = replay.run.at(replay.step, (passing, dt) => renderer.follow(passing, shownLook(), dt));
     session.ride = ride;
     accumulator = 0;
     effects.rewindTo(ride.steps);
@@ -540,9 +531,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
   /** Reads on and shows where the replay has got to, and what its rider holds. */
   function showReplay() {
     replay.run.readAhead(REPLAY_READING);
-    const held = replay.run.heldAt(replay.step);
-    replayControls.update(replay.step, session.ride.elapsed, held);
-    input.mirror(held);
+    replayControls.update(replay.step, session.ride.elapsed, replay.run.heldAt(replay.step));
   }
 
   /** Works the replay with the keys bound to the ride. @returns {boolean} whether the key was for it */
@@ -561,7 +550,6 @@ export function startGame({ shared = null, challenge = null } = {}) {
     replay = null;
     overlay.setReplay(null);
     replayControls.close();
-    input.mirror(null);
     syncControlArea();
   }
 
