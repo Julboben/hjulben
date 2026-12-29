@@ -127,9 +127,10 @@ const cancelled = await held();
 await touch('touchStart', [gas]);
 const again = await held();
 await touch('touchEnd', []);
+const ended = await held();
 check('phone: gas and lean work together', together.includes('up') && together.includes('forward'), JSON.stringify(together));
 check('phone: cancelling both touches releases them and gas responds to the next tap',
-  !cancelled.length && again.length === 1 && again[0] === 'up' && !(await held()).length);
+  !cancelled.length && again.length === 1 && again[0] === 'up' && !ended.length, JSON.stringify({ cancelled, again, ended }));
 await touch('touchStart', [gas, lean]);
 await send('Input.dispatchKeyEvent', { type: 'keyDown', code: 'ArrowUp', key: 'ArrowUp' });
 await touch('touchCancel', []);
