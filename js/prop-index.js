@@ -40,6 +40,7 @@ import { WINDOWS } from "./window-props.js";
 import { HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_REACH } from "./harbour-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
 import { CLOCKS } from "./clock-props.js";
+import { LIGHTHOUSE_BOUNDS, LIGHTHOUSE_LAMP } from "./lighthouse-props.js";
 import { FOUNTAIN, FOUNTAIN_BOUNDS } from "./square-props.js";
 
 export const SCENERY_SHADOWS = {
@@ -101,6 +102,7 @@ export const SCENERY_SHADOWS = {
   winch: { width: 34, alpha: 0.14, thickness: 3, lift: 40 },
   bollard: { width: 12, alpha: 0.15, thickness: 3, lift: 14 },
   "fish-rack": { width: 60, alpha: 0.12, thickness: 3, lift: 36 },
+  lighthouse: { width: 48, alpha: 0.15, thickness: 3, lift: 40 },
   cow: { width: 36, alpha: 0.15, thickness: 3, lift: 22 },
   "cow-black": { width: 36, alpha: 0.15, thickness: 3, lift: 22 },
   "upturned-boat": { width: 52, alpha: 0.15, thickness: 3, lift: 22 },
@@ -212,6 +214,7 @@ export const PROP_RISE = {
   "wind-turbine": -(TURBINE.hub.y - TURBINE.blade) + 4,
   "lookout-tower": -LOOKOUT.ridge + 4,
   fountain: FOUNTAIN.jet - FOUNTAIN.rim + 12,
+  lighthouse: -LIGHTHOUSE_BOUNDS[1] + 4,
   ...Object.fromEntries(Object.entries({ ...WINDOWS, ...SWAN_BOATS, ...CLOCKS }).map(([type, { bounds }]) => [type, -bounds[1] + 4])),
 };
 // How far each prop's art hangs below its anchor, for culling.
@@ -258,6 +261,7 @@ export const PROP_HANG = {
   "tutorial-lean-forward": 34,
   "tally-marks": 18,
   fountain: FOUNTAIN_BOUNDS[3],
+  lighthouse: LIGHTHOUSE_BOUNDS[3],
   ...Object.fromEntries(Object.entries({ ...WINDOWS, ...SWAN_BOATS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds[3]])),
 };
 // How far each prop's art reaches either side of its anchor, for culling.
@@ -360,6 +364,7 @@ export const PROP_GLOWS = {
   "light-shaft": { reach: -shaftSpan(SHAFT_REACH)[0], airborne: true },
   "mine-lamp": { reach: 100 },
   hut: { reach: 60, head: HUT_WINDOW_CENTRE, darkOnly: true },
+  lighthouse: { reach: LIGHTHOUSE_BOUNDS[2], head: [LIGHTHOUSE_LAMP.x, LIGHTHOUSE_LAMP.y], darkOnly: true },
   farmhouse: { reach: 100, head: farmhouseWindowCentre(2), darkOnly: true },
   ...Object.fromEntries(Object.entries(WINDOWS).map(([type, { bounds, light }]) => [type, { reach: Math.max(bounds[2], 22), head: light, darkOnly: true }])),
   ...Object.fromEntries(Object.entries(CLOCKS).map(([type, { light, glow }]) => [type, { reach: glow, head: light, darkOnly: true }])),

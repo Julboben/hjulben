@@ -495,6 +495,7 @@ import { SHOP_AWNINGS, WINDOWS, windowLit } from "./window-props.js";
 import { drawHoistRope, HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_REACH, HOIST_ROPE, TIMBER_RAILING_BOUNDS } from "./harbour-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
 import { CLOCKS, drawClockHands } from "./clock-props.js";
+import { LIGHTHOUSE_BOUNDS, LIGHTHOUSE_LAMP } from "./lighthouse-props.js";
 import { BICYCLES_BOUNDS, bicyclesRow, drawFountainWater, FOUNTAIN, FOUNTAIN_BOUNDS, RAILING_BOUNDS } from "./square-props.js";
 import { BARREL_DEPTH, OAK_BARRELS } from "./barrel-props.js";
 import { DOORS, DOOR_DEPTH, NISSE_DOOR_HEART, drawNisseDoorHeart } from "./door-props.js";
@@ -854,6 +855,7 @@ const PROP_EXTENTS = {
   barrier: [-42, -40, 42],
   dumpster: [-42, -74, 42],
   lamp: [-8, LAMP_HEAD.y - 16, 36],
+  lighthouse: LIGHTHOUSE_BOUNDS.slice(0, 3),
   crane: [-74, CRANE_LIGHTS[0][1] - 6, 176],
   // Fitted to where they stand; these are their usual sizes, for the editor.
   scaffolding: [-112, -332, 116],
@@ -1168,6 +1170,7 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
   if (DOORS[type]) bottom = Math.max(bottom, DOOR_DEPTH);
   if (WINDOWS[type]) bottom = Math.max(bottom, WINDOWS[type].bounds[3]);
   if (HARBOUR[type]) bottom = Math.max(bottom, HARBOUR_DEPTH);
+  if (type === "lighthouse") bottom = Math.max(bottom, LIGHTHOUSE_BOUNDS[3]);
   if (type === "loft-hoist") bottom = Math.max(bottom, HOIST_HANG);
   if (OAK_BARRELS[type]) bottom = Math.max(bottom, BARREL_DEPTH);
   if (type === "mine-lamp") bottom = Math.max(bottom, MINE_LAMP_BOUNDS[3]);
@@ -2183,7 +2186,7 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       const ripple = level === null || !scene.water ? 0 : scene.water.offset(x + (mirrored ? -ROD_FLOAT_X : ROD_FLOAT_X), y + level);
       drawFishingLine({ pixelRect }, ROD_TIP.y + snap(groundOffset(22)), level === null ? null : level + ripple + floatDip(time, propNoise(x, 98)));
     },
-    ...drawnAlike([...Object.keys(BATHING_HUTS), ...Object.keys(POTS), ...Object.keys(DOORS), ...Object.keys(OAK_BARRELS), ...Object.keys(HARBOUR), ...Object.keys(WINDOWS), ...Object.keys(AGAVE_BOUNDS), "dead-tree", "prickly-pear"], ({ type, groundOffset }) => {
+    ...drawnAlike([...Object.keys(BATHING_HUTS), ...Object.keys(POTS), ...Object.keys(DOORS), ...Object.keys(OAK_BARRELS), ...Object.keys(HARBOUR), ...Object.keys(WINDOWS), ...Object.keys(AGAVE_BOUNDS), "dead-tree", "prickly-pear", "lighthouse"], ({ type, groundOffset }) => {
       drawToGround(canopySprite(type), (local) => groundOffset(local) + ART_PIXEL);
     }),
     ...drawnAlike(["railing", "timber-railing"], ({ type, groundOffset }) => {
@@ -3451,6 +3454,16 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       ctx.globalAlpha = 1;
       drawCanopy(type, 1);
       drawClockHands({ pixelRect }, type, clock, true);
+    } else if (type === "lighthouse") {
+      // The lamp in its lantern, and the lamplit windows below it.
+      if (!emissive) {
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = 0.2;
+        drawPixelDisc(LIGHTHOUSE_LAMP.x, LIGHTHOUSE_LAMP.y, 46, HUT_LIGHT.flame, 2);
+        ctx.globalCompositeOperation = "source-over";
+      }
+      ctx.globalAlpha = 1;
+      drawCanopy(type, 1);
     } else if (WINDOWS[type]) {
       // Lamplight behind about half the windows, each flickering on its own.
       if (windowLit(x, y)) {

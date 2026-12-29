@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { BARREL_DEPTH, OAK_BARRELS } from '../js/barrel-props.js';
 import { HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_LOAD_BOUNDS, HOIST_REACH, HOIST_ROPE, TIMBER_RAILING_BOUNDS, TIMBER_RAILING_LENGTH, drawHoist, drawHoistLoad, drawHoistRope, drawTimberRailing } from '../js/harbour-props.js';
 import { DOORS, DOOR_DEPTH, NISSE_DOOR_HEART, drawNisseDoorHeart } from '../js/door-props.js';
+import { LIGHTHOUSE_BOUNDS, LIGHTHOUSE_LAMP, drawLighthouse } from '../js/lighthouse-props.js';
 import { NISSE_SPRITE } from '../js/nisse.js';
 import { ART } from '../js/player-shape.js';
 import { PROP_GLOWS, PROP_HANG, PROP_RISE } from '../js/prop-index.js';
@@ -78,9 +79,20 @@ assert.deepEqual(PROP_GLOWS['nisse-door'].head, [NISSE_DOOR_HEART.x, NISSE_DOOR_
   assert.ok(canFlip('loft-hoist'));
 }
 
+// A lighthouse shines from its lantern after dark, and what is lit stays within its art by day.
+{
+  assert.deepEqual(extent(rects('lighthouse', drawLighthouse, LIGHTHOUSE_BOUNDS)), LIGHTHOUSE_BOUNDS);
+  const cells = (lit) => new Set(rects('lighthouse', (tools) => drawLighthouse(tools, lit), LIGHTHOUSE_BOUNDS).map(String));
+  const day = cells(0);
+  const night = cells(1);
+  assert.ok(night.size < day.size && [...night].every((cell) => day.has(cell)));
+  assert.deepEqual(PROP_GLOWS.lighthouse.head, [LIGHTHOUSE_LAMP.x, LIGHTHOUSE_LAMP.y]);
+  assert.ok(PROP_RISE.lighthouse >= -LIGHTHOUSE_BOUNDS[1] && PROP_HANG.lighthouse >= LIGHTHOUSE_BOUNDS[3]);
+}
+
 const trail = normalizeTrail({
   name: 'Doors and barrels', start: { x: 120, y: null, facing: 1 }, finish: { x: 2800, y: null }, apples: [], spikes: [],
-  props: [...Object.keys(props), 'timber-railing', 'loft-hoist', 'double-doors-green'].map((type, index) => ({ type, x: 400 + index * 100, y: null, layer: 'back' })),
+  props: [...Object.keys(props), 'timber-railing', 'loft-hoist', 'lighthouse', 'double-doors-green'].map((type, index) => ({ type, x: 400 + index * 100, y: null, layer: 'back' })),
   terrainBlocks: [rectangle(0, 320, 3000, 620, 'grass', 'ground')],
 });
 assert.deepEqual(validateTrail(trail).filter(({ text }) => /unknown type/.test(text)), [], 'every one is a known prop');

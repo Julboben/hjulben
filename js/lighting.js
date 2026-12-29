@@ -32,6 +32,7 @@ import { NEON_SIGNS } from "./neon-props.js";
 import { FIRE, TENT_DOOR_CENTRE } from "./forest-props.js";
 import { WINDOWS, windowLit } from "./window-props.js";
 import { CLOCKS } from "./clock-props.js";
+import { LIGHTHOUSE_LAMP } from "./lighthouse-props.js";
 import { NISSE_DOOR_HEART } from "./door-props.js";
 import { lightsLevel } from "./wreck.js";
 
@@ -39,7 +40,7 @@ const LIGHT_PROPS = new Set([
   "lantern", "mine-lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS),
   "buoy", "buoy-green", "torch", "wall-torch", "fireplace", "lamp", "mushrooms", "glow-worms",
   "crystal", "amber-crystal", "goblins-gold", "light-shaft", "crane", "hut", "farmhouse",
-  "wind-turbine", "tent", "watchtower", "nisse-door", ...Object.keys(WINDOWS), ...Object.keys(CLOCKS),
+  "wind-turbine", "tent", "watchtower", "lighthouse", "nisse-door", ...Object.keys(WINDOWS), ...Object.keys(CLOCKS),
 ]);
 
 // Per look of the day (the keyframes of time-of-day.js): the light open sky
@@ -685,6 +686,10 @@ export function createLighting(live, { still = false } = {}) {
         const face = at(...light);
         if (!darkAt(entry, face.x, face.y)) continue;
         lights.push({ x: face.x, y: face.y, radius: glow * 3, color: LANTERN, strength: 0.6, flare: LANTERN_FLARE });
+      } else if (type === "lighthouse") {
+        const lamp = at(LIGHTHOUSE_LAMP.x, LIGHTHOUSE_LAMP.y);
+        if (!darkAt(entry, lamp.x, lamp.y)) continue;
+        lights.push({ x: lamp.x, y: lamp.y, radius: 150, color: LAMP, strength: 0.7, flare: LAMP_FLARE });
       } else if (type in WINDOWS) {
         // Lamplight in the lit windows, after dark, like the farmhouse's.
         const window = at(...WINDOWS[type].light);
