@@ -28,6 +28,8 @@ const SKID_VOICES = {
   glazed: { band: 1100, q: 1.1, level: .4, squeal: .9, squealAt: 1550 },
   wood: { band: 320, q: 1.4, level: .7, squeal: .3, squealAt: 700 },
   copper: { band: 1800, q: 1.8, level: .45, squeal: .9, squealAt: 1700 },
+  rooftile: { band: 1000, q: 1, level: .5, squeal: .6, squealAt: 1300 },
+  plaster: { band: 1000, q: .8, level: .4, squeal: .8, squealAt: 1200 },
   glass: { band: 2600, q: 2, level: .3, squeal: 1, squealAt: 2100 },
 };
 
@@ -76,6 +78,8 @@ const ROLL_VOICES = {
   glazed: { band: 440, q: 1.3, level: .6 },
   wood: { band: 260, q: 1.6, level: .85 },
   copper: { band: 300, q: 2, level: .75 },
+  rooftile: { band: 420, q: 1.1, level: .75 },
+  plaster: { band: 260, q: 1.1, level: .55 },
   glass: { band: 1900, q: 2, level: .3 },
 };
 /** Ground speed, in px/s, at which the rolling is at its loudest. */

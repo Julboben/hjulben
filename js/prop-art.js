@@ -489,6 +489,9 @@ import {
 import { HOT_DOG_CART_BOUNDS, HATCH_CENTRE } from "./hot-dog-props.js";
 import { NEON_SIGNS, NEON_HEIGHT } from "./neon-props.js";
 import { POTS, POT_DEPTH, jarsLayout } from "./pot-props.js";
+import { SHOP_AWNINGS, WINDOWS, windowLit } from "./window-props.js";
+import { CLOCKS, drawClockHands } from "./clock-props.js";
+import { BICYCLES_BOUNDS, bicyclesRow, drawFountainWater, FOUNTAIN, FOUNTAIN_BOUNDS, RAILING_BOUNDS } from "./square-props.js";
 import { BARREL_DEPTH, OAK_BARRELS } from "./barrel-props.js";
 import { DOORS, DOOR_DEPTH, NISSE_DOOR_HEART, drawNisseDoorHeart } from "./door-props.js";
 import { MEADOW_PLANTS, MEADOW_BOUNDS } from "./meadow-props.js";
@@ -757,7 +760,7 @@ const groundRise = (groundOffset, localX) => Math.min(0, Math.max(-40, Math.roun
 // Easter, when the rabbits carry baskets of eggs. Without them,
 // props stand still in the default breeze and the scarecrow and snowman look
 // ahead.
-const NO_SCENE = { time: 0, riderX: null, riderY: null, weather: resolveWeather(), landing: null, easter: false };
+const NO_SCENE = { time: 0, clock: 12, riderX: null, riderY: null, weather: resolveWeather(), landing: null, easter: false };
 
 /**
  * The wind on a prop: how hard it blows (`wind`, 0…1) and which way in the
@@ -859,7 +862,7 @@ const PROP_EXTENTS = {
   rabbit: [RABBIT_BOUNDS[0] - 2, RABBIT_BOUNDS[1] - 4, RABBIT_BOUNDS[2] + 2],
   graffiti: [GRAFFITI_BOUNDS[0], GRAFFITI_BOUNDS[1], GRAFFITI_BOUNDS[2]],
   ...Object.fromEntries(Object.entries(GRAFFITI_PIECES).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
-  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS }).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
+  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS, ...WINDOWS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
   chimney: chimneyBounds("chimney").slice(0, 3),
   "chimney-small": chimneyBounds("chimney-small").slice(0, 3),
   "roof-fan": ROOF_FAN_BOUNDS.slice(0, 3),
@@ -1024,6 +1027,10 @@ const PROP_EXTENTS = {
   // The flag flies out downwind, either way.
   flagpole: [-44, FLAGPOLE.top - 8, 44],
   "christiania-bike": [-34, -44, 42],
+  railing: RAILING_BOUNDS.slice(0, 3),
+  bicycles: BICYCLES_BOUNDS.slice(0, 3),
+  // The jet stands well over the bowl.
+  fountain: [FOUNTAIN_BOUNDS[0], FOUNTAIN.rim - FOUNTAIN.jet - 12, FOUNTAIN_BOUNDS[2]],
   bench: [-38, -44, 38],
   // Room for the smoke rising and blowing downwind, either way.
   fireplace: [-80, FIRE.smoke - 90, 80],
@@ -1142,6 +1149,8 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
   if (type === "clothesline-wall") bottom = Math.max(bottom, washingExtent(type, null)[3]);
   if (MEADOW_PLANTS.includes(type)) bottom = Math.max(bottom, MEADOW_BOUNDS[3]);
   if (POTS[type]) bottom = Math.max(bottom, POT_DEPTH);
+  if (type === "fountain") bottom = Math.max(bottom, FOUNTAIN_BOUNDS[3]);
+  if (CLOCKS[type]) bottom = Math.max(bottom, CLOCKS[type].bounds[3]);
   if (DOORS[type]) bottom = Math.max(bottom, DOOR_DEPTH);
   if (OAK_BARRELS[type]) bottom = Math.max(bottom, BARREL_DEPTH);
   if (type === "mine-lamp") bottom = Math.max(bottom, MINE_LAMP_BOUNDS[3]);
@@ -1516,6 +1525,20 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
 
   function drawCanopy(type, variant = 0, kind = 0) {
     drawSprite(canopySprite(type, variant, kind));
+  }
+
+  /** Draws a sprite with every column moved up or down to the ground under it, in strips wherever the ground is level. */
+  function drawAlongGround(sprite, groundOffset) {
+    ctx.imageSmoothingEnabled = false;
+    const { canvas, left, top, width, height } = sprite;
+    const groundAt = (x) => Math.round(groundOffset(x + ART_PIXEL / 2) / ART_PIXEL) * ART_PIXEL;
+    for (let x = left; x < left + width; ) {
+      const ground = groundAt(x);
+      let end = x + ART_PIXEL;
+      while (end < left + width && groundAt(end) === ground) end += ART_PIXEL;
+      ctx.drawImage(canvas, (x - left) / ART_PIXEL, 0, (end - x) / ART_PIXEL, height / ART_PIXEL, x, top + ground, end - x, height);
+      x = end;
+    }
   }
 
   /** Draws a sprite cut off along the ground, in strips wherever the ground is level. */
@@ -2137,8 +2160,27 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       const ripple = level === null || !scene.water ? 0 : scene.water.offset(x + (mirrored ? -ROD_FLOAT_X : ROD_FLOAT_X), y + level);
       drawFishingLine({ pixelRect }, ROD_TIP.y + snap(groundOffset(22)), level === null ? null : level + ripple + floatDip(time, propNoise(x, 98)));
     },
-    ...drawnAlike([...Object.keys(BATHING_HUTS), ...Object.keys(POTS), ...Object.keys(DOORS), ...Object.keys(OAK_BARRELS), ...Object.keys(AGAVE_BOUNDS), "dead-tree", "prickly-pear"], ({ type, groundOffset }) => {
+    ...drawnAlike([...Object.keys(BATHING_HUTS), ...Object.keys(POTS), ...Object.keys(DOORS), ...Object.keys(OAK_BARRELS), ...Object.keys(WINDOWS), ...Object.keys(AGAVE_BOUNDS), "dead-tree", "prickly-pear"], ({ type, groundOffset }) => {
       drawToGround(canopySprite(type), (local) => groundOffset(local) + ART_PIXEL);
+    }),
+    railing({ type, groundOffset }) {
+      drawAlongGround(canopySprite(type), groundOffset);
+    },
+    bicycles({ type, x }) {
+      drawCanopy(type, bicyclesRow(x));
+    },
+    fountain({ type, x, groundOffset, scene }) {
+      drawToGround(canopySprite(type), (local) => groundOffset(local) + FOUNTAIN_BOUNDS[3]);
+      drawFountainWater({ pixelRect }, scene.time || 0, propNoise(x, 104));
+    },
+    ...drawnAlike(SHOP_AWNINGS, ({ type, x, groundOffset, scene }) => {
+      const { wind, downwind } = propWind(scene);
+      const frame = parasolFrame(scene.time || 0, wind, downwind, propNoise(x, 105));
+      drawToGround(canopySprite(type, frame === null ? 0 : frame + 2), (local) => groundOffset(local) + ART_PIXEL);
+    }),
+    ...drawnAlike(Object.keys(CLOCKS), ({ type, groundOffset, scene }) => {
+      drawToGround(canopySprite(type), (local) => groundOffset(local) + CLOCKS[type].bounds[3]);
+      drawClockHands({ pixelRect }, type, scene.clock ?? NO_SCENE.clock, false);
     }),
     jars({ type, x, groundOffset }) {
       drawToGround(canopySprite(type, jarsLayout(x)), (local) => groundOffset(local) + ART_PIXEL);
@@ -3090,7 +3132,7 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     groundOffset = () => 0,
     flip = false,
     time = 0,
-    { dark = true, trail = null, prop = null, fit = null, emissive = false, rotation = 0, lit = false, rider = null, weather = NO_SCENE.weather, landing = null, water = null, sky = [255, 255, 255] } = {},
+    { dark = true, trail = null, prop = null, fit = null, emissive = false, rotation = 0, lit = false, rider = null, weather = NO_SCENE.weather, clock = NO_SCENE.clock, landing = null, water = null, sky = [255, 255, 255] } = {},
   ) {
     const dir = flip ? -1 : 1;
     const strength = dark ? 1 : 0.5;
@@ -3357,6 +3399,32 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       drawTentDoorGlow({ pixelRect }, flicker);
       // The flaps again, over the light, for when one blows across the door.
       drawTentFlaps({ pixelRect }, tentFlaps(scene, x));
+    } else if (CLOCKS[type]) {
+      // The dial, lit from behind.
+      const { light: [cx, cy], glow } = CLOCKS[type];
+      if (!emissive) {
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = 0.16;
+        drawPixelDisc(cx, cy, glow, HUT_LIGHT.flame, 2);
+        ctx.globalCompositeOperation = "source-over";
+      }
+      ctx.globalAlpha = 1;
+      drawCanopy(type, 1);
+      drawClockHands({ pixelRect }, type, clock, true);
+    } else if (WINDOWS[type]) {
+      // Lamplight behind about half the windows, each flickering on its own.
+      if (windowLit(x, y)) {
+        const flicker = lanternFlicker(x, time);
+        const [cx, cy] = WINDOWS[type].light;
+        if (!emissive) {
+          ctx.globalCompositeOperation = "screen";
+          ctx.globalAlpha = 0.18 * flicker;
+          drawPixelDisc(cx, cy, 22, HUT_LIGHT.flame, 2);
+          ctx.globalCompositeOperation = "source-over";
+        }
+        ctx.globalAlpha = 1;
+        drawCanopy(type, 1);
+      }
     } else if (type === "hut") {
       // Firelight in the window, flickering like a lantern, and the light it
       // throws on the snow below.

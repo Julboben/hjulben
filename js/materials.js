@@ -87,6 +87,18 @@ export const terrainMaterials = {
     spray: ['#36735f','#4f9a7c','#93d1b0'],
     roost: HARD_ROOST
   },
+  rooftile: {
+    fill: '#b9583a', layers: ['#d98058', '#8a3d2a'], detail: '#5a2419dd', pattern: 'pantile',
+    edge: '#4d2219', surface: '#e39a6e', vegetation: null,
+    spray: ['#8a3d2a','#b9583a','#d98058'],
+    roost: HARD_ROOST
+  },
+  plaster: {
+    fill: '#e2ae62', layers: ['#eec383', '#c98f49'], detail: '#a8733888', pattern: 'plaster',
+    edge: '#7d5530', surface: '#f3d6a0', vegetation: null,
+    spray: ['#c98f49','#e2ae62','#f3d6a0'],
+    roost: HARD_ROOST
+  },
   glass: {
     fill: '#9fcfd3', layers: ['#c4e6e6', '#82b6bd'], detail: '#ffffff99', pattern: 'glass',
     edge: '#4f8790', surface: '#d9f1ee', vegetation: null,

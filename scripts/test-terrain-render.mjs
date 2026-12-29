@@ -184,7 +184,37 @@ const pixelAt = (raster, left, top, x, y) => {
   check('copper matches across chunk edges', matches(left, 0) && matches(right, 64));
 }
 
-// 3e. Sandstone and glazed tiles are laid in courses: mortar between them, each
+// 3e. Roof tiles have a dark gap between their columns all the way down;
+// plaster is plain but for its patches, with none of the ground's layers. Both
+// continue across chunk edges.
+for (const name of ['rooftile', 'plaster']) {
+  const compiled = terrainGeometry(normalizeTrail(blockTrail([rectangle(0, 300, 800, 700, name)])));
+  const whole = rasterizeTerrainChunk(compiled, 256, 320, 128, 128);
+  const material = terrainMaterials[name];
+  const colorAt = (column, row) => whole.data.slice((row * 128 + column) * 4, (row * 128 + column) * 4 + 3).join(',');
+  if (name === 'rooftile') {
+    const gap = compositeColor(material.detail, material.fill).join(',');
+    const gaps = Array.from({ length: 128 }, (_, column) => column).filter(column => Array.from({ length: 128 }, (_, row) => row).every(row => colorAt(column, row) === gap));
+    check('roof tiles stand in even columns', gaps.length >= 17 && gaps.every((column, index) => !index || column - gaps[index - 1] === 7), `(${gaps})`);
+  } else {
+    let plain = 0, layers = 0;
+    for (let row = 0; row < 128; row++) for (let column = 0; column < 128; column++) {
+      if (colorAt(column, row) === rgb(material.fill)) plain++;
+      if (material.layers.some(layer => colorAt(column, row) === rgb(layer))) layers++;
+    }
+    check('plaster is mostly plain', plain > 128 * 128 * .6 && plain < 128 * 128, `(${plain})`);
+    check('plaster has no layers of ground', layers === 0, `(${layers})`);
+  }
+  const left = rasterizeTerrainChunk(compiled, 256, 320, 64, 128);
+  const right = rasterizeTerrainChunk(compiled, 384, 320, 64, 128);
+  const matches = (half, from) => half.data.every((value, index) => {
+    const pixel = index >> 2;
+    return value === whole.data[((pixel >> 6) * 128 + from + (pixel & 63)) * 4 + (index & 3)];
+  });
+  check(`${name} matches across chunk edges`, matches(left, 0) && matches(right, 64));
+}
+
+// 3f. Sandstone and glazed tiles are laid in courses: mortar between them, each
 // course shifted half a block, and they continue across chunk edges.
 for (const [name, width, height] of [['sandstone', 26, 12], ['glazed', 12, 6]]) {
   const compiled = terrainGeometry(normalizeTrail(blockTrail([rectangle(0, 300, 800, 700, name)])));

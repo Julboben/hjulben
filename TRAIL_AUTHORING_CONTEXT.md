@@ -182,8 +182,8 @@ In the editor, pick **Back wall** as the **Layer** of the Block tool to draw bac
 
 Back walls aren't only for caves. Anything the rider should pass in front of can be a back wall: a row of apartment buildings behind a street, a barn, a bridge, a church, a factory. Back walls are drawn in shade, darker than the terrain, which sets them behind the riding line. Where daylight reaches them, as in a street or a hall with windows, the shade keeps their material's colour; where it doesn't, as in a cave or deep in a narrow gap, it is darker and cooler. The shade is the same at every time of day, with the time of day's light falling on them as on everything else. Build them like the terrain, out of blocks of the materials:
 
-- **A building:** a `brick`, `stone` or `concrete` back wall for the facade, with a roof edge, chimneys and an upper storey as further back-wall blocks on top.
-- **Windows:** cut each window out of the facade as a cave (an `inner` boundary, or the Cut tool), then fill the hole with a `glass` back wall of the same shape. The glass shows what lies behind it, the sky and the city in the backdrop, so it reads as a window. Don't lay glass over a facade without cutting the hole first, or the wall shows through the pane.
+- **A building:** a `brick`, `plaster`, `stone` or `concrete` back wall for the facade, with a roof of `rooftile` or `copper`, a roof edge, chimneys and an upper storey as further back-wall blocks on top.
+- **Windows:** set a window prop into the facade, `window`, `window-casement`, `window-small` and so on (see Props), with its sill's height as its `y`. For a window of another size or shape, cut it out of the facade as a cave (an `inner` boundary, or the Cut tool), then fill the hole with a `glass` back wall of the same shape. That glass shows what lies behind it, the sky and the city in the backdrop. Don't lay glass over a facade without cutting the hole first, or the wall shows through the pane.
 - **Details:** sills, balconies, cornices, awnings, shopfronts, doors and flower boxes are small blocks too (`wood`, `stone`, `concrete`), and props such as `flowers` can stand on them. Detail drawn this way can be as rich as the setting calls for. A detail laid over a wall shows because it is drawn after the wall in a material of its own: one in the wall's own material, a `stone` sill on a `stone` facade, is invisible, and validation says so.
 - **Rideable buildings** are ordinary terrain: the rider rides on their roofs and against their walls. In this side view the whole block is the building's front, so give it windows and details the same way. A window cut into terrain and filled with `glass` terrain is solid glass the rider can land on and break (see Terrain materials).
 
@@ -248,6 +248,8 @@ Each block sets its own material with its `material` property. Available presets
 | `glazed` | Small glossy blue tiles with a gold edge, for gates and palaces |
 | `wood`   | Staggered wooden planks with grain and knots |
 | `copper` | Weathered green sheet metal with upright seams, for roofs and pipes |
+| `rooftile` | Red clay roof tiles in overlapping rows |
+| `plaster` | Smooth yellow-painted wall with worn patches and a few cracks, for houses |
 | `glass`  | See-through panes that let light in; can break |
 
 Material definitions live in `terrainMaterials` at the top of `js/materials.js`. Each preset controls fill, internal layers or pattern, edge colors, vegetation, and the wheel spray: its colors and how much the wheels throw up (`roost`), plenty on sand and snow, hardly any on hard ground, and on sand and snow the `tracks` the tyres press into the surface. Tyre grip is the same on every material. After a crash the rider slides farther on snow and stops sooner on sand.
@@ -308,7 +310,7 @@ props: [
 ];
 ```
 
-Available prop types are `tree`, `pine`, `sapling`, `pine-small`, `bush`, `fence`, `rock`, `boulder`, `pebbles`, `flowers`, `stump`, `cactus`, `cactus-small`, the desert props `palm`, `palm-small`, `skull`, `tumbleweed`, `car-wreck`, `water-tower`, `windmill`, `heat-haze`, `vulture`, `scrub`, `scrub-dry`, `dead-tree`, `agave`, `agave-bloom`, `prickly-pear` and `lizard`, the coast props `shells`, `driftwood`, `crab`, `bunting`, `shipwreck`, `pail`, `pennant`, `shell-decor`, `beach-ball`, `parasol`, `parasol-blue`, `parasol-yellow`, `bathing-hut`, `bathing-hut-blue`, `bathing-hut-yellow`, `lobster-pots` and `lyme-grass`, the mountain props `cairn`, `ski-lift`, `icicles`, `snow-pine`, `snow-pine-small`, `snow-rock`, `snow-crag`, `snowdrift`, `snowdrift-small`, `bent-tree`, `piste-pole`, `goat`, `hut` and `snowman`, `crystal`, `sign`, `smoke`, the woodland props `birch`, `fern`, `toadstools`, `fallen-log`, `log-pile`, `deer`, `squirrel`, `tent`, `fireplace` and `grass`, `corgi` (Coda), `rabbit`, the birds `flock`, `geese`, `gull`, `pigeon`, `crow` and `heron`, the farm animals `cow`, `cow-black`, `sheep` and `lamb`, the wall props `vines`, `roots`, `moss` and `ivy`, the farm props `oak-barrel`, `oak-barrel-apples`, `oak-barrels`, `crates`, `apple` (a small decorative apple to hang in trees or fill crates and the wheelbarrow; it is not collected), `ladder`, `wheelbarrow`, `scarecrow`, `beehive` and `tyre`, the street props `cone`, `barrier`, `dumpster`, `lamp`, `bird`, `bench` (a Copenhagen bench), `christiania-bike`, `traffic-light`, `bus-stop`, `cafe-table`, `hot-dog-cart` (a pølsevogn), `clothesline-wall`, `neon-wheel`, `neon-apple`, `neon-bar` and `cat`, the rooftop props `chimney`, `chimney-small`, `roof-fan`, `air-conditioner`, `vent-pipes`, `aerial` and `satellite-dish`, the graffiti `graffiti`, `graffiti-hjul`, `graffiti-kbh`, `graffiti-apple`, `graffiti-wheelie` and `graffiti-coda`, the building-site props `crane`, `scaffolding`, `scaffolding-timber` and `trestle`, the cave props `hanging-roots`, `stalactites`, `long-stalactites`, `glow-worms`, `amber-crystal`, `goblins-gold`, `light-shaft`, `stalagmites`, `rock-column`, `rubble`, `gold-vein`, `mine-lamp`, `barrel`, `barrels`, `winch`, `drip`, `lantern`, `bats`, `mushrooms`, `minecart`, `beams`, `pickaxe`, `shovel` and `bucket`, the water props `lily`, `reeds`, `seaweed`, `fish`, `duck`, `frog`, `boat`, `bubbles`, `dragonfly`, `mooring-posts`, `buoy` and `buoy-green`, the waterside props `bulrushes`, `bulrushes-small`, `fishing-rod` and `upturned-boat`, the trials-event props `tyre-wall`, `hay-bales`, `course-tape`, `banner`, `spectators`, `pit-board`, `petrol-can`, `marshal-start`, `marshal-finish` and `camera-tower`, the trail hints `warning-triangle`, `warning-bang`, `warning-skull`, `arrow-sign` and `halfway-flag`, the prison props `prison-fence`, `watchtower`, `jail-cell`, `escape-tunnel`, `ball-and-chain`, `wanted-poster` and `tally-marks`, the spider props `spiderweb`, `cobweb`, `spider` and `cocoon`, the dungeon props `dungeon-bars`, `portcullis`, `torch`, `hanging-chains`, `gibbet` and `skeleton`, the Danish props `flagpole` (Dannebrog), `mill` (a windmill), `farmhouse`, `mailbox`, `stall` (a self-serve roadside stall), `wind-turbine`, `water-wheel` and `lookout-tower`, the doors `door`, `door-blue`, `door-wood`, `street-door`, `street-door-blue`, `street-door-red` and `nisse-door`, `graffiti`, the palace-garden props `hanging-flowers`, `hanging-flowers-purple`, `hanging-flowers-white`, `cypress`, `cypress-small`, `column`, `rosette` and `wall-torch`, `clothesline`, the potted plants `pot-lemon`, `pot-box` and `pot-geranium`, the earthenware `jars`, the low mountain plants `heather` and `alpine-flowers`, the insects `butterflies` and `fireflies`, and the sprayed tutorial drawings `tutorial-gas`, `tutorial-brake`, `tutorial-lean`, `tutorial-lean-forward`, `tutorial-rotate`, `tutorial-flip`, `tutorial-light`, `tutorial-restart` and `tutorial-ledge`. `y: null` anchors a prop to the topmost surface at `x`; a numeric `y` places its ground/contact origin explicitly. `layer` may be `back` or `front`: `back`-layer props are drawn behind the terrain as well as the gameplay, while `front`-layer props are drawn in front of the gameplay.
+Available prop types are `tree`, `pine`, `sapling`, `pine-small`, `bush`, `fence`, `rock`, `boulder`, `pebbles`, `flowers`, `stump`, `cactus`, `cactus-small`, the desert props `palm`, `palm-small`, `skull`, `tumbleweed`, `car-wreck`, `water-tower`, `windmill`, `heat-haze`, `vulture`, `scrub`, `scrub-dry`, `dead-tree`, `agave`, `agave-bloom`, `prickly-pear` and `lizard`, the coast props `shells`, `driftwood`, `crab`, `bunting`, `shipwreck`, `pail`, `pennant`, `shell-decor`, `beach-ball`, `parasol`, `parasol-blue`, `parasol-yellow`, `bathing-hut`, `bathing-hut-blue`, `bathing-hut-yellow`, `lobster-pots` and `lyme-grass`, the mountain props `cairn`, `ski-lift`, `icicles`, `snow-pine`, `snow-pine-small`, `snow-rock`, `snow-crag`, `snowdrift`, `snowdrift-small`, `bent-tree`, `piste-pole`, `goat`, `hut` and `snowman`, `crystal`, `sign`, `smoke`, the woodland props `birch`, `fern`, `toadstools`, `fallen-log`, `log-pile`, `deer`, `squirrel`, `tent`, `fireplace` and `grass`, `corgi` (Coda), `rabbit`, the birds `flock`, `geese`, `gull`, `pigeon`, `crow` and `heron`, the farm animals `cow`, `cow-black`, `sheep` and `lamb`, the wall props `vines`, `roots`, `moss` and `ivy`, the farm props `oak-barrel`, `oak-barrel-apples`, `oak-barrels`, `crates`, `apple` (a small decorative apple to hang in trees or fill crates and the wheelbarrow; it is not collected), `ladder`, `wheelbarrow`, `scarecrow`, `beehive` and `tyre`, the street props `cone`, `barrier`, `dumpster`, `lamp`, `bird`, `bench` (a Copenhagen bench), `christiania-bike`, `bicycles`, `railing`, `fountain`, `traffic-light`, `bus-stop`, `cafe-table`, `hot-dog-cart` (a pølsevogn), `clothesline-wall`, `neon-wheel`, `neon-apple`, `neon-bar` and `cat`, the rooftop props `chimney`, `chimney-small`, `roof-fan`, `air-conditioner`, `vent-pipes`, `aerial` and `satellite-dish`, the graffiti `graffiti`, `graffiti-hjul`, `graffiti-kbh`, `graffiti-apple`, `graffiti-wheelie` and `graffiti-coda`, the building-site props `crane`, `scaffolding`, `scaffolding-timber` and `trestle`, the cave props `hanging-roots`, `stalactites`, `long-stalactites`, `glow-worms`, `amber-crystal`, `goblins-gold`, `light-shaft`, `stalagmites`, `rock-column`, `rubble`, `gold-vein`, `mine-lamp`, `barrel`, `barrels`, `winch`, `drip`, `lantern`, `bats`, `mushrooms`, `minecart`, `beams`, `pickaxe`, `shovel` and `bucket`, the water props `lily`, `reeds`, `seaweed`, `fish`, `duck`, `frog`, `boat`, `bubbles`, `dragonfly`, `mooring-posts`, `buoy` and `buoy-green`, the waterside props `bulrushes`, `bulrushes-small`, `fishing-rod` and `upturned-boat`, the trials-event props `tyre-wall`, `hay-bales`, `course-tape`, `banner`, `spectators`, `pit-board`, `petrol-can`, `marshal-start`, `marshal-finish` and `camera-tower`, the trail hints `warning-triangle`, `warning-bang`, `warning-skull`, `arrow-sign` and `halfway-flag`, the prison props `prison-fence`, `watchtower`, `jail-cell`, `escape-tunnel`, `ball-and-chain`, `wanted-poster` and `tally-marks`, the spider props `spiderweb`, `cobweb`, `spider` and `cocoon`, the dungeon props `dungeon-bars`, `portcullis`, `torch`, `hanging-chains`, `gibbet` and `skeleton`, the Danish props `flagpole` (Dannebrog), `mill` (a windmill), `farmhouse`, `mailbox`, `stall` (a self-serve roadside stall), `wind-turbine`, `water-wheel` and `lookout-tower`, the doors `door`, `door-blue`, `door-wood`, `street-door`, `street-door-blue`, `street-door-red` and `nisse-door`, `graffiti`, the palace-garden props `hanging-flowers`, `hanging-flowers-purple`, `hanging-flowers-white`, `cypress`, `cypress-small`, `column`, `rosette` and `wall-torch`, `clothesline`, the potted plants `pot-lemon`, `pot-box` and `pot-geranium`, the earthenware `jars`, the windows `window`, `window-casement`, `window-shutters`, `window-small`, `window-arched`, `window-round`, `shop-window`, `shop-awning`, `shop-awning-green`, `dormer` and `dormer-copper`, the clocks `tower-clock`, `tower-clock-blue` and `street-clock`, the low mountain plants `heather` and `alpine-flowers`, the insects `butterflies` and `fireflies`, and the sprayed tutorial drawings `tutorial-gas`, `tutorial-brake`, `tutorial-lean`, `tutorial-lean-forward`, `tutorial-rotate`, `tutorial-flip`, `tutorial-light`, `tutorial-restart` and `tutorial-ledge`. `y: null` anchors a prop to the topmost surface at `x`; a numeric `y` places its ground/contact origin explicitly. `layer` may be `back` or `front`: `back`-layer props are drawn behind the terrain as well as the gameplay, while `front`-layer props are drawn in front of the gameplay.
 
 Dress nature generously and set pieces sparingly. Trees, bushes, grass, flowers and rocks can fill a trail as much as the setting calls for, so it doesn't look bare, as long as they stay clear of the riding line. Pick only a few landmarks and characters (`farmhouse`, `mill`, `wind-turbine`, `flagpole`, `hut`, `scarecrow` and the like) to make the trail its own; each belongs to one trail, or a few at most. Coda (`corgi`) is an easter egg who already has his trail. See rules 10 and 11 in `TRAILS_GUIDE.md`.
 
@@ -507,7 +509,7 @@ An `oak-barrel` (28 wide and 34 tall) has its lid on, an `oak-barrel-apples` is 
 
 Doors stand against a back wall, on a step whose footing reaches down to the ground on a slope. A `door` is a plank door in a timber frame, 44 wide and 62 tall, for a mill, a barn or a cottage: green, blue (`door-blue`) or bare wood (`door-wood`). A `street-door` is a Copenhagen town house's double door under a fanlight, 60 wide and 92 tall: green, blue (`street-door-blue`) or red (`street-door-red`). A `nisse-door` is a nisse's own front door, only 42 tall, with firelight in the heart cut in it and its clogs outside. It tells riders a nisse lives nearby, so leave it out where the nisse is meant to be a surprise, and keep it to one trail. Doors are scenery and never open.
 
-A `pot-lemon` (about 80 tall), a `pot-box` (a clipped ball, about 55) and a `pot-geranium` (about 40) are terracotta pots for a garden, a café or a doorstep; give a `pot-geranium` a `y` to stand it on a window sill. `jars` are three earthenware jars standing together, about 60 wide and 30 tall, for a storeroom, a market, a rooftop or a tomb: tall storage jars, round water jars and small jugs in red-brown Nile clay or buff clay, some with a painted band. Which three, and how they stand, is picked by their x. Give them a `y` to stand them on a shelf. `heather` and `alpine-flowers` (edelweiss, blue gentian and globeflowers) are low patches about 70 wide that follow the ground, for a mountainside below the snow. `butterflies` are three, fluttering up to about 75 units either side of their anchor and up to 80 above it; `fireflies` are nine points of light over about the same space, and show only after dark. They don't light up the ground. Both stay in when it rains or snows and in a gale, and hold still with reduced motion.
+A `pot-lemon` (about 80 tall), a `pot-box` (a clipped ball, about 55) and a `pot-geranium` (about 40) are terracotta pots for a garden, a café or a doorstep; give a `pot-geranium` a `y` to stand it on a window sill. `jars` are three earthenware jars standing together, about 60 wide and 30 tall, for a storeroom, a market, a rooftop or a tomb: tall storage jars, round water jars and small jugs in red-brown Nile clay or buff clay, some with a painted band. Which three, and how they stand, is picked by their x. Give them a `y` to stand them on a shelf. The windows are set into a building's wall and stand on their sills, so give each a `y`, the top of its sill: a `window` is a white-framed town window 28 wide and 44 tall, two casements under a transom; a `window-casement` the same size without the transom, each casement three panes high; a `window-shutters` the same with green shutters folded open either side; a `window-small` an attic or dormer window 24 wide and 30 tall; a `window-arched` a tall window with a round top in a stone surround, for a church or a hall; a `window-round` a round window in a stone ring; and a `shop-window` a green-painted shopfront about 100 wide, three big panes over a panelled riser, standing on the pavement. A `shop-awning` is a blue shopfront the same size under a red-striped cloth awning whose valance stirs in the wind, and `shop-awning-green` a wine-red one under a green-striped awning. A `dormer` is a small window in a white front under its own slate gable, about 40 wide and 50 tall, to stand on a sloping roof; `dormer-copper` has a copper gable, for a copper roof. By day the glass is dark with the sky caught in it; after dark a lamp is lit behind about half of them, a different few on every floor, the same ones every night. Like every `back` prop, a window is drawn over all the back walls, so leave out the ones a roof, a dormer or a building in front would hide. Back props are drawn in the order they come in the file: put a window before the flowers on its sill and before a `chimney` or `chimney-small` standing in front of it. A lit window shines over whatever back props stand in front of it, so keep those few on a trail set after dark. The clocks show the trail's own time: a ride starts on the hour of its `timeOfDay`, and the hands move on with the ride's timer. A `tower-clock` is a pale dial in a gilded ring, 88 across, to set into a tower, a gable or a station's wall like the windows, so give it a `y`, the height of its lower edge; `tower-clock-blue` is the same with a dark blue dial and gilded hands. A `street-clock` is a smaller one on a green iron post, about 165 tall, for a square, a quay or a platform; it reads best with open sky behind it. After dark their dials are lit from behind. A `railing` is a panel of black iron railing 36 tall, for a balcony, a bridge or a platform: place panels exactly 64 apart and they share their posts, and on a slope they follow the ground. `bicycles` are three town bicycles parked in a row, about 115 wide; their colours, and which way each faces, are picked by their x. A `fountain` is a round stone basin about 125 wide with a bowl on a pillar and a jet, about 100 tall in all, its water running. `heather` and `alpine-flowers` (edelweiss, blue gentian and globeflowers) are low patches about 70 wide that follow the ground, for a mountainside below the snow. `butterflies` are three, fluttering up to about 75 units either side of their anchor and up to 80 above it; `fireflies` are nine points of light over about the same space, and show only after dark. They don't light up the ground. Both stay in when it rains or snows and in a gale, and hold still with reduced motion.
 
 The birds are decoration as well. A `flock` is a handful of sparrows pecking and hopping about on the ground, about 100 units wide; when the rider comes close they go up one after another, the nearest first, and fly off together away from the rider. `geese` are seen only once the rider comes within about 260 units of their `x`: then a V of seven geese flies in from just outside the view ahead of the rider, towards and over them, and on out of sight, once a ride. They fly along their anchor's height, or 240 units above the ground with `y: null`; the editor shows the V over its anchor. With reduced motion the sparrows stay still and are simply gone when startled, and the geese don't fly.
 
@@ -959,8 +961,11 @@ export const DESCRIPTION_MAX_LENGTH = 2000;
 /** A trail's notes for the career's overview, and how long each may be. */
 export const OVERVIEW_KEYS = ["lesson", "alsoNew", "world"];
 export const OVERVIEW_MAX_LENGTH = 400;
-// Past these the editor and the game slow down, so the author is warned.
-export const PROP_WARNING_COUNT = 300;
+// Past these the editor and the game slow down, so the author is warned. Only
+// the props in view are drawn, so what counts is how many of them stand within
+// one screen, about as wide as the game shows on a laptop.
+export const PROP_WARNING_COUNT = 200;
+export const PROP_WARNING_WIDTH = 1000;
 export const APPLE_WARNING_COUNT = 200;
 export const SPIKE_WARNING_COUNT = 200;
 
@@ -1262,6 +1267,17 @@ export function straightLinePoints(block) {
   return found;
 }
 
+/** The most props within PROP_WARNING_WIDTH of each other, and the first and last x of them. */
+function densestProps(props) {
+  const xs = props.map((prop) => prop?.x).filter(Number.isFinite).sort((a, b) => a - b);
+  let densest = { count: 0, from: 0, to: 0 };
+  for (let first = 0, last = 0; last < xs.length; last++) {
+    while (xs[last] - xs[first] > PROP_WARNING_WIDTH) first++;
+    if (last - first + 1 > densest.count) densest = { count: last - first + 1, from: xs[first], to: xs[last] };
+  }
+  return densest;
+}
+
 export function validateTrail(trail) {
   const messages = [];
   // A target names the item a message is about, as the editor's selection
@@ -1372,9 +1388,10 @@ export function validateTrail(trail) {
         target,
       );
   }
-  if ((trail.props || []).length > PROP_WARNING_COUNT)
+  const crowd = densestProps(trail.props || []);
+  if (crowd.count > PROP_WARNING_COUNT)
     warning(
-      `The trail has ${trail.props.length} props; more than ${PROP_WARNING_COUNT} may be slow to draw on older devices.`,
+      `${crowd.count} props stand within one screen, from x ${Math.round(crowd.from)} to ${Math.round(crowd.to)}; more than ${PROP_WARNING_COUNT} may be slow to draw on older devices.`,
     );
   if ((trail.apples || []).length > APPLE_WARNING_COUNT)
     warning(
@@ -1474,6 +1491,23 @@ export function validateTrail(trail) {
         "pot-lemon",
         "pot-box",
         "pot-geranium",
+        "window",
+        "window-casement",
+        "window-shutters",
+        "window-small",
+        "window-arched",
+        "window-round",
+        "shop-window",
+        "tower-clock",
+        "tower-clock-blue",
+        "street-clock",
+        "shop-awning",
+        "shop-awning-green",
+        "dormer",
+        "dormer-copper",
+        "railing",
+        "bicycles",
+        "fountain",
         "jars",
         "heather",
         "alpine-flowers",
@@ -1883,6 +1917,18 @@ export const terrainMaterials = {
     fill: '#4f9a7c', layers: ['#7cc2a0', '#36735f'], detail: '#2b5d4ecc', pattern: 'sheet',
     edge: '#234a40', surface: '#93d1b0', vegetation: null,
     spray: ['#36735f','#4f9a7c','#93d1b0'],
+    roost: HARD_ROOST
+  },
+  rooftile: {
+    fill: '#b9583a', layers: ['#d98058', '#8a3d2a'], detail: '#5a2419dd', pattern: 'pantile',
+    edge: '#4d2219', surface: '#e39a6e', vegetation: null,
+    spray: ['#8a3d2a','#b9583a','#d98058'],
+    roost: HARD_ROOST
+  },
+  plaster: {
+    fill: '#e2ae62', layers: ['#eec383', '#c98f49'], detail: '#a8733888', pattern: 'plaster',
+    edge: '#7d5530', surface: '#f3d6a0', vegetation: null,
+    spray: ['#c98f49','#e2ae62','#f3d6a0'],
     roost: HARD_ROOST
   },
   glass: {

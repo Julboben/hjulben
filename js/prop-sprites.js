@@ -198,6 +198,9 @@ import { NEON_SIGNS, drawNeonSign, drawNeonTubes, drawNeonHalo } from "./neon-pr
 import { DOORS } from "./door-props.js";
 import { OAK_BARRELS } from "./barrel-props.js";
 import { POTS } from "./pot-props.js";
+import { WINDOWS } from "./window-props.js";
+import { CLOCKS } from "./clock-props.js";
+import { BICYCLES_BOUNDS, drawBicycles, drawFountain, drawRailing, FOUNTAIN_BOUNDS, RAILING_BOUNDS } from "./square-props.js";
 import { TORCH_FLAME, TORCH_BODY_BOTTOM, drawTorchStand, drawSkeletonBody } from "./dungeon-props.js";
 import { TENT, drawTent, drawFireplace } from "./forest-props.js";
 import {
@@ -361,6 +364,12 @@ const CANOPY_SPRITES = {
   // A sign's is which part: 0 the sign switched off, 1 its lit tubes, 2 the glow round them.
   ...Object.fromEntries(Object.entries(NEON_SIGNS).map(([type, { bounds }]) => [type, { bounds, draw: (tools, part) => [drawNeonSign, drawNeonTubes, drawNeonHalo][part](tools, type) }])),
   ...POTS,
+  ...WINDOWS,
+  ...CLOCKS,
+  railing: { bounds: RAILING_BOUNDS, draw: drawRailing },
+  // Its variant is how the bicycles stand.
+  bicycles: { bounds: BICYCLES_BOUNDS, draw: drawBicycles },
+  fountain: { bounds: FOUNTAIN_BOUNDS, draw: drawFountain },
   torch: { bounds: [-12, TORCH_FLAME.y - 2, 12, TORCH_BODY_BOTTOM], draw: drawTorchStand },
   skeleton: { bounds: [-22, -26, 30, 0], draw: drawSkeletonBody },
   tent: { bounds: [-TENT.half - 4, TENT.apex - 6, TENT.half + 4, 0], draw: drawTent },
@@ -409,7 +418,7 @@ function paintSprite([left, top, right, bottom], draw) {
 
 /**
  * A canopy's cached sprite; `variant` is how far a crown that bends is bent, or
- * which frame of its turn a fan is in, and `kind` which shape of crown it is
+ * which frame of its turn a fan is in, or whether a window is lit, and `kind` which shape of crown it is
  * (see crownKind).
  */
 export function canopySprite(type, variant = 0, kind = 0) {

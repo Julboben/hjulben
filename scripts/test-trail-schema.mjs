@@ -4,7 +4,7 @@ import { rectangle } from './lib/terrain-fixtures.mjs';
 import {
   SPIKE_RADIUS, createBlankTrail, normalizeTrail, normalizeSpike, validateTrail, medalFor, medalWon, normalizeMedals,
   trailTerrainBlocks, trailBackWalls, AUTHOR_MAX_LENGTH, NAME_MAX_LENGTH, DESCRIPTION_MAX_LENGTH,
-  PROP_WARNING_COUNT, APPLE_WARNING_COUNT, SPIKE_WARNING_COUNT, normalizeRotation, OVERVIEW_MAX_LENGTH
+  PROP_WARNING_COUNT, PROP_WARNING_WIDTH, APPLE_WARNING_COUNT, SPIKE_WARNING_COUNT, normalizeRotation, OVERVIEW_MAX_LENGTH
 } from '../js/trail-schema.js';
 import { RADIUS, WHEELBASE } from '../js/config.js';
 import { trailHash } from '../js/trail-hash.js';
@@ -132,7 +132,10 @@ assert.equal(normalizeTrail({ ...createBlankTrail(), label: 'OLD TRAIL / 07' }).
     apples: Array.from({ length: APPLE_WARNING_COUNT + 1 }, (_, i) => ({ x: 10 + i, y: null })),
     spikes: Array.from({ length: SPIKE_WARNING_COUNT + 1 }, (_, i) => ({ x: 10 + i, y: 100, radius: 10 })),
   });
-  assert.ok(warnings(many).some(text => text.includes(`${PROP_WARNING_COUNT + 1} props`)));
+  assert.ok(warnings(many).some(text => text.includes(`${PROP_WARNING_COUNT + 1} props`) && text.includes(`from x 10 to ${10 + PROP_WARNING_COUNT}`)));
+  // Only the props in view are drawn, so as many spread along a long trail are fine.
+  const spread = normalizeTrail({ ...blank, props: Array.from({ length: PROP_WARNING_COUNT * 3 }, (_, i) => ({ x: i * PROP_WARNING_WIDTH / 100, y: null, type: 'rock' })) });
+  assert.ok(!warnings(spread).some(text => text.includes('props')));
   assert.ok(warnings(many).some(text => text.includes(`${APPLE_WARNING_COUNT + 1} apples`)));
   assert.ok(warnings(many).some(text => text.includes(`${SPIKE_WARNING_COUNT + 1} spikes`)));
   assert.ok(!errors(many).some(text => text.includes('may be slow')));

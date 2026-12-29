@@ -1,16 +1,20 @@
-// Washing lines, the hot dog cart, neon signs, potted plants, low mountain
-// plants and insects: their art stays on the art grid and within the bounds it
+// Washing lines, the hot dog cart, neon signs, potted plants, windows, clocks,
+// railings, bicycles, a fountain, low mountain plants and insects: their art stays on the art grid and within the bounds it
 // is cached in, a wall line finds the walls it hangs between, the rest find the
 // ground, and whatever moves holds still at time 0.
 import assert from 'node:assert/strict';
 import { canFlip, normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { canRotate } from '../js/prop-rules.js';
 import { propSpan, propWallFit } from '../js/prop-placement.js';
+import { CLOCKS, drawClockHands } from '../js/clock-props.js';
 import { HATCH_CENTRE, HOT_DOG_CART_BOUNDS, drawHotDogCart, drawHotDogCartLights } from '../js/hot-dog-props.js';
 import { BUTTERFLIES, BUTTERFLY_RANGE, FIREFLIES, FIREFLY_RANGE, butterflyAt, drawButterfly, fireflyAt, insectsOut } from '../js/insect-props.js';
 import { MEADOW_BOUNDS, MEADOW_PLANTS, MEADOW_SLOPE, drawMeadowPlant } from '../js/meadow-props.js';
 import { NEON_HEIGHT, NEON_SIGNS, drawNeonHalo, drawNeonSign, drawNeonTubes } from '../js/neon-props.js';
 import { JAR_LAYOUT_COUNT, POTS, jarsLayout } from '../js/pot-props.js';
+import { BICYCLES_BOUNDS, BICYCLES_ROW_COUNT, FOUNTAIN, FOUNTAIN_BOUNDS, RAILING_BOUNDS, RAILING_LENGTH, bicyclesRow, drawBicycles, drawFountain, drawFountainWater, drawRailing, fountainWater } from '../js/square-props.js';
+import { FRAMES } from '../js/street-props.js';
+import { SHOP_AWNINGS, WINDOWS, windowLit } from '../js/window-props.js';
 import { CLOTHESLINE, WALL_LINE, WASHING_FRAMES, drawClothesline, drawWallLine, washingBounds, washingFrame, washingLean, washingOn } from '../js/washing-props.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
 
@@ -101,6 +105,79 @@ for (const [type, { bounds, draw }] of Object.entries(POTS)) rects(type, draw, b
 for (let layout = 0; layout < JAR_LAYOUT_COUNT; layout++) rects(`jars ${layout}`, (tools) => POTS.jars.draw(tools, layout), POTS.jars.bounds);
 assert.equal(new Set(Array.from({ length: 40 }, (_, i) => jarsLayout(i * 37))).size, JAR_LAYOUT_COUNT, 'all the layouts turn up');
 assert.equal(jarsLayout(301), jarsLayout(301), 'the same at the same x');
+
+// Every window, by day and lit, stays in its bounds, its lamplight glows from
+// within them, and about half the windows of a facade are lit, the same ones
+// every night.
+for (const [type, { bounds, draw, light }] of Object.entries(WINDOWS)) {
+  for (const lit of [0, 1]) rects(`${type} ${lit ? 'lit' : 'by day'}`, (tools) => draw(tools, lit), bounds);
+  assert.ok(light[0] > bounds[0] && light[0] < bounds[2] && light[1] > bounds[1] && light[1] < bounds[3], `${type}'s light is on its glass`);
+}
+const facade = Array.from({ length: 200 }, (_, i) => windowLit(-900 + (i % 20) * 60, -110 - Math.floor(i / 20) * 72));
+const share = facade.filter(Boolean).length / facade.length;
+assert.ok(share > 0.4 && share < 0.7, `about half the windows are lit (${share})`);
+assert.equal(windowLit(-842, -398), windowLit(-842, -398), 'the same window every night');
+
+// An awning's flutter stays in its bounds, and its lit front stays under it.
+for (const type of SHOP_AWNINGS) {
+  const { bounds, draw } = WINDOWS[type];
+  for (let frame = 0; frame < FRAMES; frame++) rects(`${type} in frame ${frame}`, (tools) => draw(tools, frame + 2), bounds);
+  rects(`${type}'s lit front`, (tools) => draw(tools, 1), [bounds[0], -42, bounds[2], bounds[3]]);
+}
+
+// Railing panels a length apart share a post: the last post of one is drawn
+// just as the first of the next.
+{
+  const cells = new Map();
+  drawRailing({ pixelRect: (x, y, _width, _height, color) => cells.set(`${x},${y}`, color) });
+  rects('railing', drawRailing, RAILING_BOUNDS);
+  for (const [cell, color] of cells) {
+    const [x, y] = cell.split(',').map(Number);
+    const next = cells.get(`${x - RAILING_LENGTH},${y}`);
+    if (next) assert.equal(next, color, `the shared post matches at ${cell}`);
+  }
+}
+
+// However the bicycles stand they stay in their bounds, and a trail's differ.
+for (let row = 0; row < BICYCLES_ROW_COUNT; row++) rects(`bicycles ${row}`, (tools) => drawBicycles(tools, row), BICYCLES_BOUNDS);
+assert.equal(new Set(Array.from({ length: 40 }, (_, i) => bicyclesRow(i * 37))).size, BICYCLES_ROW_COUNT, 'all the rows turn up');
+
+// The fountain's water runs, without leaving the space it is culled by.
+rects('fountain', drawFountain, FOUNTAIN_BOUNDS);
+for (let time = 0; time < 6; time += 0.13)
+  rects(`fountain's water at ${time}`, (tools) => drawFountainWater(tools, time, 0.4), [FOUNTAIN_BOUNDS[0], FOUNTAIN.rim - FOUNTAIN.jet - 8, FOUNTAIN_BOUNDS[2], 0]);
+assert.notDeepEqual(fountainWater(1), fountainWater(1.2), 'the water runs');
+
+// Every clock, and its lit dial alone, stays in its bounds, and its hands keep
+// to its dial at any time of day. A dial reads the same from the left as from
+// the right, so it can't be flipped, which would turn its hands backwards.
+for (const [type, { bounds, draw, dial, light }] of Object.entries(CLOCKS)) {
+  rects(`${type} by day`, (tools) => draw(tools), bounds);
+  const face = [-dial.radius, dial.cy - dial.radius, dial.radius, dial.cy + dial.radius];
+  rects(`${type}'s lit dial`, (tools) => draw(tools, 1), face);
+  const colors = new Map();
+  draw({ pixelRect: (x, y, _width, _height, color) => colors.set(`${x},${y}`, color) }, 1);
+  for (const [cell, color] of colors) {
+    const [x, y] = cell.split(',').map(Number);
+    assert.equal(colors.get(`${-x - 2},${y}`), color, `${type}'s dial is the same on both sides`);
+  }
+  assert.deepEqual(light, [0, dial.cy], `${type} glows from the middle of its dial`);
+  assert.equal(canFlip(type), false, `${type} can't be flipped`);
+  const hands = (clock) => rects(`${type}'s hands at ${clock}`, (tools) => drawClockHands(tools, type, clock, false), face);
+  for (let clock = 0; clock < 24; clock += 0.37) hands(clock);
+  const reach = (clock) => {
+    const drawn = hands(clock);
+    return {
+      left: -Math.min(...drawn.map(([left]) => left)), right: Math.max(...drawn.map(([, , right]) => right)),
+      up: dial.cy - Math.min(...drawn.map(([, top]) => top)), down: Math.max(...drawn.map(([, , , bottom]) => bottom)) - dial.cy,
+    };
+  };
+  const noon = reach(12), three = reach(3), half = reach(6.5);
+  assert.ok(noon.up > dial.minute.length - 2 && noon.left === noon.right, `${type}'s hands both point straight up at twelve`);
+  assert.ok(three.right >= dial.hour.length - 1 && three.right > three.left && three.up === noon.up, `${type} shows three o'clock`);
+  assert.ok(half.down > dial.minute.length - 2 && half.up < noon.up, `${type}'s minute hand points down at half past`);
+  assert.deepEqual(hands(8), hands(20), `${type} shows the same at eight in the morning and the evening`);
+}
 
 // Low plants follow the ground, and grow only where there is some to grow on.
 for (const type of MEADOW_PLANTS)
