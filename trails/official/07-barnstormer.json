@@ -2537,33 +2537,197 @@
       "layer": "back"
     },
     {
-      "x": 3090,
+      "x": -318,
       "y": null,
-      "type": "birch",
+      "type": "grass",
       "layer": "back"
     },
     {
-      "x": 3170,
+      "x": -488,
       "y": null,
-      "type": "pine-small",
+      "type": "grass",
       "layer": "back"
     },
     {
-      "x": -330,
+      "x": -708,
+      "y": null,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": -868,
+      "y": null,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": -362,
       "y": null,
       "type": "fence",
       "layer": "back"
     },
     {
-      "x": -392,
+      "x": -440,
+      "y": null,
+      "type": "fence",
+      "layer": "back"
+    },
+    {
+      "x": -545,
+      "y": null,
+      "type": "sheep",
+      "layer": "back"
+    },
+    {
+      "x": -668,
+      "y": null,
+      "type": "sheep",
+      "layer": "back",
+      "flip": true
+    },
+    {
+      "x": -606,
+      "y": null,
+      "type": "lamb",
+      "layer": "back"
+    },
+    {
+      "x": -760,
+      "y": null,
+      "type": "birch",
+      "layer": "back"
+    },
+    {
+      "x": -722,
+      "y": null,
+      "type": "flowers",
+      "layer": "back"
+    },
+    {
+      "x": -830,
       "y": null,
       "type": "bush",
       "layer": "back"
     },
     {
-      "x": -450,
+      "x": -925,
+      "y": null,
+      "type": "sheaves",
+      "layer": "back"
+    },
+    {
+      "x": -1020,
+      "y": null,
+      "type": "sheaves",
+      "layer": "back"
+    },
+    {
+      "x": -1120,
+      "y": null,
+      "type": "tree",
+      "layer": "back"
+    },
+    {
+      "x": 2592,
+      "y": null,
+      "type": "flowers",
+      "layer": "back"
+    },
+    {
+      "x": 2664,
+      "y": null,
+      "type": "flowers",
+      "layer": "back"
+    },
+    {
+      "x": 2972,
+      "y": null,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 3066,
+      "y": null,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 3236,
+      "y": null,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 3440,
+      "y": null,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 3634,
+      "y": null,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 3088,
+      "y": null,
+      "type": "flowers",
+      "layer": "back"
+    },
+    {
+      "x": 3330,
+      "y": null,
+      "type": "flowers",
+      "layer": "back"
+    },
+    {
+      "x": 3150,
       "y": null,
       "type": "birch",
+      "layer": "back"
+    },
+    {
+      "x": 3262,
+      "y": null,
+      "type": "cow",
+      "layer": "back",
+      "flip": true
+    },
+    {
+      "x": 3372,
+      "y": null,
+      "type": "cow-black",
+      "layer": "back"
+    },
+    {
+      "x": 3496,
+      "y": null,
+      "type": "fence",
+      "layer": "back"
+    },
+    {
+      "x": 3574,
+      "y": null,
+      "type": "fence",
+      "layer": "back"
+    },
+    {
+      "x": 3690,
+      "y": null,
+      "type": "tree",
+      "layer": "back"
+    },
+    {
+      "x": 3785,
+      "y": null,
+      "type": "bush",
+      "layer": "back"
+    },
+    {
+      "x": 3850,
+      "y": null,
+      "type": "pine-small",
       "layer": "back"
     }
   ]
