@@ -89,6 +89,8 @@ import {
   SCARECROW_EYES,
   SCARECROW_FACES,
   BEES,
+  SHEAVES_BOUNDS,
+  drawSheavesFeet,
 } from "./farm-props.js";
 import {
   LAMP_HEAD,
@@ -855,6 +857,7 @@ const PROP_EXTENTS = {
   // Room for its straw blowing out from the cuffs.
   scarecrow: [-36, -112, 36],
   beehive: [-32, -80, 32],
+  sheaves: SHEAVES_BOUNDS.slice(0, 3),
   tyre: [-36, TYRE.centre - TYRE.lug - 4, 36],
   cone: [-12, -26, 12],
   barrier: [-42, -40, 42],
@@ -2045,6 +2048,10 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
           2,
         ),
       );
+    },
+    sheaves({ type, groundOffset }) {
+      drawCanopy(type);
+      drawSheavesFeet({ pixelRect }, groundOffset);
     },
     beehive({ type, scene }) {
       drawCanopy(type);

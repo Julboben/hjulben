@@ -735,6 +735,7 @@ export function validateTrail(trail) {
         "wheelbarrow",
         "scarecrow",
         "beehive",
+        "sheaves",
         "tyre",
         "cone",
         "barrier",

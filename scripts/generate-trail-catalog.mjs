@@ -111,6 +111,9 @@ export async function generateTrailCatalog({ draw = false } = {}) {
   const { catalog, customCatalog, warnings, trails } = await readCatalogs();
   let drawn = readDrawn();
   if (draw) {
+    // The page that draws them loads the catalog, and a trail the last one
+    // lists may have been renamed or removed since.
+    await writeFile(path.join(trailsRoot, 'catalog.json'), json(catalog));
     const files = await drawThumbnails(catalog.trails.map(entry => ({ id: entry.id, trail: trails.get(entry.file) })));
     if (files) {
       const changed = catalog.trails.filter(entry => files.get(entry.id) !== drawn.trails[entry.id]?.file).length;

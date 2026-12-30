@@ -322,3 +322,67 @@ export function drawTyre({ pixelRect }) {
     pixelRect(x + 6, -4, 2, 4, side < 0 ? FARM_LEAF.light : FARM_LEAF.mid, 2);
   }
 }
+
+// Straw and ears from their shaded side to their lit one, and the twine round them.
+const SHEAF_STRAW = ["#8a602a", "#b58539", "#cf9f4a", "#dcae58", "#f2cf80"];
+const SHEAF_EARS = ["#a87632", "#cf9f4a", "#e9c36a", "#f7dd97"];
+const SHEAF_TWINE = { dark: "#6e4c25", light: "#a06c41" };
+// The sheaves, the front one last: where each stands, how far its top leans
+// towards the others, its height, and the seed that places its straws.
+const SHEAVES = [
+  { foot: -20, lean: 9, height: 50, seed: 3 },
+  { foot: 20, lean: -9, height: 48, seed: 7 },
+  { foot: 0, lean: 0, height: 56, seed: 5 },
+];
+// How far up a sheaf it is tied.
+const SHEAF_WAIST = 0.56;
+export const SHEAVES_BODY_BOTTOM = -8;
+export const SHEAVES_BOUNDS = [-38, -58, 38, SHEAVES_BODY_BOTTOM];
+
+/**
+ * The straws across a sheaf `t` of the way up it, from its foot (0) to its ears (1): [x, colour].
+ * @param {{ foot: number, lean: number, seed: number }} sheaf
+ * @param {number} t
+ */
+function sheafRow({ foot, lean, seed }, t) {
+  const half = t < SHEAF_WAIST
+    ? 12 - 7.5 * (t / SHEAF_WAIST) ** 0.8
+    : 4.5 + 8.5 * Math.sin(Math.min(1, (t - SHEAF_WAIST) / 0.3) * (Math.PI / 2));
+  const middle = Math.round((foot + lean * t) / 2) * 2;
+  const ears = t > 0.66;
+  const colours = ears ? SHEAF_EARS : SHEAF_STRAW;
+  const columns = Math.round(half / 2);
+  /** @type {[number, string][]} */
+  const row = [];
+  for (let column = -columns; column < columns; column++) {
+    // The straws spread out from the waist, and each keeps its shade.
+    const straw = Math.round(column / Math.max(0.35, half / 12));
+    if (t > 0.8 && desertNoise(straw + 40, seed) < (t - 0.8) * 4.6) continue;
+    const across = (column * 2 + half) / (2 * half);
+    const speckle = ears ? (desertNoise(straw, seed + t * 60) - 0.5) * 0.35 : 0;
+    const lit = (across * 0.75 + desertNoise(straw, seed) * 0.45 + speckle) * colours.length * 0.85;
+    row.push([middle + column * 2, colours[Math.min(colours.length - 1, Math.max(0, Math.floor(lit)))]]);
+  }
+  return row;
+}
+
+/** Three sheaves of wheat leaning on each other to dry, 58 tall. Their feet are live (see drawSheavesFeet). */
+export function drawSheaves({ pixelRect }) {
+  for (const sheaf of SHEAVES) {
+    for (let y = SHEAVES_BODY_BOTTOM - 2; y >= -sheaf.height; y -= 2)
+      for (const [x, colour] of sheafRow(sheaf, (-y - 2) / sheaf.height)) pixelRect(x, y, 2, 2, colour, 2);
+    const y = -Math.round((sheaf.height * SHEAF_WAIST) / 2) * 2;
+    const x = Math.round((sheaf.foot + sheaf.lean * SHEAF_WAIST) / 2) * 2;
+    pixelRect(x - 6, y - 2, 12, 2, SHEAF_TWINE.light, 2);
+    pixelRect(x - 6, y, 12, 2, SHEAF_TWINE.dark, 2);
+  }
+}
+
+/** The sheaves' cut ends, down to the ground. */
+export function drawSheavesFeet({ pixelRect }, groundOffset) {
+  for (const sheaf of SHEAVES)
+    for (const [x, colour] of sheafRow(sheaf, 0)) {
+      const bottom = Math.round(groundOffset(x + 1) / 2) * 2;
+      if (bottom > SHEAVES_BODY_BOTTOM) pixelRect(x, SHEAVES_BODY_BOTTOM, 2, bottom - SHEAVES_BODY_BOTTOM, colour, 2);
+    }
+}

@@ -25,7 +25,7 @@ export const UNLOCKS = Object.freeze({
 
   // A piece of gear for each chapter of the career, won by finishing its last
   // trail: the career opens them in order, so that is the whole chapter.
-  'look:helmet:cap-back': { trail: 'official:windmill-hill' }, // Orchard
+  'look:helmet:cap-back': { trail: 'official:barnstormer', keptFrom: 'official:windmill-hill' }, // Orchard
   'look:helmet:bandana': { trail: 'official:switchback' }, // Forest, its flannel won on the finale
   'look:helmet:cowboy': { trail: 'official:mirage' }, // Desert
   'look:helmet:open-face': { trail: 'official:out-and-back' }, // Hills and coast

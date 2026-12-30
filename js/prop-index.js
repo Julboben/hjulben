@@ -65,6 +65,7 @@ export const SCENERY_SHADOWS = {
   crates: { width: 26, alpha: 0.15, thickness: 3, lift: 24 },
   wheelbarrow: { width: 18, alpha: 0.13, thickness: 3, lift: 10 },
   scarecrow: { width: 8, alpha: 0.15, thickness: 3, lift: 30 },
+  sheaves: { width: 26, alpha: 0.13, thickness: 3, lift: 14 },
   beehive: { width: 14, alpha: 0.14, thickness: 3, lift: 20 },
   cone: { width: 7, alpha: 0.14, thickness: 3, lift: 8 },
   chimney: { width: 28, alpha: 0.15, thickness: 3, lift: 24 },

@@ -50,12 +50,12 @@
       "thumbnail": "thumbnails/official/sky-ladder-765873ba.webp"
     },
     {
-      "id": "official:windmill-hill",
+      "id": "official:barnstormer",
       "source": "official",
-      "file": "official/07-windmill-hill.json",
-      "name": "Windmill Hill",
-      "hash": "df7fc15c",
-      "thumbnail": "thumbnails/official/windmill-hill-672f05e8.webp"
+      "file": "official/07-barnstormer.json",
+      "name": "Barnstormer",
+      "hash": "c6fca087",
+      "thumbnail": "thumbnails/official/barnstormer-e7abec27.webp"
     },
     {
       "id": "official:floating-fields",

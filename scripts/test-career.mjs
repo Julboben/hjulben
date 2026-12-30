@@ -11,7 +11,7 @@ import { replayFile, repoRoot } from './lib/trails.mjs';
 
 // --- Ids ---------------------------------------------------------------------------
 
-assert.equal(catalogId('official', '05-windmill-hill'), 'official:windmill-hill', 'the number only sets the order');
+assert.equal(catalogId('official', '05-windmill-hills'), 'official:windmill-hills', 'the number only sets the order');
 assert.equal(catalogId('bonus', '01-the-bonny-tyler'), 'bonus:the-bonny-tyler');
 assert.equal(catalogId('official', 'no-number'), 'official:no-number');
 assert.equal(catalogId('custom', '04-my-trail'), 'custom:04-my-trail', 'custom trails keep their whole name');
@@ -25,7 +25,7 @@ for (const source of ['official', 'bonus']) {
   assert.equal(new Set(ids).size, ids.length, `no two ${source} files share an id`);
   for (const id of ids) assert.ok(catalog.trails.some(entry => entry.id === id), `${id} is in the catalog (run npm run trails)`);
 }
-assert.equal(replayFile({ id: 'official:windmill-hill' }), 'windmill-hill.json', 'a replay is named by the id');
+assert.equal(replayFile({ id: 'official:windmill-hills' }), 'windmill-hills.json', 'a replay is named by the id');
 
 // --- The open trails -------------------------------------------------------------
 
