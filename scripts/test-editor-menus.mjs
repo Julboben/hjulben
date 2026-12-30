@@ -111,6 +111,9 @@ assert.equal(await open(), 'more-menu', 'opening a menu closes the one before');
 await press('p', META);
 assert.equal(await open(), '', 'the quick pick closes an open menu');
 await press('Escape');
+// It hands focus to the canvas a moment after it closes, which would take it
+// from a menu opened before then.
+await until(`document.activeElement.id === 'editor-canvas'`, 'the quick pick to hand focus back');
 
 // Escape in the part of More that isn't a list of actions only closes it too.
 const before = await work();
