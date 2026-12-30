@@ -6,7 +6,8 @@ import { polygonBlock, rectangle, blockTrail } from './lib/terrain-fixtures.mjs'
 
 const { NOON_LIGHT, bakeLightField, bakeSunShafts, daylightField, lightFieldAt, lightFieldBlend, lightReach } = await import('../js/light-field.js');
 const { backWallShade } = await import('../js/terrain-render.js');
-const { adaptToGlare, createLighting, headlightBounce, sunVisible } = await import('../js/lighting.js');
+const { adaptToGlare, ambientFor, createLighting, headlightBounce, sunVisible } = await import('../js/lighting.js');
+const { reflectionStrength } = await import('../js/reflections.js');
 const { glareStrength, sunRays } = await import('../js/scene-palette.js');
 
 let failures = 0;
@@ -293,6 +294,11 @@ check('a light just inside rock still shines out', lightReach(noon, 200, 306, 0,
 // A huge trail is baked coarser rather than with ever more texels.
 const wide = bakeLightField(blockTrail([rectangle(0, 300, 60000, 3000, 'grass', 'wide')]), NIGHT);
 check('huge trails are baked coarser', wide.unit > 4 && wide.width * wide.height <= 2_500_000, `${wide.unit} ${wide.width}x${wide.height}`);
+
+// Lights show in the water at night and not at all by day.
+const mirrored = (timeOfDay) => reflectionStrength(ambientFor({ timeOfDay, weather: {} }).sky);
+check('water mirrors lights after dark', mirrored(22) === 1 && mirrored(0) === 1 && mirrored(20) > 0.7, [mirrored(20), mirrored(22)]);
+check('water mirrors nothing by day', [7, 12, 17].every((hour) => mirrored(hour) === 0), [mirrored(7), mirrored(17)]);
 
 if (failures) {
   console.log(`\n${failures} lighting check(s) failed`);

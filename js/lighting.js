@@ -33,6 +33,7 @@ import { FIRE, TENT_DOOR_CENTRE } from "./forest-props.js";
 import { WINDOWS, windowLit } from "./window-props.js";
 import { CLOCKS } from "./clock-props.js";
 import { LIGHTHOUSE_LAMP } from "./lighthouse-props.js";
+import { FERRIS, GLOBE_LAMP, metroLights } from "./nightlife-props.js";
 import { NISSE_DOOR_HEART } from "./door-props.js";
 import { lightsLevel } from "./wreck.js";
 
@@ -40,7 +41,7 @@ const LIGHT_PROPS = new Set([
   "lantern", "mine-lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS),
   "buoy", "buoy-green", "torch", "wall-torch", "fireplace", "lamp", "mushrooms", "glow-worms",
   "crystal", "amber-crystal", "goblins-gold", "light-shaft", "crane", "hut", "farmhouse",
-  "wind-turbine", "tent", "watchtower", "lighthouse", "nisse-door", ...Object.keys(WINDOWS), ...Object.keys(CLOCKS),
+  "wind-turbine", "tent", "watchtower", "lighthouse", "globe-lamp", "metro-train", "metro-car", "ferris-wheel", "nisse-door", ...Object.keys(WINDOWS), ...Object.keys(CLOCKS),
 ]);
 
 // Per look of the day (the keyframes of time-of-day.js): the light open sky
@@ -690,6 +691,21 @@ export function createLighting(live, { still = false } = {}) {
         const lamp = at(LIGHTHOUSE_LAMP.x, LIGHTHOUSE_LAMP.y);
         if (!darkAt(entry, lamp.x, lamp.y)) continue;
         lights.push({ x: lamp.x, y: lamp.y, radius: 150, color: LAMP, strength: 0.7, flare: LAMP_FLARE });
+      } else if (type === "globe-lamp") {
+        // Its globe shines all round, so it has no beam like a street lamp's.
+        const globe = at(GLOBE_LAMP.x, GLOBE_LAMP.y);
+        if (!darkAt(entry, globe.x, globe.y)) continue;
+        lights.push({ x: globe.x, y: globe.y, radius: 170, color: LAMP, strength: 0.75, flare: LAMP_FLARE });
+      } else if (type === "metro-train" || type === "metro-car") {
+        // The light in each stretch of windows falls on the platform and the wall.
+        for (const centre of metroLights(type)) {
+          const window = at(...centre);
+          if (darkAt(entry, window.x, window.y)) lights.push({ x: window.x, y: window.y, radius: 120, color: LAMP, strength: 0.6 });
+        }
+      } else if (type === "ferris-wheel") {
+        const hub = at(FERRIS.x, FERRIS.y);
+        if (!darkAt(entry, hub.x, hub.y)) continue;
+        lights.push({ x: hub.x, y: hub.y, radius: 280, color: LAMP, strength: 0.75 });
       } else if (type in WINDOWS) {
         // Lamplight in the lit windows, after dark, like the farmhouse's.
         const window = at(...WINDOWS[type].light);

@@ -94,10 +94,9 @@ rects('hot dog cart', drawHotDogCart, HOT_DOG_CART_BOUNDS);
 for (const [left, top, right, bottom] of rects('its lights', drawHotDogCartLights, HOT_DOG_CART_BOUNDS))
   assert.ok(Math.abs((left + right) / 2 - HATCH_CENTRE[0]) < 60 && top >= -80 && bottom <= -40, 'only the hatch and the bulbs light up');
 
-// A sign's tubes and their glow stay on its board. A reflection is only light,
-// so there is nothing of it to draw switched off.
-for (const [type, { bounds, soft }] of Object.entries(NEON_SIGNS)) {
-  for (const draw of soft ? [drawNeonTubes, drawNeonHalo] : [drawNeonSign, drawNeonTubes, drawNeonHalo]) rects(type, (tools) => draw(tools, type), bounds);
+// A sign's tubes and their glow stay on its board.
+for (const [type, { bounds }] of Object.entries(NEON_SIGNS)) {
+  for (const draw of [drawNeonSign, drawNeonTubes, drawNeonHalo]) rects(type, (tools) => draw(tools, type), bounds);
   assert.equal(fitOf(type, 900).body, -NEON_HEIGHT);
   assert.equal(fitOf(type, 900, { y: 100 }).body, 0);
 }

@@ -68,22 +68,12 @@ const dots = (/** @type {Point[]} */ points, /** @type {(keyof typeof TUBES)[]} 
 const pane = (/** @type {keyof typeof TUBES} */ color, /** @type {number} */ left, /** @type {number} */ right) =>
   Array.from({ length: 11 }, (_, i) => tube(color, [[left, -11 + i * 2], [right, -11 + i * 2]]));
 
-/** A light's reflection in water: broken streaks that narrow with the depth. */
-const shimmer = (/** @type {keyof typeof TUBES} */ color, /** @type {number} */ width, /** @type {number} */ height, /** @type {number} */ seed) => ({
-  bounds: /** @type {[number, number, number, number]} */ ([-width, 0, width, height]), light: [1, 1, 1], glow: "#000", reach: 1, bare: true, soft: true,
-  tubes: Array.from({ length: Math.floor(height / 8) }, (_, i) => {
-    const length = Math.abs(Math.sin(i * 12.9 + seed) * 43758.5) % 1, drift = Math.abs(Math.sin(i * 7.7 + seed) * 9631.3) % 1;
-    const half = width * (0.25 + 0.55 * length) * (1 - ((i * 8) / height) * 0.6), middle = (drift - 0.5) * width * 0.5;
-    return tube(color, [[middle - half, i * 8 + 2], [middle + half, i * 8 + 2]]);
-  }),
-});
-
 /**
  * Each sign: its board, from its middle, the colour it throws on the wall, also
  * as CSS, and how far, and its tubes, each a colour and the points it runs through.
- * A `bare` sign has no board, a `small` one throws no light, a `plain` one has no halo
- * and a `soft` one is only light, as mirrored in water.
- * @type {Record<string, { bounds: [number, number, number, number], light: number[], glow: string, reach: number, tubes: Tube[], bare?: boolean, small?: boolean, soft?: boolean, plain?: boolean }>}
+ * A `bare` sign has no board, a `small` one throws no light
+ * and a `plain` one has no halo.
+ * @type {Record<string, { bounds: [number, number, number, number], light: number[], glow: string, reach: number, tubes: Tube[], bare?: boolean, small?: boolean, plain?: boolean }>}
  */
 export const NEON_SIGNS = {
   "neon-hen": { bounds: [-86, -62, 90, 62], light: [255, 201, 90], glow: "#ffc95a", reach: 260, bare: true, tubes: [
@@ -105,21 +95,10 @@ export const NEON_SIGNS = {
   "neon-metro": { bounds: [-20, -20, 20, 20], light: [255, 92, 84], glow: "#ff6a5c", reach: 110, tubes: word("M", "red", 5, 0, 0) },
   "neon-ring": { bounds: [-4, -4, 4, 4], light: [112, 214, 232], glow: "#58d3e0", reach: 60, bare: true, small: true, tubes: [["aqua", [[-2, 0], [0, 0]]], ["aqua", [[-2, -2], [0, -2]]]] },
   "neon-bulbs": { bounds: [-4, -4, 4, 4], light: [255, 226, 150], glow: "#ffc95a", reach: 46, bare: true, small: true, tubes: [["yellow", [[-2, 0], [0, 0]]], ["yellow", [[-2, -2], [0, -2]]]] },
-  "neon-ferris": { bounds: [-150, -150, 150, 150], light: [255, 201, 90], glow: "#ffc95a", reach: 280, bare: true, tubes: [
-    ...dots(ring(144, 48), ["yellow", "red", "white"]), ["aqua", ring(120, 90)], ...Array.from({ length: 12 }, (_, i) => tube("aqua", [19, 114].map((radius) => [Math.cos((i * turn) / 12) * radius, Math.sin((i * turn) / 12) * radius]))), ["yellow", ring(14, 20)] ] },
   "neon-count": { bounds: [-14, -84, 14, 0], light: [255, 92, 84], glow: "#ff6a5c", reach: 70, small: true, tubes: [["red", [[-8, -66], [6, -66]]], ["red", [[-8, -62], [6, -62]]], ["aqua", [[-8, -46], [6, -46]]], ["aqua", [[-8, -42], [6, -42]]], ["white", [[-6, -24], [4, -24]]]] },
   "neon-pane": { bounds: [-14, -12, 14, 14], light: [255, 226, 150], glow: "#ffc95a", reach: 40, bare: true, small: true, tubes: pane("yellow", -12, 10) },
   "neon-alu": { bounds: [-20, -12, 20, 14], light: [120, 135, 160], glow: "#8794a0", reach: 60, bare: true, small: true, plain: true, tubes: pane("steel", -18, 16) },
   "neon-dark": { bounds: [-14, -12, 14, 14], light: [90, 110, 140], glow: "#33424f", reach: 40, bare: true, small: true, plain: true, tubes: pane("slate", -12, 10) },
-  "swan-neck": { bounds: [-10, -70, 60, 6], light: [255, 255, 255], glow: "#fff", reach: 1, bare: true, small: true, tubes: [
-    ...[[4, 24, 2], [6, 24, -4], [8, 24, -10], [10, 24, -16], [10, 22, -22], [8, 20, -28], [6, 18, -34], [4, 16, -40], [4, 14, -44], [6, 34, -48], [6, 34, -52], [8, 32, -56], [10, 28, -60]].flatMap(([a, b, y]) => [0, 2, 4].map((d) => tube("white", [[a, y - d], [b, y - d]]))),
-    ["red", [[34, -48], [46, -48]]], ["red", [[34, -50], [44, -50]]], ["red", [[34, -52], [40, -52]]] ] },
-  "shimmer-white": shimmer("white", 44, 110, 1),
-  "shimmer-red": shimmer("red", 110, 110, 2),
-  "shimmer-aqua": shimmer("aqua", 36, 110, 3),
-  "shimmer-green": shimmer("green", 46, 100, 4),
-  "shimmer-pink": shimmer("pink", 70, 100, 5),
-  "shimmer-yellow": shimmer("yellow", 22, 90, 6),
   "neon-wheel": {
     bounds: [-32, -32, 32, 32], light: [112, 214, 232], glow: "#58d3e0", reach: 130,
     tubes: [["aqua", ring(26, 40)], ["yellow", ring(19, 32)], ...[0, 1, 2, 3, 4, 5].map((index) => /** @type {["aqua", [number, number][]]} */ (["aqua", spoke(index)])), ["yellow", ring(4, 12)]],
@@ -154,8 +133,7 @@ const runTube = (sheet, points, color, dx = 0, dy = 0) => sheet.line(points.map(
 /** A sign with its tubes switched off, on a board with its corners cut. */
 export function drawNeonSign(tools, type) {
   const sheet = cellSheet();
-  const { bounds: [left, top, right, bottom], tubes, bare, soft } = NEON_SIGNS[type];
-  if (soft) return;
+  const { bounds: [left, top, right, bottom], tubes, bare } = NEON_SIGNS[type];
   if (!bare) {
     for (let y = top; y < bottom; y += 2)
       for (let x = left; x < right; x += 2) {
@@ -172,7 +150,7 @@ export function drawNeonSign(tools, type) {
 /** The lit tubes' cores. */
 export function drawNeonTubes(tools, type) {
   const sheet = cellSheet();
-  for (const [color, points] of NEON_SIGNS[type].tubes) runTube(sheet, points, TUBES[color][NEON_SIGNS[type].soft ? 1 : 2]);
+  for (const [color, points] of NEON_SIGNS[type].tubes) runTube(sheet, points, TUBES[color][2]);
   sheet.flush(tools);
 }
 

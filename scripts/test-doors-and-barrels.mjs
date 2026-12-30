@@ -1,5 +1,5 @@
-// The doors that stand against back walls, the oak barrels beside them and the
-// props of a harbour:
+// The doors that stand against back walls, the oak barrels beside them, the
+// props of a harbour and those of a city at night:
 // their art stays on the grid and within the bounds it is cached in, a footing
 // reaches the ground below a slope, and a nisse fits through its own door.
 import assert from 'node:assert/strict';
@@ -7,6 +7,7 @@ import { BARREL_DEPTH, OAK_BARRELS } from '../js/barrel-props.js';
 import { HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_LOAD_BOUNDS, HOIST_REACH, HOIST_ROPE, TIMBER_RAILING_BOUNDS, TIMBER_RAILING_LENGTH, drawHoist, drawHoistLoad, drawHoistRope, drawTimberRailing } from '../js/harbour-props.js';
 import { DOORS, DOOR_DEPTH, NISSE_DOOR_HEART, drawNisseDoorHeart } from '../js/door-props.js';
 import { LIGHTHOUSE_BEAM, LIGHTHOUSE_BOUNDS, LIGHTHOUSE_FLASH, LIGHTHOUSE_LAMP, drawLighthouse, lighthouseBeams } from '../js/lighthouse-props.js';
+import { FERRIS, FERRIS_CABIN, NIGHTLIFE, drawFerrisSpokes, ferrisAngle, ferrisCabins, metroLights } from '../js/nightlife-props.js';
 import { NISSE_SPRITE } from '../js/nisse.js';
 import { ART } from '../js/player-shape.js';
 import { PROP_GLOWS, PROP_HANG, PROP_RISE } from '../js/prop-index.js';
@@ -113,11 +114,42 @@ assert.deepEqual(PROP_GLOWS['nisse-door'].head, [NISSE_DOOR_HEART.x, NISSE_DOOR_
   assert.ok(LIGHTHOUSE_FLASH.every(([radius]) => radius <= PROP_GLOWS.lighthouse.reach));
 }
 
+// The props of a city at night: what is lit stays within the art by day, and all of it within what is culled.
+for (const [type, { bounds, draw }] of Object.entries(NIGHTLIFE)) {
+  const day = extent(rects(type, draw, bounds));
+  assert.ok(PROP_RISE[type] >= -bounds[1] && PROP_HANG[type] >= bounds[3], `${type} is not culled while part of it shows`);
+  if (!PROP_GLOWS[type]) continue;
+  const night = extent(rects(`${type} lit`, (tools) => draw(tools, 1), bounds));
+  assert.ok(night[0] >= day[0] && night[2] <= day[2] && PROP_GLOWS[type].reach >= Math.max(-night[0], night[2]), `${type}'s light is on it`);
+}
+assert.ok(canFlip('metro-train'), 'a train has a nose at either end');
+for (const type of ['metro-train', 'metro-car'])
+  for (const [x, y] of metroLights(type)) assert.ok(x > NIGHTLIFE[type].bounds[0] && x < NIGHTLIFE[type].bounds[2] && y < 0 && y > NIGHTLIFE[type].bounds[1]);
+
+// The Ferris wheel turns once in its time, and its cabins, spokes and bulbs stay within its bounds all the way round.
+{
+  const { bounds: [left, top, right] } = NIGHTLIFE['ferris-wheel'];
+  for (let kind = 0; kind < FERRIS_CABIN.colors; kind++) rects('cabin', (tools) => FERRIS_CABIN.draw(tools, kind), FERRIS_CABIN.bounds);
+  for (let time = 0; time < FERRIS.turn; time += 0.7) {
+    const angle = ferrisAngle(time);
+    const cabins = ferrisCabins(angle);
+    assert.equal(cabins.length, FERRIS.cabins);
+    for (const [x, y] of cabins)
+      assert.ok(x + FERRIS_CABIN.bounds[0] >= left && x + FERRIS_CABIN.bounds[2] <= right && y + FERRIS_CABIN.bounds[1] >= top && y + FERRIS_CABIN.bounds[3] <= 0, `a cabin clears the ground at ${time} s`);
+    for (const lit of [false, true])
+      drawFerrisSpokes({
+        pixelPath: (points) => { for (const [x, y] of points) assert.ok(Math.hypot(x - FERRIS.x, y - FERRIS.y) < FERRIS.radius); },
+        pixelRect: (x, y, width, height) => assert.ok(x % 2 === 0 && y % 2 === 0 && x >= left && x + width <= right && y >= top && y + height <= 0),
+      }, angle, lit);
+  }
+  assert.ok(Math.abs(ferrisAngle(FERRIS.turn) - Math.PI * 2) < 1e-9);
+}
+
 const trail = normalizeTrail({
   name: 'Doors and barrels', start: { x: 120, y: null, facing: 1 }, finish: { x: 2800, y: null }, apples: [], spikes: [],
-  props: [...Object.keys(props), 'timber-railing', 'loft-hoist', 'lighthouse', 'double-doors-green'].map((type, index) => ({ type, x: 400 + index * 100, y: null, layer: 'back' })),
+  props: [...Object.keys(props), 'timber-railing', 'loft-hoist', 'lighthouse', ...Object.keys(NIGHTLIFE), 'double-doors-green'].map((type, index) => ({ type, x: 400 + index * 100, y: null, layer: 'back' })),
   terrainBlocks: [rectangle(0, 320, 3000, 620, 'grass', 'ground')],
 });
 assert.deepEqual(validateTrail(trail).filter(({ text }) => /unknown type/.test(text)), [], 'every one is a known prop');
 
-console.log('Door, barrel and harbour prop tests passed.');
+console.log('Door, barrel, harbour and nightlife prop tests passed.');

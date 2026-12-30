@@ -50,6 +50,7 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── scenery.js      # Prop reactions and rider interactions for each run
 │   ├── weather-render.js # Rain, snow, gusts, fog haze and lightning
 │   ├── lighting.js     # Light map: baked ambient light plus moving lights, multiplied over the scene
+│   ├── reflections.js  # Lights mirrored in water after dark
 │   ├── light-field.js  # DOM-free ambient light bake from the terrain
 │   ├── camera.js       # Camera follow and screen shake
 │   ├── effects.js      # Particles, skid marks, and weather

@@ -1,34 +1,37 @@
 // @ts-check
 // A swan pedal boat as on the Copenhagen Lakes, about 200 long. The boat stands
 // behind the rider: tail, raised wing and neck. Its hull is drawn in front of the
-// hump of terrain the rider crosses, down to the waterline and a little under it.
+// terrain the rider crosses, a seat between an upturned breast and tail, down to
+// its bottom under the water.
 
 import { cellSheet } from "./cell-sheet.js";
 
 const DOWN = { deep: "#7f8fa3", shade: "#a9b6c4", base: "#d3dbe0", light: "#eef2f0", tip: "#ffffff" };
 const BEAK = { dark: "#c2502e", base: "#ee7f3a" };
-const WATER = { top: "#8fb3cf", near: "#35547c", deep: "#22395c" };
+const WATER = { top: "#8fb3cf" };
 
-/** The boat's back, down from its crest, matching the terrain it is drawn over. */
+// Half of the boat's back, from the seat out to the tip of the breast or tail
+// and round it to under the water: the terrain it is drawn over has this shape.
+/** @type {[number, number][]} */
+const BACK = [[0, 8], [22, 7], [50, 4], [74, -3], [106, -15], [112, -14], [124, 10], [128, 30], [116, 58]];
+
+/** The height of the boat's back, `x` from its middle; its waterline is at 30. */
 export function swanBack(x) {
-  const u = Math.abs(x);
-  const [a, b, c, d] = u < 70 ? [[0, 0], [34, 0], [36, 3.7], [70, 18]] : [[70, 18], [104, 32.3], [110, 45], [138, 52]];
-  let low = 0, high = 1, y = 0;
-  for (let i = 0; i < 14; i++) {
-    const t = (low + high) / 2, s = 1 - t;
-    const px = s * s * s * a[0] + 3 * s * s * t * b[0] + 3 * s * t * t * c[0] + t * t * t * d[0];
-    y = s * s * s * a[1] + 3 * s * s * t * b[1] + 3 * s * t * t * c[1] + t * t * t * d[1];
-    if (px < u) low = t; else high = t;
-  }
-  return y;
+  const u = Math.min(127, Math.abs(x));
+  const next = BACK.findIndex((point) => point[0] >= u);
+  if (next < 1) return BACK[0][1];
+  const [a, b] = [BACK[next - 1], BACK[next]];
+  return a[1] + ((b[1] - a[1]) * (u - a[0])) / (b[0] - a[0]);
 }
 
 function drawHull(tools) {
   const sheet = cellSheet();
-  for (let x = -140; x < 140; x += 2) {
+  for (let x = -128; x < 128; x += 2) {
     const top = swanBack(x + 1);
-    for (let y = Math.floor(top / 2) * 2 + 4; y < 56; y += 2) {
-      if (y >= 30) { sheet.put(x, y, y === 30 ? WATER.top : y < 38 ? WATER.near : WATER.deep); continue; }
+    // Under the water it narrows to a flat bottom.
+    const bottom = Math.min(58, 30 + (128 - Math.abs(x + 1)) * 2.4);
+    for (let y = Math.floor(top / 2) * 2; y < bottom; y += 2) {
+      if (y >= 30) { sheet.put(x, y, y === 30 ? WATER.top : DOWN.deep); continue; }
       const row = Math.floor((y + 40) / 8), across = (((x + (row % 2) * 8 + 400) % 16) + 16) % 16, down = (y + 40) % 8;
       const edge = Math.abs(down - (Math.abs(across - 8) < 4 ? 6 : Math.abs(across - 8) < 7 ? 4 : 2)) < 1;
       let color = y > 24 ? DOWN.shade : x > 40 ? DOWN.light : DOWN.base;
@@ -64,5 +67,5 @@ function drawBoat(tools) {
 
 export const SWAN_BOATS = {
   "swan-boat": { bounds: [-124, -80, 118, 36], draw: drawBoat },
-  "swan-hull": { bounds: [-142, 0, 142, 58], draw: drawHull },
+  "swan-hull": { bounds: [-130, -18, 130, 60], draw: drawHull },
 };

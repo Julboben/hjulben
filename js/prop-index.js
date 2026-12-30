@@ -41,6 +41,7 @@ import { HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_REACH } from ".
 import { RAINBOW_BOUNDS } from "./rainbow-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
 import { CLOCKS } from "./clock-props.js";
+import { FERRIS, GLOBE_LAMP, NIGHTLIFE, metroLights } from "./nightlife-props.js";
 import { LIGHTHOUSE_BEAM, LIGHTHOUSE_BOUNDS, LIGHTHOUSE_LAMP } from "./lighthouse-props.js";
 import { FOUNTAIN, FOUNTAIN_BOUNDS } from "./square-props.js";
 
@@ -105,6 +106,10 @@ export const SCENERY_SHADOWS = {
   bollard: { width: 12, alpha: 0.15, thickness: 3, lift: 14 },
   "fish-rack": { width: 60, alpha: 0.12, thickness: 3, lift: 36 },
   lighthouse: { width: 48, alpha: 0.15, thickness: 3, lift: 40 },
+  "globe-lamp": { width: 16, alpha: 0.15, thickness: 3, lift: 30 },
+  "metro-train": { width: 130, alpha: 0.15, thickness: 3, lift: 40 },
+  "metro-car": { width: 134, alpha: 0.15, thickness: 3, lift: 40 },
+  "ferris-wheel": { width: 84, alpha: 0.12, thickness: 3, lift: 40 },
   cow: { width: 36, alpha: 0.15, thickness: 3, lift: 22 },
   "cow-black": { width: 36, alpha: 0.15, thickness: 3, lift: 22 },
   "upturned-boat": { width: 52, alpha: 0.15, thickness: 3, lift: 22 },
@@ -220,6 +225,7 @@ export const PROP_RISE = {
   "lookout-tower": -LOOKOUT.ridge + 4,
   fountain: FOUNTAIN.jet - FOUNTAIN.rim + 12,
   lighthouse: -LIGHTHOUSE_BOUNDS[1] + 4,
+  ...Object.fromEntries(Object.entries(NIGHTLIFE).map(([type, { bounds }]) => [type, -bounds[1] + 4])),
   rainbow: -RAINBOW_BOUNDS[1],
   ...Object.fromEntries(Object.entries({ ...WINDOWS, ...SWAN_BOATS, ...CLOCKS }).map(([type, { bounds }]) => [type, -bounds[1] + 4])),
 };
@@ -268,12 +274,14 @@ export const PROP_HANG = {
   "tally-marks": 18,
   fountain: FOUNTAIN_BOUNDS[3],
   lighthouse: LIGHTHOUSE_BOUNDS[3],
+  ...Object.fromEntries(Object.entries(NIGHTLIFE).map(([type, { bounds }]) => [type, bounds[3]])),
   ...Object.fromEntries(Object.entries({ ...WINDOWS, ...SWAN_BOATS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds[3]])),
 };
 // How far each prop's art reaches either side of its anchor, for culling.
 const PROP_REACH = {
   "swan-boat": 128,
   "swan-hull": 146,
+  ...Object.fromEntries(Object.entries({ ...NEON_SIGNS, ...NIGHTLIFE }).map(([type, { bounds }]) => [type, Math.max(70, -bounds[0], bounds[2]) + 4])),
   ...Object.fromEntries(Object.keys(HANGING_FLOWERS).map((type) => [type, HANGING_FLOWERS_BOUNDS[2]])),
   "goblins-gold": GOLD_REACH,
   crane: 180,
@@ -366,7 +374,7 @@ export const PROP_GLOWS = {
   "traffic-light": { reach: 40, head: TRAFFIC_LAMPS.yellow },
   "bus-stop": { reach: 100, head: POSTER_CENTRE, darkOnly: true },
   "hot-dog-cart": { reach: 80, head: HATCH_CENTRE, darkOnly: true },
-  ...Object.fromEntries(Object.keys(NEON_SIGNS).map((type) => [type, { reach: 60, head: [0, 0], wallMounted: true, darkOnly: true }])),
+  ...Object.fromEntries(Object.entries(NEON_SIGNS).map(([type, { bounds }]) => [type, { reach: Math.max(60, -bounds[0], bounds[2]), head: [0, 0], wallMounted: true, darkOnly: true }])),
   fireflies: { reach: FIREFLY_RANGE.x, darkOnly: true, airborne: true },
   "glow-worms": { reach: 40 },
   "goblins-gold": { reach: GOLD_REACH },
@@ -375,6 +383,9 @@ export const PROP_GLOWS = {
   hut: { reach: 60, head: HUT_WINDOW_CENTRE, darkOnly: true },
   lighthouse: { reach: LIGHTHOUSE_BEAM.length + LIGHTHOUSE_BEAM.step, head: [LIGHTHOUSE_LAMP.x, LIGHTHOUSE_LAMP.y], darkOnly: true, beam: LIGHTHOUSE_BEAM.length },
   farmhouse: { reach: 100, head: farmhouseWindowCentre(2), darkOnly: true },
+  "globe-lamp": { reach: 60, head: [GLOBE_LAMP.x, GLOBE_LAMP.y], darkOnly: true },
+  "ferris-wheel": { reach: NIGHTLIFE["ferris-wheel"].bounds[2], head: [FERRIS.x, FERRIS.y], darkOnly: true },
+  ...Object.fromEntries(["metro-train", "metro-car"].map((type) => [type, { reach: NIGHTLIFE[type].bounds[2], head: metroLights(type)[1], darkOnly: true }])),
   ...Object.fromEntries(Object.entries(WINDOWS).map(([type, { bounds, light }]) => [type, { reach: Math.max(bounds[2], 22), head: light, darkOnly: true }])),
   ...Object.fromEntries(Object.entries(CLOCKS).map(([type, { light, glow }]) => [type, { reach: glow, head: light, darkOnly: true }])),
   "wind-turbine": { reach: 20, head: [TURBINE.light.x, TURBINE.light.y], darkOnly: true },

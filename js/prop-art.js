@@ -499,6 +499,7 @@ import { drawHoistRope, HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_
 import { RAINBOW_BOUNDS, rainbowGlow } from "./rainbow-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
 import { CLOCKS, drawClockHands } from "./clock-props.js";
+import { FERRIS, FERRIS_CABIN, FERRIS_GLOW, GLOBE_LAMP, NIGHTLIFE, drawFerrisSpokes, ferrisAngle, ferrisCabins } from "./nightlife-props.js";
 import { LIGHTHOUSE_BOUNDS, LIGHTHOUSE_FLASH, LIGHTHOUSE_LAMP, LIGHTHOUSE_LIGHT, lighthouseBeams } from "./lighthouse-props.js";
 import { BICYCLES_BOUNDS, bicyclesRow, drawFountainWater, FOUNTAIN, FOUNTAIN_BOUNDS, RAILING_BOUNDS } from "./square-props.js";
 import { BARREL_DEPTH, OAK_BARRELS } from "./barrel-props.js";
@@ -859,6 +860,7 @@ const PROP_EXTENTS = {
   dumpster: [-42, -74, 42],
   lamp: [-8, LAMP_HEAD.y - 16, 36],
   lighthouse: LIGHTHOUSE_BOUNDS.slice(0, 3),
+  ...Object.fromEntries(Object.entries(NIGHTLIFE).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
   rainbow: RAINBOW_BOUNDS.slice(0, 3),
   crane: [-74, CRANE_LIGHTS[0][1] - 6, 176],
   // Fitted to where they stand; these are their usual sizes, for the editor.
@@ -1176,6 +1178,7 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
   if (DOORS[type]) bottom = Math.max(bottom, DOOR_DEPTH);
   if (WINDOWS[type]) bottom = Math.max(bottom, WINDOWS[type].bounds[3]);
   if (HARBOUR[type]) bottom = Math.max(bottom, HARBOUR_DEPTH);
+  if (NIGHTLIFE[type]) bottom = Math.max(bottom, NIGHTLIFE[type].bounds[3]);
   if (type === "lighthouse") bottom = Math.max(bottom, LIGHTHOUSE_BOUNDS[3]);
   if (type === "loft-hoist") bottom = Math.max(bottom, HOIST_HANG);
   if (OAK_BARRELS[type]) bottom = Math.max(bottom, BARREL_DEPTH);
@@ -2195,9 +2198,19 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       const ripple = level === null || !scene.water ? 0 : scene.water.offset(x + (mirrored ? -ROD_FLOAT_X : ROD_FLOAT_X), y + level);
       drawFishingLine({ pixelRect }, ROD_TIP.y + snap(groundOffset(22)), level === null ? null : level + ripple + floatDip(time, propNoise(x, 98)));
     },
-    ...drawnAlike([...Object.keys(BATHING_HUTS), ...Object.keys(POTS), ...Object.keys(DOORS), ...Object.keys(OAK_BARRELS), ...Object.keys(HARBOUR), ...Object.keys(WINDOWS), ...Object.keys(AGAVE_BOUNDS), "dead-tree", "prickly-pear", "lighthouse"], ({ type, groundOffset }) => {
+    ...drawnAlike([...Object.keys(BATHING_HUTS), ...Object.keys(POTS), ...Object.keys(DOORS), ...Object.keys(OAK_BARRELS), ...Object.keys(HARBOUR), ...Object.keys(WINDOWS), ...Object.keys(AGAVE_BOUNDS), "dead-tree", "prickly-pear", "lighthouse", "globe-lamp", "sign-frame", "metro-train", "metro-car"], ({ type, groundOffset }) => {
       drawToGround(canopySprite(type), (local) => groundOffset(local) + ART_PIXEL);
     }),
+    "ferris-wheel"({ type, x, groundOffset, scene }) {
+      // The legs and rims stand still; the spokes, the bulbs and the cabins turn, each cabin hanging level.
+      const angle = ferrisAngle(scene.time || 0, propNoise(x, 106));
+      drawFerrisSpokes({ pixelPath, pixelRect }, angle);
+      drawToGround(canopySprite(type), (local) => groundOffset(local) + ART_PIXEL);
+      ferrisCabins(angle).forEach(([cabinX, cabinY], index) => {
+        const { canvas, left, top, width, height } = canopySprite("ferris-cabin", index % FERRIS_CABIN.colors);
+        ctx.drawImage(canvas, left + Math.round(cabinX / ART_PIXEL) * ART_PIXEL, top + Math.round(cabinY / ART_PIXEL) * ART_PIXEL, width, height);
+      });
+    },
     ...drawnAlike(["railing", "timber-railing"], ({ type, groundOffset }) => {
       drawAlongGround(canopySprite(type), groundOffset);
     }),
@@ -3412,17 +3425,16 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     } else if (NEON_SIGNS[type]) {
       ctx.translate(0, fit?.body ?? 0);
       ctx.globalCompositeOperation = "screen";
-      const { small, soft, plain } = NEON_SIGNS[type];
-      if (!emissive && !small && !soft) {
+      const { small, plain } = NEON_SIGNS[type];
+      if (!emissive && !small) {
         ctx.globalAlpha = 0.2;
         drawPixelDisc(0, 0, 60, NEON_SIGNS[type].glow, 2);
       }
-      ctx.globalAlpha = soft ? 0.12 : 0.5;
+      ctx.globalAlpha = 0.5;
       if (!plain) drawCanopy(type, 2);
       ctx.globalCompositeOperation = "source-over";
-      ctx.globalAlpha = soft ? 0.3 : 1;
-      drawCanopy(type, 1);
       ctx.globalAlpha = 1;
+      drawCanopy(type, 1);
     } else if (type === "fireflies") {
       const phase = propNoise(x, 103);
       for (let index = 0; insectsOut(weather) && index < FIREFLIES; index++) {
@@ -3472,6 +3484,33 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       ctx.globalAlpha = 1;
       drawCanopy(type, 1);
       drawClockHands({ pixelRect }, type, clock, true);
+    } else if (type === "globe-lamp") {
+      // The globe, alight, and a haze of light round it.
+      if (!emissive) {
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = 0.12;
+        drawPixelDisc(GLOBE_LAMP.x, GLOBE_LAMP.y, 54, LAMP_LIGHT.beam, 2);
+        ctx.globalAlpha = 0.18;
+        drawPixelDisc(GLOBE_LAMP.x, GLOBE_LAMP.y, 26, LAMP_LIGHT.beam, 2);
+        ctx.globalCompositeOperation = "source-over";
+      }
+      ctx.globalAlpha = 1;
+      drawCanopy(type, 1);
+    } else if (type === "metro-train" || type === "metro-car") {
+      // The lamps inside, through every window, and the headlight.
+      ctx.globalAlpha = 1;
+      drawCanopy(type, 1);
+    } else if (type === "ferris-wheel") {
+      // The bulbs and tubes, turning with the wheel.
+      if (!emissive) {
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = 0.07;
+        drawPixelDisc(FERRIS.x, FERRIS.y, FERRIS.radius, FERRIS_GLOW, 2);
+        ctx.globalCompositeOperation = "source-over";
+      }
+      ctx.globalAlpha = 1;
+      drawFerrisSpokes({ pixelPath, pixelRect }, ferrisAngle(time, propNoise(x, 106)), true);
+      drawCanopy(type, 1);
     } else if (type === "lighthouse") {
       // The lamp in its lantern and the lamplit windows below it, then its
       // beams, which move, so they are drawn here rather than baked into the

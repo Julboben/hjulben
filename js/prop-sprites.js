@@ -207,6 +207,7 @@ import { drawRainbow, RAINBOW_BOUNDS } from "./rainbow-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
 import { CLOCKS } from "./clock-props.js";
 import { drawLighthouse, LIGHTHOUSE_BOUNDS } from "./lighthouse-props.js";
+import { FERRIS_CABIN, NIGHTLIFE } from "./nightlife-props.js";
 import { BICYCLES_BOUNDS, drawBicycles, drawFountain, drawRailing, FOUNTAIN_BOUNDS, RAILING_BOUNDS } from "./square-props.js";
 import { TORCH_FLAME, TORCH_BODY_BOTTOM, drawTorchStand, drawSkeletonBody } from "./dungeon-props.js";
 import { TENT, drawTent, drawFireplace } from "./forest-props.js";
@@ -296,6 +297,9 @@ const CANOPY_SPRITES = {
   ...OAK_BARRELS,
   ...HARBOUR,
   lighthouse: { bounds: LIGHTHOUSE_BOUNDS, draw: drawLighthouse },
+  ...NIGHTLIFE,
+  // Its variant is the colour of the cabin.
+  "ferris-cabin": FERRIS_CABIN,
   rainbow: { bounds: RAINBOW_BOUNDS, draw: drawRainbow },
   chimney: { bounds: chimneyBounds("chimney"), draw: (tools) => drawChimney(tools, "chimney") },
   "chimney-small": { bounds: chimneyBounds("chimney-small"), draw: (tools) => drawChimney(tools, "chimney-small") },

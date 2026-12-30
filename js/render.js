@@ -41,6 +41,7 @@ import {
 import { lookParts, wetLookParts } from "./cosmetics.js";
 import { reducedMotion } from "./state.js";
 import { ambientFor, createLighting } from "./lighting.js";
+import { createReflections, reflectionStrength } from "./reflections.js";
 import { drawnFrameAxles } from "./bike-art.js";
 import { lightsLevel } from "./wreck.js";
 import { drawNisse, nisseWiggle } from "./nisse.js";
@@ -113,6 +114,7 @@ export function createRenderer(canvas, { still = false } = {}) {
   const terrainRenderer = still ? createTerrainRenderer({ still }) : liveTerrain;
   const backWallRenderer = still ? createTerrainRenderer({ backWalls: true, still }) : liveBackWalls;
   const lighting = createLighting(liveLighting, { still });
+  const mirrorLights = createReflections(canvas, ctx);
   // Whether the bike's lamps are on: lit lenses in the art, and their light.
   let headlights = true;
   const popups = [];
@@ -1406,11 +1408,18 @@ export function createRenderer(canvas, { still = false } = {}) {
     }
   }
 
+  // The open columns of a body of water that are in view, and a few beyond, so
+  // a sea as wide as its trail costs no more to draw than a pond.
+  function columnsInView(body) {
+    const margin = 8 * ART_PIXEL;
+    return waterColumns(terrainGeometry(trail), body, ART_PIXEL)
+      .filter(({ x }) => x > cameraX - margin && x < cameraX + W + margin);
+  }
+
   // Drawn over the bike and rider, so whatever is in the water looks wet;
   // terrain inside a body is left dry.
   function drawWater(ride, surface) {
     if (!ride.water?.length) return;
-    const compiled = terrainGeometry(trail);
     for (const body of ride.water) {
       if (
         body.x > cameraX + W ||
@@ -1419,8 +1428,18 @@ export function createRenderer(canvas, { still = false } = {}) {
         body.y + body.depth < cameraY - 4
       )
         continue;
-      gameArt.drawWater(body, waterColumns(compiled, body, ART_PIXEL), surface, propScene.time);
+      gameArt.drawWater(body, columnsInView(body), surface, propScene.time);
     }
+  }
+
+  // The lights over the water, mirrored in it after dark, once they are drawn.
+  // Performance mode leaves them out.
+  function drawReflections(ride, full) {
+    const strength = full && ride.water?.length ? reflectionStrength(ambientFor(trail).sky) : 0;
+    if (!strength) return;
+    for (const body of ride.water)
+      if (inView(body.x + body.width / 2, body.width / 2, body.y + body.depth, body.depth))
+        mirrorLights(body, columnsInView(body), { left: cameraX, right: cameraX + W, top: cameraY, time: propScene.time, strength });
   }
 
   // The waterfalls in view, with room for the spray around them. They follow
@@ -1636,6 +1655,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       lights: sparkLights(effects.particles),
     });
     drawPropGlows(ride, look, ride.ragdoll ? "ragdoll" : state, full);
+    drawReflections(ride, full);
     // Thrown off the bike, the rider can't interact, so there's no key to show.
     if (!ride.ragdoll) drawInteractHint();
     drawPopups(animationDt);

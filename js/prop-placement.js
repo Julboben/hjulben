@@ -70,6 +70,7 @@ import {
   LONG_STALACTITE_REACH,
 } from "./mine-props.js";
 import { NEON_SIGNS, NEON_HEIGHT } from "./neon-props.js";
+import { NIGHTLIFE } from "./nightlife-props.js";
 import { CLOTHESLINE, WALL_LINE, washingBounds } from "./washing-props.js";
 import { MEADOW_PLANTS, MEADOW_HALF, MEADOW_BOUNDS } from "./meadow-props.js";
 import { BAR_XS, BARS, PORTCULLIS, CHAINS_HANG, GIBBET_HANG } from "./dungeon-props.js";
@@ -1055,10 +1056,16 @@ export function propGroundOffset(trail, prop) {
   const standing = propGroundHeight(trail, prop);
   if (standing === null) return () => 0;
   const originY = Number.isFinite(prop.y) ? prop.y : standing;
-  // A floating prop keeps a trail base, unless it is a chimney on the roof of a
-  // house in the back wall. A planted one follows the ground across its whole
-  // width, uphill of its anchor too, but not onto a ledge or balcony over it.
-  if (!isPlanted(trail, prop)) return (CHIMNEYS[prop.type] && backRoofOffset(trail, prop, standing)) || (() => 0);
+  // A floating prop keeps a trail base, unless it is a chimney or a sign's frame
+  // on the roof of a house in the back wall. A frame held up level over a steep
+  // roof reaches down for it with all of its posts. A planted prop follows the
+  // ground across its whole width, uphill of its anchor too, but not onto a
+  // ledge or balcony over it.
+  if (!isPlanted(trail, prop)) {
+    const frame = prop.type === "sign-frame";
+    const roof = CHIMNEYS[prop.type] || frame ? backRoofOffset(trail, prop, standing) : null;
+    return roof ?? (() => (frame ? NIGHTLIFE[prop.type].bounds[3] : 0));
+  }
   return (localX) => {
     const y = propEndGround(trail, prop.x + localX, standing) ?? surfaceAt(trail, prop.x + localX, standing);
     return y === null ? 0 : y - originY;
