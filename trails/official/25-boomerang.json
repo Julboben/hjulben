@@ -8203,13 +8203,13 @@
     {
       "x": 158,
       "y": -727,
-      "type": "cairn",
+      "type": "cairn-bare",
       "layer": "back"
     },
     {
       "x": -34,
       "y": -991,
-      "type": "bent-tree",
+      "type": "bent-tree-leafy",
       "layer": "back"
     },
     {

@@ -21,6 +21,7 @@ import {
   SNOW_ROCK_BOUNDS,
   SPINDRIFT_WIND,
   drawBentTree,
+  drawBentTreeDrifts,
   drawBentTreeFoot,
   drawGoat,
   drawGoatLegs,
@@ -74,6 +75,7 @@ staysWithin('piste pole', (tools) => drawPistePole(tools, flat), PISTE_POLE_BOUN
   const slope = (x) => x * 0.4;
   for (const [name, draw] of [
     ['bent tree foot', (tools) => drawBentTreeFoot(tools, slope)],
+    ['bent tree drifts', (tools) => drawBentTreeDrifts(tools, slope)],
     ['piste pole', (tools) => drawPistePole(tools, slope)],
     ...Object.keys(SNOWDRIFTS).map((type) => [type, (tools) => drawSnowdrift(tools, type, slope)]),
   ]) {
@@ -165,12 +167,12 @@ for (const [type, { width, height }] of Object.entries(SNOWDRIFTS)) {
   assert.ok(propSpan('goat', fit)[0] >= GOAT_HEIGHT + GOAT_LEAP_HEIGHT);
 }
 
-// They are known prop types. The goat faces a way, and the tree leans one.
+// They are known prop types. The goat faces a way, and the trees lean one.
 {
-  const types = ['snow-pine-small', 'snow-rock', 'snow-crag', 'snowdrift', 'snowdrift-small', 'bent-tree', 'piste-pole', 'goat'];
+  const types = ['snow-pine-small', 'snow-rock', 'snow-crag', 'snowdrift', 'snowdrift-small', 'bent-tree', 'bent-tree-leafy', 'piste-pole', 'goat'];
   const warnings = validateTrail(trail(types.map((type, i) => prop(type, 300 + i * 80)))).filter((m) => m.type === 'warning');
   assert.ok(!warnings.some((m) => /unknown type/.test(m.text)), warnings.map((m) => m.text).join('\n'));
-  assert.deepEqual(types.filter(canFlip), ['bent-tree', 'goat']);
+  assert.deepEqual(types.filter(canFlip), ['bent-tree', 'bent-tree-leafy', 'goat']);
   assert.ok(!canRotate('goat'));
 }
 

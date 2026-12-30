@@ -123,11 +123,13 @@ import {
   SNOW_CRAG_BOUNDS,
   SNOWDRIFTS,
   BENT_TREE_BOUNDS,
+  LEAFY_BENT_TREE_BOUNDS,
   PISTE_POLE_BOUNDS,
   drawSnowdrift,
   snowdriftCrest,
   spindrift,
   drawBentTreeFoot,
+  drawBentTreeDrifts,
   drawPistePole,
 } from "./alpine-props.js";
 import { RABBIT_BOUNDS, rabbitFlee, rabbitIdle, rabbitPhase, drawRabbit } from "./rabbit-props.js";
@@ -950,6 +952,7 @@ const PROP_EXTENTS = {
   snowdrift: [-SNOWDRIFTS.snowdrift.width / 2, -SNOWDRIFTS.snowdrift.height - 12, SNOWDRIFTS.snowdrift.width / 2],
   "snowdrift-small": [-SNOWDRIFTS["snowdrift-small"].width / 2, -SNOWDRIFTS["snowdrift-small"].height - 10, SNOWDRIFTS["snowdrift-small"].width / 2],
   "bent-tree": [-28, BENT_TREE_BOUNDS[1], BENT_TREE_BOUNDS[2]],
+  "bent-tree-leafy": LEAFY_BENT_TREE_BOUNDS.slice(0, 3),
   "piste-pole": PISTE_POLE_BOUNDS,
   // It scuttles and is bowled about either side of its anchor.
   crab: [-CRAB_RANGE - 14, -CRAB_HEIGHT * 3, CRAB_RANGE + 14],
@@ -967,6 +970,7 @@ const PROP_EXTENTS = {
   "heat-haze": [-HAZE_HALF - 4, -HAZE_RISE - 8, HAZE_HALF + 4],
   vulture: [-VULTURE_ORBIT.x - 30, -VULTURE_HEIGHT - VULTURE_ORBIT.y - 16, VULTURE_ORBIT.x + 30],
   cairn: [-16, -44, 16],
+  "cairn-bare": [-16, -40, 16],
   // The rope and the chair on it reach well out either side of the tower.
   // The rope runs out either side and climbs above the tower to the right.
   "ski-lift": [-CABLE_HALF - 24, Math.min(PYLON_TOP, CABLE_TOP) - 4, CABLE_HALF + 24],
@@ -2421,6 +2425,12 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     "bent-tree"({ type, groundOffset }) {
       drawCanopy(type);
       drawBentTreeFoot({ pixelRect }, groundOffset);
+      drawBentTreeDrifts({ pixelRect }, groundOffset);
+    },
+    "bent-tree-leafy"({ type, x, groundOffset, mirrored, scene }) {
+      // Bent as far as it will go already, it only stirs half as much as other trees.
+      drawSwayingCanopy(type, windSwayOf(scene, x, mirrored ? -0.5 : 0.5));
+      drawBentTreeFoot({ pixelRect }, groundOffset);
     },
     "piste-pole"({ groundOffset }) {
       drawPistePole({ pixelRect }, groundOffset);
@@ -2513,10 +2523,10 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     "heat-haze"({ x, groundOffset, scene }) {
       drawHeatHaze(x, scene, groundOffset);
     },
-    cairn({ type, groundOffset }) {
+    ...drawnAlike(["cairn", "cairn-bare"], ({ type, groundOffset }) => {
       drawCanopy(type);
       drawCairnFoot({ pixelRect }, groundOffset);
-    },
+    }),
     "ski-lift"({ type, x, groundOffset, mirrored, scene }) {
       drawCanopy(type);
       // The tower number reads the right way round on a flipped pylon too.

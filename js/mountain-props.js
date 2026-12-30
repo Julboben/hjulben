@@ -76,10 +76,10 @@ const CAIRN_STONES = [
 ];
 
 /**
- * 28 × 42: a cairn of five stones with a red-white-red trail blaze painted on
- * the second, capped with snow. Down to y = 0; see drawCairnFoot.
+ * 28 × 38: a cairn of five stones with a red-white-red trail blaze painted on
+ * the second. Down to y = 0; see drawCairnFoot.
  */
-export function drawCairn({ pixelRect }) {
+export function drawBareCairn({ pixelRect }) {
   CAIRN_STONES.forEach(([left, top, width, height], index) => {
     const right = left + width;
     const bottom = top + height;
@@ -101,6 +101,12 @@ export function drawCairn({ pixelRect }) {
   pixelRect(0, -14, 8, 2, SNOW.light, 2);
   pixelRect(0, -12, 8, 2, PAINT.red, 2);
   pixelRect(0, -16, 2, 6, PAINT.redDark, 2);
+}
+
+/** The same cairn under snow, 42 high with its cap. */
+export function drawCairn(tools) {
+  const { pixelRect } = tools;
+  drawBareCairn(tools);
   // Snow on every ledge left uncovered by the stone above, and a cap on top.
   CAIRN_STONES.forEach(([left, top, width], index) => {
     const above = CAIRN_STONES[index + 1];

@@ -142,7 +142,7 @@ import {
   COLUMN_HALF,
   drawRockColumn,
 } from "./mine-props.js";
-import { PYLON_TOP, PYLON_BODY_BOTTOM, drawPylon, HUT_BOUNDS, drawHut, drawCairn, drawSnowman } from "./mountain-props.js";
+import { PYLON_TOP, PYLON_BODY_BOTTOM, drawPylon, HUT_BOUNDS, drawHut, drawBareCairn, drawCairn, drawSnowman } from "./mountain-props.js";
 import {
   TYRE_WALL_BOUNDS,
   drawTyreWall,
@@ -346,6 +346,7 @@ const CANOPY_SPRITES = {
   "ski-lift": { bounds: [-28, PYLON_TOP, 28, PYLON_BODY_BOTTOM], draw: drawPylon },
   hut: { bounds: HUT_BOUNDS, draw: drawHut },
   cairn: { bounds: [-16, -44, 16, 0], draw: drawCairn },
+  "cairn-bare": { bounds: [-16, -40, 16, 0], draw: drawBareCairn },
   snowman: { bounds: [-28, -78, 28, 0], draw: drawSnowman },
   "tyre-wall": { bounds: TYRE_WALL_BOUNDS, draw: drawTyreWall },
   "hay-bales": { bounds: HAY_BALES_BOUNDS, draw: drawHayBales },

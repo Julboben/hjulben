@@ -32,7 +32,7 @@ import { DOORS, DOOR_DEPTH, NISSE_DOOR_HEART } from "./door-props.js";
 import { CLOTHESLINE, WALL_LINE } from "./washing-props.js";
 import { CYPRESSES, HANGING_FLOWERS, HANGING_FLOWERS_BOUNDS, PERGOLAS, PERGOLA_BOUNDS, WALL_TORCH } from "./garden-props.js";
 import { BIRCH_TOP, DEER_RANGE } from "./woods-props.js";
-import { BENT_TREE_BOUNDS, GOAT_RANGE } from "./alpine-props.js";
+import { BENT_TREE_BOUNDS, GOAT_RANGE, LEAFY_BENT_TREE_BOUNDS } from "./alpine-props.js";
 import { RUBBLE_BOUNDS, WINCH_BOUNDS, WINCH_REACH } from "./mine-props.js";
 import { GOLD_REACH, SHAFT_REACH, shaftSpan } from "./cave-light-props.js";
 import { BUNTING, CRAB_RANGE } from "./coast-props.js";
@@ -90,6 +90,7 @@ export const SCENERY_SHADOWS = {
   "water-tower": { width: 36, alpha: 0.15, thickness: 3, lift: 70 },
   windmill: { width: 24, alpha: 0.14, thickness: 3, lift: 60 },
   cairn: { width: 14, alpha: 0.13, thickness: 3, lift: 14 },
+  "cairn-bare": { width: 14, alpha: 0.13, thickness: 3, lift: 14 },
   "ski-lift": { width: 14, alpha: 0.14, thickness: 3, lift: 60 },
   "snow-pine-small": { width: 9, alpha: 0.15, thickness: 3, lift: 22 },
   "snow-rock": { width: 36, alpha: 0.15, thickness: 3, lift: 18 },
@@ -121,6 +122,7 @@ export const SCENERY_SHADOWS = {
   "agave-bloom": { width: 30, alpha: 0.15, thickness: 3, lift: 20 },
   "prickly-pear": { width: 26, alpha: 0.15, thickness: 3, lift: 34 },
   "bent-tree": { width: 12, alpha: 0.14, thickness: 3, lift: 30 },
+  "bent-tree-leafy": { width: 12, alpha: 0.15, thickness: 3, lift: 34 },
   "piste-pole": { width: 4, alpha: 0.13, thickness: 3, lift: 26 },
   "snow-pine": { width: 16, alpha: 0.15, thickness: 3, lift: 38 },
   hut: { width: 48, alpha: 0.15, thickness: 3, lift: 30 },
@@ -174,10 +176,12 @@ export const PROP_RISE = {
   windmill: 196,
   "heat-haze": 56,
   cairn: 46,
+  "cairn-bare": 42,
   "ski-lift": -CABLE_TOP + 4,
   "snow-pine": 192,
   "snow-pine-small": 94,
   "bent-tree": -BENT_TREE_BOUNDS[1] + 4,
+  "bent-tree-leafy": -LEAFY_BENT_TREE_BOUNDS[1] + 4,
   winch: -WINCH_BOUNDS[1] + 4,
   heron: -BIRD_BOUNDS.heron[1] + 4,
   bulrushes: -BULRUSH_BOUNDS.bulrushes[1],
@@ -297,6 +301,7 @@ const PROP_REACH = {
   goat: GOAT_RANGE + 50,
   snowdrift: 84,
   "bent-tree": BENT_TREE_BOUNDS[2] + 4,
+  "bent-tree-leafy": LEAFY_BENT_TREE_BOUNDS[2] + 4,
   rubble: RUBBLE_BOUNDS[2] + 4,
   "gold-vein": 84,
   winch: WINCH_REACH,

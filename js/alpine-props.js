@@ -1,6 +1,6 @@
 // @ts-check
 // What stands, lies and lives high on a snowy mountain: snow-capped rocks,
-// snowdrifts, a tree bent by the wind, piste poles and a mountain goat. The
+// snowdrifts, a tree bent by the wind (and one in leaf), piste poles and a mountain goat. The
 // cairn, ski lift, hut and big snowy pine are in mountain-props.js.
 //
 // Like every prop they sit on the 2-unit art grid, have no outlines, and are
@@ -188,6 +188,8 @@ export function spindrift(type, time, wind, phase) {
 const WOOD = { deep: "#4a4038", dark: "#5c5044", base: "#766858", light: "#93836f", tip: "#b3a48d" };
 export const BENT_TREE_BODY_BOTTOM = -6;
 export const BENT_TREE_BOUNDS = [-16, -108, 84, BENT_TREE_BODY_BOTTOM];
+/** The bounds of the tree in leaf, with room either side for it bending in the wind. */
+export const LEAFY_BENT_TREE_BOUNDS = [-20, -114, 104, BENT_TREE_BODY_BOTTOM];
 // The trunk's columns at its foot, and the roots either side: [from, to, colour],
 // the heights being those at each end.
 const TRUNK_FOOT = { left: -10, colors: [WOOD.dark, WOOD.base, WOOD.base, WOOD.base, WOOD.light, WOOD.tip] };
@@ -204,11 +206,15 @@ function bark(across, width, steep) {
   return across >= width - 2 ? WOOD.tip : across >= width - 4 ? WOOD.light : WOOD.base;
 }
 
-/**
- * A bare tree about 4 m tall that a lifetime of wind has bent to the right, snow
- * lodged along its limbs, down to BENT_TREE_BODY_BOTTOM.
- */
-export function drawBentTree(tools) {
+// The leaves, in flat clumps where the wind lets them grow, off the ends of the
+// limbs: [x, y, how far along, how far up and down].
+const WIND_BLOWN_LEAVES = [
+  [42, -103, 17, 7], [24, -92, 12, 6], [62, -96, 17, 8], [46, -86, 14, 7], [76, -88, 13, 6],
+  [72, -76, 16, 6], [52, -70, 13, 5], [52, -46, 15, 6], [56, -34, 10, 4], [34, -76, 10, 5],
+];
+
+/** The limbs of a tree about 4 m tall that a lifetime of wind has bent to the right, down to BENT_TREE_BODY_BOTTOM. */
+function bentTreeLimbs() {
   const sheet = cellSheet();
   // The far limbs, the trunk and then the near limbs, all streaming one way.
   sheet.limb([[0, -40], [0, -58], [8, -74], [24, -86], [48, -92]], WOOD.dark, 4, 2);
@@ -225,6 +231,12 @@ export function drawBentTree(tools) {
   // A dead hollow.
   sheet.limb([[-4, -26], [-4, -20]], WOOD.deep, 2);
   sheet.put(-2, -24, WOOD.deep);
+  return sheet;
+}
+
+/** The bent tree bare in winter, snow lodged along its limbs. */
+export function drawBentTree(tools) {
+  const sheet = bentTreeLimbs();
   // Snow lodged along the tops of the limbs, and packed on the windward side.
   for (const [x, y] of sheet.tops())
     if (y < -34 && desertNoise(Math.floor(y / 14), Math.floor(x / 10)) < 0.62)
@@ -237,7 +249,26 @@ export function drawBentTree(tools) {
   sheet.flush(tools);
 }
 
-/** The foot of the bent tree: its trunk, the roots gripping the ground and the snow drifted round them. */
+/** The bent tree in leaf, its `leaves` in six colours from the shade to the sun, streaming the way it leans. */
+export function drawLeafyBentTree(tools, leaves) {
+  const sheet = bentTreeLimbs();
+  WIND_BLOWN_LEAVES.forEach(([cx, cy, along, across], index) => {
+    for (let y = snap(cy - across) - 2; y <= cy + across + 2; y += 2)
+      for (let x = snap(cx - along) - 2; x <= cx + along * 1.25 + 4; x += 2) {
+        const u = (x + 1 - cx) / along;
+        const v = (y + 1 - cy) / across;
+        const leaf = desertNoise(Math.floor(x / 4) + (index + 1) * 13, y * 0.37 + index + 1);
+        // Each clump is longer and thinner on the lee side.
+        const out = u > 0 ? Math.hypot(u / 1.25, v * (1 + u * 0.5)) : Math.hypot(u, v);
+        if (out > 0.72 + leaf * 0.45) continue;
+        const lit = u * 0.35 - v * 0.6 + (leaf - 0.5) * 0.5;
+        sheet.put(x, y, leaves[lit < -0.45 ? 0 : lit < -0.15 ? 1 : lit < 0.15 ? 2 : lit < 0.4 ? 3 : lit < 0.65 ? 4 : 5]);
+      }
+  });
+  sheet.flush(tools);
+}
+
+/** The foot of the bent tree: its trunk and the roots gripping the ground. */
 export function drawBentTreeFoot({ pixelRect }, groundOffset) {
   TRUNK_FOOT.colors.forEach((color, i) => {
     const x = TRUNK_FOOT.left + i * 2;
@@ -249,6 +280,10 @@ export function drawBentTreeFoot({ pixelRect }, groundOffset) {
       const height = snap(from + ((to - from) * i) / (width - 2));
       pixelRect(left + i, snap(groundOffset(left + i + 1)) - height, 2, height + 2, color, 2);
     }
+}
+
+/** The snow drifted round the foot of the bare one. */
+export function drawBentTreeDrifts({ pixelRect }, groundOffset) {
   drift(pixelRect, -26, 24, 8, groundOffset);
   drift(pixelRect, 4, 22, 6, groundOffset);
 }

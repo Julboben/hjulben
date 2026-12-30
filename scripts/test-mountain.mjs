@@ -13,7 +13,7 @@ import {
   SNOWMAN_EYE_HEIGHT, liftChair, pineShake, pineSnowFall, pineSway,
 } from '../js/mountain-props.js';
 
-const MOUNTAIN_PROPS = ['cairn', 'ski-lift', 'icicles', 'snow-pine', 'hut', 'snowman'];
+const MOUNTAIN_PROPS = ['cairn', 'cairn-bare', 'ski-lift', 'icicles', 'snow-pine', 'hut', 'snowman'];
 
 // Ground at 320, with an overhang whose underside is 200 above it.
 const trail = (props) => normalizeTrail({

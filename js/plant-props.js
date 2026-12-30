@@ -1,5 +1,6 @@
 // @ts-check
 import { desertNoise } from "./desert-props.js";
+import { BENT_TREE_BODY_BOTTOM, LEAFY_BENT_TREE_BOUNDS, drawLeafyBentTree } from "./alpine-props.js";
 import { ART_PIXEL, snap } from "./drawing-tools.js";
 import { PINE_TIERS, SMALL_PINE_TIERS } from "./forest-props.js";
 import { drawPineSnow, drawPineSnowCap, drawSmallPineSnowCap } from "./mountain-props.js";
@@ -325,6 +326,10 @@ export const PLANT_SPRITES = {
     bounds: cypressBounds(height),
     draw: (tools, sway = 0) => drawCypressCrown(bentTools(tools, sway, CYPRESS_BODY_BOTTOM, -height), height),
   }])),
+  "bent-tree-leafy": {
+    bounds: LEAFY_BENT_TREE_BOUNDS,
+    draw: (tools, sway = 0) => drawLeafyBentTree(bentTools(tools, sway, BENT_TREE_BODY_BOTTOM, LEAFY_BENT_TREE_BOUNDS[1]), LEAVES),
+  },
   bush: {
     bounds: [-36, -44, 36, 0],
     draw: drawBushCanopy,

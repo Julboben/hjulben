@@ -35,7 +35,7 @@ function colorsOf(name, draw, [left, top, right, bottom]) {
   return colors;
 }
 
-for (const type of ['tree', 'sapling', 'bush', 'pine', 'pine-small', 'snow-pine', 'snow-pine-small']) {
+for (const type of ['tree', 'sapling', 'bush', 'pine', 'pine-small', 'snow-pine', 'snow-pine-small', 'bent-tree-leafy']) {
   const { bounds, draw } = PLANT_SPRITES[type];
   for (const kind of kinds((x) => crownKind(type, x)))
     for (let sway = -TREE_SWAY_MAX; sway <= TREE_SWAY_MAX; sway++)
