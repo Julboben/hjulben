@@ -591,10 +591,16 @@ function solveTrail() {
 // the line's outermost point at each end, the bot looks for a way to the very
 // end of the terrain there, its last ESCAPE_END units: a rider who stands
 // there has ridden out along the ground beyond the closing, or climbed the
-// wall that ends the terrain, and either way has left the trail. An end the
-// line itself comes within ESCAPE_CLEAR of is left alone.
+// wall that ends the terrain, and either way has left the trail. On a trail
+// that climbs in levels that point can be deep in the rock, with the open
+// ground above it, so where the line's top level is more than ESCAPE_LEVEL
+// higher, the bot also looks from up there: ESCAPE_RUN_UP short of the
+// outermost place it stands on, with room to pick up speed for a jump.
+// An end the line itself comes within ESCAPE_CLEAR of is left alone.
 const ESCAPE_CLEAR = 200;
 const ESCAPE_END = 150;
+const ESCAPE_LEVEL = 150;
+const ESCAPE_RUN_UP = 300;
 const ESCAPE_STEPS = 1 * MILLION;
 // Plain nature and wildlife, which dress the ground beyond a closing on
 // most trails. A prop type missing here counts as something placed out there
@@ -615,14 +621,28 @@ function findEscapes(route) {
   // both ends it is spent in full. So the answer is saved with the ground it
   // was found on: editing scenery, props or the nisse doesn't search again.
   const steps = Math.min(ESCAPE_STEPS, BUDGET * 0.25);
-  const found = [];
-  for (const end of ends) {
-    if (!(end.side === 'west' ? end.edge > end.end : end.edge < end.end)) continue;
-    const key = `${trailHash(trail)}:${end.side}:${Math.round(end.from.x)}:${Math.round(end.edge)}`;
+  const search = (end) => {
+    const key = `${trailHash(trail)}:${end.side}:${Math.round(end.from.x)},${Math.round(end.from.y)}:${Math.round(end.edge)}`;
     const saved = cache?.escapes?.[key];
     // A way out found stays found; none found only counts for a search as long as this one.
     const way = saved && (saved.way || saved.steps >= steps) ? saved.way : searchEscape(end, steps);
     escapeCache[key] = saved && !saved.way && saved.steps >= steps ? saved : { way, steps };
+    return way;
+  };
+  const standing = points.filter(point => floorsUnder(point).every(floor => floor.solid && floor.y >= point.y && floor.y - point.y < RADIUS * 4));
+  const top = Math.min(...standing.map(point => point.y)) + ESCAPE_LEVEL;
+  const upper = standing.filter(point => point.y < top);
+  const found = [];
+  for (const end of ends) {
+    if (!(end.side === 'west' ? end.edge > end.end : end.edge < end.end)) continue;
+    let way = search(end);
+    if (!way && upper.length) {
+      const outermost = list => list.reduce((a, b) => (end.facing * (b.x - a.x) > 0 ? b : a));
+      const last = outermost(upper);
+      const back = upper.filter(point => end.facing * (last.x - point.x) >= ESCAPE_RUN_UP);
+      const high = back.length ? outermost(back) : last;
+      if (high.y < end.from.y - ESCAPE_LEVEL) way = search({ ...end, from: high });
+    }
     if (!way) continue;
     // What lies out there, past the line, says whether the end is meant to be
     // open: a nisse hidden there, or things placed there, are worth riding out
@@ -636,12 +656,16 @@ function findEscapes(route) {
   return found;
 }
 
+/**
+ * The floors under the wheels of a bike at a point of the line: those under
+ * the line, not the topmost surfaces there, which in a cave are the outside of
+ * its roof.
+ */
+const floorsUnder = ({ x, y }) => [-1, 1].map(side => terrainAt(trail, x + side * WHEELBASE / 2, y - RADIUS * 3));
+
 /** The bot's way out past one end, as where it starts and where it gets to, or null. */
 function searchEscape(end, steps) {
-  // The bike stands on the floor under the line, not on the topmost surface
-  // there, which in a cave is the outside of its roof.
-  const below = end.from.y - RADIUS * 3;
-  const floors = [-1, 1].map(side => terrainAt(trail, end.from.x + side * WHEELBASE / 2, below));
+  const floors = floorsUnder(end.from);
   if (!floors.every(floor => floor.solid)) return null;
   const start = createRide(trail, { start: { x: end.from.x, y: Math.min(...floors.map(floor => floor.y)) - RADIUS, facing: end.facing } });
   // A place out there to head for: the bot steers for apples, so one stands

@@ -168,6 +168,22 @@ try {
     apples: [{ x: 900, y: 260 }],
   }));
   assert.doesNotMatch(runPit('--fresh', '--budget', '0.5', '--trials', '1'), /ESCAPE|OPEN END/, 'the ground above a roof is no way out');
+  // A ledge the rider drops off into a cave that runs further out than the
+  // ledge does: the way out is a jump up on top, over the drop, far above the
+  // line's outermost point.
+  writeFileSync(pitFile, JSON.stringify({
+    ...trail,
+    terrainBlocks: [
+      rectangle(-300, -400, 0, 900, 'grass', 'west-wall'),
+      rectangle(0, 300, 900, 900, 'grass', 'ledge'),
+      polygonBlock([[900, 520], [1200, 600], [2700, 600], [2700, 900], [900, 900]], 'grass', 'cave-floor'),
+      polygonBlock([[1100, 390], [3600, 390], [3600, 900], [2600, 900], [2600, 420], [1100, 420]], 'stone', 'cave-roof'),
+    ],
+    start: { x: 400, y: null, facing: 1 },
+    finish: { x: 2300, y: 550 },
+    apples: [{ x: 1900, y: 570 }],
+  }));
+  assert.match(runPit('--fresh', '--budget', '0.5', '--trials', '1'), /ESCAPE: the rider can ride out past the east end, from \d+,2\d\d/, 'the way out on the top level is found');
 
   // A scripted probe prints a trace and rides where the script says.
   const scripted = run('playtest.mjs', '--probe', '400,ground,1,0', '--script', 'gas 0.5; gas fwd 0.1; gas 0.5; turn; brake 0.3', '--every', '0.5');
