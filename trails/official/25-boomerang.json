@@ -7913,10 +7913,11 @@
       "layer": "back"
     },
     {
-      "x": 272,
-      "y": -717,
+      "x": 232,
+      "y": -719,
       "type": "bench",
-      "layer": "back"
+      "layer": "back",
+      "rotation": 0.1
     },
     {
       "x": 1070,
