@@ -4,13 +4,790 @@
     "x": 712.5560028533389,
     "y": 106.22403643627621
   },
-  "description": "Drop in, then climb to the tree house the only way there is: back and forth across the hollow. Each ledge on the west wall is higher than the last, and the faces between them are too steep to climb from a standstill. Ride up the east ramp as high as you can, let the bike roll back, turn (Space) and drive down into the hollow; the speed carries you up and over the next lip. Lean forward on the faces so the wheelie doesn't flip you, and lean back when you ride down them again. Up top, ride the plank onto the tree house.",
+  "description": "Drop in, then climb to the cabin the only way there is: back and forth across the hollow. Each ledge on the west wall is higher than the last, and the faces between them are too steep to climb from a standstill. Ride up the east ramp as high as you can, let the bike roll back, turn (Space) and drive down into the hollow; the speed carries you up and over the next lip. Lean forward on the faces so the wheelie doesn't flip you, and lean back when you ride down them again. Up top, the flower hangs beside the cabin.",
   "start": {
     "x": 2900,
     "y": null,
     "facing": -1
   },
   "terrainBlocks": [
+    {
+      "id": "cabin-1",
+      "material": "stone",
+      "layer": "back",
+      "group": "Cabin",
+      "outer": {
+        "id": "cabin-1-o",
+        "nodes": [
+          {
+            "id": "cabin-1-0",
+            "x": 560,
+            "y": 10,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-1-1",
+            "x": 582,
+            "y": 10,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-1-2",
+            "x": 582,
+            "y": 60,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-1-3",
+            "x": 560,
+            "y": 60,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "cabin-2",
+      "material": "stone",
+      "layer": "back",
+      "group": "Cabin",
+      "outer": {
+        "id": "cabin-2-o",
+        "nodes": [
+          {
+            "id": "cabin-2-0",
+            "x": 556,
+            "y": 6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-2-1",
+            "x": 586,
+            "y": 6,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-2-2",
+            "x": 586,
+            "y": 13,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-2-3",
+            "x": 556,
+            "y": 13,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "cabin-3",
+      "material": "wood",
+      "layer": "back",
+      "group": "Cabin",
+      "outer": {
+        "id": "cabin-3-o",
+        "nodes": [
+          {
+            "id": "cabin-3-0",
+            "x": 452,
+            "y": 82,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-3-1",
+            "x": 612,
+            "y": 82,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-3-2",
+            "x": 612,
+            "y": 154,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-3-3",
+            "x": 452,
+            "y": 154,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "cabin-4",
+      "material": "stone",
+      "layer": "back",
+      "group": "Cabin",
+      "outer": {
+        "id": "cabin-4-o",
+        "nodes": [
+          {
+            "id": "cabin-4-0",
+            "x": 449,
+            "y": 142,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-4-1",
+            "x": 615,
+            "y": 142,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-4-2",
+            "x": 615,
+            "y": 156,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-4-3",
+            "x": 449,
+            "y": 156,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "cabin-5",
+      "material": "wood",
+      "layer": "back",
+      "group": "Cabin",
+      "outer": {
+        "id": "cabin-5-o",
+        "nodes": [
+          {
+            "id": "cabin-5-0",
+            "x": 445,
+            "y": 84,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-5-1",
+            "x": 455,
+            "y": 84,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-5-2",
+            "x": 455,
+            "y": 92,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-5-3",
+            "x": 445,
+            "y": 92,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "cabin-6",
+      "material": "wood",
+      "layer": "back",
+      "group": "Cabin",
+      "outer": {
+        "id": "cabin-6-o",
+        "nodes": [
+          {
+            "id": "cabin-6-0",
+            "x": 609,
+            "y": 84,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-6-1",
+            "x": 619,
+            "y": 84,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-6-2",
+            "x": 619,
+            "y": 92,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-6-3",
+            "x": 609,
+            "y": 92,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "cabin-7",
+      "material": "wood",
+      "layer": "back",
+      "group": "Cabin",
+      "outer": {
+        "id": "cabin-7-o",
+        "nodes": [
+          {
+            "id": "cabin-7-0",
+            "x": 445,
+            "y": 96,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-7-1",
+            "x": 455,
+            "y": 96,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-7-2",
+            "x": 455,
+            "y": 104,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-7-3",
+            "x": 445,
+            "y": 104,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "cabin-8",
+      "material": "wood",
+      "layer": "back",
+      "group": "Cabin",
+      "outer": {
+        "id": "cabin-8-o",
+        "nodes": [
+          {
+            "id": "cabin-8-0",
+            "x": 609,
+            "y": 96,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-8-1",
+            "x": 619,
+            "y": 96,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-8-2",
+            "x": 619,
+            "y": 104,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-8-3",
+            "x": 609,
+            "y": 104,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "cabin-9",
+      "material": "wood",
+      "layer": "back",
+      "group": "Cabin",
+      "outer": {
+        "id": "cabin-9-o",
+        "nodes": [
+          {
+            "id": "cabin-9-0",
+            "x": 445,
+            "y": 108,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-9-1",
+            "x": 455,
+            "y": 108,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-9-2",
+            "x": 455,
+            "y": 116,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-9-3",
+            "x": 445,
+            "y": 116,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "cabin-10",
+      "material": "wood",
+      "layer": "back",
+      "group": "Cabin",
+      "outer": {
+        "id": "cabin-10-o",
+        "nodes": [
+          {
+            "id": "cabin-10-0",
+            "x": 609,
+            "y": 108,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-10-1",
+            "x": 619,
+            "y": 108,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-10-2",
+            "x": 619,
+            "y": 116,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-10-3",
+            "x": 609,
+            "y": 116,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "cabin-11",
+      "material": "wood",
+      "layer": "back",
+      "group": "Cabin",
+      "outer": {
+        "id": "cabin-11-o",
+        "nodes": [
+          {
+            "id": "cabin-11-0",
+            "x": 445,
+            "y": 120,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-11-1",
+            "x": 455,
+            "y": 120,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-11-2",
+            "x": 455,
+            "y": 128,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-11-3",
+            "x": 445,
+            "y": 128,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "cabin-12",
+      "material": "wood",
+      "layer": "back",
+      "group": "Cabin",
+      "outer": {
+        "id": "cabin-12-o",
+        "nodes": [
+          {
+            "id": "cabin-12-0",
+            "x": 609,
+            "y": 120,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-12-1",
+            "x": 619,
+            "y": 120,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-12-2",
+            "x": 619,
+            "y": 128,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-12-3",
+            "x": 609,
+            "y": 128,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "cabin-13",
+      "material": "wood",
+      "layer": "back",
+      "group": "Cabin",
+      "outer": {
+        "id": "cabin-13-o",
+        "nodes": [
+          {
+            "id": "cabin-13-0",
+            "x": 445,
+            "y": 132,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-13-1",
+            "x": 455,
+            "y": 132,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-13-2",
+            "x": 455,
+            "y": 140,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-13-3",
+            "x": 445,
+            "y": 140,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "cabin-14",
+      "material": "wood",
+      "layer": "back",
+      "group": "Cabin",
+      "outer": {
+        "id": "cabin-14-o",
+        "nodes": [
+          {
+            "id": "cabin-14-0",
+            "x": 609,
+            "y": 132,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-14-1",
+            "x": 619,
+            "y": 132,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-14-2",
+            "x": 619,
+            "y": 140,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-14-3",
+            "x": 609,
+            "y": 140,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "cabin-15",
+      "material": "wood",
+      "layer": "back",
+      "group": "Cabin",
+      "outer": {
+        "id": "cabin-15-o",
+        "nodes": [
+          {
+            "id": "cabin-15-0",
+            "x": 442,
+            "y": 84,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-15-1",
+            "x": 532,
+            "y": 28,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-15-2",
+            "x": 622,
+            "y": 84,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "cabin-16",
+      "material": "grass",
+      "layer": "back",
+      "group": "Cabin",
+      "outer": {
+        "id": "cabin-16-o",
+        "nodes": [
+          {
+            "id": "cabin-16-0",
+            "x": 430,
+            "y": 86,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-16-1",
+            "x": 430,
+            "y": 78,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-16-2",
+            "x": 532,
+            "y": 18,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-16-3",
+            "x": 634,
+            "y": 78,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-16-4",
+            "x": 634,
+            "y": 86,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "cabin-16-5",
+            "x": 532,
+            "y": 30,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
     {
       "id": "ground",
       "material": "dirt",
@@ -429,18 +1206,6 @@
       "layer": "back"
     },
     {
-      "x": 610,
-      "y": 150,
-      "type": "tree",
-      "layer": "back"
-    },
-    {
-      "x": 505.35037782115046,
-      "y": 150.07648731789794,
-      "type": "hut",
-      "layer": "back"
-    },
-    {
       "x": 1155.4760397384553,
       "y": 397.62122975589176,
       "type": "ladder",
@@ -473,12 +1238,6 @@
       "layer": "back"
     },
     {
-      "x": 545.0031059621662,
-      "y": 146.67720845241152,
-      "type": "ivy",
-      "layer": "back"
-    },
-    {
       "x": 2492,
       "y": null,
       "type": "lantern",
@@ -495,6 +1254,48 @@
       "y": null,
       "type": "lantern",
       "layer": "back"
+    },
+    {
+      "x": 492,
+      "y": 150,
+      "type": "door-wood",
+      "layer": "back"
+    },
+    {
+      "x": 556,
+      "y": 126,
+      "type": "window-shutters",
+      "layer": "back"
+    },
+    {
+      "x": 571,
+      "y": 6,
+      "type": "smoke",
+      "layer": "back"
+    },
+    {
+      "x": 644,
+      "y": 150,
+      "type": "log-pile",
+      "layer": "back"
+    },
+    {
+      "x": 524,
+      "y": 150,
+      "type": "lantern",
+      "layer": "back"
+    },
+    {
+      "x": 404,
+      "y": 150,
+      "type": "tree",
+      "layer": "back"
+    },
+    {
+      "x": 442,
+      "y": 150,
+      "type": "fern",
+      "layer": "back"
     }
   ],
   "spikes": [],
@@ -510,8 +1311,8 @@
     "windDirection": "left"
   },
   "timeOfDay": 22,
-  "lesson": "Turn around again and again to climb to a tree house, zig-zagging up between ramps. Combines wheelies, steep descents, drops and turning around.",
-  "alsoNew": "Light rain, a tree house at the top.",
+  "lesson": "Turn around again and again to climb to a cabin, zig-zagging up between ramps. Combines wheelies, steep descents, drops and turning around.",
+  "alsoNew": "Light rain, a turf-roofed cabin at the top.",
   "world": "The Woods",
   "backdrop": "forest",
   "medals": {
