@@ -1,1 +1,1 @@
-{"trail":"official:copenhagen","recordedBy":"scripts/record-replays.mjs","seed":1,"trailHash":"2be6034ec538b2f8","steps":156,"outcome":{"status":"running","elapsed":1.3,"collected":0,"apples":12,"crashCause":null,"flips":0},"inputs":[[156,-1,0,1,0]]}
+{"trail":"official:copenhagen","recordedBy":"scripts/record-replays.mjs","seed":1,"trailHash":"055ca1c0c1761487","steps":156,"outcome":{"status":"running","elapsed":1.3,"collected":0,"apples":12,"crashCause":null,"flips":0},"inputs":[[156,-1,0,1,0]]}
