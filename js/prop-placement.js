@@ -71,6 +71,7 @@ import {
 } from "./mine-props.js";
 import { NEON_SIGNS, NEON_HEIGHT } from "./neon-props.js";
 import { NIGHTLIFE } from "./nightlife-props.js";
+import { SHIPS } from "./ship-props.js";
 import { CLOTHESLINE, WALL_LINE, washingBounds } from "./washing-props.js";
 import { MEADOW_PLANTS, MEADOW_HALF, MEADOW_BOUNDS } from "./meadow-props.js";
 import { BAR_XS, BARS, PORTCULLIS, CHAINS_HANG, GIBBET_HANG } from "./dungeon-props.js";
@@ -648,10 +649,10 @@ function waterFit(trail, prop) {
   const bodies = waterBodies(trail);
   const water = bodies.map((b) => `${b.x},${b.y},${b.width},${b.depth}`).join(";");
   const cached = waterFits.get(prop);
-  if (cached && cached.x === prop.x && cached.y === prop.y && cached.type === prop.type
+  if (cached && cached.x === prop.x && cached.y === prop.y && cached.type === prop.type && cached.layer === prop.layer
     && cached.geometry === geometry && cached.water === water) return cached.fit;
   const fit = fitInWater(trail, prop, bodies);
-  waterFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, geometry, water, fit });
+  waterFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, layer: prop.layer, geometry, water, fit });
   return fit;
 }
 
@@ -687,6 +688,8 @@ function fitInWater(trail, prop, bodies) {
     });
     return { surface: body ? body.y - y : null, depths };
   }
+  // In front of the rider a ship is only its hull, over the ground they cross.
+  if (SHIPS[prop.type]) return { surface: body ? body.y - y : null, hullOnly: prop.layer === "front" };
   if (SURFACE_PROPS.has(prop.type)) return { surface: body ? body.y - y : null };
   if (prop.type === "fish") {
     if (!body) return { swim: 0, left: 0, right: 0 };
@@ -904,6 +907,7 @@ export function waterPropAt(trail, prop, time) {
 export function propSpan(type, fit) {
   if (SURFACE_PROPS.has(type)) {
     const surface = fit?.surface ?? 0;
+    if (SHIPS[type]) return [Math.max(0, -surface) - SHIPS[type].bounds[1] + 4, Math.max(0, surface) + SHIPS[type].bounds[3] + 4];
     // A duck flies off, a frog leaps and dragonflies hover over the water.
     const above = { duck: 120, frog: 44, boat: 30, "mooring-posts": -MOORING_BOUNDS[1] + 4, buoy: -BUOY_BOUNDS[1] + 12, "buoy-green": -BUOY_BOUNDS[1] + 12, dragonfly: DRAGONFLY_RANGE.high + 12 }[type] ?? 12;
     const below = type === "mooring-posts" ? Math.max(...(fit?.depths ?? [0])) + 8 : BUOYS[type] ? BUOY_BOUNDS[3] + 8 : 6;

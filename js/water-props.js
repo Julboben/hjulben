@@ -10,10 +10,12 @@ import { snap } from "./drawing-tools.js";
 
 /** @typedef {import('./types.js').Water} Water */
 
+// The ships of ship-props.js, which lie still on the water.
+const SHIPS = ["galease", "schooner", "lightship", "harbour-bus"];
 /** Props that live in water. */
-export const WATER_PROPS = new Set(["lily", "duck", "fish", "seaweed", "reeds", "frog", "boat", "mooring-posts", "buoy", "buoy-green", "bubbles", "dragonfly"]);
+export const WATER_PROPS = new Set(["lily", "duck", "fish", "seaweed", "reeds", "frog", "boat", "mooring-posts", "buoy", "buoy-green", "bubbles", "dragonfly", ...SHIPS]);
 // Props that float on the surface, or hover over it (dragonflies).
-export const SURFACE_PROPS = new Set(["lily", "duck", "frog", "boat", "mooring-posts", "buoy", "buoy-green", "dragonfly"]);
+export const SURFACE_PROPS = new Set(["lily", "duck", "frog", "boat", "mooring-posts", "buoy", "buoy-green", "dragonfly", ...SHIPS]);
 // How far above its anchor a floating prop looks for the surface, and how far
 // below it, so a click just above the water still lands on it.
 export const SURFACE_REACH = 160;

@@ -40,6 +40,7 @@ import { WINDOWS } from "./window-props.js";
 import { HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_REACH } from "./harbour-props.js";
 import { RAINBOW_BOUNDS } from "./rainbow-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
+import { SHIP_LIGHTS, SHIP_PARTS, SHIPS } from "./ship-props.js";
 import { CLOCKS } from "./clock-props.js";
 import { FERRIS, GLOBE_LAMP, NIGHTLIFE, metroLights } from "./nightlife-props.js";
 import { LIGHTHOUSE_BEAM, LIGHTHOUSE_BOUNDS, LIGHTHOUSE_LAMP } from "./lighthouse-props.js";
@@ -227,7 +228,7 @@ export const PROP_RISE = {
   lighthouse: -LIGHTHOUSE_BOUNDS[1] + 4,
   ...Object.fromEntries(Object.entries(NIGHTLIFE).map(([type, { bounds }]) => [type, -bounds[1] + 4])),
   rainbow: -RAINBOW_BOUNDS[1],
-  ...Object.fromEntries(Object.entries({ ...WINDOWS, ...SWAN_BOATS, ...CLOCKS }).map(([type, { bounds }]) => [type, -bounds[1] + 4])),
+  ...Object.fromEntries(Object.entries({ ...WINDOWS, ...SWAN_BOATS, ...SHIP_PARTS, ...CLOCKS }).map(([type, { bounds }]) => [type, -bounds[1] + 4])),
 };
 // How far each prop's art hangs below its anchor, for culling.
 export const PROP_HANG = {
@@ -275,13 +276,13 @@ export const PROP_HANG = {
   fountain: FOUNTAIN_BOUNDS[3],
   lighthouse: LIGHTHOUSE_BOUNDS[3],
   ...Object.fromEntries(Object.entries(NIGHTLIFE).map(([type, { bounds }]) => [type, bounds[3]])),
-  ...Object.fromEntries(Object.entries({ ...WINDOWS, ...SWAN_BOATS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds[3]])),
+  ...Object.fromEntries(Object.entries({ ...WINDOWS, ...SWAN_BOATS, ...SHIP_PARTS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds[3]])),
 };
 // How far each prop's art reaches either side of its anchor, for culling.
 const PROP_REACH = {
   "swan-boat": 128,
   "swan-hull": 146,
-  ...Object.fromEntries(Object.entries({ ...NEON_SIGNS, ...NIGHTLIFE }).map(([type, { bounds }]) => [type, Math.max(70, -bounds[0], bounds[2]) + 4])),
+  ...Object.fromEntries(Object.entries({ ...NEON_SIGNS, ...NIGHTLIFE, ...SHIPS, ...SHIP_PARTS }).map(([type, { bounds }]) => [type, Math.max(70, -bounds[0], bounds[2]) + 4])),
   ...Object.fromEntries(Object.keys(HANGING_FLOWERS).map((type) => [type, HANGING_FLOWERS_BOUNDS[2]])),
   "goblins-gold": GOLD_REACH,
   crane: 180,
@@ -383,6 +384,10 @@ export const PROP_GLOWS = {
   hut: { reach: 60, head: HUT_WINDOW_CENTRE, darkOnly: true },
   lighthouse: { reach: LIGHTHOUSE_BEAM.length + LIGHTHOUSE_BEAM.step, head: [LIGHTHOUSE_LAMP.x, LIGHTHOUSE_LAMP.y], darkOnly: true, beam: LIGHTHOUSE_BEAM.length },
   farmhouse: { reach: 100, head: farmhouseWindowCentre(2), darkOnly: true },
+  ...Object.fromEntries(Object.entries(SHIP_LIGHTS).map(([type, lights]) => {
+    const { bounds: [left, , right] } = SHIPS[type] ?? SHIP_PARTS[type];
+    return [type, { reach: Math.max(-left, right), head: lights[0], darkOnly: true }];
+  })),
   "globe-lamp": { reach: 60, head: [GLOBE_LAMP.x, GLOBE_LAMP.y], darkOnly: true },
   "ferris-wheel": { reach: NIGHTLIFE["ferris-wheel"].bounds[2], head: [FERRIS.x, FERRIS.y], darkOnly: true },
   ...Object.fromEntries(["metro-train", "metro-car"].map((type) => [type, { reach: NIGHTLIFE[type].bounds[2], head: metroLights(type)[1], darkOnly: true }])),

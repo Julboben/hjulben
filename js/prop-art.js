@@ -498,6 +498,7 @@ import { SHOP_AWNINGS, WINDOWS, windowLit } from "./window-props.js";
 import { drawHoistRope, HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_REACH, HOIST_ROPE, TIMBER_RAILING_BOUNDS } from "./harbour-props.js";
 import { RAINBOW_BOUNDS, rainbowGlow } from "./rainbow-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
+import { PENNANT_FRAMES, SHIP_LIGHTS, SHIP_PARTS, SHIP_VIEW, SHIPS } from "./ship-props.js";
 import { CLOCKS, drawClockHands } from "./clock-props.js";
 import { FERRIS, FERRIS_CABIN, FERRIS_GLOW, GLOBE_LAMP, NIGHTLIFE, drawFerrisSpokes, ferrisAngle, ferrisCabins } from "./nightlife-props.js";
 import { LIGHTHOUSE_BOUNDS, LIGHTHOUSE_FLASH, LIGHTHOUSE_LAMP, LIGHTHOUSE_LIGHT, lighthouseBeams } from "./lighthouse-props.js";
@@ -879,7 +880,7 @@ const PROP_EXTENTS = {
   rabbit: [RABBIT_BOUNDS[0] - 2, RABBIT_BOUNDS[1] - 4, RABBIT_BOUNDS[2] + 2],
   graffiti: [GRAFFITI_BOUNDS[0], GRAFFITI_BOUNDS[1], GRAFFITI_BOUNDS[2]],
   ...Object.fromEntries(Object.entries(GRAFFITI_PIECES).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
-  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS, ...HARBOUR, ...WINDOWS, ...SWAN_BOATS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
+  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS, ...HARBOUR, ...WINDOWS, ...SWAN_BOATS, ...SHIPS, ...SHIP_PARTS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
   chimney: chimneyBounds("chimney").slice(0, 3),
   "chimney-small": chimneyBounds("chimney-small").slice(0, 3),
   "roof-fan": ROOF_FAN_BOUNDS.slice(0, 3),
@@ -1172,6 +1173,8 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
   if (type === "clothesline-wall") bottom = Math.max(bottom, washingExtent(type, null)[3]);
   if (MEADOW_PLANTS.includes(type)) bottom = Math.max(bottom, MEADOW_BOUNDS[3]);
   if (SWAN_BOATS[type]) bottom = Math.max(bottom, SWAN_BOATS[type].bounds[3]);
+  if (SHIPS[type]) bottom = Math.max(bottom, SHIPS[type].bounds[3]);
+  if (SHIP_PARTS[type]) bottom = Math.max(bottom, SHIP_PARTS[type].bounds[3]);
   if (POTS[type]) bottom = Math.max(bottom, POT_DEPTH);
   if (type === "fountain") bottom = Math.max(bottom, FOUNTAIN_BOUNDS[3]);
   if (CLOCKS[type]) bottom = Math.max(bottom, CLOCKS[type].bounds[3]);
@@ -1289,6 +1292,22 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     });
   }
 
+  /** A ship or a part of one in `view` (see SHIP_VIEW), its pennants streaming downwind. */
+  function drawShipProp(type, view, mirrored, scene) {
+    if (view === SHIP_VIEW.whole) {
+      const { downwind } = propWind(scene, mirrored);
+      const frame = Math.floor((scene.time || 0) * 9) % PENNANT_FRAMES;
+      for (const [x, y] of (SHIPS[type] ?? SHIP_PARTS[type]).pennants) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(-downwind, 1);
+        drawCanopy("ship-pennant", frame);
+        ctx.restore();
+      }
+    }
+    drawCanopy(type, view, mirrored ? 1 : 0);
+  }
+
   // A water prop at (x, y) where its fit puts it (see waterFit): lily pads and
   // ducks riding the ripples on the surface (`scene.water`, the ride's water
   // surface; flat without it), a fish swimming to and fro and darting
@@ -1337,6 +1356,10 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
         ctx.translate(0, lift - 2);
         // Now and then it blinks.
         drawFrog(tools, time > 0 && (time + waterPropNoise(x, 6) * 5) % 4 < 0.15);
+        return;
+      }
+      if (SHIPS[type]) {
+        drawShipProp(type, fit?.hullOnly ? SHIP_VIEW.hull : SHIP_VIEW.whole, mirrored, scene);
         return;
       }
       if (type === "boat") {
@@ -2319,6 +2342,7 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       drawChimneyLead({ pixelRect }, type, groundOffset);
     }),
     ...drawnAlike(Object.keys(SWAN_BOATS), ({ type }) => drawCanopy(type)),
+    ...drawnAlike(Object.keys(SHIP_PARTS), ({ type, mirrored, scene }) => drawShipProp(type, SHIP_VIEW.whole, mirrored, scene)),
     "roof-fan"({ type, x, scene }) {
       drawCanopy(type, roofFanFrame(scene.time || 0, propWind(scene).wind, propNoise(x, 88)));
     },
@@ -3496,8 +3520,17 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       }
       ctx.globalAlpha = 1;
       drawCanopy(type, 1);
+    } else if (SHIP_LIGHTS[type]) {
+      // The lamplight in its windows and its lantern, on what shows behind the rider.
+      if (!fit?.hullOnly) {
+        ctx.translate(0, Math.round((fit?.surface ?? 0) / ART_PIXEL) * ART_PIXEL);
+        ctx.scale(dir, 1);
+        ctx.globalAlpha = 1;
+        drawCanopy(type, SHIP_VIEW.lit);
+      }
     } else if (type === "metro-train" || type === "metro-car") {
       // The lamps inside, through every window, and the headlight.
+      ctx.scale(dir, 1);
       ctx.globalAlpha = 1;
       drawCanopy(type, 1);
     } else if (type === "ferris-wheel") {

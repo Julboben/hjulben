@@ -15,6 +15,8 @@ import { JAR_LAYOUT_COUNT, POTS, jarsLayout } from '../js/pot-props.js';
 import { BICYCLES_BOUNDS, BICYCLES_ROW_COUNT, FOUNTAIN, FOUNTAIN_BOUNDS, RAILING_BOUNDS, RAILING_LENGTH, bicyclesRow, drawBicycles, drawFountain, drawFountainWater, drawRailing, fountainWater } from '../js/square-props.js';
 import { FRAMES } from '../js/street-props.js';
 import { SWAN_BOATS } from '../js/swan-props.js';
+import { PENNANT_FRAMES, SHIPS, SHIP_LIGHTS, SHIP_PARTS, SHIP_PENNANT, SHIP_VIEW } from '../js/ship-props.js';
+import { SURFACE_PROPS } from '../js/water-props.js';
 import { SHOP_AWNINGS, WINDOWS, windowLit } from '../js/window-props.js';
 import { CLOTHESLINE, WALL_LINE, WASHING_FRAMES, drawClothesline, drawWallLine, washingBounds, washingFrame, washingLean, washingOn } from '../js/washing-props.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
@@ -102,6 +104,22 @@ for (const [type, { bounds }] of Object.entries(NEON_SIGNS)) {
 }
 
 for (const [type, { bounds, draw }] of Object.entries(SWAN_BOATS)) rects(type, draw, bounds);
+
+// The ships and their parts stay in their bounds in every view, either way round,
+// and their light is on them. A ship floats, and in front of the rider is only a hull.
+for (const [type, { bounds, draw, lights }] of Object.entries({ ...SHIPS, ...SHIP_PARTS })) {
+  for (const mirrored of [0, 1]) rects(type, (tools) => draw(tools, SHIP_VIEW.whole, mirrored), bounds);
+  assert.equal(type in SHIP_LIGHTS, lights.length > 0);
+  if (lights.length) assert.ok(rects(`${type} lit`, (tools) => draw(tools, SHIP_VIEW.lit), bounds).length > 0);
+  for (const [x, y] of lights) assert.ok(x > bounds[0] && x < bounds[2] && y > bounds[1] && y < bounds[3], `${type}'s light is on it`);
+}
+for (let frame = 0; frame < PENNANT_FRAMES; frame++) rects('pennant', (tools) => SHIP_PENNANT.draw(tools, frame), SHIP_PENNANT.bounds);
+for (const [type, { bounds, draw }] of Object.entries(SHIPS)) {
+  assert.ok(SURFACE_PROPS.has(type), `${type} floats`);
+  assert.ok(Math.min(...rects(`${type}'s hull`, (tools) => draw(tools, SHIP_VIEW.hull), bounds).map(([, top]) => top)) >= -140, 'the hull has no masts');
+  assert.equal(fitOf(type, 400).hullOnly, false);
+  assert.equal(fitOf(type, 400, { layer: 'front' }).hullOnly, true);
+}
 
 for (const [type, { bounds, draw }] of Object.entries(POTS)) rects(type, draw, bounds);
 // Every way the jars stand stays in their bounds, and a trail's jars differ.

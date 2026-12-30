@@ -34,6 +34,7 @@ import { WINDOWS, windowLit } from "./window-props.js";
 import { CLOCKS } from "./clock-props.js";
 import { LIGHTHOUSE_LAMP } from "./lighthouse-props.js";
 import { FERRIS, GLOBE_LAMP, metroLights } from "./nightlife-props.js";
+import { SHIP_LIGHTS } from "./ship-props.js";
 import { NISSE_DOOR_HEART } from "./door-props.js";
 import { lightsLevel } from "./wreck.js";
 
@@ -41,7 +42,7 @@ const LIGHT_PROPS = new Set([
   "lantern", "mine-lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS),
   "buoy", "buoy-green", "torch", "wall-torch", "fireplace", "lamp", "mushrooms", "glow-worms",
   "crystal", "amber-crystal", "goblins-gold", "light-shaft", "crane", "hut", "farmhouse",
-  "wind-turbine", "tent", "watchtower", "lighthouse", "globe-lamp", "metro-train", "metro-car", "ferris-wheel", "nisse-door", ...Object.keys(WINDOWS), ...Object.keys(CLOCKS),
+  "wind-turbine", "tent", "watchtower", "lighthouse", "globe-lamp", "metro-train", "metro-car", "ferris-wheel", "nisse-door", ...Object.keys(SHIP_LIGHTS), ...Object.keys(WINDOWS), ...Object.keys(CLOCKS),
 ]);
 
 // Per look of the day (the keyframes of time-of-day.js): the light open sky
@@ -701,6 +702,15 @@ export function createLighting(live, { still = false } = {}) {
         for (const centre of metroLights(type)) {
           const window = at(...centre);
           if (darkAt(entry, window.x, window.y)) lights.push({ x: window.x, y: window.y, radius: 120, color: LAMP, strength: 0.6 });
+        }
+      } else if (type in SHIP_LIGHTS) {
+        if (fit?.hullOnly) continue;
+        // The lightship's lantern carries far; the rest is lamplight in windows.
+        const lantern = type === "lightship";
+        for (const [lx, ly] of SHIP_LIGHTS[type]) {
+          const light = at(lx, ly + (fit?.surface ?? 0));
+          if (!darkAt(entry, light.x, light.y)) continue;
+          lights.push({ x: light.x, y: light.y, radius: lantern ? 230 : 110, color: LAMP, strength: lantern ? 0.8 : 0.6, ...(lantern ? { flare: LAMP_FLARE } : {}) });
         }
       } else if (type === "ferris-wheel") {
         const hub = at(FERRIS.x, FERRIS.y);

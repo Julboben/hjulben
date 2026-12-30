@@ -205,6 +205,7 @@ import { WINDOWS } from "./window-props.js";
 import { drawHoist, drawHoistLoad, drawTimberRailing, HARBOUR, HOIST_BOUNDS, HOIST_LOAD_BOUNDS, TIMBER_RAILING_BOUNDS } from "./harbour-props.js";
 import { drawRainbow, RAINBOW_BOUNDS } from "./rainbow-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
+import { SHIP_PARTS, SHIP_PENNANT, SHIPS } from "./ship-props.js";
 import { CLOCKS } from "./clock-props.js";
 import { drawLighthouse, LIGHTHOUSE_BOUNDS } from "./lighthouse-props.js";
 import { FERRIS_CABIN, NIGHTLIFE } from "./nightlife-props.js";
@@ -384,6 +385,10 @@ const CANOPY_SPRITES = {
   ...POTS,
   ...WINDOWS,
   ...SWAN_BOATS,
+  // A ship's variant is its view (see SHIP_VIEW), and a pennant's the frame of its flutter.
+  ...SHIPS,
+  ...SHIP_PARTS,
+  "ship-pennant": SHIP_PENNANT,
   ...CLOCKS,
   railing: { bounds: RAILING_BOUNDS, draw: drawRailing },
   "timber-railing": { bounds: TIMBER_RAILING_BOUNDS, draw: drawTimberRailing },
