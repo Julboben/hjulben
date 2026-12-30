@@ -146,7 +146,7 @@ for (const height of [PILLAR.least, 132, 270, PILLAR.reach]) {
   assert.ok(!warnings.some((m) => /unknown type/.test(m.text)), warnings.map((m) => m.text).join('\n'));
   assert.deepEqual(types.filter(canFlip), []);
   assert.deepEqual(types.filter(canRotate), [...Object.keys(CYPRESSES), 'rosette']);
-  assert.deepEqual([...OVERHANGING_PROPS], Object.keys(HANGING_FLOWERS));
+  assert.ok(Object.keys(HANGING_FLOWERS).every((type) => OVERHANGING_PROPS.has(type)));
 }
 
 console.log('Garden tests passed.');

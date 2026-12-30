@@ -116,7 +116,7 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
   > The one where you hang off a jetty by your front wheel. Every edge in this harbour is a little too high to land on cleanly, but the front wheel can catch it: keep the gas on and work the lean, and the bike pulls itself up. 1. The stone quay, over a ford: the first catch, with apple 1 just past the edge. A miss only costs the time to ride back for another run-up. 2. The high pier and its boathouse, over deep water. Apple 2 hangs just under the edge. 3. The barges: come down off the pier and hop from one to the next, through apple 3 low between them. 4. The coal pier, in two steps. Apple 4 floats above the first edge, and apple 5 hangs just under the second, higher one. 5. The breakwater: a calm stretch past the harbour light, to build speed for the last jump. 6. The ferry has just cast off: catch its stern, through apple 6 under the edge. The flower hangs over the foredeck. A rider with enough speed can clear the coal pier's edges without hanging from them.
 
-- **25. Boomerang:** Turning around in the air. Ride up a curled wall, turn as you hang, and land facing back on the ledge above. *Also new:* Waterfalls. (gold 47.5 s, bot 45.1 s)
+- **25. Boomerang:** Turning around in the air. Ride up a curled wall, turn as you hang, and land facing back on the ledge above. *Also new:* Waterfalls. (gold 42 s, bot 39.8 s)
 
   > Up a river gorge, back and forth across one great waterfall. The river has worn the rock into curled walls that throw you straight up: hold the gas all the way in, level the bike as it rises, press turn (Space) near the top and land facing back on the ledge above. Miss a gap and the pools below catch you.
 

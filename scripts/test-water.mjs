@@ -1,4 +1,4 @@
-// Water bodies: the data format, validation, and how the bike and rider behave in them.
+// Water bodies: the data format, validation, how the bike and rider behave in them, and the rainbow in a waterfall's spray.
 import assert from 'node:assert/strict';
 import { STEP } from '../js/config.js';
 import { createEffects } from '../js/effects.js';
@@ -11,6 +11,9 @@ import { resolveWeather } from '../js/weather.js';
 import { terrainGeometry } from '../js/terrain.js';
 import { polygonBlock, rectangle } from './lib/terrain-fixtures.mjs';
 import { propSpan, propWallFit, waterPropAt } from '../js/prop-placement.js';
+import { PROP_HANG, PROP_RISE } from '../js/prop-index.js';
+import { OVERHANGING_PROPS } from '../js/prop-rules.js';
+import { RAINBOW_BOUNDS, drawRainbow, rainbowGlow } from '../js/rainbow-props.js';
 import { DRAGONFLY_RANGE, FISH_HALF, FISH_RANGE, FROG_LEAP, SURFACE_PROPS, WATER_PROPS, dragonflyAt, fishDart, fishSwim, frogLeap, risingBubbles } from '../js/water-props.js';
 
 const flatTrail = (overrides = {}) => ({
@@ -615,6 +618,36 @@ const errors = trail => validateTrail(trail).filter(message => message.type === 
   assert.ok(drying > 0.1 && drying < 0.3, `two seconds out of the water dry the boots a little (${drying.toFixed(2)})`);
   effects.reset(ford);
   assert.deepEqual({ ...effects.riderWet }, { boots: 0, legs: 0, body: 0, head: 0 }, 'a new ride starts dry');
+}
+
+// The rainbow in a fall's spray: the same on both sides, within its bounds, in
+// front of the falls, and only there while the sun is out.
+{
+  const [left, top, right, bottom] = RAINBOW_BOUNDS;
+  const cells = new Set();
+  drawRainbow({
+    pixelRect: (x, y, width, height, color) => {
+      assert.ok([x, y, width, height].every(value => value % 2 === 0), 'the rainbow is on the art grid');
+      assert.ok(x >= left && y >= top && x + width <= right && y + height <= bottom, 'the rainbow is within its bounds');
+      assert.match(color, /^#[0-9a-f]{8}$/, 'the rainbow is see-through');
+      cells.add(`${x},${y},${color}`);
+    },
+  });
+  for (const cell of cells) {
+    const [x, y, color] = cell.split(',');
+    assert.ok(cells.has(`${-Number(x) - 2},${y},${color}`), 'its two sides match');
+  }
+  assert.ok(PROP_RISE.rainbow >= -top && (PROP_HANG.rainbow ?? 0) >= bottom);
+  assert.ok(OVERHANGING_PROPS.has('rainbow'));
+
+  const weather = resolveWeather({ sun: 0.7 });
+  const noon = rainbowGlow({ clock: 12, weather });
+  assert.ok(noon > 0.9 && noon <= 1);
+  assert.equal(rainbowGlow({ clock: 0, weather }), 0, 'there is none at night');
+  assert.equal(rainbowGlow({ clock: 12, weather: resolveWeather({ sun: 0 }) }), 0, 'nor without sun');
+  assert.ok(rainbowGlow({ clock: 12, weather, clouded: 0.5 }) < noon, 'a cloud over the sun fades it');
+  for (let time = 0; time < 20; time += 0.5) assert.ok(rainbowGlow({ time, clock: 12, weather }, 0.3) <= 1);
+  assert.deepEqual(validateTrail(normalizeTrail(flatTrail({ props: [{ type: 'rainbow', x: 600, y: 320, layer: 'back' }] }))).filter(({ text }) => /unknown type/.test(text)), []);
 }
 
 console.log('Water tests passed.');

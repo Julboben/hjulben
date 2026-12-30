@@ -38,6 +38,7 @@ import { GOLD_REACH, SHAFT_REACH, shaftSpan } from "./cave-light-props.js";
 import { BUNTING, CRAB_RANGE } from "./coast-props.js";
 import { WINDOWS } from "./window-props.js";
 import { HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_REACH } from "./harbour-props.js";
+import { RAINBOW_BOUNDS } from "./rainbow-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
 import { CLOCKS } from "./clock-props.js";
 import { LIGHTHOUSE_BEAM, LIGHTHOUSE_BOUNDS, LIGHTHOUSE_LAMP } from "./lighthouse-props.js";
@@ -215,6 +216,7 @@ export const PROP_RISE = {
   "lookout-tower": -LOOKOUT.ridge + 4,
   fountain: FOUNTAIN.jet - FOUNTAIN.rim + 12,
   lighthouse: -LIGHTHOUSE_BOUNDS[1] + 4,
+  rainbow: -RAINBOW_BOUNDS[1],
   ...Object.fromEntries(Object.entries({ ...WINDOWS, ...SWAN_BOATS, ...CLOCKS }).map(([type, { bounds }]) => [type, -bounds[1] + 4])),
 };
 // How far each prop's art hangs below its anchor, for culling.
@@ -322,6 +324,7 @@ const PROP_REACH = {
   vulture: VULTURE_ORBIT.x + 40,
   flock: FLOCK_HALF + 12,
   "heat-haze": HAZE_HALF + 10,
+  rainbow: RAINBOW_BOUNDS[2],
   "ski-lift": CABLE_HALF + 30,
   hut: 104,
   banner: 96,

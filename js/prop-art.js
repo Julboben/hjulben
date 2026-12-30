@@ -494,6 +494,7 @@ import { NEON_SIGNS, NEON_HEIGHT } from "./neon-props.js";
 import { POTS, POT_DEPTH, jarsLayout } from "./pot-props.js";
 import { SHOP_AWNINGS, WINDOWS, windowLit } from "./window-props.js";
 import { drawHoistRope, HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_REACH, HOIST_ROPE, TIMBER_RAILING_BOUNDS } from "./harbour-props.js";
+import { RAINBOW_BOUNDS, rainbowGlow } from "./rainbow-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
 import { CLOCKS, drawClockHands } from "./clock-props.js";
 import { LIGHTHOUSE_BOUNDS, LIGHTHOUSE_FLASH, LIGHTHOUSE_LAMP, LIGHTHOUSE_LIGHT, lighthouseBeams } from "./lighthouse-props.js";
@@ -584,7 +585,6 @@ import {
 } from "./prop-sprites.js";
 import {
   signBoard,
-  OVERHANGING_PROPS,
   PAINTED_PROPS,
   WALL_PROPS,
   LOOSE_STONES,
@@ -857,6 +857,7 @@ const PROP_EXTENTS = {
   dumpster: [-42, -74, 42],
   lamp: [-8, LAMP_HEAD.y - 16, 36],
   lighthouse: LIGHTHOUSE_BOUNDS.slice(0, 3),
+  rainbow: RAINBOW_BOUNDS.slice(0, 3),
   crane: [-74, CRANE_LIGHTS[0][1] - 6, 176],
   // Fitted to where they stand; these are their usual sizes, for the editor.
   scaffolding: [-112, -332, 116],
@@ -1159,7 +1160,7 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
   if (type === "fishing-rod") bottom = Math.max(bottom, ROD_REACH + 8);
   if (type === "winch") bottom = Math.max(bottom, WINCH_BOUNDS[3]);
   if (type === "water-wheel") bottom = Math.max(bottom, (fit?.hub ?? 0) + WATER_WHEEL_BOUNDS[3]);
-  if (OVERHANGING_PROPS.has(type)) bottom = Math.max(bottom, HANGING_FLOWERS_BOUNDS[3]);
+  if (HANGING_FLOWERS[type]) bottom = Math.max(bottom, HANGING_FLOWERS_BOUNDS[3]);
   if (type === "wall-torch") bottom = Math.max(bottom, WALL_TORCH_BOUNDS[3]);
   if (NEON_SIGNS[type]) bottom = Math.max(bottom, NEON_SIGNS[type].bounds[3]);
   if (type === "clothesline-wall") bottom = Math.max(bottom, washingExtent(type, null)[3]);
@@ -1757,7 +1758,7 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       drawCypressFoot({ pixelRect }, groundOffset);
       drawSwayingCanopy(type, windSwayOf(scene, x, 0.5));
     }),
-    ...drawnAlike(OVERHANGING_PROPS, ({ type, x, y, wall, scene }) => {
+    ...drawnAlike(Object.keys(HANGING_FLOWERS), ({ type, x, y, wall, scene }) => {
       // Swaying in the wind and swinging after a hard landing nearby, like vines.
       if (wall) {
         const { wind, downwind } = propWind(scene);
@@ -3023,6 +3024,10 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
           const at = butterflyAt(scene.time || 0, propNoise(x, 102), index);
           drawButterfly({ pixelRect }, index, { ...at, y: at.y + groundRise(groundOffset, at.x) });
         }
+    },
+    rainbow({ type, x, scene }) {
+      ctx.globalAlpha *= rainbowGlow(scene, propNoise(x, 103));
+      drawCanopy(type);
     },
     // Only their light shows; it is drawn with the glowing parts.
     ...drawnAlike(["fireflies", "light-shaft"], () => {}),

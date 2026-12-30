@@ -861,6 +861,7 @@ export function validateTrail(trail) {
         "fish-rack",
         "loft-hoist",
         "lighthouse",
+        "rainbow",
         "scrub",
         "scrub-dry",
         "dead-tree",

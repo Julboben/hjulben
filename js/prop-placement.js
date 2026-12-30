@@ -11,7 +11,7 @@ import {
   terrainCollisionsAt,
   terrainRaycastAt,
 } from "./terrain.js";
-import { propRotation, WALL_PROPS, ROCK_FITTED_PROPS, CEILING_PROPS, LOOSE_STONES, OVERHANGING_PROPS } from "./prop-rules.js";
+import { propRotation, WALL_PROPS, ROCK_FITTED_PROPS, CEILING_PROPS, LOOSE_STONES } from "./prop-rules.js";
 import { stoneColors } from "./stone-props.js";
 import { canFlip } from "./trail-schema.js";
 import {
@@ -48,6 +48,7 @@ import {
   WALL_TORCH,
   PILLAR_SIDES,
   PILLAR,
+  HANGING_FLOWERS,
   HANGING_FLOWERS_BOUNDS,
   PERGOLA,
   PERGOLAS,
@@ -604,7 +605,7 @@ function rockFit(trail, prop) {
     const groundAt = propGroundOffset(trail, prop);
     return { grounds: Array.from({ length: MEADOW_HALF + 1 }, (_, i) => groundAt(i * ART_PIXEL - MEADOW_HALF + 1)) };
   }
-  if (OVERHANGING_PROPS.has(prop.type)) return edgeFit(trail, prop.x, y);
+  if (prop.type in HANGING_FLOWERS) return edgeFit(trail, prop.x, y);
   if (prop.type === "dungeon-bars") {
     // The roof over each bar, from just above the floor.
     const roofs = BAR_XS.map((local) => {
@@ -985,7 +986,7 @@ export function propSpan(type, fit) {
   if (type === "minecart") return [52, 4];
   if (type === "rock-column") return [COLUMN_REACH + 12, 8];
   if (type === "column") return [PILLAR.reach + 12, 8];
-  if (OVERHANGING_PROPS.has(type)) return [-HANGING_FLOWERS_BOUNDS[1], HANGING_FLOWERS_BOUNDS[3]];
+  if (type in HANGING_FLOWERS) return [-HANGING_FLOWERS_BOUNDS[1], HANGING_FLOWERS_BOUNDS[3]];
   if (type === "wall-torch") return [36 - WALL_TORCH.flame - (fit?.body ?? 0), WALL_TORCH_BOUNDS[3]];
   if (type === "mine-lamp") return [-MINE_LAMP_BOUNDS[1] - (fit?.body ?? 0), MINE_LAMP_BOUNDS[3]];
   if (NEON_SIGNS[type]) return [-NEON_SIGNS[type].bounds[1] - (fit?.body ?? 0), NEON_SIGNS[type].bounds[3]];

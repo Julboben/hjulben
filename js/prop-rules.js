@@ -15,8 +15,8 @@ export const WALL_PROPS = new Set(["vines", "roots", "moss", "goblins-gold", "iv
 export const PAINTED_PROPS = new Set(["graffiti", "tutorial-lean", "tutorial-lean-forward", "tutorial-flip", "tutorial-rotate", "tutorial-light", "tutorial-restart", "tutorial-ledge", "tutorial-gas", "tutorial-brake", "tally-marks", "gold-vein", "rosette", ...Object.keys(GRAFFITI_PIECES)]);
 /** Painted props that are only ever on the rock itself: a gold vein and a rosette can be on a back wall, as back-layer props. */
 export const isPaintOnly = (type) => PAINTED_PROPS.has(type) && type !== "gold-vein" && type !== "rosette";
-/** Props that hang in front of the terrain but behind the rider, whatever their layer, so they never hide the bike. */
-export const OVERHANGING_PROPS = new Set(Object.keys(HANGING_FLOWERS));
+/** Props that hang in front of the terrain and its waterfalls but behind the rider, whatever their layer, so they never hide the bike. */
+export const OVERHANGING_PROPS = new Set([...Object.keys(HANGING_FLOWERS), "rainbow"]);
 
 export const TEXT_PROPS = new Set(["sign", "banner", "pit-board", "stall"]);
 // Props that hang from a cave ceiling. Each looks up from its anchor for the
@@ -50,13 +50,13 @@ export const LOOSE_STONES = new Set(["rock", "boulder"]);
 // wall, as a neon sign does, hanging flowers follow the edge they hang over, a
 // clothesline's and a pergola's posts and low plants the ground, and a wall line finds the walls
 // either side of it.
-export const ROCK_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "trestle", ...Object.keys(POSTS), ...Object.keys(PERGOLAS), ...Object.keys(SCAFFOLDS), "dungeon-bars", "minecart", "stalagmites", "rock-column", "column", "rubble", ...LOOSE_STONES, "mine-lamp", "wall-torch", "clothesline", "clothesline-wall", ...Object.keys(NEON_SIGNS), ...MEADOW_PLANTS, ...OVERHANGING_PROPS]);
+export const ROCK_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "trestle", ...Object.keys(POSTS), ...Object.keys(PERGOLAS), ...Object.keys(SCAFFOLDS), "dungeon-bars", "minecart", "stalagmites", "rock-column", "column", "rubble", ...LOOSE_STONES, "mine-lamp", "wall-torch", "clothesline", "clothesline-wall", ...Object.keys(NEON_SIGNS), ...MEADOW_PLANTS, ...Object.keys(HANGING_FLOWERS)]);
 // Props that fit themselves to the world or move through it keep their own
 // angle: ceiling, rock-fitted and water props, and the animals and effects
 // that wander, fly or shimmer, and the ski lift, whose chair hangs plumb, the
 // fishing rod and the loft hoist, whose lines do, and moss and goblin's gold, which lie along whatever surface they find. Other wall props and
 // graffiti turn about their anchor.
-const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "cat", "deer", "goat", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "gull", "pigeon", "crow", "heron", "flock", "geese", ...FARM_ANIMALS, "lizard", "fishing-rod", "heat-haze", "butterflies", "fireflies", "ski-lift", "smoke", "moss", "goblins-gold", "water-wheel", "loft-hoist"]);
+const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "cat", "deer", "goat", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "gull", "pigeon", "crow", "heron", "flock", "geese", ...FARM_ANIMALS, "lizard", "fishing-rod", "heat-haze", "butterflies", "fireflies", "rainbow", "ski-lift", "smoke", "moss", "goblins-gold", "water-wheel", "loft-hoist"]);
 export const canRotate = (type) =>
   (!ROCK_FITTED_PROPS.has(type) || LOOSE_STONES.has(type)) &&
   !WATER_PROPS.has(type) &&

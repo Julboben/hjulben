@@ -1,17 +1,14 @@
 {
   "name": "Boomerang",
+  "finish": {
+    "x": 232,
+    "y": -769
+  },
   "description": "Up a river gorge, back and forth across one great waterfall. The river has worn the rock into curled walls that throw you straight up: hold the gas all the way in, level the bike as it rises, press turn (Space) near the top and land facing back on the ledge above. Miss a gap and the pools below catch you.",
-  "lesson": "Turning around in the air. Ride up a curled wall, turn as you hang, and land facing back on the ledge above.",
-  "alsoNew": "Waterfalls.",
-  "world": "Lakeland",
   "start": {
     "x": 40,
     "y": 288,
     "facing": 1
-  },
-  "finish": {
-    "x": 232,
-    "y": -769
   },
   "terrainBlocks": [
     {
@@ -301,7 +298,37 @@
           },
           {
             "id": "bank-turf-20",
-            "x": 1740,
+            "x": 1676,
+            "y": 120,
+            "mode": "smooth",
+            "in": [
+              1668,
+              119
+            ],
+            "out": [
+              1684,
+              121
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-turf-21",
+            "x": 1718,
+            "y": 120,
+            "mode": "smooth",
+            "in": [
+              1708,
+              122
+            ],
+            "out": [
+              1728,
+              118
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-turf-22",
+            "x": 1734,
             "y": 104,
             "mode": "corner",
             "in": null,
@@ -309,8 +336,17 @@
             "edge": "straight"
           },
           {
-            "id": "bank-turf-21",
-            "x": 1740,
+            "id": "bank-turf-23",
+            "x": 1760,
+            "y": 102,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bank-turf-24",
+            "x": 1760,
             "y": 1300,
             "mode": "corner",
             "in": null,
@@ -608,17 +644,56 @@
           },
           {
             "id": "bank-20",
-            "x": 1740,
-            "y": 104,
+            "x": 1676,
+            "y": 120,
+            "mode": "smooth",
+            "in": [
+              1668,
+              119
+            ],
+            "out": [
+              1684,
+              121
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-21",
+            "x": 1718,
+            "y": 121,
+            "mode": "smooth",
+            "in": [
+              1708,
+              123
+            ],
+            "out": [
+              1728,
+              119
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "bank-22",
+            "x": 1734,
+            "y": 105,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "bank-21",
-            "x": 1740,
-            "y": 1306,
+            "id": "bank-23",
+            "x": 1760,
+            "y": 102,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "bank-24",
+            "x": 1760,
+            "y": 1302,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -636,7 +711,7 @@
         "nodes": [
           {
             "id": "b-west-turf-0",
-            "x": -340,
+            "x": -460,
             "y": -15,
             "mode": "corner",
             "in": null,
@@ -906,8 +981,8 @@
           },
           {
             "id": "b-west-turf-21",
-            "x": -340,
-            "y": 201,
+            "x": -460,
+            "y": 197,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -925,7 +1000,7 @@
         "nodes": [
           {
             "id": "b-west-0",
-            "x": -340,
+            "x": -460,
             "y": -15,
             "mode": "corner",
             "in": null,
@@ -1195,8 +1270,8 @@
           },
           {
             "id": "b-west-21",
-            "x": -340,
-            "y": 201,
+            "x": -460,
+            "y": 197,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -1921,8 +1996,8 @@
           },
           {
             "id": "c-turf-20",
-            "x": 1860,
-            "y": -150,
+            "x": 1880,
+            "y": -30,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -1930,21 +2005,36 @@
           },
           {
             "id": "c-turf-21",
-            "x": 1700,
-            "y": -156,
+            "x": 1800,
+            "y": -106,
             "mode": "smooth",
             "in": [
-              1740,
-              -152
+              1822,
+              -76
             ],
             "out": [
-              1660,
-              -160
+              1778,
+              -136
             ],
             "edge": "curve"
           },
           {
             "id": "c-turf-22",
+            "x": 1700,
+            "y": -152,
+            "mode": "smooth",
+            "in": [
+              1744,
+              -144
+            ],
+            "out": [
+              1656,
+              -160
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-turf-23",
             "x": 1560,
             "y": -144,
             "mode": "smooth",
@@ -1959,7 +2049,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-turf-23",
+            "id": "c-turf-24",
             "x": 1450,
             "y": -96,
             "mode": "smooth",
@@ -1974,7 +2064,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-turf-24",
+            "id": "c-turf-25",
             "x": 1370,
             "y": -54,
             "mode": "smooth",
@@ -1989,7 +2079,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-turf-25",
+            "id": "c-turf-26",
             "x": 1239.76,
             "y": -35.11,
             "mode": "smooth",
@@ -2004,7 +2094,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-turf-26",
+            "id": "c-turf-27",
             "x": 1129.5,
             "y": -35.81,
             "mode": "smooth",
@@ -2019,7 +2109,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-turf-27",
+            "id": "c-turf-28",
             "x": 1053.39,
             "y": -27.3,
             "mode": "smooth",
@@ -2034,7 +2124,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-turf-28",
+            "id": "c-turf-29",
             "x": 975.49,
             "y": -37.86,
             "mode": "smooth",
@@ -2049,7 +2139,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-turf-29",
+            "id": "c-turf-30",
             "x": 862.85,
             "y": -20.3,
             "mode": "smooth",
@@ -2064,7 +2154,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-turf-30",
+            "id": "c-turf-31",
             "x": 776.69,
             "y": -34.67,
             "mode": "smooth",
@@ -2079,7 +2169,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-turf-31",
+            "id": "c-turf-32",
             "x": 676.06,
             "y": -28.94,
             "mode": "smooth",
@@ -2094,7 +2184,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-turf-32",
+            "id": "c-turf-33",
             "x": 585.51,
             "y": -24.13,
             "mode": "smooth",
@@ -2109,7 +2199,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-turf-33",
+            "id": "c-turf-34",
             "x": 489.63,
             "y": -13.33,
             "mode": "smooth",
@@ -2124,7 +2214,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-turf-34",
+            "id": "c-turf-35",
             "x": 419.99,
             "y": -21.15,
             "mode": "smooth",
@@ -2139,7 +2229,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-turf-35",
+            "id": "c-turf-36",
             "x": 315.2,
             "y": -29.81,
             "mode": "smooth",
@@ -2154,7 +2244,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-turf-36",
+            "id": "c-turf-37",
             "x": 238.13,
             "y": -41.81,
             "mode": "smooth",
@@ -2169,7 +2259,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-turf-37",
+            "id": "c-turf-38",
             "x": 94,
             "y": -74,
             "mode": "corner",
@@ -2456,8 +2546,8 @@
           },
           {
             "id": "c-20",
-            "x": 1860,
-            "y": -150,
+            "x": 1880,
+            "y": -30,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -2465,21 +2555,36 @@
           },
           {
             "id": "c-21",
-            "x": 1700,
-            "y": -156,
+            "x": 1800,
+            "y": -106,
             "mode": "smooth",
             "in": [
-              1740,
-              -152
+              1822,
+              -76
             ],
             "out": [
-              1660,
-              -160
+              1778,
+              -136
             ],
             "edge": "curve"
           },
           {
             "id": "c-22",
+            "x": 1700,
+            "y": -152,
+            "mode": "smooth",
+            "in": [
+              1744,
+              -144
+            ],
+            "out": [
+              1656,
+              -160
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "c-23",
             "x": 1560,
             "y": -144,
             "mode": "smooth",
@@ -2494,7 +2599,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-23",
+            "id": "c-24",
             "x": 1450,
             "y": -96,
             "mode": "smooth",
@@ -2509,7 +2614,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-24",
+            "id": "c-25",
             "x": 1370,
             "y": -54,
             "mode": "smooth",
@@ -2524,7 +2629,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-25",
+            "id": "c-26",
             "x": 1239.76,
             "y": -35.11,
             "mode": "smooth",
@@ -2539,7 +2644,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-26",
+            "id": "c-27",
             "x": 1129.5,
             "y": -35.81,
             "mode": "smooth",
@@ -2554,7 +2659,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-27",
+            "id": "c-28",
             "x": 1053.39,
             "y": -27.3,
             "mode": "smooth",
@@ -2569,7 +2674,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-28",
+            "id": "c-29",
             "x": 975.49,
             "y": -37.86,
             "mode": "smooth",
@@ -2584,7 +2689,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-29",
+            "id": "c-30",
             "x": 862.85,
             "y": -20.3,
             "mode": "smooth",
@@ -2599,7 +2704,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-30",
+            "id": "c-31",
             "x": 776.69,
             "y": -34.67,
             "mode": "smooth",
@@ -2614,7 +2719,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-31",
+            "id": "c-32",
             "x": 676.06,
             "y": -28.94,
             "mode": "smooth",
@@ -2629,7 +2734,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-32",
+            "id": "c-33",
             "x": 585.51,
             "y": -24.13,
             "mode": "smooth",
@@ -2644,7 +2749,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-33",
+            "id": "c-34",
             "x": 489.63,
             "y": -13.33,
             "mode": "smooth",
@@ -2659,7 +2764,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-34",
+            "id": "c-35",
             "x": 419.99,
             "y": -21.15,
             "mode": "smooth",
@@ -2674,7 +2779,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-35",
+            "id": "c-36",
             "x": 315.2,
             "y": -29.81,
             "mode": "smooth",
@@ -2689,7 +2794,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-36",
+            "id": "c-37",
             "x": 238.13,
             "y": -41.81,
             "mode": "smooth",
@@ -2704,7 +2809,7 @@
             "edge": "curve"
           },
           {
-            "id": "c-37",
+            "id": "c-38",
             "x": 94,
             "y": -74,
             "mode": "corner",
@@ -4213,7 +4318,7 @@
           {
             "id": "e-east-turf-17",
             "x": 2160,
-            "y": -420,
+            "y": -320,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -4221,21 +4326,45 @@
           },
           {
             "id": "e-east-turf-18",
+            "x": 1880,
+            "y": -360,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-east-turf-19",
             "x": 1800,
-            "y": -470,
+            "y": -446,
             "mode": "smooth",
             "in": [
-              1860,
-              -440
+              1824,
+              -406
             ],
             "out": [
-              1740,
-              -500
+              1776,
+              -486
             ],
             "edge": "curve"
           },
           {
-            "id": "e-east-turf-19",
+            "id": "e-east-turf-20",
+            "x": 1720,
+            "y": -508,
+            "mode": "smooth",
+            "in": [
+              1764,
+              -488
+            ],
+            "out": [
+              1676,
+              -528
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-turf-21",
             "x": 1620,
             "y": -538,
             "mode": "smooth",
@@ -4250,7 +4379,7 @@
             "edge": "curve"
           },
           {
-            "id": "e-east-turf-20",
+            "id": "e-east-turf-22",
             "x": 1450,
             "y": -536,
             "mode": "smooth",
@@ -4265,7 +4394,7 @@
             "edge": "curve"
           },
           {
-            "id": "e-east-turf-21",
+            "id": "e-east-turf-23",
             "x": 1340,
             "y": -488,
             "mode": "smooth",
@@ -4280,7 +4409,7 @@
             "edge": "curve"
           },
           {
-            "id": "e-east-turf-22",
+            "id": "e-east-turf-24",
             "x": 1260,
             "y": -442,
             "mode": "smooth",
@@ -4295,7 +4424,7 @@
             "edge": "curve"
           },
           {
-            "id": "e-east-turf-23",
+            "id": "e-east-turf-25",
             "x": 1098.06,
             "y": -403.86,
             "mode": "smooth",
@@ -4310,7 +4439,7 @@
             "edge": "curve"
           },
           {
-            "id": "e-east-turf-24",
+            "id": "e-east-turf-26",
             "x": 1020.68,
             "y": -407.37,
             "mode": "smooth",
@@ -4325,7 +4454,7 @@
             "edge": "curve"
           },
           {
-            "id": "e-east-turf-25",
+            "id": "e-east-turf-27",
             "x": 898.57,
             "y": -396.53,
             "mode": "smooth",
@@ -4562,7 +4691,7 @@
           {
             "id": "e-east-17",
             "x": 2160,
-            "y": -420,
+            "y": -320,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -4570,21 +4699,45 @@
           },
           {
             "id": "e-east-18",
+            "x": 1880,
+            "y": -360,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "e-east-19",
             "x": 1800,
-            "y": -470,
+            "y": -446,
             "mode": "smooth",
             "in": [
-              1860,
-              -440
+              1824,
+              -406
             ],
             "out": [
-              1740,
-              -500
+              1776,
+              -486
             ],
             "edge": "curve"
           },
           {
-            "id": "e-east-19",
+            "id": "e-east-20",
+            "x": 1720,
+            "y": -508,
+            "mode": "smooth",
+            "in": [
+              1764,
+              -488
+            ],
+            "out": [
+              1676,
+              -528
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "e-east-21",
             "x": 1620,
             "y": -538,
             "mode": "smooth",
@@ -4599,7 +4752,7 @@
             "edge": "curve"
           },
           {
-            "id": "e-east-20",
+            "id": "e-east-22",
             "x": 1450,
             "y": -536,
             "mode": "smooth",
@@ -4614,7 +4767,7 @@
             "edge": "curve"
           },
           {
-            "id": "e-east-21",
+            "id": "e-east-23",
             "x": 1340,
             "y": -488,
             "mode": "smooth",
@@ -4629,7 +4782,7 @@
             "edge": "curve"
           },
           {
-            "id": "e-east-22",
+            "id": "e-east-24",
             "x": 1260,
             "y": -442,
             "mode": "smooth",
@@ -4644,7 +4797,7 @@
             "edge": "curve"
           },
           {
-            "id": "e-east-23",
+            "id": "e-east-25",
             "x": 1098.06,
             "y": -403.86,
             "mode": "smooth",
@@ -4659,7 +4812,7 @@
             "edge": "curve"
           },
           {
-            "id": "e-east-24",
+            "id": "e-east-26",
             "x": 1020.68,
             "y": -407.37,
             "mode": "smooth",
@@ -4674,7 +4827,7 @@
             "edge": "curve"
           },
           {
-            "id": "e-east-25",
+            "id": "e-east-27",
             "x": 898.57,
             "y": -396.53,
             "mode": "smooth",
@@ -5878,6 +6031,338 @@
       "inner": []
     },
     {
+      "id": "east-cliff-turf",
+      "material": "grass",
+      "outer": {
+        "id": "east-cliff-turf-o",
+        "nodes": [
+          {
+            "id": "east-cliff-turf-0",
+            "x": 1730,
+            "y": -560,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "east-cliff-turf-1",
+            "x": 1736,
+            "y": -669,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "east-cliff-turf-2",
+            "x": 1762,
+            "y": -690,
+            "mode": "smooth",
+            "in": [
+              1756,
+              -676
+            ],
+            "out": [
+              1768,
+              -704
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-cliff-turf-3",
+            "x": 1780,
+            "y": -770,
+            "mode": "smooth",
+            "in": [
+              1778,
+              -736
+            ],
+            "out": [
+              1782,
+              -804
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-cliff-turf-4",
+            "x": 1762,
+            "y": -862,
+            "mode": "smooth",
+            "in": [
+              1772,
+              -828
+            ],
+            "out": [
+              1752,
+              -896
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-cliff-turf-5",
+            "x": 1742,
+            "y": -940,
+            "mode": "smooth",
+            "in": [
+              1744,
+              -916
+            ],
+            "out": [
+              1740,
+              -964
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-cliff-turf-6",
+            "x": 1756,
+            "y": -984,
+            "mode": "smooth",
+            "in": [
+              1746,
+              -970
+            ],
+            "out": [
+              1766,
+              -998
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-cliff-turf-7",
+            "x": 1816,
+            "y": -1006,
+            "mode": "smooth",
+            "in": [
+              1782,
+              -1000
+            ],
+            "out": [
+              1850,
+              -1012
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-cliff-turf-8",
+            "x": 2000,
+            "y": -1018,
+            "mode": "smooth",
+            "in": [
+              1930,
+              -1014
+            ],
+            "out": [
+              2070,
+              -1022
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-cliff-turf-9",
+            "x": 2400,
+            "y": -1036,
+            "mode": "smooth",
+            "in": [
+              2280,
+              -1032
+            ],
+            "out": [
+              2520,
+              -1040
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-cliff-turf-10",
+            "x": 3300,
+            "y": -1052,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "east-cliff-turf-11",
+            "x": 3300,
+            "y": -560,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "east-cliff",
+      "material": "rock",
+      "outer": {
+        "id": "east-cliff-o",
+        "nodes": [
+          {
+            "id": "east-cliff-0",
+            "x": 1730,
+            "y": -560,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "east-cliff-1",
+            "x": 1736,
+            "y": -669,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "east-cliff-2",
+            "x": 1762,
+            "y": -690,
+            "mode": "smooth",
+            "in": [
+              1756,
+              -676
+            ],
+            "out": [
+              1768,
+              -704
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-cliff-3",
+            "x": 1780,
+            "y": -770,
+            "mode": "smooth",
+            "in": [
+              1778,
+              -736
+            ],
+            "out": [
+              1782,
+              -804
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-cliff-4",
+            "x": 1762,
+            "y": -862,
+            "mode": "smooth",
+            "in": [
+              1772,
+              -828
+            ],
+            "out": [
+              1752,
+              -896
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-cliff-5",
+            "x": 1742,
+            "y": -940,
+            "mode": "smooth",
+            "in": [
+              1744,
+              -916
+            ],
+            "out": [
+              1740,
+              -964
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-cliff-6",
+            "x": 1756,
+            "y": -981,
+            "mode": "smooth",
+            "in": [
+              1746,
+              -967
+            ],
+            "out": [
+              1766,
+              -995
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-cliff-7",
+            "x": 1816,
+            "y": -996,
+            "mode": "smooth",
+            "in": [
+              1782,
+              -990
+            ],
+            "out": [
+              1850,
+              -1002
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-cliff-8",
+            "x": 2000,
+            "y": -1008,
+            "mode": "smooth",
+            "in": [
+              1930,
+              -1004
+            ],
+            "out": [
+              2070,
+              -1012
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-cliff-9",
+            "x": 2400,
+            "y": -1026,
+            "mode": "smooth",
+            "in": [
+              2280,
+              -1022
+            ],
+            "out": [
+              2520,
+              -1030
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "east-cliff-10",
+            "x": 3300,
+            "y": -1042,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "east-cliff-11",
+            "x": 3300,
+            "y": -560,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
       "id": "west",
       "material": "rock",
       "outer": {
@@ -5895,7 +6380,7 @@
           {
             "id": "west-1",
             "x": -1500,
-            "y": -879.07,
+            "y": -920,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -5904,7 +6389,7 @@
           {
             "id": "west-2",
             "x": -700,
-            "y": -842.79,
+            "y": -900,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -5912,36 +6397,51 @@
           },
           {
             "id": "west-3",
-            "x": -420,
-            "y": -788.37,
+            "x": -430,
+            "y": -870,
             "mode": "smooth",
             "in": [
-              -460,
-              -818.37
+              -470,
+              -890
             ],
             "out": [
-              -380,
-              -758.37
+              -390,
+              -850
             ],
             "edge": "curve"
           },
           {
             "id": "west-4",
-            "x": -330,
-            "y": -724.88,
+            "x": -345,
+            "y": -800,
             "mode": "smooth",
             "in": [
-              -350,
-              -754.88
+              -365,
+              -834
             ],
             "out": [
-              -310,
-              -694.88
+              -325,
+              -766
             ],
             "edge": "curve"
           },
           {
             "id": "west-5",
+            "x": -318,
+            "y": -730,
+            "mode": "smooth",
+            "in": [
+              -326,
+              -760
+            ],
+            "out": [
+              -310,
+              -700
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "west-6",
             "x": -300,
             "y": -606.98,
             "mode": "smooth",
@@ -5956,7 +6456,7 @@
             "edge": "curve"
           },
           {
-            "id": "west-6",
+            "id": "west-7",
             "x": -230,
             "y": -516.28,
             "mode": "smooth",
@@ -5971,7 +6471,7 @@
             "edge": "curve"
           },
           {
-            "id": "west-7",
+            "id": "west-8",
             "x": -210,
             "y": -398.37,
             "mode": "smooth",
@@ -5986,7 +6486,7 @@
             "edge": "curve"
           },
           {
-            "id": "west-8",
+            "id": "west-9",
             "x": -250,
             "y": -271.4,
             "mode": "smooth",
@@ -6001,7 +6501,7 @@
             "edge": "curve"
           },
           {
-            "id": "west-9",
+            "id": "west-10",
             "x": -190,
             "y": -180.7,
             "mode": "smooth",
@@ -6016,7 +6516,7 @@
             "edge": "curve"
           },
           {
-            "id": "west-10",
+            "id": "west-11",
             "x": -210,
             "y": -99.07,
             "mode": "corner",
@@ -6025,7 +6525,7 @@
             "edge": "straight"
           },
           {
-            "id": "west-11",
+            "id": "west-12",
             "x": -180,
             "y": -26.51,
             "mode": "smooth",
@@ -6040,7 +6540,7 @@
             "edge": "curve"
           },
           {
-            "id": "west-12",
+            "id": "west-13",
             "x": -230,
             "y": 82.33,
             "mode": "smooth",
@@ -6055,7 +6555,7 @@
             "edge": "curve"
           },
           {
-            "id": "west-13",
+            "id": "west-14",
             "x": -330,
             "y": 163.95,
             "mode": "smooth",
@@ -6070,7 +6570,7 @@
             "edge": "curve"
           },
           {
-            "id": "west-14",
+            "id": "west-15",
             "x": -380,
             "y": 254.65,
             "mode": "smooth",
@@ -6085,7 +6585,7 @@
             "edge": "curve"
           },
           {
-            "id": "west-15",
+            "id": "west-16",
             "x": -420,
             "y": 304,
             "mode": "corner",
@@ -6094,7 +6594,7 @@
             "edge": "straight"
           },
           {
-            "id": "west-16",
+            "id": "west-17",
             "x": -420,
             "y": 1300,
             "mode": "corner",
@@ -6107,324 +6607,738 @@
       "inner": []
     },
     {
-      "id": "wet-high",
+      "id": "wet-high-w",
       "material": "rock",
       "layer": "back",
       "group": "Cliff",
       "outer": {
-        "id": "wet-high-o",
+        "id": "wet-high-w-o",
         "nodes": [
           {
-            "id": "wet-high-13",
-            "x": 852,
-            "y": -655,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "wet-high-12",
-            "x": 880,
-            "y": -597.91,
+            "id": "wet-high-w-12",
+            "x": 654,
+            "y": -600,
             "mode": "smooth",
             "in": [
-              894,
-              -627.91
+              660,
+              -630
             ],
             "out": [
-              866,
-              -567.91
+              648,
+              -570
             ],
             "edge": "curve"
           },
           {
-            "id": "wet-high-11",
-            "x": 842,
-            "y": -507.21,
+            "id": "wet-high-w-11",
+            "x": 638,
+            "y": -480,
             "mode": "smooth",
             "in": [
-              828,
-              -547.21
+              630,
+              -530
             ],
             "out": [
-              856,
-              -467.21
+              646,
+              -430
             ],
             "edge": "curve"
           },
           {
-            "id": "wet-high-10",
-            "x": 880,
-            "y": -398.37,
+            "id": "wet-high-w-10",
+            "x": 656,
+            "y": -330,
             "mode": "smooth",
             "in": [
-              894,
-              -438.37
+              662,
+              -380
             ],
             "out": [
-              866,
-              -358.37
+              650,
+              -280
             ],
             "edge": "curve"
           },
           {
-            "id": "wet-high-9",
-            "x": 846,
-            "y": -289.53,
+            "id": "wet-high-w-9",
+            "x": 636,
+            "y": -180,
             "mode": "smooth",
             "in": [
-              834,
-              -329.53
+              628,
+              -220
             ],
             "out": [
-              858,
-              -249.53
+              644,
+              -140
             ],
             "edge": "curve"
           },
           {
-            "id": "wet-high-8",
-            "x": 884,
-            "y": -189.77,
-            "mode": "independent",
-            "in": [
-              900,
-              -229.77
-            ],
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "wet-high-7",
-            "x": 856,
+            "id": "wet-high-w-8",
+            "x": 648,
             "y": -74,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
+            "mode": "smooth",
+            "in": [
+              648,
+              -74
+            ],
+            "out": [
+              648,
+              -74
+            ],
+            "edge": "curve"
           },
           {
-            "id": "wet-high-6",
+            "id": "wet-high-w-7",
             "x": 548,
             "y": -74,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "wet-high-5",
-            "x": 520,
-            "y": -207.91,
             "mode": "smooth",
             "in": [
-              500,
-              -167.91
+              548,
+              -74
             ],
             "out": [
-              540,
-              -247.91
+              548,
+              -74
             ],
             "edge": "curve"
           },
           {
-            "id": "wet-high-4",
-            "x": 566,
-            "y": -316.74,
+            "id": "wet-high-w-6",
+            "x": 524,
+            "y": -190,
             "mode": "smooth",
             "in": [
-              580,
-              -276.74
+              534,
+              -150
             ],
             "out": [
+              514,
+              -230
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-w-5",
+            "x": 562,
+            "y": -300,
+            "mode": "smooth",
+            "in": [
               552,
-              -356.74
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "wet-high-3",
-            "x": 530,
-            "y": -407.44,
-            "mode": "smooth",
-            "in": [
-              516,
-              -367.44
+              -260
             ],
             "out": [
-              544,
-              -447.44
+              572,
+              -340
             ],
             "edge": "curve"
           },
           {
-            "id": "wet-high-2",
-            "x": 560,
-            "y": -516.28,
+            "id": "wet-high-w-4",
+            "x": 522,
+            "y": -400,
             "mode": "smooth",
             "in": [
-              576,
-              -486.28
+              534,
+              -360
             ],
             "out": [
-              544,
-              -546.28
+              510,
+              -440
             ],
             "edge": "curve"
           },
           {
-            "id": "wet-high-1",
-            "x": 520,
-            "y": -606.98,
-            "mode": "independent",
+            "id": "wet-high-w-3",
+            "x": 558,
+            "y": -510,
+            "mode": "smooth",
             "in": [
-              506,
-              -576.98
+              546,
+              -470
             ],
-            "out": null,
-            "edge": "straight"
+            "out": [
+              570,
+              -550
+            ],
+            "edge": "curve"
           },
           {
-            "id": "wet-high-0",
+            "id": "wet-high-w-2",
+            "x": 518,
+            "y": -600,
+            "mode": "smooth",
+            "in": [
+              528,
+              -570
+            ],
+            "out": [
+              508,
+              -630
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-w-1",
             "x": 548,
             "y": -655,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
+            "mode": "smooth",
+            "in": [
+              548,
+              -655
+            ],
+            "out": [
+              548,
+              -655
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-w-0",
+            "x": 660,
+            "y": -655,
+            "mode": "smooth",
+            "in": [
+              660,
+              -655
+            ],
+            "out": [
+              660,
+              -655
+            ],
+            "edge": "curve"
           }
         ]
       },
       "inner": []
     },
     {
-      "id": "wet-low",
+      "id": "wet-low-w",
       "material": "rock",
       "layer": "back",
       "group": "Cliff",
       "outer": {
-        "id": "wet-low-o",
+        "id": "wet-low-w-o",
         "nodes": [
           {
-            "id": "wet-low-9",
-            "x": 868,
-            "y": -70,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "wet-low-8",
-            "x": 900,
-            "y": 0.7,
+            "id": "wet-low-w-9",
+            "x": 628,
+            "y": -10,
             "mode": "smooth",
             "in": [
-              916,
-              -29.3
+              620,
+              -50
             ],
             "out": [
-              884,
-              30.7
+              636,
+              30
             ],
             "edge": "curve"
           },
           {
-            "id": "wet-low-7",
-            "x": 856,
-            "y": 91.4,
+            "id": "wet-low-w-8",
+            "x": 644,
+            "y": 110,
             "mode": "smooth",
             "in": [
-              846,
-              51.4
+              652,
+              60
+            ],
+            "out": [
+              636,
+              160
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-w-7",
+            "x": 616,
+            "y": 220,
+            "mode": "smooth",
+            "in": [
+              606,
+              180
+            ],
+            "out": [
+              626,
+              260
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-w-6",
+            "x": 630,
+            "y": 330,
+            "mode": "smooth",
+            "in": [
+              630,
+              330
+            ],
+            "out": [
+              630,
+              330
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-w-5",
+            "x": 472,
+            "y": 330,
+            "mode": "smooth",
+            "in": [
+              472,
+              330
+            ],
+            "out": [
+              472,
+              330
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-w-4",
+            "x": 514,
+            "y": 200,
+            "mode": "smooth",
+            "in": [
+              528,
+              236
+            ],
+            "out": [
+              500,
+              164
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-w-3",
+            "x": 550,
+            "y": 90,
+            "mode": "smooth",
+            "in": [
+              538,
+              124
+            ],
+            "out": [
+              562,
+              56
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-w-2",
+            "x": 502,
+            "y": 0,
+            "mode": "smooth",
+            "in": [
+              512,
+              34
+            ],
+            "out": [
+              492,
+              -34
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-w-1",
+            "x": 528,
+            "y": -70,
+            "mode": "smooth",
+            "in": [
+              528,
+              -70
+            ],
+            "out": [
+              528,
+              -70
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-w-0",
+            "x": 642,
+            "y": -70,
+            "mode": "smooth",
+            "in": [
+              642,
+              -70
+            ],
+            "out": [
+              642,
+              -70
+            ],
+            "edge": "curve"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "wet-high-e",
+      "material": "rock",
+      "layer": "back",
+      "group": "Cliff",
+      "outer": {
+        "id": "wet-high-e-o",
+        "nodes": [
+          {
+            "id": "wet-high-e-0",
+            "x": 740,
+            "y": -655,
+            "mode": "smooth",
+            "in": [
+              740,
+              -655
+            ],
+            "out": [
+              740,
+              -655
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-e-1",
+            "x": 852,
+            "y": -655,
+            "mode": "smooth",
+            "in": [
+              852,
+              -655
+            ],
+            "out": [
+              852,
+              -655
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-e-2",
+            "x": 882,
+            "y": -600,
+            "mode": "smooth",
+            "in": [
+              892,
+              -630
+            ],
+            "out": [
+              872,
+              -570
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-e-3",
+            "x": 842,
+            "y": -510,
+            "mode": "smooth",
+            "in": [
+              830,
+              -550
+            ],
+            "out": [
+              854,
+              -470
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-e-4",
+            "x": 878,
+            "y": -400,
+            "mode": "smooth",
+            "in": [
+              890,
+              -440
             ],
             "out": [
               866,
-              131.4
+              -360
             ],
             "edge": "curve"
           },
           {
-            "id": "wet-low-6",
-            "x": 884,
-            "y": 209.3,
-            "mode": "independent",
-            "in": [
-              864,
-              169.3
-            ],
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "wet-low-5",
-            "x": 930,
-            "y": 330,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "wet-low-4",
-            "x": 470,
-            "y": 330,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "wet-low-3",
-            "x": 512,
-            "y": 200.23,
+            "id": "wet-high-e-5",
+            "x": 838,
+            "y": -300,
             "mode": "smooth",
             "in": [
-              492,
-              240.23
+              828,
+              -340
             ],
             "out": [
-              532,
-              160.23
+              848,
+              -260
             ],
             "edge": "curve"
           },
           {
-            "id": "wet-low-2",
-            "x": 552,
-            "y": 100.47,
+            "id": "wet-high-e-6",
+            "x": 876,
+            "y": -190,
             "mode": "smooth",
             "in": [
-              570,
-              130.47
+              886,
+              -230
             ],
             "out": [
-              534,
-              70.47
+              866,
+              -150
             ],
             "edge": "curve"
           },
           {
-            "id": "wet-low-1",
-            "x": 500,
-            "y": 9.77,
-            "mode": "independent",
+            "id": "wet-high-e-7",
+            "x": 852,
+            "y": -74,
+            "mode": "smooth",
             "in": [
-              486,
-              49.77
+              852,
+              -74
             ],
-            "out": null,
-            "edge": "straight"
+            "out": [
+              852,
+              -74
+            ],
+            "edge": "curve"
           },
           {
-            "id": "wet-low-0",
-            "x": 528,
+            "id": "wet-high-e-8",
+            "x": 752,
+            "y": -74,
+            "mode": "smooth",
+            "in": [
+              752,
+              -74
+            ],
+            "out": [
+              752,
+              -74
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-e-9",
+            "x": 764,
+            "y": -180,
+            "mode": "smooth",
+            "in": [
+              756,
+              -140
+            ],
+            "out": [
+              772,
+              -220
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-e-10",
+            "x": 744,
+            "y": -330,
+            "mode": "smooth",
+            "in": [
+              750,
+              -280
+            ],
+            "out": [
+              738,
+              -380
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-e-11",
+            "x": 762,
+            "y": -480,
+            "mode": "smooth",
+            "in": [
+              754,
+              -430
+            ],
+            "out": [
+              770,
+              -530
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-high-e-12",
+            "x": 746,
+            "y": -600,
+            "mode": "smooth",
+            "in": [
+              752,
+              -570
+            ],
+            "out": [
+              740,
+              -630
+            ],
+            "edge": "curve"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "wet-low-e",
+      "material": "rock",
+      "layer": "back",
+      "group": "Cliff",
+      "outer": {
+        "id": "wet-low-e-o",
+        "nodes": [
+          {
+            "id": "wet-low-e-0",
+            "x": 758,
             "y": -70,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
+            "mode": "smooth",
+            "in": [
+              758,
+              -70
+            ],
+            "out": [
+              758,
+              -70
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-e-1",
+            "x": 872,
+            "y": -70,
+            "mode": "smooth",
+            "in": [
+              872,
+              -70
+            ],
+            "out": [
+              872,
+              -70
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-e-2",
+            "x": 898,
+            "y": 0,
+            "mode": "smooth",
+            "in": [
+              908,
+              -34
+            ],
+            "out": [
+              888,
+              34
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-e-3",
+            "x": 850,
+            "y": 90,
+            "mode": "smooth",
+            "in": [
+              838,
+              56
+            ],
+            "out": [
+              862,
+              124
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-e-4",
+            "x": 886,
+            "y": 200,
+            "mode": "smooth",
+            "in": [
+              900,
+              164
+            ],
+            "out": [
+              872,
+              236
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-e-5",
+            "x": 928,
+            "y": 330,
+            "mode": "smooth",
+            "in": [
+              928,
+              330
+            ],
+            "out": [
+              928,
+              330
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-e-6",
+            "x": 770,
+            "y": 330,
+            "mode": "smooth",
+            "in": [
+              770,
+              330
+            ],
+            "out": [
+              770,
+              330
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-e-7",
+            "x": 784,
+            "y": 220,
+            "mode": "smooth",
+            "in": [
+              774,
+              260
+            ],
+            "out": [
+              794,
+              180
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-e-8",
+            "x": 756,
+            "y": 110,
+            "mode": "smooth",
+            "in": [
+              764,
+              160
+            ],
+            "out": [
+              748,
+              60
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "wet-low-e-9",
+            "x": 772,
+            "y": -10,
+            "mode": "smooth",
+            "in": [
+              764,
+              30
+            ],
+            "out": [
+              780,
+              -50
+            ],
+            "edge": "curve"
           }
         ]
       },
@@ -6817,80 +7731,6 @@
       "y": -897
     }
   ],
-  "water": [
-    {
-      "x": 548,
-      "y": -671,
-      "width": 304,
-      "depth": 14,
-      "spill": {
-        "width": 128,
-        "position": 50
-      }
-    },
-    {
-      "x": 570,
-      "y": -82,
-      "width": 260,
-      "depth": 14,
-      "spill": {
-        "width": 156,
-        "position": 42
-      }
-    },
-    {
-      "x": 440,
-      "y": 314,
-      "width": 510,
-      "depth": 24
-    },
-    {
-      "x": -164,
-      "y": -472,
-      "width": 104,
-      "depth": 11,
-      "spill": {
-        "width": 34,
-        "position": 50
-      }
-    },
-    {
-      "x": -164,
-      "y": -80,
-      "width": 98,
-      "depth": 11,
-      "spill": {
-        "width": 42,
-        "position": 46
-      }
-    },
-    {
-      "x": -196,
-      "y": 304,
-      "width": 146,
-      "depth": 11
-    },
-    {
-      "x": 1562,
-      "y": -673,
-      "width": 118,
-      "depth": 13,
-      "spill": {
-        "width": 42,
-        "position": 52
-      }
-    },
-    {
-      "x": 1560,
-      "y": -283,
-      "width": 122,
-      "depth": 13,
-      "spill": {
-        "width": 34,
-        "position": 84
-      }
-    }
-  ],
   "props": [
     {
       "x": -350,
@@ -7097,43 +7937,49 @@
       "layer": "back"
     },
     {
-      "x": 330,
+      "x": 318,
       "y": 108,
-      "type": "bush",
+      "type": "fern",
       "layer": "back"
     },
     {
-      "x": 420,
+      "x": 372,
+      "y": 110,
+      "type": "toadstools",
+      "layer": "back"
+    },
+    {
+      "x": 430,
       "y": 113,
       "type": "grass",
       "layer": "back"
     },
     {
-      "x": 500,
+      "x": 505,
       "y": 115,
-      "type": "sapling",
+      "type": "bush",
       "layer": "back"
     },
     {
-      "x": 930,
+      "x": 900,
+      "y": 108,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 1010,
+      "y": 111,
+      "type": "fallen-log",
+      "layer": "back"
+    },
+    {
+      "x": 1100,
       "y": 109,
       "type": "fern",
       "layer": "back"
     },
     {
-      "x": 1020,
-      "y": 111,
-      "type": "grass",
-      "layer": "back"
-    },
-    {
-      "x": 1090,
-      "y": 109,
-      "type": "pine-small",
-      "layer": "back"
-    },
-    {
-      "x": 1180,
+      "x": 1190,
       "y": 107,
       "type": "boulder",
       "layer": "back"
@@ -7145,9 +7991,9 @@
       "layer": "back"
     },
     {
-      "x": 1390,
-      "y": 99,
-      "type": "flowers",
+      "x": 1370,
+      "y": 100,
+      "type": "toadstools",
       "layer": "back"
     },
     {
@@ -7159,73 +8005,73 @@
     {
       "x": 190,
       "y": -98,
-      "type": "fern",
-      "layer": "back"
-    },
-    {
-      "x": 290,
-      "y": -94,
-      "type": "pine-small",
-      "layer": "back"
-    },
-    {
-      "x": 390,
-      "y": -92,
-      "type": "bush",
-      "layer": "back"
-    },
-    {
-      "x": 480,
-      "y": -90,
-      "type": "grass",
-      "layer": "back"
-    },
-    {
-      "x": 540,
-      "y": -86,
-      "type": "rock",
-      "layer": "back"
-    },
-    {
-      "x": 900,
-      "y": -90,
-      "type": "fern",
-      "layer": "back"
-    },
-    {
-      "x": 980,
-      "y": -90,
       "type": "sapling",
       "layer": "back"
     },
     {
-      "x": 1060,
-      "y": -90,
-      "type": "grass",
-      "layer": "back"
-    },
-    {
-      "x": 1150,
-      "y": -90,
-      "type": "bush",
-      "layer": "back"
-    },
-    {
-      "x": 1220,
-      "y": -90,
+      "x": 262,
+      "y": -95,
       "type": "flowers",
       "layer": "back"
     },
     {
       "x": 330,
-      "y": -282,
+      "y": -93,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 410,
+      "y": -92,
+      "type": "bush",
+      "layer": "back"
+    },
+    {
+      "x": 500,
+      "y": -89,
       "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 890,
+      "y": -90,
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 970,
+      "y": -90,
+      "type": "sapling",
+      "layer": "back"
+    },
+    {
+      "x": 1050,
+      "y": -90,
+      "type": "flowers",
+      "layer": "back"
+    },
+    {
+      "x": 1130,
+      "y": -90,
+      "type": "bush",
+      "layer": "back"
+    },
+    {
+      "x": 1215,
+      "y": -90,
+      "type": "grass",
+      "layer": "back"
+    },
+    {
+      "x": 330,
+      "y": -282,
+      "type": "flowers",
       "layer": "back"
     },
     {
       "x": 420,
       "y": -278,
-      "type": "pine-small",
+      "type": "sapling",
       "layer": "back"
     },
     {
@@ -7237,7 +8083,7 @@
     {
       "x": 880,
       "y": -285,
-      "type": "fern",
+      "type": "grass",
       "layer": "back"
     },
     {
@@ -7247,9 +8093,9 @@
       "layer": "back"
     },
     {
-      "x": 1060,
+      "x": 1050,
       "y": -283,
-      "type": "grass",
+      "type": "flowers",
       "layer": "back"
     },
     {
@@ -7265,27 +8111,27 @@
       "layer": "back"
     },
     {
-      "x": 290,
+      "x": 300,
       "y": -485,
+      "type": "heather",
+      "layer": "back"
+    },
+    {
+      "x": 385,
+      "y": -481,
+      "type": "rock",
+      "layer": "back"
+    },
+    {
+      "x": 470,
+      "y": -478,
       "type": "grass",
       "layer": "back"
     },
     {
-      "x": 380,
-      "y": -481,
-      "type": "bush",
-      "layer": "back"
-    },
-    {
-      "x": 480,
-      "y": -478,
-      "type": "fern",
-      "layer": "back"
-    },
-    {
-      "x": 890,
+      "x": 880,
       "y": -477,
-      "type": "fern",
+      "type": "grass",
       "layer": "back"
     },
     {
@@ -7295,15 +8141,21 @@
       "layer": "back"
     },
     {
-      "x": 1130,
-      "y": -479,
-      "type": "fern",
+      "x": 1070,
+      "y": -480,
+      "type": "heather",
+      "layer": "back"
+    },
+    {
+      "x": 1140,
+      "y": -480,
+      "type": "rock",
       "layer": "back"
     },
     {
       "x": 1190,
       "y": -683,
-      "type": "fern",
+      "type": "heather",
       "layer": "back"
     },
     {
@@ -7319,9 +8171,9 @@
       "layer": "back"
     },
     {
-      "x": 940,
+      "x": 945,
       "y": -675,
-      "type": "grass",
+      "type": "alpine-flowers",
       "layer": "back"
     },
     {
@@ -7355,9 +8207,9 @@
       "layer": "back"
     },
     {
-      "x": -70,
-      "y": -1003,
-      "type": "pine",
+      "x": -34,
+      "y": -991,
+      "type": "bent-tree",
       "layer": "back"
     },
     {
@@ -7385,69 +8237,87 @@
       "layer": "back"
     },
     {
-      "x": -30,
-      "y": -993,
-      "type": "bush",
+      "x": -90,
+      "y": -1005,
+      "type": "heather",
       "layer": "back"
     },
     {
-      "x": 900,
-      "y": -865,
+      "x": -560,
+      "y": -1023,
+      "type": "pine",
+      "layer": "back"
+    },
+    {
+      "x": 1200,
+      "y": -1100,
       "type": "geese",
       "layer": "back"
     },
     {
-      "x": 2160,
-      "y": -606.98,
+      "x": 1868,
+      "y": -1010,
       "type": "pine",
       "layer": "back"
     },
     {
-      "x": 2090,
-      "y": -592.47,
+      "x": 1948,
+      "y": -1015,
       "type": "pine-small",
       "layer": "back"
     },
     {
-      "x": 2260,
-      "y": -617.86,
+      "x": 2030,
+      "y": -1019,
       "type": "birch",
       "layer": "back"
     },
     {
-      "x": 2360,
-      "y": -630.56,
+      "x": 2120,
+      "y": -1024,
       "type": "pine",
       "layer": "back"
     },
     {
-      "x": 2480,
-      "y": -636,
+      "x": 2230,
+      "y": -1029,
       "type": "pine",
       "layer": "back"
     },
     {
-      "x": 1716,
+      "x": 1812,
+      "y": -1004,
+      "type": "heather",
+      "layer": "back"
+    },
+    {
+      "x": 2320,
+      "y": -1033,
+      "type": "pine-small",
+      "layer": "back"
+    },
+    {
+      "x": 2420,
+      "y": -1037,
+      "type": "pine",
+      "layer": "back"
+    },
+    {
+      "x": 1722,
       "y": -670,
-      "type": "pine",
+      "type": "fern",
+      "layer": "back"
+    },
+    {
+      "x": 1690,
+      "y": -672,
+      "type": "boulder",
       "layer": "back"
     },
     {
       "x": 1440,
       "y": -672,
       "type": "birch",
-      "layer": "back"
-    },
-    {
-      "x": 1780,
-      "y": -648,
-      "type": "pine",
-      "layer": "back"
-    },
-    {
-      "x": 1880,
-      "y": -642,
-      "type": "pine-small",
       "layer": "back"
     },
     {
@@ -7571,6 +8441,12 @@
       "layer": "back"
     },
     {
+      "x": 712,
+      "y": -66,
+      "type": "rainbow",
+      "layer": "back"
+    },
+    {
       "x": 500,
       "y": 190.18,
       "type": "moss",
@@ -7649,6 +8525,42 @@
       "layer": "back"
     },
     {
+      "x": -210,
+      "y": -20,
+      "type": "ivy",
+      "layer": "back"
+    },
+    {
+      "x": -230,
+      "y": -290,
+      "type": "ivy",
+      "layer": "back"
+    },
+    {
+      "x": 1752,
+      "y": -20,
+      "type": "ivy",
+      "layer": "back"
+    },
+    {
+      "x": 1770,
+      "y": -330,
+      "type": "ivy",
+      "layer": "back"
+    },
+    {
+      "x": -318,
+      "y": -620,
+      "type": "ivy",
+      "layer": "back"
+    },
+    {
+      "x": 1766,
+      "y": -760,
+      "type": "ivy",
+      "layer": "back"
+    },
+    {
       "x": 1662,
       "y": 180,
       "type": "moss",
@@ -7680,6 +8592,86 @@
     }
   ],
   "spikes": [],
+  "water": [
+    {
+      "x": 548,
+      "y": -671,
+      "width": 304,
+      "depth": 14,
+      "spill": {
+        "width": 128,
+        "position": 50
+      }
+    },
+    {
+      "x": 570,
+      "y": -82,
+      "width": 260,
+      "depth": 14,
+      "spill": {
+        "width": 156,
+        "position": 42
+      }
+    },
+    {
+      "x": 440,
+      "y": 314,
+      "width": 510,
+      "depth": 24
+    },
+    {
+      "x": -164,
+      "y": -472,
+      "width": 104,
+      "depth": 11,
+      "spill": {
+        "width": 34,
+        "position": 50
+      }
+    },
+    {
+      "x": -164,
+      "y": -80,
+      "width": 98,
+      "depth": 11,
+      "spill": {
+        "width": 42,
+        "position": 46
+      }
+    },
+    {
+      "x": -196,
+      "y": 304,
+      "width": 146,
+      "depth": 11
+    },
+    {
+      "x": 1562,
+      "y": -673,
+      "width": 118,
+      "depth": 13,
+      "spill": {
+        "width": 42,
+        "position": 52
+      }
+    },
+    {
+      "x": 1560,
+      "y": -283,
+      "width": 122,
+      "depth": 13,
+      "spill": {
+        "width": 24,
+        "position": 100
+      }
+    },
+    {
+      "x": 1664,
+      "y": 112,
+      "width": 68,
+      "depth": 9
+    }
+  ],
   "weather": {
     "sun": 0.7,
     "clouds": 0.35,
@@ -7691,11 +8683,14 @@
     "windDirection": "left"
   },
   "timeOfDay": 7,
+  "lesson": "Turning around in the air. Ride up a curled wall, turn as you hang, and land facing back on the ledge above.",
+  "alsoNew": "Waterfalls.",
+  "world": "Lakeland",
   "backdrop": "mountains",
   "medals": {
-    "gold": 47.5,
-    "silver": 62,
-    "bronze": 83
+    "gold": 42,
+    "silver": 55,
+    "bronze": 74
   },
   "preview": {
     "x": 720,

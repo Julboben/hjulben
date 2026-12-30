@@ -1558,7 +1558,9 @@ export function createRenderer(canvas, { still = false } = {}) {
       smooth: true,
       sceneTime: propScene.time,
     });
-    // A cloud over the sun takes its strength, so shadows fall straight down.
+    // A cloud over the sun takes its strength, so shadows fall straight down
+    // and a rainbow fades.
+    propScene.clouded = clouded;
     frameSun = { ...frameSun, clouded, strength: frameSun.strength * (1 - clouded) };
     ctx.save();
     ctx.translate(-cameraX, -cameraY);

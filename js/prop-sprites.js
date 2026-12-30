@@ -203,6 +203,7 @@ import { OAK_BARRELS } from "./barrel-props.js";
 import { POTS } from "./pot-props.js";
 import { WINDOWS } from "./window-props.js";
 import { drawHoist, drawHoistLoad, drawTimberRailing, HARBOUR, HOIST_BOUNDS, HOIST_LOAD_BOUNDS, TIMBER_RAILING_BOUNDS } from "./harbour-props.js";
+import { drawRainbow, RAINBOW_BOUNDS } from "./rainbow-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
 import { CLOCKS } from "./clock-props.js";
 import { drawLighthouse, LIGHTHOUSE_BOUNDS } from "./lighthouse-props.js";
@@ -295,6 +296,7 @@ const CANOPY_SPRITES = {
   ...OAK_BARRELS,
   ...HARBOUR,
   lighthouse: { bounds: LIGHTHOUSE_BOUNDS, draw: drawLighthouse },
+  rainbow: { bounds: RAINBOW_BOUNDS, draw: drawRainbow },
   chimney: { bounds: chimneyBounds("chimney"), draw: (tools) => drawChimney(tools, "chimney") },
   "chimney-small": { bounds: chimneyBounds("chimney-small"), draw: (tools) => drawChimney(tools, "chimney-small") },
   // The roof fan and the air conditioner have a variant for each frame of

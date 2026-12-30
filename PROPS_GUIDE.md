@@ -90,6 +90,7 @@ Write functions as `export function drawThing({ pixelRect, pixelPath }, …)` an
 | `time` | Seconds; 0 means hold still |
 | `riderX`, `riderY` | The rider (or ragdoll) position, or `null` |
 | `weather` | The trail's weather, resolved (see `js/weather.js`); read the wind on a prop with `propWind` |
+| `clouded` | How much a passing cloud hides the sun, 0 to 1 (left out in the editor) |
 | `landing` | The last hard landing `{ x, y, time, strength }`, or `null` |
 | `flight` | A startled animal's `{ age, dir }` (birds, bats, fish, squirrels, rabbits, deer, goats, crabs), with `knocked`, the age at which a wheel bowled a crab over |
 | `corgi` | Coda's state from `corgiStep`, kept per prop by scenery.js |

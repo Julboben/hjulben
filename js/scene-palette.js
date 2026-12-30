@@ -344,8 +344,13 @@ export function sunRays(trail) {
   };
 }
 
+/**
+ * Where the sun stands in a view `width` across at the camera, how big it is and
+ * how strongly it shines, by the weather and the hour.
+ * @param {{ width?: number, cameraX?: number, cameraY?: number, weather?: Partial<import('./weather.js').Weather>, timeOfDay?: number }} [view]
+ */
 export function sunLight({
-  width,
+  width = 0,
   cameraX = 0,
   cameraY = 0,
   weather = {},
