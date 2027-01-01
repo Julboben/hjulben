@@ -59,6 +59,7 @@ import { ART_PIXEL } from "./drawing-tools.js";
 import { CHIMNEYS } from "./street-props.js";
 import { terrainBodySpans, terrainSolidAt } from "./terrain-runtime.js";
 import { GLOW_WORM_XS, BEAM_HALF, LANTERN_TOP, WORM_SILK } from "./cave-props.js";
+import { NIGHTLIFE, STRIP_LIGHT, WALL_LAMP } from "./nightlife-props.js";
 import { ROOF_SPANS, roofColumns } from "./roof-line.js";
 import {
   longStalactiteXs,
@@ -70,7 +71,6 @@ import {
   LONG_STALACTITE_REACH,
 } from "./mine-props.js";
 import { NEON_SIGNS, NEON_HEIGHT } from "./neon-props.js";
-import { NIGHTLIFE } from "./nightlife-props.js";
 import { SHIPS } from "./ship-props.js";
 import { CLOTHESLINE, WALL_LINE, washingBounds } from "./washing-props.js";
 import { MEADOW_PLANTS, MEADOW_HALF, MEADOW_BOUNDS } from "./meadow-props.js";
@@ -555,6 +555,16 @@ function rockFit(trail, prop) {
         const over = roofAbove(trail, prop.x + local + 1, y + roof.ceiling + ROOF_STEP, true, ROOF_STEP * 2);
         return over && over.ceiling <= 0 ? over.ceiling + ROOF_STEP : null;
       });
+    // A strip light is one straight tube: it stays level under a roof that only
+    // just slopes, and hangs level on rods where it is placed well below the roof.
+    if (prop.type === "strip-light" && roof && fit.roofs) {
+      const roofs = fit.roofs.filter((over) => over !== null);
+      if (-roof.ceiling > STRIP_LIGHT.flush) {
+        fit.roofs = null;
+        fit.rods = Math.ceil(-roof.ceiling / ART_PIXEL) * ART_PIXEL;
+        fit.ceiling = 0;
+      } else if (Math.max(...roofs) - Math.min(...roofs) <= 6) fit.roofs = fit.roofs.map(() => Math.max(...roofs));
+    }
     // A light shaft slants, so it is followed down to whatever it lands on.
     if (prop.type === "light-shaft") {
       const top = y + (fit.ceiling ?? 0) + 2;
@@ -579,6 +589,7 @@ function rockFit(trail, prop) {
     return { roofs };
   }
   if (prop.type === "mine-lamp") return { body: explicit ? 0 : -MINE_LAMP_HEIGHT };
+  if (prop.type === "wall-lamp") return { body: explicit ? 0 : -WALL_LAMP.height };
   if (prop.type === "wall-torch") return { body: explicit ? 0 : -WALL_TORCH.height };
   const { material } = terrainAt(trail, prop.x, y - 8);
   if (LOOSE_STONES.has(prop.type)) return { colors: stoneColors(material) };
@@ -992,6 +1003,7 @@ export function propSpan(type, fit) {
   if (type === "rock-column") return [COLUMN_REACH + 12, 8];
   if (type === "column") return [PILLAR.reach + 12, 8];
   if (type in HANGING_FLOWERS) return [-HANGING_FLOWERS_BOUNDS[1], HANGING_FLOWERS_BOUNDS[3]];
+  if (type === "wall-lamp") return [-NIGHTLIFE[type].bounds[1] - (fit?.body ?? 0), NIGHTLIFE[type].bounds[3]];
   if (type === "wall-torch") return [36 - WALL_TORCH.flame - (fit?.body ?? 0), WALL_TORCH_BOUNDS[3]];
   if (type === "mine-lamp") return [-MINE_LAMP_BOUNDS[1] - (fit?.body ?? 0), MINE_LAMP_BOUNDS[3]];
   if (NEON_SIGNS[type]) return [-NEON_SIGNS[type].bounds[1] - (fit?.body ?? 0), NEON_SIGNS[type].bounds[3]];
@@ -1023,6 +1035,7 @@ export function propSpan(type, fit) {
     portcullis: PORTCULLIS.max + 8,
     "hanging-chains": ROOF_STEP + CHAINS_HANG + 4,
     gibbet: GIBBET_HANG + 12,
+    "strip-light": ROOF_STEP + STRIP_LIGHT.depth + 4,
   }[type];
   const above = type === "bats" ? 120 : type in ROOF_SPANS || type === "glow-worms" || type === "long-stalactites" ? ROOF_STEP + 4 : 4;
   return [Math.max(0, -ceiling) + above, Math.max(0, ceiling + below)];

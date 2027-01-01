@@ -7,14 +7,17 @@ import { BARREL_DEPTH, OAK_BARRELS } from '../js/barrel-props.js';
 import { HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_LOAD_BOUNDS, HOIST_REACH, HOIST_ROPE, TIMBER_RAILING_BOUNDS, TIMBER_RAILING_LENGTH, drawHoist, drawHoistLoad, drawHoistRope, drawTimberRailing } from '../js/harbour-props.js';
 import { DOORS, DOOR_DEPTH, NISSE_DOOR_HEART, drawNisseDoorHeart } from '../js/door-props.js';
 import { LIGHTHOUSE_BEAM, LIGHTHOUSE_BOUNDS, LIGHTHOUSE_FLASH, LIGHTHOUSE_LAMP, drawLighthouse, lighthouseBeams } from '../js/lighthouse-props.js';
-import { FERRIS, FERRIS_CABIN, NIGHTLIFE, drawFerrisSpokes, ferrisAngle, ferrisCabins, metroLights } from '../js/nightlife-props.js';
+import { FERRIS, FERRIS_CABIN, NIGHTLIFE, STRIP_LIGHT, WALL_LAMP, drawFerrisSpokes, drawStripLight, ferrisAngle, ferrisCabins, metroLights } from '../js/nightlife-props.js';
 import { NISSE_SPRITE } from '../js/nisse.js';
 import { ART } from '../js/player-shape.js';
 import { PROP_GLOWS, PROP_HANG, PROP_RISE } from '../js/prop-index.js';
+import { propSpan, propWallFit } from '../js/prop-placement.js';
+import { canRotate } from '../js/prop-rules.js';
+import { ROOF_SPANS, roofLine } from '../js/roof-line.js';
 import { hangingSwing } from '../js/dungeon-props.js';
 import { STATUES, STATUE_DEPTH } from '../js/statue-props.js';
 import { canFlip, normalizeTrail, validateTrail } from '../js/trail-schema.js';
-import { rectangle } from './lib/terrain-fixtures.mjs';
+import { polygonBlock, rectangle } from './lib/terrain-fixtures.mjs';
 
 /** The rectangles `draw` draws, each checked to be on the art grid and within `bounds`. */
 function rects(name, draw, [left, top, right, bottom]) {
@@ -128,6 +131,39 @@ assert.ok(canFlip('metro-train'), 'a train has a nose at either end');
 for (const type of ['metro-train', 'metro-car'])
   for (const [x, y] of metroLights(type)) assert.ok(x > NIGHTLIFE[type].bounds[0] && x < NIGHTLIFE[type].bounds[2] && y < 0 && y > NIGHTLIFE[type].bounds[1]);
 
+// A wall lamp hangs where it is put, or above the ground. A strip light is level under a roof that
+// barely slopes, follows one that does, and hangs level on rods where it is placed well below it.
+{
+  const lights = (props) => normalizeTrail({
+    name: 'Lights', finish: { x: 2800, y: null }, apples: [], spikes: [], props,
+    terrainBlocks: [
+      rectangle(0, 320, 3000, 620, 'concrete', 'ground'),
+      rectangle(400, 0, 800, 100, 'concrete', 'level'),
+      polygonBlock([[1000, 0], [1400, 0], [1400, 200], [1000, 100]], 'concrete', 'sloping'),
+    ],
+  });
+  const fitOf = (type, x, y) => {
+    const trail = lights([{ type, x, y, layer: 'back' }]);
+    return propWallFit(trail, trail.props[0]);
+  };
+  assert.equal(fitOf('wall-lamp', 600, null).body, -WALL_LAMP.height);
+  assert.equal(fitOf('wall-lamp', 600, 200).body, 0);
+  assert.ok(propSpan('wall-lamp', fitOf('wall-lamp', 600, null))[0] >= WALL_LAMP.height - NIGHTLIFE['wall-lamp'].bounds[1]);
+
+  const [left, right] = ROOF_SPANS['strip-light'];
+  const drawn = ({ ceiling, roofs, rods }) => rects('strip light', (tools) => {
+    drawStripLight(roofLine(tools, 'strip-light', roofs), false, rods);
+    drawStripLight(roofLine(tools, 'strip-light', roofs), true);
+  }, [left, -200, right, 200]).map(([x0, y0, x1, y1]) => [x0, y0 + ceiling, x1, y1 + ceiling]);
+  const under = fitOf('strip-light', 600, 110), sloping = fitOf('strip-light', 1200, 160), hung = fitOf('strip-light', 600, 180);
+  assert.deepEqual(extent(drawn(under)), [left, -10, right, STRIP_LIGHT.depth - 10], 'it is right under the roof');
+  const slope = sloping.roofs;
+  assert.ok(slope.at(-1) - slope[0] >= 18, 'it follows the roof');
+  assert.equal(hung.rods, 80);
+  assert.deepEqual(extent(drawn(hung)), [left, -80, right, STRIP_LIGHT.depth], 'its rods reach up to the roof');
+  assert.ok(!canRotate('wall-lamp') && !canRotate('strip-light'));
+}
+
 // The Ferris wheel turns once in its time, and its cabins, spokes and bulbs stay within its bounds all the way round.
 {
   const { bounds: [left, top, right] } = NIGHTLIFE['ferris-wheel'];
@@ -149,7 +185,7 @@ for (const type of ['metro-train', 'metro-car'])
 
 const trail = normalizeTrail({
   name: 'Doors and barrels', start: { x: 120, y: null, facing: 1 }, finish: { x: 2800, y: null }, apples: [], spikes: [],
-  props: [...Object.keys(props), 'timber-railing', 'loft-hoist', 'lighthouse', ...Object.keys(NIGHTLIFE), 'double-doors-green'].map((type, index) => ({ type, x: 400 + index * 100, y: null, layer: 'back' })),
+  props: [...Object.keys(props), 'timber-railing', 'loft-hoist', 'lighthouse', ...Object.keys(NIGHTLIFE), 'strip-light', 'double-doors-green'].map((type, index) => ({ type, x: 400 + index * 100, y: null, layer: 'back' })),
   terrainBlocks: [rectangle(0, 320, 3000, 620, 'grass', 'ground')],
 });
 assert.deepEqual(validateTrail(trail).filter(({ text }) => /unknown type/.test(text)), [], 'every one is a known prop');

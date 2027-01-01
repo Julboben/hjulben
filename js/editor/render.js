@@ -528,11 +528,11 @@ function drawProps(layer, isHidden) {
   }
 }
 
-const GLOWING_PROPS = new Set(["lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS), "fireflies", "buoy", "buoy-green", "crane", "lantern", "mine-lamp", "torch", "wall-torch", "fireplace", "nisse-door", "mushrooms", "glow-worms", "goblins-gold", "light-shaft", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower", "lighthouse", "globe-lamp", "metro-train", "metro-car", "ferris-wheel", ...Object.keys(SHIP_LIGHTS), ...Object.keys(WINDOWS), ...Object.keys(CLOCKS)]);
+const GLOWING_PROPS = new Set(["lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS), "fireflies", "buoy", "buoy-green", "crane", "lantern", "mine-lamp", "torch", "wall-torch", "wall-lamp", "strip-light", "fireplace", "nisse-door", "mushrooms", "glow-worms", "goblins-gold", "light-shaft", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower", "lighthouse", "globe-lamp", "metro-train", "metro-car", "ferris-wheel", ...Object.keys(SHIP_LIGHTS), ...Object.keys(WINDOWS), ...Object.keys(CLOCKS)]);
 
 /**
- * Street lamps, bus stops, hot dog carts, neon signs, fireflies, crane and wind-turbine lights, hut, farmhouse and other windows, clocks, tents, searchlights, lighthouses, globe lamps, metro trains, Ferris wheels and ships after dark;
- * lanterns, mine lamps, traffic lights, torches, nisse doors, mushrooms, glow-worms, goblin's gold,
+ * Street lamps, bus stops, hot dog carts, neon signs, fireflies, crane and wind-turbine lights, hut, farmhouse and other windows, clocks, tents, searchlights, lighthouses, globe and wall lamps, metro trains, Ferris wheels and ships after dark;
+ * lanterns, mine lamps, strip lights, traffic lights, torches, nisse doors, mushrooms, glow-worms, goblin's gold,
  * light shafts and a camera tower's tally light always.
  */
 function drawPropGlows(dark, isHidden) {

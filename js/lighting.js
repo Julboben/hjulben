@@ -33,14 +33,14 @@ import { FIRE, TENT_DOOR_CENTRE } from "./forest-props.js";
 import { WINDOWS, windowLit } from "./window-props.js";
 import { CLOCKS } from "./clock-props.js";
 import { LIGHTHOUSE_LAMP } from "./lighthouse-props.js";
-import { FERRIS, GLOBE_LAMP, metroLights } from "./nightlife-props.js";
+import { FERRIS, GLOBE_LAMP, STRIP_LIGHT, WALL_LAMP, metroLights } from "./nightlife-props.js";
 import { SHIP_LIGHTS } from "./ship-props.js";
 import { NISSE_DOOR_HEART } from "./door-props.js";
 import { lightsLevel } from "./wreck.js";
 
 const LIGHT_PROPS = new Set([
   "lantern", "mine-lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS),
-  "buoy", "buoy-green", "torch", "wall-torch", "fireplace", "lamp", "mushrooms", "glow-worms",
+  "buoy", "buoy-green", "torch", "wall-torch", "wall-lamp", "strip-light", "fireplace", "lamp", "mushrooms", "glow-worms",
   "crystal", "amber-crystal", "goblins-gold", "light-shaft", "crane", "hut", "farmhouse",
   "wind-turbine", "tent", "watchtower", "lighthouse", "globe-lamp", "metro-train", "metro-car", "ferris-wheel", "nisse-door", ...Object.keys(SHIP_LIGHTS), ...Object.keys(WINDOWS), ...Object.keys(CLOCKS),
 ]);
@@ -122,6 +122,7 @@ const LANTERN = [255, 196, 118],
   AMBER = [255, 210, 122],
   GOLD = [226, 206, 104],
   LAMP = [255, 222, 160],
+  TUBE = [226, 236, 244],
   CRANE = [232, 117, 91],
   HEADLIGHT = [255, 244, 212],
   TAIL = [255, 60, 50];
@@ -692,6 +693,17 @@ export function createLighting(live, { still = false } = {}) {
         const lamp = at(LIGHTHOUSE_LAMP.x, LIGHTHOUSE_LAMP.y);
         if (!darkAt(entry, lamp.x, lamp.y)) continue;
         lights.push({ x: lamp.x, y: lamp.y, radius: 150, color: LAMP, strength: 0.7, flare: LAMP_FLARE });
+      } else if (type === "wall-lamp") {
+        // Lamplight on the wall behind it, after dark.
+        const glass = y + (fit?.body ?? 0) + WALL_LAMP.glass;
+        if (!darkAt(entry, prop.x, glass)) continue;
+        lights.push({ x: prop.x, y: glass, radius: 150, color: LAMP, strength: 0.8 });
+      } else if (type === "strip-light") {
+        // White, steady and always on, from either end of the tube so that it lights a strip rather than a spot.
+        for (const local of [-26, 26]) {
+          const roof = fit?.roofs?.[(local + 40) / 2] ?? 0;
+          lights.push({ x: prop.x + local, y: y + (fit?.ceiling ?? 0) + roof + STRIP_LIGHT.tube + 6, radius: 250, color: TUBE, strength: 0.62 });
+        }
       } else if (type === "globe-lamp") {
         // Its globe shines all round, so it has no beam like a street lamp's.
         const globe = at(GLOBE_LAMP.x, GLOBE_LAMP.y);

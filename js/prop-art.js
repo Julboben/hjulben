@@ -502,7 +502,7 @@ import { RAINBOW_BOUNDS, rainbowGlow } from "./rainbow-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
 import { PENNANT_FRAMES, SHIP_LIGHTS, SHIP_PARTS, SHIP_VIEW, SHIPS } from "./ship-props.js";
 import { CLOCKS, drawClockHands } from "./clock-props.js";
-import { FERRIS, FERRIS_CABIN, FERRIS_GLOW, GLOBE_LAMP, NIGHTLIFE, drawFerrisSpokes, ferrisAngle, ferrisCabins } from "./nightlife-props.js";
+import { FERRIS, FERRIS_CABIN, FERRIS_GLOW, GLOBE_LAMP, STRIP_LIGHT, NIGHTLIFE, WALL_LAMP, drawFerrisSpokes, drawStripLight, ferrisAngle, ferrisCabins } from "./nightlife-props.js";
 import { LIGHTHOUSE_BOUNDS, LIGHTHOUSE_FLASH, LIGHTHOUSE_LAMP, LIGHTHOUSE_LIGHT, lighthouseBeams } from "./lighthouse-props.js";
 import { BICYCLES_BOUNDS, bicyclesRow, drawFountainWater, FOUNTAIN, FOUNTAIN_BOUNDS, RAILING_BOUNDS } from "./square-props.js";
 import { BARREL_DEPTH, OAK_BARRELS } from "./barrel-props.js";
@@ -920,6 +920,7 @@ const PROP_EXTENTS = {
   drip: [-10, -CEILING_REACH - ROOF_STEP - 4, 10],
   // Room for it swinging on its chain.
   lantern: [-24, -CEILING_REACH - 4, 24],
+  "strip-light": [-40, -CEILING_REACH - ROOF_STEP - 4, 40],
   bats: [-16, -CEILING_REACH - ROOF_STEP - 4, 18],
   mushrooms: [-20, -34, 20],
   minecart: [-RAIL_REACH - 4, -52, RAIL_REACH + 4],
@@ -1091,6 +1092,7 @@ const CEILING_HANG = {
   portcullis: PORTCULLIS.max,
   "hanging-chains": ROOF_STEP + CHAINS_HANG,
   gibbet: GIBBET_HANG,
+  "strip-light": ROOF_STEP + STRIP_LIGHT.depth,
 };
 // The rings a frog's splash leaves on the water.
 const WATER_RING = "#d9ffff";
@@ -3087,6 +3089,11 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     },
     // Only their light shows; it is drawn with the glowing parts.
     ...drawnAlike(["fireflies", "light-shaft"], () => {}),
+    "wall-lamp"({ type, wall }) {
+      ctx.translate(0, wall?.body ?? 0);
+      drawCanopy(type);
+    },
+    "strip-light": hanging(({ line, fit }) => drawStripLight(line, false, fit.rods)),
     "wall-torch"({ type, wall }) {
       // The bracket; its flame is drawn with the glowing parts.
       ctx.translate(0, wall?.body ?? 0);
@@ -3406,6 +3413,11 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
         ctx.globalAlpha = 1;
       }
       drawNisseDoorHeart({ pixelRect });
+    } else if (type === "strip-light") {
+      // The tube itself; the light it throws is the lighting pass's.
+      ctx.globalAlpha = 1;
+      ctx.translate(0, Math.round((fit?.ceiling ?? 0) / 2) * 2);
+      drawStripLight(roofLine({ pixelRect }, type, fit?.roofs), true);
     } else if (type === "traffic-light") {
       drawTrafficLamps({ pixelRect }, trafficLit(time, propNoise(x, 89)));
     } else if (!dark) {
@@ -3517,6 +3529,19 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       ctx.globalAlpha = 1;
       drawCanopy(type, 1);
       drawClockHands({ pixelRect }, type, clock, true);
+    } else if (type === "wall-lamp") {
+      // The glass, alight, and a haze of light round it.
+      ctx.translate(0, fit?.body ?? 0);
+      if (!emissive) {
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = 0.14;
+        drawPixelDisc(0, WALL_LAMP.glass, 44, LAMP_LIGHT.beam, 2);
+        ctx.globalAlpha = 0.18;
+        drawPixelDisc(0, WALL_LAMP.glass, 22, LAMP_LIGHT.beam, 2);
+        ctx.globalCompositeOperation = "source-over";
+      }
+      ctx.globalAlpha = 1;
+      drawCanopy(type, 1);
     } else if (type === "globe-lamp") {
       // The globe, alight, and a haze of light round it.
       if (!emissive) {

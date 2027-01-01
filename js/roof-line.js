@@ -17,6 +17,7 @@ export const ROOF_SPANS = {
   portcullis: [-32, 32],
   "hanging-chains": [-16, 16],
   gibbet: [-6, 6],
+  "strip-light": [-40, 40],
 };
 
 /** The left edge of every art pixel across a prop in ROOF_SPANS. */

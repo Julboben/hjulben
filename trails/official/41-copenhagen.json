@@ -424,7 +424,7 @@
           {
             "id": "c62-o-2",
             "x": 603,
-            "y": -174,
+            "y": -227,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -433,7 +433,7 @@
           {
             "id": "c62-o-3",
             "x": 577,
-            "y": -174,
+            "y": -227,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -604,7 +604,7 @@
           {
             "id": "c65-o-2",
             "x": 671,
-            "y": -174,
+            "y": -227,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -613,7 +613,7 @@
           {
             "id": "c65-o-3",
             "x": 645,
-            "y": -174,
+            "y": -227,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -3425,7 +3425,7 @@
         "nodes": [
           {
             "id": "c97-o-0",
-            "x": 817,
+            "x": 816,
             "y": 108,
             "mode": "corner",
             "in": null,
@@ -3434,7 +3434,7 @@
           },
           {
             "id": "c97-o-1",
-            "x": 857,
+            "x": 860,
             "y": 108,
             "mode": "corner",
             "in": null,
@@ -3443,7 +3443,7 @@
           },
           {
             "id": "c97-o-2",
-            "x": 857,
+            "x": 860,
             "y": 114,
             "mode": "corner",
             "in": null,
@@ -3452,7 +3452,7 @@
           },
           {
             "id": "c97-o-3",
-            "x": 817,
+            "x": 816,
             "y": 114,
             "mode": "corner",
             "in": null,
@@ -3569,7 +3569,7 @@
         "nodes": [
           {
             "id": "c100-o-0",
-            "x": 1171,
+            "x": 1166,
             "y": 108,
             "mode": "corner",
             "in": null,
@@ -3578,7 +3578,7 @@
           },
           {
             "id": "c100-o-1",
-            "x": 1211,
+            "x": 1216,
             "y": 108,
             "mode": "corner",
             "in": null,
@@ -3587,7 +3587,7 @@
           },
           {
             "id": "c100-o-2",
-            "x": 1211,
+            "x": 1216,
             "y": 114,
             "mode": "corner",
             "in": null,
@@ -3596,7 +3596,7 @@
           },
           {
             "id": "c100-o-3",
-            "x": 1171,
+            "x": 1166,
             "y": 114,
             "mode": "corner",
             "in": null,
@@ -3713,7 +3713,7 @@
         "nodes": [
           {
             "id": "c103-o-0",
-            "x": 1525,
+            "x": 1520,
             "y": 108,
             "mode": "corner",
             "in": null,
@@ -3722,7 +3722,7 @@
           },
           {
             "id": "c103-o-1",
-            "x": 1565,
+            "x": 1570,
             "y": 108,
             "mode": "corner",
             "in": null,
@@ -3731,7 +3731,7 @@
           },
           {
             "id": "c103-o-2",
-            "x": 1565,
+            "x": 1570,
             "y": 114,
             "mode": "corner",
             "in": null,
@@ -3740,7 +3740,7 @@
           },
           {
             "id": "c103-o-3",
-            "x": 1525,
+            "x": 1520,
             "y": 114,
             "mode": "corner",
             "in": null,
@@ -3857,7 +3857,7 @@
         "nodes": [
           {
             "id": "c106-o-0",
-            "x": 1879,
+            "x": 1876,
             "y": 108,
             "mode": "corner",
             "in": null,
@@ -3866,7 +3866,7 @@
           },
           {
             "id": "c106-o-1",
-            "x": 1919,
+            "x": 1920,
             "y": 108,
             "mode": "corner",
             "in": null,
@@ -3875,7 +3875,7 @@
           },
           {
             "id": "c106-o-2",
-            "x": 1919,
+            "x": 1920,
             "y": 114,
             "mode": "corner",
             "in": null,
@@ -3884,7 +3884,7 @@
           },
           {
             "id": "c106-o-3",
-            "x": 1879,
+            "x": 1876,
             "y": 114,
             "mode": "corner",
             "in": null,
@@ -10874,194 +10874,6 @@
       "inner": []
     },
     {
-      "id": "c244",
-      "material": "steel",
-      "layer": "back",
-      "outer": {
-        "id": "c244-o",
-        "nodes": [
-          {
-            "id": "c244-o-0",
-            "x": 4722,
-            "y": 29,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c244-o-1",
-            "x": 4741,
-            "y": 29,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c244-o-2",
-            "x": 4741,
-            "y": 33,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c244-o-3",
-            "x": 4722,
-            "y": 33,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "c245",
-      "material": "steel",
-      "layer": "back",
-      "outer": {
-        "id": "c245-o",
-        "nodes": [
-          {
-            "id": "c245-o-0",
-            "x": 4839,
-            "y": 88,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c245-o-1",
-            "x": 4858,
-            "y": 88,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c245-o-2",
-            "x": 4858,
-            "y": 92,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c245-o-3",
-            "x": 4839,
-            "y": 92,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "c246",
-      "material": "steel",
-      "layer": "back",
-      "outer": {
-        "id": "c246-o",
-        "nodes": [
-          {
-            "id": "c246-o-0",
-            "x": 4938,
-            "y": -78,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c246-o-1",
-            "x": 4956,
-            "y": -78,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c246-o-2",
-            "x": 4956,
-            "y": -74,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c246-o-3",
-            "x": 4938,
-            "y": -74,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "c247",
-      "material": "steel",
-      "layer": "back",
-      "outer": {
-        "id": "c247-o",
-        "nodes": [
-          {
-            "id": "c247-o-0",
-            "x": 4787,
-            "y": -117,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c247-o-1",
-            "x": 4806,
-            "y": -117,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c247-o-2",
-            "x": 4806,
-            "y": -113,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c247-o-3",
-            "x": 4787,
-            "y": -113,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
       "id": "c248",
       "material": "concrete",
       "layer": "back",
@@ -11216,7 +11028,7 @@
     },
     {
       "id": "c251",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -11264,7 +11076,7 @@
     },
     {
       "id": "c252",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -11312,7 +11124,7 @@
     },
     {
       "id": "c253",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -11360,7 +11172,7 @@
     },
     {
       "id": "c254",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -11408,7 +11220,7 @@
     },
     {
       "id": "c255",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -11456,7 +11268,7 @@
     },
     {
       "id": "c256",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -14959,396 +14771,6 @@
       "inner": []
     },
     {
-      "id": "c327",
-      "material": "stone",
-      "layer": "back",
-      "group": "Lur blowers",
-      "outer": {
-        "id": "c327-o",
-        "nodes": [
-          {
-            "id": "c327-o-0",
-            "x": 6969,
-            "y": -18,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c327-o-1",
-            "x": 7000,
-            "y": -18,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c327-o-2",
-            "x": 7000,
-            "y": 5,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c327-o-3",
-            "x": 6969,
-            "y": 5,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "c328",
-      "material": "brick",
-      "layer": "back",
-      "group": "Lur blowers",
-      "outer": {
-        "id": "c328-o",
-        "nodes": [
-          {
-            "id": "c328-o-0",
-            "x": 6975,
-            "y": -255,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c328-o-1",
-            "x": 6994,
-            "y": -255,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c328-o-2",
-            "x": 6994,
-            "y": -16,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c328-o-3",
-            "x": 6975,
-            "y": -16,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "c329",
-      "material": "stone",
-      "layer": "back",
-      "group": "Lur blowers",
-      "outer": {
-        "id": "c329-o",
-        "nodes": [
-          {
-            "id": "c329-o-0",
-            "x": 6966,
-            "y": -265,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c329-o-1",
-            "x": 7003,
-            "y": -265,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c329-o-2",
-            "x": 7003,
-            "y": -252,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c329-o-3",
-            "x": 6966,
-            "y": -252,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "c330",
-      "material": "copper",
-      "layer": "back",
-      "group": "Lur blowers",
-      "outer": {
-        "id": "c330-o",
-        "nodes": [
-          {
-            "id": "c330-o-0",
-            "x": 6970,
-            "y": -265,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c330-o-1",
-            "x": 6971,
-            "y": -294,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c330-o-2",
-            "x": 6975,
-            "y": -304,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c330-o-3",
-            "x": 6979,
-            "y": -294,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c330-o-4",
-            "x": 6981,
-            "y": -265,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "c331",
-      "material": "copper",
-      "layer": "back",
-      "group": "Lur blowers",
-      "outer": {
-        "id": "c331-o",
-        "nodes": [
-          {
-            "id": "c331-o-0",
-            "x": 6988,
-            "y": -265,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c331-o-1",
-            "x": 6990,
-            "y": -294,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c331-o-2",
-            "x": 6994,
-            "y": -304,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c331-o-3",
-            "x": 6997,
-            "y": -294,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c331-o-4",
-            "x": 6999,
-            "y": -265,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "c332",
-      "material": "copper",
-      "layer": "back",
-      "group": "Lur blowers",
-      "outer": {
-        "id": "c332-o",
-        "nodes": [
-          {
-            "id": "c332-o-0",
-            "x": 6971,
-            "y": -291,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c332-o-1",
-            "x": 6956,
-            "y": -312,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c332-o-2",
-            "x": 6961,
-            "y": -333,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c332-o-3",
-            "x": 6966,
-            "y": -330,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c332-o-4",
-            "x": 6962,
-            "y": -312,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c332-o-5",
-            "x": 6977,
-            "y": -294,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "c333",
-      "material": "copper",
-      "layer": "back",
-      "group": "Lur blowers",
-      "outer": {
-        "id": "c333-o",
-        "nodes": [
-          {
-            "id": "c333-o-5",
-            "x": 6992,
-            "y": -294,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c333-o-4",
-            "x": 7007,
-            "y": -312,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c333-o-3",
-            "x": 7003,
-            "y": -330,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c333-o-2",
-            "x": 7008,
-            "y": -333,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c333-o-1",
-            "x": 7013,
-            "y": -312,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "c333-o-0",
-            "x": 6997,
-            "y": -291,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
       "id": "c334",
       "material": "concrete",
       "layer": "back",
@@ -15482,6 +14904,792 @@
             "id": "c336-o-3",
             "x": 7780,
             "y": -21,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p5",
+      "material": "brick",
+      "layer": "back",
+      "group": "City Hall",
+      "outer": {
+        "id": "p5-o",
+        "nodes": [
+          {
+            "id": "p5-o-0",
+            "x": 7970,
+            "y": -470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-1",
+            "x": 7970,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-2",
+            "x": 7990,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-3",
+            "x": 7990,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-4",
+            "x": 8014,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-5",
+            "x": 8014,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-6",
+            "x": 8034,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-7",
+            "x": 8034,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-8",
+            "x": 8058,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-9",
+            "x": 8058,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-10",
+            "x": 8078,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-11",
+            "x": 8078,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-12",
+            "x": 8102,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-13",
+            "x": 8102,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-14",
+            "x": 8122,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-15",
+            "x": 8122,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-16",
+            "x": 8146,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-17",
+            "x": 8146,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-18",
+            "x": 8166,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-19",
+            "x": 8166,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-20",
+            "x": 8190,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-21",
+            "x": 8190,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-22",
+            "x": 8210,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-23",
+            "x": 8210,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-24",
+            "x": 8234,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-25",
+            "x": 8234,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-26",
+            "x": 8254,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-27",
+            "x": 8254,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-28",
+            "x": 8278,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-29",
+            "x": 8278,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-30",
+            "x": 8298,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-31",
+            "x": 8298,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-32",
+            "x": 8322,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-33",
+            "x": 8322,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-34",
+            "x": 8342,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-35",
+            "x": 8342,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-36",
+            "x": 8366,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-37",
+            "x": 8366,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-38",
+            "x": 8386,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-39",
+            "x": 8386,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-40",
+            "x": 8410,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-41",
+            "x": 8410,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-42",
+            "x": 8430,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-43",
+            "x": 8430,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-44",
+            "x": 8454,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-45",
+            "x": 8454,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-46",
+            "x": 8474,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-47",
+            "x": 8474,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-48",
+            "x": 8498,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-49",
+            "x": 8498,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-50",
+            "x": 8518,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-51",
+            "x": 8518,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-52",
+            "x": 8542,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-53",
+            "x": 8542,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-54",
+            "x": 8562,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-55",
+            "x": 8562,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-56",
+            "x": 8586,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-57",
+            "x": 8586,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-58",
+            "x": 8606,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-59",
+            "x": 8606,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-60",
+            "x": 8630,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-61",
+            "x": 8630,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-62",
+            "x": 8650,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-63",
+            "x": 8650,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-64",
+            "x": 8674,
+            "y": -528,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-65",
+            "x": 8674,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-66",
+            "x": 8700,
+            "y": -512,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p5-o-67",
+            "x": 8700,
+            "y": -470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p6",
+      "material": "brick",
+      "layer": "back",
+      "group": "City Hall",
+      "outer": {
+        "id": "p6-o",
+        "nodes": [
+          {
+            "id": "p6-o-0",
+            "x": 8698,
+            "y": -566,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p6-o-1",
+            "x": 8742,
+            "y": -566,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p6-o-2",
+            "x": 8742,
+            "y": -470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p6-o-3",
+            "x": 8698,
+            "y": -470,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p7",
+      "material": "sandstone",
+      "layer": "back",
+      "group": "City Hall",
+      "outer": {
+        "id": "p7-o",
+        "nodes": [
+          {
+            "id": "p7-o-0",
+            "x": 8694,
+            "y": -572,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p7-o-1",
+            "x": 8746,
+            "y": -572,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p7-o-2",
+            "x": 8746,
+            "y": -564,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p7-o-3",
+            "x": 8694,
+            "y": -564,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p8",
+      "material": "copper",
+      "layer": "back",
+      "group": "City Hall",
+      "outer": {
+        "id": "p8-o",
+        "nodes": [
+          {
+            "id": "p8-o-0",
+            "x": 8694,
+            "y": -572,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p8-o-1",
+            "x": 8712,
+            "y": -606,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p8-o-2",
+            "x": 8719,
+            "y": -660,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p8-o-3",
+            "x": 8721,
+            "y": -660,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p8-o-4",
+            "x": 8728,
+            "y": -606,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p8-o-5",
+            "x": 8746,
+            "y": -572,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -21379,7 +21587,7 @@
     },
     {
       "id": "c395",
-      "material": "concrete",
+      "material": "wood",
       "layer": "back",
       "group": "City Hall door",
       "outer": {
@@ -21586,7 +21794,7 @@
     },
     {
       "id": "c398",
-      "material": "concrete",
+      "material": "wood",
       "layer": "back",
       "group": "City Hall door",
       "outer": {
@@ -22300,7 +22508,7 @@
     },
     {
       "id": "c424",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -22348,7 +22556,7 @@
     },
     {
       "id": "c425",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -22396,7 +22604,7 @@
     },
     {
       "id": "c426",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -22444,7 +22652,7 @@
     },
     {
       "id": "c427",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -22492,7 +22700,7 @@
     },
     {
       "id": "c428",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -22540,7 +22748,7 @@
     },
     {
       "id": "c429",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -22588,7 +22796,7 @@
     },
     {
       "id": "c430",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -22636,7 +22844,7 @@
     },
     {
       "id": "c431",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -22684,7 +22892,7 @@
     },
     {
       "id": "c432",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -22731,8 +22939,104 @@
       "inner": []
     },
     {
+      "id": "p9",
+      "material": "steel",
+      "layer": "back",
+      "group": "Metro",
+      "outer": {
+        "id": "p9-o",
+        "nodes": [
+          {
+            "id": "p9-o-0",
+            "x": 12484,
+            "y": 356,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p9-o-1",
+            "x": 12502,
+            "y": 356,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p9-o-2",
+            "x": 12502,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p9-o-3",
+            "x": 12484,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p10",
+      "material": "steel",
+      "layer": "back",
+      "group": "Metro",
+      "outer": {
+        "id": "p10-o",
+        "nodes": [
+          {
+            "id": "p10-o-0",
+            "x": 12653,
+            "y": 356,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p10-o-1",
+            "x": 12671,
+            "y": 356,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p10-o-2",
+            "x": 12671,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p10-o-3",
+            "x": 12653,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
       "id": "c433",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -22780,7 +23084,7 @@
     },
     {
       "id": "c434",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -22828,7 +23132,7 @@
     },
     {
       "id": "c435",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -22876,7 +23180,7 @@
     },
     {
       "id": "c436",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -22924,7 +23228,7 @@
     },
     {
       "id": "c437",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -22972,7 +23276,7 @@
     },
     {
       "id": "c438",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -23067,8 +23371,776 @@
       "inner": []
     },
     {
+      "id": "p23",
+      "material": "plaster-white",
+      "layer": "back",
+      "group": "Metro",
+      "outer": {
+        "id": "p23-o",
+        "nodes": [
+          {
+            "id": "p23-o-0",
+            "x": 13839,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p23-o-1",
+            "x": 13839,
+            "y": 540,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p23-o-2",
+            "x": 13843,
+            "y": 540,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p23-o-3",
+            "x": 14022,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p24",
+      "material": "steel",
+      "layer": "back",
+      "group": "Metro",
+      "outer": {
+        "id": "p24-o",
+        "nodes": [
+          {
+            "id": "p24-o-0",
+            "x": 13839,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p24-o-1",
+            "x": 13839,
+            "y": 636,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p24-o-2",
+            "x": 13999.218181818182,
+            "y": 636,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p24-o-3",
+            "x": 14022,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p25",
+      "material": "plaster-red",
+      "layer": "back",
+      "group": "Metro",
+      "outer": {
+        "id": "p25-o",
+        "nodes": [
+          {
+            "id": "p25-o-0",
+            "x": 13839,
+            "y": 608,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p25-o-1",
+            "x": 13839,
+            "y": 598,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p25-o-2",
+            "x": 13937.381818181819,
+            "y": 598,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p25-o-3",
+            "x": 13953.654545454545,
+            "y": 608,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p26",
+      "material": "glass",
+      "layer": "back",
+      "group": "Metro",
+      "outer": {
+        "id": "p26-o",
+        "nodes": [
+          {
+            "id": "p26-o-0",
+            "x": 13843,
+            "y": 596,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p26-o-1",
+            "x": 13843,
+            "y": 562,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p26-o-2",
+            "x": 13864.8,
+            "y": 562,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p26-o-3",
+            "x": 13920.127272727274,
+            "y": 596,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p19",
+      "material": "plaster-white",
+      "layer": "back",
+      "group": "Metro",
+      "outer": {
+        "id": "p19-o",
+        "nodes": [
+          {
+            "id": "p19-o-0",
+            "x": 13148,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p19-o-1",
+            "x": 13316,
+            "y": 540,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p19-o-2",
+            "x": 13320,
+            "y": 540,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p19-o-3",
+            "x": 13320,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p20",
+      "material": "steel",
+      "layer": "back",
+      "group": "Metro",
+      "outer": {
+        "id": "p20-o",
+        "nodes": [
+          {
+            "id": "p20-o-0",
+            "x": 13148,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p20-o-1",
+            "x": 13169.381818181819,
+            "y": 636,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p20-o-2",
+            "x": 13320,
+            "y": 636,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p20-o-3",
+            "x": 13320,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p21",
+      "material": "plaster-red",
+      "layer": "back",
+      "group": "Metro",
+      "outer": {
+        "id": "p21-o",
+        "nodes": [
+          {
+            "id": "p21-o-0",
+            "x": 13212.145454545454,
+            "y": 608,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p21-o-1",
+            "x": 13227.418181818182,
+            "y": 598,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p21-o-2",
+            "x": 13320,
+            "y": 598,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p21-o-3",
+            "x": 13320,
+            "y": 608,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p22",
+      "material": "glass",
+      "layer": "back",
+      "group": "Metro",
+      "outer": {
+        "id": "p22-o",
+        "nodes": [
+          {
+            "id": "p22-o-0",
+            "x": 13244.472727272727,
+            "y": 596,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p22-o-1",
+            "x": 13296.4,
+            "y": 562,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p22-o-2",
+            "x": 13316,
+            "y": 562,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p22-o-3",
+            "x": 13316,
+            "y": 596,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p15",
+      "material": "plaster-white",
+      "layer": "back",
+      "group": "Metro",
+      "outer": {
+        "id": "p15-o",
+        "nodes": [
+          {
+            "id": "p15-o-0",
+            "x": 12955,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p15-o-1",
+            "x": 12955,
+            "y": 540,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p15-o-2",
+            "x": 12959,
+            "y": 540,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p15-o-3",
+            "x": 13127,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p16",
+      "material": "steel",
+      "layer": "back",
+      "group": "Metro",
+      "outer": {
+        "id": "p16-o",
+        "nodes": [
+          {
+            "id": "p16-o-0",
+            "x": 12955,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p16-o-1",
+            "x": 12955,
+            "y": 636,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p16-o-2",
+            "x": 13105.618181818181,
+            "y": 636,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p16-o-3",
+            "x": 13127,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p17",
+      "material": "plaster-red",
+      "layer": "back",
+      "group": "Metro",
+      "outer": {
+        "id": "p17-o",
+        "nodes": [
+          {
+            "id": "p17-o-0",
+            "x": 12955,
+            "y": 608,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p17-o-1",
+            "x": 12955,
+            "y": 598,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p17-o-2",
+            "x": 13047.581818181818,
+            "y": 598,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p17-o-3",
+            "x": 13062.854545454546,
+            "y": 608,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p18",
+      "material": "glass",
+      "layer": "back",
+      "group": "Metro",
+      "outer": {
+        "id": "p18-o",
+        "nodes": [
+          {
+            "id": "p18-o-0",
+            "x": 12959,
+            "y": 596,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p18-o-1",
+            "x": 12959,
+            "y": 562,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p18-o-2",
+            "x": 12978.6,
+            "y": 562,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p18-o-3",
+            "x": 13030.527272727273,
+            "y": 596,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p11",
+      "material": "plaster-white",
+      "layer": "back",
+      "group": "Metro",
+      "outer": {
+        "id": "p11-o",
+        "nodes": [
+          {
+            "id": "p11-o-0",
+            "x": 11953,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p11-o-1",
+            "x": 12132,
+            "y": 540,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p11-o-2",
+            "x": 12136,
+            "y": 540,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p11-o-3",
+            "x": 12136,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p12",
+      "material": "steel",
+      "layer": "back",
+      "group": "Metro",
+      "outer": {
+        "id": "p12-o",
+        "nodes": [
+          {
+            "id": "p12-o-0",
+            "x": 11953,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p12-o-1",
+            "x": 11975.781818181818,
+            "y": 636,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p12-o-2",
+            "x": 12136,
+            "y": 636,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p12-o-3",
+            "x": 12136,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p13",
+      "material": "plaster-red",
+      "layer": "back",
+      "group": "Metro",
+      "outer": {
+        "id": "p13-o",
+        "nodes": [
+          {
+            "id": "p13-o-0",
+            "x": 12021.345454545455,
+            "y": 608,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p13-o-1",
+            "x": 12037.618181818181,
+            "y": 598,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p13-o-2",
+            "x": 12136,
+            "y": 598,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p13-o-3",
+            "x": 12136,
+            "y": 608,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p14",
+      "material": "glass",
+      "layer": "back",
+      "group": "Metro",
+      "outer": {
+        "id": "p14-o",
+        "nodes": [
+          {
+            "id": "p14-o-0",
+            "x": 12054.872727272726,
+            "y": 596,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p14-o-1",
+            "x": 12110.2,
+            "y": 562,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p14-o-2",
+            "x": 12132,
+            "y": 562,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p14-o-3",
+            "x": 12132,
+            "y": 596,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
       "id": "c440",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -23164,7 +24236,7 @@
     },
     {
       "id": "c442",
-      "material": "stone",
+      "material": "steel",
       "layer": "back",
       "group": "Metro",
       "outer": {
@@ -34285,7 +35357,7 @@
           {
             "id": "c632-o-2",
             "x": 14632,
-            "y": 250,
+            "y": 78,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -34293,6 +35365,24 @@
           },
           {
             "id": "c632-o-3",
+            "x": 14330,
+            "y": 78,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "c632-o-4",
+            "x": 14330,
+            "y": 250,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "c632-o-5",
             "x": 12285,
             "y": 250,
             "mode": "corner",
@@ -43809,7 +44899,7 @@
           },
           {
             "id": "c786-o-9",
-            "x": 17508,
+            "x": 17531,
             "y": -384,
             "mode": "corner",
             "in": null,
@@ -47733,7 +48823,7 @@
           {
             "id": "g32-o-0",
             "x": 7767,
-            "y": -1066,
+            "y": -1096,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -47742,7 +48832,7 @@
           {
             "id": "g32-o-1",
             "x": 7975,
-            "y": -1066,
+            "y": -1096,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -47795,7 +48885,7 @@
           },
           {
             "id": "g32-o-7",
-            "x": 7772,
+            "x": 7767,
             "y": -307,
             "mode": "corner",
             "in": null,
@@ -48077,7 +49167,7 @@
           {
             "id": "g34-o-5",
             "x": 13138,
-            "y": 663,
+            "y": 650,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -48085,8 +49175,35 @@
           },
           {
             "id": "g34-o-6",
-            "x": 11934,
-            "y": 663,
+            "x": 13127,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "g34-o-7",
+            "x": 12959,
+            "y": 540,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "g34-o-8",
+            "x": 12132,
+            "y": 540,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "g34-o-9",
+            "x": 11953,
+            "y": 650,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -48149,8 +49266,8 @@
           },
           {
             "id": "g35-o-5",
-            "x": 14041,
-            "y": 663,
+            "x": 14022,
+            "y": 650,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -48158,8 +49275,35 @@
           },
           {
             "id": "g35-o-6",
+            "x": 13843,
+            "y": 540,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "g35-o-7",
+            "x": 13316,
+            "y": 540,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "g35-o-8",
+            "x": 13148,
+            "y": 650,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "g35-o-9",
             "x": 13138,
-            "y": 663,
+            "y": 650,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -50970,7 +52114,7 @@
     },
     {
       "id": "d399",
-      "material": "copper",
+      "material": "concrete",
       "outer": {
         "id": "d399-o",
         "nodes": [
@@ -51022,8 +52166,8 @@
         "nodes": [
           {
             "id": "d400-o-0",
-            "x": 7788,
-            "y": -1066,
+            "x": 7751,
+            "y": -1096,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -51031,8 +52175,8 @@
           },
           {
             "id": "d400-o-1",
-            "x": 7824,
-            "y": -1149,
+            "x": 7753,
+            "y": -1108,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -51040,8 +52184,8 @@
           },
           {
             "id": "d400-o-2",
-            "x": 7861,
-            "y": -1279,
+            "x": 7779,
+            "y": -1132,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -51049,8 +52193,8 @@
           },
           {
             "id": "d400-o-3",
-            "x": 7868,
-            "y": -1352,
+            "x": 7801,
+            "y": -1166,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -51058,8 +52202,8 @@
           },
           {
             "id": "d400-o-4",
-            "x": 7874,
-            "y": -1352,
+            "x": 7813,
+            "y": -1210,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -51067,8 +52211,8 @@
           },
           {
             "id": "d400-o-5",
-            "x": 7881,
-            "y": -1279,
+            "x": 7929,
+            "y": -1210,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -51076,8 +52220,8 @@
           },
           {
             "id": "d400-o-6",
-            "x": 7918,
-            "y": -1149,
+            "x": 7941,
+            "y": -1166,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -51085,8 +52229,26 @@
           },
           {
             "id": "d400-o-7",
-            "x": 7954,
-            "y": -1066,
+            "x": 7963,
+            "y": -1132,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "d400-o-8",
+            "x": 7989,
+            "y": -1108,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "d400-o-9",
+            "x": 7991,
+            "y": -1096,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -51097,42 +52259,42 @@
       "inner": []
     },
     {
-      "id": "d401",
-      "material": "brick",
+      "id": "p0",
+      "material": "copper",
       "outer": {
-        "id": "d401-o",
+        "id": "p0-o",
         "nodes": [
           {
-            "id": "d401-o-0",
-            "x": 7762,
-            "y": -1089,
+            "id": "p0-o-0",
+            "x": 7821,
+            "y": -1262,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "d401-o-1",
-            "x": 7780,
-            "y": -1089,
+            "id": "p0-o-1",
+            "x": 7921,
+            "y": -1262,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "d401-o-2",
-            "x": 7780,
-            "y": -1063,
+            "id": "p0-o-2",
+            "x": 7921,
+            "y": -1210,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "d401-o-3",
-            "x": 7762,
-            "y": -1063,
+            "id": "p0-o-3",
+            "x": 7821,
+            "y": -1210,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -51143,134 +52305,142 @@
       "inner": []
     },
     {
-      "id": "d402",
-      "material": "brick",
+      "id": "p1",
+      "material": "copper",
       "outer": {
-        "id": "d402-o",
+        "id": "p1-o",
         "nodes": [
           {
-            "id": "d402-o-0",
-            "x": 7793,
-            "y": -1089,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d402-o-1",
+            "id": "p1-o-0",
             "x": 7811,
-            "y": -1089,
+            "y": -1262,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "d402-o-2",
-            "x": 7811,
-            "y": -1063,
+            "id": "p1-o-1",
+            "x": 7815,
+            "y": -1272,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "d402-o-3",
-            "x": 7793,
-            "y": -1063,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d403",
-      "material": "brick",
-      "outer": {
-        "id": "d403-o",
-        "nodes": [
-          {
-            "id": "d403-o-0",
-            "x": 7824,
-            "y": -1089,
+            "id": "p1-o-2",
+            "x": 7827,
+            "y": -1300,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "d403-o-1",
-            "x": 7842,
-            "y": -1089,
+            "id": "p1-o-3",
+            "x": 7851,
+            "y": -1400,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "d403-o-2",
-            "x": 7842,
-            "y": -1063,
+            "id": "p1-o-4",
+            "x": 7868,
+            "y": -1478,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "d403-o-3",
-            "x": 7824,
-            "y": -1063,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d404",
-      "material": "brick",
-      "outer": {
-        "id": "d404-o",
-        "nodes": [
-          {
-            "id": "d404-o-0",
-            "x": 7855,
-            "y": -1089,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d404-o-1",
+            "id": "p1-o-5",
             "x": 7874,
-            "y": -1089,
+            "y": -1478,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "d404-o-2",
+            "id": "p1-o-6",
+            "x": 7891,
+            "y": -1400,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p1-o-7",
+            "x": 7915,
+            "y": -1300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p1-o-8",
+            "x": 7927,
+            "y": -1272,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p1-o-9",
+            "x": 7931,
+            "y": -1262,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "p2",
+      "material": "yellowbrick",
+      "outer": {
+        "id": "p2-o",
+        "nodes": [
+          {
+            "id": "p2-o-0",
+            "x": 7868,
+            "y": -1492,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p2-o-1",
             "x": 7874,
-            "y": -1063,
+            "y": -1492,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "d404-o-3",
-            "x": 7855,
-            "y": -1063,
+            "id": "p2-o-2",
+            "x": 7874,
+            "y": -1478,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "p2-o-3",
+            "x": 7868,
+            "y": -1478,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -51281,42 +52451,42 @@
       "inner": []
     },
     {
-      "id": "d405",
-      "material": "brick",
+      "id": "p3",
+      "material": "sandstone",
       "outer": {
-        "id": "d405-o",
+        "id": "p3-o",
         "nodes": [
           {
-            "id": "d405-o-0",
-            "x": 7887,
-            "y": -1089,
+            "id": "p3-o-0",
+            "x": 7759,
+            "y": -1104,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "d405-o-1",
-            "x": 7905,
-            "y": -1089,
+            "id": "p3-o-1",
+            "x": 7983,
+            "y": -1104,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "d405-o-2",
-            "x": 7905,
-            "y": -1063,
+            "id": "p3-o-2",
+            "x": 7983,
+            "y": -1092,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "d405-o-3",
-            "x": 7887,
-            "y": -1063,
+            "id": "p3-o-3",
+            "x": 7759,
+            "y": -1092,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -51327,134 +52497,42 @@
       "inner": []
     },
     {
-      "id": "d406",
-      "material": "brick",
+      "id": "p4",
+      "material": "sandstone",
       "outer": {
-        "id": "d406-o",
+        "id": "p4-o",
         "nodes": [
           {
-            "id": "d406-o-0",
-            "x": 7918,
-            "y": -1089,
+            "id": "p4-o-0",
+            "x": 7761,
+            "y": -986,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "d406-o-1",
-            "x": 7936,
-            "y": -1089,
+            "id": "p4-o-1",
+            "x": 7981,
+            "y": -986,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "d406-o-2",
-            "x": 7936,
-            "y": -1063,
+            "id": "p4-o-2",
+            "x": 7981,
+            "y": -976,
             "mode": "corner",
             "in": null,
             "out": null,
             "edge": "straight"
           },
           {
-            "id": "d406-o-3",
-            "x": 7918,
-            "y": -1063,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d407",
-      "material": "brick",
-      "outer": {
-        "id": "d407-o",
-        "nodes": [
-          {
-            "id": "d407-o-0",
-            "x": 7949,
-            "y": -1089,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d407-o-1",
-            "x": 7967,
-            "y": -1089,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d407-o-2",
-            "x": 7967,
-            "y": -1063,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d407-o-3",
-            "x": 7949,
-            "y": -1063,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d408",
-      "material": "brick",
-      "outer": {
-        "id": "d408-o",
-        "nodes": [
-          {
-            "id": "d408-o-0",
-            "x": 7980,
-            "y": -1089,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d408-o-1",
-            "x": 7998,
-            "y": -1089,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d408-o-2",
-            "x": 7998,
-            "y": -1063,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d408-o-3",
-            "x": 7980,
-            "y": -1063,
+            "id": "p4-o-3",
+            "x": 7761,
+            "y": -976,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -51491,7 +52569,7 @@
           {
             "id": "d409-o-2",
             "x": 7983,
-            "y": -663,
+            "y": -664,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -51500,7 +52578,7 @@
           {
             "id": "d409-o-3",
             "x": 7759,
-            "y": -663,
+            "y": -664,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -51611,742 +52689,6 @@
             "id": "d411-o-5",
             "x": 7403,
             "y": -268,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d444",
-      "material": "plaster-red",
-      "outer": {
-        "id": "d444-o",
-        "nodes": [
-          {
-            "id": "d444-o-0",
-            "x": 12077,
-            "y": 616,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d444-o-1",
-            "x": 13053,
-            "y": 616,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d444-o-2",
-            "x": 13053,
-            "y": 624,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d444-o-3",
-            "x": 12077,
-            "y": 624,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d445",
-      "material": "concrete",
-      "outer": {
-        "id": "d445-o",
-        "nodes": [
-          {
-            "id": "d445-o-0",
-            "x": 12051,
-            "y": 632,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d445-o-1",
-            "x": 13040,
-            "y": 632,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d445-o-2",
-            "x": 13040,
-            "y": 658,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d445-o-3",
-            "x": 12051,
-            "y": 658,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d446",
-      "material": "glass",
-      "outer": {
-        "id": "d446-o",
-        "nodes": [
-          {
-            "id": "d446-o-0",
-            "x": 12258,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d446-o-1",
-            "x": 12292,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d446-o-2",
-            "x": 12292,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d446-o-3",
-            "x": 12258,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d447",
-      "material": "concrete",
-      "outer": {
-        "id": "d447-o",
-        "nodes": [
-          {
-            "id": "d447-o-0",
-            "x": 12273,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d447-o-1",
-            "x": 12276,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d447-o-2",
-            "x": 12276,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d447-o-3",
-            "x": 12273,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d448",
-      "material": "glass",
-      "outer": {
-        "id": "d448-o",
-        "nodes": [
-          {
-            "id": "d448-o-0",
-            "x": 12437,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d448-o-1",
-            "x": 12771,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d448-o-2",
-            "x": 12771,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d448-o-3",
-            "x": 12437,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d449",
-      "material": "concrete",
-      "outer": {
-        "id": "d449-o",
-        "nodes": [
-          {
-            "id": "d449-o-0",
-            "x": 12453,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d449-o-1",
-            "x": 12755,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d449-o-2",
-            "x": 12755,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d449-o-3",
-            "x": 12453,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d450",
-      "material": "glass",
-      "outer": {
-        "id": "d450-o",
-        "nodes": [
-          {
-            "id": "d450-o-0",
-            "x": 12917,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d450-o-1",
-            "x": 12950,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d450-o-2",
-            "x": 12950,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d450-o-3",
-            "x": 12917,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d451",
-      "material": "concrete",
-      "outer": {
-        "id": "d451-o",
-        "nodes": [
-          {
-            "id": "d451-o-0",
-            "x": 12932,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d451-o-1",
-            "x": 12935,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d451-o-2",
-            "x": 12935,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d451-o-3",
-            "x": 12932,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d452",
-      "material": "plaster-red",
-      "outer": {
-        "id": "d452-o",
-        "nodes": [
-          {
-            "id": "d452-o-0",
-            "x": 13261,
-            "y": 616,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d452-o-1",
-            "x": 13898,
-            "y": 616,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d452-o-2",
-            "x": 13898,
-            "y": 624,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d452-o-3",
-            "x": 13261,
-            "y": 624,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d453",
-      "material": "concrete",
-      "outer": {
-        "id": "d453-o",
-        "nodes": [
-          {
-            "id": "d453-o-0",
-            "x": 13235,
-            "y": 632,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d453-o-1",
-            "x": 13924,
-            "y": 632,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d453-o-2",
-            "x": 13924,
-            "y": 658,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d453-o-3",
-            "x": 13235,
-            "y": 658,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d454",
-      "material": "glass",
-      "outer": {
-        "id": "d454-o",
-        "nodes": [
-          {
-            "id": "d454-o-0",
-            "x": 13442,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d454-o-1",
-            "x": 13476,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d454-o-2",
-            "x": 13476,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d454-o-3",
-            "x": 13442,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d455",
-      "material": "concrete",
-      "outer": {
-        "id": "d455-o",
-        "nodes": [
-          {
-            "id": "d455-o-0",
-            "x": 13457,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d455-o-1",
-            "x": 13460,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d455-o-2",
-            "x": 13460,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d455-o-3",
-            "x": 13457,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d456",
-      "material": "glass",
-      "outer": {
-        "id": "d456-o",
-        "nodes": [
-          {
-            "id": "d456-o-0",
-            "x": 13621,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d456-o-1",
-            "x": 13655,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d456-o-2",
-            "x": 13655,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d456-o-3",
-            "x": 13621,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d457",
-      "material": "concrete",
-      "outer": {
-        "id": "d457-o",
-        "nodes": [
-          {
-            "id": "d457-o-0",
-            "x": 13637,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d457-o-1",
-            "x": 13639,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d457-o-2",
-            "x": 13639,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d457-o-3",
-            "x": 13637,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d458",
-      "material": "glass",
-      "outer": {
-        "id": "d458-o",
-        "nodes": [
-          {
-            "id": "d458-o-0",
-            "x": 13801,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d458-o-1",
-            "x": 13834,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d458-o-2",
-            "x": 13834,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d458-o-3",
-            "x": 13801,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          }
-        ]
-      },
-      "inner": []
-    },
-    {
-      "id": "d459",
-      "material": "concrete",
-      "outer": {
-        "id": "d459-o",
-        "nodes": [
-          {
-            "id": "d459-o-0",
-            "x": 13816,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d459-o-1",
-            "x": 13819,
-            "y": 559,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d459-o-2",
-            "x": 13819,
-            "y": 629,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "d459-o-3",
-            "x": 13816,
-            "y": 629,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -53146,7 +53488,7 @@
         "nodes": [
           {
             "id": "d812-o-0",
-            "x": 19225,
+            "x": 19226,
             "y": -1144,
             "mode": "corner",
             "in": null,
@@ -53155,7 +53497,7 @@
           },
           {
             "id": "d812-o-1",
-            "x": 19386,
+            "x": 19385,
             "y": -1144,
             "mode": "corner",
             "in": null,
@@ -53164,7 +53506,7 @@
           },
           {
             "id": "d812-o-2",
-            "x": 19386,
+            "x": 19385,
             "y": -1121,
             "mode": "corner",
             "in": null,
@@ -53173,7 +53515,7 @@
           },
           {
             "id": "d812-o-3",
-            "x": 19225,
+            "x": 19226,
             "y": -1121,
             "mode": "corner",
             "in": null,
@@ -53192,7 +53534,7 @@
         "nodes": [
           {
             "id": "d813-o-0",
-            "x": 19225,
+            "x": 19226,
             "y": -1196,
             "mode": "corner",
             "in": null,
@@ -53201,7 +53543,7 @@
           },
           {
             "id": "d813-o-1",
-            "x": 19386,
+            "x": 19385,
             "y": -1196,
             "mode": "corner",
             "in": null,
@@ -53210,7 +53552,7 @@
           },
           {
             "id": "d813-o-2",
-            "x": 19386,
+            "x": 19385,
             "y": -1173,
             "mode": "corner",
             "in": null,
@@ -53219,7 +53561,7 @@
           },
           {
             "id": "d813-o-3",
-            "x": 19225,
+            "x": 19226,
             "y": -1173,
             "mode": "corner",
             "in": null,
@@ -53797,12 +54139,6 @@
       "layer": "back"
     },
     {
-      "x": 2458,
-      "y": 92,
-      "type": "pot-geranium",
-      "layer": "back"
-    },
-    {
       "x": 2529,
       "y": 94,
       "type": "window-casement",
@@ -54133,18 +54469,6 @@
       "layer": "front"
     },
     {
-      "x": 918,
-      "y": 70,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 1110,
-      "y": 70,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
       "x": 1368,
       "y": 174,
       "type": "swan-boat",
@@ -54157,18 +54481,6 @@
       "layer": "front"
     },
     {
-      "x": 1272,
-      "y": 70,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 1464,
-      "y": 70,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
       "x": 1722,
       "y": 174,
       "type": "swan-boat",
@@ -54179,18 +54491,6 @@
       "y": 174,
       "type": "swan-hull",
       "layer": "front"
-    },
-    {
-      "x": 1626,
-      "y": 70,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 1818,
-      "y": 70,
-      "type": "lantern",
-      "layer": "back"
     },
     {
       "x": 1191,
@@ -54232,18 +54532,6 @@
       "x": 2090,
       "y": 171,
       "type": "globe-lamp",
-      "layer": "back"
-    },
-    {
-      "x": 2590,
-      "y": 140,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 2700,
-      "y": 70,
-      "type": "lantern",
       "layer": "back"
     },
     {
@@ -54855,30 +55143,6 @@
       "layer": "back"
     },
     {
-      "x": 2908,
-      "y": -100,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 3014,
-      "y": -110,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 3121,
-      "y": -121,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 3227,
-      "y": -132,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
       "x": 3038,
       "y": -195,
       "type": "neon-torvehal",
@@ -55095,30 +55359,6 @@
       "layer": "back"
     },
     {
-      "x": 4738,
-      "y": 68,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 4855,
-      "y": 127,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 4954,
-      "y": -39,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 4803,
-      "y": -78,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
       "x": 3529,
       "y": 78,
       "type": "cafe-table",
@@ -55192,13 +55432,13 @@
     },
     {
       "x": 4088,
-      "y": -362,
+      "y": -337,
       "type": "sign-frame",
       "layer": "back"
     },
     {
       "x": 4088,
-      "y": -486,
+      "y": -461,
       "type": "neon-fish",
       "layer": "back"
     },
@@ -55246,48 +55486,6 @@
       "layer": "back"
     },
     {
-      "x": 5102,
-      "y": 159,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 5265,
-      "y": 159,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 5427,
-      "y": 159,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 5590,
-      "y": 159,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 5752,
-      "y": 159,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 5915,
-      "y": 159,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 6077,
-      "y": 159,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
       "x": 5830,
       "y": 312,
       "type": "bench",
@@ -55312,18 +55510,6 @@
       "layer": "back"
     },
     {
-      "x": 6272,
-      "y": 125,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 6480,
-      "y": 39,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
       "x": 5453,
       "y": -16,
       "type": "window-arched",
@@ -55345,48 +55531,6 @@
       "x": 5453,
       "y": -546,
       "type": "window-arched",
-      "layer": "back"
-    },
-    {
-      "x": 5344,
-      "y": -478,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 5562,
-      "y": -301,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 5562,
-      "y": -472,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 5344,
-      "y": -182,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 5534,
-      "y": -65,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 5406,
-      "y": -125,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 5505,
-      "y": -619,
-      "type": "lantern",
       "layer": "back"
     },
     {
@@ -55543,24 +55687,6 @@
       "x": 6548,
       "y": 0,
       "type": "lamp",
-      "layer": "back"
-    },
-    {
-      "x": 5994,
-      "y": -302,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 6099,
-      "y": -302,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 6204,
-      "y": -302,
-      "type": "lantern",
       "layer": "back"
     },
     {
@@ -55817,8 +55943,8 @@
       "text": "KAGER"
     },
     {
-      "x": 6951,
-      "y": null,
+      "x": 6922,
+      "y": -14,
       "type": "traffic-light",
       "layer": "back"
     },
@@ -55919,54 +56045,6 @@
       "layer": "back"
     },
     {
-      "x": 7537,
-      "y": -221,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 7761,
-      "y": -221,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 7984,
-      "y": -268,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 8208,
-      "y": -268,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 8431,
-      "y": -268,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 8655,
-      "y": -268,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 7356,
-      "y": -112,
-      "type": "wall-torch",
-      "layer": "back"
-    },
-    {
-      "x": 8786,
-      "y": -104,
-      "type": "wall-torch",
-      "layer": "back"
-    },
-    {
       "x": 7391,
       "y": -211,
       "type": "window-small",
@@ -56017,37 +56095,37 @@
     {
       "x": 8053,
       "y": -398,
-      "type": "dormer-copper",
+      "type": "dormer",
       "layer": "front"
     },
     {
       "x": 8173,
       "y": -398,
-      "type": "dormer-copper",
+      "type": "dormer",
       "layer": "front"
     },
     {
       "x": 8292,
       "y": -398,
-      "type": "dormer-copper",
+      "type": "dormer",
       "layer": "front"
     },
     {
       "x": 8412,
       "y": -398,
-      "type": "dormer-copper",
+      "type": "dormer",
       "layer": "front"
     },
     {
       "x": 8531,
       "y": -398,
-      "type": "dormer-copper",
+      "type": "dormer",
       "layer": "front"
     },
     {
       "x": 8651,
       "y": -398,
-      "type": "dormer-copper",
+      "type": "dormer",
       "layer": "front"
     },
     {
@@ -56066,204 +56144,6 @@
       "x": 8472,
       "y": -70,
       "type": "lamp",
-      "layer": "back"
-    },
-    {
-      "x": 7537,
-      "y": -99,
-      "type": "wall-torch",
-      "layer": "back"
-    },
-    {
-      "x": 7649,
-      "y": -99,
-      "type": "wall-torch",
-      "layer": "back"
-    },
-    {
-      "x": 7761,
-      "y": -99,
-      "type": "wall-torch",
-      "layer": "back"
-    },
-    {
-      "x": 7872,
-      "y": -99,
-      "type": "wall-torch",
-      "layer": "back"
-    },
-    {
-      "x": 7984,
-      "y": -99,
-      "type": "wall-torch",
-      "layer": "back"
-    },
-    {
-      "x": 8096,
-      "y": -99,
-      "type": "wall-torch",
-      "layer": "back"
-    },
-    {
-      "x": 8208,
-      "y": -99,
-      "type": "wall-torch",
-      "layer": "back"
-    },
-    {
-      "x": 8431,
-      "y": -99,
-      "type": "wall-torch",
-      "layer": "back"
-    },
-    {
-      "x": 8543,
-      "y": -99,
-      "type": "wall-torch",
-      "layer": "back"
-    },
-    {
-      "x": 8655,
-      "y": -99,
-      "type": "wall-torch",
-      "layer": "back"
-    },
-    {
-      "x": 8204,
-      "y": -229,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 8396,
-      "y": -229,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 10582,
-      "y": 481,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 10738,
-      "y": 481,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 10894,
-      "y": 481,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 11050,
-      "y": 481,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 11206,
-      "y": 481,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 11362,
-      "y": 481,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 11518,
-      "y": 481,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 11674,
-      "y": 481,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 11830,
-      "y": 436,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 11986,
-      "y": 390,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 12142,
-      "y": 391,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 12298,
-      "y": 391,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 12454,
-      "y": 392,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 12910,
-      "y": 393,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 13066,
-      "y": 393,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 13222,
-      "y": 394,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 13378,
-      "y": 395,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 13534,
-      "y": 395,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 13690,
-      "y": 396,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 13846,
-      "y": 397,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 14002,
-      "y": 397,
-      "type": "lantern",
       "layer": "back"
     },
     {
@@ -56333,144 +56213,6 @@
       "layer": "back"
     },
     {
-      "x": 9431,
-      "y": 87,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 9548,
-      "y": 142,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 9665,
-      "y": 201,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 10075,
-      "y": 272,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 10205,
-      "y": 344,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 10335,
-      "y": 415,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 10465,
-      "y": 460,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 14210,
-      "y": 568,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 14366,
-      "y": 570,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 14762,
-      "y": 573,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 14918,
-      "y": 579,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 15074,
-      "y": 582,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 15230,
-      "y": 549,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 15386,
-      "y": 516,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 15542,
-      "y": 481,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 15698,
-      "y": 433,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 15854,
-      "y": 385,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 16010,
-      "y": 337,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 16166,
-      "y": 278,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 16296,
-      "y": 218,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 16413,
-      "y": 164,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 13082,
-      "y": 520,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 13193,
-      "y": 520,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
       "x": 15230,
       "y": 676,
       "type": "graffiti-wheelie",
@@ -56480,30 +56222,6 @@
       "x": 10114,
       "y": 403,
       "type": "graffiti-coda",
-      "layer": "back"
-    },
-    {
-      "x": 14236,
-      "y": 341,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 14632,
-      "y": 255,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 14788,
-      "y": 169,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 14931,
-      "y": 94,
-      "type": "lantern",
       "layer": "back"
     },
     {
@@ -56519,42 +56237,6 @@
       "layer": "back"
     },
     {
-      "x": 12155,
-      "y": 580,
-      "type": "neon-pane",
-      "layer": "front"
-    },
-    {
-      "x": 12215,
-      "y": 580,
-      "type": "neon-pane",
-      "layer": "front"
-    },
-    {
-      "x": 12334,
-      "y": 580,
-      "type": "neon-pane",
-      "layer": "front"
-    },
-    {
-      "x": 12394,
-      "y": 580,
-      "type": "neon-pane",
-      "layer": "front"
-    },
-    {
-      "x": 12814,
-      "y": 580,
-      "type": "neon-pane",
-      "layer": "front"
-    },
-    {
-      "x": 12874,
-      "y": 580,
-      "type": "neon-pane",
-      "layer": "front"
-    },
-    {
       "x": 12038,
       "y": 606,
       "type": "neon-ring",
@@ -56564,42 +56246,6 @@
       "x": 13053,
       "y": 606,
       "type": "neon-ring",
-      "layer": "front"
-    },
-    {
-      "x": 13339,
-      "y": 580,
-      "type": "neon-pane",
-      "layer": "front"
-    },
-    {
-      "x": 13399,
-      "y": 580,
-      "type": "neon-pane",
-      "layer": "front"
-    },
-    {
-      "x": 13518,
-      "y": 580,
-      "type": "neon-pane",
-      "layer": "front"
-    },
-    {
-      "x": 13578,
-      "y": 580,
-      "type": "neon-pane",
-      "layer": "front"
-    },
-    {
-      "x": 13698,
-      "y": 580,
-      "type": "neon-pane",
-      "layer": "front"
-    },
-    {
-      "x": 13758,
-      "y": 580,
-      "type": "neon-pane",
       "layer": "front"
     },
     {
@@ -56966,12 +56612,6 @@
       "x": 9687,
       "y": -242,
       "type": "window-casement",
-      "layer": "back"
-    },
-    {
-      "x": 9567,
-      "y": -2,
-      "type": "shop-awning-green",
       "layer": "back"
     },
     {
@@ -59203,18 +58843,6 @@
       "layer": "back"
     },
     {
-      "x": 17110,
-      "y": -91,
-      "type": "wall-torch",
-      "layer": "back"
-    },
-    {
-      "x": 17300,
-      "y": -91,
-      "type": "wall-torch",
-      "layer": "back"
-    },
-    {
       "x": 16936,
       "y": 0,
       "type": "lamp",
@@ -61039,42 +60667,6 @@
       "layer": "back"
     },
     {
-      "x": 9809,
-      "y": 195,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 9949,
-      "y": 195,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 12529,
-      "y": 390,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 12679,
-      "y": 390,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 14431,
-      "y": 577,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
-      "x": 14551,
-      "y": 577,
-      "type": "lantern",
-      "layer": "back"
-    },
-    {
       "x": 5269.537157510791,
       "y": -681,
       "type": "railing",
@@ -61084,6 +60676,702 @@
       "x": 5333.618906985373,
       "y": -681,
       "type": "railing",
+      "layer": "back"
+    },
+    {
+      "x": 7537,
+      "y": -92,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 7761,
+      "y": -92,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 7984,
+      "y": -92,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 8208,
+      "y": -92,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 8392,
+      "y": -92,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 8655,
+      "y": -92,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 7872,
+      "y": -206,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 8096,
+      "y": -206,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 8543,
+      "y": -206,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 837,
+      "y": 56,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 1191,
+      "y": 56,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 1545,
+      "y": 56,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 1899,
+      "y": 56,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 1032,
+      "y": 66,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 1355,
+      "y": 66,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 1706,
+      "y": 66,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 2590,
+      "y": 146,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 4747,
+      "y": -4,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 4905,
+      "y": -4,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 4860,
+      "y": 136,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 5344,
+      "y": -438,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 5562,
+      "y": -286,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 5562,
+      "y": -438,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 5344,
+      "y": -150,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 5344,
+      "y": -44,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 5344,
+      "y": -600,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 5512,
+      "y": -606,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 5512,
+      "y": -44,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 5944,
+      "y": -112,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 6048,
+      "y": -112,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 6153,
+      "y": -112,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 6258,
+      "y": -112,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 17178,
+      "y": -64,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 17236,
+      "y": -64,
+      "type": "wall-lamp",
+      "layer": "back"
+    },
+    {
+      "x": 2872,
+      "y": -112,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 2960,
+      "y": -122,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 3060,
+      "y": -133,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 3168,
+      "y": -145,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 5168,
+      "y": 151,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 5363,
+      "y": 150,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 5558,
+      "y": 148,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 5753,
+      "y": 147,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 5948,
+      "y": 145,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 6140,
+      "y": 143,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 6310,
+      "y": 102,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 6470,
+      "y": 43,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 6600,
+      "y": 28,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 9450,
+      "y": 62,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 9600,
+      "y": 133,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 9750,
+      "y": 189,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 9900,
+      "y": 240,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 10050,
+      "y": 292,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 10200,
+      "y": 343,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 10350,
+      "y": 395,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 10500,
+      "y": 435,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 10764,
+      "y": 442,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 10972,
+      "y": 442,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 11180,
+      "y": 442,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 11388,
+      "y": 442,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 11596,
+      "y": 442,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 11830,
+      "y": 397,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 12012,
+      "y": 351,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 12220,
+      "y": 352,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 12409,
+      "y": 353,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 12578,
+      "y": 353,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 12748,
+      "y": 354,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 12936,
+      "y": 355,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 13352,
+      "y": 356,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 13560,
+      "y": 357,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 13768,
+      "y": 358,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 13980,
+      "y": 358,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 14240,
+      "y": 318,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 14420,
+      "y": 251,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 14600,
+      "y": 183,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 14780,
+      "y": 115,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 14950,
+      "y": 42,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 14290,
+      "y": 534,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 14470,
+      "y": 536,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 14650,
+      "y": 537,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 14830,
+      "y": 542,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 15010,
+      "y": 550,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 15190,
+      "y": 536,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 15370,
+      "y": 497,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 15550,
+      "y": 445,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 15730,
+      "y": 389,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 15910,
+      "y": 334,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 16090,
+      "y": 279,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 16250,
+      "y": 206,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 16400,
+      "y": 137,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 13138,
+      "y": 498,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 7849,
+      "y": -1222,
+      "type": "window-small",
+      "layer": "front"
+    },
+    {
+      "x": 7893,
+      "y": -1222,
+      "type": "window-small",
+      "layer": "front"
+    },
+    {
+      "x": 7811,
+      "y": -1002,
+      "type": "window-arched",
+      "layer": "front"
+    },
+    {
+      "x": 7871,
+      "y": -1002,
+      "type": "window-arched",
+      "layer": "front"
+    },
+    {
+      "x": 7931,
+      "y": -1002,
+      "type": "window-arched",
+      "layer": "front"
+    },
+    {
+      "x": 7481,
+      "y": -42,
+      "type": "window-arched",
+      "layer": "back"
+    },
+    {
+      "x": 7593,
+      "y": -42,
+      "type": "window-arched",
+      "layer": "back"
+    },
+    {
+      "x": 7705,
+      "y": -42,
+      "type": "window-arched",
+      "layer": "back"
+    },
+    {
+      "x": 7817,
+      "y": -42,
+      "type": "window-arched",
+      "layer": "back"
+    },
+    {
+      "x": 7928,
+      "y": -42,
+      "type": "window-arched",
+      "layer": "back"
+    },
+    {
+      "x": 8040,
+      "y": -42,
+      "type": "window-arched",
+      "layer": "back"
+    },
+    {
+      "x": 8152,
+      "y": -42,
+      "type": "window-arched",
+      "layer": "back"
+    },
+    {
+      "x": 8487,
+      "y": -42,
+      "type": "window-arched",
+      "layer": "back"
+    },
+    {
+      "x": 8599,
+      "y": -42,
+      "type": "window-arched",
+      "layer": "back"
+    },
+    {
+      "x": 8711,
+      "y": -42,
+      "type": "window-arched",
+      "layer": "back"
+    },
+    {
+      "x": 6970,
+      "y": -1,
+      "type": "statue-lur-blowers",
+      "layer": "back"
+    },
+    {
+      "x": 9526,
+      "y": -26,
+      "type": "window-casement",
+      "layer": "back"
+    },
+    {
+      "x": 12266,
+      "y": 650,
+      "type": "metro-car",
+      "layer": "back"
+    },
+    {
+      "x": 12546,
+      "y": 650,
+      "type": "metro-car",
+      "layer": "back"
+    },
+    {
+      "x": 12826,
+      "y": 650,
+      "type": "metro-car",
+      "layer": "back"
+    },
+    {
+      "x": 13447,
+      "y": 650,
+      "type": "metro-car",
+      "layer": "back"
+    },
+    {
+      "x": 13712,
+      "y": 650,
+      "type": "metro-car",
+      "layer": "back"
+    },
+    {
+      "x": 12090,
+      "y": 568,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 13001,
+      "y": 570,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 13274,
+      "y": 570,
+      "type": "strip-light",
+      "layer": "back"
+    },
+    {
+      "x": 13885,
+      "y": 568,
+      "type": "strip-light",
       "layer": "back"
     }
   ],

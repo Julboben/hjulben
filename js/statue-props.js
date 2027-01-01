@@ -1,12 +1,15 @@
 // @ts-check
 // Statues for squares and parks: Hans Christian Andersen telling a story, after
-// August Saabye's bronze of 1880 in Kongens Have in Copenhagen. A statue is its
-// sculptor's work until 70 years after their death, so draw only old ones.
+// August Saabye's bronze of 1880 in Kongens Have in Copenhagen, and the Lur
+// Blowers on their column by the City Hall there, by Siegfried Wagner and Anton
+// Rosen (1914). A statue is its sculptor's work until 70 years after their
+// death, so draw only old ones.
 //
 // Drawn on a 2-unit art grid in local coordinates, standing on y = 0 and lit
 // from the right. Each is a cached sprite.
 
 import { cellSheet, rect } from "./cell-sheet.js";
+import { snap as snapTo } from "./drawing-tools.js";
 
 /** Bronze that has stood out in the rain until it is green. */
 const BRONZE = { deep: "#1d453f", dark: "#2c6157", base: "#45877a", light: "#6fb09a", tip: "#a6d6bd" };
@@ -88,10 +91,79 @@ function drawAndersen(tools) {
   sheet.flush(tools);
 }
 
+/** Bronze paler still, high up where the rain reaches it. */
+const PALE = { dark: "#6a9a86", base: "#8dbba2", light: "#b9dcc4" };
+const TILE = { deep: "#4a1b1a", dark: "#6a2523", base: "#8a332d", light: "#a8493c", tip: "#c2644f" };
+
+/** Where the two stand, on top of their column. */
+const LUR_FEET = -232;
+
+/**
+ * The Lur Blowers, about 335 tall: two Bronze Age men in cloaks, back to back
+ * on a tall tiled column, blowing their curved horns over the square.
+ */
+function drawLurBlowers(tools) {
+  const sheet = cellSheet();
+  const { poly, line, limb, put } = sheet;
+  // The steps, the column of glazed tiles and the bands round it.
+  course(sheet, 34, -6, STATUE_DEPTH, STEP);
+  course(sheet, 28, -14, -6, STEP);
+  course(sheet, 20, -34, -14, GRANITE);
+  course(sheet, 16, -38, -34, GRANITE);
+  rect(sheet, -12, -200, 24, 162, (x, down) => {
+    const row = Math.floor(down / 10);
+    if (down % 10 === 8 || (x + (row % 2) * 6) % 12 === 10) return x < 12 ? TILE.deep : TILE.dark;
+    return x < 4 ? TILE.dark : x < 12 ? TILE.base : x < 20 ? TILE.light : TILE.tip;
+  });
+  for (const y of [-120, -194]) course(sheet, 14, y, y + 6, GRANITE);
+  // The capital: scrolls under a block that widens upwards.
+  course(sheet, 16, -206, -200, GRANITE);
+  for (const x of [-20, 14]) {
+    rect(sheet, x, -212, 6, 8, (across, down) => (across === 2 && down > 1 && down < 6 ? GRANITE.deep : x < 0 ? GRANITE.base : GRANITE.light));
+  }
+  for (let y = -228; y < -212; y += 2) course(sheet, 16 + snapTo((-212 - y) / 1.6), y, y + 2, GRANITE);
+  rect(sheet, -26, -220, 52, 2, GRANITE.dark);
+  course(sheet, 26, LUR_FEET, LUR_FEET + 4, STEP);
+
+  for (const side of [-1, 1]) {
+    // Seen from the square the two lean apart, each with the arm nearest the other's shoulder on his mouthpiece.
+    const at = (points) => points.map(([x, y]) => [x * side, LUR_FEET + y]);
+    const shade = side < 0 ? { deep: BRONZE.dark, dark: BRONZE.base, base: PALE.dark, light: PALE.base } : { deep: BRONZE.dark, dark: PALE.dark, base: PALE.base, light: PALE.light };
+    // The cloak hanging from his shoulders, behind him.
+    poly(at([[6, -60], [18, -58], [24, -40], [26, -10], [20, -6], [16, -12], [6, -12]]), side < 0 ? BRONZE.dark : BRONZE.base);
+    line(at([[21, -48], [23, -12]]), shade.dark);
+    // His bare legs, apart, and the tunic to his knees.
+    limb(at([[8, -26], [7, -12], [6, 0]]), (across, width) => (across + 2 >= width ? shade.light : shade.base), 6, 4);
+    limb(at([[15, -26], [16, -12], [17, 0]]), (across, width) => (across + 2 >= width ? shade.light : shade.base), 6, 4);
+    poly(at([[4, 0], [12, 0], [12, -4], [4, -4]]), shade.base);
+    poly(at([[14, 0], [22, 0], [20, -4], [14, -4]]), shade.base);
+    poly(at([[3, -58], [18, -58], [18, -42], [20, -22], [4, -22], [5, -42]]), shade.base);
+    line(at([[10, -56], [10, -24]]), shade.dark);
+    line(at([[16, -40], [17, -24]]), side < 0 ? shade.dark : shade.light);
+    line(at([[4, -40], [18, -40]]), shade.deep);
+    // His head in a round cap, tipped back to the mouthpiece.
+    poly(at([[5, -60], [5, -72], [9, -76], [15, -74], [16, -66], [13, -60]]), shade.base);
+    line(at([[5, -71], [15, -71]]), shade.dark);
+    line(at([[8, -74], [13, -74]]), shade.light);
+    put(14 * side - (side < 0 ? 2 : 0), LUR_FEET - 68, shade.deep);
+    // The horn winds from his lips, down and out, then up over his shoulder to the disc at its mouth.
+    line(at([[14, -66], [20, -64], [25, -68], [28, -76], [30, -86], [30, -96]]), BRONZE.tip);
+    line(at([[16, -65], [21, -62], [27, -67], [30, -76], [32, -86]]), shade.dark);
+    limb(at([[16, -56], [25, -60], [28, -76]]), (across, width) => (across + 2 >= width ? shade.light : shade.base), 6, 4);
+    const [[cx, cy]] = at([[31, -98]]);
+    for (let y = -8; y < 8; y += 2) {
+      const half = snapTo(Math.sqrt(64 - (y + 1) ** 2) * 0.8 + 0.5);
+      rect(sheet, cx - half, cy + y, half * 2, 2, (x) => (Math.abs(x - half + 1) < 3 && Math.abs(y + 1) < 3 ? BRONZE.deep : x < half ? shade.base : BRONZE.tip));
+    }
+  }
+  sheet.flush(tools);
+}
+
 /**
  * The statues by their prop type: the bounds of each one's sprite, and how it is drawn.
  * @type {Record<string, { bounds: number[], draw: (tools: any) => void }>}
  */
 export const STATUES = {
   "statue-andersen": { bounds: [-42, -146, 42, STATUE_DEPTH], draw: drawAndersen },
+  "statue-lur-blowers": { bounds: [-36, LUR_FEET - 106, 38, STATUE_DEPTH], draw: drawLurBlowers },
 };

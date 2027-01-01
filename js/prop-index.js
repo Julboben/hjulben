@@ -43,7 +43,7 @@ import { RAINBOW_BOUNDS } from "./rainbow-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
 import { SHIP_LIGHTS, SHIP_PARTS, SHIPS } from "./ship-props.js";
 import { CLOCKS } from "./clock-props.js";
-import { FERRIS, GLOBE_LAMP, NIGHTLIFE, metroLights } from "./nightlife-props.js";
+import { FERRIS, GLOBE_LAMP, NIGHTLIFE, WALL_LAMP, metroLights } from "./nightlife-props.js";
 import { LIGHTHOUSE_BEAM, LIGHTHOUSE_BOUNDS, LIGHTHOUSE_LAMP } from "./lighthouse-props.js";
 import { FOUNTAIN, FOUNTAIN_BOUNDS } from "./square-props.js";
 
@@ -110,6 +110,7 @@ export const SCENERY_SHADOWS = {
   "fish-rack": { width: 60, alpha: 0.12, thickness: 3, lift: 36 },
   anchor: { width: 48, alpha: 0.15, thickness: 3, lift: 20 },
   "statue-andersen": { width: 42, alpha: 0.15, thickness: 3, lift: 40 },
+  "statue-lur-blowers": { width: 34, alpha: 0.15, thickness: 3, lift: 40 },
   lighthouse: { width: 48, alpha: 0.15, thickness: 3, lift: 40 },
   "globe-lamp": { width: 16, alpha: 0.15, thickness: 3, lift: 30 },
   "metro-train": { width: 130, alpha: 0.15, thickness: 3, lift: 40 },
@@ -394,6 +395,8 @@ export const PROP_GLOWS = {
     const { bounds: [left, , right] } = SHIPS[type] ?? SHIP_PARTS[type];
     return [type, { reach: Math.max(-left, right), head: lights[0], darkOnly: true }];
   })),
+  "wall-lamp": { reach: 50, head: [0, WALL_LAMP.glass], wallMounted: true, darkOnly: true },
+  "strip-light": { reach: 60 },
   "globe-lamp": { reach: 60, head: [GLOBE_LAMP.x, GLOBE_LAMP.y], darkOnly: true },
   "ferris-wheel": { reach: NIGHTLIFE["ferris-wheel"].bounds[2], head: [FERRIS.x, FERRIS.y], darkOnly: true },
   ...Object.fromEntries(["metro-train", "metro-car"].map((type) => [type, { reach: NIGHTLIFE[type].bounds[2], head: metroLights(type)[1], darkOnly: true }])),

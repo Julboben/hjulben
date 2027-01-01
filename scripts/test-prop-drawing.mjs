@@ -77,18 +77,19 @@ assert.deepEqual(failures, [], `every prop draws:\n${failures.join('\n')}`);
 // Glow-worms sit on the roof right above each of them: they follow a slope,
 // and leave out the part past the roof's end.
 {
-  const ceiling = (points, type = 'glow-worms') => propWallFit(normalizeTrail({
+  const ceiling = (points, type = 'glow-worms', y = 200) => propWallFit(normalizeTrail({
     ...trail, terrainBlocks: [rectangle(0, 320, 3000, 620, 'stone', 'ground'), { id: 'roof', material: 'stone', outer: { nodes: points.map(([x, y]) => ({ x, y })) }, inner: [] }],
-  }), { type, x: 600, y: 200 });
+  }), { type, x: 600, y });
   const sloped = ceiling([[300, 0], [900, 0], [900, 180], [300, 120]]);
   assert.ok(Math.abs(sloped.ceiling + 50) < 2, `the roof is found above the anchor (${sloped.ceiling})`);
   assert.ok(sloped.roofs.every((roof, index) => roof !== null && Math.abs(roof - (GLOW_WORM_XS[index] + 1) * 0.1) < 2), `worms follow the slope (${sloped.roofs})`);
   const ending = ceiling([[300, 0], [607, 0], [607, 150], [300, 150]]);
   assert.ok(ending.roofs.every((roof, index) => (roof === null) === (GLOW_WORM_XS[index] + 1 > 7)), `no worms past the end of the roof (${ending.roofs})`);
   // The same goes for every other prop that spreads along the roof. None of it
-  // starts below the rock over it, where daylight would show between them.
+  // starts below the rock over it, where daylight would show between them. They
+  // are right under it here, as a strip light further down hangs on rods.
   for (const type of Object.keys(ROOF_SPANS)) {
-    const { roofs } = ceiling([[300, 0], [900, 0], [900, 300], [300, 0]], type);
+    const { roofs } = ceiling([[300, 0], [900, 0], [900, 300], [300, 0]], type, 170);
     const xs = roofColumns(type);
     assert.ok(roofs.length === xs.length && roofs.every((roof, index) => Math.abs(roof - (xs[index] + 1) / 2) < 2), `${type} follows the slope (${roofs})`);
     const tops = new Map();

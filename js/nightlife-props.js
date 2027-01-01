@@ -1,12 +1,14 @@
 // @ts-check
-// What lights a city up at night: a cast-iron lamp with a glass globe, the
-// steel frame a neon sign stands on, a metro train and a Ferris wheel. The
-// lamp is the one on Dronning Louises Bro in Copenhagen, and the train the
-// driverless one that runs under the same city.
+// What lights a city up at night: a cast-iron lamp with a glass globe, a lamp
+// for a wall and a strip light for a ceiling, the steel frame a neon sign
+// stands on, a metro train and a Ferris wheel. The globe lamp is the one on
+// Dronning Louises Bro in Copenhagen, and the train the driverless one that
+// runs under the same city.
 //
 // Drawn on a 2-unit art grid in local coordinates and lit from the right. Each
 // is a cached sprite, with a second one of what shines after dark. The Ferris
-// wheel's spokes, bulbs and cabins turn, so they are drawn live over its sprite.
+// wheel's spokes, bulbs and cabins turn and a strip light follows the roof it
+// hangs from, so those are drawn live.
 
 import { cellSheet, rect } from "./cell-sheet.js";
 import { snap } from "./drawing-tools.js";
@@ -70,6 +72,60 @@ function drawGlobeLamp(tools, lit = 0) {
     rect(sheet, -2, middle - 22, 4, 4, (x) => (x < 2 ? COPPER.base : COPPER.tip));
   }
   sheet.flush(tools);
+}
+
+// ----------------------------------------------------------------- wall lamp
+
+/** The middle of the wall lamp's glass, and how high up a wall one with no y of its own hangs. */
+export const WALL_LAMP = { glass: -2, height: 84 };
+const WALL_LAMP_BOUNDS = /** @type {const} */ ([-10, -24, 10, 18]);
+
+/** The lamp, 42 tall: a wrought-iron lantern under a copper cap, on a scrolled bracket; `lit` draws only its glass alight. */
+function drawWallLamp(tools, lit = 0) {
+  const sheet = cellSheet();
+  const iron = { deep: "#14191c", base: "#232b30", light: "#3c484f" };
+  if (!lit) {
+    // The plate on the wall and the bracket curling out from under the lamp.
+    rect(sheet, -2, 8, 4, 10, (x) => (x < 2 ? iron.base : iron.light));
+    rect(sheet, -6, 10, 12, 2, (x) => (x < 4 ? iron.deep : x < 8 ? iron.base : iron.light));
+    for (const [x, y] of [[-8, 8], [-8, 6], [6, 8], [6, 6]]) sheet.put(x, y, x < 0 ? iron.base : iron.light);
+    rect(sheet, -4, 14, 8, 2, (x) => (x < 4 ? iron.deep : iron.light));
+    // The cap, its eaves wider than the glass, and the finial on it.
+    for (const [y, half] of [[-12, 10], [-14, 8], [-16, 6], [-18, 4]])
+      rect(sheet, -half, y, half * 2, 2, (x) => (y === -12 ? (x < half ? COPPER.dark : COPPER.base) : x < half * 0.7 ? COPPER.dark : x < half * 1.4 ? COPPER.base : COPPER.tip));
+    rect(sheet, -2, -24, 4, 6, (x) => (x < 2 ? COPPER.base : COPPER.tip));
+  }
+  // The glass narrows towards the foot, in an iron frame.
+  for (let y = -10; y < 6; y += 2) {
+    const half = y < -2 ? 8 : 6;
+    if (!lit) rect(sheet, -half, y, half * 2, 2, (x) => (x < half ? iron.deep : iron.light));
+    for (let x = 2 - half; x < half - 2; x += 2)
+      sheet.put(x, y, !lit ? (x > 1 ? GLOBE.light : x > -5 ? GLOBE.base : GLOBE.dark) : Math.abs(x + 1) < 4 && y > -8 && y < 2 ? LIT.core : y < 2 ? LIT.near : LIT.base);
+  }
+  if (!lit) rect(sheet, -4, 6, 8, 2, (x) => (x < 4 ? iron.deep : iron.light));
+  sheet.flush(tools);
+}
+
+// --------------------------------------------------------------- strip light
+
+/** How far below the roof the strip light's tube is, how deep the whole fitting is, and how far below the roof one can be placed and still sit right under it. */
+export const STRIP_LIGHT = { tube: 9, depth: 12, flush: 24 };
+const TUBE_LIGHT = { base: "#dfeaf0", core: "#ffffff" };
+
+/**
+ * A strip light under the roof of a metro station or a market hall, along the slope of it (see
+ * roofLine): a steel tray with a tube in it, 80 wide, or hung on `rods` that long. `lit` draws only the tube.
+ */
+export function drawStripLight({ along }, lit = false, rods = 0) {
+  if (!lit) {
+    if (rods) for (const x of [-28, 26]) along(x, -rods, 2, rods, STEEL.dark);
+    for (const x of [-30, 26]) along(x, 0, 4, 4, STEEL.deep);
+    along(-40, 4, 80, 2, STEEL.tip);
+    along(-40, 6, 80, 2, STEEL.base);
+    along(-40, 8, 80, 2, STEEL.dark);
+  }
+  along(-38, 8, 76, 2, lit ? TUBE_LIGHT.core : GLOBE.light);
+  along(-36, 10, 72, 2, lit ? TUBE_LIGHT.base : GLOBE.base);
 }
 
 // ---------------------------------------------------------------- sign frame
@@ -280,6 +336,7 @@ export function drawFerrisSpokes({ pixelPath, pixelRect }, angle, lit = false) {
 /** Each prop's art and how it is drawn: by day, and `lit` for only what shines after dark. */
 export const NIGHTLIFE = {
   "globe-lamp": { bounds: GLOBE_LAMP_BOUNDS, draw: drawGlobeLamp },
+  "wall-lamp": { bounds: WALL_LAMP_BOUNDS, draw: drawWallLamp },
   "sign-frame": { bounds: SIGN_FRAME_BOUNDS, draw: drawSignFrame },
   "metro-train": { bounds: METRO["metro-train"].bounds, draw: (tools, lit = 0) => drawMetro(tools, "metro-train", lit) },
   "metro-car": { bounds: METRO["metro-car"].bounds, draw: (tools, lit = 0) => drawMetro(tools, "metro-car", lit) },
