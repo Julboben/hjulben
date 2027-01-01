@@ -12,6 +12,7 @@ import {
   deleteBrowserTrail,
   deleteTrailFile,
   moveTrailFile,
+  readTrailFile,
   reportEditorFeat,
   saveBrowserTrail,
   saveTrailFile,
@@ -39,6 +40,7 @@ import {
   writeAutosave,
 } from "./drafts.js";
 import { pushHistory, snapshot } from "./history.js";
+import { cancelPendingShape, endPointer } from "./input.js";
 import { captureTrail } from "./trail-snapshot.js";
 import { flagsSnapshot, moveLocks } from "./locks.js";
 import { syncInspector } from "./inspector.js";
@@ -221,22 +223,28 @@ export function saveDraft() {
 
 function openVersion(kind, at, data) {
   /** @type {HTMLDialogElement} */ ($("versions")).close();
-  pushHistory(
-    snapshot(
-      kind === "draft"
-        ? `opened the draft (${formatDraftTime(at)})`
-        : `reverted to the ${savedName(currentEntry()).toLowerCase()}`,
-    ),
+  replaceTrail(
+    kind,
+    at,
+    data,
+    kind === "draft"
+      ? `opened the draft (${formatDraftTime(at)})`
+      : `reverted to the ${savedName(currentEntry()).toLowerCase()}`,
   );
+  showStatus(
+    "info",
+    `Opened ${kind === "draft" ? `draft (${formatDraftTime(at)})` : savedName(currentEntry()).toLowerCase()}. Undo to go back.`,
+  );
+}
+
+/** Put another version of the open trail on the canvas, one undo step away from this one. */
+function replaceTrail(kind, at, data, label) {
+  pushHistory(snapshot(label));
   editor.trail = normalizeTrail(cloneTrail(data));
   setVersion(kind, at, editor.trail);
   editor.selection = null;
   syncInspector();
   render();
-  showStatus(
-    "info",
-    `Opened ${kind === "draft" ? `draft (${formatDraftTime(at)})` : savedName(currentEntry()).toLowerCase()}. Undo to go back.`,
-  );
 }
 
 function versionRow({ title, detail, current, onOpen, onDelete, openLabel }) {
@@ -461,6 +469,76 @@ export function selectEntry(index) {
   syncInspector();
   render();
   announceVersion();
+  followTrailFile();
+}
+
+/** The changed file the author chose not to load, so it isn't offered again until it changes once more. */
+let keptOver = null;
+/** @type {Promise<boolean> | null} */
+let following = null;
+
+/**
+ * Loads the open trail again when its file has changed on disk, by git, an AI
+ * or another tab, so an old version is neither ridden nor published over the
+ * new one. Asks first when the author has changes of their own. Resolves to
+ * whether the trail is still the one that was open.
+ */
+export function followTrailFile() {
+  following ??= loadChangedFile().finally(() => (following = null));
+  return following;
+}
+
+async function loadChangedFile() {
+  const entry = currentEntry();
+  if (!editor.devServer || !entry?.file || publishing.has(entry)) return true;
+  const trail = await readTrailFile(entry.file);
+  if (!trail || entry !== currentEntry() || publishing.has(entry)) return true;
+  const text = JSON.stringify(trail);
+  if (text === JSON.stringify(entry.trail) || text === keptOver) return true;
+  let file;
+  try {
+    file = JSON.stringify(normalizeTrail(cloneTrail(trail)), null, 2);
+  } catch (_) {
+    // Saved halfway through an edit by hand. The next look finds it finished.
+    return true;
+  }
+  const mine = JSON.stringify(editor.trail, null, 2);
+  const changed = mine !== editor.version.published && mine !== file;
+  if (changed && !(await confirmLoad(entry))) {
+    keptOver = text;
+    return true;
+  }
+  if (changed && mine !== editor.version.base && addDraft(entry.id, editor.trail, editor.version.baseHash) === null) {
+    showStatus("error", "Could not save your edits as a draft: browser storage is full or blocked. Export the trail to keep them before you load the new file.");
+    return true;
+  }
+  // A drag under way would carry on in the trail that is going.
+  cancelPendingShape();
+  endPointer();
+  Object.assign(entry, { trail, name: trail.name }, entry.source === "custom" ? {} : { hash: trailHash(trail) });
+  markSaved(entry.id);
+  replaceTrail("saved", null, trail, "loaded the changed file");
+  autosaveNow();
+  buildPicker();
+  updateTrailControls();
+  showStatus(
+    "info",
+    `The trail file changed, so the new version is loaded. ${changed ? "Yours is a draft in Versions." : "Undo to go back."}`,
+  );
+  return false;
+}
+
+/** Whether to load the changed file over the author's own changes; keeping them is picked first. */
+function confirmLoad(entry) {
+  const dialog = /** @type {HTMLDialogElement} */ ($("file-changed"));
+  $("file-changed-file").textContent = `trails/${entry.file}`;
+  dialog.returnValue = "";
+  return new Promise((resolve) => {
+    dialog.addEventListener("close", () => resolve(dialog.returnValue === "load"), {
+      once: true,
+    });
+    dialog.showModal();
+  });
 }
 
 function confirmOverwrite(entry, submitted) {
@@ -532,7 +610,7 @@ const publishing = new Map();
 
 export async function saveTrail() {
   const entry = currentEntry();
-  if (!canSave(entry)) return;
+  if (!canSave(entry) || !(await followTrailFile())) return;
   if (publishing.has(entry)) {
     showStatus("info", "Already publishing this trail.");
     return;

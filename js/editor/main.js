@@ -40,6 +40,7 @@ import {
   createCustomTrail,
   deleteTrail,
   download,
+  followTrailFile,
   loadTrailData,
   saveDraft,
   saveTrail,
@@ -313,6 +314,12 @@ updateTrailControls();
 render();
 document.querySelector(".editor-shell").removeAttribute("data-booting");
 announceVersion();
+
+// Coming back to the editor is when the file may have been changed elsewhere.
+// A playtest keeps the trail it was opened with.
+window.addEventListener("focus", () => {
+  if (!playtestOpen()) followTrailFile();
+});
 
 // A new release asks for its reload once any playtest is over, and keeps the
 // trail first. Edits the browser can't store would be lost, so then the

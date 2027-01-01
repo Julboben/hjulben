@@ -276,6 +276,16 @@ async function devRequest(method, file, body) {
   return result;
 }
 
+/** The trail as its file has it now, or null when it can't be read: gone, half written, or the dev server has stopped. */
+export async function readTrailFile(file) {
+  try {
+    const response = await fetch(new URL(`../trails/${file}`, import.meta.url), { cache: 'no-store' });
+    return response.ok ? await response.json() : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 export async function saveTrailFile(file, trail) {
   const { entry } = await devRequest('PUT', file, trail);
   if (entry.source !== 'custom') entry.hash = trailHash(trail);

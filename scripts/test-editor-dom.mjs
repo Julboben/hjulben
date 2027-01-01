@@ -93,6 +93,13 @@ const reported = (report, label) => {
     [report.publishNotice, report.departedNotice].every(text =>
       text.includes('Published to trails/custom/test.json') && text.includes('Autosave failed')));
   check('publishing does not replace another open trail’s version', report.untouched);
+  const [same, , kept, keptAgain] = report.fileKept;
+  check('a file that is the same leaves the editor alone', same[0] && same[2] === 0);
+  check('a changed file asks before it replaces the author’s edits, and only once for each change',
+    kept[0] && kept[1] === same[1] && kept[2] === 1 && keptAgain[2] === 1);
+  check('loading it keeps the edits as a draft', JSON.stringify(report.fileLoaded) === '[[false,210,2],true,false,210]', `(${JSON.stringify(report.fileLoaded)})`);
+  check('without edits it loads by itself, one undo step away',
+    JSON.stringify([report.fileFollowed, report.fileUndone]) === '[[false,220,2],[210,true]]', `(${JSON.stringify([report.fileFollowed, report.fileUndone])})`);
   check('later edits reopen over the published snapshot after switching trails', JSON.stringify(report.reopened) === '[120,true]');
   check('overwriting an official trail from a changed draft warns about a fresh leaderboard',
     report.rideImpact[0] && report.rideImpact[1].includes('new leaderboard'));

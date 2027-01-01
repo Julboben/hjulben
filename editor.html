@@ -1246,6 +1246,21 @@
                 <button value="overwrite" class="danger-solid" data-icon-before="publish">OVERWRITE FILE</button>
             </form>
         </dialog>
+        <dialog class="shortcuts confirm-dialog" id="file-changed" aria-labelledby="file-changed-title">
+            <div class="shortcuts-head">
+                <strong id="file-changed-title">THE TRAIL FILE HAS CHANGED</strong>
+            </div>
+            <p class="confirm-text">
+                <code id="file-changed-file"></code> was changed outside this
+                editor, and you have changes of your own. Load the new file, and
+                yours are kept as a draft in Versions. Keep yours, and
+                publishing it writes over the new file.
+            </p>
+            <form method="dialog" class="data-actions confirm-actions">
+                <button value="keep" autofocus>KEEP MINE</button>
+                <button value="load">LOAD NEW FILE</button>
+            </form>
+        </dialog>
         <dialog class="shortcuts confirm-dialog" id="delete-confirm" aria-labelledby="delete-confirm-title">
             <div class="shortcuts-head">
                 <strong id="delete-confirm-title">DELETE <span id="delete-trail-name"></span>?</strong>

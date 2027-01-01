@@ -103,28 +103,36 @@ if (kind === 'publish') {
     editorState.trail.start.x = x;
     syncInspector();
   };
-  let release;
-  globalThis.fetch = async (_, { body }) => {
+  let release, onDisk = null;
+  globalThis.fetch = async (_, { method, body }) => {
+    if (!method) return { ok: Boolean(onDisk), json: async () => structuredClone(onDisk) };
     out.sent = JSON.parse(body).start.x;
     await new Promise(resolve => { release = resolve; });
     return { ok: true, json: async () => ({ entry: { id: entry.id, source: 'custom' } }) };
   };
   editorState.trail.name = 'TEST';
   edit(100);
-  const first = saveTrail();
+  // Publishing first looks at the file, then sends the trail.
+  const publish = async () => {
+    release = null;
+    const published = saveTrail();
+    while (!release) await new Promise(resolve => setTimeout(resolve));
+    return { published };
+  };
+  const first = await publish();
   edit(110);
   release();
-  await first;
+  await first.published;
   out.publishNotice = document.getElementById('editor-toast').textContent;
   out.pickerName = document.getElementById('trail-picker').children[0].children[0].textContent;
   out.published = [out.sent, entry.trail.start.x, JSON.parse(editorState.version.published).start.x];
   out.later = [editorState.trail.start.x, editorState.version.edited, editorState.version.unpublished, readAutosave(entry.id)?.trail.start.x];
-  const second = saveTrail();
+  const second = await publish();
   edit(120);
   selectEntry(1);
   const version = editorState.version;
   release();
-  await second;
+  await second.published;
   out.departedNotice = document.getElementById('editor-toast').textContent;
   out.untouched = currentEntry() === other && editorState.version === version;
   selectEntry(0);
@@ -145,6 +153,27 @@ if (kind === 'publish') {
   edit(entry.trail.start.x);
   await saveTrail();
   out.sceneryImpact = [impact.classList.contains('changed'), impact.textContent];
+
+  // The file changes outside the editor.
+  const { followTrailFile } = await import('../../js/editor/trails.js');
+  const { listDrafts } = await import('../../js/editor/drafts.js');
+  const asked = document.getElementById('file-changed');
+  let asks = 0, answer = 'keep';
+  asked.showModal = () => { asks++; asked.returnValue = answer; asked.dispatch('close'); };
+  const change = x => { onDisk = structuredClone(entry.trail); onDisk.start.x = x; };
+  const follow = async () => [await followTrailFile(), editorState.trail.start.x, asks];
+  onDisk = structuredClone(entry.trail);
+  out.fileKept = [await follow(), await follow()];
+  change(200);
+  out.fileKept.push(await follow(), await follow());
+  answer = 'load';
+  change(210);
+  const mine = editorState.trail.start.x;
+  out.fileLoaded = [await follow(), listDrafts(entry.id)[0].trail.start.x === mine, editorState.version.unpublished, entry.trail.start.x];
+  change(220);
+  out.fileFollowed = await follow();
+  document.getElementById('undo').click();
+  out.fileUndone = [editorState.trail.start.x, editorState.version.unpublished];
   process.stdout.write(JSON.stringify(out));
   process.exit(0);
 }
@@ -1635,6 +1664,8 @@ if (process.env.TSC_ENV_TRAIL === 'badgoal') {
   const button = document.getElementById('playtest-button');
   const before = JSON.stringify(current());
   button.click();
+  // A playtest looks at the trail's file before it starts.
+  await new Promise(resolve => setTimeout(resolve));
   const toast = document.getElementById('editor-toast');
   report.refusalText = toast.textContent;
   report.refused = report.refusalText.includes('before playtesting');

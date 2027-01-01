@@ -13,6 +13,7 @@ import { openMenu } from "./popup-menu.js";
 import { editor } from "./state.js";
 import { showStatus, validFor } from "./status.js";
 import { setTool } from "./tools.js";
+import { followTrailFile } from "./trails.js";
 
 const playtestFrame = /** @type {HTMLIFrameElement} */ ($("playtest-frame"));
 
@@ -23,7 +24,8 @@ export const playtestOpen = () => !$("playtest").hidden;
  * at the trail's start; the trail itself keeps its start.
  * @param {{ x: number, y: number } | null} [spawn]
  */
-export function openPlaytest(spawn = null) {
+export async function openPlaytest(spawn = null) {
+  await followTrailFile();
   const trail = spawn
     ? { ...editor.trail, start: { ...editor.trail.start, x: spawn.x, y: spawn.y } }
     : editor.trail;
