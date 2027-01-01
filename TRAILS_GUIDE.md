@@ -69,7 +69,7 @@ What building Windfall showed, measured in the physics:
 | Small hops | Apple Valley | Windfall | Dune Sea |
 | Turning around | Windfall | Barnstormer | Out and Back |
 | Switchbacks (turning to climb behind you) | Windfall | Switchback | The Shaft, Elastic Summit |
-| Braking | Hay Lane | Stoppie Slope | Brake Point |
+| Braking | Hay Lane | Timber Slide | Brake Point |
 | Air control | Windmill Hills | Kicker Canyon | Big Air |
 | Climbing for height | Barnstormer | High Orchard | Long Way Up |
 | Floating islands | Sky Ladder | Floating Fields | High Orchard, Wildwood |

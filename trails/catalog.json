@@ -90,12 +90,12 @@
       "thumbnail": "thumbnails/official/kickback-8770c392.webp"
     },
     {
-      "id": "official:stoppie-slope",
+      "id": "official:timber-slide",
       "source": "official",
-      "file": "official/12-stoppie-slope.json",
-      "name": "Stoppie Slope",
-      "hash": "61f70ace",
-      "thumbnail": "thumbnails/official/stoppie-slope-63f9d3ac.webp"
+      "file": "official/12-timber-slide.json",
+      "name": "Timber Slide",
+      "hash": "75fe78f8",
+      "thumbnail": "thumbnails/official/timber-slide-9abbd018.webp"
     },
     {
       "id": "official:stump-drops",
