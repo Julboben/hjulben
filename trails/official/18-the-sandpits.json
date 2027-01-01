@@ -18198,9 +18198,9 @@
   "world": "The Desert",
   "backdrop": "desert",
   "medals": {
-    "gold": 30,
-    "silver": 39,
-    "bronze": 52.5
+    "gold": 28,
+    "silver": 36.5,
+    "bronze": 49
   },
   "preview": {
     "x": 4655,
