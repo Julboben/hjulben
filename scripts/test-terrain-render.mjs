@@ -293,7 +293,28 @@ for (const name of ['rock', 'steel']) {
   }
 }
 
-// 3i. Sandstone and glazed tiles are laid in courses: mortar between them, each
+// 3i. Bark has furrows running down it, each wandering a little, and they
+// continue across chunk edges.
+{
+  const compiled = terrainGeometry(normalizeTrail(blockTrail([rectangle(-400, 300, 800, 900, 'bark')])));
+  const { detail, fill } = terrainMaterials.bark;
+  const furrow = compositeColor(detail, fill).join(',');
+  for (const [left, top] of [[256, 384], [-128, 512]]) {
+    const whole = rasterizeTerrainChunk(compiled, left, top, 128, 128);
+    const furrowsIn = row => Array.from({ length: 128 }, (_, column) => column).filter(column => whole.data.slice((row * 128 + column) * 4, (row * 128 + column) * 4 + 3).join(',') === furrow);
+    const rows = Array.from({ length: 128 }, (_, row) => furrowsIn(row));
+    check('every row of bark crosses furrows', rows.every(row => row.length >= 12 && row.length <= 24));
+    check('a furrow runs on from row to row', rows.every((row, index) => !index || row.slice(1, -1).every(column => rows[index - 1].some(above => Math.abs(above - column) <= 2))));
+    check('furrows wander', new Set(rows.map(row => row.join())).size > 20);
+    const quarters = [[0, 0], [64, 0], [0, 64], [64, 64]].map(([column, row]) => ({ column, row, raster: rasterizeTerrainChunk(compiled, left + column * 2, top + row * 2, 64, 64) }));
+    check('bark matches across chunk edges', quarters.every(({ column, row, raster }) => raster.data.every((value, index) => {
+      const pixel = index >> 2;
+      return value === whole.data[((row + (pixel >> 6)) * 128 + column + (pixel & 63)) * 4 + (index & 3)];
+    })));
+  }
+}
+
+// 3j. Sandstone and glazed tiles are laid in courses: mortar between them, each
 // course shifted half a block, and they continue across chunk edges.
 for (const [name, width, height] of [['sandstone', 26, 12], ['glazed', 12, 6]]) {
   const compiled = terrainGeometry(normalizeTrail(blockTrail([rectangle(0, 300, 800, 700, name)])));

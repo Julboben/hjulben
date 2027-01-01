@@ -215,6 +215,7 @@ Each block sets its own material with its `material` property. Available presets
 | `yellowbrick` | The same in pale yellow brick |
 | `glazed` | Small glossy blue tiles with a gold edge, for gates and palaces |
 | `wood`   | Staggered wooden planks with grain and knots |
+| `bark`   | Rough upright bark under a pale cut edge, for giant stumps, hollow logs and the trunks of big trees |
 | `hay` | Golden straw in loose layers, for haystacks and thatched roofs; a round block is a rolled bale |
 | `copper` | Weathered green sheet metal with upright seams, for roofs and pipes |
 | `steel` | Riveted blue-grey plates with a little rust, for ships, tanks, containers, girders and ramps |

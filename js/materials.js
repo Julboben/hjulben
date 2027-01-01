@@ -93,6 +93,12 @@ export const terrainMaterials = {
     spray: ['#7c5434','#a87a4b','#d2ad7c'],
     roost: HARD_ROOST
   },
+  bark: {
+    fill: '#6f5140', layers: ['#8d6a52', '#4f3930'], detail: '#241713dd', pattern: 'bark',
+    edge: '#33241d', surface: '#d0a26c', vegetation: null,
+    spray: ['#4f3930','#8d6a52','#d2ad7c'],
+    roost: HARD_ROOST
+  },
   hay: {
     fill: '#dcae58', layers: ['#f2cf80', '#b58539'], detail: '#8a602acc', pattern: 'straw',
     edge: '#6e4c25', surface: '#f7dd97', vegetation: '#e3b962',

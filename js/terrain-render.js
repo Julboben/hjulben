@@ -54,6 +54,13 @@ const COURSES = {
 // row's butt joints shifted by its own amount, like boards on a wall or deck.
 const PLANK_HEIGHT = 9;
 const PLANK_LENGTH = 34;
+// Bark grows in upright ridges about this many art pixels wide, split into
+// plates this tall. The furrows between them sway this far from side to side,
+// with a new bend every BARK_BEND rows.
+const BARK_RIDGE = 7;
+const BARK_PLATE = 23;
+const BARK_SWAY = 6;
+const BARK_BEND = 11;
 // Sheet metal has an upright folded seam every this many art pixels, as on a
 // copper roof.
 const SEAM_SPACING = 12;
@@ -244,6 +251,18 @@ function materialColors(name) {
             bottom: dark,
             grain: mixColor(fill, dark, 0.6),
             knot: mixColor(dark, edge, 0.5),
+          }
+        : null,
+    // Each plate of bark gets one of three tones, a lit left side and a shaded
+    // right one, with dark furrows between the ridges.
+    bark:
+      material.pattern === "bark"
+        ? {
+            furrow: compositeColor(material.detail, material.fill),
+            faces: [fill, mixColor(fill, light, 0.25), mixColor(fill, dark, 0.3)],
+            lit: mixColor(fill, light, 0.75),
+            shade: mixColor(fill, dark, 0.7),
+            crack: mixColor(dark, edge, 0.35),
           }
         : null,
     // Sheets of one tone, with a dark seam between them that catches the light
@@ -532,6 +551,9 @@ export function rasterizeTerrainChunk(
           if (color !== colors.fill) what = 2;
         } else if (colors.courses) {
           color = courseShade(column0 + column, row0 + row, colors.courses);
+          if (color !== colors.fill) what = 2;
+        } else if (colors.bark) {
+          color = barkShade(column0 + column, row0 + row, colors.bark);
           if (color !== colors.fill) what = 2;
         } else if (colors.wood) {
           color = woodShade(column0 + column, row0 + row, colors.wood);
@@ -1033,13 +1055,42 @@ function woodShade(column, row, wood) {
   return wood.faces[Math.floor(hash2(board, plank + 3) * wood.faces.length)];
 }
 
+/** The column where bark furrow `index` runs at `row`: it wanders from side to side on its way down. */
+function furrowAt(index, row) {
+  const bend = row / BARK_BEND + hash2(index, 3) * 9;
+  const from = Math.floor(bend), along = bend - from;
+  const sway = hash2(index, from) * (1 - along) + hash2(index, from + 1) * along - 0.5;
+  return index * BARK_RIDGE + Math.round(sway * BARK_SWAY);
+}
+
+/**
+ * The colour of a bark-pattern pixel at world art pixel (`column`, `row`):
+ * upright ridges between wandering furrows, lit down their left side and
+ * shaded down their right, and split across here and there into long plates.
+ */
+function barkShade(column, row, bark) {
+  let ridge = Math.floor(column / BARK_RIDGE) + 1;
+  while (furrowAt(ridge, row) > column) ridge--;
+  const into = column - furrowAt(ridge, row);
+  if (into === 0) return bark.furrow;
+  const down = row + Math.floor(hash2(ridge, 17) * BARK_PLATE);
+  const plate = Math.floor(down / BARK_PLATE);
+  const within = down - plate * BARK_PLATE;
+  const split = within < 2 && hash2(ridge, plate + 41) < 0.7;
+  if (split && within === 0) return bark.crack;
+  if (into === 1 || split) return bark.lit;
+  if (furrowAt(ridge + 1, row) - column === 1) return bark.shade;
+  if (into === 3 && hash2(column, row >> 2) < 0.4) return bark.shade;
+  return bark.faces[Math.floor(hash2(ridge, plate) * bark.faces.length)];
+}
+
 /**
  * The colour of a wall-face pixel `reach` columns in from the air, or null to
  * keep the fill. Ledges are seeded by world position, so chunks agree.
  */
 function wallShade(colors, reach, lit, faceColumn, y, pixel) {
   const worldRow = Math.floor(y / pixel);
-  if (!colors.brick && !colors.glass && !colors.stone && !colors.plates && !colors.courses && !colors.wood && !colors.pantile && !colors.straw && !colors.plaster) {
+  if (!colors.brick && !colors.glass && !colors.stone && !colors.plates && !colors.courses && !colors.wood && !colors.bark && !colors.pantile && !colors.straw && !colors.plaster) {
     const course = Math.floor(worldRow / LEDGE_ROWS);
     const group = Math.floor(faceColumn / 3) * 2 + (lit ? 1 : 0);
     if (hash2(course, group) > LEDGE_CHANCE) {
@@ -1117,7 +1168,7 @@ function drawPebbles(
         const colors = materialColors(
           (terrainBodyAt(compiled, px, cy) || span.topBody).material,
         );
-        if (colors.glass || colors.stone || colors.rock || colors.plates || colors.courses || colors.wood || colors.sheet || colors.pantile || colors.straw || colors.plaster) continue;
+        if (colors.glass || colors.stone || colors.rock || colors.plates || colors.courses || colors.wood || colors.bark || colors.sheet || colors.pantile || colors.straw || colors.plaster) continue;
         for (
           let column = Math.floor((px - rx) / pixel) - column0;
           column <= Math.ceil((px + rx) / pixel) - column0;

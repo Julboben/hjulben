@@ -249,6 +249,7 @@ Each block sets its own material with its `material` property. Available presets
 | `yellowbrick` | The same in pale yellow brick |
 | `glazed` | Small glossy blue tiles with a gold edge, for gates and palaces |
 | `wood`   | Staggered wooden planks with grain and knots |
+| `bark`   | Rough upright bark under a pale cut edge, for giant stumps, hollow logs and the trunks of big trees |
 | `hay` | Golden straw in loose layers, for haystacks and thatched roofs; a round block is a rolled bale |
 | `copper` | Weathered green sheet metal with upright seams, for roofs and pipes |
 | `steel` | Riveted blue-grey plates with a little rust, for ships, tanks, containers, girders and ramps |
@@ -2002,6 +2003,12 @@ export const terrainMaterials = {
     fill: '#9a6a40', layers: ['#b4824f', '#78502f'], detail: '#3e261699', pattern: 'wood',
     edge: '#4a2f1d', surface: '#c39360', vegetation: null,
     spray: ['#7c5434','#a87a4b','#d2ad7c'],
+    roost: HARD_ROOST
+  },
+  bark: {
+    fill: '#6f5140', layers: ['#8d6a52', '#4f3930'], detail: '#241713dd', pattern: 'bark',
+    edge: '#33241d', surface: '#d0a26c', vegetation: null,
+    spray: ['#4f3930','#8d6a52','#d2ad7c'],
     roost: HARD_ROOST
   },
   hay: {

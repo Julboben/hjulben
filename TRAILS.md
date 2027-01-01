@@ -60,9 +60,9 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
   > Follow the loggers' way down through the forest. On every slope, hold the brake and lean back so the rear wheel stays down and you don't go over the bars. Ride too fast, and you fly past the apples in the hollows. At the loading shed, ease onto the timber slide and ride it down to the yard, then turn (Space) and go back in under it for the apple among the trestles. Only the last slope is different: let go of the brake, drop into the ravine and use the speed to climb out to the flower.
 
-- **13. Stump Drops:** Small drops and step-downs, landing rear wheel first. *Also new:* The squirrel, stone dike props. (gold 10 s, bot 14.2 s)
+- **13. Stump Drops:** Drops and step-downs, landing rear wheel first: slowly for what waits close under the edge, with speed for what hangs further out. *Also new:* Giant stumps, one of them hollow with mushrooms glowing inside, and the squirrel. (gold 18 s, bot 17.0 s)
 
-  > Drops and step-downs, from a 40 unit stump ledge to a 90 unit stone dike. Come to each lip slowly, lean back as the front wheel goes over so the bike lands rear wheel first, then let the front come down and ride away down the landing. The steps in the middle are a staircase: roll them one by one. Watch the squirrel at the start.
+  > An old clearing at dusk, where the stumps are as wide as cabins. Every one is a drop: roll off slowly and lean back so the rear wheel lands first, or keep your speed and fly. The apples tell you which. The biggest stump is hollow: ease in over the rim and look under the shelf before you ride out.
 
 - **14. Switchback:** Turn around again and again to climb to a cabin, zig-zagging up between ramps. Combines wheelies, steep descents, drops and turning around. *Also new:* Light rain, a turf-roofed cabin at the top. (gold 10 s, bot 35.5 s)
 
