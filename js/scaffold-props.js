@@ -261,6 +261,8 @@ export function drawScaffoldBucket(tools, lifts, sway = 0) {
   pixelRect(30, end + 4, 12, 2, WHITE.shade, 2);
 }
 
+/** The trestles: round poles lashed with rope, and squared timbers bolted together. */
+export const TRESTLES = new Set(["trestle", "trestle-heavy"]);
 // A trestle bay: two posts this far apart.
 export const TRESTLE_BAY = 80;
 // How far up a trestle and a post reach for something to hold up.
@@ -297,6 +299,74 @@ export function drawTrestle(tools, posts) {
     pixelRect(xs[i] - 6, post.floor - 4, 14, 2, PAD.light, 2);
     lash(tools, xs[i] - 2, post.roof + 8);
   });
+}
+
+// The squared timbers of a heavy trestle, from the shaded edge to the lit one,
+// the stones under its posts, and how far apart its levels are.
+const TIMBER = ["#2e1c14", "#4a2f1d", "#6d4628", "#94643a"];
+const FOOTING = { base: "#4a4652", light: "#787383" };
+const HEAVY_LEVEL = 72;
+
+/**
+ * A heavy trestle bay, for a railway, a pier or a wooden coaster: squared posts
+ * from the `floor` up to the `roof` like drawTrestle's, beams bolted across
+ * every level up from the ground, so they line up from bay to bay, and crossed
+ * braces between. Where what it carries slopes down through a level, the beam
+ * stops under it and one brace runs up to the taller post.
+ */
+export function drawHeavyTrestle(tools, posts) {
+  const { pixelRect } = tools;
+  const [a, b] = posts;
+  const levels = [];
+  if (a?.roof != null && b?.roof != null) {
+    const ground = snap(Math.max(a.floor, b.floor));
+    const roof = (x) => a.roof + ((b.roof - a.roof) * x) / TRESTLE_BAY;
+    const highest = Math.min(a.roof, b.roof), lowest = Math.max(a.roof, b.roof);
+    for (let low = ground; low - 30 > highest; low -= HEAVY_LEVEL) {
+      const high = low - HEAVY_LEVEL;
+      if (lowest < high - 8) {
+        brace(tools, 0, low - 2, TRESTLE_BAY, high + 6);
+        brace(tools, TRESTLE_BAY, low - 2, 0, high + 6);
+      } else {
+        const [short, tall] = a.roof < b.roof ? [TRESTLE_BAY, 0] : [0, TRESTLE_BAY];
+        brace(tools, short, Math.max(low - 2, lowest + 12), tall, Math.max(high + 6, highest + 14));
+      }
+      let from = 0, to = TRESTLE_BAY;
+      while (from < to && roof(from) > high - 8) from += 2;
+      while (to > from && roof(to) > high - 8) to -= 2;
+      if (to - from > 6) {
+        pixelRect(from, high - 4, to - from, 2, TIMBER[3], 2);
+        pixelRect(from, high - 2, to - from, 4, TIMBER[2], 2);
+        pixelRect(from, high + 2, to - from, 2, TIMBER[0], 2);
+      }
+      levels.push(high);
+    }
+  }
+  posts.forEach((post, i) => {
+    if (post?.roof == null) return;
+    const x = i * TRESTLE_BAY - 4, top = snap(post.roof) - 2, foot = snap(post.floor);
+    TIMBER.forEach((shade, j) => pixelRect(x + j * 2, top, 2, foot - top, shade, 2));
+    pixelRect(x - 4, foot - 8, 16, 8, FOOTING.base, 2);
+    pixelRect(x - 4, foot - 8, 16, 2, FOOTING.light, 2);
+    // An iron plate bolted over each joint.
+    for (const y of levels) {
+      if (y < post.roof + 8) continue;
+      pixelRect(x, y - 4, 8, 8, IRON.shade, 2);
+      pixelRect(x + 2, y - 2, 2, 2, IRON.light, 2);
+      pixelRect(x + 4, y, 2, 2, IRON.light, 2);
+    }
+  });
+}
+
+/** A squared brace from one point to another, lit along its upper side. */
+function brace({ pixelRect }, x0, y0, x1, y1) {
+  const steps = Math.abs(x1 - x0) / 2;
+  for (let i = 0; i <= steps; i++) {
+    const x = x0 + Math.sign(x1 - x0) * i * 2, y = snap(y0 + ((y1 - y0) * i) / steps);
+    pixelRect(x, y - 4, 2, 2, TIMBER[3], 2);
+    pixelRect(x, y - 2, 2, 4, TIMBER[1], 2);
+    pixelRect(x, y + 2, 2, 2, TIMBER[0], 2);
+  }
 }
 
 /** Half the width of each post's head, the widest part of it. */

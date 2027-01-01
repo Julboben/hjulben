@@ -1,7 +1,7 @@
 // @ts-check
 import { GRAFFITI_PIECES } from "./graffiti-props.js";
 import { HANGING_FLOWERS, PERGOLAS } from "./garden-props.js";
-import { POSTS, SCAFFOLDS } from "./scaffold-props.js";
+import { POSTS, SCAFFOLDS, TRESTLES } from "./scaffold-props.js";
 import { NEON_SIGNS } from "./neon-props.js";
 import { MEADOW_PLANTS } from "./meadow-props.js";
 import { FARM_ANIMALS } from "./farm-animal-props.js";
@@ -50,7 +50,7 @@ export const LOOSE_STONES = new Set(["rock", "boulder"]);
 // wall, as a neon sign does, hanging flowers follow the edge they hang over, a
 // clothesline's and a pergola's posts and low plants the ground, and a wall line finds the walls
 // either side of it.
-export const ROCK_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", "trestle", ...Object.keys(POSTS), ...Object.keys(PERGOLAS), ...Object.keys(SCAFFOLDS), "dungeon-bars", "minecart", "stalagmites", "rock-column", "column", "rubble", ...LOOSE_STONES, "mine-lamp", "wall-torch", "clothesline", "clothesline-wall", ...Object.keys(NEON_SIGNS), ...MEADOW_PLANTS, ...Object.keys(HANGING_FLOWERS)]);
+export const ROCK_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", ...TRESTLES, ...Object.keys(POSTS), ...Object.keys(PERGOLAS), ...Object.keys(SCAFFOLDS), "dungeon-bars", "minecart", "stalagmites", "rock-column", "column", "rubble", ...LOOSE_STONES, "mine-lamp", "wall-torch", "clothesline", "clothesline-wall", ...Object.keys(NEON_SIGNS), ...MEADOW_PLANTS, ...Object.keys(HANGING_FLOWERS)]);
 // Props that fit themselves to the world or move through it keep their own
 // angle: ceiling, rock-fitted and water props, and the animals and effects
 // that wander, fly or shimmer, and the ski lift, whose chair hangs plumb, the

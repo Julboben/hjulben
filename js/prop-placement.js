@@ -38,7 +38,7 @@ import {
 } from "./desert-props.js";
 import { backWallPaint, onBackWall } from "./painted-props.js";
 import { GEESE_HEIGHT, GEESE_SPAN } from "./flock-props.js";
-import { SCAFFOLDS, SCAFFOLD_REACH, scaffoldLifts, TRESTLE_BAY, POSTS, POST_ALONE, POST_REACH, scaffoldTop } from "./scaffold-props.js";
+import { SCAFFOLDS, SCAFFOLD_REACH, scaffoldLifts, TRESTLE_BAY, TRESTLES, POSTS, POST_ALONE, POST_REACH, scaffoldTop } from "./scaffold-props.js";
 import { IVY, SQUIRREL_STEP, SQUIRREL_RANGE, SQUIRREL_STEP_UP, SQUIRREL_LENGTH } from "./forest-props.js";
 import { goldSurface, SHAFT_SLANT, SHAFT_REACH } from "./cave-light-props.js";
 import { terrainMaterials } from "./materials.js";
@@ -567,7 +567,7 @@ function rockFit(trail, prop) {
     return fit;
   }
   if (prop.type in SCAFFOLDS) return scaffoldFit(trail, prop, y);
-  if (prop.type === "trestle") return { posts: [0, TRESTLE_BAY].map((local) => postFit(trail, prop.x + local, y)) };
+  if (TRESTLES.has(prop.type)) return { posts: [0, TRESTLE_BAY].map((local) => postFit(trail, prop.x + local, y)) };
   if (prop.type in POSTS) return postFit(trail, prop.x, y) ?? { floor: 0, roof: -POST_ALONE };
   if (prop.type in PERGOLAS) return { grounds: PERGOLA.posts.map(propGroundOffset(trail, prop)) };
   if (prop.type === "beams") {
@@ -978,7 +978,7 @@ export function propSpan(type, fit) {
   }
   if (type === "beams") return [BEAM_REACH + 12, 4];
   if (type in SCAFFOLDS) return [(fit?.lifts ? -scaffoldTop(type, fit.lifts) : SCAFFOLD_REACH) + 16, 8];
-  if (type === "trestle") {
+  if (TRESTLES.has(type)) {
     const posts = (fit?.posts ?? []).filter(Boolean);
     return [Math.max(0, ...posts.map((post) => -(post.roof ?? 0))) + 8, Math.max(0, ...posts.map((post) => post.floor)) + 8];
   }

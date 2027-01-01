@@ -885,6 +885,7 @@ export function validateTrail(trail) {
         "scaffolding",
         "scaffolding-timber",
         "trestle",
+        "trestle-heavy",
         "post-timber",
         "post-iron",
         "pergola",

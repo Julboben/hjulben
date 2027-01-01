@@ -107,7 +107,7 @@ import {
   LAMP_LIGHT,
   drawLampGlass,
 } from "./city-props.js";
-import { TRESTLE_BAY, POSTS, SCAFFOLDS, scaffoldTop, drawScaffoldBucket } from "./scaffold-props.js";
+import { TRESTLE_BAY, TRESTLES, POSTS, SCAFFOLDS, scaffoldTop, drawScaffoldBucket } from "./scaffold-props.js";
 import {
   FLOCK_HALF,
   GEESE_HEIGHT,
@@ -870,7 +870,7 @@ const PROP_EXTENTS = {
   // Fitted to where they stand; these are their usual sizes, for the editor.
   scaffolding: [-112, -332, 116],
   "scaffolding-timber": [-92, -240, 92],
-  trestle: [-10, -200, TRESTLE_BAY + 10],
+  ...Object.fromEntries([...TRESTLES].map((type) => [type, [-10, -200, TRESTLE_BAY + 10]])),
   ...Object.fromEntries(Object.keys(PERGOLAS).map((type) => [type, PERGOLA_BOUNDS.slice(0, 3)])),
   bird: [-12, -20, 12],
   flock: [-FLOCK_HALF, -20, FLOCK_HALF],
@@ -1104,7 +1104,7 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
     const { posts } = SCAFFOLDS[type];
     [left, top, right] = [posts[0] - 28, scaffoldTop(type, (fit ?? unfittedScaffold(type)).lifts) - 16, posts.at(-1) + 28];
   }
-  if (type === "trestle") {
+  if (TRESTLES.has(type)) {
     const span = propSpan(type, fit ?? UNFITTED_TRESTLE);
     [left, top, right] = [-12, -span[0], TRESTLE_BAY + 12];
   }
@@ -1153,7 +1153,7 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
     groundOffset(right),
   );
   // A trestle's posts, or a post of its own, may stand well below the anchor, under the ramp it is on.
-  if (type === "trestle") bottom = Math.max(bottom, propSpan(type, fit ?? UNFITTED_TRESTLE)[1]);
+  if (TRESTLES.has(type)) bottom = Math.max(bottom, propSpan(type, fit ?? UNFITTED_TRESTLE)[1]);
   if (type in POSTS) bottom = Math.max(bottom, propSpan(type, fit ?? UNFITTED_POST)[1]);
   if (type === "tyre") bottom = Math.max(bottom, TYRE_SINK);
   if (type === "car-wreck") bottom = Math.max(bottom, WRECK_SINK);
@@ -2093,9 +2093,9 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
         drawScaffoldBucket({ pixelRect, pixelPath }, fit.lifts, loadSway(scene.time || 0, wind, downwind, propNoise(x, 62)));
       }
     }),
-    trestle({ wall }) {
-      drawSprite(trestleSprite(wall ?? UNFITTED_TRESTLE));
-    },
+    ...drawnAlike([...TRESTLES], ({ type, wall }) => {
+      drawSprite(trestleSprite(type, wall ?? UNFITTED_TRESTLE));
+    }),
     ...drawnAlike(Object.keys(POSTS), ({ type, wall }) => {
       drawSprite(postSprite(type, wall ?? UNFITTED_POST));
     }),

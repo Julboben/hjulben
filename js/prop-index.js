@@ -291,6 +291,7 @@ const PROP_REACH = {
   scaffolding: 120,
   "scaffolding-timber": 96,
   trestle: 100,
+  "trestle-heavy": 100,
   ...Object.fromEntries(Object.keys(PERGOLAS).map((type) => [type, PERGOLA_BOUNDS[2] + 4])),
   minecart: 150,
   bats: 220,

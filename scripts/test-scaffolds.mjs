@@ -18,6 +18,7 @@ import {
   drawScaffoldingTimber,
   drawScaffoldBucket,
   drawTrestle,
+  drawHeavyTrestle,
   scaffoldLifts,
   scaffoldTop,
 } from '../js/scaffold-props.js';
@@ -142,6 +143,27 @@ for (const type of Object.keys(SCAFFOLDS)) {
   assert.ok(rise >= Math.max(...fit.posts.map((post) => -post.roof)) && hang >= 0, 'its span covers its posts');
   const highest = Math.min(...fit.posts.map((post) => post.roof)) - 8;
   checkArt('trestle', (tools) => drawTrestle(tools, fit.posts), [-12, highest, TRESTLE_BAY + 12, 8]);
+
+  // A heavy one fits itself the same way. Its beams stay under the ramp, and line
+  // up with the next bay's.
+  const heavy = trail([ramp], [prop('trestle-heavy', 400, 400), prop('trestle-heavy', 400 + TRESTLE_BAY, 400)]);
+  assert.ok(!canRotate('trestle-heavy'));
+  const bays = heavy.props.map((p) => propWallFit(heavy, p));
+  assert.deepEqual(bays[0].posts[1], bays[1].posts[0], 'bays side by side share a post');
+  const beams = bays.map(({ posts }, bay) => {
+    const roofs = posts.map((post) => post.roof), levels = new Set();
+    checkArt('trestle-heavy', (tools) => drawHeavyTrestle(tools, posts), [-12, Math.min(...roofs) - 8, TRESTLE_BAY + 12, 8]);
+    drawHeavyTrestle({
+      pixelRect: (x, y, w) => {
+        if (w <= 16) return;
+        levels.add(y);
+        for (const end of [x, x + w]) assert.ok(y > roofs[0] + ((roofs[1] - roofs[0]) * end) / TRESTLE_BAY, `a beam of bay ${bay} stays under the ramp`);
+      },
+      pixelPath: () => {},
+    }, posts);
+    return levels;
+  });
+  assert.ok(beams[0].size && [...beams[0]].every((y) => beams[1].has(y)), 'the beams line up from bay to bay');
 }
 
 // A post reaches from the ground up to the awning over it, whether placed under

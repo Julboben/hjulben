@@ -251,6 +251,7 @@ import {
   drawScaffoldingTimber,
   TRESTLE_BAY,
   drawTrestle,
+  drawHeavyTrestle,
   POSTS,
   POST_ALONE,
   drawPost,
@@ -545,6 +546,14 @@ export function amberSprite(kind, index) {
 }
 
 const fittedSprites = new WeakMap();
+// Kinds of prop can share a fit, as they do out in the open in the editor's prop picker.
+function fittedSprite(type, fit, paint) {
+  if (!fittedSprites.has(fit)) fittedSprites.set(fit, new Map());
+  const sprites = fittedSprites.get(fit);
+  if (!sprites.has(type)) sprites.set(type, paint());
+  return sprites.get(type);
+}
+
 const unfittedScaffolds = new Map();
 /** A scaffold's fit out in the open, for drawing it with nothing around it. */
 export function unfittedScaffold(type) {
@@ -560,47 +569,44 @@ export const UNFITTED_PERGOLA = { grounds: PERGOLA.posts.map(() => 0) };
 
 /** A scaffold's sprite, from its lifts in its `fit` (see propWallFit) down to the ground, cached for as long as they stay put. */
 export function scaffoldSprite(type, fit, groundOffset, seed) {
-  if (fittedSprites.has(fit)) return fittedSprites.get(fit);
-  const { posts } = SCAFFOLDS[type];
-  const evenly = (value) => Math.ceil(value / ART_PIXEL) * ART_PIXEL;
-  const bottom = evenly(Math.max(0, ...posts.map((x) => groundOffset(x + 2)))) + 4;
-  const bounds = [posts[0] - 28, scaffoldTop(type, fit.lifts) - 16, posts.at(-1) + 28, bottom];
-  const draw = type === "scaffolding" ? drawScaffolding : drawScaffoldingTimber;
-  const sprite = paintSprite(bounds, (tools) => draw(tools, fit.lifts, groundOffset, seed));
-  fittedSprites.set(fit, sprite);
-  return sprite;
+  return fittedSprite(type, fit, () => {
+    const { posts } = SCAFFOLDS[type];
+    const evenly = (value) => Math.ceil(value / ART_PIXEL) * ART_PIXEL;
+    const bottom = evenly(Math.max(0, ...posts.map((x) => groundOffset(x + 2)))) + 4;
+    const bounds = [posts[0] - 28, scaffoldTop(type, fit.lifts) - 16, posts.at(-1) + 28, bottom];
+    const draw = type === "scaffolding" ? drawScaffolding : drawScaffoldingTimber;
+    return paintSprite(bounds, (tools) => draw(tools, fit.lifts, groundOffset, seed));
+  });
 }
 
 /** A trestle's sprite, between the floors and roofs in its `fit`, cached for as long as they stay put. */
-export function trestleSprite(fit) {
-  if (fittedSprites.has(fit)) return fittedSprites.get(fit);
-  const posts = fit.posts.filter(Boolean);
-  const evenly = (value) => Math.ceil(value / ART_PIXEL) * ART_PIXEL;
-  const top = -evenly(Math.max(0, ...posts.map((post) => -(post.roof ?? 0)))) - 8;
-  const bottom = evenly(Math.max(0, ...posts.map((post) => post.floor))) + 8;
-  const sprite = paintSprite([-12, top, TRESTLE_BAY + 12, bottom], (tools) => drawTrestle(tools, fit.posts));
-  fittedSprites.set(fit, sprite);
-  return sprite;
+export function trestleSprite(type, fit) {
+  return fittedSprite(type, fit, () => {
+    const posts = fit.posts.filter(Boolean);
+    const evenly = (value) => Math.ceil(value / ART_PIXEL) * ART_PIXEL;
+    const top = -evenly(Math.max(0, ...posts.map((post) => -(post.roof ?? 0)))) - 8;
+    const bottom = evenly(Math.max(0, ...posts.map((post) => post.floor))) + 8;
+    const draw = type === "trestle-heavy" ? drawHeavyTrestle : drawTrestle;
+    return paintSprite([-12, top, TRESTLE_BAY + 12, bottom], (tools) => draw(tools, fit.posts));
+  });
 }
 
 /** A post's sprite, between the floor and the roof in its `fit`, cached for as long as they stay put. */
 export function postSprite(type, fit) {
-  if (fittedSprites.has(fit)) return fittedSprites.get(fit);
-  const evenly = (value) => Math.ceil(value / ART_PIXEL) * ART_PIXEL;
-  const bounds = [-POSTS[type], -evenly(Math.max(-fit.roof, 48 - fit.floor)) - 2, POSTS[type], evenly(fit.floor) + 2];
-  const sprite = paintSprite(bounds, (tools) => drawPost(tools, type, fit));
-  fittedSprites.set(fit, sprite);
-  return sprite;
+  return fittedSprite(type, fit, () => {
+    const evenly = (value) => Math.ceil(value / ART_PIXEL) * ART_PIXEL;
+    const bounds = [-POSTS[type], -evenly(Math.max(-fit.roof, 48 - fit.floor)) - 2, POSTS[type], evenly(fit.floor) + 2];
+    return paintSprite(bounds, (tools) => drawPost(tools, type, fit));
+  });
 }
 
 /** A pergola's sprite, its posts down to the grounds in its `fit`, cached for as long as they stay put. */
 export function pergolaSprite(type, fit, seed) {
-  if (fittedSprites.has(fit)) return fittedSprites.get(fit);
-  const bottom = Math.ceil(Math.max(0, ...fit.grounds) / ART_PIXEL) * ART_PIXEL + 2;
-  const [left, top, right] = PERGOLA_BOUNDS;
-  const sprite = paintSprite([left, top, right, bottom], (tools) => drawPergola(tools, type, fit.grounds, seed));
-  fittedSprites.set(fit, sprite);
-  return sprite;
+  return fittedSprite(type, fit, () => {
+    const bottom = Math.ceil(Math.max(0, ...fit.grounds) / ART_PIXEL) * ART_PIXEL + 2;
+    const [left, top, right] = PERGOLA_BOUNDS;
+    return paintSprite([left, top, right, bottom], (tools) => drawPergola(tools, type, fit.grounds, seed));
+  });
 }
 
 const columnSprites = new WeakMap();
