@@ -184,6 +184,8 @@ export function createRenderer(canvas, { still = false } = {}) {
   let interactLabel = "";
   // Until when (scene clock, ms) the missing apples are pointed out.
   let appleHintUntil = 0;
+  // The ride's shooting star and the seconds since it lit up, below 0 until it does.
+  let shootingStar = null;
 
   // The canvas is laid out in CSS pixels, so a change of device pixel ratio
   // (a window dragged to another screen, the browser zoomed) changes nothing
@@ -239,7 +241,8 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (canvas.height !== deviceHeight) canvas.height = deviceHeight;
   }
 
-  function reset(nextTrail, facing, { figureOnly = false } = {}) {
+  /** Starts afresh on `nextTrail`; `star` is the ride's shooting star, if it has one (see rideStar). */
+  function reset(nextTrail, facing, { figureOnly = false, star = null } = {}) {
     // A restart can reuse the sorted props and their footings. Between still
     // previews the editor may have moved, added or removed props in place.
     if (still || (buckets && (trail !== nextTrail || buckets.geometry !== terrainGeometry(nextTrail)))) buckets = null;
@@ -250,6 +253,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     popups.length = 0;
     landing = null;
     appleHintUntil = 0;
+    shootingStar = star && { star, age: -star.wait };
     scenery.reset(trail);
     if (figureOnly) return;
     const { painted } = bucketProps();
@@ -1503,6 +1507,9 @@ export function createRenderer(canvas, { still = false } = {}) {
     if (state === "won") effects.weather.time += animationDt;
     sceneClock += animationDt * 1000;
     const now = sceneClock;
+    // A shooting star crosses at full speed even as the scene settles, or it
+    // would hang in the sky behind the results.
+    if (shootingStar && !paused) shootingStar.age += dt;
     // A ghost the player beat rides on to the finish at full speed while the
     // rest of the scene settles, and stops once it gets there.
     const ghostDt = paused || ghost?.status === "won" ? 0 : state === "won" ? dt : animationDt;
@@ -1576,6 +1583,7 @@ export function createRenderer(canvas, { still = false } = {}) {
       full,
       smooth: true,
       sceneTime: propScene.time,
+      shootingStar: reducedMotion ? null : shootingStar,
     });
     // A cloud over the sun takes its strength, so shadows fall straight down
     // and a rainbow fades.

@@ -28,6 +28,7 @@ import {
 } from "./scene-palette.js";
 import { cloudSky, CLOUD_CELL, drawCloudGlow } from "./clouds.js";
 import { backdropLayers } from "./backdrop-layers.js";
+import { drawShootingStar } from "./shooting-star.js";
 import { createBikeArt } from "./bike-art.js";
 import { createPropArt } from "./prop-art.js";
 
@@ -482,6 +483,8 @@ export function createGameArt(ctx) {
     smooth = false,
     // Seconds on the scene's clock, for the clouds drifting in the wind.
     sceneTime = 0,
+    // The ride's shooting star and the seconds since it lit up (see shooting-star.js), or null.
+    shootingStar = null,
   }) {
     // Offsets land on whole device pixels so pixel rows never blend at their seams.
     const deviceScale = smooth ? ctx.getTransform().a : 1 / ART_PIXEL;
@@ -561,6 +564,7 @@ export function createGameArt(ctx) {
       }
       ctx.restore();
     }
+    if (shootingStar) drawShootingStar(ctx, pixelRect, shootingStar.star, shootingStar.age, width, height);
 
     if (light.sunshine > 0) {
       ctx.save();

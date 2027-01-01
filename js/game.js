@@ -36,6 +36,7 @@ import { setPadLayout } from './ui/pad-names.js';
 import { createMenu, loadStoredState } from './ui/menu.js';
 import { $, session, currentTrailEntry, trailKey, trailMarker, activeTrailIndex, isRankedSource, bonusUnlock, riderLook, wornLook, holdsRecordLook, progressOf, debugMode, ghostMode, reducedMotion } from './state.js';
 import { isNight } from './time-of-day.js';
+import { rideStar } from './shooting-star.js';
 import { hasBrightSky } from './scene-palette.js';
 import { ART_PIXEL } from './drawing-tools.js';
 import { waterAt } from './water.js';
@@ -451,7 +452,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     rideDevices.clear();
     accumulator = 0; landingSoundCooldown = 0; splashSoundCooldown = 0; frameSoundCooldown = 0;
     effects.reset(trail);
-    renderer.reset(trail, ride.facing);
+    renderer.reset(trail, ride.facing, { star: rideStar(trail, seed) });
     camera.reset();
     if (replay) race.clearGhost();
     else race.loadGhost(trail, playtestBest);
