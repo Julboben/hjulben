@@ -422,134 +422,656 @@
       "inner": []
     },
     {
-      "id": "w9",
+      "id": "side-low",
       "material": "wood",
       "layer": "back",
       "group": "Slide",
       "outer": {
-        "id": "w9-o",
+        "id": "side-low-o",
         "nodes": [
           {
-            "id": "w9-0",
-            "x": 1606,
-            "y": 278,
-            "mode": "corner",
-            "in": null,
-            "out": null,
+            "id": "side-low-0",
+            "x": 1600,
+            "y": 282,
+            "mode": "independent",
+            "in": [
+              1600,
+              282
+            ],
+            "out": [
+              1611.5,
+              282
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-low-1",
+            "x": 1633,
+            "y": 290.3,
+            "mode": "smooth",
+            "in": [
+              1622.4,
+              284.6
+            ],
+            "out": [
+              1643.2,
+              295.8
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-low-2",
+            "x": 1663,
+            "y": 316.3,
+            "mode": "smooth",
+            "in": [
+              1653.1,
+              304.2
+            ],
+            "out": [
+              1672,
+              327.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-low-3",
+            "x": 1715.6,
+            "y": 380.7,
+            "mode": "smooth",
+            "in": [
+              1693.2,
+              353.3
+            ],
+            "out": [
+              1738,
+              408.1
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-low-4",
+            "x": 1775,
+            "y": 453.3,
+            "mode": "smooth",
+            "in": [
+              1761.5,
+              436.8
+            ],
+            "out": [
+              1787.9,
+              469.1
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-low-5",
+            "x": 1819.9,
+            "y": 495.5,
+            "mode": "smooth",
+            "in": [
+              1802.7,
+              484
+            ],
+            "out": [
+              1836.6,
+              506.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-low-6",
+            "x": 1877,
+            "y": 517.1,
+            "mode": "smooth",
+            "in": [
+              1855.5,
+              514.7
+            ],
+            "out": [
+              1899.4,
+              519.5
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-low-7",
+            "x": 1946.4,
+            "y": 515.9,
+            "mode": "smooth",
+            "in": [
+              1925.7,
+              518
+            ],
+            "out": [
+              1967.2,
+              513.8
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-low-8",
+            "x": 1982.4,
+            "y": 511.1,
+            "mode": "independent",
+            "in": [
+              1982.4,
+              511.1
+            ],
+            "out": [
+              1982.4,
+              511.1
+            ],
             "edge": "straight"
           },
           {
-            "id": "w9-1",
-            "x": 1664,
-            "y": 306,
-            "mode": "smooth",
-            "in": [
-              1648,
-              288
-            ],
-            "out": [
-              1680,
-              324
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "w9-2",
-            "x": 1776,
-            "y": 443,
-            "mode": "smooth",
-            "in": [
-              1749,
-              410
-            ],
-            "out": [
-              1803,
-              476
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "w9-3",
-            "x": 1880,
-            "y": 510,
-            "mode": "smooth",
-            "in": [
-              1834,
-              505
-            ],
-            "out": [
-              1926,
-              515
-            ],
-            "edge": "curve"
-          },
-          {
-            "id": "w9-4",
-            "x": 1982,
-            "y": 504,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "w9-5",
-            "x": 1982,
+            "id": "side-low-9",
+            "x": 1984.3,
             "y": 522,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
+            "mode": "independent",
+            "in": [
+              1984.3,
+              522
+            ],
+            "out": [
+              1984.3,
+              522
+            ],
+            "edge": "curve"
           },
           {
-            "id": "w9-6",
-            "x": 1876,
+            "id": "side-low-10",
+            "x": 1947.4,
+            "y": 526.9,
+            "mode": "smooth",
+            "in": [
+              1968.8,
+              524.7
+            ],
+            "out": [
+              1926.1,
+              529
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-low-11",
+            "x": 1875.8,
             "y": 528,
             "mode": "smooth",
             "in": [
-              1922,
-              533
+              1898.9,
+              530.5
             ],
             "out": [
-              1830,
-              523
+              1852.4,
+              525.5
             ],
             "edge": "curve"
           },
           {
-            "id": "w9-7",
-            "x": 1768,
-            "y": 461,
+            "id": "side-low-12",
+            "x": 1813.8,
+            "y": 504.7,
             "mode": "smooth",
             "in": [
+              1831.9,
+              516.8
+            ],
+            "out": [
+              1795.7,
+              492.6
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-low-13",
+            "x": 1766.5,
+            "y": 460.3,
+            "mode": "smooth",
+            "in": [
+              1780.1,
+              476.9
+            ],
+            "out": [
+              1753,
+              443.8
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-low-14",
+            "x": 1707.1,
+            "y": 387.6,
+            "mode": "smooth",
+            "in": [
+              1729.5,
+              415
+            ],
+            "out": [
+              1684.7,
+              360.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-low-15",
+            "x": 1654.5,
+            "y": 323.3,
+            "mode": "smooth",
+            "in": [
+              1663.5,
+              334.3
+            ],
+            "out": [
+              1645.6,
+              312.5
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-low-16",
+            "x": 1627.8,
+            "y": 300,
+            "mode": "smooth",
+            "in": [
+              1636.9,
+              304.9
+            ],
+            "out": [
+              1618.9,
+              295.2
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-low-17",
+            "x": 1600,
+            "y": 293,
+            "mode": "independent",
+            "in": [
+              1609.7,
+              293
+            ],
+            "out": [
+              1600,
+              293
+            ],
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "side-high",
+      "material": "wood",
+      "layer": "back",
+      "group": "Slide",
+      "outer": {
+        "id": "side-high-o",
+        "nodes": [
+          {
+            "id": "side-high-0",
+            "x": 1600,
+            "y": 272,
+            "mode": "independent",
+            "in": [
+              1600,
+              272
+            ],
+            "out": [
+              1613.1,
+              272
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-high-1",
+            "x": 1637.8,
+            "y": 281.5,
+            "mode": "smooth",
+            "in": [
+              1625.6,
+              275
+            ],
+            "out": [
+              1648.9,
+              287.6
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-high-2",
+            "x": 1670.7,
+            "y": 310,
+            "mode": "smooth",
+            "in": [
+              1659.9,
+              296.7
+            ],
+            "out": [
+              1679.7,
+              321
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-high-3",
+            "x": 1723.3,
+            "y": 374.4,
+            "mode": "smooth",
+            "in": [
+              1701,
+              347
+            ],
+            "out": [
+              1745.7,
+              401.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-high-4",
+            "x": 1782.7,
+            "y": 447,
+            "mode": "smooth",
+            "in": [
+              1769.2,
+              430.5
+            ],
+            "out": [
               1795,
-              494
-            ],
-            "out": [
-              1741,
-              428
+              462
             ],
             "edge": "curve"
           },
           {
-            "id": "w9-8",
-            "x": 1656,
-            "y": 324,
+            "id": "side-high-5",
+            "x": 1825.5,
+            "y": 487.2,
             "mode": "smooth",
             "in": [
-              1672,
-              342
+              1809.1,
+              476.3
             ],
             "out": [
-              1640,
-              306
+              1840.9,
+              497.6
             ],
             "edge": "curve"
           },
           {
-            "id": "w9-9",
-            "x": 1606,
-            "y": 294,
+            "id": "side-high-6",
+            "x": 1878.1,
+            "y": 507.1,
+            "mode": "smooth",
+            "in": [
+              1858.3,
+              505
+            ],
+            "out": [
+              1899.8,
+              509.5
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-high-7",
+            "x": 1945.4,
+            "y": 506,
+            "mode": "smooth",
+            "in": [
+              1925.3,
+              508
+            ],
+            "out": [
+              1965.8,
+              503.9
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-high-8",
+            "x": 1980.7,
+            "y": 501.3,
+            "mode": "independent",
+            "in": [
+              1980.7,
+              501.3
+            ],
+            "out": [
+              1980.7,
+              501.3
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "side-high-9",
+            "x": 1982.3,
+            "y": 510.2,
+            "mode": "independent",
+            "in": [
+              1982.3,
+              510.2
+            ],
+            "out": [
+              1982.3,
+              510.2
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-high-10",
+            "x": 1946.3,
+            "y": 514.9,
+            "mode": "smooth",
+            "in": [
+              1967.1,
+              512.8
+            ],
+            "out": [
+              1925.6,
+              517
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-high-11",
+            "x": 1877.1,
+            "y": 516.1,
+            "mode": "smooth",
+            "in": [
+              1899.4,
+              518.5
+            ],
+            "out": [
+              1855.8,
+              513.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-high-12",
+            "x": 1820.4,
+            "y": 494.7,
+            "mode": "smooth",
+            "in": [
+              1837,
+              505.8
+            ],
+            "out": [
+              1803.4,
+              483.2
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-high-13",
+            "x": 1775.7,
+            "y": 452.7,
+            "mode": "smooth",
+            "in": [
+              1788.6,
+              468.4
+            ],
+            "out": [
+              1762.2,
+              436.2
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-high-14",
+            "x": 1716.4,
+            "y": 380,
+            "mode": "smooth",
+            "in": [
+              1738.7,
+              407.4
+            ],
+            "out": [
+              1694,
+              352.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-high-15",
+            "x": 1663.7,
+            "y": 315.7,
+            "mode": "smooth",
+            "in": [
+              1672.7,
+              326.7
+            ],
+            "out": [
+              1653.8,
+              303.5
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-high-16",
+            "x": 1633.5,
+            "y": 289.5,
+            "mode": "smooth",
+            "in": [
+              1643.7,
+              295
+            ],
+            "out": [
+              1622.7,
+              283.6
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "side-high-17",
+            "x": 1600,
+            "y": 281,
+            "mode": "independent",
+            "in": [
+              1611.7,
+              281
+            ],
+            "out": [
+              1600,
+              281
+            ],
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "side-top",
+      "material": "wood",
+      "layer": "back",
+      "group": "Slide",
+      "outer": {
+        "id": "side-top-o",
+        "nodes": [
+          {
+            "id": "side-top-0",
+            "x": 1596,
+            "y": 266,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "side-top-1",
+            "x": 1604,
+            "y": 266,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "side-top-2",
+            "x": 1604,
+            "y": 295,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "side-top-3",
+            "x": 1596,
+            "y": 295,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "side-end",
+      "material": "wood",
+      "layer": "back",
+      "group": "Slide",
+      "outer": {
+        "id": "side-end-o",
+        "nodes": [
+          {
+            "id": "side-end-0",
+            "x": 1975,
+            "y": 495,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "side-end-1",
+            "x": 1983,
+            "y": 495,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "side-end-2",
+            "x": 1983,
+            "y": 526,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "side-end-3",
+            "x": 1975,
+            "y": 526,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -2703,81 +3225,168 @@
             "edge": "straight"
           },
           {
-            "id": "t6-6",
-            "x": 1984,
-            "y": 532,
-            "mode": "corner",
-            "in": null,
-            "out": null,
-            "edge": "straight"
-          },
-          {
-            "id": "t6-7",
-            "x": 1873.8,
-            "y": 538,
-            "mode": "smooth",
+            "id": "t6-u-0",
+            "x": 1985.7,
+            "y": 529.8,
+            "mode": "independent",
             "in": [
-              1919.8,
-              543
+              1985.7,
+              529.8
             ],
             "out": [
-              1827.8,
-              533
+              1985.7,
+              529.8
             ],
             "edge": "curve"
           },
           {
-            "id": "t6-8",
-            "x": 1753.2,
-            "y": 469,
+            "id": "t6-u-1",
+            "x": 1948.2,
+            "y": 534.8,
             "mode": "smooth",
             "in": [
-              1780.2,
-              502
+              1969.9,
+              532.7
             ],
             "out": [
-              1726.2,
-              436
+              1926.4,
+              537
             ],
             "edge": "curve"
           },
           {
-            "id": "t6-9",
-            "x": 1646,
-            "y": 334,
+            "id": "t6-u-2",
+            "x": 1874.9,
+            "y": 535.9,
             "mode": "smooth",
             "in": [
-              1664,
-              354
+              1898.6,
+              538.5
             ],
             "out": [
-              1628,
-              314
+              1850.2,
+              533.3
             ],
             "edge": "curve"
           },
           {
-            "id": "t6-10",
-            "x": 1598,
+            "id": "t6-u-3",
+            "x": 1809.3,
+            "y": 511.3,
+            "mode": "smooth",
+            "in": [
+              1828.5,
+              524.2
+            ],
+            "out": [
+              1790.6,
+              498.8
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "t6-u-4",
+            "x": 1760.3,
+            "y": 465.3,
+            "mode": "smooth",
+            "in": [
+              1774.4,
+              482.6
+            ],
+            "out": [
+              1746.8,
+              448.8
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "t6-u-5",
+            "x": 1700.9,
+            "y": 392.7,
+            "mode": "smooth",
+            "in": [
+              1723.3,
+              420.1
+            ],
+            "out": [
+              1678.5,
+              365.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "t6-u-6",
+            "x": 1648.3,
+            "y": 328.3,
+            "mode": "smooth",
+            "in": [
+              1657.3,
+              339.3
+            ],
+            "out": [
+              1640.2,
+              318.5
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "t6-u-7",
+            "x": 1624,
+            "y": 307,
+            "mode": "smooth",
+            "in": [
+              1632.3,
+              311.5
+            ],
+            "out": [
+              1616.3,
+              302.9
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "t6-u-8",
+            "x": 1600,
+            "y": 301,
+            "mode": "smooth",
+            "in": [
+              1608.3,
+              301
+            ],
+            "out": [
+              1590.2,
+              301
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "t6-u-9",
+            "x": 1563.1,
+            "y": 302.5,
+            "mode": "smooth",
+            "in": [
+              1575.4,
+              301.7
+            ],
+            "out": [
+              1550.7,
+              303.2
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "t6-u-10",
+            "x": 1540.7,
             "y": 304,
-            "mode": "smooth",
+            "mode": "independent",
             "in": [
-              1614,
+              1540.7,
               304
             ],
             "out": [
-              1582,
+              1540.7,
               304
             ],
-            "edge": "curve"
-          },
-          {
-            "id": "t6-11",
-            "x": 1540,
-            "y": 306,
-            "mode": "corner",
-            "in": null,
-            "out": null,
             "edge": "straight"
           }
         ]
