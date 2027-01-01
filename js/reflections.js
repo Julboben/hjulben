@@ -21,6 +21,32 @@ export function reflectionStrength(sky) {
   return Math.max(0, Math.min(1, (DAY - light) / (DAY - DARK)));
 }
 
+/**
+ * The open `columns` of a body of water below `top` as [x, y, width, height],
+ * with neighbours of one shape joined: open water is then one rectangle rather
+ * than hundreds, which cost a good deal to clip to.
+ */
+function openWater(columns, top) {
+  /** @type {[number, number, number, number][]} */
+  const areas = [];
+  /** The areas that end at the column before, by their top and bottom. @type {Map<string, [number, number, number, number]>} */
+  let growing = new Map();
+  for (const { x, segments } of columns) {
+    const next = new Map();
+    for (const [segmentTop, bottom] of segments) {
+      const y = Math.max(segmentTop, top);
+      if (bottom <= y) continue;
+      const key = `${y},${bottom}`;
+      let area = growing.get(key);
+      if (area && area[0] + area[2] === x) area[2] += ART_PIXEL;
+      else areas.push((area = [x, y, ART_PIXEL, bottom - y]));
+      next.set(key, area);
+    }
+    growing = next;
+  }
+  return areas;
+}
+
 /** Draws reflections onto the picture in `canvas`, whose context is `ctx`. */
 export function createReflections(canvas, ctx) {
   // What stands over the water, and the streaks made from it, both one pixel to a cell of the art grid.
@@ -72,11 +98,7 @@ export function createReflections(canvas, ctx) {
     }
     ctx.save();
     ctx.beginPath();
-    for (const { x, segments } of columns)
-      for (const [segmentTop, bottom] of segments) {
-        const y = Math.max(segmentTop, body.y + ART_PIXEL);
-        if (bottom > y) ctx.rect(x, y, ART_PIXEL, bottom - y);
-      }
+    for (const [x, y, width, height] of openWater(columns, body.y + ART_PIXEL)) ctx.rect(x, y, width, height);
     ctx.clip();
     ctx.globalCompositeOperation = "lighter";
     ctx.globalAlpha = 0.5 * strength;

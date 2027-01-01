@@ -528,7 +528,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     const covers = glowStack().covers.filter(cover => cover.left < area.right && cover.right > area.left && cover.top < area.bottom && cover.bottom > area.top);
     let next = 0;
     for (const item of glows.sort((a, b) => a.order - b.order)) {
-      for (; next < covers.length && covers[next].order <= item.order; next++) cutCover(covers[next], full, box);
+      for (; next < covers.length && covers[next].order <= item.order; next++) cutCover(covers[next], full);
       glowLayer.art.drawPropGlow(...item.glow);
     }
     // The rest are in front of every glow, so one cut does for them all.
@@ -561,26 +561,15 @@ export function createRenderer(canvas, { still = false } = {}) {
     ctx.restore();
   }
 
-  // Cuts one back prop out of the glows drawn so far. Its box of the mask is
-  // cleared again, as the next prop may be behind the glows to come.
-  function cutCover(cover, full, box) {
-    const near = layerBox(cover);
-    if (!near) return;
-    const left = Math.max(near.x0, box.x0) - box.x0,
-      top = Math.max(near.y0, box.y0) - box.y0;
-    const width = Math.min(near.x0 + near.width, box.x0 + box.width) - box.x0 - left,
-      height = Math.min(near.y0 + near.height, box.y0 + box.height) - box.y0 - top;
-    if (width <= 0 || height <= 0 || !drawPropItems([cover.item], full, glowMask.art, cover)) return;
-    const glows = glowLayer.context, mask = glowMask.context;
-    glows.save();
-    glows.setTransform(1, 0, 0, 1, 0, 0);
-    glows.globalCompositeOperation = "destination-out";
-    glows.drawImage(glowMask.canvas, left, top, width, height, left, top, width, height);
-    glows.restore();
-    mask.save();
-    mask.setTransform(1, 0, 0, 1, 0, 0);
-    mask.clearRect(left, top, width, height);
-    mask.restore();
+  // Cuts one back prop out of the glows drawn so far. It is drawn as a hole
+  // straight into their layer: by way of a mask, each prop would cost a copy
+  // of the whole layer, and a row of ships can stand in front of a hundred windows.
+  function cutCover(cover, full) {
+    const { context, art } = glowLayer;
+    context.save();
+    context.globalCompositeOperation = "destination-out";
+    drawPropItems([cover.item], full, art, cover);
+    context.restore();
   }
 
   // `area` limits drawing to props that can reach a world-space box
