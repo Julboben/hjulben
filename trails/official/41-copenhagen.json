@@ -34285,7 +34285,7 @@
           {
             "id": "c632-o-2",
             "x": 14632,
-            "y": 78,
+            "y": 250,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -34294,7 +34294,7 @@
           {
             "id": "c632-o-3",
             "x": 12285,
-            "y": 78,
+            "y": 250,
             "mode": "corner",
             "in": null,
             "out": null,
@@ -61122,9 +61122,9 @@
   "version": 1,
   "backdrop": "town",
   "medals": {
-    "gold": 170,
-    "silver": 220,
-    "bronze": 300
+    "gold": 128,
+    "silver": 166,
+    "bronze": 224
   },
   "nisse": {
     "x": 15486,
