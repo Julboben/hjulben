@@ -15,7 +15,7 @@
 //   --out DIR      where to write the images (default .playtest/renders/<trail>/)
 //   --camera-every S   seconds between --camera frames (default 3)
 //   --run FILE     the run to show instead of the last playtest's: a bot or human run in tests/replays/,
-//                  a --probe's, or one from the leaderboard
+//                  a --probe's, one from the leaderboard or the last ride in the editor
 //   --slow N       how many times slower than real the film plays (default 2)
 //
 // The overview shows the whole trail, marked up: a coordinate ruler and grid,
@@ -147,7 +147,7 @@ function loadRun() {
   const round = point => ({ ...point, x: Math.round(point.x), y: Math.round(point.y) });
   return {
     points: points.map(round), turns: turns.map(round), crash: crash && round(crash),
-    tightSpots: saved.tightSpots || [], traps: saved.traps || [], status: ride.status, seconds: inputs.length * STEP,
+    tightSpots: saved.tightSpots || [], traps: saved.traps || [], status: ride.status, asRidden: ride.status === saved.status, seconds: inputs.length * STEP,
     seen, frames, filmed, inputs: rows, from,
   };
 }
@@ -291,6 +291,7 @@ if (views.length) console.log(`${trail.name}: ${views.length} image${views.lengt
 if (run) {
   const ending = run.status === 'won' ? 'finished'
     : run.status !== 'crashed' ? 'not finished'
+    : run.asRidden ? 'crashed, as it was ridden'
     : `CRASHED: the trail has changed since${option('--run') ? '' : '; playtest again'}`;
   // Only a playtest looks for tight spots and traps.
   const found = option('--run') ? '' : `, ${run.tightSpots.length} tight spots${run.traps.length ? `, ${run.traps.length} trap${run.traps.length === 1 ? '' : 's'}` : ''}`;

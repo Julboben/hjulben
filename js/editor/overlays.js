@@ -66,6 +66,32 @@ function drawPreviewFrame() {
   ctx.restore();
 }
 
+/** The bike to scale: its wheels and the line between them, with the front hub filled. */
+function drawRideBike({ rear, front }, px) {
+  ctx.beginPath();
+  for (const { x, y } of [rear, front]) {
+    ctx.moveTo(x + RADIUS, y);
+    ctx.arc(x, y, RADIUS, 0, Math.PI * 2);
+  }
+  ctx.moveTo(rear.x, rear.y);
+  ctx.lineTo(front.x, front.y);
+  ctx.strokeStyle = "#17262b";
+  ctx.lineWidth = 4.5 * px;
+  ctx.stroke();
+  ctx.strokeStyle = "#fff3be";
+  ctx.lineWidth = 2 * px;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(front.x, front.y, 3 * px, 0, Math.PI * 2);
+  ctx.fillStyle = "#fff3be";
+  ctx.fill();
+}
+
+/** Where labels would overlap, the first of these is kept. */
+const LABEL_ORDER = ["Crash", "Landing", "Takeoff", "Peak"];
+/** Zoomed out further than this, the bikes and numbers would only crowd the line. */
+const RIDE_DETAIL_ZOOM = 0.75;
+
 function drawLastRide() {
   if (!editor.lastRide?.visible) return;
   const { path, markers } = editor.lastRide;
@@ -80,38 +106,54 @@ function drawLastRide() {
   ctx.lineWidth = 2.5 * px;
   ctx.stroke(path);
 
-  // At low zoom the dots still show every jump, but labels need room.
-  const crashPoint = markers.at(-1);
-  const labels = crashPoint?.label === "Crash" ? [crashPoint] : [];
+  const detailed = editor.zoom >= RIDE_DETAIL_ZOOM;
   const { width, height } = viewportSize();
   const { cameraX, cameraY } = editor;
-  ctx.textAlign = "center";
-  for (const { x, y, label } of markers) {
-    if (x < cameraX - 32 * px || x > cameraX + (width + 32) * px ||
-        y < cameraY - 10 * px || y > cameraY + (height + 32) * px) continue;
-    const crash = label === "Crash";
-    ctx.strokeStyle = "#17262b";
-    ctx.beginPath();
-    if (crash) {
+  const reach = WHEELBASE + 32 * px;
+  const shown = markers.filter(({ label, point: { x, y } }) => (detailed || label !== "Peak") &&
+    x > cameraX - reach && x < cameraX + width * px + reach &&
+    y > cameraY - reach && y < cameraY + height * px + reach);
+  for (const { label, point } of shown) {
+    const { x, y } = point;
+    if (label === "Crash") {
       const r = 7 * px;
+      ctx.beginPath();
       ctx.moveTo(x - r, y - r);
       ctx.lineTo(x + r, y + r);
       ctx.moveTo(x + r, y - r);
       ctx.lineTo(x - r, y + r);
+      ctx.strokeStyle = "#17262b";
       ctx.lineWidth = 7 * px;
       ctx.stroke();
       ctx.strokeStyle = "#ff8952";
       ctx.lineWidth = 4 * px;
-    } else {
-      ctx.arc(x, y, 5 * px, 0, Math.PI * 2);
-      ctx.fillStyle = "#fff3be";
-      ctx.fill();
-      ctx.lineWidth = 2 * px;
+      ctx.stroke();
+      continue;
     }
+    if (detailed) drawRideBike(point, px);
+    ctx.beginPath();
+    ctx.arc(x, y, 5 * px, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff3be";
+    ctx.fill();
+    ctx.strokeStyle = "#17262b";
+    ctx.lineWidth = 2 * px;
     ctx.stroke();
-    if (!crash && labels.some((p) => Math.abs(x - p.x) < 60 * px && Math.abs(y - p.y) < 18 * px)) continue;
-    drawTag(label, x, y - 18 * px, crash ? "#ffb28b" : "#fff3be");
-    labels.push({ x, y });
+  }
+
+  // The dots still show every jump where its labels have no room.
+  ctx.textAlign = "center";
+  ctx.font = `${12 * px}px system-ui, sans-serif`;
+  const taken = [];
+  for (const { label, detail, size, point } of shown.toSorted((a, b) => LABEL_ORDER.indexOf(a.label) - LABEL_ORDER.indexOf(b.label))) {
+    const crash = label === "Crash";
+    const lines = detailed && !crash ? [`${label} · ${detail}`, size].filter(Boolean) : [label];
+    const bottom = detailed && !crash ? Math.min(point.rear.y, point.front.y) - RADIUS - 8 * px : point.y - 18 * px;
+    const half = Math.max(...lines.map((line) => ctx.measureText(line).width)) / 2 + 4 * px;
+    const box = { left: point.x - half, right: point.x + half, top: bottom - lines.length * 16 * px, bottom };
+    if (taken.some((other) => box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top)) continue;
+    taken.push(box);
+    lines.forEach((line, index) =>
+      drawTag(line, point.x, bottom - (lines.length - 1 - index) * 16 * px, crash ? "#ffb28b" : "#fff3be"));
   }
   ctx.restore();
 }

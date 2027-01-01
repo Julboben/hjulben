@@ -4,6 +4,7 @@ import path from 'node:path';
 import { DEV_SERVER_HEADER, DEV_SERVER_PING, DEV_SERVER_READ_ONLY, DEV_SERVER_WRITABLE } from '../js/dev-server.js';
 import { RIDE_VERSION, simulateRun } from '../js/ride.js';
 import { decodeInputs } from '../js/replay-codec.js';
+import { normalizeTrail } from '../js/trail-schema.js';
 import { trailOfTheDay } from '../netlify/lib/trail-of-the-day.mjs';
 import { validRows } from '../netlify/lib/verify-run.mjs';
 import { catalogId, generateTrailCatalog } from './generate-trail-catalog.mjs';
@@ -14,6 +15,7 @@ import './watch-trails.mjs';
 const projectRoot = path.resolve(import.meta.dirname, '..');
 const trailsRoot = path.join(projectRoot, 'trails');
 const humanRunsRoot = path.join(projectRoot, 'tests', 'replays', 'human');
+const lastRideRoot = path.join(projectRoot, '.playtest', 'last-ride');
 const host = process.env.HOST || '127.0.0.1';
 const port = Number(process.env.PORT) || 8080;
 const TRAIL_FILE = /^(official|bonus|custom)\/([a-z0-9][a-z0-9_-]*)\.json$/i;
@@ -104,6 +106,13 @@ async function handleTrailRequest(request, response, file) {
   return sendJson(response, 405, { error: 'Use PUT to save or DELETE to remove a trail.' });
 }
 
+/** Why a run sent by the page can't be replayed, or null. Checked before decoding: a run's counts can ask for far more steps than its size suggests. */
+function runProblem(run) {
+  if (!validRows(run?.inputs)) return { status: 400, error: 'The run\'s inputs are malformed or longer than ten minutes.' };
+  if (run.physics !== RIDE_VERSION) return { status: 409, error: 'The run was ridden with older physics. Reload the game and ride it again.' };
+  return null;
+}
+
 // Saves a finished run as the replay bot's reference for the official trail
 // it finishes (see scripts/record-replays.mjs). The run says nothing about
 // which trail it was, as a playtest doesn't know its file, so it's replayed
@@ -113,9 +122,8 @@ async function handleReferenceRun(request, response) {
   if (request.method !== 'POST') return sendJson(response, 405, { error: 'Use POST to save a reference run.' });
   let run;
   try { run = await readJson(request, 'run'); } catch (error) { return sendJson(response, 400, { error: error.message }); }
-  // Checked before decoding: a run's counts can ask for far more steps than its size suggests.
-  if (!validRows(run?.inputs)) return sendJson(response, 400, { error: 'The run\'s inputs are malformed or longer than ten minutes.' });
-  if (run.physics !== RIDE_VERSION) return sendJson(response, 409, { error: 'The run was ridden with older physics. Reload the game and ride it again.' });
+  const problem = runProblem(run);
+  if (problem) return sendJson(response, problem.status, { error: problem.error });
   const inputs = decodeInputs(run.inputs);
   const seed = Number.isFinite(run.seed) ? run.seed : 1;
   const entry = loadCatalogTrails('official').find(candidate => simulateRun(candidate.trail, inputs, { seed }).ride.status === 'won');
@@ -129,6 +137,25 @@ async function handleReferenceRun(request, response) {
   await writeFile(target, `${JSON.stringify(saved)}\n`);
   console.log(`Saved tests/replays/human/${file} (${entry.trail.name}, ${ride.elapsed.toFixed(2)}s)`);
   return sendJson(response, 200, { trail: entry.id, name: entry.trail.name, time: ride.elapsed, replaced: previous !== undefined, previousTime: previous ?? null });
+}
+
+// Saves the editor's last playtest, finished or not, as an ordinary trail file
+// with its start where the rider set off, and the run on it, so every tool that
+// takes a trail and a run can use them.
+async function handleLastRide(request, response) {
+  if (request.method !== 'POST') return sendJson(response, 405, { error: 'Use POST to save the last ride.' });
+  let ridden;
+  try { ridden = await readJson(request, 'ride'); } catch (error) { return sendJson(response, 400, { error: error.message }); }
+  const { trail, run } = ridden;
+  const problem = runProblem(run);
+  if (problem) return sendJson(response, problem.status, { error: problem.error });
+  const { ride } = simulateRun(normalizeTrail(trail), decodeInputs(run.inputs), { seed: run.seed });
+  const apples = ride.apples.filter(apple => apple.taken).length;
+  const saved = { trail: trail.name, status: ride.status, time: ride.elapsed, apples, ...run, savedAt: new Date().toISOString() };
+  await mkdir(lastRideRoot, { recursive: true });
+  await writeFile(path.join(lastRideRoot, 'trail.json'), `${JSON.stringify(trail, null, 2)}\n`);
+  await writeFile(path.join(lastRideRoot, 'run.json'), `${JSON.stringify(saved)}\n`);
+  return sendJson(response, 200, {});
 }
 
 /** Tells the game it runs on the dev server, and whether the trail API below accepts its writes. */
@@ -180,6 +207,7 @@ const server = http.createServer(async (request, response) => {
     if (pathname === '/api/leaderboard') { response.writeHead(204, { 'Cache-Control': 'no-store' }); return response.end(); }
     if (pathname.startsWith('/api/trails/')) return await handleTrailRequest(request, response, pathname.slice('/api/trails/'.length));
     if (pathname === '/api/reference-runs') return await handleReferenceRun(request, response);
+    if (pathname === '/api/last-ride') return await handleLastRide(request, response);
     if (request.method !== 'GET' && request.method !== 'HEAD') return sendJson(response, 405, { error: 'Method not allowed.' });
     await serveStatic(request, response, pathname, hostname);
   } catch (error) {

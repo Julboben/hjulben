@@ -139,17 +139,26 @@ assert.equal(playtest.stored, null, 'without storing it');
 
 const route = await inEditor(`
   const { editor } = await import('/js/editor/state.js');
-  const { PLAYTEST_ROUTE_GLOBAL } = await import('/js/playtest-route.js');
+  const { PLAYTEST_RIDE_GLOBAL } = await import('/js/playtest-route.js');
+  const { decodeInputs, encodeInputs } = await import('/js/replay-codec.js');
+  const { simulateRun } = await import('/js/ride.js');
+  const { normalizeTrail } = await import('/js/trail-schema.js');
   const game = document.getElementById('playtest-frame').contentWindow;
   const history = editor.history.length;
-  for (let i = 0; i < 100 && !(game[PLAYTEST_ROUTE_GLOBAL]?.length >= 3); i++) {
+  for (let i = 0; i < 100 && !(game[PLAYTEST_RIDE_GLOBAL]?.points.length >= 3); i++) {
     game.document.getElementById('game').dispatchEvent(new game.KeyboardEvent('keydown', {
       key: 'ArrowUp', code: 'ArrowUp', bubbles: true, cancelable: true,
     }));
     await new Promise(resolve => setTimeout(resolve, 50));
   }
+  // Kept until the next ride sets off, so a restart before leaving loses nothing.
+  const ridden = game[PLAYTEST_RIDE_GLOBAL];
+  game.document.getElementById('game').dispatchEvent(new game.KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true, cancelable: true }));
   document.getElementById('close-playtest').click();
   await new Promise(requestAnimationFrame);
+  const again = simulateRun(normalizeTrail(editor.trail), decodeInputs(encodeInputs(ridden.inputs)), { seed: ridden.seed }).ride;
+  const end = editor.lastRide.points.findLast(point => point.step <= again.steps);
+  const replays = again.steps - end.step < 4 && Math.abs((again.rear.x + again.front.x) / 2 - end.x) < 3;
   const button = document.getElementById('last-ride');
   const guides = document.getElementById('ride-guides');
   const shown = !guides.hidden && editor.lastRide?.visible && editor.lastRide.path instanceof Path2D;
@@ -186,10 +195,10 @@ const route = await inEditor(`
   const unchanged = history === editor.history.length;
   const { selectEntry } = await import('/js/editor/trails.js');
   selectEntry(1);
-  return { shown, hidden, restored, scrubbed, phone, desktop, closed, resumed, unchanged, cleared: guides.hidden && !editor.lastRide };
+  return { shown, replays, hidden, restored, scrubbed, phone, desktop, closed, resumed, unchanged, cleared: guides.hidden && !editor.lastRide };
 `);
 assert.deepEqual(route, {
-  shown: true, hidden: true, restored: true, scrubbed: true, phone: true, desktop: true,
+  shown: true, replays: true, hidden: true, restored: true, scrubbed: true, phone: true, desktop: true,
   closed: true, resumed: true, unchanged: true, cleared: true,
 },
   'the live ride returns to the editor, can be hidden without editing and stays on its own trail');
@@ -199,7 +208,8 @@ const click = await inEditor(`
   const { setLastRide } = await import('/js/editor/follow-ride.js');
   const { centerOn } = await import('/js/editor/view.js');
   const points = [0, 40, 80, 40, 0].map((x, index) => ({
-    x, y: -800, focus: { x, y: -800 }, facing: 1, step: index * 4, time: index / 30,
+    x, y: -800, focus: { x, y: -800 }, facing: 1, step: index * 4, time: index / 30, speed: 0,
+    rear: { x: x - 25, y: -800, grounded: true }, front: { x: x + 25, y: -800, grounded: true },
   }));
   setLastRide(points);
   centerOn(40, -800);

@@ -46,26 +46,34 @@ const reported = (report, label) => {
 // A small bump, a jump and a crash on the next jump.
 {
   const points = [];
-  const record = (step, grounded, status = 'running', facing = 1) => recordRoute(points, {
+  const record = (step, grounded, status = 'running', { facing = 1, rise = 0, front = false } = {}) => recordRoute(points, {
     steps: step, elapsedSteps: step, elapsed: step / 120, status, facing,
-    rear: { x: step - 25, y: 100, grounded }, front: { x: step + 25, y: 80, grounded: false },
+    rear: { x: step - 25, y: 100 - rise, ox: step - 26, grounded },
+    front: { x: step + 25, y: 80 - rise, ox: step + 24, grounded: front },
   }, () => ({ x: 500, y: 100 }));
   record(1, true);
   record(2, false);
   record(5, true);
   record(6, false);
-  record(40, true);
-  record(41, false);
+  record(20, false, 'running', { rise: 40 });
+  record(40, false, 'running', { front: true });
+  record(43, true, 'running', { front: true });
+  record(44, false);
   record(70, false, 'crashed');
   const markers = routeMarkers(points);
   check('Last ride marks real jumps but not bumps or a landing at the crash',
-    markers.map(point => point.label).join() === 'Takeoff,Landing,Takeoff,Crash');
+    markers.map(marker => marker.label).join() === 'Takeoff,Peak,Landing,Takeoff,Crash');
+  check('a jump shows its speed, height, length and time, and wheels touching down just apart as one landing',
+    markers.slice(0, 3).map(({ detail, size }) => [detail, size].filter(Boolean).join()).join(' | ') ===
+      'speed 120 | 40 up | both wheels,34 across · 0.3 s');
   check('the crash marker is at the midpoint between wheels',
-    markers.at(-1)?.x === 70 && markers.at(-1)?.y === 90);
+    markers.at(-1)?.point.x === 70 && markers.at(-1)?.point.y === 90);
+  const oneWheel = points.filter(({ step }) => step !== 43);
+  check('a landing held by one wheel names it', routeMarkers(oneWheel)[2]?.detail === 'front wheel');
   record(1, true);
   check('setting off again replaces the earlier route', points.length === 1 && !routeMarkers(points).length);
-  record(2, true, 'running', -1);
-  record(122, true, 'running', -1);
+  record(2, true, 'running', { facing: -1 });
+  record(122, true, 'running', { facing: -1 });
   const frames = routeFrames(points, 640, 360, 1000);
   check('a turn between samples moves the camera ahead of the rider with the game’s lag',
     frames.length === 3 && frames[0].left === 308 && frames[2].left === 52 &&

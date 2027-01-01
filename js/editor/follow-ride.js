@@ -89,10 +89,11 @@ function centerRide(ride) {
 }
 
 function updateRideClock(ride) {
+  const { speed } = ride.points[ride.index];
   const time = ride.points[ride.index].time.toFixed(2);
   const duration = ride.points.at(-1).time.toFixed(2);
-  $("ride-clock").textContent = `${time} / ${duration} s`;
-  $("ride-time").setAttribute("aria-valuetext", `${time} of ${duration} seconds`);
+  $("ride-clock").textContent = `${time} / ${duration} s · speed ${speed}`;
+  $("ride-time").setAttribute("aria-valuetext", `${time} of ${duration} seconds, speed ${speed}`);
 }
 
 export function stopFollowing() {

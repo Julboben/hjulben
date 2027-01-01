@@ -1,7 +1,7 @@
 // The game loop and state machine: loads trails, steps the ride at a fixed
 // rate, turns ride events into sound, effects and UI, and saves results.
 import { STEP, MAX_STEPS_PER_FRAME, ENGINE, clamp } from './config.js';
-import { PLAYTEST_ROUTE_GLOBAL, recordRoute } from './playtest-route.js';
+import { PLAYTEST_RIDE_GLOBAL, recordRoute } from './playtest-route.js';
 import { trails, officialTrailEntries, bonusTrailEntries, customTrailEntries, readPlaytestTrail, reportEditorFeat, EDITOR_FEATS_KEY, PLAYTEST_EXIT_MESSAGE, devServerWritable } from './trails.js';
 import { createAudio, skidAmount } from './audio.js';
 import { createPhysicsDebugger } from './physics-debug.js';
@@ -262,8 +262,8 @@ export function startGame({ shared = null, challenge = null } = {}) {
   let creditsAfterResults = false;
   const playtestData = readPlaytestTrail();
   const playtestTrail = playtestData ? normalizeTrail(playtestData) : null;
-  const playtestRoute = playtestTrail ? [] : null;
-  if (playtestRoute) window[PLAYTEST_ROUTE_GLOBAL] = playtestRoute;
+  const playtestRide = playtestTrail ? { points: [], seed: 0, startStep: 0, inputs: [] } : null;
+  if (playtestRide) window[PLAYTEST_RIDE_GLOBAL] = playtestRide;
   /** Best playtest run; kept in memory so edited trails never reach saved ghosts or leaderboards. */
   let playtestBest = null;
 
@@ -1051,6 +1051,9 @@ export function startGame({ shared = null, challenge = null } = {}) {
     switch (event.type) {
       case 'start':
         startStep = recorded.length - 1;
+        // Only from here on does a new ride replace the last one in the editor,
+        // so a restart just before leaving doesn't lose it.
+        if (playtestRide && !replay) Object.assign(playtestRide, { seed: ride.seed, startStep, inputs: recorded });
         attempts++;
         // Setting off from a standstill, the rider clicks into first.
         if (ride.rear.grounded && ride.front.grounded) sounds.gearClunk();
@@ -1223,7 +1226,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     const speed = bikeSpeed(ride);
     const facingBefore = ride.facing;
     const events = stepRide(ride, stepInput, debugHooks);
-    if (playtestRoute && running && !replay && ride.started) recordRoute(playtestRoute, ride, rideFocus);
+    if (playtestRide && running && !replay && ride.started) recordRoute(playtestRide.points, ride, rideFocus);
     if (!replay) rewindable.note(ride, stepInput);
     if (ride.facing !== facingBefore) overlay.setDirection(ride.facing);
     physicsDebug.capture('afterVelocityConstraint', ride.rear, ride.front);
@@ -1308,7 +1311,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
   function restoreRide(ride, step) {
     session.ride = ride;
     recorded.length = step;
-    while (playtestRoute?.at(-1)?.step > step) playtestRoute.pop();
+    while (playtestRide?.points.at(-1)?.step > step) playtestRide.points.pop();
     accumulator = 0;
     feats.reset();
     effects.rewindTo(step);

@@ -1,7 +1,9 @@
 // @ts-check
 // The in-editor playtest overlay.
 import { store } from "../local-store.js";
-import { PLAYTEST_ROUTE_GLOBAL } from "../playtest-route.js";
+import { PLAYTEST_RIDE_GLOBAL } from "../playtest-route.js";
+import { encodeInputs } from "../replay-codec.js";
+import { RIDE_VERSION } from "../ride.js";
 import { PLAYTEST_EXIT_MESSAGE, PLAYTEST_TRAIL_GLOBAL, PLAYTEST_TRAIL_KEY } from "../trails.js";
 import { offerUpdate } from "../update-prompt.js";
 import { $, canvas } from "./dom.js";
@@ -9,7 +11,7 @@ import { cancelPendingShape, endPointer } from "./input.js";
 import { setLastRide } from "./follow-ride.js";
 import { openMenu } from "./popup-menu.js";
 import { editor } from "./state.js";
-import { validFor } from "./status.js";
+import { showStatus, validFor } from "./status.js";
 import { setTool } from "./tools.js";
 
 const playtestFrame = /** @type {HTMLIFrameElement} */ ($("playtest-frame"));
@@ -41,12 +43,31 @@ export function openPlaytest(spawn = null) {
   playtestFrame.focus();
 }
 
+/**
+ * Leaves the ride in the project folder, finished or not, with the trail as
+ * it was ridden, so the command-line tools can play it again exactly.
+ */
+async function saveLastRide({ seed, startStep, inputs }) {
+  const body = `{"trail":${window[PLAYTEST_TRAIL_GLOBAL]},"run":${JSON.stringify({
+    seed, startStep, physics: RIDE_VERSION, inputs: encodeInputs(inputs),
+  })}}`;
+  try {
+    const response = await fetch(new URL("../../api/last-ride", import.meta.url), {
+      method: "POST", headers: { "Content-Type": "application/json" }, body,
+    });
+    if (!response.ok) throw new Error((await response.json()).error);
+  } catch (error) {
+    showStatus("warning", `Your last ride could not be saved for the command-line tools: ${error.message}`);
+  }
+}
+
 export function closePlaytest() {
   if (!playtestOpen()) return;
-  const recorded = playtestFrame.contentWindow[PLAYTEST_ROUTE_GLOBAL];
-  if (recorded?.length) {
+  const recorded = playtestFrame.contentWindow[PLAYTEST_RIDE_GLOBAL];
+  if (recorded?.points.length) {
     // Copy the samples so the editor doesn't keep the discarded frame alive.
-    setLastRide(structuredClone(recorded));
+    setLastRide(structuredClone(recorded.points));
+    if (editor.devServer) saveLastRide(recorded);
   }
   $("playtest").hidden = true;
   playtestFrame.src = "about:blank";
