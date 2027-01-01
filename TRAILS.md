@@ -56,7 +56,7 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
   > Steep faces kick the front wheel up. Lean forward to keep it down, or ease off and let it rise into a wheelie and ride it up. The faces get steeper as the evening draws in: 47°, then 52°, a two-step at 50° and 58°, and the last at 60°. If you stall, roll back, take a longer run-up and try again.
 
-- **12. Timber Slide:** Steep descents of 45° or more: brake and lean back so you don't go over the bars, and arrive slowly enough to take what waits at the foot. The last one is ridden flat out, for the speed to climb out again. *Also new:* Rock under the forest floor, and a loggers' timber slide on trestles with its loading shed. (gold 19 s, bot 18.3 s)
+- **12. Timber Slide:** Steep descents of 45° or more: brake and lean back so you don't go over the bars, and arrive slowly enough to take what waits at the foot. The last one is ridden flat out, for the speed to climb out again. *Also new:* Rock under the forest floor, and a loggers' timber slide on trestles with its loading shed. (gold 19 s, bot 18.1 s)
 
   > Follow the loggers' way down through the forest. On every slope, hold the brake and lean back so the rear wheel stays down and you don't go over the bars. Ride too fast, and you fly past the apples in the hollows. At the loading shed, ease onto the timber slide and ride it down to the yard, then turn (Space) and go back in under it for the apple among the trestles. Only the last slope is different: let go of the brake, drop into the ravine and use the speed to climb out to the flower.
 
