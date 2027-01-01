@@ -1,5 +1,5 @@
 // The doors that stand against back walls, the oak barrels beside them, the
-// props of a harbour and those of a city at night:
+// props of a harbour, the statues and the props of a city at night:
 // their art stays on the grid and within the bounds it is cached in, a footing
 // reaches the ground below a slope, and a nisse fits through its own door.
 import assert from 'node:assert/strict';
@@ -12,6 +12,7 @@ import { NISSE_SPRITE } from '../js/nisse.js';
 import { ART } from '../js/player-shape.js';
 import { PROP_GLOWS, PROP_HANG, PROP_RISE } from '../js/prop-index.js';
 import { hangingSwing } from '../js/dungeon-props.js';
+import { STATUES, STATUE_DEPTH } from '../js/statue-props.js';
 import { canFlip, normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
 
@@ -32,11 +33,12 @@ function rects(name, draw, [left, top, right, bottom]) {
 
 const extent = (list) => [0, 1, 2, 3].map((side) => Math[side < 2 ? 'min' : 'max'](...list.map((rect) => rect[side])));
 
-const props = { ...DOORS, ...OAK_BARRELS, ...HARBOUR };
-for (const [type, { bounds, draw }] of Object.entries(props)) {
+const DEPTHS = [[DOORS, DOOR_DEPTH], [OAK_BARRELS, BARREL_DEPTH], [HARBOUR, HARBOUR_DEPTH], [STATUES, STATUE_DEPTH]];
+const props = Object.fromEntries(DEPTHS.flatMap(([kind, depth]) => Object.entries(kind).map(([type, art]) => [type, { ...art, depth }])));
+for (const [type, { bounds, draw, depth }] of Object.entries(props)) {
   const drawn = extent(rects(type, draw, bounds));
   assert.deepEqual(drawn, bounds, `${type} fills its bounds, so none of its sprite is wasted`);
-  assert.equal(drawn[3], type in DOORS ? DOOR_DEPTH : type in HARBOUR ? HARBOUR_DEPTH : BARREL_DEPTH, `${type} has a footing for ground that falls away`);
+  assert.equal(drawn[3], depth, `${type} has a footing for ground that falls away`);
   assert.ok(PROP_RISE[type] >= -bounds[1] && PROP_HANG[type] >= bounds[3], `${type} is not culled while part of it shows`);
 }
 

@@ -202,6 +202,7 @@ import { HOT_DOG_CART_BOUNDS, drawHotDogCartLights, drawHotDogCart } from "./hot
 import { NEON_SIGNS, drawNeonSign, drawNeonTubes, drawNeonHalo } from "./neon-props.js";
 import { DOORS } from "./door-props.js";
 import { OAK_BARRELS } from "./barrel-props.js";
+import { STATUES } from "./statue-props.js";
 import { POTS } from "./pot-props.js";
 import { WINDOWS } from "./window-props.js";
 import { drawHoist, drawHoistLoad, drawTimberRailing, HARBOUR, HOIST_BOUNDS, HOIST_LOAD_BOUNDS, TIMBER_RAILING_BOUNDS } from "./harbour-props.js";
@@ -301,6 +302,7 @@ const CANOPY_SPRITES = {
   ...DOORS,
   ...OAK_BARRELS,
   ...HARBOUR,
+  ...STATUES,
   lighthouse: { bounds: LIGHTHOUSE_BOUNDS, draw: drawLighthouse },
   ...NIGHTLIFE,
   // Its variant is the colour of the cabin.

@@ -1,8 +1,8 @@
 // @ts-check
 // Props for a working harbour: a timber railing in panels to stand side by
 // side, a cast-iron bollard with a rope made fast to it, a rack of fish hung up
-// to dry, and the hoist over a warehouse's loft door. The railing and the hoist
-// suit a mill, a farm or a mine as well.
+// to dry, an old ship's anchor, and the hoist over a warehouse's loft door. The
+// railing and the hoist suit a mill, a farm or a mine as well.
 //
 // Drawn on a 2-unit art grid in local coordinates and lit from the right. Each
 // is a cached sprite, except for the hoist's rope and load, which swing.
@@ -124,6 +124,47 @@ function drawFishRack(tools) {
   for (const { y, fish } of CATCH) for (const [x, length] of fish) drawDryingFish(box, x, y, length);
 }
 
+// ----------------------------------------------------------------- anchor
+
+/** A ship's anchor put ashore, about 100 tall: leaning on its wooden stock, its crown on the ground. */
+function drawAnchor(tools) {
+  const sheet = cellSheet();
+  const iron = (across, width) => (across === 0 ? IRON.tip : across + 2 >= width ? IRON.deep : across < width / 2 ? IRON.light : IRON.base);
+  // The arms, a bow from fluke to fluke, thickest at the crown where the shank meets them.
+  sheet.limb([[-8, -20], [4, -10], [18, -4]], iron, 6, 12);
+  sheet.limb([[60, -46], [56, -28], [46, -14], [32, -6], [18, -4]], iron, 4, 12);
+  sheet.poly([[-18, -30], [-6, -26], [10, -12], [2, -10], [-12, -16]], IRON.light);
+  sheet.line([[-16, -30], [-4, -26], [8, -14]], IRON.tip);
+  sheet.line([[-12, -18], [2, -10]], IRON.dark);
+  sheet.poly([[62, -52], [66, -36], [58, -20], [50, -22], [54, -38]], IRON.base);
+  sheet.line([[62, -50], [64, -36], [58, -22]], IRON.tip);
+  sheet.line([[56, -40], [52, -24]], IRON.dark);
+  // The shank, from the stock down to the crown.
+  sheet.limb([[-30, -50], [26, -8]], iron, 10, 12);
+  // The stock: two baulks of oak round the shank, held by iron bands.
+  const top = [-10, -100], foot = [-50, HARBOUR_DEPTH - 2];
+  const at = (along) => [top[0] + (foot[0] - top[0]) * along, top[1] + (foot[1] - top[1]) * along];
+  const oak = (across, width) => (across === 0 ? WOOD.deep : across + 2 >= width ? WOOD.light : across < width / 2 - 1 ? WOOD.dark : WOOD.base);
+  sheet.limb([at(0), at(0.45)], oak, 8, 14);
+  sheet.limb([at(0.45), at(1)], oak, 14, 8);
+  for (const along of [0.1, 0.3, 0.62, 0.84]) {
+    const [x, y] = at(along);
+    // Square across the stock, which leans.
+    for (let across = 0; across < 16; across += 2) {
+      sheet.put(x - 8 + across, y - 2 + across * 0.35, across > 10 ? IRON.tip : IRON.light);
+      sheet.put(x - 8 + across, y + across * 0.35, across > 10 ? IRON.base : IRON.deep);
+    }
+  }
+  // The eye through the shank's head, and the ring hanging in it.
+  const [x, y] = at(0.45);
+  rect(sheet, x - 6, y - 6, 12, 12, (across, down) => (down === 0 || across === 10 ? IRON.tip : across === 0 || down === 10 ? IRON.deep : IRON.base));
+  for (const [dx, dy] of [[-10, -4], [-12, -2], [-14, 0], [-14, 2], [-14, 4], [-12, 6], [-10, 8], [-8, 8], [-6, 6]]) {
+    sheet.put(x + dx, y + dy, IRON.light);
+    sheet.put(x + dx, y + dy + 2, IRON.dark);
+  }
+  sheet.flush(tools);
+}
+
 /**
  * What stands upright on a quay, by its prop type: the bounds of its sprite, and how it is drawn.
  * @type {Record<string, { bounds: number[], draw: (tools: any) => void }>}
@@ -131,6 +172,7 @@ function drawFishRack(tools) {
 export const HARBOUR = {
   bollard: { bounds: [-12, -26 - RIM, 38, HARBOUR_DEPTH], draw: drawBollard },
   "fish-rack": { bounds: [-70, -76 - RIM, 70, HARBOUR_DEPTH], draw: drawFishRack },
+  anchor: { bounds: [-54, -100, 66, HARBOUR_DEPTH], draw: drawAnchor },
 };
 
 // ------------------------------------------------------------- loft hoist

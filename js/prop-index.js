@@ -28,6 +28,7 @@ import { BUTTERFLY_RANGE, FIREFLY_RANGE } from "./insect-props.js";
 import { NEON_SIGNS } from "./neon-props.js";
 import { POTS, POT_DEPTH } from "./pot-props.js";
 import { BARREL_DEPTH, OAK_BARRELS } from "./barrel-props.js";
+import { STATUE_DEPTH, STATUES } from "./statue-props.js";
 import { DOORS, DOOR_DEPTH, NISSE_DOOR_HEART } from "./door-props.js";
 import { CLOTHESLINE, WALL_LINE } from "./washing-props.js";
 import { CYPRESSES, HANGING_FLOWERS, HANGING_FLOWERS_BOUNDS, PERGOLAS, PERGOLA_BOUNDS, WALL_TORCH } from "./garden-props.js";
@@ -107,6 +108,8 @@ export const SCENERY_SHADOWS = {
   winch: { width: 34, alpha: 0.14, thickness: 3, lift: 40 },
   bollard: { width: 12, alpha: 0.15, thickness: 3, lift: 14 },
   "fish-rack": { width: 60, alpha: 0.12, thickness: 3, lift: 36 },
+  anchor: { width: 48, alpha: 0.15, thickness: 3, lift: 20 },
+  "statue-andersen": { width: 42, alpha: 0.15, thickness: 3, lift: 40 },
   lighthouse: { width: 48, alpha: 0.15, thickness: 3, lift: 40 },
   "globe-lamp": { width: 16, alpha: 0.15, thickness: 3, lift: 30 },
   "metro-train": { width: 130, alpha: 0.15, thickness: 3, lift: 40 },
@@ -204,7 +207,7 @@ export const PROP_RISE = {
   "agave-bloom": -AGAVE_BOUNDS["agave-bloom"][1] + 4,
   "prickly-pear": -PRICKLY_PEAR_BOUNDS[1] + 4,
   aerial: -AERIAL_BOUNDS[1] + 4,
-  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS, ...HARBOUR }).map(([type, { bounds }]) => [type, -bounds[1] + 4])),
+  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS, ...HARBOUR, ...STATUES }).map(([type, { bounds }]) => [type, -bounds[1] + 4])),
   "loft-hoist": -HOIST_BOUNDS[1] + 4,
   "traffic-light": -TRAFFIC_BOUNDS[1] + 4,
   "bus-stop": -BUS_STOP_BOUNDS[1] + 4,
@@ -252,6 +255,7 @@ export const PROP_HANG = {
   ...Object.fromEntries(Object.keys(DOORS).map((type) => [type, DOOR_DEPTH])),
   ...Object.fromEntries(Object.keys(OAK_BARRELS).map((type) => [type, BARREL_DEPTH])),
   ...Object.fromEntries(Object.keys(HARBOUR).map((type) => [type, HARBOUR_DEPTH])),
+  ...Object.fromEntries(Object.keys(STATUES).map((type) => [type, STATUE_DEPTH])),
   "loft-hoist": HOIST_HANG,
   bulrushes: 40,
   "bulrushes-small": 20,

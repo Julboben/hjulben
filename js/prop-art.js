@@ -506,6 +506,7 @@ import { FERRIS, FERRIS_CABIN, FERRIS_GLOW, GLOBE_LAMP, NIGHTLIFE, drawFerrisSpo
 import { LIGHTHOUSE_BOUNDS, LIGHTHOUSE_FLASH, LIGHTHOUSE_LAMP, LIGHTHOUSE_LIGHT, lighthouseBeams } from "./lighthouse-props.js";
 import { BICYCLES_BOUNDS, bicyclesRow, drawFountainWater, FOUNTAIN, FOUNTAIN_BOUNDS, RAILING_BOUNDS } from "./square-props.js";
 import { BARREL_DEPTH, OAK_BARRELS } from "./barrel-props.js";
+import { STATUE_DEPTH, STATUES } from "./statue-props.js";
 import { DOORS, DOOR_DEPTH, NISSE_DOOR_HEART, drawNisseDoorHeart } from "./door-props.js";
 import { MEADOW_PLANTS, MEADOW_BOUNDS } from "./meadow-props.js";
 import { CLOTHESLINE, WALL_LINE, washingFrame } from "./washing-props.js";
@@ -883,7 +884,7 @@ const PROP_EXTENTS = {
   rabbit: [RABBIT_BOUNDS[0] - 2, RABBIT_BOUNDS[1] - 4, RABBIT_BOUNDS[2] + 2],
   graffiti: [GRAFFITI_BOUNDS[0], GRAFFITI_BOUNDS[1], GRAFFITI_BOUNDS[2]],
   ...Object.fromEntries(Object.entries(GRAFFITI_PIECES).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
-  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS, ...HARBOUR, ...WINDOWS, ...SWAN_BOATS, ...SHIPS, ...SHIP_PARTS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
+  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS, ...HARBOUR, ...STATUES, ...WINDOWS, ...SWAN_BOATS, ...SHIPS, ...SHIP_PARTS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
   chimney: chimneyBounds("chimney").slice(0, 3),
   "chimney-small": chimneyBounds("chimney-small").slice(0, 3),
   "roof-fan": ROOF_FAN_BOUNDS.slice(0, 3),
@@ -1184,6 +1185,7 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
   if (DOORS[type]) bottom = Math.max(bottom, DOOR_DEPTH);
   if (WINDOWS[type]) bottom = Math.max(bottom, WINDOWS[type].bounds[3]);
   if (HARBOUR[type]) bottom = Math.max(bottom, HARBOUR_DEPTH);
+  if (STATUES[type]) bottom = Math.max(bottom, STATUE_DEPTH);
   if (NIGHTLIFE[type]) bottom = Math.max(bottom, NIGHTLIFE[type].bounds[3]);
   if (type === "lighthouse") bottom = Math.max(bottom, LIGHTHOUSE_BOUNDS[3]);
   if (type === "loft-hoist") bottom = Math.max(bottom, HOIST_HANG);
@@ -2228,7 +2230,7 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       const ripple = level === null || !scene.water ? 0 : scene.water.offset(x + (mirrored ? -ROD_FLOAT_X : ROD_FLOAT_X), y + level);
       drawFishingLine({ pixelRect }, ROD_TIP.y + snap(groundOffset(22)), level === null ? null : level + ripple + floatDip(time, propNoise(x, 98)));
     },
-    ...drawnAlike([...Object.keys(BATHING_HUTS), ...Object.keys(POTS), ...Object.keys(DOORS), ...Object.keys(OAK_BARRELS), ...Object.keys(HARBOUR), ...Object.keys(WINDOWS), ...Object.keys(AGAVE_BOUNDS), "dead-tree", "prickly-pear", "lighthouse", "globe-lamp", "sign-frame", "metro-train", "metro-car"], ({ type, groundOffset }) => {
+    ...drawnAlike([...Object.keys(BATHING_HUTS), ...Object.keys(POTS), ...Object.keys(DOORS), ...Object.keys(OAK_BARRELS), ...Object.keys(HARBOUR), ...Object.keys(STATUES), ...Object.keys(WINDOWS), ...Object.keys(AGAVE_BOUNDS), "dead-tree", "prickly-pear", "lighthouse", "globe-lamp", "sign-frame", "metro-train", "metro-car"], ({ type, groundOffset }) => {
       drawToGround(canopySprite(type), (local) => groundOffset(local) + ART_PIXEL);
     }),
     "ferris-wheel"({ type, x, groundOffset, scene }) {
