@@ -24,8 +24,9 @@ It runs in the browser with no build step and no runtime dependencies, built wit
 - A world leaderboard for online riders, who sign up with a passkey and get their progress back on any device, and a world ranking of riders by points and records across every trail, with the points and places a new best wins shown on its results
 - A trail of the day, the same for everyone, with your place on its board and the runs set on it today
 - Achievements for career milestones and stunts
-- Weather and a full day cycle on every trail: sun, fog, rain, snow, lightning and wind, from dawn to night, with a headlight for dark caves
+- Weather and a full day cycle on every trail: sun, fog, rain, snow, falling ash, lightning and wind, from dawn to night, with a headlight for dark caves
 - Water to ride through: shallow fords slow the bike, deep water wipes the rider out
+- Lava that ends the run at any touch, and water and lava that rise while you ride
 - Procedural sound effects, and chiptune music with a mood for each world
 - A visual trail editor, with share links that open a trail straight in the game
 - Keyboard, touch and gamepad controls

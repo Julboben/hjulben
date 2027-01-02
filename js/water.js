@@ -2,6 +2,8 @@
 // Water: rectangles of still water that fill the open air inside them. The top
 // of the rectangle is the surface; terrain inside it stays solid, so a body
 // drawn over a pit fills the pit, and one drawn inside a cave floods the cave.
+// A body of lava is the same thing with another `kind`: what it does to a
+// rider is in lava.js. The surface of a body with a `rise` climbs during a run.
 //
 // Everything here that touches the simulation uses plain arithmetic and
 // det-math only, so rides and replays stay deterministic.
@@ -19,6 +21,16 @@ export const WATER_SIZE = {
   depth: 32,
   minSpill: 8,
 };
+
+/** What a new rise starts from, and the least and most of each: units climbed, units a second and seconds waited. */
+export const WATER_RISE = {
+  height: { min: 2, max: 20000, initial: 400 },
+  speed: { min: 1, max: 1000, initial: 40 },
+  delay: { min: 0, max: 600, initial: 2 },
+};
+// The surface climbs by whole art pixels, so the level that is drawn is
+// exactly the one the ride meets.
+const RISE_STEP = 2;
 
 /**
  * A body up to this deep is a rideable ford, and anything deeper is a hazard:
@@ -56,6 +68,10 @@ export const RAGDOLL_WATER = {
 // heavier than water, so the rider floats lower with their chin in it.
 export const BARE_HEAD_WATER = riderWater(1.6);
 
+// Lava is far thicker than water: it holds whatever falls in, which sinks
+// into it slowly.
+const LAVA_DRAG = 14;
+
 // Thickness the rider's limbs and the chassis present to the water, which
 // sets how gently they settle at the surface.
 export const RAGDOLL_WATER_RADIUS = 8;
@@ -76,7 +92,8 @@ export const SPLASH_SPEED = 90;
  * Normalize a water body. Missing or invalid sizes get the defaults, and sizes
  * below the minimum are raised to it. A `spill` is no wider than the body, in
  * the middle unless it says where, and one with no width is dropped; `pourLeft`,
- * `pourRight` and `flowsOn` are only kept when they are on.
+ * `pourRight` and `flowsOn` are only kept when they are on, `kind` when it is
+ * lava, and a `rise` when it climbs.
  * @returns {Water}
  */
 export function normalizeWater(body) {
@@ -99,13 +116,60 @@ export function normalizeWater(body) {
   if (body?.pourLeft === true) water.pourLeft = true;
   if (body?.pourRight === true) water.pourRight = true;
   if (body?.flowsOn === true) water.flowsOn = true;
+  if (body?.kind === "lava") water.kind = "lava";
+  if (Number(body?.rise?.height) > 0) {
+    const setting = (key) => {
+      const { min, max, initial } = WATER_RISE[key];
+      const number = Number(body.rise[key] ?? initial);
+      return Number.isFinite(number) ? clamp(number, min, max) : initial;
+    };
+    water.rise = { height: setting("height"), speed: setting("speed"), delay: setting("delay") };
+  }
   return water;
 }
 
-/** A trail's water bodies, normalized. */
+/** A trail's water bodies, normalized, with any that rise at the level they start from. */
 export function waterBodies(trail) {
-  return Array.isArray(trail?.water) ? trail.water.map(normalizeWater) : [];
+  if (!Array.isArray(trail?.water)) return [];
+  return trail.water.map((one) => {
+    const body = normalizeWater(one);
+    if (body.rise) body.rest = { y: body.y, depth: body.depth };
+    return body;
+  });
 }
+
+/**
+ * How far a body has risen `steps` physics steps into a run.
+ * @param {Water} body
+ * @param {number} steps
+ */
+export function risenBy({ rise }, steps) {
+  if (!rise) return 0;
+  const climbed = clamp((steps * STEP - rise.delay) * rise.speed, 0, rise.height);
+  return Math.floor(climbed / RISE_STEP) * RISE_STEP;
+}
+
+/**
+ * Moves the surfaces of `bodies`, from `waterBodies`, to where they are
+ * `steps` physics steps into a run. Returns whether any of them moved.
+ * @param {Water[]} bodies
+ * @param {number} steps
+ */
+export function raiseWater(bodies, steps) {
+  let moved = false;
+  for (const body of bodies) {
+    if (!body.rest) continue;
+    const risen = risenBy(body, steps);
+    const y = body.rest.y - risen;
+    if (y === body.y) continue;
+    body.y = y;
+    body.depth = body.rest.depth + risen;
+    moved = true;
+  }
+  return moved;
+}
+
+export const isLava = (body) => body.kind === "lava";
 
 /** Can a body of this depth wipe the rider out? */
 export const deepWater = (depth) => depth > WATER_WIPEOUT_DEPTH;
@@ -129,14 +193,22 @@ export function waterAt(bodies, x, y) {
  * body wins where bodies overlap.
  */
 export function submergedFraction(bodies, x, y, radius) {
-  let best = 0;
-  for (const body of bodies) {
-    if (x < body.x || x > body.x + body.width) continue;
-    const below = clamp((y + radius - body.y) / (2 * radius), 0, 1);
-    const above = clamp((body.y + body.depth - (y - radius)) / (2 * radius), 0, 1);
-    best = Math.max(best, Math.min(below, above));
+  return deepestIn(bodies, x, y, radius).submerged;
+}
+
+function deepestIn(bodies, x, y, radius) {
+  let submerged = 0, body = null;
+  for (const one of bodies) {
+    if (x < one.x || x > one.x + one.width) continue;
+    const below = clamp((y + radius - one.y) / (2 * radius), 0, 1);
+    const above = clamp((one.y + one.depth - (y - radius)) / (2 * radius), 0, 1);
+    const share = Math.min(below, above);
+    if (share > submerged) {
+      submerged = share;
+      body = one;
+    }
   }
-  return best;
+  return { submerged, body };
 }
 
 /**
@@ -144,14 +216,15 @@ export function submergedFraction(bodies, x, y, radius) {
  * ahead of the next integration. Returns how submerged the point is.
  */
 export function applyWater(point, radius, bodies, params) {
-  const submerged = submergedFraction(bodies, point.x, point.y, radius);
+  const { submerged, body } = deepestIn(bodies, point.x, point.y, radius);
   if (!submerged) return 0;
+  const drag = isLava(body) ? params.drag * LAVA_DRAG : params.drag;
   let vx = point.x - point.ox,
     vy = point.y - point.oy;
   const speed = hypot(vx, vy) / STEP;
   const keep = Math.max(
     0,
-    1 - STEP * submerged * (params.drag + params.quadratic * speed),
+    1 - STEP * submerged * (drag + params.quadratic * speed),
   );
   vx *= keep;
   vy = vy * keep - params.buoyancy * GRAVITY * submerged * STEP * STEP;
@@ -257,32 +330,61 @@ const RAIN_DROPS = 1 / 40, RAIN_PUSH = 0.35;
 export function createWaterSurface() {
   /** @type {any[]} */ let runs = [];
   let time = 0, lag = 0, wind = -1, downwind = -1;
-  let last = null;
+  let last = null, ground = null;
+  /** @type {Water[]} */ let rising = [];
   const sampled = { offset: 0, foam: false };
 
   /**
    * Starts afresh on a ride's water: each stretch of open surface, from
-   * `waterColumns`, becomes a run of columns with its own waves.
+   * `waterColumns`, becomes a run of columns with its own waves. Lava lies
+   * too heavy for any.
    * @param {Water[]} bodies
    * @param {any} compiled terrain from `terrainGeometry`, or null
    */
   function reset(bodies, compiled) {
-    runs = [];
+    ground = compiled;
     time = 0; lag = 0; wind = -1; last = null;
-    for (const body of bodies) {
-      let run = null;
-      for (const { x, segments } of waterColumns(compiled, body, SURFACE_PIXEL)) {
-        const open = Math.abs(segments[0][0] - body.y) < 0.5;
-        if (open && run && x === run.right) { run.right += SURFACE_PIXEL; continue; }
-        if (run) runs.push(run);
-        run = open ? { body, left: x, right: x + SURFACE_PIXEL } : null;
+    const wet = bodies.filter((body) => !isLava(body));
+    runs = wet.flatMap(stretches);
+    rising = wet.filter((body) => body.rest);
+  }
+
+  /** The stretches of open surface on a body. */
+  function stretches(body) {
+    /** @type {any[]} */ const found = [];
+    let run = null;
+    for (const { x, segments } of waterColumns(ground, body, SURFACE_PIXEL)) {
+      if (Math.abs(segments[0][0] - body.y) >= 0.5) { run = null; continue; }
+      if (run && x === run.right) { run.right += SURFACE_PIXEL; continue; }
+      found.push((run = { body, left: x, right: x + SURFACE_PIXEL }));
+    }
+    for (const stretch of found) {
+      const count = (stretch.right - stretch.left) / SURFACE_PIXEL;
+      Object.assign(stretch, { height: new Float32Array(count), speed: new Float32Array(count), waves: null, active: false });
+    }
+    return found;
+  }
+
+  /**
+   * Follows the bodies that rise to their new level: the surface there
+   * reaches as far as the ground now lets it, and the ripples on it go on.
+   */
+  function follow() {
+    const before = runs;
+    last = null;
+    runs = before.filter(({ body }) => !body.rest);
+    for (const body of rising)
+      for (const run of stretches(body)) {
+        if (wind >= 0) run.waves = windWaves(run.right - run.left, body.depth, wind);
+        for (const old of before) {
+          if (old.body !== body || old.right <= run.left || old.left >= run.right) continue;
+          const from = Math.max(old.left, run.left), to = Math.min(old.right, run.right);
+          for (const key of ["height", "speed"])
+            run[key].set(old[key].subarray((from - old.left) / SURFACE_PIXEL, (to - old.left) / SURFACE_PIXEL), (from - run.left) / SURFACE_PIXEL);
+          run.active ||= old.active;
+        }
+        runs.push(run);
       }
-      if (run) runs.push(run);
-    }
-    for (const run of runs) {
-      const count = (run.right - run.left) / SURFACE_PIXEL;
-      Object.assign(run, { height: new Float32Array(count), speed: new Float32Array(count), waves: null, active: false });
-    }
   }
 
   // The run whose surface is at `y` and reaches over `x`, or null.
@@ -430,7 +532,7 @@ export function createWaterSurface() {
     return 0;
   }
 
-  return { reset, step, disturb, sample, offset, carry, catchDrop };
+  return { reset, follow, step, disturb, sample, offset, carry, catchDrop };
 }
 
 /**
@@ -448,7 +550,8 @@ export function surfaceGlint(x, time) {
 
 // Which parts of a body are open water, column by column: the rectangle minus
 // the terrain. Cached per compiled terrain, so it is only worked out again
-// when the terrain or the body changes.
+// when the terrain or the body changes. For a body that rises, the columns are
+// worked out for all it will ever fill and cut off at the level it is at.
 
 const columnCache = new WeakMap();
 const NO_TERRAIN = {};
@@ -461,6 +564,22 @@ const CACHE_LIMIT = 96;
  * @param {Water} body
  */
 export function waterColumns(compiled, body, step = 2) {
+  if (body.rest) {
+    const { y, depth } = body.rest, { height } = body.rise;
+    const reach = openColumns(compiled, { ...body, y: y - height, depth: depth + height }, step);
+    if (reach.level !== body.y) {
+      reach.level = body.y;
+      reach.filled = reach.columns.flatMap(({ x, segments }) => {
+        const under = segments.filter(([, bottom]) => bottom - body.y >= 1).map(([top, bottom]) => [Math.max(top, body.y), bottom]);
+        return under.length ? [{ x, segments: under }] : [];
+      });
+    }
+    return reach.filled;
+  }
+  return openColumns(compiled, body, step).columns;
+}
+
+function openColumns(compiled, body, step) {
   const owner = compiled || NO_TERRAIN;
   let cache = columnCache.get(owner);
   if (!cache) columnCache.set(owner, (cache = new Map()));
@@ -491,6 +610,7 @@ export function waterColumns(compiled, body, step = 2) {
     if (segments.length) columns.push({ x, segments });
   }
   if (cache.size >= CACHE_LIMIT) cache.clear();
-  cache.set(key, columns);
-  return columns;
+  const found = { columns, level: NaN, filled: columns };
+  cache.set(key, found);
+  return found;
 }

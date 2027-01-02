@@ -28,7 +28,7 @@ export function syncTrailFields() {
 const METER_CELLS = 20;
 
 /** The pixel icon in front of each weather level's readout. */
-const WEATHER_ICONS = { sun: "sun", clouds: "cloud", fog: "fog", rain: "rain", snow: "snowflake", lightning: "bolt", wind: "wind" };
+const WEATHER_ICONS = { sun: "sun", clouds: "cloud", fog: "fog", rain: "rain", snow: "snowflake", ash: "volcano", lightning: "bolt", wind: "wind" };
 
 /** A pixel icon for a readout, in `color` if given, else the text's. */
 function readoutIcon(name, color) {

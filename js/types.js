@@ -7,7 +7,7 @@
  * @property {number} radius
  * @property {number} spin turns per second
  *
- * @typedef {object} Water a rectangle of water filling the open air inside it
+ * @typedef {object} Water a rectangle of water, or lava, filling the open air inside it
  * @property {number} x left edge
  * @property {number} y surface height, the top edge
  * @property {number} width
@@ -16,6 +16,9 @@
  * @property {boolean} [pourLeft] the water pours over its left end, where nothing holds it in; only drawn
  * @property {boolean} [pourRight] the same over its right end
  * @property {boolean} [flowsOn] what it pours keeps flowing where it lands, until it reaches a pool or thick ground; only drawn
+ * @property {'lava'} [kind] lava instead of water: it, and whatever it pours, ends the run at a touch (see lava.js)
+ * @property {{ height: number, speed: number, delay: number }} [rise] how far its surface climbs during a run, in units a second, and how many seconds after the timer starts
+ * @property {{ y: number, depth: number }} [rest] on a ride's copy of a body that rises, where it starts from
  *
  * @typedef {object} Trail
  * @property {string} name
@@ -31,8 +34,8 @@
  * @property {Array<Partial<Water>>} [water]
  * @property {object[]} [props]
  * @property {string} [terrain] material id
- * @property {{ sun?: number, clouds?: number, fog?: number, rain?: number, snow?: number, lightning?: number, wind?: number, windDirection?: 'left' | 'right' }} [weather]
- * @property {'hills' | 'mountains' | 'forest' | 'desert' | 'city' | 'town' | 'coast'} [backdrop] parallax background theme; omitted means hills
+ * @property {{ sun?: number, clouds?: number, fog?: number, rain?: number, snow?: number, ash?: number, lightning?: number, wind?: number, windDirection?: 'left' | 'right' }} [weather]
+ * @property {'hills' | 'mountains' | 'forest' | 'desert' | 'city' | 'town' | 'coast' | 'volcano'} [backdrop] parallax background theme; omitted means hills
  * @property {number} [timeOfDay] the hour of the day, 0 (midnight) to 23, for the sky, light and grade; omitted means noon (12)
  * @property {{ gold: number, silver: number, bronze: number }} [medals] target times in seconds
  * @property {Trail} [terrainSource] on a ride's copy of a trail with glass, the trail it copies
@@ -141,8 +144,8 @@
  *   | { type: 'flip', count: number, direction: number }
  *   | { type: 'land', impact: number }
  *   | { type: 'suspension', end: 'bottom' | 'top', wheel: 'rear' | 'front', speed: number }
- *   | { type: 'crash', cause: 'spike' | 'head' | 'fall' | 'water', x: number, y: number }
- *   | { type: 'splash', x: number, y: number, speed: number, rider: boolean }
+ *   | { type: 'crash', cause: 'spike' | 'head' | 'fall' | 'water' | 'lava', x: number, y: number }
+ *   | { type: 'splash', x: number, y: number, speed: number, rider: boolean, lava?: boolean }
  *   | { type: 'helmet', x: number, y: number, speed: number }
  *   | { type: 'scrape', x: number, y: number, speed: number }
  *   | { type: 'wheelBounce', x: number, y: number, speed: number }
@@ -165,7 +168,8 @@
  * @property {{ x: number, y: number, taken: boolean }[]} apples
  * @property {{ x: number, y: number, taken: boolean } | null} nisse
  * @property {Spike[]} spikes
- * @property {Water[]} water
+ * @property {Water[]} water its bodies of water and lava, each at the level it has risen to
+ * @property {number} waterSteps steps since the timer started, crashed or not, which rising water keeps to
  * @property {'running' | 'crashed' | 'won'} status
  * @property {boolean} started whether the timer has started (on first input, or once the bike rolls or drops off its start by itself)
  * @property {number} time simulated seconds since spawn
@@ -185,7 +189,7 @@
  * @property {() => number} random
  * @property {number} steps
  * @property {number} spikeTime
- * @property {'spike' | 'head' | 'fall' | 'water' | null} crashCause
+ * @property {'spike' | 'head' | 'fall' | 'water' | 'lava' | null} crashCause
  * @property {number} airRotation
  * @property {number} airTurnMilestone
  * @property {number} previousAirAngle

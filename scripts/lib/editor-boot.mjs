@@ -525,6 +525,25 @@ if (kind === 'water') {
   out.flowStopped = !('flowsOn' in water()[1]);
   tick('front', false);
   out.stillAfter = ['pourLeft', 'pourRight', 'spill'].every(setting => !(setting in water()[1]));
+  // It can be lava, and its level can climb, which shows the settings for it.
+  const set = (id, value, event = 'change') => {
+    const field = document.getElementById(`selection-water-${id}`);
+    if (typeof value === 'boolean') field.checked = value;
+    else field.value = value;
+    field.dispatch(event);
+  };
+  const shown = id => !document.getElementById(`selection-water-${id}`).hidden;
+  set('kind', 'lava');
+  out.lava = [water()[1].kind, document.getElementById('selection-water-hint').textContent];
+  set('kind', 'water');
+  out.riseAtFirst = shown('rise');
+  set('rises', true);
+  set('rise-height', '300');
+  set('rise-speed', '50');
+  set('rise-delay', '4');
+  out.rising = [shown('rise'), water()[1].rise, document.getElementById('selection-water-rise-hint').textContent];
+  set('rises', false);
+  out.stillWater = ['kind', 'rise'].every(setting => !(setting in water()[1]));
   // Falling water, clicked, selects the pool it comes from.
   const { editor } = await import('../../js/editor/state.js');
   const { groundY } = await import('../../js/editor/render.js');

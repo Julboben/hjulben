@@ -46,6 +46,7 @@ import { CLOCKS } from "./clock-props.js";
 import { FERRIS, GLOBE_LAMP, NIGHTLIFE, WALL_LAMP, metroLights } from "./nightlife-props.js";
 import { LIGHTHOUSE_BEAM, LIGHTHOUSE_BOUNDS, LIGHTHOUSE_LAMP } from "./lighthouse-props.js";
 import { FOUNTAIN, FOUNTAIN_BOUNDS } from "./square-props.js";
+import { CHARRED_TREE_BOUNDS, VENT, WHEEL_EYE } from "./volcano-props.js";
 
 export const SCENERY_SHADOWS = {
   tree: { width: 16, alpha: 0.15, thickness: 3, lift: 36 },
@@ -129,6 +130,7 @@ export const SCENERY_SHADOWS = {
   scrub: { width: 30, alpha: 0.15, thickness: 3, lift: 16 },
   "scrub-dry": { width: 28, alpha: 0.15, thickness: 3, lift: 16 },
   "dead-tree": { width: 14, alpha: 0.15, thickness: 3, lift: 40 },
+  "charred-tree": { width: 14, alpha: 0.15, thickness: 3, lift: 40 },
   agave: { width: 30, alpha: 0.15, thickness: 3, lift: 16 },
   "agave-bloom": { width: 30, alpha: 0.15, thickness: 3, lift: 20 },
   "prickly-pear": { width: 26, alpha: 0.15, thickness: 3, lift: 34 },
@@ -205,6 +207,9 @@ export const PROP_RISE = {
   "parasol-blue": -PARASOL_BOUNDS[1] + 12,
   "parasol-yellow": -PARASOL_BOUNDS[1] + 12,
   "dead-tree": -DEAD_TREE_BOUNDS[1] + 4,
+  "charred-tree": -CHARRED_TREE_BOUNDS[1] + 4,
+  "steam-vent": VENT.rise + 24,
+  "wheel-eye": WHEEL_EYE.flames - WHEEL_EYE.hub,
   "agave-bloom": -AGAVE_BOUNDS["agave-bloom"][1] + 4,
   "prickly-pear": -PRICKLY_PEAR_BOUNDS[1] + 4,
   aerial: -AERIAL_BOUNDS[1] + 4,
@@ -264,6 +269,7 @@ export const PROP_HANG = {
   cow: 40,
   "cow-black": 40,
   "dead-tree": ROOT_DEPTH,
+  "charred-tree": ROOT_DEPTH,
   agave: ROOT_DEPTH,
   "agave-bloom": ROOT_DEPTH,
   "prickly-pear": ROOT_DEPTH,
@@ -352,6 +358,8 @@ const PROP_REACH = {
   "course-tape": 76,
   fireplace: 84,
   smoke: 84,
+  "steam-vent": VENT.drift + 30,
+  "wheel-eye": WHEEL_EYE.flames,
   // Its leaves drift a long way downwind as they fall.
   tree: 300,
   // Their fronds stream out a long way in a gale.
@@ -376,6 +384,8 @@ export const PROP_GLOWS = {
   torch: { reach: 100, head: [TORCH_FLAME.x, TORCH_FLAME.y] },
   "wall-torch": { reach: 100, head: [0, WALL_TORCH.flame], wallMounted: true },
   fireplace: { reach: 100, head: [0, FIRE.y - 10] },
+  "charred-tree": { reach: 60, head: [0, -40] },
+  "wheel-eye": { reach: WHEEL_EYE.flames, head: [0, WHEEL_EYE.hub] },
   tent: { reach: 60, head: TENT_DOOR_CENTRE, darkOnly: true },
   "nisse-door": { reach: 30, head: [NISSE_DOOR_HEART.x, NISSE_DOOR_HEART.y] },
   mushrooms: { reach: 40 },

@@ -4,13 +4,15 @@
 // stretch its `spill` marks. All fall to the first ground or water below, and
 // from a pool that `flowsOn` they go on from there: in a stream downhill, or
 // over the front of the deck they land on, until they reach a pool or ground
-// too thick to pour down.
+// too thick to pour down. Lava pours the same way.
 //
-// Falling water and streams never push the bike. Nothing here feeds back
-// into a ride, so it may use Math.sqrt and Math.sin.
+// Falling water and streams never push the bike, but lava kills (see lava.js),
+// so working out where it all goes is part of the simulation: plain arithmetic
+// and Math.sqrt only. The drawing below may use Math.sin.
 import { clamp } from "./config.js";
 import { terrainColumnSpans, terrainSolidAt } from "./terrain-runtime.js";
-import { WATER_COLORS, surfaceGlint, waterAt, waterColumns } from "./water.js";
+import { LAVA_COLORS, LAVA_STREAM_DEPTH } from "./lava-art.js";
+import { WATER_COLORS, isLava, surfaceGlint, waterAt, waterColumns } from "./water.js";
 
 /** @typedef {import('./types.js').Water} Water */
 /**
@@ -82,6 +84,7 @@ const DIP_DEPTH = 8, DIP_LEAST = 4, DIP_REACH = 160;
 const PUDDLE_SPREAD = 34;
 // How deep running water is drawn.
 const STREAM_DEPTH = 4;
+const streamDepth = (body) => (isLava(body) ? LAVA_STREAM_DEPTH : STREAM_DEPTH);
 // How wide a sheet over an end is when it pours on over a front.
 const END_WIDTH = 44;
 
@@ -378,7 +381,7 @@ function stream(body, source, side, ground) {
   const far = source + side * (ground.length - 1) * PIXEL;
   return /** @type {Stream} */ ({
     body, source, level: null, left: Math.min(source, far), right: Math.max(source, far) + PIXEL,
-    top: Math.min(...ground) - STREAM_DEPTH, bottom: Math.max(...ground), ground: side < 0 ? ground.toReversed() : ground,
+    top: Math.min(...ground) - streamDepth(body), bottom: Math.max(...ground), ground: side < 0 ? ground.toReversed() : ground,
     thins: { left: side > 0, right: side < 0 },
   });
 }
@@ -390,7 +393,7 @@ const NOTHING = { falls: [], streams: [], ends: [] };
  * `flows`, from a trail's compiled terrain (`terrainGeometry`) and its water
  * bodies, normalized. Kept for as long as both stay the same objects, so a
  * frame can ask for them freely, and worked out again when a pane of glass
- * that held a pool in breaks.
+ * that held a pool in breaks or a pool has risen.
  * @param {any} compiled
  * @param {Water[]} bodies
  * @returns {{ falls: Waterfall[], streams: Stream[], ends: FlowEnd[] }}
@@ -400,7 +403,8 @@ function knownFlows(compiled, bodies) {
   let known = cache.get(compiled);
   if (!known) cache.set(compiled, (known = new WeakMap()));
   let found = known.get(bodies);
-  if (!found) known.set(bodies, (found = flows(compiled, bodies)));
+  if (!found || found.levels.some((level, index) => level !== bodies[index].y))
+    known.set(bodies, (found = { ...flows(compiled, bodies), levels: bodies.map((body) => body.y) }));
   return found;
 }
 
@@ -473,9 +477,11 @@ export function waterfallLevel(falls, x, y) {
 
 // ---- Drawing ---------------------------------------------------------------
 
-// Falling water, from the deep blue of a thin streak to white.
-const STREAKS = ["#5fa9cdcc", "#86c8e0d4", "#b4e2efdc", "#e8f8fbe8"];
-const FOAM = "#f1fbfc", SPRAY = "#b4e2ef";
+// What falls: its `streaks` from a thin one's deep blue to white, its `foam`
+// and `spray`, and how fast it all runs. Lava creeps.
+const WATER_LOOK = { streaks: ["#5fa9cdcc", "#86c8e0d4", "#b4e2efdc", "#e8f8fbe8"], foam: "#f1fbfc", spray: "#b4e2ef", pace: 1, splashPace: 1 };
+const LAVA_LOOK = { streaks: [4, 3, 2, 1].map((step) => LAVA_COLORS[step]), foam: LAVA_COLORS[1], spray: LAVA_COLORS[2], pace: 0.3, splashPace: 0.6 };
+const lookOf = (body) => (isLava(body) ? LAVA_LOOK : WATER_LOOK);
 
 /** A repeatable 0…1 value for two integers. */
 function noise(a, b = 0) {
@@ -489,14 +495,14 @@ function noise(a, b = 0) {
  * its own pace and streak length, so they never line up. Calls `paint(y,
  * height, color)` for each streak between `top` and `bottom`.
  */
-function streaks(seed, top, bottom, time, bright, paint) {
-  const fallen = time * (210 + noise(seed, 3) * 90), length = 18 + noise(seed, 9) * 16;
+function streaks(look, seed, top, bottom, time, bright, paint) {
+  const fallen = look.pace * time * (210 + noise(seed, 3) * 90), length = 18 + noise(seed, 9) * 16;
   for (let index = Math.floor((top - fallen) / length); ; index++) {
     const from = Math.max(top, snap(index * length + fallen)), to = Math.min(bottom, snap((index + 1) * length + fallen));
     if (from >= bottom) return;
     if (to <= from) continue;
     const light = noise(index, seed) + bright;
-    paint(from, to - from, STREAKS[light > 0.92 ? 3 : light > 0.62 ? 2 : light > 0.28 ? 1 : 0]);
+    paint(from, to - from, look.streaks[light > 0.92 ? 3 : light > 0.62 ? 2 : light > 0.28 ? 1 : 0]);
   }
 }
 
@@ -518,19 +524,19 @@ function curtainLip(fall, x, offset) {
  * @param {Waterfall} fall
  */
 export function drawWaterfall(ctx, fall, time, viewTop = -Infinity, viewBottom = Infinity, offset = null) {
-  const start = snap(viewTop), limit = snap(viewBottom);
+  const start = snap(viewTop), limit = snap(viewBottom), look = lookOf(fall.body);
   if (fall.kind === "front") {
     fall.columns.forEach(({ x, bottom, pool }, index) => {
       const lip = curtainLip(fall, x, offset);
       if (lip >= start && lip < limit) {
-        ctx.fillStyle = STREAKS[3];
+        ctx.fillStyle = look.streaks[3];
         ctx.fillRect(x, lip, PIXEL, PIXEL);
       }
       const edge = Math.min(index, fall.columns.length - 1 - index);
       // The sides of the curtain are ragged.
       if (edge < 3 && noise(x, 77) > 0.6) return;
       const end = surfaceY(x, bottom, pool && offset);
-      streaks(x / PIXEL, Math.max(lip + PIXEL, start), Math.min(end, limit), time, edge < 3 ? 0.15 : 0, (y, height, color) => {
+      streaks(look, x / PIXEL, Math.max(lip + PIXEL, start), Math.min(end, limit), time, edge < 3 ? 0.15 : 0, (y, height, color) => {
         ctx.fillStyle = color;
         ctx.fillRect(x, y, PIXEL, height);
       });
@@ -543,7 +549,7 @@ export function drawWaterfall(ctx, fall, time, viewTop = -Infinity, viewBottom =
   // Streak by streak along the sheet, each bent the way the sheet bends.
   for (let strand = 0; strand * PIXEL < fall.thick + 8; strand++) {
     let lastX, end = bottom;
-    streaks(strand + 400, top, Math.min(bottom, limit), time, strand ? 0 : 0.2, (from, height, color) => {
+    streaks(look, strand + 400, top, Math.min(bottom, limit), time, strand ? 0 : 0.2, (from, height, color) => {
       ctx.fillStyle = color;
       for (let y = from; y < from + height; y += PIXEL) {
         const { near, far } = sheetAt(fall, y - fall.top);
@@ -563,11 +569,12 @@ export function drawWaterfall(ctx, fall, time, viewTop = -Infinity, viewBottom =
 
 /**
  * The mist rising where a fall lands, at `time` (0 holds it still). Drawn
- * behind the rider, so it never clouds them.
+ * behind the rider, so it never clouds them. Lava raises none.
  */
 export function drawWaterfallMist(ctx, fall, time, offset = null) {
+  if (isLava(fall.body)) return;
   ctx.save();
-  ctx.fillStyle = FOAM;
+  ctx.fillStyle = WATER_LOOK.foam;
   const total = fall.landings.reduce((sum, { left, right }) => sum + right - left, 0);
   for (const { left, right, ground, pool } of fall.landings) {
     const width = right - left, seed = Math.round(left), share = width / total;
@@ -587,17 +594,17 @@ export function drawWaterfallMist(ctx, fall, time, offset = null) {
 }
 
 /** A shallow plume of aerated water, with small bubbles rising back through it. */
-function drawChurn(ctx, fall, time, offset) {
+function drawChurn(ctx, look, fall, time, offset) {
   for (const { x, bottom, floor } of fall.columns) {
     if (floor === undefined) continue;
     const y = surfaceY(x, bottom, offset) + PIXEL;
     const depth = Math.min(snap(floor) - y, snap(8 + noise(x, 60) * 8));
     if (depth < 2 * PIXEL) continue;
     const life = (time * (0.8 + noise(x, 61)) + noise(x, 62)) % 1;
-    ctx.fillStyle = SPRAY;
+    ctx.fillStyle = look.spray;
     ctx.globalAlpha = 0.2;
     ctx.fillRect(x, y, PIXEL, snap(depth * (0.35 + 0.25 * life)));
-    ctx.fillStyle = FOAM;
+    ctx.fillStyle = look.foam;
     ctx.globalAlpha = 0.65 * life;
     ctx.fillRect(x, y + snap((depth - PIXEL) * (1 - life)), PIXEL, PIXEL);
   }
@@ -605,8 +612,10 @@ function drawChurn(ctx, fall, time, offset) {
 
 /** The bubbles, foam and spray where a fall lands, at `time` (0 holds it still). */
 export function drawWaterfallFoot(ctx, fall, time, offset = null) {
+  const look = lookOf(fall.body);
+  time *= look.splashPace;
   ctx.save();
-  if (fall.landings.some(landing => landing.pool)) drawChurn(ctx, fall, time, offset);
+  if (fall.landings.some(landing => landing.pool)) drawChurn(ctx, look, fall, time, offset);
   const total = fall.landings.reduce((sum, { left, right }) => sum + right - left, 0);
   for (const { left, right, ground, pool } of fall.landings) {
     const below = x => groundBelow(ground, left, x, pool && offset);
@@ -617,11 +626,11 @@ export function drawWaterfallFoot(ctx, fall, time, offset = null) {
       const size = noise(index, seed + 8) > 0.6 ? 4 : 2;
       const x = left - 10 + noise(index, seed + 1) * (width + 20) + (noise(index, seed + 6) - 0.5) * 34 * life;
       ctx.globalAlpha = (1 - life) * 0.8;
-      ctx.fillStyle = noise(index, seed + 7) > 0.4 ? FOAM : SPRAY;
+      ctx.fillStyle = noise(index, seed + 7) > 0.4 ? look.foam : look.spray;
       ctx.fillRect(snap(x), below(x) - snap(rise), size, size);
     }
     ctx.globalAlpha = 1;
-    ctx.fillStyle = FOAM;
+    ctx.fillStyle = look.foam;
     for (let x = snap(left - 10); x < right + 10; x += PIXEL)
       if (noise(x, Math.floor(time * 8)) > 0.3) ctx.fillRect(x, below(x) - PIXEL, PIXEL, noise(x, 5) > 0.5 ? 4 : 2);
   }
@@ -665,6 +674,7 @@ export function drawFallOnRider(ctx, falls, parts, time, offset = null, speed = 
     highest = Math.min(highest, Math.min(a.y, b.y) - r);
     lowest = Math.max(lowest, Math.max(a.y, b.y) + r);
   }
+  const { streaks: shades, foam, spray } = WATER_LOOK;
   ctx.save();
   for (const fall of falls) {
     if (fall.right <= left || fall.left >= right) continue;
@@ -687,26 +697,26 @@ export function drawFallOnRider(ctx, falls, parts, time, offset = null, speed = 
       if (deflect) {
         const out = deflect * PIXEL;
         ctx.globalAlpha = 0.8;
-        ctx.fillStyle = SPRAY;
+        ctx.fillStyle = spray;
         ctx.fillRect(x + out, top, PIXEL, PIXEL);
         if (noise(x, flicker + 4) > 0.5 && top + PIXEL < bottom)
           ctx.fillRect(x + 2 * out, top + PIXEL, PIXEL, PIXEL);
       } else if (noise(x, 41) > 0.5) {
         ctx.globalAlpha = 0.5;
-        streaks(x / PIXEL + 900, top + PIXEL, bottom, time, 0, (y, height, color) => {
+        streaks(WATER_LOOK, x / PIXEL + 900, top + PIXEL, bottom, time, 0, (y, height, color) => {
           if (noise(y, x) < 0.3) return;
           ctx.fillStyle = color;
           ctx.fillRect(x, y, PIXEL, height);
         });
       }
       ctx.globalAlpha = 1;
-      ctx.fillStyle = STREAKS[3];
+      ctx.fillStyle = shades[3];
       ctx.fillRect(x, top, PIXEL, PIXEL);
-      ctx.fillStyle = FOAM;
+      ctx.fillStyle = foam;
       if (noise(x, flicker) > 0.2) ctx.fillRect(x, top - PIXEL, PIXEL, PIXEL);
-      ctx.fillStyle = SPRAY;
+      ctx.fillStyle = spray;
       if (noise(x, flicker + 1) > 0.55) ctx.fillRect(x, top - 2 * PIXEL, PIXEL, PIXEL);
-      ctx.fillStyle = FOAM;
+      ctx.fillStyle = foam;
       if (noise(x, flicker + 2) > 0.8) ctx.fillRect(x + (noise(x, flicker + 3) > 0.5 ? PIXEL : -PIXEL), top - 3 * PIXEL, PIXEL, PIXEL);
     }
     // Drops flung off sideways from where it strikes, arcing a little up and falling away.
@@ -716,7 +726,7 @@ export function drawFallOnRider(ctx, falls, parts, time, offset = null, speed = 
       const from = struck[Math.floor(noise(index, round * 7 + 52) * struck.length)];
       const out = (noise(index, round * 7 + 53) > 0.5 ? 1 : -1) * (4 + noise(index, round * 7 + 54) * 10) * life * (1 + 2 * rush);
       ctx.globalAlpha = (1 - life) * 0.9;
-      ctx.fillStyle = noise(index, round * 7 + 55) > 0.4 ? FOAM : SPRAY;
+      ctx.fillStyle = noise(index, round * 7 + 55) > 0.4 ? foam : spray;
       const rise = 8 * life - 18 * life * life + 48 * rush * life * (1 - life);
       ctx.fillRect(snap(from.x + out), snap(from.top - rise), PIXEL, PIXEL);
     }
@@ -752,27 +762,28 @@ const STREAM_SPEED = 70, STREAM_STREAK = 5;
  * @param {CanvasRenderingContext2D} ctx in world space
  * @param {Stream} stream
  */
-export function drawStream(ctx, { ground, left, source, level, thins }, time) {
+export function drawStream(ctx, { body, ground, left, source, level, thins }, time) {
+  const lava = isLava(body), { streaks: shades, pace } = lookOf(body);
   const last = ground.length - 1;
   for (let index = 0; index <= last; index++) {
     const x = left + index * PIXEL, height = snap(ground[index]);
     if (level !== null) {
-      ctx.fillStyle = WATER_COLORS.body;
+      ctx.fillStyle = lava ? shades[1] : WATER_COLORS.body;
       ctx.fillRect(x, level, PIXEL, height - level);
-      ctx.fillStyle = surfaceGlint(x, time) ? WATER_COLORS.foam : WATER_COLORS.shine;
+      ctx.fillStyle = lava ? shades[3] : surfaceGlint(x, time) ? WATER_COLORS.foam : WATER_COLORS.shine;
       ctx.fillRect(x, level, PIXEL, PIXEL);
       continue;
     }
     // Thinner towards an end where it runs out.
     const end = Math.min(thins.left ? index : Infinity, thins.right ? last - index : Infinity);
-    const deep = end < 6 ? PIXEL : STREAM_DEPTH;
+    const deep = end < 6 ? PIXEL : streamDepth(body);
     // Down to the lower of its neighbours, so a steep bed leaves no gaps.
     const below = Math.max(height, snap(ground[Math.min(last, index + 1)]), snap(ground[Math.max(0, index - 1)]));
-    ctx.fillStyle = STREAKS[0];
+    ctx.fillStyle = shades[0];
     ctx.fillRect(x, height - deep, PIXEL, deep + below - height);
-    const along = (Math.abs(x - source) - time * STREAM_SPEED) / PIXEL;
+    const along = (Math.abs(x - source) - time * pace * STREAM_SPEED) / PIXEL;
     const light = noise(Math.floor(along / STREAM_STREAK), 31);
-    ctx.fillStyle = STREAKS[light > 0.8 ? 3 : light > 0.4 ? 2 : 1];
+    ctx.fillStyle = shades[light > 0.8 ? 3 : light > 0.4 ? 2 : 1];
     ctx.fillRect(x, height - deep, PIXEL, PIXEL);
   }
 }

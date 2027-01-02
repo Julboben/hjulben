@@ -15,7 +15,9 @@ import { propRotation } from "./prop-rules.js";
 import { fallLine, terrainAt, groundShadowSamples, terrainGeometry } from "./terrain.js";
 import { FINISH_FLOWER_RADIUS } from "./finish.js";
 import { finishHeight } from "./trail-schema.js";
-import { waterColumns } from "./water.js";
+import { drawLavaGlow, fallLights, fillLava, poolLights, streamLights } from "./lava-art.js";
+import { isLava, risenBy, waterBodies, waterColumns } from "./water.js";
+import { SURFACE_PROPS, waterPropBody } from "./water-props.js";
 import { drawFallOnRider, drawStream, drawWaterfall, drawWaterfallFoot, drawWaterfallMist, waterfallFrame, waterStreams, waterfalls } from "./waterfall.js";
 import { riderJoints } from "./effects.js";
 import { drawWeather } from "./weather-render.js";
@@ -135,6 +137,8 @@ export function createRenderer(canvas, { still = false } = {}) {
     trail = null,
     cameraX = 0,
     cameraY = 0,
+    // How long the water has been rising in this frame's ride, for what floats on it.
+    waterSteps = 0,
     // The rider's place in the last frame (world units), for the menu's resume snapshot.
     riderFocus = { x: 0, y: 0 };
   let xrayMask = null,
@@ -286,9 +290,13 @@ export function createRenderer(canvas, { still = false } = {}) {
         span: y === null ? null : propSpan(prop.type, fit),
         slope: propAlignmentSlope(trail, prop),
         offset: propGroundOffset(trail, prop),
+        stands: y,
+        afloat: y !== null && SURFACE_PROPS.has(prop.type) ? waterPropBody(waterBodies(trail), prop.type, prop.x, y) : null,
       };
       footings.set(prop, footing);
     }
+    // What floats goes up with water that rises.
+    if (footing.afloat?.rise) footing.y = footing.stands - risenBy(footing.afloat, waterSteps);
     return footing;
   }
 
@@ -1421,7 +1429,7 @@ export function createRenderer(canvas, { still = false } = {}) {
         body.y + body.depth < cameraY - 4
       )
         continue;
-      gameArt.drawWater(body, columnsInView(body), surface, propScene.time);
+      gameArt.drawWater(body, columnsInView(body), surface, propScene.time, { top: cameraY, bottom: cameraY + H });
     }
   }
 
@@ -1431,8 +1439,42 @@ export function createRenderer(canvas, { still = false } = {}) {
     const strength = full && ride.water?.length ? reflectionStrength(ambientFor(trail).sky) : 0;
     if (!strength) return;
     for (const body of ride.water)
-      if (inView(body.x + body.width / 2, body.width / 2, body.y + body.depth, body.depth))
+      if (!isLava(body) && inView(body.x + body.width / 2, body.width / 2, body.y + body.depth, body.depth))
         mirrorLights(body, columnsInView(body), { left: cameraX, right: cameraX + W, top: cameraY, time: propScene.time, strength });
+  }
+
+  // The lights a body of lava, a fall or a stream of it throws, kept for as
+  // long as it is at the same level, so each keeps the shape of its light.
+  const lavaLights = new WeakMap();
+  function lightsOf(source, level, make) {
+    let kept = lavaLights.get(source);
+    if (!kept || kept.level !== level) lavaLights.set(source, (kept = { level, lights: make(source) }));
+    return kept.lights;
+  }
+
+  /** The lava in view and what it pours, `falls` among the falls in view, with the lights all of it throws; null without any. */
+  function lavaInView(ride, falls) {
+    if (!ride.water?.some(isLava)) return null;
+    const pools = ride.water.filter(isLava).map(body => ({ body, columns: columnsInView(body) })).filter(({ columns }) => columns.length);
+    const hot = falls.filter(fall => isLava(fall.body));
+    const streams = streamsInView(ride).filter(stream => isLava(stream.body));
+    return {
+      pools, falls: hot, streams,
+      lights: [
+        ...pools.flatMap(({ body }) => lightsOf(body, body.y, () => poolLights(body, waterColumns(terrainGeometry(trail), body, ART_PIXEL)))),
+        ...hot.flatMap(fall => lightsOf(fall, 0, fallLights)),
+        ...streams.flatMap(stream => lightsOf(stream, 0, streamLights)),
+      ],
+    };
+  }
+
+  // The air over lava glows, the more the darker it is there.
+  function drawGlowOverLava({ pools }) {
+    for (const { body, columns } of pools) {
+      if (body.y < cameraY - 20 || body.y > cameraY + H + 240) continue;
+      const middle = columns[columns.length >> 1].x;
+      drawLavaGlow(ctx, body, columns, propScene.time, 0.25 + 0.75 * lighting.gloomAt(trail, middle, body.y - 20));
+    }
   }
 
   // The waterfalls in view, with room for the spray around them. They follow
@@ -1443,10 +1485,13 @@ export function createRenderer(canvas, { still = false } = {}) {
       left - room < cameraX + W && right + room > cameraX && top < cameraY + H && bottom + room > cameraY);
   }
 
+  function streamsInView(ride) {
+    return waterStreams(terrainGeometry(ride.trail), ride.water).filter(stream =>
+      stream.left < cameraX + W && stream.right > cameraX && stream.top < cameraY + H && stream.bottom > cameraY);
+  }
+
   function drawStreams(ride) {
-    for (const stream of waterStreams(terrainGeometry(ride.trail), ride.water))
-      if (stream.left < cameraX + W && stream.right > cameraX && stream.top < cameraY + H && stream.bottom > cameraY)
-        drawStream(ctx, stream, propScene.time);
+    for (const stream of streamsInView(ride)) drawStream(ctx, stream, propScene.time);
   }
 
   function drawFalls(falls, kind, offset) {
@@ -1534,6 +1579,8 @@ export function createRenderer(canvas, { still = false } = {}) {
     frameNow = now;
     // The water's surface rolls on and settles with the scene, and holds
     // still with reduced motion.
+    waterSteps = ride.waterSteps;
+    effects.raise(waterSteps);
     effects.water.step(reducedMotion ? 0 : animationDt, propScene.weather);
     const settleWaves = floatOnWaves([ride, ghost], effects.water);
     startScene(run);
@@ -1615,9 +1662,10 @@ export function createRenderer(canvas, { still = false } = {}) {
     drawFalls(falls, "end", effects.water.offset);
     hair = updateHair(hair, ride, look, ride.status === "won" ? 0 : animationDt);
     const geometry = drawRider(mainLayer, ride, look, ride.ragdoll ? "ragdoll" : state, debug);
-    const area = falls.length ? riderArea(ride, geometry) : null;
-    if (area && falls.some(fall => fall.left < area.right && fall.right > area.left && fall.top < area.bottom && fall.bottom > area.top))
-      drawFallOnRider(ctx, falls, riderOutline(ride, geometry), propScene.time, effects.water.offset, reducedMotion ? 0 : speed);
+    const wetting = falls.filter(fall => !isLava(fall.body));
+    const area = wetting.length ? riderArea(ride, geometry) : null;
+    if (area && wetting.some(fall => fall.left < area.right && fall.right > area.left && fall.top < area.bottom && fall.bottom > area.top))
+      drawFallOnRider(ctx, wetting, riderOutline(ride, geometry), propScene.time, effects.water.offset, reducedMotion ? 0 : speed);
     // Water props in front are drawn before the water, so what is under the
     // surface looks wet.
     const wetProps = drawProps("front", full, gameArt, null, true);
@@ -1634,7 +1682,9 @@ export function createRenderer(canvas, { still = false } = {}) {
       settleWaves();
       return;
     }
-    // Light the scene, then the glowing parts of props on top.
+    // Light the scene, then the glowing parts of props on top. Lava shines by
+    // itself, so the shade leaves it alone.
+    const lava = lavaInView(ride, falls);
     lighting.draw(ctx, {
       trail,
       ride,
@@ -1649,8 +1699,10 @@ export function createRenderer(canvas, { still = false } = {}) {
       flip: flipVisual,
       sun: frameSun,
       still: reducedMotion,
-      lights: sparkLights(effects.particles),
+      lights: [...sparkLights(effects.particles), ...(lava?.lights ?? [])],
+      shining: lava && (light => fillLava(light, lava)),
     });
+    if (lava) drawGlowOverLava(lava);
     drawPropGlows(ride, look, ride.ragdoll ? "ragdoll" : state, full);
     drawReflections(ride, full);
     // Thrown off the bike, the rider can't interact, so there's no key to show.
@@ -1662,7 +1714,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     drawWeather({
       ctx, pixelPath, trail, cameraX, cameraY, W, H, reducedMotion,
       light: coarsePointer || !full, fog, fogColor: frameFogColor,
-      air: propScene.weather, water: propScene.water, weather: effects.weather,
+      air: propScene.weather, water: propScene.water, bodies: ride.water ?? [], weather: effects.weather,
     });
     settleWaves();
   }

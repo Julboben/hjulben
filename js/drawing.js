@@ -11,7 +11,7 @@ import { APPLE_SPRITE } from "./apple.js";
 import { TAU } from "./config.js";
 import { FINISH_FLOWER_LIFT } from "./finish.js";
 import { spikePoints, SPIKE_CORE, SPIKE_TIP } from "./spike.js";
-import { WATER_COLORS, surfaceGlint } from "./water.js";
+import { WATER_COLORS, isLava, surfaceGlint } from "./water.js";
 import {
   timeOfDayPalette,
   sunLight,
@@ -28,6 +28,7 @@ import {
 } from "./scene-palette.js";
 import { cloudSky, CLOUD_CELL, drawCloudGlow } from "./clouds.js";
 import { backdropLayers } from "./backdrop-layers.js";
+import { drawLava } from "./lava-art.js";
 import { drawShootingStar } from "./shooting-star.js";
 import { createBikeArt } from "./bike-art.js";
 import { createPropArt } from "./prop-art.js";
@@ -52,7 +53,7 @@ const APPLE_SHINE = {
 
 const BACKGROUND_STRIP_WIDTH = 512;
 const BACKGROUND_STRIP_TOP = 120;
-const BACKGROUND_STRIP_HEIGHT = 400;
+const BACKGROUND_STRIP_BOTTOM = 520;
 const BACKGROUND_STRIP_LIMIT = 64;
 
 export function createGameArt(ctx) {
@@ -388,9 +389,11 @@ export function createGameArt(ctx) {
    * with glints drifting along it, and foam against the banks. `surface` is
    * the ride's water surface (see `createWaterSurface`), which moves the line
    * and adds foam where it is windblown or churned up; without it the water
-   * lies flat. `time` moves the glints.
+   * lies flat. `time` moves the glints. A body of lava is drawn as that, and
+   * only between the heights `view.top` and `view.bottom`.
    */
-  function drawWater(body, columns, surface = null, time = 0) {
+  function drawWater(body, columns, surface = null, time = 0, view = undefined) {
+    if (isLava(body)) return drawLava(ctx, body, columns, time, view);
     ctx.save();
     const top = Math.round(body.y / ART_PIXEL) * ART_PIXEL;
     const open = columns.map(({ segments }) => Math.abs(segments[0][0] - body.y) < 0.5);
@@ -425,6 +428,9 @@ export function createGameArt(ctx) {
 
   // Parallax layers are static in their own scroll space, so each is cached as
   // 512-unit strips that are blitted at the layer's scroll offset.
+  // Most fit the same height; one with something taller says where it starts.
+  const stripTop = (layer) => layer.top ?? BACKGROUND_STRIP_TOP;
+
   function backgroundStrip(layer, index) {
     const key = `${layer.key}|${index}`;
     if (backgroundStrips.has(key)) {
@@ -433,9 +439,10 @@ export function createGameArt(ctx) {
       backgroundStrips.set(key, strip);
       return strip;
     }
+    const top = stripTop(layer);
     const canvas = createCanvas(
       BACKGROUND_STRIP_WIDTH / ART_PIXEL,
-      BACKGROUND_STRIP_HEIGHT / ART_PIXEL,
+      (BACKGROUND_STRIP_BOTTOM - top) / ART_PIXEL,
     );
     const context = canvas.getContext("2d");
     const left = index * BACKGROUND_STRIP_WIDTH;
@@ -445,10 +452,9 @@ export function createGameArt(ctx) {
       0,
       1 / ART_PIXEL,
       -left / ART_PIXEL,
-      -BACKGROUND_STRIP_TOP / ART_PIXEL,
+      -top / ART_PIXEL,
     );
     const tools = createDrawingTools(context);
-    const bottom = BACKGROUND_STRIP_TOP + BACKGROUND_STRIP_HEIGHT;
     const step = layer.step || 8;
     for (
       let worldX = left - step;
@@ -458,7 +464,7 @@ export function createGameArt(ctx) {
       const y = Math.round(layer.shape(worldX) / 4) * 4;
       // Reset every column: `column` hooks paint windows in other colours.
       context.fillStyle = layer.color;
-      context.fillRect(worldX, y, step, bottom - y);
+      context.fillRect(worldX, y, step, BACKGROUND_STRIP_BOTTOM - y);
       layer.column?.(context, worldX, y, step);
     }
     layer.decorate?.(tools, left, left + BACKGROUND_STRIP_WIDTH);
@@ -645,16 +651,16 @@ export function createGameArt(ctx) {
         const offsetY = snap(Math.min(cameraY, BACKDROP_SINK_LIMIT) * layer.parallax);
         const first = Math.floor(offsetX / BACKGROUND_STRIP_WIDTH);
         const last = Math.floor((offsetX + width) / BACKGROUND_STRIP_WIDTH);
-        const stripTop = BACKGROUND_STRIP_TOP - offsetY;
-        const below = stripTop + BACKGROUND_STRIP_HEIGHT;
-        if (stripTop < height && below > 0)
+        const top = stripTop(layer) - offsetY;
+        const below = BACKGROUND_STRIP_BOTTOM - offsetY;
+        if (top < height && below > 0)
           for (let index = first; index <= last; index++) {
             ctx.drawImage(
               backgroundStrip(layer, index),
               index * BACKGROUND_STRIP_WIDTH - offsetX,
-              stripTop,
+              top,
               BACKGROUND_STRIP_WIDTH,
-              BACKGROUND_STRIP_HEIGHT,
+              below - top,
             );
           }
         if (below < height) {

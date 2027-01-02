@@ -12,6 +12,7 @@ export const WEATHER_LEVELS = /** @type {const} */ ([
   "fog",
   "rain",
   "snow",
+  "ash",
   "lightning",
   "wind",
 ]);
@@ -29,6 +30,7 @@ export const WEATHER_DEFAULTS = Object.freeze({
   fog: 0,
   rain: 0,
   snow: 0,
+  ash: 0,
   lightning: 0,
   wind: 0.25,
   windDirection: "left",
@@ -42,14 +44,15 @@ export const WEATHER_KEYS = [...WEATHER_LEVELS, "windDirection"];
  * and the author fine-tunes from there. The wind direction is left as it is.
  */
 export const WEATHER_PRESETS = [
-  { id: "clear", name: "Clear", weather: { sun: 0.8, clouds: 0.05, fog: 0, rain: 0, snow: 0, lightning: 0, wind: 0.15 } },
-  { id: "breezy", name: "Breezy", weather: { sun: 0.8, clouds: 0.3, fog: 0, rain: 0, snow: 0, lightning: 0, wind: 0.45 } },
-  { id: "overcast", name: "Overcast", weather: { sun: 0.3, clouds: 0.85, fog: 0.15, rain: 0, snow: 0, lightning: 0, wind: 0.3 } },
-  { id: "drizzle", name: "Drizzle", weather: { sun: 0.35, clouds: 0.7, fog: 0.1, rain: 0.25, snow: 0, lightning: 0, wind: 0.25 } },
-  { id: "storm", name: "Storm", weather: { sun: 0, clouds: 1, fog: 0.1, rain: 0.9, snow: 0, lightning: 0.7, wind: 0.8 } },
-  { id: "sleet", name: "Sleet", weather: { sun: 0.2, clouds: 0.9, fog: 0.2, rain: 0.45, snow: 0.35, lightning: 0, wind: 0.5 } },
-  { id: "blizzard", name: "Blizzard", weather: { sun: 0.1, clouds: 1, fog: 0.5, rain: 0, snow: 1, lightning: 0, wind: 0.95 } },
-  { id: "gale", name: "Gale", weather: { sun: 0.6, clouds: 0.45, fog: 0, rain: 0, snow: 0, lightning: 0, wind: 1 } },
+  { id: "clear", name: "Clear", weather: { sun: 0.8, clouds: 0.05, fog: 0, rain: 0, snow: 0, ash: 0, lightning: 0, wind: 0.15 } },
+  { id: "breezy", name: "Breezy", weather: { sun: 0.8, clouds: 0.3, fog: 0, rain: 0, snow: 0, ash: 0, lightning: 0, wind: 0.45 } },
+  { id: "overcast", name: "Overcast", weather: { sun: 0.3, clouds: 0.85, fog: 0.15, rain: 0, snow: 0, ash: 0, lightning: 0, wind: 0.3 } },
+  { id: "drizzle", name: "Drizzle", weather: { sun: 0.35, clouds: 0.7, fog: 0.1, rain: 0.25, snow: 0, ash: 0, lightning: 0, wind: 0.25 } },
+  { id: "storm", name: "Storm", weather: { sun: 0, clouds: 1, fog: 0.1, rain: 0.9, snow: 0, ash: 0, lightning: 0.7, wind: 0.8 } },
+  { id: "sleet", name: "Sleet", weather: { sun: 0.2, clouds: 0.9, fog: 0.2, rain: 0.45, snow: 0.35, ash: 0, lightning: 0, wind: 0.5 } },
+  { id: "blizzard", name: "Blizzard", weather: { sun: 0.1, clouds: 1, fog: 0.5, rain: 0, snow: 1, ash: 0, lightning: 0, wind: 0.95 } },
+  { id: "gale", name: "Gale", weather: { sun: 0.6, clouds: 0.45, fog: 0, rain: 0, snow: 0, ash: 0, lightning: 0, wind: 1 } },
+  { id: "ashfall", name: "Ashfall", weather: { sun: 0.15, clouds: 0.75, fog: 0.15, rain: 0, snow: 0, ash: 0.5, lightning: 0, wind: 0.3 } },
 ];
 
 const clamp01 = (value) => Math.max(0, Math.min(1, value));
@@ -57,7 +60,7 @@ const clamp01 = (value) => Math.max(0, Math.min(1, value));
 /**
  * @typedef {{
  *   sun: number, clouds: number, fog: number, rain: number, snow: number,
- *   lightning: number, wind: number,
+ *   ash: number, lightning: number, wind: number,
  *   windDirection: "left" | "right",
  * }} Weather
  */
@@ -96,3 +99,6 @@ export const rainSlant = (strength) => 3 * strength ** 2;
  * in a gale.
  */
 export const snowDrift = (strength) => 4.5 * strength ** 2;
+
+/** The same for ash, which even a breeze carries along, though less far in a gale than snow. */
+export const ashDrift = (strength) => 0.35 * Math.min(1, strength * 4) + 2.6 * strength ** 2;

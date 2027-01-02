@@ -39,7 +39,8 @@ import { isNight } from './time-of-day.js';
 import { rideStar } from './shooting-star.js';
 import { hasBrightSky } from './scene-palette.js';
 import { ART_PIXEL } from './drawing-tools.js';
-import { waterAt } from './water.js';
+import { lavaLevel } from './lava.js';
+import { isLava, waterAt } from './water.js';
 import { createGameDisplay } from './game-display.js';
 import { createRideRewards } from './ride-rewards.js';
 import { createReplay, startPlayback, createGhostRace } from './ride-playback.js';
@@ -66,7 +67,7 @@ const REPLAY_READING = 4;
 const nextSmokeDelay = ([min, max]) => min + Math.random() * (max - min);
 // How far from the head's centre a head crash looks for the ground it hit.
 const HEAD_GROUND_REACH = 12;
-const CRASH_COLORS = { spike: '#d95832', head: '#ed8b54', fall: '#ed8b54', water: '#8fd6e8' };
+const CRASH_COLORS = { spike: '#d95832', head: '#ed8b54', fall: '#ed8b54', water: '#8fd6e8', lava: '#ed774e' };
 
 /**
  * @param {{ shared?: { entry?: any, error?: Error } | null, challenge?: { trail: string, rider: string } | null }} [options]
@@ -101,7 +102,8 @@ export function startGame({ shared = null, challenge = null } = {}) {
       state: session.state, rear: ride?.rear, front: ride?.front, facing: ride?.facing, engine: ride?.vehicle.engine, gas: gasHeld && session.state === 'running', started: ride?.started ?? false,
       ignition: kick === null ? 'on' : kick < KICK_CATCHES ? 'off' : 'kicked',
       brakePressure: ride?.brakePressure ?? 0, weather: session.trail?.weather, trail: session.trail,
-      fallsLevel: head && ride.water.length ? waterfallLevel(waterfalls(terrainGeometry(ride.trail), ride.water), head.x, head.y) : 0,
+      fallsLevel: head && ride.water.length ? waterfallLevel(waterfalls(terrainGeometry(ride.trail), ride.water).filter(fall => !isLava(fall.body)), head.x, head.y) : 0,
+      lavaLevel: head && ride.water.some(isLava) ? lavaLevel(ride, head.x, head.y) : 0,
       underwater: Boolean(head && waterAt(ride.water, head.x, head.y)),
       // A replay sounds like the bike it was ridden on.
       bike: ride ? lookParts(shownLook()).bike : undefined,
@@ -1095,7 +1097,8 @@ export function startGame({ shared = null, challenge = null } = {}) {
       case 'splash':
         effects.splash(event.x, event.y, event.speed, event.rider);
         if (splashSoundCooldown <= 0) {
-          sounds.splash(event.speed);
+          if (event.lava) sounds.sizzle();
+          else sounds.splash(event.speed);
           splashSoundCooldown = .15;
         }
         break;
@@ -1240,6 +1243,7 @@ export function startGame({ shared = null, challenge = null } = {}) {
     effects.waterWake(ride, speed);
     // A pedalled bike has no engine to smoke.
     if (ride.wreck.diedAt !== null && !reducedMotion && smokingExhaust(ride)) effects.engineSmoke(ride);
+    if (ride.ragdoll && !reducedMotion) effects.burn(ride);
     effects.brakeMarks(ride, speed, braking);
     effects.layTracks(ride);
     effects.wheelGrime(ride, braking);

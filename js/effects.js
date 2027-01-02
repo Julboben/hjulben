@@ -7,7 +7,8 @@ import { terrainMaterials } from './materials.js';
 import { terrainAt, terrainGeometry } from './terrain.js';
 import { inGlass } from './glass.js';
 import { ringArea } from './terrain-geometry.js';
-import { WATER_COLORS, createWaterSurface, deepWater, submergedFraction, waterAt, waterBodies } from './water.js';
+import { LAVA_COLORS } from './lava-art.js';
+import { WATER_COLORS, createWaterSurface, deepWater, isLava, raiseWater, submergedFraction, waterAt, waterBodies } from './water.js';
 import { inWaterfall, waterfalls } from './waterfall.js';
 import { terrainSolidAt } from './terrain-runtime.js';
 import { RIDER_HAND, RIDER_PEG, riderKnee, riderMotion } from './bike-lamps.js';
@@ -74,6 +75,10 @@ const SPARK_COLORS = ['#fff6cf', '#ffd257', '#ff9a3d'];
 // How long a wrecked engine smokes, and the seconds between its puffs.
 const ENGINE_SMOKE_SECONDS = 5;
 const ENGINE_SMOKE_INTERVAL = .12;
+// What burns in lava, for how long after the crash, and how many flames and
+// puffs of dark smoke a second it gives off.
+const BURN_SECONDS = 6, BURN_FLAMES = 90, BURN_SMOKE = 16;
+const SOOT_COLORS = ['#3a2a30', '#54464c', '#6f5f64'];
 
 export function createEffects() {
   /** @type {any[]} */ const particles = [];
@@ -91,6 +96,8 @@ export function createEffects() {
   const tyreSquish = { rear: { level: 0, hold: 0, dx: 0, dy: 1 }, front: { level: 0, hold: 0, dx: 0, dy: 1 } };
   /** How wet each part of the rider is; see riderWetness. @type {import('./cosmetics.js').Wetness} */
   const riderWet = { boots: 0, legs: 0, body: 0, head: 0 };
+  /** The thrown rider that burns, the step they went into the lava at, and the flames and smoke building up since (see burn). */
+  const burning = { rider: null, from: 0, flames: 0, smoke: 0 };
   /** Drops building up at each spot that drips (see riderJoints' `drips`). */
   const dripAccumulator = [0, 0, 0, 0];
   const bikeDrips = { rear: 0, front: 0, frame: 0 };
@@ -113,7 +120,7 @@ export function createEffects() {
     trail = nextTrail;
     allBodies = waterBodies(trail);
     water.reset(allBodies, terrainGeometry(trail));
-    deepBodies = allBodies.filter(body => deepWater(body.depth));
+    deepBodies = allBodies.filter(body => !isLava(body) && deepWater(body.depth + (body.rise?.height ?? 0)));
     bubbles.length = 0;
     dunks.rider = null; dunks.bike = null; dunks.helmet = false;
     particles.length = 0; skidMarks.length = 0; tyreTracks.length = 0;
@@ -131,6 +138,11 @@ export function createEffects() {
     rain.drift = windSign(air) * rainSlant(air.wind);
     weather.time = 0; weather.flash = 0; weather.x = .5; weather.distance = .5;
     weather.nextLightning = trail.weather?.lightning ? 2.5 + Math.random() * 4 : Infinity;
+  }
+
+  /** Moves the drawn water to the level it has risen to `steps` after the timer started (see Ride's `waterSteps`). */
+  function raise(steps) {
+    if (raiseWater(allBodies, steps)) water.follow();
   }
 
   function roundTyres() {
@@ -356,6 +368,11 @@ export function createEffects() {
    * when false) as well.
    */
   function splash(x, y, speed, rider = false) {
+    const body = waterAt(allBodies, x, y + 1);
+    if (body && isLava(body)) {
+      spatter(x, y, speed);
+      return;
+    }
     water.disturb(x, y, clamp(speed / 60, 1.5, 6), 6);
     const deep = waterAt(deepBodies, x, y + 1);
     const key = rider ? 'rider' : 'bike';
@@ -374,6 +391,57 @@ export function createEffects() {
         vx: side * (15 + Math.random() * 70), vy: -(40 + Math.random() * clamp(speed * .9, 60, 260)),
         life, max: life, color: WATER_COLORS.splash[index % WATER_COLORS.splash.length],
         size: Math.random() < .6 ? 2 : 4, drag: 1.5
+      });
+    }
+  }
+
+  /** Gobs of lava thrown up where something lands in it, glowing as they fly. */
+  function spatter(x, y, speed) {
+    const count = Math.round(clamp(speed / 20, 8, 22));
+    for (let index = 0; index < count; index++) {
+      const life = .5 + Math.random() * .6;
+      particles.push({
+        x: x + (Math.random() - .5) * 20, y: y - 2,
+        vx: (Math.random() - .5) * 130, vy: -(60 + Math.random() * clamp(speed * .6, 80, 200)),
+        life, max: life, color: LAVA_COLORS[1 + index % 3], size: Math.random() < .55 ? 2 : 4, drag: 1, spark: true,
+      });
+    }
+  }
+
+  /**
+   * The flames and smoke of whatever a crash left lying in lava: the rider,
+   * the bike and the wheels off it. Called every physics step after one.
+   */
+  function burn(ride) {
+    if (ride.crashCause !== 'lava') return;
+    if (burning.rider !== ride.ragdoll) {
+      burning.rider = ride.ragdoll;
+      burning.from = ride.steps;
+    }
+    const age = (ride.steps - burning.from) * STEP;
+    if (age > BURN_SECONDS) return;
+    const points = [...ride.ragdoll.list, ...ride.vehicle.bikePoints];
+    const rate = 1 - age / BURN_SECONDS;
+    burning.flames += BURN_FLAMES * rate * STEP;
+    burning.smoke += BURN_SMOKE * rate * STEP;
+    const pick = () => {
+      const { x, y } = points[Math.floor(Math.random() * points.length)];
+      // What has gone under burns at the surface over it.
+      const body = waterAt(allBodies, x, y);
+      return { x: x + (Math.random() - .5) * 8, y: body ? body.y - 2 : y };
+    };
+    for (; burning.flames >= 1; burning.flames--) {
+      const life = .25 + Math.random() * .4;
+      particles.push({
+        ...pick(), vx: (Math.random() - .5) * 22, vy: -20 - Math.random() * 30,
+        life, max: life, color: LAVA_COLORS[1 + Math.floor(Math.random() * 3)], size: Math.random() < .5 ? 2 : 4, gravity: -130, drag: 1, spark: true,
+      });
+    }
+    for (; burning.smoke >= 1; burning.smoke--) {
+      const life = .9 + Math.random() * .8, { x, y } = pick();
+      particles.push({
+        x, y: y - 8, vx: (Math.random() - .5) * 14, vy: -34 - Math.random() * 20,
+        life, max: life, color: SOOT_COLORS[Math.floor(Math.random() * SOOT_COLORS.length)], size: 4, grow: 10, drag: .5, gravity: -12, alpha: .5,
       });
     }
   }
@@ -424,9 +492,9 @@ export function createEffects() {
    * the wheels and the thrown rider moving through it.
    */
   function waterWake(ride, speed) {
-    const bodies = ride.water;
+    const bodies = ride.water?.filter(body => !isLava(body));
     if (!bodies?.length) return;
-    stirWater(ride);
+    stirWater(ride, bodies);
     releaseBubbles(ride);
     if (ride.status !== 'running') return;
     const magnitude = Math.abs(speed);
@@ -536,10 +604,10 @@ export function createEffects() {
   // Anything moving along through the surface pushes up a bow wave ahead of
   // it and leaves a trough behind, harder the faster it goes. Called every
   // physics step, so the push is a step's share of a spring step's.
-  function stirWater(ride) {
+  function stirWater(ride, bodies) {
     const share = STEP * 60;
     const stir = (point, radius) => {
-      const wet = submergedFraction(ride.water, point.x, point.y, radius);
+      const wet = submergedFraction(bodies, point.x, point.y, radius);
       if (wet <= 0 || wet >= 1) return;
       const along = (point.x - point.ox) / STEP;
       const push = clamp(Math.abs(along) / 200, 0, 1.2) * share;
@@ -686,12 +754,12 @@ export function createEffects() {
   }
 
   /** On a dry trail without water the rider never gets wet. */
-  const canWet = ride => Boolean(ride.water?.length) || rain.strength > 0;
+  const canWet = ride => Boolean(ride.water?.some(body => !isLava(body))) || rain.strength > 0;
 
   /** The falling water around `ride`, and whether a point is in that, or under any water. */
   function waterAround(ride) {
-    const bodies = ride.water ?? [];
-    const falls = waterfalls(terrainGeometry(ride.trail), bodies);
+    const bodies = (ride.water ?? []).filter(body => !isLava(body));
+    const falls = waterfalls(terrainGeometry(ride.trail), ride.water ?? []).filter(fall => !isLava(fall.body));
     const falling = point => inWaterfall(falls, point.x, point.y);
     const under = point => bodies.length > 0 && (waterAt(bodies, point.x, point.y) !== null || falling(point));
     return { falls, falling, under };
@@ -710,7 +778,7 @@ export function createEffects() {
     const shin = midpoint(foot, knee), thigh = midpoint(knee, hip), chest = midpoint(hip, shoulder);
     // The rain reaches the rider where it would land on them or below them,
     // as it is drawn.
-    const rained = rain.strength > 0 && weatherGroundAt(trail, head.x, head.y, rain.drift).y >= head.y;
+    const rained = rain.strength > 0 && weatherGroundAt(trail, ride.water ?? [], head.x, head.y, rain.drift).y >= head.y;
     const rainWet = part => (rained ? RAIN_WET[part] * rain.strength : 0);
     wet.boots = soaked(wet.boots, under(foot) ? 1 : 0, rainWet('boots'));
     wet.legs = soaked(wet.legs, share([shin, knee, thigh, hip]), rainWet('legs'));
@@ -846,7 +914,7 @@ export function createEffects() {
     removeExpired(tyreTracks, MAX_TYRE_TRACKS);
   }
 
-  return { particles, skidMarks, tyreTracks, wheelDirt, tyreSquish, riderWet, weather, water, bubbles, reset, burst, dustPuff, exhaustPuff, exhaustWisp, sparks, engineSmoke, crashDebris, brakeMarks, layTracks, terrainSpray, splash, shatter, crack, waterWake, wheelGrime, squishTyres, riderWetness, soakRider, stepWeather, carryWeather, follow, rewindTo, update, prune };
+  return { particles, skidMarks, tyreTracks, wheelDirt, tyreSquish, riderWet, weather, water, bubbles, reset, burst, dustPuff, exhaustPuff, exhaustWisp, sparks, engineSmoke, crashDebris, brakeMarks, layTracks, terrainSpray, splash, shatter, crack, waterWake, wheelGrime, squishTyres, raise, burn, riderWetness, soakRider, stepWeather, carryWeather, follow, rewindTo, update, prune };
 }
 
 const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });

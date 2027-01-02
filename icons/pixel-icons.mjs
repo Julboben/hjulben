@@ -2475,6 +2475,17 @@ export default {
     #.......#
     #########
   `,
+  // A small volcano throwing out cinders, for the ash level in the editor.
+  volcano: `
+    ....#....
+    .#.....#.
+    ...#.#...
+    .........
+    ...###...
+    ..#####..
+    .#######.
+    #########
+  `,
   'fast-forward': `
     #...#...
     ##..##..

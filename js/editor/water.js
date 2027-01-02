@@ -1,6 +1,6 @@
 // Water bodies in the editor: drawing them with the Water tool, and where
 // their handle sits. A body is grabbed and moved by the middle of its surface.
-import { WATER_SIZE, WATER_WIPEOUT_DEPTH, deepWater, normalizeWater } from "../water.js";
+import { WATER_RISE, WATER_SIZE, WATER_WIPEOUT_DEPTH, deepWater, isLava, normalizeWater } from "../water.js";
 import { FALL_MIN_DROP, flowEnds, poolEnd } from "../waterfall.js";
 import { editor, waters } from "./state.js";
 
@@ -67,9 +67,34 @@ export function setWaterSpill(body, key, value) {
   body.spill = { width: tidy(spill.width), position: tidy(spill.position) };
 }
 
-/** What a body of this depth does to a rider, for the inspector. */
-export function waterDepthHint(depth) {
-  return deepWater(depth)
+/** Make a body lava, or water again. */
+export function setWaterKind(body, kind) {
+  if (kind === "lava") body.kind = kind;
+  else delete body.kind;
+}
+
+/** Make the surface climb during a run, or hold it still. */
+export function toggleWaterRise(body, on) {
+  if (on) setWaterRise(body, "height", WATER_RISE.height.initial);
+  else delete body.rise;
+}
+
+/** Set how far (`height`) or how fast (`speed`) the surface climbs, or how long it waits first (`delay`). */
+export function setWaterRise(body, key, value) {
+  const wanted = Math.max(Number(value) || 0, WATER_RISE[key].min);
+  const { rise } = normalizeWater({ ...body, rise: { ...body.rise, [key]: wanted, height: key === "height" ? wanted : body.rise.height } });
+  body.rise = { height: tidy(rise.height), speed: tidy(rise.speed), delay: tidy(rise.delay) };
+}
+
+/** When the surface gets to the top of its climb, for the inspector. */
+export function waterRiseHint({ rise }) {
+  return rise ? `At the top ${tidy(rise.delay + rise.height / rise.speed)} s into the run.` : "";
+}
+
+/** What a body does to a rider, for the inspector. */
+export function waterDepthHint(body) {
+  if (isLava(body)) return "Any touch of it, or of what it pours, ends the run.";
+  return deepWater(body.depth)
     ? `Deep (over ${WATER_WIPEOUT_DEPTH}): wipes the rider out.`
     : `Shallow (up to ${WATER_WIPEOUT_DEPTH}): the bike rides through, slowed.`;
 }

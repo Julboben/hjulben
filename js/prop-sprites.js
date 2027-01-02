@@ -12,6 +12,7 @@ import {
   drawPalmFrond,
 } from "./desert-props.js";
 import { PLANT_SPRITES } from "./plant-props.js";
+import { CHARRED_TREE_BOUNDS, drawCharredTree } from "./volcano-props.js";
 import {
   drawCrates,
   drawSmallApple,
@@ -327,6 +328,7 @@ const CANOPY_SPRITES = {
   "upturned-boat": { bounds: UPTURNED_BOAT_BOUNDS, draw: drawUpturnedBoat },
   "lobster-pots": { bounds: LOBSTER_POTS_BOUNDS, draw: drawLobsterPots },
   "dead-tree": { bounds: DEAD_TREE_BOUNDS, draw: drawDeadTree },
+  "charred-tree": { bounds: CHARRED_TREE_BOUNDS, draw: drawCharredTree },
   "prickly-pear": { bounds: PRICKLY_PEAR_BOUNDS, draw: drawPricklyPear },
   ...spritesFor(Object.keys(BATHING_HUTS), () => BATHING_HUT_BOUNDS, drawBathingHut),
   // A parasol has a variant for each frame of its hem's flutter, from 1, and a

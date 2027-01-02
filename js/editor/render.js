@@ -16,7 +16,7 @@ import { terrainColumnSpans } from "../terrain-runtime.js";
 import { regionBounds } from "../terrain-geometry.js";
 import { finishFlower, finishHeight, surfaceBelow } from "../trail-schema.js";
 import { terrainMaterials } from "../trails.js";
-import { normalizeWater, waterBodies, waterColumns } from "../water.js";
+import { isLava, normalizeWater, waterBodies, waterColumns } from "../water.js";
 import { drawStream, drawWaterfall, drawWaterfallFoot, drawWaterfallMist, waterStreams, waterfalls } from "../waterfall.js";
 import { resolveWeather } from "../weather.js";
 import {
@@ -528,11 +528,11 @@ function drawProps(layer, isHidden) {
   }
 }
 
-const GLOWING_PROPS = new Set(["lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS), "fireflies", "buoy", "buoy-green", "crane", "lantern", "mine-lamp", "torch", "wall-torch", "wall-lamp", "strip-light", "fireplace", "nisse-door", "mushrooms", "glow-worms", "goblins-gold", "light-shaft", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower", "lighthouse", "globe-lamp", "metro-train", "metro-car", "ferris-wheel", ...Object.keys(SHIP_LIGHTS), ...Object.keys(WINDOWS), ...Object.keys(CLOCKS)]);
+const GLOWING_PROPS = new Set(["lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS), "fireflies", "buoy", "buoy-green", "crane", "lantern", "mine-lamp", "torch", "wall-torch", "wall-lamp", "strip-light", "fireplace", "charred-tree", "wheel-eye", "nisse-door", "mushrooms", "glow-worms", "goblins-gold", "light-shaft", "hut", "farmhouse", "wind-turbine", "tent", "camera-tower", "watchtower", "lighthouse", "globe-lamp", "metro-train", "metro-car", "ferris-wheel", ...Object.keys(SHIP_LIGHTS), ...Object.keys(WINDOWS), ...Object.keys(CLOCKS)]);
 
 /**
  * Street lamps, bus stops, hot dog carts, neon signs, fireflies, crane and wind-turbine lights, hut, farmhouse and other windows, clocks, tents, searchlights, lighthouses, globe and wall lamps, metro trains, Ferris wheels and ships after dark;
- * lanterns, mine lamps, strip lights, traffic lights, torches, nisse doors, mushrooms, glow-worms, goblin's gold,
+ * lanterns, mine lamps, strip lights, traffic lights, torches, charred trees, wheel eyes, nisse doors, mushrooms, glow-worms, goblin's gold,
  * light shafts and a camera tower's tally light always.
  */
 function drawPropGlows(dark, isHidden) {
@@ -586,9 +586,9 @@ function drawWater(isHidden) {
   list.forEach((raw, index) => {
     if (isHidden("water", index)) return;
     const body = normalizeWater(raw);
-    art.drawWater(body, waterColumns(compiled, body));
+    art.drawWater(body, waterColumns(compiled, body), null, 0, viewBox());
     const selected = isSelected("water", index);
-    ctx.strokeStyle = selected ? "#fff3be" : "#8fd6e8aa";
+    ctx.strokeStyle = selected ? "#fff3be" : isLava(body) ? "#f9b950aa" : "#8fd6e8aa";
     ctx.lineWidth = (selected ? 2 : 1) / editor.zoom;
     ctx.setLineDash(
       selected
@@ -596,6 +596,8 @@ function drawWater(isHidden) {
         : [3 / editor.zoom, 4 / editor.zoom],
     );
     ctx.strokeRect(body.x, body.y, body.width, body.depth);
+    // Where its surface ends up, for water that rises.
+    if (body.rise) ctx.strokeRect(body.x, body.y - body.rise.height, body.width, body.rise.height);
     ctx.setLineDash([]);
   });
   const shown = waterBodies(editor.trail).filter((_, index) => !isHidden("water", index));

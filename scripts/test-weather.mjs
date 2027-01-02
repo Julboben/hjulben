@@ -66,15 +66,19 @@ import {
   }
 }
 
-// Every trail file spells out all of its weather, and nothing else.
+// Every trail file spells out its weather, and nothing else. Only a setting
+// that is off unless asked for (ash) may be left out.
 {
   const root = join(import.meta.dirname, '..', 'trails');
+  const calm = resolveWeather({});
   let count = 0;
   for (const folder of ['official', 'bonus', 'custom']) {
     for (const file of readdirSync(join(root, folder)).filter((name) => name.endsWith('.json'))) {
       const { weather } = JSON.parse(readFileSync(join(root, folder, file), 'utf8'));
-      assert.deepEqual(Object.keys(weather || {}).sort(), [...WEATHER_KEYS].sort(), `${folder}/${file}`);
-      assert.deepEqual(resolveWeather(weather), weather, `${folder}/${file} is in range`);
+      const unsaid = WEATHER_KEYS.filter((key) => !(key in (weather || {})));
+      assert.ok(unsaid.every((key) => calm[key] === 0), `${folder}/${file} leaves out ${unsaid}`);
+      const silent = Object.fromEntries(unsaid.map((key) => [key, 0]));
+      assert.deepEqual(resolveWeather(weather), { ...weather, ...silent }, `${folder}/${file} is in range`);
       count++;
     }
   }

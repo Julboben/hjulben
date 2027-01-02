@@ -4,7 +4,7 @@ import { ART_PIXEL } from "./drawing-tools.js";
 import { signLines, TEXT_PROPS, SIGN_LINE_CHARACTERS, SIGN_MAX_LINES } from "./prop-rules.js";
 import { BACKDROPS } from "./scene-palette.js";
 import { RADIUS, WHEELBASE } from "./config.js";
-import { WATER_SIZE, normalizeWater, waterAt, waterBodies, waterColumns } from "./water.js";
+import { WATER_RISE, WATER_SIZE, isLava, normalizeWater, waterAt, waterBodies, waterColumns } from "./water.js";
 import { poolEnd, waterfalls } from "./waterfall.js";
 import { WATER_PROPS, SURFACE_PROPS, waterPropBody } from "./water-props.js";
 import { STALL_SIGN_LINE, STALL_SIGN_LINES, stallSignLines } from "./countryside-props.js";
@@ -884,6 +884,7 @@ export function validateTrail(trail) {
         "scrub",
         "scrub-dry",
         "dead-tree",
+        "charred-tree",
         "agave",
         "agave-bloom",
         "prickly-pear",
@@ -1002,6 +1003,8 @@ export function validateTrail(trail) {
         "bench",
         "fireplace",
         "smoke",
+        "steam-vent",
+        "wheel-eye",
         "mill",
         "farmhouse",
         "mailbox",
@@ -1100,6 +1103,15 @@ export function validateTrail(trail) {
       error(`${name} must have finite coordinates and size.`, target);
       continue;
     }
+    if (body.kind !== undefined && !["water", "lava"].includes(body.kind))
+      error(`${name} must be of the kind "water" or "lava".`, target);
+    if (body.rise !== undefined)
+      for (const [key, { min, max }] of Object.entries(WATER_RISE)) {
+        const value = body.rise?.[key];
+        if (value === undefined && key !== "height") continue;
+        if (!(value >= min && value <= max))
+          error(`${name} has a rise ${key} that must be from ${min} to ${max}.`, target);
+      }
     if (body.width < WATER_SIZE.minWidth || body.depth < WATER_SIZE.minDepth)
       error(
         `${name} must be at least ${WATER_SIZE.minWidth} wide and ${WATER_SIZE.minDepth} deep.`,
@@ -1110,6 +1122,13 @@ export function validateTrail(trail) {
       : groundHeight(trail, trail.start.x) - 12;
     if (waterAt([body], trail.start.x, startY))
       warning(`${name} covers the start position.`, target);
+    if (isLava(body)) {
+      for (const [apple, { x, y }] of (trail.apples || []).entries())
+        if (waterAt([body], x, y))
+          warning(`Apple ${apple + 1} lies in lava, which ends the run.`, { type: "apple", index: apple });
+      if (trail.finish && waterAt([body], trail.finish.x, trail.finish.y))
+        warning("The finish flower lies in lava, which ends the run.");
+    }
     if (compiled && !waterColumns(compiled, body).length)
       warning(`${name} is completely inside terrain, so it has no effect.`, target);
     else if (compiled) {

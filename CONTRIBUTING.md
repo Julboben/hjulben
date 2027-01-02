@@ -48,8 +48,12 @@ Development needs Node.js 26 (the version CI uses) and npm. The game itself has 
 │   ├── render.js       # Canvas rendering of the world, bike, ghost, and effects
 │   ├── prop-index.js   # Scenery layers, culling bounds, shadows and glow sources
 │   ├── scenery.js      # Prop reactions and rider interactions for each run
-│   ├── weather-render.js # Rain, snow, gusts, fog haze and lightning
+│   ├── weather-render.js # Rain, snow, ash, gusts, fog haze and lightning
 │   ├── lighting.js     # Light map: baked ambient light plus moving lights, multiplied over the scene
+│   ├── water.js        # Water bodies: their level, how they slow and wipe out a rider, and the drawn surface
+│   ├── waterfall.js    # Where water and lava pour, and the falls and streams they make
+│   ├── lava.js         # What lava does to a rider
+│   ├── lava-art.js     # How lava looks, and the light it gives off
 │   ├── reflections.js  # Lights mirrored in water after dark
 │   ├── light-field.js  # DOM-free ambient light bake from the terrain
 │   ├── camera.js       # Camera follow and screen shake

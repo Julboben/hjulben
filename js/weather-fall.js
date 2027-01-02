@@ -5,7 +5,6 @@
 // what shelters what.
 import { ART_PIXEL } from './drawing-tools.js';
 import { terrainGeometry, terrainRaycastAt } from './terrain.js';
-import { waterBodies } from './water.js';
 
 // Weather drifts sideways by `drift` world units per unit fallen, so every
 // point on one path shares x - drift * y; paths are cached by that, a column
@@ -13,23 +12,24 @@ import { waterBodies } from './water.js';
 // is cast from above the highest terrain, as rain falls from the sky, so
 // anything overhead shelters what is under it, however far above the view it
 // is. The casts don't depend on the camera, so they last until the slant or
-// the terrain changes.
+// the terrain changes. Water may rise, so its surface is looked up each time.
 export const WEATHER_COLUMN = ART_PIXEL * 2;
 const weatherGround = new WeakMap();
 
 /**
  * The first terrain or water surface on `trail` along the falling path
  * through (`x`, `y`) that drifts `drift` units sideways per unit fallen: its
- * `y` (Infinity when nothing is below), and whether it is water.
+ * `y` (Infinity when nothing is below), and whether it is water, of which
+ * `bodies` are the trail's, at the level they are at now.
  * @returns {{ y: number, water: boolean }}
  */
-export function weatherGroundAt(trail, x, y, drift) {
+export function weatherGroundAt(trail, bodies, x, y, drift) {
   const geometry = terrainGeometry(trail);
   let cache = weatherGround.get(trail);
   if (!cache || cache.geometry !== geometry)
     weatherGround.set(
       trail,
-      (cache = { geometry, water: waterBodies(trail), paths: new Map(), slant: NaN, columns: null }),
+      (cache = { geometry, paths: new Map(), slant: NaN, columns: null }),
     );
   const slant = Math.round(drift * 100) / 100;
   // Nearly every call is for the same slant as the last.
@@ -56,11 +56,11 @@ export function weatherGroundAt(trail, x, y, drift) {
       const contact = terrainRaycastAt(trail, along(top), top, along(bottom), bottom);
       if (contact) hit.y = contact.y;
     }
-    for (const body of cache.water) {
-      const at = along(body.y);
-      if (at >= body.x && at <= body.x + body.width && body.y < hit.y) hit = { y: body.y, water: true };
-    }
     columns.set(column, hit);
+  }
+  for (const body of bodies) {
+    const at = column * WEATHER_COLUMN + slant * body.y;
+    if (at >= body.x && at <= body.x + body.width && body.y < hit.y) hit = { y: body.y, water: true };
   }
   return hit;
 }

@@ -220,7 +220,7 @@ export function fogColor(trail = {}) {
   return mixHex(time.sky, time.cloud, 0.65);
 }
 
-export const BACKDROPS = ["hills", "mountains", "forest", "desert", "city", "town", "coast"];
+export const BACKDROPS = ["hills", "mountains", "forest", "desert", "city", "town", "coast", "volcano"];
 
 // Daylight colours of each theme; the time of day shades them. Hills use the
 // time of day's own hill colours, so they look exactly as before.
@@ -230,6 +230,7 @@ const BACKDROP_COLORS = {
   desert: { far: "#d0ad88", accent: "#bf9873", near: "#dcc59f", tree: "#8c9c6b" },
   city: { far: "#9eaab0", near: "#7d8c90", tree: "#6f7d82", window: "#b9c7ca" },
   town: { far: "#9eaab0", near: "#7d8c90", tree: "#6f7d82", window: "#b9c7ca" },
+  volcano: { far: "#7d7480", near: "#574f59", tree: "#3b343d", lava: "#ff9a4a", plume: "#8f858e" },
   coast: { far: "#5f9fae", accent: "#a6d3d2", island: "#6a9a72", near: "#6f9668", sand: "#e3d2a6", tree: "#557d5a" },
 };
 
@@ -261,6 +262,8 @@ export function backdropColors(trail, time) {
     near: grade(theme.near, 0.1),
     tree: grade(theme.tree, 0.1),
     trunk: null,
+    lava: theme.lava ? mixHex(theme.lava, time.sky, time.glow ? 0.08 : 0.35) : null,
+    plume: theme.plume ? grade(theme.plume, 0.25) : null,
     // City windows: glass by day, and lit at evening and night.
     window: theme.window ? grade(theme.window, 0.1) : null,
     lit: theme.window && time.glow ? "#ffeaa8" : null,

@@ -37,9 +37,10 @@ export function trailHash(trail) {
   fields.terrainCompiler = TERRAIN_COMPILER_VERSION;
   fields.physics = RIDE_VERSION;
   // Water is only hashed when a trail has some, and without what
-  // only decides where waterfalls are drawn.
+  // only decides where waterfalls are drawn. What lava pours kills, so
+  // there it counts.
   if (Array.isArray(trail?.water) && trail.water.length)
-    fields.water = trail.water.map(body => ({ ...body, spill: undefined, pourLeft: undefined, pourRight: undefined, flowsOn: undefined }));
+    fields.water = trail.water.map(body => (body?.kind === 'lava' ? body : { ...body, spill: undefined, pourLeft: undefined, pourRight: undefined, flowsOn: undefined }));
   const text = canonical(fields);
   let hash = 0x811c9dc5;
   for (let index = 0; index < text.length; index++) {

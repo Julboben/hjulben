@@ -39,6 +39,8 @@ const SKID_VOICES = {
   "plaster-red": { band: 1000, q: .8, level: .4, squeal: .8, squealAt: 1200 },
   "plaster-blue": { band: 1000, q: .8, level: .4, squeal: .8, squealAt: 1200 },
   timber: { band: 500, q: 1.1, level: .55, squeal: .5, squealAt: 900 },
+  basalt: { band: 1350, q: 1.1, level: .65, squeal: .3, squealAt: 1500 },
+  ash: { band: 1500, q: .4, level: .7, squeal: 0, squealAt: 900 },
   glass: { band: 2600, q: 2, level: .3, squeal: 1, squealAt: 2100 },
 };
 
@@ -98,6 +100,8 @@ const ROLL_VOICES = {
   "plaster-red": { band: 260, q: 1.1, level: .55 },
   "plaster-blue": { band: 260, q: 1.1, level: .55 },
   timber: { band: 260, q: 1.4, level: .7 },
+  basalt: { band: 600, q: .9, level: .7 },
+  ash: { band: 1100, q: .5, level: .65 },
   glass: { band: 1900, q: 2, level: .3 },
 };
 /** Ground speed, in px/s, at which the rolling is at its loudest. */
@@ -409,11 +413,19 @@ export function createAudio(getSnapshot) {
     windFilter.type = 'bandpass'; windFilter.frequency.value = 400; windFilter.Q.value = .8;
     windGain.gain.value = 0;
     wind.connect(windFilter); windFilter.connect(windGain); windGain.connect(master); wind.start();
+    // Lava: the same brown noise so low it only rumbles, from elsewhere in the loop.
+    const lava = context.createBufferSource();
+    const lavaFilter = context.createBiquadFilter();
+    const lavaGain = context.createGain();
+    lava.buffer = windBuffer; lava.loop = true;
+    lavaFilter.type = 'lowpass'; lavaFilter.frequency.value = 160; lavaFilter.Q.value = 1.2;
+    lavaGain.gain.value = 0;
+    lava.connect(lavaFilter); lavaFilter.connect(lavaGain); lavaGain.connect(master); lava.start(0, 2.9);
     const music = createMusic(context, output, noiseBuffer);
     audio = {
       context, output, master, engine, engineDrive, engineFilter, enginePipe, engineMuffler, engineGain, raspFilter, raspLevel,
       pitchDrift, levelDrift, noiseBuffer, skidFilter, skidGain, squealFilter, squealGain, rainGain, fallsGain, fallsFilter,
-      windFilter, windGain, brownBuffer: windBuffer, echo: null, fizzBuffer: null, music,
+      windFilter, windGain, lavaFilter, lavaGain, brownBuffer: windBuffer, echo: null, fizzBuffer: null, music,
       rollFilter, rollGain, tread, ratchet, tickGain, chainFilter, chainGain,
       // The engine voice the oscillator and muffler are tuned to (see setVoice).
       voice: null,
@@ -728,7 +740,7 @@ export function createAudio(getSnapshot) {
 
   function update() {
     if (!audio) return;
-    const { state, rear, front, facing, engine, gas, started, ignition = 'on', brakePressure, weather, trail, fallsLevel = 0, underwater, bike } = getSnapshot();
+    const { state, rear, front, facing, engine, gas, started, ignition = 'on', brakePressure, weather, trail, fallsLevel = 0, lavaLevel = 0, underwater, bike } = getSnapshot();
     const { context, skidFilter, skidGain, squealFilter, squealGain, rainGain, fallsGain, windFilter, windGain } = audio;
     // Pausing freezes every sound where it is (rain, wind, a rolling thunder
     // clap, the engine) by suspending the whole context; resuming carries on.
@@ -788,6 +800,10 @@ export function createAudio(getSnapshot) {
     );
     windFilter.Q.setTargetAtTime(.7 + whistle * .9, time, .5);
     windGain.gain.setTargetAtTime(windLevel * (.05 + swell * .08), time, fade || .4);
+    // Lava heaves: the rumble opens up now and then, as a bubble breaks.
+    const heave = clamp(.5 + Math.sin(time * 1.9) * .3 + Math.sin(time * 3.1 + .7) * .3, 0, 1);
+    audio.lavaFilter.frequency.setTargetAtTime(110 + 130 * heave, time, .12);
+    audio.lavaGain.gain.setTargetAtTime(inPlay ? lavaLevel * (.14 + .1 * heave) : 0, time, fade || .25);
   }
 
   return {
@@ -808,6 +824,13 @@ export function createAudio(getSnapshot) {
       playNoise(.28, volume, 1400);
       playNoise(.18, volume * .6, 3200, .04);
       playTone(240, .12, 'sine', volume * .25, 0, 90);
+    },
+    // Into lava: a deep gulp, and the long hiss of what it swallows.
+    sizzle() {
+      playTone(150, .3, 'sine', .07, 0, 50);
+      playNoise(.25, .08, 700);
+      playNoise(1.1, .05, 4200, .05);
+      playNoise(.5, .035, 6400, .2);
     },
     shatter(speed) {
       const volume = Math.min(.16, .07 + speed / 4000);

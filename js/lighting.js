@@ -15,7 +15,7 @@ import { dayBlend, normalizeHour } from "./time-of-day.js";
 import { backWallGeometry, terrainGeometry } from "./terrain.js";
 import { terrainBodySpans, terrainSolidAt } from "./terrain-runtime.js";
 import { isSeeThrough } from "./materials.js";
-import { waterColumns } from "./water.js";
+import { isLava, waterColumns } from "./water.js";
 import { LANTERN_CENTRE } from "./cave-props.js";
 import { SHAFT_SLANT, amberKind, amberLight } from "./cave-light-props.js";
 import { CRANE_LIGHTS, LAMP_HEAD } from "./city-props.js";
@@ -36,12 +36,13 @@ import { LIGHTHOUSE_LAMP } from "./lighthouse-props.js";
 import { FERRIS, GLOBE_LAMP, STRIP_LIGHT, WALL_LAMP, metroLights } from "./nightlife-props.js";
 import { SHIP_LIGHTS } from "./ship-props.js";
 import { NISSE_DOOR_HEART } from "./door-props.js";
+import { WHEEL_EYE } from "./volcano-props.js";
 import { lightsLevel } from "./wreck.js";
 
 const LIGHT_PROPS = new Set([
   "lantern", "mine-lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS),
   "buoy", "buoy-green", "torch", "wall-torch", "wall-lamp", "strip-light", "fireplace", "lamp", "mushrooms", "glow-worms",
-  "crystal", "amber-crystal", "goblins-gold", "light-shaft", "crane", "hut", "farmhouse",
+  "wheel-eye", "crystal", "amber-crystal", "goblins-gold", "light-shaft", "crane", "hut", "farmhouse",
   "wind-turbine", "tent", "watchtower", "lighthouse", "globe-lamp", "metro-train", "metro-car", "ferris-wheel", "nisse-door", ...Object.keys(SHIP_LIGHTS), ...Object.keys(WINDOWS), ...Object.keys(CLOCKS),
 ]);
 
@@ -117,6 +118,7 @@ const BOUNCE_RADIUS = 110,
 // them slips past an edge.
 const BOUNCE_RAYS = [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75];
 const LANTERN = [255, 196, 118],
+  EYE = [255, 132, 70],
   GLOW = [90, 210, 196],
   CRYSTAL = [120, 190, 255],
   AMBER = [255, 210, 122],
@@ -647,6 +649,10 @@ export function createLighting(live, { still = false } = {}) {
         const burnsAt = type === "torch" ? TORCH_FLAME.y : (fit?.body ?? 0) + WALL_TORCH.flame;
         const flame = at(0, burnsAt - 6);
         lights.push({ kind: "lantern", phase: prop.x, x: flame.x, y: flame.y, radius: 160, color: LANTERN, flare: LANTERN_FLARE });
+      } else if (type === "wheel-eye") {
+        // Firelight, always, and far: it is meant to be seen from a long way off.
+        const hub = at(0, WHEEL_EYE.hub);
+        lights.push({ kind: "lantern", phase: prop.x, x: hub.x, y: hub.y, radius: 180, color: EYE, strength: 0.65 });
       } else if (type === "mushrooms") {
         const glow = at(0, -6);
         lights.push({ kind: type, phase: prop.x, x: glow.x, y: glow.y, radius: 64, color: GLOW, strength: 0.8 });
@@ -990,7 +996,8 @@ export function createLighting(live, { still = false } = {}) {
    * when the view is in full daylight and the scene needed no shading. `sun`
    * is the sun's place and strength for this view (see sunLight), when the
    * caller has it already; `still` is for reduced motion, and `water` the
-   * ride's water surface, for the glitter to follow its waves.
+   * ride's water surface, for the glitter to follow its waves. `shining`
+   * fills what the light map must leave alone (see composeLights).
    */
   function draw(ctx, options) {
     const { trail, cameraX, cameraY, width, height } = options;
@@ -1047,7 +1054,7 @@ export function createLighting(live, { still = false } = {}) {
     return Math.min(1, Math.sqrt(entry.glare * 2)) * (1 - sun.clouded);
   }
 
-  function shadeScene(ctx, entry, { ride, look = null, flash = 0, time = 0, flip = 1, lights: extra = [], still = false }, left, top) {
+  function shadeScene(ctx, entry, { ride, look = null, flash = 0, time = 0, flip = 1, lights: extra = [], shining = null, still = false }, left, top) {
     const { field } = entry;
 
     context.globalCompositeOperation = "source-over";
@@ -1065,9 +1072,10 @@ export function createLighting(live, { still = false } = {}) {
 
     // `extra`: passing lights, like the sparks a frame strikes off rock. One
     // marked `faint`, like a spark's, only shows in the dark, as the bike's do.
-    const lights = [...entry.props, ...extra.map((light) => (light.faint ? { ...light, glow: gloom(entry, light.x, light.y) } : light))];
+    for (const light of extra) if (light.faint) light.glow = gloom(entry, light.x, light.y);
+    const lights = [...entry.props, ...extra];
     bikeLights(ride, flip, look, lights, { entry, still });
-    return composeLights(ctx, lights, { left, top, field, cover: entry.cover, headroom: entry.headroom, time });
+    return composeLights(ctx, lights, { left, top, field, cover: entry.cover, headroom: entry.headroom, time, shining });
   }
 
   /**
@@ -1093,7 +1101,9 @@ export function createLighting(live, { still = false } = {}) {
   // of lights runs out of red first, then green, which turns a lantern's light
   // olive and then blue-grey. So the lights are screened onto each other, and
   // all of them dimmed to the `headroom` the ambient light in a cave leaves.
-  function composeLights(ctx, lights, { left, top, field = null, cover = null, headroom = 1, time }) {
+  // `shining` fills in world space whatever shines by itself, which keeps its
+  // own colours.
+  function composeLights(ctx, lights, { left, top, field = null, cover = null, headroom = 1, time, shining = null }) {
     lightContext.setTransform(1, 0, 0, 1, 0, 0);
     lightContext.globalCompositeOperation = "source-over";
     lightContext.globalAlpha = 1;
@@ -1121,6 +1131,13 @@ export function createLighting(live, { still = false } = {}) {
       context.drawImage(lightCanvas, 0, 0);
       context.globalAlpha = 1;
       context.globalCompositeOperation = "source-over";
+    }
+    if (shining) {
+      context.save();
+      context.setTransform(1 / ART_PIXEL, 0, 0, 1 / ART_PIXEL, -left / ART_PIXEL, -top / ART_PIXEL);
+      context.fillStyle = "#fff";
+      shining(context);
+      context.restore();
     }
 
     ctx.save();
@@ -1358,7 +1375,7 @@ export function createLighting(live, { still = false } = {}) {
     ctx.save();
     ctx.globalCompositeOperation = "screen";
     for (const body of ride.water) {
-      if (body.x > cameraX + width || body.x + body.width < cameraX || body.y > cameraY + height || body.y < cameraY)
+      if (isLava(body) || body.x > cameraX + width || body.x + body.width < cameraX || body.y > cameraY + height || body.y < cameraY)
         continue;
       const surface = Math.round(body.y / ART_PIXEL) * ART_PIXEL;
       for (const { x, segments } of waterColumns(compiled, body, ART_PIXEL)) {
@@ -1499,5 +1516,10 @@ export function createLighting(live, { still = false } = {}) {
     ctx.restore();
   }
 
-  return { prepare, isDark, draw, drawGlass, drawDark, setHeadlights };
+  /** How dark it is at a world point, 0 … 1, for what only shows in the dark. */
+  function gloomAt(trail, x, y) {
+    return gloom(lightingFor(trail), x, y);
+  }
+
+  return { prepare, isDark, gloomAt, draw, drawGlass, drawDark, setHeadlights };
 }

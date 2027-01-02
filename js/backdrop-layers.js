@@ -1,4 +1,5 @@
 // @ts-check
+import { mixHex } from './drawing-tools.js';
 // A fixed 0…1 value per integer, so silhouettes never move between strips.
 const backdropNoise = (n) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -71,6 +72,139 @@ function backdropPalm(tools, x, groundY, height, lean, color) {
   tools.pixelRect(cx - 4, cy - 4, 12, 8, color, 4);
 }
 
+// A volcano in eruption with smaller cones about it, repeated every so often
+// along the horizon, behind a field of old lava that still glows in its
+// cracks. Heights are in the strips' own space, as everything here is.
+const VOLCANO = { spacing: 1700, horizon: 372, plume: 26, fountain: 52, sparks: 34 };
+// How white-hot lava looks against its own glow.
+const WHITE_HOT = "#fff0b0";
+// The lava down its face: where each run leaves the crater, how it veers off,
+// how far down it gets and how wide it starts.
+const LAVA_RUNS = [
+  { from: -16, veer: -0.3, length: 0.52, wide: 4 },
+  { from: 6, veer: 0.1, length: 0.8, wide: 8 },
+  { from: 22, veer: 0.5, length: 0.62, wide: 4 },
+];
+
+function volcanoLayers(c, key) {
+  const { spacing, horizon } = VOLCANO;
+  const snap4 = (n) => Math.round(n / 4) * 4;
+  const conesAt = (k) => [
+    { x: k * spacing + 720, height: 226, half: 430, rim: 34 },
+    { x: k * spacing + 1420, height: 108, half: 250, rim: 22 },
+    { x: k * spacing + 90, height: 74, half: 210, rim: 16 },
+  ];
+  const coneLift = (cone, x) => {
+    const away = Math.abs(x - cone.x);
+    if (away >= cone.half) return 0;
+    if (away < cone.rim) return cone.height - 6 + (backdropNoise(Math.floor(x / 8)) - 0.5) * 8;
+    return cone.height * (1 - (away - cone.rim) / (cone.half - cone.rim)) ** 1.55 + Math.sin(x * 0.11) * 2;
+  };
+  // The tallest thing at `x`: a cone, or the plain between them.
+  const skyline = (x) => {
+    const k = Math.floor(x / spacing);
+    let lift = 10 + Math.sin(x * 0.013) * 7, cone = null;
+    for (let i = k - 1; i <= k + 1; i++)
+      for (const one of conesAt(i)) {
+        const own = coneLift(one, x);
+        if (own > lift) [lift, cone] = [own, one];
+      }
+    return { lift, cone };
+  };
+  const field = (x) => {
+    const block = Math.floor(x / 44), peak = 1 - Math.abs((x - block * 44) / 22 - 1), size = backdropNoise(block);
+    const jag = peak * (size > 0.6 ? 14 + backdropNoise(block + 9) * 24 : 3 + size * 9) + backdropNoise(Math.floor(x / 8)) * 5;
+    return 318 + Math.sin(x * 0.009 + 1) * 20 + Math.sin(x * 0.027) * 8 - jag;
+  };
+  const hot = (t) => mixHex(c.lava, WHITE_HOT, t);
+
+  // The plume leans downwind as it climbs, lit from below by the crater.
+  const drawPlume = (tools, cone, summit, k) => {
+    for (let i = VOLCANO.plume; i >= 0; i--) {
+      const t = i / VOLCANO.plume, n = backdropNoise(i + k * 31);
+      const x = cone.x - 8 - t ** 1.5 * 330 + (n - 0.5) * 44 * (0.3 + t);
+      const y = summit + 4 - t * 250 + (backdropNoise(i + 60) - 0.5) * 18;
+      const radius = snap4(15 + t * 58 + n * 12), warm = Math.max(0, 1 - t * 2.6);
+      tools.drawPixelDisc(snap4(x), snap4(y), radius, mixHex(mixHex(c.plume, c.far, 0.35), c.lava, warm * 0.5), 4);
+      tools.drawPixelDisc(snap4(x + radius * 0.22), snap4(y - radius * 0.2), snap4(radius * 0.7), mixHex(c.plume, c.lava, warm * 0.35), 4);
+    }
+  };
+  const drawFountain = (tools, cone, summit) => {
+    for (let y = 0; y < VOLCANO.fountain; y += 4) {
+      const wide = snap4(20 * (1 - y / VOLCANO.fountain) ** 0.7 + 4);
+      tools.pixelRect(snap4(cone.x - wide / 2 + Math.sin(y) * 2), snap4(summit - y), wide, 4, hot(0.55 * (1 - y / VOLCANO.fountain)), 4);
+    }
+    for (let i = 0; i < VOLCANO.sparks; i++) {
+      const aside = ((i % 7) - 3) / 3, t = (i * 0.618) % 1;
+      tools.pixelRect(snap4(cone.x + aside * 54 * t), snap4(summit - (78 - Math.abs(aside) * 22) * 4 * t * (1 - t * 0.86) * 0.62), 4, 4, hot(0.6 * (1 - t)), 4);
+    }
+  };
+  const drawRun = (tools, cone, summit, { from, veer, length, wide }) => {
+    const reach = cone.height * length;
+    for (let y = 0, x = cone.x + from; y < reach; y += 4) {
+      x += veer * (0.6 + y / cone.height) * 3 + (backdropNoise(Math.floor(y / 12) + from) - 0.5) * 5;
+      const t = y / reach;
+      tools.pixelRect(snap4(x), summit + 4 + y, t > 0.6 ? 4 : wide, 4, mixHex(hot(0.4 * (1 - t)), c.far, t * 0.45), 4);
+    }
+  };
+
+  return [
+    {
+      // The plume stands far over the hills any other theme has.
+      key: key(0), color: c.far, parallax: 0.1, step: 4, top: -160,
+      shape: (x) => horizon - skyline(x).lift,
+      column(context, x, y, step) {
+        const { cone } = skyline(x);
+        if (!cone) return;
+        // Gullies run down a cone, and the side away from the sun is in shade.
+        const shaded = x < cone.x - 6, gully = backdropNoise(Math.floor((x - cone.x) / 12) + 400) > 0.66;
+        if (!shaded && !gully) return;
+        context.fillStyle = c.farShade;
+        context.fillRect(x, shaded ? y : y + 24, step, 500);
+      },
+      decorate(tools, left, right) {
+        for (let k = Math.floor(left / spacing) - 1; k <= Math.ceil(right / spacing); k++) {
+          const cone = conesAt(k)[0], summit = horizon - cone.height;
+          drawPlume(tools, cone, summit, k);
+          drawFountain(tools, cone, summit);
+          // The summit again, over the foot of both, with the crater's lip alight.
+          for (let x = snap4(cone.x - 64); x < cone.x + 64; x += 4) {
+            const y = snap4(horizon - skyline(x).lift);
+            tools.pixelRect(x, y, 4, 60, x < cone.x - 6 ? c.farShade : c.far, 4);
+            if (Math.abs(x - cone.x) < cone.rim - 2) tools.pixelRect(x, y, 4, 4, hot(0.35), 4);
+          }
+          for (const run of LAVA_RUNS) drawRun(tools, cone, summit, run);
+        }
+      },
+    },
+    {
+      key: key(1), color: c.near, parallax: 0.27, step: 4, shape: field,
+      decorate(tools, left, right) {
+        scatter(left, right, 120, 70, (x, n0, n1) => {
+          if (n0 >= 0.45) backdropBareTree(tools, x, groundAt(field, x) + 8, 4 * Math.round((24 + n1 * 24) / 4), c.tree);
+        });
+        scatter(left, right, 64, 50, (x, n0, n1) => {
+          if (n0 <= 0.3) return;
+          const y = groundAt(field, x) + 28 + Math.round(n1 * 12) * 4;
+          for (let i = 0; i < 4 + n1 * 11; i++)
+            tools.pixelRect(x + i * 4, y + Math.round(Math.sin(i * 0.45 + n0 * 9) * 1.2) * 4, 4, 4, mixHex(c.lava, c.near, Math.min(1, 0.25 + i * 0.08)), 4);
+        });
+      },
+    },
+  ];
+}
+
+// A dead tree with a bare bough to each side in turn.
+function backdropBareTree(tools, x, groundY, height, color) {
+  tools.pixelRect(x, groundY - height, 4, height, color, 4);
+  for (let bough = 1; bough < 4; bough++) {
+    const side = bough % 2 ? 1 : -1, y = groundY - 4 * Math.round((height * (0.35 + bough * 0.16)) / 4);
+    tools.pixelRect(x + side * 4, y, 4, 4, color, 4);
+    tools.pixelRect(x + side * 8, y - 4, 4, 4, color, 4);
+    if (bough < 3) tools.pixelRect(x + side * 12, y - 8, 4, 4, color, 4);
+  }
+}
+
 /**
  * The two parallax layers of a theme. Each has a ground `shape(x)`, an
  * optional `column` hook for per-column detail (snow, rock bands) and an
@@ -78,7 +212,7 @@ function backdropPalm(tools, x, groundY, height, lean, color) {
  */
 export function backdropLayers(theme, c) {
   const key = (i) =>
-    `${theme}|${i}|${c.far}|${c.farShade}|${c.near}|${c.tree}|${c.trunk}|${c.accent}|${c.window}|${c.lit}|${c.night}|${c.island}|${c.sand}`;
+    `${theme}|${i}|${c.far}|${c.farShade}|${c.near}|${c.tree}|${c.trunk}|${c.accent}|${c.window}|${c.lit}|${c.night}|${c.island}|${c.sand}|${c.lava}`;
 
   if (theme === "mountains") {
     const base = 300,
@@ -262,6 +396,8 @@ export function backdropLayers(theme, c) {
       },
     ];
   }
+
+  if (theme === "volcano") return volcanoLayers(c, key);
 
   if (theme === "forest") {
     const cone = (x) => {

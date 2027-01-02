@@ -90,14 +90,23 @@ const MOODS = {
     bass: '1.1.1.1.1.1.5.8.',
     kick: 'x...x...x...x...', snare: '....x.......x...', hat: '..x...x...x...x.',
     arp: '158', arpRate: 2, lead: 'pulse25'
+  },
+  // The volcano: a heavy march in the mode with the flat second, never quite at rest.
+  volcano: {
+    tempo: 104, root: 33, scale: PHRYGIAN_DOMINANT,
+    chords: { A: [0, 0, 1, 0, 0, 5, 1, 0], B: [3, 3, 1, 1, 5, 6, 1, 0] },
+    bass: '1.11..1.1.11..5.',
+    kick: 'x...x...x...x.x.', snare: '....x.......x...', hat: '..x...x...x...x.',
+    arp: '158', arpRate: 2, lead: 'pulse50', echo: true
   }
 };
 
 const WORLD_MOODS = {
   'First Rides': 'hills', 'The Woods': 'forest', 'The Desert': 'desert', 'Lakeland': 'lakes',
-  'Underground': 'caves', 'The City': 'city', 'The Mountains': 'mountains'
+  'Underground': 'caves', 'The City': 'city', 'The Mountains': 'mountains',
+  'The Volcano': 'volcano'
 };
-const BACKDROP_MOODS = { hills: 'hills', forest: 'forest', desert: 'desert', city: 'city', town: 'city', mountains: 'mountains', coast: 'lakes' };
+const BACKDROP_MOODS = { hills: 'hills', forest: 'forest', desert: 'desert', city: 'city', town: 'city', mountains: 'mountains', coast: 'lakes', volcano: 'volcano' };
 
 // A song goes groove, tune, second tune, tune again with a new ending, then
 // a quiet break before it loops, so the lead isn't on all the time.

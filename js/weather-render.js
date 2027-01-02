@@ -2,7 +2,8 @@
 import { clamp } from "./config.js";
 import { ART_PIXEL } from "./drawing-tools.js";
 import { WEATHER_COLUMN, weatherGroundAt } from "./weather-fall.js";
-import { rainSlant, snowDrift, windSign } from "./weather.js";
+import { LAVA_COLORS } from "./lava-art.js";
+import { ashDrift, rainSlant, snowDrift, windSign } from "./weather.js";
 
 // Rain and snow: how many particles the view's size scales up to, and the
 // lower ceiling on touch screens and in performance mode, where fill rate is
@@ -23,6 +24,7 @@ function rainHash(index, salt) {
 // particle cap bounds both tables, shared across trails and renderers.
 const drops = [];
 const flakes = [];
+const cinders = [];
 
 // How much of the camera's vertical movement rain and snow follow. Sideways
 // they move with the world at their depth, for parallax; up and down they
@@ -41,7 +43,7 @@ function particleScale({ W, H, light }) {
  * moves. `drift` is how far they blow sideways per unit fallen.
  */
 function drawRain(frame, intensity, time, drift) {
-  const { ctx, W, H, cameraX, cameraY, trail, reducedMotion, water } = frame;
+  const { ctx, W, H, cameraX, cameraY, trail, reducedMotion, water, bodies } = frame;
   const scale = particleScale(frame);
   // Above about 0.6 the rain builds to a downpour: more, longer, faster
   // drops under a darker sky.
@@ -89,7 +91,7 @@ function drawRain(frame, intensity, time, drift) {
     // Rain stops at the first terrain or water it reaches, with a splash.
     const worldX = left - ART_PIXEL / 2 + cameraX,
       worldY = top + cameraY;
-    const hit = weatherGroundAt(trail, worldX, worldY, drift);
+    const hit = weatherGroundAt(trail, bodies, worldX, worldY, drift);
     // Where along its slant this drop meets the ground.
     const landX = worldX + drift * (hit.y - worldY);
     const surface = hit.water && water ? hit.y + water.offset(landX, hit.y) : hit.y;
@@ -155,7 +157,7 @@ const GUST_STRETCH = 600;
  * snow being whirled along. Worked out from the time alone, like the rain
  * and snow, and left out with reduced motion.
  */
-function drawWindSwirls({ ctx, W, cameraX, cameraY, trail, reducedMotion }, wind, time, dir, rain, snow) {
+function drawWindSwirls({ ctx, W, cameraX, cameraY, trail, bodies, reducedMotion }, wind, time, dir, rain, snow) {
   const strength = clamp((wind - 0.25) / 0.75, 0, 1);
   if (!strength || reducedMotion) return;
   const wet = Math.max(rain, snow);
@@ -172,7 +174,7 @@ function drawWindSwirls({ ctx, W, cameraX, cameraY, trail, reducedMotion }, wind
   // the ground rather than stepping with it. The paths are cast a column
   // (WEATHER_COLUMN) at a time, so the floor is worked out once per column
   // a gust crosses and kept for the rest of that gust.
-  const groundAt = (x) => weatherGroundAt(trail, x, cameraY, 0).y;
+  const groundAt = (x) => weatherGroundAt(trail, bodies, x, cameraY, 0).y;
   const floors = new Map();
   const floorAt = (x) => {
     const column = Math.round(x / WEATHER_COLUMN);
@@ -287,7 +289,7 @@ const SNOW_SETTLE = ART_PIXEL * 14;
 // Nearer flakes are bigger, brighter and faster. Each rests briefly where
 // it lands on terrain and melts straight into water.
 function drawSnow(frame, intensity, time, drift) {
-  const { ctx, W, H, cameraX, cameraY, trail, reducedMotion } = frame;
+  const { ctx, W, H, cameraX, cameraY, trail, bodies, reducedMotion } = frame;
   const scale = particleScale(frame);
   const storm = Math.max(0, (intensity - 0.6) / 0.4) ** 1.5;
   const count = Math.max(1, Math.round(scale * (150 * intensity ** 1.15 + 520 * storm)));
@@ -327,7 +329,7 @@ function drawSnow(frame, intensity, time, drift) {
       top = Math.round(y / ART_PIXEL) * ART_PIXEL;
     const worldX = left + size / 2 + cameraX,
       worldY = top + size + cameraY;
-    const hit = weatherGroundAt(trail, worldX, worldY, drift);
+    const hit = weatherGroundAt(trail, bodies, worldX, worldY, drift);
     const ground = Math.round((hit.y - cameraY) / ART_PIXEL) * ART_PIXEL;
     const alpha = 0.45 + depth * 0.4;
     if (top + size > ground) {
@@ -344,10 +346,45 @@ function drawSnow(frame, intensity, time, drift) {
   ctx.globalAlpha = 1;
 }
 
+// Ash sinks slower than snow and sways more. Near flakes are paler, and one in
+// GLOWING is an ember still, in the colours of cooling lava.
+const ASH_NEAR = "#8d858f", ASH_FAR = "#6b6470", GLOWING = 9;
+function drawAsh(frame, intensity, time, drift) {
+  const { ctx, W, H, cameraX, cameraY, trail, bodies, reducedMotion } = frame;
+  const count = Math.max(1, Math.round(particleScale(frame) * 200 * intensity));
+  const seconds = reducedMotion ? 0 : time;
+  const spanX = W + 80, spanY = H + 40;
+  for (let index = 0; index < count; index++) {
+    const { depth, start, speed, frequency, offset } = cinders[index] ??= {
+      depth: 0.4 + rainHash(index, 21) * 0.8,
+      start: rainHash(index, 22),
+      speed: 0.7 + rainHash(index, 23) * 0.6,
+      frequency: 0.5 + rainHash(index, 24),
+      offset: rainHash(index, 25),
+    };
+    const fall = start * spanY + seconds * 26 * depth * speed - cameraY * depth * WEATHER_VERTICAL_PARALLAX;
+    const cycle = Math.floor(fall / spanY);
+    const y = fall - cycle * spanY - 20;
+    const rawX =
+      (offset + rainHash(index + cycle * 7919, 26)) * spanX +
+      (y + 20) * drift +
+      Math.sin(seconds * frequency + index) * 12 -
+      cameraX * depth;
+    const left = Math.round(((((rawX % spanX) + spanX) % spanX) - 40) / ART_PIXEL) * ART_PIXEL,
+      top = Math.round(y / ART_PIXEL) * ART_PIXEL;
+    if (top + cameraY >= weatherGroundAt(trail, bodies, left + cameraX, top + cameraY, drift).y) continue;
+    const ember = index % GLOWING === 0;
+    ctx.globalAlpha = ember ? 0.95 : 0.35 + depth * 0.35;
+    ctx.fillStyle = ember ? LAVA_COLORS[2 + (index % 2)] : depth > 0.8 ? ASH_NEAR : ASH_FAR;
+    ctx.fillRect(left, top, depth > 0.95 && !ember ? 2 * ART_PIXEL : ART_PIXEL, ART_PIXEL);
+  }
+  ctx.globalAlpha = 1;
+}
+
 export function drawWeather(frame) {
   const { ctx, W, H, pixelPath, reducedMotion, air, fog, fogColor, weather } = frame;
-  const { rain, snow, wind } = air;
-  if (!rain && !snow && !fog && weather.flash <= 0 && wind <= 0.25) return;
+  const { rain, snow, ash, wind } = air;
+  if (!rain && !snow && !ash && !fog && weather.flash <= 0 && wind <= 0.25) return;
   ctx.save();
   if (fog) {
     ctx.globalAlpha = 0.3 * fog;
@@ -360,6 +397,7 @@ export function drawWeather(frame) {
   drawWindSwirls(frame, wind, weather.time, dir, rain, snow);
   if (rain) drawRain(frame, rain, weather.time, dir * rainSlant(wind));
   if (snow) drawSnow(frame, snow, weather.time, dir * snowDrift(wind));
+  if (ash) drawAsh(frame, ash, weather.time, dir * ashDrift(wind));
   if (weather.flash > 0) {
     // The lighting pass lights the scene up; this adds the glare on top.
     ctx.fillStyle = `rgba(225, 239, 237, ${weather.flash * 0.14})`;

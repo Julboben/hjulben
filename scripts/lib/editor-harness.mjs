@@ -191,6 +191,7 @@ export function createContextStub() {
       if (property === 'getTransform') return () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 });
       if (property === 'createLinearGradient' || property === 'createRadialGradient') return () => ({ addColorStop() {} });
       if (property === 'getImageData') return () => ({ data: new Uint8ClampedArray(4) });
+      if (property === 'createImageData') return (width, height) => ({ data: new Uint8ClampedArray(width * height * 4) });
       // Only real context methods go through the checking wrapper; anything
       // else (getters like fillStyle, unknown future methods) is a no-op.
       if (typeof property === 'string' && CONTEXT_METHODS.has(property)) return method(property);

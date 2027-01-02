@@ -35,6 +35,7 @@ import { createRagdoll, ragdollCenter, stepRagdoll } from "./ragdoll.js";
 import { riderMotion } from "./bike-lamps.js";
 import { atan2, cos, exp, hypot, sin } from "./det-math.js";
 import { copyRideTerrain, rideTerrain, shatterGlass } from "./glass.js";
+import { touchedLava } from "./lava.js";
 import {
   BIKE_WATER,
   CHASSIS_WATER_RADIUS,
@@ -42,6 +43,8 @@ import {
   SPLASH_SPEED,
   WATER_WIPEOUT_DEPTH,
   applyWater,
+  isLava,
+  raiseWater,
   surfaceCrossing,
   waterAt,
   waterBodies,
@@ -167,6 +170,7 @@ export function createRide(trail, { seed = 1, start = trail.start, helmet = true
       normalizeSpike(spike, terrainAt(trail, Number(spike?.x) || 0)?.y ?? null),
     ),
     water,
+    waterSteps: 0,
     seed,
     helmet,
     random: seededRandom(seed),
@@ -353,7 +357,7 @@ function splash(ride, points, rider, events) {
     const body = surfaceCrossing(ride.water, point.px, point.py, point.x, point.y);
     const speed = (point.y - point.py) / STEP;
     if (body && speed > SPLASH_SPEED && (!best || speed > best.speed))
-      best = { x: point.x, y: body.y, speed };
+      best = { x: point.x, y: body.y, speed, ...(isLava(body) && { lava: true }) };
   }
   if (best) events.push({ type: "splash", ...best, rider });
 }
@@ -575,6 +579,8 @@ function advanceRide(ride, input, hooks, events) {
       point.py = point.y;
     }
   if (running && ride.started) ride.elapsed = ++ride.elapsedSteps * STEP;
+  // Water that rises sets off with the timer, and doesn't stop for a crash.
+  if (ride.started) raiseWater(ride.water, ++ride.waterSteps);
 
   ride.leanControl = lerp(
     ride.leanControl,
@@ -674,6 +680,12 @@ function advanceRide(ride, input, hooks, events) {
   const spikeHit = touchedSpike(ride.spikes, ride.spikeTime, player);
   if (spikeHit) {
     crash(ride, "spike", spikeHit.x, spikeHit.y, events);
+    return events;
+  }
+  const burned = ride.water.length ? touchedLava(ride, bikeContacts) : null;
+  if (burned) {
+    events.push({ type: "splash", ...burned, speed: SPLASH_SPEED, rider: true, lava: true });
+    crash(ride, "lava", burned.x, burned.y, events);
     return events;
   }
   const underwater = ride.water.length ? wipedOut(ride, riderContacts) : null;

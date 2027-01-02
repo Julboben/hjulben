@@ -156,6 +156,19 @@ export const terrainMaterials = {
     spray: ['#beb7a5','#ded8c8','#efeadd'],
     roost: HARD_ROOST
   },
+  basalt: {
+    fill: '#54525e', layers: ['#7b7986', '#383641'], detail: '#1d1b24e6', pattern: 'columns',
+    edge: '#24222b', surface: '#a3a0aa', vegetation: null,
+    spray: ['#383641','#54525e','#7b7986'],
+    roost: HARD_ROOST
+  },
+  ash: {
+    fill: '#4d464c', layers: ['#665d62', '#393338'], detail: '#2b262b77',
+    edge: '#2a252a', surface: '#7f757a', vegetation: null,
+    spray: ['#4d464c','#665d62','#8b8085'],
+    roost: { amount: 3, lift: 1.7, reach: 1.4, chunks: .1, fall: .9, hang: 1.5, landing: 2.5 },
+    tracks: { groove: '#6c6368', tread: '#575056' }
+  },
   glass: {
     fill: '#9fcfd3', layers: ['#c4e6e6', '#82b6bd'], detail: '#ffffff99', pattern: 'glass',
     edge: '#4f8790', surface: '#d9f1ee', vegetation: null,

@@ -450,6 +450,9 @@ const reported = (report, label) => {
   check('water that pours can be told to keep flowing', report.flowAtFirst === true && report.flowShown === true && report.flowsOn === true && report.flowStopped === true);
   check('clicking a waterfall selects its pool', report.fallSelects?.kind === 'water' && report.fallSelects.index === 2 && report.besideIt?.kind !== 'water', `(${JSON.stringify(report.fallSelects)})`);
   check('unticking them stops the water', report.stillAfter === true);
+  check('a body can be made lava, which says it ends the run', report.lava?.[0] === 'lava' && /ends the run/.test(report.lava[1]), `(${JSON.stringify(report.lava)})`);
+  check('its level can be told to climb', report.riseAtFirst === false && JSON.stringify(report.rising) === JSON.stringify([true, { height: 300, speed: 50, delay: 4 }, 'At the top 10 s into the run.']), `(${JSON.stringify(report.rising)})`);
+  check('and it goes back to still water', report.stillWater === true);
   check('Delete removes the body and undo brings it back', report.afterDelete === 1 && report.afterUndo === 2, `(${report.afterDelete}, ${report.afterUndo})`);
   check('water editing raises no errors', report.errors.length === 0);
   check('a shortcut works after a tool button is clicked', report.toolAfterButton === 'cut', `(${report.toolAfterButton})`);

@@ -446,6 +446,7 @@ import {
   HALFWAY_LIGHT,
   CAMERA_TALLY,
 } from "./event-props.js";
+import { CHARRED_TREE_BOUNDS, VENT, WHEEL_EYE, drawEmbers, drawVentCrack, drawWheelEye, eyeGaze, steamColor, steamPuffs } from "./volcano-props.js";
 import {
   TALLY_BOUNDS,
   PRISON_FENCE_BOUNDS,
@@ -909,6 +910,9 @@ const PROP_EXTENTS = {
   ...Object.fromEntries(Object.keys(BUOYS).map((type) => [type, [BUOY_BOUNDS[0], BUOY_BOUNDS[1] - SURFACE_REACH, BUOY_BOUNDS[2]]])),
   ...Object.fromEntries(SCRUBS.map((type) => [type, SCRUB_BOUNDS.slice(0, 3)])),
   "dead-tree": DEAD_TREE_BOUNDS.slice(0, 3),
+  "charred-tree": CHARRED_TREE_BOUNDS.slice(0, 3),
+  "steam-vent": [-VENT.drift, -VENT.rise - 24, VENT.drift],
+  "wheel-eye": [-WHEEL_EYE.flames, WHEEL_EYE.hub - WHEEL_EYE.flames, WHEEL_EYE.flames],
   "prickly-pear": PRICKLY_PEAR_BOUNDS.slice(0, 3),
   lizard: LIZARD_BOUNDS.slice(0, 3),
   ivy: [-24, -IVY.max - 10, 24],
@@ -1169,7 +1173,7 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
   if (type === "rubble") bottom = Math.max(bottom, RUBBLE_BOUNDS[3]);
   if (CHIMNEYS[type]) bottom = Math.max(bottom, CHIMNEY_DEPTH);
   if (BATHING_HUTS[type]) bottom = Math.max(bottom, BATHING_HUT_DEPTH);
-  if (AGAVE_BOUNDS[type] || type === "dead-tree" || type === "prickly-pear") bottom = Math.max(bottom, ROOT_DEPTH);
+  if (AGAVE_BOUNDS[type] || type === "dead-tree" || type === "charred-tree" || type === "prickly-pear") bottom = Math.max(bottom, ROOT_DEPTH);
   if (type === "fishing-rod") bottom = Math.max(bottom, ROD_REACH + 8);
   if (type === "winch") bottom = Math.max(bottom, WINCH_BOUNDS[3]);
   if (type === "water-wheel") bottom = Math.max(bottom, (fit?.hub ?? 0) + WATER_WHEEL_BOUNDS[3]);
@@ -2232,7 +2236,7 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       const ripple = level === null || !scene.water ? 0 : scene.water.offset(x + (mirrored ? -ROD_FLOAT_X : ROD_FLOAT_X), y + level);
       drawFishingLine({ pixelRect }, ROD_TIP.y + snap(groundOffset(22)), level === null ? null : level + ripple + floatDip(time, propNoise(x, 98)));
     },
-    ...drawnAlike([...Object.keys(BATHING_HUTS), ...Object.keys(POTS), ...Object.keys(DOORS), ...Object.keys(OAK_BARRELS), ...Object.keys(HARBOUR), ...Object.keys(STATUES), ...Object.keys(WINDOWS), ...Object.keys(AGAVE_BOUNDS), "dead-tree", "prickly-pear", "lighthouse", "globe-lamp", "sign-frame", "metro-train", "metro-car"], ({ type, groundOffset }) => {
+    ...drawnAlike([...Object.keys(BATHING_HUTS), ...Object.keys(POTS), ...Object.keys(DOORS), ...Object.keys(OAK_BARRELS), ...Object.keys(HARBOUR), ...Object.keys(STATUES), ...Object.keys(WINDOWS), ...Object.keys(AGAVE_BOUNDS), "dead-tree", "charred-tree", "prickly-pear", "lighthouse", "globe-lamp", "sign-frame", "metro-train", "metro-car"], ({ type, groundOffset }) => {
       drawToGround(canopySprite(type), (local) => groundOffset(local) + ART_PIXEL);
     }),
     "ferris-wheel"({ type, x, groundOffset, scene }) {
@@ -3029,6 +3033,19 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       drawCanopy(type);
       drawLookoutFoot({ pixelRect }, groundOffset);
     },
+    "steam-vent"({ x, groundOffset, mirrored, scene }) {
+      const { wind, downwind } = propWind(scene, mirrored);
+      const base = ctx.globalAlpha;
+      for (const puff of steamPuffs(scene.time || 0, propNoise(x, 107), wind, downwind)) {
+        ctx.globalAlpha = base * puff.alpha;
+        drawPixelDisc(puff.x, puff.y, puff.radius, steamColor(puff), 2);
+      }
+      ctx.globalAlpha = base;
+      drawVentCrack({ pixelRect }, groundOffset);
+    },
+    "wheel-eye"({ x, y, scene }) {
+      drawWheelEye({ pixelRect }, gazeAt(x, y, scene.riderX, scene.riderY), scene.time || 0);
+    },
     smoke({ x, mirrored, scene }) {
       // A plume rising from its anchor, on top of a chimney built from terrain
       // say, blown downwind like the hut's.
@@ -3205,6 +3222,11 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     ctx.restore();
   }
 
+  /** Where a wheel eye at x, y looks: at the rider, or straight ahead with none. */
+  function gazeAt(x, y, riderX, riderY) {
+    return Number.isFinite(riderX) && Number.isFinite(riderY) ? eyeGaze(riderX - x, riderY - y - WHEEL_EYE.hub) : { x: 0, y: 0 };
+  }
+
   /**
    * Paints a graffiti prop, or a gold vein, onto the rock, clipped to it. Draw
    * after the terrain. `time` is in seconds; 0 leaves the gold without a glint.
@@ -3292,6 +3314,22 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       ctx.globalAlpha = 1;
       ctx.translate(0, -LANTERN_CENTRE);
       drawLanternGlass({ pixelRect }, flicker < 0.95 ? 0 : 1);
+      ctx.restore();
+      return;
+    }
+    if (type === "charred-tree") {
+      ctx.save();
+      ctx.translate(Math.round(x / 2) * 2, Math.round(y / 2) * 2);
+      ctx.rotate(rotation);
+      ctx.scale(dir, 1);
+      drawEmbers({ pixelRect });
+      ctx.restore();
+      return;
+    }
+    if (type === "wheel-eye") {
+      ctx.save();
+      ctx.translate(Math.round(x / 2) * 2, Math.round(y / 2) * 2);
+      drawWheelEye({ pixelRect }, gazeAt(x, y, rider?.x, rider?.y), time, true);
       ctx.restore();
       return;
     }

@@ -265,6 +265,14 @@ function materialColors(name) {
             crack: mixColor(dark, edge, 0.35),
           }
         : null,
+    columns:
+      material.pattern === "columns"
+        ? {
+            crack: compositeColor(material.detail, material.fill),
+            faces: [fill, mixColor(fill, light, 0.2), mixColor(fill, dark, 0.28), mixColor(fill, dark, 0.5)],
+            light, dark,
+          }
+        : null,
     // Sheets of one tone, with a dark seam between them that catches the light
     // along its right side.
     sheet:
@@ -540,6 +548,9 @@ export function rasterizeTerrainChunk(
             color = colors.glass;
             what = 2;
           }
+        } else if (colors.columns) {
+          color = columnShade(column0 + column, row0 + row, colors.columns);
+          what = 2;
         } else if (colors.stone) {
           color = stoneShade(stoneCell, column0 + column, row0 + row, colors.stone);
           if (color !== colors.fill) what = 2;
@@ -817,6 +828,39 @@ function stoneShade(cellAt, column, row, stone) {
   return stone.faces[Math.floor(hash2(id, 7) * stone.faces.length)];
 }
 
+// Basalt cools into upright columns about this many art pixels wide, cracked
+// across now and then. One lava flow lies on the next, each with columns of
+// its own, over a thin bed of rubble.
+const COLUMN_WIDTH = 11, FLOW = 84, RUBBLE = 9;
+function columnShade(column, row, c) {
+  const wave = Math.round(Math.sin(column * 0.021) * 9 + Math.sin(column * 0.057 + 2) * 4);
+  const flow = Math.floor((row + wave) / FLOW), down = row + wave - flow * FLOW;
+  const rubble = down < RUBBLE + Math.floor(hash2(column >> 3, flow) * 5);
+  const W = rubble ? 7 : COLUMN_WIDTH, seed = flow * 131 + (rubble ? 50000 : 0);
+  const side = (i) => i * W + Math.floor(hash2(i, seed + 5) * (rubble ? 4 : 7));
+  const shiftedRow = rubble ? down + Math.floor(hash2(Math.floor(column / W), seed) * 5) : row;
+  let i = Math.floor(column / W);
+  if (column < side(i)) i--;
+  const u = column - side(i), w = side(i + 1) - side(i);
+  if (u === 0) return hash2(i, seed + 2) < 0.7 ? c.crack : mixColor(c.faces[0], c.dark, 0.85);
+  const tall = rubble ? 6 : 24 + Math.floor(hash2(i, seed + 8) * 26), shifted = shiftedRow + Math.floor(hash2(i, seed + 6) * 60);
+  const block = Math.floor(shifted / tall), r = shifted - block * tall;
+  const face = c.faces[Math.floor(hash2(i, block + seed + 7) * c.faces.length)];
+  // The joint dips in the middle, as the column is round to us.
+  const joint = u > 1 && u < w - 2 && !rubble ? 1 : 0;
+  if (rubble || hash2(i, block + seed + 90) < 0.75) {
+    if (r === joint) return c.crack;
+    if (r === joint + 1) return mixColor(face, c.light, 0.5);
+  }
+  if (rubble) return face;
+  // Lit from the right: the face turned that way, and a bright arris between the two.
+  const turn = Math.max(3, Math.round(w * (0.45 + hash2(i, seed + 31) * 0.25)));
+  if (u === turn) return mixColor(face, c.light, 0.45);
+  if (u > turn) return mixColor(face, c.light, 0.2);
+  if (u === 1) return mixColor(face, c.dark, 0.6);
+  return face;
+}
+
 /**
  * The colour of a pixel of natural rock at world art pixel (`column`, `row`):
  * a crack along about half the joins between its blocks, so the rock reads as
@@ -1090,7 +1134,7 @@ function barkShade(column, row, bark) {
  */
 function wallShade(colors, reach, lit, faceColumn, y, pixel) {
   const worldRow = Math.floor(y / pixel);
-  if (!colors.brick && !colors.glass && !colors.stone && !colors.plates && !colors.courses && !colors.wood && !colors.bark && !colors.pantile && !colors.straw && !colors.plaster) {
+  if (!colors.brick && !colors.glass && !colors.columns && !colors.stone && !colors.plates && !colors.courses && !colors.wood && !colors.bark && !colors.pantile && !colors.straw && !colors.plaster) {
     const course = Math.floor(worldRow / LEDGE_ROWS);
     const group = Math.floor(faceColumn / 3) * 2 + (lit ? 1 : 0);
     if (hash2(course, group) > LEDGE_CHANCE) {
@@ -1168,7 +1212,7 @@ function drawPebbles(
         const colors = materialColors(
           (terrainBodyAt(compiled, px, cy) || span.topBody).material,
         );
-        if (colors.glass || colors.stone || colors.rock || colors.plates || colors.courses || colors.wood || colors.bark || colors.sheet || colors.pantile || colors.straw || colors.plaster) continue;
+        if (colors.glass || colors.columns || colors.stone || colors.rock || colors.plates || colors.courses || colors.wood || colors.bark || colors.sheet || colors.pantile || colors.straw || colors.plaster) continue;
         for (
           let column = Math.floor((px - rx) / pixel) - column0;
           column <= Math.ceil((px + rx) / pixel) - column0;
