@@ -11,7 +11,7 @@ import { snap } from "./drawing-tools.js";
 /** @typedef {import('./types.js').Water} Water */
 
 // The ships of ship-props.js, which lie still on the water.
-const SHIPS = ["galease", "schooner", "lightship", "harbour-bus"];
+const SHIPS = ["galease", "schooner", "lightship", "harbour-bus", "narrowboat"];
 /** Props that live in water. */
 export const WATER_PROPS = new Set(["lily", "duck", "fish", "seaweed", "reeds", "frog", "boat", "mooring-posts", "buoy", "buoy-green", "bubbles", "dragonfly", ...SHIPS]);
 // Props that float on the surface, or hover over it (dragonflies).

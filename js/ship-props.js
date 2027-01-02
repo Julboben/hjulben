@@ -1,7 +1,7 @@
 // @ts-check
 // Ships like those moored in Nyhavn in Copenhagen: a galease, a schooner with a
 // tent over her deck, the lightship that lay on Gedser Rev, and one of the
-// harbour buses, with the masts, bowsprit, wheelhouse and lifeboat to rig a
+// harbour buses; and a narrowboat for the canals inland, with the masts, bowsprit, wheelhouse and lifeboat to rig a
 // ship built from terrain.
 //
 // Drawn on a 2-unit art grid in local coordinates and lit from the right, bow
@@ -240,6 +240,79 @@ function drawSaloon(tools, lit = 0) {
   sheet.flush(tools);
 }
 
+/** The brass and the paint a narrowboat is kept bright with. */
+const BRASS = { dark: "#8a6420", base: "#c4953a", light: "#f0cf74" };
+const GREEN_PAINT = { dark: "#173f2c", base: "#22583c", light: "#2f7350", tip: "#4a9168" };
+const BLUE = { dark: "#173a5c", base: "#1f5079", light: "#2b6795", tip: "#4583ae" };
+
+/** A round window with its rim, `half` across, glass by day and alight after dark. */
+function porthole(sheet, cx, cy, half, lit) {
+  for (let y = -half; y < half; y += 2)
+    for (let x = -half; x < half; x += 2) {
+      const out = Math.hypot(x + 1, y + 1);
+      if (out > half + 0.3) continue;
+      const rim = out > half - 2.2;
+      if (lit) {
+        if (!rim) sheet.put(cx + x, cy + y, x + y < -5 ? LIT.core : x + y < 3 ? LIT.near : LIT.base);
+      } else sheet.put(cx + x, cy + y, rim ? (x > 0 && y < 0 ? BRASS.light : x < 0 && y > 0 ? BRASS.dark : BRASS.base) : x + y < -3 ? GLASS.light : x + y < 1 ? GLASS.base : GLASS.dark);
+    }
+}
+
+/** A panel of a cabin's side, lined out in cream. @param {Paint} paint */
+function cabinPanel(sheet, x, y, width, height, paint) {
+  rect(sheet, x, y, width, height, (across, down) => (across < 2 || down > height - 3 ? CREAM.base : across > width - 3 || down < 2 ? CREAM.tip : down < 6 ? paint.light : down > height - 7 ? paint.dark : paint.base));
+}
+
+/** A narrowboat's long cabin, its roof and what is kept on it, and the tiller she is steered by; y = 0 is its foot. */
+function drawNarrowCabin(tools, lit = 0) {
+  const sheet = cellSheet();
+  if (!lit) {
+    // The steerer's own cabin aft, in red, and the long one before it, in blue.
+    rect(sheet, -100, -38, 190, 42, (x, y) => (x < 54 ? (y < 4 ? RED.light : x < 2 ? RED.dark : RED.base) : x > 187 ? BLUE.tip : y < 4 ? BLUE.light : BLUE.base));
+    cabinPanel(sheet, -94, -32, 22, 28, GREEN_PAINT);
+    cabinPanel(sheet, -68, -32, 20, 28, RED);
+    cabinPanel(sheet, -40, -32, 122, 28, BLUE);
+    // Roses on the door, as the boat people paint them.
+    for (const [x, y] of [[-88, -24], [-82, -18], [-88, -12]]) {
+      rect(sheet, x, y, 4, 4, (across, down) => (across > 1 && down < 2 ? "#f2b9a8" : DANNEBROG.base));
+      rect(sheet, x + 4, y + 2, 2, 2, GREEN.tip);
+      rect(sheet, x - 2, y, 2, 2, GREEN.tip);
+    }
+    // The roof, with the shade of its edge on the paint, and the rail along it.
+    rect(sheet, -104, -44, 198, 6, (x, y) => (y < 2 ? CREAM.tip : y < 4 ? CREAM.light : CREAM.dark));
+    rect(sheet, -100, -38, 190, 2, (x) => (x < 54 ? RED.dark : BLUE.dark));
+    for (let x = -92; x < 86; x += 22) rect(sheet, x, -48, 2, 4, RED.dark);
+    rect(sheet, -96, -50, 184, 2, RED.tip);
+    // The steerer's hatch, slid open a little.
+    rect(sheet, -98, -52, 30, 8, (x, y) => (y < 2 ? PINE.tip : x > 27 ? PINE.light : PINE.base));
+    // The stove's chimney and its brass bands.
+    rect(sheet, -60, -74, 10, 30, (x, y) => (y === 4 || y === 5 || y === 12 || y === 13 ? (x < 3 ? BRASS.dark : x < 7 ? BRASS.base : BRASS.light) : x < 3 ? TYRE.dark : x < 7 ? TYRE.base : TYRE.light));
+    rect(sheet, -62, -76, 14, 2, TYRE.light);
+    // A painted water can.
+    rect(sheet, -38, -62, 14, 18, (x, y) => (y > 5 && y < 12 ? (x % 6 < 3 ? CREAM.tip : DANNEBROG.base) : x < 4 ? GREEN_PAINT.dark : x < 10 ? GREEN_PAINT.base : GREEN_PAINT.light));
+    rect(sheet, -36, -66, 10, 4, RED.tip);
+    // Its spout, and the handle over the lid.
+    sheet.limb([[-26, -50], [-18, -62]], () => GREEN_PAINT.light, 2);
+    sheet.limb([[-36, -64], [-36, -72], [-28, -72], [-28, -64]], () => RED.tip, 2);
+    // Geraniums in a box.
+    rect(sheet, 6, -52, 44, 8, (x, y) => (y < 2 ? PINE.tip : x % 14 < 2 ? PINE.dark : PINE.base));
+    for (const [x, tall] of [[8, 8], [16, 12], [24, 8], [32, 14], [42, 10]]) {
+      rect(sheet, x - 2, -56, 8, 4, (across, y) => (across < 2 || y > 1 ? GREEN_PAINT.light : GREEN.base));
+      rect(sheet, x, -52 - tall, 2, tall - 2, GREEN.base);
+      rect(sheet, x - 2, -54 - tall, 6, 4, (across, y) => (across > 2 && y < 2 ? "#ee7a68" : across < 2 && y > 1 ? DANNEBROG.dark : DANNEBROG.base));
+    }
+    // The cratch: a cloth over the well in the bow, laced to its board.
+    sheet.poly([[90, 4], [90, -36], [96, -36], [124, -6], [124, 4]], (x, y) => (x < 94 ? TYRE.light : (x + y) % 22 < 2 ? TYRE.dark : y > -6 ? TYRE.dark : TYRE.base));
+    // The tiller, striped, curving up from the rudder post to the steerer's hand.
+    rect(sheet, -138, -20, 6, 28, (x, y) => (snap(y / 2) % 4 < 2 ? (x < 2 ? CREAM.base : CREAM.tip) : x < 2 ? RED.base : RED.tip));
+    sheet.limb([[-136, -20], [-128, -28], [-116, -30]], (across, width) => (across < width / 2 ? BRASS.light : BRASS.base), 4);
+    sheet.limb([[-116, -30], [-104, -30]], spar(PINE), 4);
+  }
+  for (const x of [-24, 6, 36, 66]) porthole(sheet, x, -18, 8, lit);
+  porthole(sheet, -58, -18, 6, lit);
+  sheet.flush(tools);
+}
+
 // -------------------------------------------------------------------- hulls
 
 /** Capitals three cells wide and five tall, as the cells of each row in turn. */
@@ -296,10 +369,10 @@ const rail = (down) => (down < 4 ? PINE.tip : PINE.dark);
 /**
  * Each hull: its deck and its underside as lines of points, the paint under the
  * water from the keel up, the paint `side` puts above it, `down` from the deck and
- * `p` of the way to the water, and what is `on` it. A `sheer` is where the rail
- * runs under a tent that stands on the deck.
+ * `p` of the way to the water, and what is `on` it. `wet` is its waterline in a
+ * muddy canal. A `sheer` is where the rail runs under a tent that stands on the deck.
  * @type {Record<string, {
- *   deck: Point[], keel: Point[], under: string[], sheer?: (x: number) => number,
+ *   deck: Point[], keel: Point[], under: string[], wet?: string, sheer?: (x: number) => number,
  *   side: (x: number, y: number, down: number, p: number) => string, on: (sheet: any, mirrored: boolean) => void,
  * }>}
  */
@@ -354,6 +427,30 @@ const HULLS = {
       anchor(sheet, 142, -58);
     },
   },
+  narrowboat: {
+    deck: [[-146, -28], [-122, -24], [84, -24], [112, -28], [132, -36], [142, -42]],
+    keel: [[-146, -28], [-144, -14], [-128, -4], [-116, 12], [112, 12], [128, 4], [138, -14], [142, -42]],
+    under: ["#14181c", "#1c2226", "#242c30"],
+    wet: "#4d6a72",
+    side: (x, y, down, p) => {
+      if (down < 2) return TAR[3];
+      // The bands at both ends, painted to be seen from the bank.
+      if (y < -6 && (x > 100 || x < -118)) return down < 6 ? CREAM.tip : x > 100 ? RED.light : RED.base;
+      // Iron strakes take the rubbing along the locks.
+      const strake = (y >= -16 && y < -12) || (y >= -6 && y < -2);
+      if (strake) return y % 4 === 0 ? TAR[3] : TAR[0];
+      return p < 0.45 ? TAR[2] : TAR[1];
+    },
+    on: (sheet, mirrored) => {
+      name(sheet, "INGRID", 50, -18, CREAM.tip, mirrored);
+      // Rope fenders at the stem and over the rudder.
+      for (const [x, y] of [[138, -16], [-144, -12]])
+        for (let down = -8; down < 8; down += 2)
+          for (let across = -6; across < 6; across += 2)
+            if (Math.hypot((across + 1) * 1.3, down + 1) < 8) sheet.put(x + across, y + down, (across + down + 40) % 6 < 2 ? CANVAS.deep : across > 0 && down < 2 ? CANVAS.light : CANVAS.dark);
+      rect(sheet, 120, -38, 4, 6, STEEL);
+    },
+  },
   "harbour-bus": {
     deck: [[-232, -110], [-223, -127], [-119, -106], [206, -106], [227, -101], [232, -95]],
     keel: [[-232, -110], [-224, -83], [-208, -43], [-180, 9], [-150, 21], [170, 21], [200, 9], [220, -23], [232, -95]],
@@ -384,14 +481,14 @@ function tent(x, down) {
 }
 
 function drawHull(tools, type, mirrored) {
-  const { deck, keel, under, sheer, side, on } = HULLS[type];
+  const { deck, keel, under, wet = WATERLINE, sheer, side, on } = HULLS[type];
   const sheet = cellSheet();
   for (let x = deck[0][0]; x < deck[deck.length - 1][0]; x += 2) {
     const top = along(deck, x + 1), bottom = along(keel, x + 1), board = Math.max(top, sheer?.(x) ?? top);
     for (let y = snap(top); y < bottom; y += 2) {
       if (y < board - 1) sheet.put(x, y, tent(x, y - top));
       else if (y < 0) sheet.put(x, y, side(x, y, y - board, (y - board) / -board));
-      else sheet.put(x, y, y < 4 ? WATERLINE : y > bottom - 4 ? under[0] : y < bottom * 0.35 ? under[2] : under[1]);
+      else sheet.put(x, y, y < 4 ? wet : y > bottom - 4 ? under[0] : y < bottom * 0.35 ? under[2] : under[1]);
     }
   }
   on(sheet, mirrored);
@@ -424,6 +521,13 @@ const RIGS = {
     parts: [[drawLanternMast, 12, -62], [byDay(drawLifeboat), -92, -74]],
     pennants: [],
     lights: [[12, LANTERN.y - 62]],
+  },
+  narrowboat: {
+    bounds: /** @type {const} */ ([-150, -102, 148, 14]),
+    parts: [[drawNarrowCabin, 0, -24]],
+    pennants: [],
+    // Low on her side, so that her light falls on the water and not on the sky over the roof.
+    lights: [[20, -4]],
   },
   "harbour-bus": {
     bounds: /** @type {const} */ ([-232, -242, 232, 24]),

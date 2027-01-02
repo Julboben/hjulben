@@ -233,6 +233,7 @@ export const FACING_PROPS = new Set([
   "schooner",
   "lightship",
   "harbour-bus",
+  "narrowboat",
   "ship-mast",
   "ship-mast-small",
   "ship-bowsprit",
