@@ -920,6 +920,8 @@ export function validateTrail(trail) {
         "shovel",
         "bucket",
         "drip",
+        "falling-dirt",
+        "floating-clods",
         "lantern",
         "bats",
         "skull",

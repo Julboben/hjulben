@@ -46,6 +46,7 @@ import { CLOCKS } from "./clock-props.js";
 import { FERRIS, GLOBE_LAMP, NIGHTLIFE, WALL_LAMP, metroLights } from "./nightlife-props.js";
 import { LIGHTHOUSE_BEAM, LIGHTHOUSE_BOUNDS, LIGHTHOUSE_LAMP } from "./lighthouse-props.js";
 import { FOUNTAIN, FOUNTAIN_BOUNDS } from "./square-props.js";
+import { CLODS_BOUNDS } from "./earth-props.js";
 import { CHARRED_TREE_BOUNDS, VENT, WHEEL_EYE } from "./volcano-props.js";
 
 export const SCENERY_SHADOWS = {
@@ -247,6 +248,7 @@ export const PROP_HANG = {
   roots: 28,
   moss: 32,
   "goblins-gold": GOLD_REACH,
+  "floating-clods": CLODS_BOUNDS[3],
   graffiti: 38,
   chimney: CHIMNEY_DEPTH,
   "chimney-small": CHIMNEY_DEPTH,
@@ -437,6 +439,7 @@ export function indexProps(trail, canInteract) {
     balls: [],
     vultures: [],
     palms: [],
+    crumbling: [],
     passable: [],
     painted: [],
     glowing: [],
@@ -466,6 +469,7 @@ export function indexProps(trail, canInteract) {
     if (prop.type === "beach-ball") buckets.balls.push(prop);
     if (prop.type === "vulture") buckets.vultures.push(prop);
     if (prop.type === "palm") buckets.palms.push(prop);
+    if (prop.type === "falling-dirt") buckets.crumbling.push(prop);
     if (PASS_PROPS.has(prop.type)) buckets.passable.push(prop);
     if (PAINTED_PROPS.has(prop.type)) buckets.painted.push(prop);
     if (PROP_GLOWS[prop.type]) buckets.glowing.push(prop);

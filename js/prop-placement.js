@@ -58,6 +58,7 @@ import {
 import { ART_PIXEL } from "./drawing-tools.js";
 import { CHIMNEYS } from "./street-props.js";
 import { terrainBodySpans, terrainSolidAt } from "./terrain-runtime.js";
+import { DIRT_FALL } from "./earth-props.js";
 import { GLOW_WORM_XS, BEAM_HALF, LANTERN_TOP, WORM_SILK } from "./cave-props.js";
 import { NIGHTLIFE, STRIP_LIGHT, WALL_LAMP } from "./nightlife-props.js";
 import { ROOF_SPANS, roofColumns } from "./roof-line.js";
@@ -549,12 +550,13 @@ function rockFit(trail, prop) {
     const along = prop.type === "glow-worms" ? GLOW_WORM_XS
       : prop.type === "long-stalactites" ? longStalactiteXs(dripstoneKind(prop.x))
       : prop.type in ROOF_SPANS ? roofColumns(prop.type) : null;
-    if (along)
-      fit.roofs = along.map((local) => {
-        if (!roof) return 0;
-        const over = roofAbove(trail, prop.x + local + 1, y + roof.ceiling + ROOF_STEP, true, ROOF_STEP * 2);
-        return over && over.ceiling <= 0 ? over.ceiling + ROOF_STEP : null;
-      });
+    if (along) {
+      const over = along.map((local) => roof && roofAbove(trail, prop.x + local + 1, y + roof.ceiling + ROOF_STEP, true, ROOF_STEP * 2));
+      fit.roofs = over.map((part) => (!roof ? 0 : part && part.ceiling <= 0 ? part.ceiling + ROOF_STEP : null));
+      // Dirt falls on the ground under each part of it, which may slope too.
+      if (prop.type === "falling-dirt")
+        fit.floors = over.map((part) => (part?.drop == null ? null : part.ceiling + ROOF_STEP + part.drop));
+    }
     // A strip light is one straight tube: it stays level under a roof that only
     // just slopes, and hangs level on rods where it is placed well below the roof.
     if (prop.type === "strip-light" && roof && fit.roofs) {
@@ -591,6 +593,8 @@ function rockFit(trail, prop) {
   if (prop.type === "mine-lamp") return { body: explicit ? 0 : -MINE_LAMP_HEIGHT };
   if (prop.type === "wall-lamp") return { body: explicit ? 0 : -WALL_LAMP.height };
   if (prop.type === "wall-torch") return { body: explicit ? 0 : -WALL_TORCH.height };
+  // Clods are bits of whatever they hover under.
+  if (prop.type === "floating-clods") return { colors: rockColors(roofAbove(trail, prop.x, y, explicit)?.material ?? "dirt") };
   const { material } = terrainAt(trail, prop.x, y - 8);
   if (LOOSE_STONES.has(prop.type)) return { colors: stoneColors(material) };
   const colors = rockColors(material);
@@ -1025,6 +1029,7 @@ export function propSpan(type, fit) {
     "glow-worms": ROOF_STEP + WORM_SILK + 12,
     "light-shaft": (fit?.drop ?? SHAFT_REACH) + 4,
     drip: (fit?.drop ?? 200) + 8,
+    "falling-dirt": Math.max(fit?.drop ?? 0, ...(fit?.floors ?? [0]).map((floor) => floor ?? DIRT_FALL)) + 8,
     bats: 120,
     // Icicles, and the meltwater dripping off them to the floor.
     icicles: Math.max(fit?.drop ?? ICICLE_REACH + 200, ROOF_STEP + ICICLE_REACH) + 8,

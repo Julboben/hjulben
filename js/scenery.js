@@ -30,6 +30,7 @@ import { LIZARD_FLEE } from "./dry-props.js";
 import { SHEEP_FLEE } from "./farm-animal-props.js";
 import { DEER_FLEE } from "./woods-props.js";
 import { GOAT_FLEE } from "./alpine-props.js";
+import { SHOWER_SECONDS, shakesDirt } from "./earth-props.js";
 import { BALL_RADIUS, CRAB_FLEE, ballStart, ballStep, crabRunOver } from "./coast-props.js";
 
 // Perched birds, flocks and ducks take off, roosting bats scatter, fish dart
@@ -115,6 +116,9 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
   // The coconuts knocked off each palm this ride, in the order they fell:
   // when (scene time), and which way each rolled. A palm only has so many.
   const coconuts = new Map();
+  // The showers of dirt hard landings have shaken off each crumbling roof this
+  // ride that are still falling: when (scene time), and how hard the landing was.
+  const showers = new Map();
   let woofs = 0;
 
   function reset(nextTrail) {
@@ -132,6 +136,7 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
     passes.clear();
     payments.clear();
     coconuts.clear();
+    showers.clear();
     swoops.clear();
     crashedAt = null;
     forgetRider();
@@ -147,13 +152,14 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
 
   /**
    * Takes back what the ride set off after `step`, for a replay moved there:
-   * the animals that fled, the flags passed, the coconuts knocked down and
-   * the balls pushed since.
+   * the animals that fled, the flags passed, the coconuts knocked down, the
+   * dirt shaken loose and the balls pushed since.
    */
   function rewindTo(step) {
     for (const events of [flights, passes])
       for (const [prop, event] of events) if (event.step > step) events.delete(prop);
     for (const [palm, knocked] of coconuts) coconuts.set(palm, knocked.filter((coconut) => coconut.step <= step));
+    for (const [roof, shaken] of showers) showers.set(roof, shaken.filter((shower) => shower.step <= step));
     for (const [ball, at] of pushed) {
       if (at <= step) continue;
       pushed.delete(ball);
@@ -180,6 +186,11 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
       const dir = coconutKnock(landing, palm.x, propAnchor(palm));
       if (dir === null || knocked.length >= COCONUTS.length) continue;
       coconuts.set(palm, [...knocked, { step: landing.step, time: landing.time, dir }]);
+    }
+    for (const roof of bucketProps().crumbling) {
+      if (!shakesDirt(landing, roof.x, propAnchor(roof))) continue;
+      const falling = (showers.get(roof) ?? []).filter(({ time }) => landing.time - time < SHOWER_SECONDS);
+      showers.set(roof, [...falling, { step: landing.step, time: landing.time, strength: landing.strength }]);
     }
   }
 
@@ -472,6 +483,8 @@ export function createScenery({ bucketProps, propAnchor, inView }) {
     if (paid !== undefined) return { ...propScene, paid: { time: paid } };
     const knocked = coconuts.get(prop);
     if (knocked) return { ...propScene, coconuts: knocked };
+    const shaken = showers.get(prop);
+    if (shaken) return { ...propScene, showers: shaken };
     const pass = passes.get(prop);
     if (pass) return { ...propScene, passed: { split: pass.split, age: (frameNow - pass.start) / 1000 } };
     const flight = flights.get(prop);

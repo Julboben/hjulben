@@ -96,6 +96,7 @@ Write functions as `export function drawThing({ pixelRect, pixelPath }, …)` an
 | `corgi` | Coda's state from `corgiStep`, kept per prop by scenery.js |
 | `ball` | A beach ball's state from `ballStep`, `{ x, y, vx, vy, turn }`, kept per prop by scenery.js |
 | `swoop` | A vulture's pose while it comes down to a crash |
+| `showers` | The showers of dirt still falling from a crumbling roof, `{ time, strength }` each, kept per prop by scenery.js |
 | `coconuts` | The coconuts knocked off a palm this ride, `{ time, dir }` each, kept per prop by scenery.js |
 
 **The wind blows either way**, set by the trail's `windDirection`. `propWind(scene, mirrored)` in prop-art.js gives a prop's `wind` (0 to 1) and `downwind` (-1 or 1 in the prop's own frame, already flipped for a mirrored prop). Anything wind-blown (smoke, flags, grass) should lean or drift `downwind`.
@@ -106,6 +107,7 @@ Write functions as `export function drawThing({ pixelRect, pixelPath }, …)` an
 |---|---|
 | Something that turns to watch the rider | `riderGaze(scene, x, y, mirrored, eye)` in prop-art.js: sideways and up or down from `eye` (spectators, marshals, camera crew, scarecrow, snowman) |
 | Water dripping from a point | `drawDrip` in cave-props.js (cave drip, icicles) |
+| Crumbs falling from a roof | `fallingCrumbs` and `drawFallingDirt` in earth-props.js |
 | Hanging from the rock above | Add the prop to `CEILING_PROPS`; `propWallFit` gives the roof and the drop to the floor |
 | Pine boughs | `PINE_TIERS` in forest-props.js and `drawPineTier` in plant-props.js |
 | Leaves on a tree or bush, in clumps | `drawFoliage` in plant-props.js, with the crown's shapes in `CROWNS` |

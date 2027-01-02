@@ -320,6 +320,7 @@ import {
   drawMushroomSpots,
   drawGlowWormLights,
 } from "./cave-props.js";
+import { CLODS_BOUNDS, drawFallingDirt, drawFloatingClods } from "./earth-props.js";
 import {
   SHELLS_BOUNDS,
   DRIFTWOOD_BOUNDS,
@@ -922,6 +923,8 @@ const PROP_EXTENTS = {
   "glow-worms": [-32, -CEILING_REACH - ROOF_STEP - 4, 34],
   "light-shaft": [shaftSpan(SHAFT_REACH)[0], -CEILING_REACH - 4, shaftSpan(SHAFT_REACH)[1]],
   drip: [-10, -CEILING_REACH - ROOF_STEP - 4, 10],
+  "falling-dirt": [-36, -CEILING_REACH - ROOF_STEP - 4, 36],
+  "floating-clods": CLODS_BOUNDS.slice(0, 3),
   // Room for it swinging on its chain.
   lantern: [-24, -CEILING_REACH - 4, 24],
   "strip-light": [-40, -CEILING_REACH - ROOF_STEP - 4, 40],
@@ -1086,6 +1089,7 @@ const CEILING_HANG = {
   "glow-worms": ROOF_STEP + WORM_SILK + 8,
   "light-shaft": SHAFT_REACH,
   drip: 260,
+  "falling-dirt": 260,
   lantern: 4,
   bats: ROOF_STEP + 20,
   icicles: 260,
@@ -2839,6 +2843,12 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     }),
     "glow-worms": hanging(({ wall, room, noise }) => drawGlowWormSilk({ pixelRect }, wall?.roofs ?? GLOW_WORM_XS.map(() => 0), room - 24, noise)),
     drip: hanging(({ line, fit, scene, noise }) => drawDrip({ pixelRect, ...line }, fit.colors, fit.drop, scene.time || 0, noise(4))),
+    "falling-dirt": hanging(({ line, fit, scene, noise }) => {
+      const [left] = ROOF_SPANS["falling-dirt"];
+      const floorAt = (x) => fit.floors?.[(x - left) / ART_PIXEL] ?? null;
+      drawFallingDirt({ pixelRect, ...line }, floorAt, fit.colors, scene.time || 0, scene.showers ?? [], noise);
+    }),
+    "floating-clods": ({ x, wall, scene }) => drawFloatingClods({ pixelRect }, (wall ?? NO_ROOF).colors, scene.time || 0, (n) => propNoise(x, n)),
     icicles: hanging(({ line, fit, scene, room, noise }) => {
       // Meltwater drips off the longest icicle, just like a cave drip.
       const tip = drawIcicles(line, room - 24, noise, scene.time || 0);

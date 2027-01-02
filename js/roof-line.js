@@ -10,6 +10,7 @@ export const ROOF_SPANS = {
   "hanging-roots": [-14, 16],
   stalactites: [-18, 18],
   drip: [-2, 2],
+  "falling-dirt": [-24, 24],
   bats: [-12, 16],
   icicles: [-20, 20],
   spiderweb: [-30, 30],
