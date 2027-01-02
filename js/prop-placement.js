@@ -60,6 +60,7 @@ import { CHIMNEYS } from "./street-props.js";
 import { terrainBodySpans, terrainSolidAt } from "./terrain-runtime.js";
 import { DIRT_FALL } from "./earth-props.js";
 import { GLOW_WORM_XS, BEAM_HALF, LANTERN_TOP, WORM_SILK } from "./cave-props.js";
+import { CAGE, CAGE_BOUNDS, HOOK, LANTERN_HOOK_BOUNDS, TORN_TRACK, TOWER_REACH, WINDING_TOWER_BOUNDS } from "./pit-props.js";
 import { NIGHTLIFE, STRIP_LIGHT, WALL_LAMP } from "./nightlife-props.js";
 import { ROOF_SPANS, roofColumns } from "./roof-line.js";
 import {
@@ -591,6 +592,21 @@ function rockFit(trail, prop) {
     return { roofs };
   }
   if (prop.type === "mine-lamp") return { body: explicit ? 0 : -MINE_LAMP_HEIGHT };
+  if (prop.type === "lantern-hook") return { body: explicit ? 0 : -HOOK.height };
+  // The cage's rope comes through the roof over it, and the tower's rope and the shaft's timbers run down to whatever closes it.
+  if (prop.type === "lift-cage") {
+    const roof = roofAbove(trail, prop.x, y + CAGE.ring, true, CAGE.reach);
+    const floor = terrainAt(trail, prop.x, y);
+    return {
+      roof: CAGE.ring + (roof ? Math.min(0, roof.ceiling) : -CAGE.rope),
+      // Rails guide it where it has a roof and a floor to run between.
+      guides: roof && floor.solid && floor.y - y < CAGE.reach ? Math.max(0, floor.y - y) : null,
+    };
+  }
+  if (prop.type === "winding-tower") {
+    const floor = terrainAt(trail, prop.x, y - 8);
+    return { floor: floor.solid && floor.y - y < TOWER_REACH ? Math.max(0, floor.y - y) : 0 };
+  }
   if (prop.type === "wall-lamp") return { body: explicit ? 0 : -WALL_LAMP.height };
   if (prop.type === "wall-torch") return { body: explicit ? 0 : -WALL_TORCH.height };
   // Clods are bits of whatever they hover under.
@@ -631,8 +647,8 @@ function rockFit(trail, prop) {
     });
     return { roofs };
   }
-  // Mine cart: follow the floor out each way until a wall, a drop or the
-  // end of the track.
+  // Mine cart and bare track: follow the floor out each way until a wall, a
+  // drop or the end of the track.
   const solid = (px, py) => terrainCollisionsAt(trail, px, py, 1).length > 0;
   const run = (dir) => {
     let floorY = y;
@@ -1004,6 +1020,10 @@ export function propSpan(type, fit) {
     return [Math.max(BARS.height + 8, ...roofs.map((roof) => -roof)) + 4, 4];
   }
   if (type === "minecart") return [52, 4];
+  if (type === "mine-track") return [32, TORN_TRACK.drop + 4];
+  if (type === "lift-cage") return [-(fit?.roof ?? CAGE.ring - CAGE.rope) + 4, Math.max(CAGE_BOUNDS[3], fit?.guides ?? 0)];
+  if (type === "winding-tower") return [-WINDING_TOWER_BOUNDS[1], Math.max(WINDING_TOWER_BOUNDS[3], fit?.floor ?? 0)];
+  if (type === "lantern-hook") return [-LANTERN_HOOK_BOUNDS[1] - (fit?.body ?? 0), LANTERN_HOOK_BOUNDS[3]];
   if (type === "rock-column") return [COLUMN_REACH + 12, 8];
   if (type === "column") return [PILLAR.reach + 12, 8];
   if (type in HANGING_FLOWERS) return [-HANGING_FLOWERS_BOUNDS[1], HANGING_FLOWERS_BOUNDS[3]];

@@ -1,5 +1,5 @@
 import { terrainGeometry, terrainSurfacesAt } from "./terrain.js";
-import { ART_PIXEL, createCanvas, createDrawingTools, prepareLayer } from "./drawing-tools.js";
+import { ART_PIXEL, createCanvas, createDrawingTools, prepareLayer, snap } from "./drawing-tools.js";
 import { resolveWeather, windSign } from "./weather.js";
 import {
   BIRCH_BOUNDS,
@@ -320,6 +320,26 @@ import {
   drawMushroomSpots,
   drawGlowWormLights,
 } from "./cave-props.js";
+import {
+  CAGE,
+  CAGE_BOUNDS,
+  CAGE_LIGHT,
+  COLLAR,
+  HEADGEAR,
+  HOOK,
+  HOOK_LIGHT,
+  LANTERN_HOOK_BOUNDS,
+  TORN_TRACK,
+  WINDING_TOWER_BOUNDS,
+  drawCageLamp,
+  drawCageRope,
+  drawLanternHook,
+  drawShaftCollar,
+  drawShaftGuides,
+  drawShaftRope,
+  drawTornTrack,
+  headgearFrame,
+} from "./pit-props.js";
 import { CLODS_BOUNDS, drawFallingDirt, drawFloatingClods } from "./earth-props.js";
 import {
   SHELLS_BOUNDS,
@@ -741,7 +761,6 @@ export function drawStartPennant(ctx, x, y, groundOffset = () => 0, time = 0, wi
     MID = -78,
     HALF = 16,
     LENGTH = 40;
-  const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
   const strength = Math.max(0, Math.min(1, wind));
   const phase = (ax * 0.013) % 1;
   for (let px = 4; px < 4 + LENGTH; px += 2) {
@@ -944,6 +963,10 @@ const PROP_EXTENTS = {
   bats: [-16, -CEILING_REACH - ROOF_STEP - 4, 18],
   mushrooms: [-20, -34, 20],
   minecart: [-RAIL_REACH - 4, -52, RAIL_REACH + 4],
+  "mine-track": [-RAIL_REACH - TORN_TRACK.reach, -32, RAIL_REACH + TORN_TRACK.reach],
+  "winding-tower": [-COLLAR.half, WINDING_TOWER_BOUNDS[1], WINDING_TOWER_BOUNDS[2]],
+  "lift-cage": [CAGE_BOUNDS[0] - 8, CAGE.ring - CAGE.rope, CAGE_BOUNDS[2] + 8],
+  "lantern-hook": [LANTERN_HOOK_BOUNDS[0], LANTERN_HOOK_BOUNDS[1] - HOOK.height, LANTERN_HOOK_BOUNDS[2]],
   beams: [-BEAM_HALF - 2, -BEAM_REACH - 12, BEAM_HALF + 2],
   pickaxe: TOOL_BOUNDS.pickaxe.slice(0, 3),
   shovel: TOOL_BOUNDS.shovel.slice(0, 3),
@@ -1136,6 +1159,7 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
   if (type in POSTS) [left, top, right] = [-POSTS[type], -propSpan(type, fit ?? UNFITTED_POST)[0], POSTS[type]];
   // A water wheel turns round its hub, which may stand well above its anchor.
   if (type === "water-wheel") top = (fit?.hub ?? 0) + WATER_WHEEL_BOUNDS[1];
+  if (type === "lift-cage" && fit) top = fit.roof;
   if (flip) [left, right] = [-right, -left];
   if (type === "bush") {
     // Bound the intact, rotated sprite—not terrain-shifted columns.
@@ -1194,6 +1218,7 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
   if (AGAVE_BOUNDS[type] || type === "dead-tree" || type === "charred-tree" || type === "prickly-pear") bottom = Math.max(bottom, ROOT_DEPTH);
   if (type === "fishing-rod") bottom = Math.max(bottom, ROD_REACH + 8);
   if (type === "winch") bottom = Math.max(bottom, WINCH_BOUNDS[3]);
+  if (type === "mine-track" || type === "lift-cage" || type === "winding-tower" || type === "lantern-hook") bottom = Math.max(bottom, propSpan(type, fit)[1]);
   if (type === "water-wheel") bottom = Math.max(bottom, (fit?.hub ?? 0) + WATER_WHEEL_BOUNDS[3]);
   if (type === "water-screw") bottom = Math.max(bottom, SCREW_DEPTH);
   if (HANGING_FLOWERS[type]) bottom = Math.max(bottom, HANGING_FLOWERS_BOUNDS[3]);
@@ -1297,7 +1322,6 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
   // (`scene.flight`): each bat flutters off on its own path, away from the rider.
   function drawBats(x, scene, roofAt) {
     const tools = { pixelRect };
-    const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
     const flight = scene.flight;
     BAT_ROOSTS.forEach(([bx, down], index) => {
       const by = down + (roofAt(bx + 2) ?? 0);
@@ -1345,7 +1369,6 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
   function drawWaterProp(type, x, y, fit, mirrored, groundOffset, scene) {
     const tools = { pixelRect };
     const time = scene.time || 0;
-    const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
     const worldX = (local) => x + (mirrored ? -local : local);
     if (SURFACE_PROPS.has(type)) {
       const afloat = Number.isFinite(fit?.surface);
@@ -1488,7 +1511,6 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
   function drawHeatHaze(x, scene, groundOffset) {
     const time = scene.time || 0;
     const phase = propNoise(x, 9);
-    const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
     const base = snap(groundOffset(0));
     const rows = HAZE_RISE / ART_PIXEL;
     const transform = ctx.getTransform();
@@ -1579,6 +1601,13 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     const swing = hangingSwing(scene.time || 0, propWind(scene, false).wind, scene.landing, x, y + roof, propNoise(x, 58));
     return { chain, swing };
   }
+
+  /** How far sideways a lift cage at (x, y) has shifted in its guides: a step either way after a hard landing nearby. */
+  const cageSway = (scene, x, y, mirrored) => Math.sign(snap(hangingSwing(scene.time || 0, 0, scene.landing, x, y, propNoise(x, 92), 1) * 10)) * (mirrored ? -2 : 2);
+
+  /** How far a lantern on a hook at (x, y) has swung on its ring. */
+  const hookSwing = (scene, x, y, mirrored) =>
+    hangingSwing(scene.time || 0, propWind(scene, false).wind, scene.landing, x, y, propNoise(x, 93), 1.5) * (mirrored ? -1 : 1);
 
   /** How far a tent's door flaps at x blow, for drawTentFlaps (see tentFlapSway). */
   function tentFlaps(scene, x) {
@@ -2083,7 +2112,6 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     beehive({ type, scene }) {
       drawCanopy(type);
       const time = scene.time || 0;
-      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
       BEES.forEach(([bx, by], index) => {
         const left = bx + snap(Math.sin(time * 3 + index * 2.1) * 4);
         const top = by + snap(Math.cos(time * 4.3 + index * 1.3) * 2);
@@ -2135,7 +2163,6 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       if (flight) {
         const age = flight.age;
         const dir = flight.dir * (mirrored ? -1 : 1);
-        const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
         const at = birdFlight(age, dir);
         ctx.translate(snap(at.x), snap(at.y));
         ctx.scale(dir, 1);
@@ -2148,7 +2175,6 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       }
     },
     ...drawnAlike(Object.keys(BIRDS), ({ type, x, groundOffset, mirrored, scene }) => {
-      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
       const bird = BIRDS[type];
       const flight = scene.flight;
       if (flight) {
@@ -2173,7 +2199,6 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     ...drawnAlike(FARM_ANIMALS, ({ type, x, y, groundOffset, wall, mirrored, scene }) => {
       // Grazes where it was placed and watches a rider nearby. A sheep or a
       // lamb, startled, trots off in world directions, whichever way it faced.
-      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
       const flight = scene.flight;
       const time = scene.time || 0;
       const phase = farmPhase(x);
@@ -2247,7 +2272,6 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     "fishing-rod"({ type, x, y, groundOffset, wall, mirrored, scene }) {
       // Each part stands on the ground under it, and the line falls from the
       // tip of the rod to the water, where the float rides the ripples.
-      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
       const time = scene.time || 0;
       for (const { part, x: local } of FISHING_PARTS) {
         ctx.save();
@@ -2330,7 +2354,6 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       const dir = flight ? flight.dir : -1;
       const age = flight ? flight.age : 0;
       const at = flight ? geeseFlight(age, dir) : { x: 0, y: 0 };
-      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
       const from = flight?.from ?? { x: 0, y: wall?.centre ?? 0 };
       ctx.translate(snap(from.x + at.x), snap(from.y + at.y));
       // The leader last, in front of the rest.
@@ -2349,7 +2372,6 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       if (flight) {
         // Runs and climbs in world directions, whichever way it was facing.
         if (mirrored) ctx.scale(-1, 1);
-        const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
         const age = flight.age;
         const dash = squirrelDash(wall, flight.dir, age);
         if (dash.hidden) return;
@@ -2422,7 +2444,6 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       const roll = tumbleweedRoll(wall?.path, scene.time || 0, propNoise(x, 6), wind);
       if (roll.alpha > 0) {
         ctx.globalAlpha *= roll.alpha;
-        const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
         ctx.translate(snap(roll.distance * downwind), snap(roll.dy - roll.lift) - TUMBLEWEED_RADIUS);
         drawTumbleweed({ pixelPath, pixelRect }, roll.angle * downwind);
       }
@@ -2441,7 +2462,6 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       // Hops about, and bounds off once startled, in world directions,
       // whichever way it was placed facing. On snow it is a white hare.
       if (mirrored) ctx.scale(-1, 1);
-      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
       const flight = scene.flight;
       const hop = flight
         ? rabbitFlee(wall, flight.from ?? 0, flight.dir, flight.age)
@@ -2456,7 +2476,6 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       // Stands where it was placed and looks at a rider nearby; startled, it
       // bounds off in world directions, whichever way it was facing.
       if (mirrored) ctx.scale(-1, 1);
-      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
       const animal = HOOFED_PROPS[type];
       const flight = scene.flight;
       const facing = mirrored ? -1 : 1;
@@ -2513,7 +2532,6 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     crab({ x, wall, scene }) {
       // Scuttles about; startled, it digs in, unless a wheel bowls it over
       // first (scene.flight.knocked), when it tumbles onto its back.
-      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
       const flight = scene.flight;
       const crab = flight
         ? crabFlee(wall, flight.from ?? 0, flight.dir, flight.age, flight.knocked ?? null)
@@ -2837,7 +2855,6 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
         return;
       }
       const orbit = vultureOrbit(scene.time || 0, propNoise(x, 7));
-      const snap = (value) => Math.round(value / ART_PIXEL) * ART_PIXEL;
       ctx.translate(snap(orbit.dx), snap((wall?.centre ?? 0) + orbit.dy));
       if (orbit.banking) drawVultureBanking({ pixelRect });
       else {
@@ -2924,17 +2941,47 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     mushrooms({ groundOffset }) {
       drawMushrooms({ pixelRect }, groundOffset);
     },
+    "mine-track"({ groundOffset, wall }) {
+      const { left, right, leftWall, rightWall } = wall || { left: 40, right: 40, leftWall: false, rightWall: false };
+      const [from, to] = [-snap(left), snap(right)];
+      drawRails({ pixelRect }, from, to, groundOffset, false, false);
+      // Torn off where it stops short at a drop.
+      if (!leftWall && left < RAIL_REACH) drawTornTrack({ pixelRect }, from, -1, groundOffset(from + 1));
+      if (!rightWall && right < RAIL_REACH) drawTornTrack({ pixelRect }, to, 1, groundOffset(to - 1));
+    },
+    "winding-tower"({ type, x, wall, scene }) {
+      // Over an open shaft it stands on a collar, with guide rails below.
+      if (wall?.floor > COLLAR.top + COLLAR.height) {
+        drawShaftGuides({ pixelRect }, COLLAR.top + COLLAR.height, wall.floor);
+        drawShaftCollar({ pixelRect });
+      }
+      // The wheel turns as if a cage were always on its way.
+      drawShaftRope({ pixelRect }, wall?.floor ?? 0);
+      drawCanopy(type);
+      ctx.translate(HEADGEAR.x, HEADGEAR.y);
+      drawCanopy("headgear", headgearFrame(scene.time || 0, propNoise(x, 91)));
+    },
+    "lift-cage"({ type, x, y, wall, mirrored, scene }) {
+      if (wall?.guides != null) drawShaftGuides({ pixelRect }, wall.roof, wall.guides);
+      drawCageRope({ pixelRect }, wall?.roof ?? CAGE.ring - CAGE.rope);
+      ctx.translate(cageSway(scene, x, y, mirrored), 0);
+      drawCanopy(type);
+      drawCageLamp({ pixelRect });
+    },
+    "lantern-hook"({ x, y, wall, mirrored, scene }) {
+      ctx.translate(0, wall?.body ?? 0);
+      drawLanternHook({ pixelRect }, hookSwing(scene, x, y + (wall?.body ?? 0), mirrored));
+    },
     minecart({ type, groundOffset, wall, mirrored }) {
       const fit = wall || { left: 40, right: 40, leftWall: false, rightWall: false };
       // Rails run in world space, so a mirrored cart's track is mirrored back.
       const [left, right, openLeft, openRight] = mirrored
         ? [-fit.right, fit.left, !fit.rightWall, !fit.leftWall]
         : [-fit.left, fit.right, !fit.leftWall, !fit.rightWall];
-      const snapTo = (value) => Math.round(value / 2) * 2;
-      drawRails({ pixelRect }, snapTo(left), snapTo(right), groundOffset, openLeft, openRight);
+      drawRails({ pixelRect }, snap(left), snap(right), groundOffset, openLeft, openRight);
       // The cart tilts to sit both wheels on the rails.
-      const [rear, front] = CART_WHEELS.map((wx) => snapTo(groundOffset(wx)));
-      ctx.translate(0, snapTo((rear + front) / 2) + RAIL_TOP);
+      const [rear, front] = CART_WHEELS.map((wx) => snap(groundOffset(wx)));
+      ctx.translate(0, snap((rear + front) / 2) + RAIL_TOP);
       ctx.rotate(Math.atan2(front - rear, CART_WHEELS[1] - CART_WHEELS[0]));
       drawCanopy(type);
     },
@@ -3324,9 +3371,18 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       ctx.restore();
       return;
     }
-    if (type === "lantern") {
-      const centreY = y + (fit?.body || 0) + LANTERN_CENTRE;
-      const { chain, swing } = lanternHang(fit, scene, x, y);
+    if (type === "lantern" || type === "lantern-hook" || type === "lift-cage") {
+      const body = fit?.body || 0;
+      const [lampX, lampY] = { lantern: [0, LANTERN_CENTRE], "lantern-hook": [HOOK_LIGHT.x * dir, HOOK_LIGHT.y], "lift-cage": [CAGE_LIGHT.x * dir, CAGE_LIGHT.y] }[type];
+      const centreX = x + lampX;
+      const centreY = y + body + lampY;
+      let sway;
+      if (type === "lift-cage") sway = cageSway(scene, x, y, false);
+      else if (type === "lantern-hook") sway = lanternSway(HOOK.chain, hookSwing(scene, x, y + body, false));
+      else {
+        const { chain, swing } = lanternHang(fit, scene, x, y);
+        sway = lanternSway(chain, swing);
+      }
       const flicker = lanternFlicker(x, time);
       ctx.save();
       ctx.imageSmoothingEnabled = false;
@@ -3335,11 +3391,11 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       // built pixel by pixel, too slow to follow every swing, and the swing
       // is small beside its reach.
       if (trail && prop && !emissive) {
-        const light = lanternLightSprite(trail, prop, x, centreY);
+        const light = lanternLightSprite(trail, prop, centreX, centreY);
         ctx.globalAlpha = strength * flicker;
         ctx.drawImage(light.canvas, light.left, light.top, light.size, light.size);
       }
-      ctx.translate(Math.round(x / 2) * 2 + lanternSway(chain, swing), Math.round(centreY / 2) * 2);
+      ctx.translate(Math.round(centreX / 2) * 2 + sway, Math.round(centreY / 2) * 2);
       if (!emissive) {
         ctx.globalAlpha = 0.22 * strength * flicker;
         drawPixelDisc(0, 0, 16, LANTERN_LIGHT.flame, 2);

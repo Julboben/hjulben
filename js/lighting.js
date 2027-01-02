@@ -17,6 +17,7 @@ import { terrainBodySpans, terrainSolidAt } from "./terrain-runtime.js";
 import { isSeeThrough } from "./materials.js";
 import { isLava, waterColumns } from "./water.js";
 import { LANTERN_CENTRE } from "./cave-props.js";
+import { CAGE_LIGHT, HOOK_LIGHT } from "./pit-props.js";
 import { SHAFT_SLANT, amberKind, amberLight } from "./cave-light-props.js";
 import { CRANE_LIGHTS, LAMP_HEAD } from "./city-props.js";
 import { BUOY_LAMP, buoyLit } from "./beach-props.js";
@@ -40,7 +41,7 @@ import { WHEEL_EYE } from "./volcano-props.js";
 import { lightsLevel } from "./wreck.js";
 
 const LIGHT_PROPS = new Set([
-  "lantern", "mine-lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS),
+  "lantern", "lantern-hook", "lift-cage", "mine-lamp", "traffic-light", "bus-stop", "hot-dog-cart", ...Object.keys(NEON_SIGNS),
   "buoy", "buoy-green", "torch", "wall-torch", "wall-lamp", "strip-light", "fireplace", "lamp", "mushrooms", "glow-worms",
   "wheel-eye", "crystal", "amber-crystal", "goblins-gold", "light-shaft", "crane", "hut", "farmhouse",
   "wind-turbine", "tent", "watchtower", "lighthouse", "globe-lamp", "metro-train", "metro-car", "ferris-wheel", "nisse-door", ...Object.keys(SHIP_LIGHTS), ...Object.keys(WINDOWS), ...Object.keys(CLOCKS),
@@ -614,6 +615,9 @@ export function createLighting(live, { still = false } = {}) {
       if (type === "lantern") {
         const cy = y + (fit?.body || 0) + LANTERN_CENTRE;
         lights.push({ kind: type, phase: prop.x, x: prop.x, y: cy, radius: 150, color: LANTERN, flare: LANTERN_FLARE });
+      } else if (type === "lantern-hook" || type === "lift-cage") {
+        const lamp = type === "lift-cage" ? at(CAGE_LIGHT.x, CAGE_LIGHT.y) : at(HOOK_LIGHT.x, (fit?.body ?? 0) + HOOK_LIGHT.y);
+        lights.push({ kind: "lantern", phase: prop.x, x: lamp.x, y: lamp.y, radius: 150, color: LANTERN, flare: LANTERN_FLARE });
       } else if (type === "mine-lamp") {
         // Electric, so it is steady, and a little wider than a lantern's.
         lights.push({ x: prop.x, y: y + (fit?.body || 0) + 4, radius: 165, color: LANTERN, flare: LANTERN_FLARE });

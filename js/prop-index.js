@@ -3,6 +3,7 @@
 import { OVERHANGING_PROPS, PAINTED_PROPS, isPaintOnly, propRotation } from "./prop-rules.js";
 import { terrainGeometry } from "./terrain.js";
 import { PASS_PROPS, STARTLE } from "./scenery.js";
+import { RAIL_REACH } from "./prop-placement.js";
 import { CRANE_LIGHTS, LAMP_HEAD } from "./city-props.js";
 import { CAMERA_TALLY, HALFWAY_BEACON } from "./event-props.js";
 import { SEARCHLIGHT, SEARCHLIGHT_BEAM } from "./prison-props.js";
@@ -35,6 +36,7 @@ import { CYPRESSES, HANGING_FLOWERS, HANGING_FLOWERS_BOUNDS, PERGOLAS, PERGOLA_B
 import { BIRCH_TOP, DEER_RANGE } from "./woods-props.js";
 import { BENT_TREE_BOUNDS, GOAT_RANGE, LEAFY_BENT_TREE_BOUNDS } from "./alpine-props.js";
 import { RUBBLE_BOUNDS, WINCH_BOUNDS, WINCH_REACH } from "./mine-props.js";
+import { CAGE_BOUNDS, CAGE_LIGHT, HOOK_LIGHT, TORN_TRACK, WINDING_TOWER_BOUNDS } from "./pit-props.js";
 import { GOLD_REACH, SHAFT_REACH, shaftSpan } from "./cave-light-props.js";
 import { BUNTING, CRAB_RANGE } from "./coast-props.js";
 import { WINDOWS } from "./window-props.js";
@@ -312,6 +314,9 @@ const PROP_REACH = {
   "trestle-heavy": 100,
   ...Object.fromEntries(Object.keys(PERGOLAS).map((type) => [type, PERGOLA_BOUNDS[2] + 4])),
   minecart: 150,
+  "mine-track": RAIL_REACH + TORN_TRACK.reach + 4,
+  "winding-tower": WINDING_TOWER_BOUNDS[2] + 4,
+  "lift-cage": CAGE_BOUNDS[2] + 8,
   bats: 220,
   fish: FISH_RANGE + 120,
   frog: 70,
@@ -388,6 +393,8 @@ export const PROP_GLOWS = {
   "buoy-green": { reach: 60, head: [0, BUOY_LAMP], darkOnly: true },
   crane: { reach: 180, head: CRANE_LIGHTS[0], darkOnly: true },
   lantern: { reach: 100 },
+  "lantern-hook": { reach: 100, head: [HOOK_LIGHT.x, HOOK_LIGHT.y], wallMounted: true },
+  "lift-cage": { reach: 100, head: [CAGE_LIGHT.x, CAGE_LIGHT.y], airborne: true },
   torch: { reach: 100, head: [TORCH_FLAME.x, TORCH_FLAME.y] },
   "wall-torch": { reach: 100, head: [0, WALL_TORCH.flame], wallMounted: true },
   fireplace: { reach: 100, head: [0, FIRE.y - 10] },

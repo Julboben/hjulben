@@ -230,6 +230,7 @@ import {
   LOOKOUT_BOUNDS,
   drawLookoutTower,
 } from "./countryside-props.js";
+import { CAGE_BOUNDS, HEADGEAR_BOUNDS, WINDING_TOWER_BOUNDS, drawHeadgear, drawLiftCage, drawWindingTower } from "./pit-props.js";
 import { PEACOCK_BOUNDS, WATER_SCREW_BOUNDS, drawPeacock, drawWaterScrew } from "./palace-props.js";
 import { createCanvas, ART_PIXEL, createDrawingTools } from "./drawing-tools.js";
 import {
@@ -352,6 +353,9 @@ const CANOPY_SPRITES = {
   barrel: { bounds: BARREL_BOUNDS, draw: drawBarrel },
   barrels: { bounds: BARRELS_BOUNDS, draw: drawBarrels },
   winch: { bounds: WINCH_BOUNDS, draw: drawWinch },
+  "lift-cage": { bounds: CAGE_BOUNDS, draw: drawLiftCage },
+  "winding-tower": { bounds: WINDING_TOWER_BOUNDS, draw: drawWindingTower },
+  headgear: { bounds: HEADGEAR_BOUNDS, draw: drawHeadgear },
   kibble: { bounds: KIBBLE_BOUNDS, draw: drawKibble },
   "bent-tree": { bounds: BENT_TREE_BOUNDS, draw: drawBentTree },
   shipwreck: { bounds: SHIPWRECK_BOUNDS, draw: drawShipwreck },
