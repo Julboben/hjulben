@@ -116,8 +116,9 @@ function runProblem(run) {
 // Saves a finished run as the replay bot's reference for the official trail
 // it finishes (see scripts/record-replays.mjs). The run says nothing about
 // which trail it was, as a playtest doesn't know its file, so it's replayed
-// against every saved official trail. A playtest of unsaved edits finishes
-// none of them.
+// against every saved official trail. It is the one it finishes with its last
+// input, as the start of a long run can happen to finish a short trail too. A
+// playtest of unsaved edits finishes none of them.
 async function handleReferenceRun(request, response) {
   if (request.method !== 'POST') return sendJson(response, 405, { error: 'Use POST to save a reference run.' });
   let run;
@@ -126,7 +127,10 @@ async function handleReferenceRun(request, response) {
   if (problem) return sendJson(response, problem.status, { error: problem.error });
   const inputs = decodeInputs(run.inputs);
   const seed = Number.isFinite(run.seed) ? run.seed : 1;
-  const entry = loadCatalogTrails('official').find(candidate => simulateRun(candidate.trail, inputs, { seed }).ride.status === 'won');
+  const entry = loadCatalogTrails('official').find(candidate => {
+    const { ride } = simulateRun(candidate.trail, inputs, { seed });
+    return ride.status === 'won' && ride.steps === inputs.length;
+  });
   if (!entry) return sendJson(response, 422, { error: 'The run doesn\'t finish any saved official trail. Save the trail first.' });
   const file = replayFile(entry);
   const target = path.join(humanRunsRoot, file);
