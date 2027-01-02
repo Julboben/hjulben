@@ -152,6 +152,10 @@
       "file": "thumbnails/official/brake-point-98498415.webp",
       "from": "04e8fd4791c1b852f6ef48716366be0770a6f45497d812b96032addc3c8499bc"
     },
+    "official:high-hopes": {
+      "file": "thumbnails/official/high-hopes-95caca03.webp",
+      "from": "17359542f048c09c1229d0036e870419e7cd2ef24d4d446109173077dd9cba66"
+    },
     "official:rooftops": {
       "file": "thumbnails/official/rooftops-e845461a.webp",
       "from": "b5a7edeedd8f8fae6608224ad0ae646cf5827a44e8d3e6e7f2104d3b1c083f42"
@@ -187,10 +191,6 @@
     "official:elastic-summit": {
       "file": "thumbnails/official/elastic-summit-2ad11ed7.webp",
       "from": "a42f2a981f3f47449fed2d7f62fdfa1fb6c68273661e09f18e9429e144776587"
-    },
-    "official:high-hopes": {
-      "file": "thumbnails/official/high-hopes-95caca03.webp",
-      "from": "77d1ba625a63814ac1fb4203cb0aa1dd29d1ead541bcbd19dda5d697d185c65b"
     },
     "official:black-beach": {
       "file": "thumbnails/official/black-beach-6a6e216c.webp",

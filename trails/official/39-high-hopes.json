@@ -2,6 +2,7 @@
   "name": "High Hopes",
   "description": "Steeper faces create wheelies and bigger airtime. Shift your weight early, then use small lean inputs to match the landing slope.",
   "lesson": "Steeper faces that lift the front and throw bigger air. Shift your weight early, then match the landing slope with small leans.",
+  "world": "The City",
   "start": {
     "x": 90,
     "y": null,

@@ -22,7 +22,7 @@ Create new trails as a single JSON file each, following the format below.
 4. `trails/custom/README.md`: Where custom trail files go and how they are loaded
 5. `trails/official/01-the-orchard.json`: Example trail: easy
 6. `trails/official/17-kicker-canyon.json`: Example trail: medium
-7. `trails/official/43-long-way-up.json`: Example trail: advanced
+7. `trails/official/44-long-way-up.json`: Example trail: advanced
 8. `trails/bonus/01-the-bonny-tyler.json`: Example trail: hard
 
 ---
@@ -5027,7 +5027,7 @@ Example trail: medium.
 
 ---
 
-## `trails/official/43-long-way-up.json`
+## `trails/official/44-long-way-up.json`
 
 Example trail: advanced.
 
