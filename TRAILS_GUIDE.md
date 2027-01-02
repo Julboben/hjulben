@@ -50,7 +50,7 @@ Turning around (`Space`, `B` on a gamepad, **Flip** on touch) swaps which wheel 
 1. **Turn to reach a point behind you (Windfall).** You start facing east, with the first apple floating high above a slope just ahead, out of reach from the ground. Ride under it, down into a bowl and partway up the long ramp beyond. Let go, and as the bike rolls back, turn and drive down. The speed carries you up a west-facing kicker that throws you up to the apple. Then the trail ends in a dead end at a stack of hay bales with the last apple. The flower hangs over a dip behind a kicker you passed on the way, so you turn once more and hop to it, which repeats the hop from Apple Valley.
 2. **Turn to climb (Switchback).** Several roll-back turns zig-zag up between ramps to a cabin. Wildwood, the Woods finale, turns it on an island: ride past one out of reach, up a ramp, roll back and turn, and the hump at the ramp's foot throws you back up onto it.
 3. **Turn in the air (Boomerang).** Jump off a kicker, turn at the top of the jump, and land facing the other way on a ledge behind and above the takeoff. The climb zigzags up a gorge this way, across the same waterfall on every floor, and a miss drops into a pool a floor or two down. A ledge about 195 above the floor, reaching out over the curl of the kicker, is the kindest to land on. Keep the rock above clear to about 390 over the floor, or riders hit their heads at the top of the throw.
-4. **Put it all together.** Out and Back turns once, at the far end: ride up the curled bow of a stranded ferry, turn as the bike falls back, and carry that speed home over the bridge you rode under on the way out. The Shaft is a vertical climb made entirely of switchbacks. Elastic Summit needs a switchback under pressure.
+4. **Put it all together.** Out and Back turns once, at the far end: ride up the curled bow of a stranded ferry, turn as the bike falls back, and carry that speed home over the bridge you rode under on the way out. The Shaft is a vertical climb made entirely of switchbacks, with water rising behind you: every side gallery runs up past the end of the floor above, over a crest and up a bank, and the roll back down throws you across the gap onto that floor. The crest wants to be about 45 above the floor's end and 200 from it, and the bank about 40° so the bike rolls back instead of falling. Elastic Summit needs a switchback under pressure.
 
 What building Windfall showed, measured in the physics:
 
@@ -74,7 +74,7 @@ What building Windfall showed, measured in the physics:
 | Climbing for height | Barnstormer | High Orchard | Long Way Up |
 | Floating islands | Sky Ladder | Floating Fields | High Orchard, Wildwood |
 | Steep climbs | Barnstormer | Kickback | Long Way Up |
-| Wheelies | Kickback | Switchback | The Shaft |
+| Wheelies | Kickback | Switchback | — |
 | Drops and step-downs | Stump Drops | Switchback | Sinkhole |
 | Distance control (hopping crest to crest) | Dune Sea | The Sandpits | Hoodoo Crossing |
 | Pits with a floor | The Sandpits | Mirage | Sinkhole |
@@ -89,6 +89,7 @@ What building Windfall showed, measured in the physics:
 | Loops | The Ring | Underground Spirals | Elastic Summit |
 | Spikes | Killer Street | Spin Cycle | Rooftops |
 | Fog | Whiteout | Elastic Summit | — |
+| Water that rises | The Shaft | — | — |
 | Lava | Black Beach | Lava Tube | Stepping Stones, Crater Rim |
 | Lava that rises | Eruption | — | — |
 | Fireballs | Stepping Stones | Lord of the Wheels | — |
