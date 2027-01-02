@@ -202,7 +202,7 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
 ## The Mountains
 
-*Snow and rock, `mountains` backdrop, worsening weather. The final tests.*
+*Snow and rock, `mountains` backdrop, worsening weather. Everything the career has taught, in snow and storm.*
 
 - **43. Long Way Up:** Endurance. An 800+ unit climb where you must not lose momentum. *Also new:* Light snow (`snow` ≈ 0.3), cairns. (gold 20 s, bot 28.2 s)
 
@@ -229,6 +229,34 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 - **48. High Hopes:** Steeper faces that lift the front and throw bigger air. Shift your weight early, then match the landing slope with small leans. (gold 18.5 s, bot 36.5 s)
 
   > Steeper faces create wheelies and bigger airtime. Shift your weight early, then use small lean inputs to match the landing slope.
+
+## The Volcano
+
+*Basalt and ash, `volcano` backdrop, from late afternoon into the night. Lava ends the run at any touch, so a miss costs everything. The final tests, for riders who have done the rest.*
+
+- **49. Black Beach:** Landing on top of basalt columns, and rolling off an edge slowly for an apple at its foot. *Also new:* Black ash and basalt, a sea cave, steam, and the volcano on the horizon. (gold 26 s, bot 25.2 s)
+
+  > The one on the black beach, with the volcano still far off. A way into the world of basalt and ash, with its own small puzzles. 1. Dunes of ash, with apple 1 over the tallest. 2. Up onto the headland. 3. Apple 2 at the foot of a sheer drop in a hole in the headland: come in fast and you fly over it. Roll off the edge. 4. Off the headland through apple 3, onto the dune below. 5. Apple 4 is at the back of the sea cave under the headland: turn around, in through the tide pool, and out again. 6. Two sea stacks, with apple 5 between them, over deep water. The flower floats just past the edge of the second: leap for it. Across the water the lava falls into the sea.
+
+- **50. Stepping Stones:** Measured hops from stone to stone, with the speed set before each one and lava for every miss, then a gap to time. *Also new:* A river of lava to cross, its glow on the columns, a causeway of single columns, and fireballs. (gold 19 s, bot 18.2 s)
+
+  > The one where you hop across a river of lava on broken columns. Nothing forgives a miss here. 1. Off the bank onto the first stone, at any speed. 2. Three drops, each shorter and lower than the last: the gas that clears one overshoots the next, so brake on the stone. Apple 1 hangs in the first gap, apple 2 in the third. 3. The causeway: single columns with gaps a wheel falls into when it goes slowly. Carry the speed across. 4. The anvil: apple 3 is under its overhang. Roll off the end, turn on the low stone and back in under, then make the next jump from its short run-up. 5. The last stone has a pool of lava in its top, with apple 4 over it. 6. Down through the dip at full gas and over the widest gap, through apple 5. A fireball leaps through it every 3.2 seconds: a run without a stop gets there while it is down, and anyone else watches the lava swell and goes as the ball falls. The flower floats off the end of the last climb.
+
+- **51. Lava Tube:** Riding by the light of lava, low jumps under a roof, and turning in the air with lava under the miss. *Also new:* A lava tube: three dark floors lit from the pools at the bottom, and a skylight to come out through. (gold 20 s, bot 19.3 s)
+
+  > The one in the dark, lit by nothing but lava. An old lava tube has fallen in until its three floors lie open to each other, and the way out is up through all of them. 1. Down from the light and over the first pool, through apple 1, under a roof too low for a high jump. 2. Two more pools along the bottom, with a crest between them: stay low over it. 3. The curled wall: full gas in, turn at the top of the throw and land west on the middle floor, through apple 2. 4. Back west over the holes you rode under, each with its pool a floor further down. Apple 3 hangs in the first, and apple 4 over a puddle of lava in the floor. 5. The second curl throws you up through the skylight, into the open air and apple 5, to land facing east on top. 6. Over the last hole, through apple 6, and up the long slope. The flower floats over the gap at the end of it.
+
+- **52. Crater Rim:** Carrying speed up a long climb, and committing to the two longest jumps of the career. *Also new:* A volcano to climb from foot to crater, by night, with a cavern of lava under it. (gold 30 s, bot 28.3 s)
+
+  > The one where you climb a volcano and jump its crater. 1. The climb: three steep slopes of loose ash, each with a terrace to gather speed on. Apple 1 hangs over a puddle of lava on the first, apple 2 over the hump on the second. 2. The rim: all the speed the last terrace gives, off the kicker and over the crater, through apple 3. 3. Down the far side without braking, off the end of the shelf and over the whole river of lava that pours from it, through apple 4. Ride it slowly and you land in the stream. 4. The cavern: drop off the overhang, turn, and ride back in under the mountain. Apple 5 hangs at the edge over the lake of lava. 5. Out again and up the last wall. The flower floats over the crack at the top.
+
+- **53. Eruption:** Riding against a clock you can see: lava that rises through the whole trail. *Also new:* A lake of lava that climbs from the bottom of the trail to the top. (gold 21 s, bot 20.1 s)
+
+  > The one where the lava comes up behind you. You start at the bottom of a waking volcano, and the lake under you is rising: the only way out is the top, and whoever stops is caught. 1. Up the broken slope and through apple 1, while the lake still looks far down. 2. Two stones across the shaft, with apple 2 between them. 3. The long face: no run-up to spare. 4. The low gallery: bumps under a hanging roof. Keep the wheels down. 5. Apple 4 lies at the bottom of a hollow, and you have to go down for it as the lava comes up to meet you. Late, and the hollow has flooded. 6. The last face, apple 5 on its brow, and the kicker on the rim. The flower floats out over the far side of the mountain.
+
+- **54. Lord of the Wheels:** Everything the world has taught, ending with a leap of faith into the fire. *Also new:* A black gate, a spiders' tunnel, a watching tower and the mountain with the fire inside it. (gold 25 s, bot 24.1 s)
+
+  > The last one: one wheel to rule them all, and it has to go back into the fire. 1. Through the black gate, and over two cracks in the plain, with apple 1 over the second and a fireball that comes up through it every 3 seconds. 2. Up the pass and through the spiders' tunnel: apple 2 lies at the bottom of their hollow, and the roof hangs low over the way out. 3. Over the gorge through apple 3, to the plateau where the great wheel on its tower watches you go by. 4. Up the side of Mount Vroom on two curled ledges: throw the bike up, turn at the top, land facing back. Apples 4 and 5 hang at the top of the throws. 5. In through the door to the fire. The flower floats over the Crack of Vroom, and there is nothing to land on beyond it: leap in.
 
 ## Bonus trails
 

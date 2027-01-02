@@ -89,6 +89,9 @@ What building Windfall showed, measured in the physics:
 | Loops | The Ring | Underground Spirals | Elastic Summit |
 | Spikes | Killer Street | Spin Cycle | Rooftops |
 | Fog | Whiteout | Elastic Summit | — |
+| Lava | Black Beach | Lava Tube | Stepping Stones, Crater Rim |
+| Lava that rises | Eruption | — | — |
+| Fireballs | Stepping Stones | Lord of the Wheels | — |
 
 ## Difficulty by world
 
@@ -104,6 +107,7 @@ What a world's trails aim for. Which trails are in each world, in order, is in [
 | The City | 3200–4000 | 120 | 5–7 | 2–6 | 20–30 |
 | The Coast | 5000–5200, over several floors | 200 | 15, on every floor | 0 | 85–95 |
 | The Mountains | 3500–5000 | 160 | 5–8 | 2–8 | 24–40 |
+| The Volcano | 2800–5700 | 690, over a crater | 5–6 | 0, but lava under the misses | 19–30 |
 
 ---
 
@@ -129,6 +133,7 @@ The trails use only what the game supports today, so new riding elements run out
 8. **Study a real place before building it.** When a trail is after a real or historical place, look at pictures of it first and pick out what makes it recognisable. Then check that what you add belongs there and then: the palace in Hanging Gardens has open arches, since window glass came centuries after Babylon.
 9. **Pace rising water or lava against a real run.** A body that rises (see `TRAIL_FORMAT.md`) is only a threat while the rider can see it. Compare its height with the bike's through a saved run: the best riders should see it below them in the gaps, and a low point that everyone has to ride down to should flood at about one and a half times the run's time. Set bronze to a time that still gets out. Look at it fully risen, too: if it ends higher than the ground at either end of its rectangle, it stands there as a block of lava in the open air.
 10. **Climb fast on slopes, not steps.** A flight of steps, even ones 10 units high, takes all the speed out of the bike. Use steps where the rider should slow down, and a smooth slope where they need the speed for what comes next.
+11. **Give a fireball a beat a clean run never has to wait for.** Time it so the ball is down when a rider who doesn't stop comes by (see `TRAIL_FORMAT.md`). Then it tests nerve at speed, and only those who lost time earlier have to stand and watch the lava. One on a jump is plenty, and it belongs where the lava can be seen from the run-up.
 
 ---
 

@@ -1,0 +1,3309 @@
+{
+  "backdrop": "volcano",
+  "world": "The Volcano",
+  "spikes": [],
+  "water": [
+    {
+      "x": -240,
+      "y": 712,
+      "width": 4880,
+      "depth": 308,
+      "kind": "lava",
+      "rise": {
+        "height": 1132,
+        "speed": 34,
+        "delay": 4
+      }
+    }
+  ],
+  "props": [
+    {
+      "type": "amber-crystal",
+      "x": -130,
+      "y": 610,
+      "layer": "back"
+    },
+    {
+      "type": "stalactites",
+      "x": -60,
+      "y": 300,
+      "layer": "back"
+    },
+    {
+      "type": "stalagmites",
+      "x": 180,
+      "y": 604,
+      "layer": "back"
+    },
+    {
+      "type": "pebbles",
+      "x": 330,
+      "y": 600,
+      "layer": "back"
+    },
+    {
+      "type": "amber-crystal",
+      "x": 500,
+      "y": 568,
+      "layer": "back"
+    },
+    {
+      "type": "stalactites",
+      "x": 640,
+      "y": 262,
+      "layer": "back"
+    },
+    {
+      "type": "stalagmites",
+      "x": 800,
+      "y": 490,
+      "layer": "back"
+    },
+    {
+      "type": "steam-vent",
+      "x": 880,
+      "y": 486,
+      "layer": "back"
+    },
+    {
+      "type": "amber-crystal",
+      "x": 1200,
+      "y": 444,
+      "layer": "back"
+    },
+    {
+      "type": "stalactites",
+      "x": 1300,
+      "y": 150,
+      "layer": "back"
+    },
+    {
+      "type": "amber-crystal",
+      "x": 1520,
+      "y": 394,
+      "layer": "back"
+    },
+    {
+      "type": "amber-crystal",
+      "x": 1810,
+      "y": 384,
+      "layer": "back"
+    },
+    {
+      "type": "stalactites",
+      "x": 1780,
+      "y": 90,
+      "layer": "back"
+    },
+    {
+      "type": "steam-vent",
+      "x": 1840,
+      "y": 378,
+      "layer": "back"
+    },
+    {
+      "type": "stalagmites",
+      "x": 2240,
+      "y": 110,
+      "layer": "back"
+    },
+    {
+      "type": "stalactites",
+      "x": 2300,
+      "y": -70,
+      "layer": "back"
+    },
+    {
+      "type": "amber-crystal",
+      "x": 2350,
+      "y": 122,
+      "layer": "back"
+    },
+    {
+      "type": "amber-crystal",
+      "x": 2610,
+      "y": 120,
+      "layer": "back"
+    },
+    {
+      "type": "stalactites",
+      "x": 2660,
+      "y": -40,
+      "layer": "back"
+    },
+    {
+      "type": "stalagmites",
+      "x": 2850,
+      "y": 108,
+      "layer": "back"
+    },
+    {
+      "type": "skeleton",
+      "x": 3235,
+      "y": 262,
+      "layer": "back"
+    },
+    {
+      "type": "amber-crystal",
+      "x": 3290,
+      "y": 228,
+      "layer": "back"
+    },
+    {
+      "type": "stalactites",
+      "x": 3240,
+      "y": -70,
+      "layer": "back"
+    },
+    {
+      "type": "steam-vent",
+      "x": 3650,
+      "y": -26,
+      "layer": "back"
+    },
+    {
+      "type": "amber-crystal",
+      "x": 3780,
+      "y": -16,
+      "layer": "back"
+    },
+    {
+      "type": "stalactites",
+      "x": 3800,
+      "y": -300,
+      "layer": "back"
+    },
+    {
+      "type": "steam-vent",
+      "x": 4800,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "charred-tree",
+      "x": 5180,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "scrub-dry",
+      "x": 5300,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "charred-tree",
+      "x": 5480,
+      "y": null,
+      "layer": "back",
+      "flip": true
+    },
+    {
+      "type": "boulder",
+      "x": 5400,
+      "y": null,
+      "layer": "back"
+    }
+  ],
+  "name": "Eruption",
+  "description": "The one where the lava comes up behind you. You start at the bottom of a waking volcano, and the lake under you is rising: the only way out is the top, and whoever stops is caught.\n\n1. Up the broken slope and through apple 1, while the lake still looks far down.\n2. Two stones across the shaft, with apple 2 between them.\n3. The long face: no run-up to spare.\n4. The low gallery: bumps under a hanging roof. Keep the wheels down.\n5. Apple 4 lies at the bottom of a hollow, and you have to go down for it as the lava comes up to meet you. Late, and the hollow has flooded.\n6. The last face, apple 5 on its brow, and the kicker on the rim. The flower floats out over the far side of the mountain.",
+  "lesson": "Riding against a clock you can see: lava that rises through the whole trail.",
+  "alsoNew": "A lake of lava that climbs from the bottom of the trail to the top.",
+  "start": {
+    "x": 40,
+    "y": 594,
+    "facing": 1
+  },
+  "finish": {
+    "x": 4752,
+    "y": -470
+  },
+  "terrainBlocks": [
+    {
+      "id": "v10",
+      "material": "basalt",
+      "outer": {
+        "id": "v10o",
+        "nodes": [
+          {
+            "id": "v10-0",
+            "x": -240,
+            "y": 1100,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v10-1",
+            "x": -260,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v10-2",
+            "x": 0,
+            "y": 240,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v10-3",
+            "x": 900,
+            "y": 160,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v10-4",
+            "x": 1900,
+            "y": -40,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v10-5",
+            "x": 2120,
+            "y": -150,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v10-6",
+            "x": 3300,
+            "y": -140,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v10-7",
+            "x": 3900,
+            "y": -360,
+            "mode": "independent",
+            "in": [
+              3900,
+              -360
+            ],
+            "out": [
+              3920,
+              -378.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v10-8",
+            "x": 4020,
+            "y": -470,
+            "mode": "smooth",
+            "in": [
+              3991.7,
+              -450.7
+            ],
+            "out": [
+              4048.3,
+              -489.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v10-9",
+            "x": 4070,
+            "y": -476,
+            "mode": "smooth",
+            "in": [
+              4053.3,
+              -486
+            ],
+            "out": [
+              4086.7,
+              -466
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v10-10",
+            "x": 4120,
+            "y": -410,
+            "mode": "smooth",
+            "in": [
+              4098.3,
+              -423.3
+            ],
+            "out": [
+              4141.7,
+              -396.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v10-11",
+            "x": 4200,
+            "y": -396,
+            "mode": "smooth",
+            "in": [
+              4176.3,
+              -405.7
+            ],
+            "out": [
+              4223.7,
+              -386.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v10-12",
+            "x": 4262,
+            "y": -352,
+            "mode": "smooth",
+            "in": [
+              4245.3,
+              -368
+            ],
+            "out": [
+              4278.7,
+              -336
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v10-13",
+            "x": 4300,
+            "y": -300,
+            "mode": "independent",
+            "in": [
+              4293.7,
+              -308.7
+            ],
+            "out": [
+              4300,
+              -300
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v10-14",
+            "x": 4380,
+            "y": -300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v10-15",
+            "x": 4380,
+            "y": 1100,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [],
+      "layer": "back"
+    },
+    {
+      "id": "v1",
+      "material": "basalt",
+      "outer": {
+        "id": "v1o",
+        "nodes": [
+          {
+            "id": "v1-0",
+            "x": -2600,
+            "y": 1700,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v1-1",
+            "x": -2600,
+            "y": 1010,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v1-2",
+            "x": -700,
+            "y": 1010,
+            "mode": "independent",
+            "in": [
+              -700,
+              1010
+            ],
+            "out": [
+              -533.3,
+              1006.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v1-3",
+            "x": -200,
+            "y": 1000,
+            "mode": "smooth",
+            "in": [
+              -366.7,
+              1000
+            ],
+            "out": [
+              -33.3,
+              1000
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v1-4",
+            "x": 300,
+            "y": 1020,
+            "mode": "smooth",
+            "in": [
+              133.3,
+              1020
+            ],
+            "out": [
+              633.3,
+              1020
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v1-5",
+            "x": 1300,
+            "y": 1004,
+            "mode": "smooth",
+            "in": [
+              966.7,
+              1004
+            ],
+            "out": [
+              1533.3,
+              1004
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v1-6",
+            "x": 2000,
+            "y": 1012,
+            "mode": "independent",
+            "in": [
+              1766.7,
+              1009.3
+            ],
+            "out": [
+              2000,
+              1012
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v1-7",
+            "x": 3000,
+            "y": 1012,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v1-8",
+            "x": 3000,
+            "y": 1700,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "v2",
+      "material": "basalt",
+      "outer": {
+        "id": "v2o",
+        "nodes": [
+          {
+            "id": "v2-0",
+            "x": -400,
+            "y": 1100,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v2-1",
+            "x": -400,
+            "y": 612,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v2-2",
+            "x": -399,
+            "y": 612,
+            "mode": "independent",
+            "in": [
+              -399,
+              612
+            ],
+            "out": [
+              -286,
+              612
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v2-3",
+            "x": -60,
+            "y": 606,
+            "mode": "smooth",
+            "in": [
+              -173,
+              606
+            ],
+            "out": [
+              6.7,
+              606
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v2-4",
+            "x": 140,
+            "y": 606,
+            "mode": "smooth",
+            "in": [
+              73.3,
+              606
+            ],
+            "out": [
+              193.3,
+              606
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v2-5",
+            "x": 300,
+            "y": 602,
+            "mode": "smooth",
+            "in": [
+              246.7,
+              604.5
+            ],
+            "out": [
+              346.7,
+              599.8
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v2-6",
+            "x": 440,
+            "y": 560,
+            "mode": "smooth",
+            "in": [
+              393.3,
+              560
+            ],
+            "out": [
+              480,
+              560
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v2-7",
+            "x": 560,
+            "y": 572,
+            "mode": "smooth",
+            "in": [
+              520,
+              572
+            ],
+            "out": [
+              613.3,
+              572
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v2-8",
+            "x": 720,
+            "y": 502,
+            "mode": "smooth",
+            "in": [
+              666.7,
+              512.5
+            ],
+            "out": [
+              756.7,
+              494.8
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v2-9",
+            "x": 830,
+            "y": 488,
+            "mode": "smooth",
+            "in": [
+              793.3,
+              490.6
+            ],
+            "out": [
+              856.7,
+              486.1
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v2-10",
+            "x": 910,
+            "y": 484,
+            "mode": "smooth",
+            "in": [
+              883.3,
+              486.4
+            ],
+            "out": [
+              943.3,
+              481
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v2-11",
+            "x": 1010,
+            "y": 444,
+            "mode": "independent",
+            "in": [
+              976.7,
+              460.7
+            ],
+            "out": [
+              1010,
+              444
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v2-12",
+            "x": 1014,
+            "y": 456,
+            "mode": "independent",
+            "in": [
+              1014,
+              456
+            ],
+            "out": [
+              1016.7,
+              470
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v2-13",
+            "x": 1030,
+            "y": 540,
+            "mode": "smooth",
+            "in": [
+              1029.7,
+              502.7
+            ],
+            "out": [
+              1030.3,
+              577.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v2-14",
+            "x": 1016,
+            "y": 680,
+            "mode": "smooth",
+            "in": [
+              1015,
+              626.7
+            ],
+            "out": [
+              1017,
+              733.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v2-15",
+            "x": 1036,
+            "y": 860,
+            "mode": "smooth",
+            "in": [
+              1035.3,
+              790
+            ],
+            "out": [
+              1036.7,
+              930
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v2-16",
+            "x": 1020,
+            "y": 1100,
+            "mode": "independent",
+            "in": [
+              1022.7,
+              1060
+            ],
+            "out": [
+              1020,
+              1100
+            ],
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "v3",
+      "material": "basalt",
+      "outer": {
+        "id": "v3o",
+        "nodes": [
+          {
+            "id": "v3-0",
+            "x": 1128,
+            "y": 1100,
+            "mode": "independent",
+            "in": [
+              1128,
+              1100
+            ],
+            "out": [
+              1131.7,
+              1060
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v3-1",
+            "x": 1150,
+            "y": 860,
+            "mode": "smooth",
+            "in": [
+              1148.7,
+              936.7
+            ],
+            "out": [
+              1151.3,
+              783.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v3-2",
+            "x": 1136,
+            "y": 640,
+            "mode": "smooth",
+            "in": [
+              1136.7,
+              703.3
+            ],
+            "out": [
+              1135.3,
+              576.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v3-3",
+            "x": 1146,
+            "y": 480,
+            "mode": "independent",
+            "in": [
+              1144.3,
+              506.7
+            ],
+            "out": [
+              1146,
+              480
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v3-4",
+            "x": 1146,
+            "y": 452,
+            "mode": "independent",
+            "in": [
+              1146,
+              452
+            ],
+            "out": [
+              1170.7,
+              452
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v3-5",
+            "x": 1220,
+            "y": 442,
+            "mode": "smooth",
+            "in": [
+              1195.3,
+              446.9
+            ],
+            "out": [
+              1250.7,
+              435.9
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v3-6",
+            "x": 1312,
+            "y": 408,
+            "mode": "independent",
+            "in": [
+              1281.3,
+              419
+            ],
+            "out": [
+              1312,
+              408
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v3-7",
+            "x": 1316,
+            "y": 424,
+            "mode": "independent",
+            "in": [
+              1316,
+              424
+            ],
+            "out": [
+              1318.3,
+              446.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v3-8",
+            "x": 1330,
+            "y": 560,
+            "mode": "smooth",
+            "in": [
+              1330.7,
+              504
+            ],
+            "out": [
+              1329.3,
+              616
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v3-9",
+            "x": 1312,
+            "y": 760,
+            "mode": "smooth",
+            "in": [
+              1311.7,
+              670
+            ],
+            "out": [
+              1312.3,
+              850
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v3-10",
+            "x": 1332,
+            "y": 1100,
+            "mode": "independent",
+            "in": [
+              1328.7,
+              1043.3
+            ],
+            "out": [
+              1332,
+              1100
+            ],
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "v4",
+      "material": "basalt",
+      "outer": {
+        "id": "v4o",
+        "nodes": [
+          {
+            "id": "v4-0",
+            "x": 1430,
+            "y": 1100,
+            "mode": "independent",
+            "in": [
+              1430,
+              1100
+            ],
+            "out": [
+              1432.7,
+              1050
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v4-1",
+            "x": 1446,
+            "y": 800,
+            "mode": "smooth",
+            "in": [
+              1445,
+              883.3
+            ],
+            "out": [
+              1447,
+              716.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v4-2",
+            "x": 1436,
+            "y": 600,
+            "mode": "smooth",
+            "in": [
+              1434.3,
+              661.7
+            ],
+            "out": [
+              1437.7,
+              538.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v4-3",
+            "x": 1456,
+            "y": 430,
+            "mode": "independent",
+            "in": [
+              1452.7,
+              458.3
+            ],
+            "out": [
+              1456,
+              430
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v4-4",
+            "x": 1458,
+            "y": 406,
+            "mode": "independent",
+            "in": [
+              1458,
+              406
+            ],
+            "out": [
+              1482,
+              406
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v4-5",
+            "x": 1530,
+            "y": 392,
+            "mode": "smooth",
+            "in": [
+              1506,
+              398.3
+            ],
+            "out": [
+              1553.3,
+              385.9
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v4-6",
+            "x": 1600,
+            "y": 364,
+            "mode": "independent",
+            "in": [
+              1576.7,
+              371.9
+            ],
+            "out": [
+              1600,
+              364
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v4-7",
+            "x": 1604,
+            "y": 388,
+            "mode": "independent",
+            "in": [
+              1604,
+              388
+            ],
+            "out": [
+              1607,
+              416.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v4-8",
+            "x": 1622,
+            "y": 560,
+            "mode": "smooth",
+            "in": [
+              1622,
+              498
+            ],
+            "out": [
+              1622,
+              622
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v4-9",
+            "x": 1604,
+            "y": 760,
+            "mode": "smooth",
+            "in": [
+              1603.3,
+              670
+            ],
+            "out": [
+              1604.7,
+              850
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v4-10",
+            "x": 1626,
+            "y": 1100,
+            "mode": "independent",
+            "in": [
+              1622.3,
+              1043.3
+            ],
+            "out": [
+              1626,
+              1100
+            ],
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "v5",
+      "material": "basalt",
+      "outer": {
+        "id": "v5o",
+        "nodes": [
+          {
+            "id": "v5-0",
+            "x": 1712,
+            "y": 1100,
+            "mode": "independent",
+            "in": [
+              1712,
+              1100
+            ],
+            "out": [
+              1715.7,
+              1060
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-1",
+            "x": 1734,
+            "y": 860,
+            "mode": "smooth",
+            "in": [
+              1733.3,
+              940
+            ],
+            "out": [
+              1734.7,
+              780
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-2",
+            "x": 1716,
+            "y": 620,
+            "mode": "smooth",
+            "in": [
+              1718,
+              693.3
+            ],
+            "out": [
+              1714,
+              546.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-3",
+            "x": 1722,
+            "y": 420,
+            "mode": "independent",
+            "in": [
+              1721,
+              453.3
+            ],
+            "out": [
+              1722,
+              420
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v5-4",
+            "x": 1722,
+            "y": 396,
+            "mode": "independent",
+            "in": [
+              1722,
+              396
+            ],
+            "out": [
+              1764.7,
+              396
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-5",
+            "x": 1850,
+            "y": 376,
+            "mode": "smooth",
+            "in": [
+              1807.3,
+              387.2
+            ],
+            "out": [
+              1896.7,
+              363.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-6",
+            "x": 1990,
+            "y": 258,
+            "mode": "smooth",
+            "in": [
+              1943.3,
+              299.4
+            ],
+            "out": [
+              2033.3,
+              219.5
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-7",
+            "x": 2120,
+            "y": 136,
+            "mode": "smooth",
+            "in": [
+              2076.7,
+              154.7
+            ],
+            "out": [
+              2153.3,
+              121.6
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-8",
+            "x": 2220,
+            "y": 108,
+            "mode": "smooth",
+            "in": [
+              2186.7,
+              108
+            ],
+            "out": [
+              2263.3,
+              108
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-9",
+            "x": 2350,
+            "y": 122,
+            "mode": "smooth",
+            "in": [
+              2306.7,
+              122
+            ],
+            "out": [
+              2393.3,
+              122
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-10",
+            "x": 2480,
+            "y": 86,
+            "mode": "smooth",
+            "in": [
+              2436.7,
+              86
+            ],
+            "out": [
+              2523.3,
+              86
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-11",
+            "x": 2610,
+            "y": 120,
+            "mode": "smooth",
+            "in": [
+              2566.7,
+              120
+            ],
+            "out": [
+              2653.3,
+              120
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-12",
+            "x": 2740,
+            "y": 82,
+            "mode": "smooth",
+            "in": [
+              2696.7,
+              82
+            ],
+            "out": [
+              2773.3,
+              82
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-13",
+            "x": 2840,
+            "y": 108,
+            "mode": "smooth",
+            "in": [
+              2806.7,
+              108
+            ],
+            "out": [
+              2870,
+              108
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-14",
+            "x": 2930,
+            "y": 88,
+            "mode": "smooth",
+            "in": [
+              2900,
+              93.4
+            ],
+            "out": [
+              2956.7,
+              83.2
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-15",
+            "x": 3010,
+            "y": 150,
+            "mode": "smooth",
+            "in": [
+              2983.3,
+              128.1
+            ],
+            "out": [
+              3046.7,
+              180.1
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-16",
+            "x": 3120,
+            "y": 246,
+            "mode": "smooth",
+            "in": [
+              3083.3,
+              236.1
+            ],
+            "out": [
+              3153.3,
+              255
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-17",
+            "x": 3220,
+            "y": 262,
+            "mode": "smooth",
+            "in": [
+              3186.7,
+              262
+            ],
+            "out": [
+              3253.3,
+              262
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-18",
+            "x": 3320,
+            "y": 206,
+            "mode": "smooth",
+            "in": [
+              3286.7,
+              230.9
+            ],
+            "out": [
+              3360,
+              176.2
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-19",
+            "x": 3440,
+            "y": 72,
+            "mode": "smooth",
+            "in": [
+              3400,
+              106.9
+            ],
+            "out": [
+              3480,
+              37.1
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-20",
+            "x": 3560,
+            "y": -14,
+            "mode": "smooth",
+            "in": [
+              3520,
+              -5.8
+            ],
+            "out": [
+              3593.3,
+              -20.9
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-21",
+            "x": 3660,
+            "y": -26,
+            "mode": "smooth",
+            "in": [
+              3626.7,
+              -26
+            ],
+            "out": [
+              3693.3,
+              -26
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-22",
+            "x": 3760,
+            "y": -14,
+            "mode": "smooth",
+            "in": [
+              3726.7,
+              -14
+            ],
+            "out": [
+              3800,
+              -14
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-23",
+            "x": 3880,
+            "y": -34,
+            "mode": "smooth",
+            "in": [
+              3840,
+              -23.1
+            ],
+            "out": [
+              3923.3,
+              -45.8
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-24",
+            "x": 4010,
+            "y": -130,
+            "mode": "smooth",
+            "in": [
+              3966.7,
+              -92.2
+            ],
+            "out": [
+              4060,
+              -173.6
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-25",
+            "x": 4160,
+            "y": -290,
+            "mode": "smooth",
+            "in": [
+              4110,
+              -252.6
+            ],
+            "out": [
+              4186.7,
+              -309.9
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-26",
+            "x": 4240,
+            "y": -336,
+            "mode": "smooth",
+            "in": [
+              4213.3,
+              -334.5
+            ],
+            "out": [
+              4286.7,
+              -338.5
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-27",
+            "x": 4380,
+            "y": -340,
+            "mode": "smooth",
+            "in": [
+              4333.3,
+              -337.5
+            ],
+            "out": [
+              4420,
+              -342.1
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-28",
+            "x": 4500,
+            "y": -380,
+            "mode": "smooth",
+            "in": [
+              4460,
+              -361.5
+            ],
+            "out": [
+              4546.7,
+              -401.6
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-29",
+            "x": 4640,
+            "y": -486,
+            "mode": "independent",
+            "in": [
+              4593.3,
+              -444
+            ],
+            "out": [
+              4640,
+              -486
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v5-30",
+            "x": 4646,
+            "y": -462,
+            "mode": "independent",
+            "in": [
+              4646,
+              -462
+            ],
+            "out": [
+              4648.3,
+              -451.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-31",
+            "x": 4660,
+            "y": -400,
+            "mode": "smooth",
+            "in": [
+              4651,
+              -422
+            ],
+            "out": [
+              4669,
+              -378
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-32",
+            "x": 4700,
+            "y": -330,
+            "mode": "independent",
+            "in": [
+              4693.3,
+              -341.7
+            ],
+            "out": [
+              4700,
+              -330
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v5-33",
+            "x": 5000,
+            "y": -180,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v5-34",
+            "x": 5400,
+            "y": 60,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v5-35",
+            "x": 6000,
+            "y": 330,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v5-36",
+            "x": 6000,
+            "y": 1700,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v5-37",
+            "x": 1712,
+            "y": 1700,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "v6",
+      "material": "ash",
+      "outer": {
+        "id": "v6o",
+        "nodes": [
+          {
+            "id": "v6-0",
+            "x": 4700,
+            "y": -380,
+            "mode": "independent",
+            "in": [
+              4700,
+              -380
+            ],
+            "out": [
+              4730,
+              -380
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v6-1",
+            "x": 4790,
+            "y": -400,
+            "mode": "smooth",
+            "in": [
+              4760,
+              -400
+            ],
+            "out": [
+              4826.7,
+              -400
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v6-2",
+            "x": 4900,
+            "y": -372,
+            "mode": "smooth",
+            "in": [
+              4863.3,
+              -385.2
+            ],
+            "out": [
+              4966.7,
+              -348.1
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v6-3",
+            "x": 5100,
+            "y": -250,
+            "mode": "smooth",
+            "in": [
+              5033.3,
+              -288.4
+            ],
+            "out": [
+              5173.3,
+              -207.8
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v6-4",
+            "x": 5320,
+            "y": -130,
+            "mode": "smooth",
+            "in": [
+              5246.7,
+              -137.4
+            ],
+            "out": [
+              5380,
+              -123.9
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v6-5",
+            "x": 5500,
+            "y": -120,
+            "mode": "smooth",
+            "in": [
+              5440,
+              -120
+            ],
+            "out": [
+              5546.7,
+              -120
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v6-6",
+            "x": 5640,
+            "y": -190,
+            "mode": "smooth",
+            "in": [
+              5593.3,
+              -157.3
+            ],
+            "out": [
+              5680,
+              -218
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v6-7",
+            "x": 5760,
+            "y": -330,
+            "mode": "independent",
+            "in": [
+              5720,
+              -210
+            ],
+            "out": [
+              5760,
+              -330
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v6-8",
+            "x": 5760,
+            "y": -420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-9",
+            "x": 5741,
+            "y": -420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-10",
+            "x": 5741,
+            "y": -500,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-11",
+            "x": 5780,
+            "y": -500,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-12",
+            "x": 5780,
+            "y": -560,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-13",
+            "x": 7600,
+            "y": -620,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-14",
+            "x": 7600,
+            "y": 1700,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-15",
+            "x": 4690,
+            "y": 1700,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-16",
+            "x": 4690,
+            "y": -200,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-17",
+            "x": 4700,
+            "y": -340,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "v7",
+      "material": "basalt",
+      "outer": {
+        "id": "v7o",
+        "nodes": [
+          {
+            "id": "v7-0",
+            "x": 4700,
+            "y": -372,
+            "mode": "independent",
+            "in": [
+              4700,
+              -372
+            ],
+            "out": [
+              4730,
+              -372
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v7-1",
+            "x": 4790,
+            "y": -385.7,
+            "mode": "smooth",
+            "in": [
+              4760,
+              -385.7
+            ],
+            "out": [
+              4826.7,
+              -385.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v7-2",
+            "x": 4900,
+            "y": -357.9,
+            "mode": "smooth",
+            "in": [
+              4863.3,
+              -371.2
+            ],
+            "out": [
+              4966.7,
+              -333.6
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v7-3",
+            "x": 5100,
+            "y": -228.4,
+            "mode": "smooth",
+            "in": [
+              5033.3,
+              -267.7
+            ],
+            "out": [
+              5173.3,
+              -185.2
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v7-4",
+            "x": 5320,
+            "y": -109.4,
+            "mode": "smooth",
+            "in": [
+              5246.7,
+              -114.5
+            ],
+            "out": [
+              5380,
+              -105.2
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v7-5",
+            "x": 5500,
+            "y": -102.7,
+            "mode": "smooth",
+            "in": [
+              5440,
+              -102.7
+            ],
+            "out": [
+              5546.7,
+              -102.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v7-6",
+            "x": 5640,
+            "y": -167.1,
+            "mode": "smooth",
+            "in": [
+              5593.3,
+              -135.4
+            ],
+            "out": [
+              5680,
+              -194.2
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v7-7",
+            "x": 5760,
+            "y": -322,
+            "mode": "independent",
+            "in": [
+              5720,
+              -202
+            ],
+            "out": [
+              5760,
+              -322
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v7-8",
+            "x": 5760,
+            "y": -420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v7-9",
+            "x": 5741,
+            "y": -420,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v7-10",
+            "x": 5741,
+            "y": -500,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v7-11",
+            "x": 5780,
+            "y": -500,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v7-12",
+            "x": 5780,
+            "y": -560,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v7-13",
+            "x": 7600,
+            "y": -620,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v7-14",
+            "x": 7600,
+            "y": 1700,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v7-15",
+            "x": 4690,
+            "y": 1700,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v7-16",
+            "x": 4690,
+            "y": -200,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v7-17",
+            "x": 4700,
+            "y": -340,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "v8",
+      "material": "ash",
+      "outer": {
+        "id": "v8o",
+        "nodes": [
+          {
+            "id": "v8-0",
+            "x": -3200,
+            "y": 1500,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v8-1",
+            "x": -3200,
+            "y": 320,
+            "mode": "independent",
+            "in": [
+              -3200,
+              320
+            ],
+            "out": [
+              -2933.3,
+              286.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-2",
+            "x": -2400,
+            "y": 220,
+            "mode": "smooth",
+            "in": [
+              -2666.7,
+              267.7
+            ],
+            "out": [
+              -2166.7,
+              178.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-3",
+            "x": -1700,
+            "y": 0,
+            "mode": "smooth",
+            "in": [
+              -1933.3,
+              74.6
+            ],
+            "out": [
+              -1433.3,
+              -85.2
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-4",
+            "x": -900,
+            "y": -260,
+            "mode": "smooth",
+            "in": [
+              -1166.7,
+              -170.8
+            ],
+            "out": [
+              -706.7,
+              -324.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-5",
+            "x": -320,
+            "y": -460,
+            "mode": "smooth",
+            "in": [
+              -513.3,
+              -441
+            ],
+            "out": [
+              86.7,
+              -500
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-6",
+            "x": 900,
+            "y": -530,
+            "mode": "smooth",
+            "in": [
+              493.3,
+              -509.4
+            ],
+            "out": [
+              1266.7,
+              -548.6
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-7",
+            "x": 2000,
+            "y": -580,
+            "mode": "smooth",
+            "in": [
+              1633.3,
+              -565.5
+            ],
+            "out": [
+              2333.3,
+              -593.2
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-8",
+            "x": 3000,
+            "y": -615,
+            "mode": "smooth",
+            "in": [
+              2666.7,
+              -603.2
+            ],
+            "out": [
+              3233.3,
+              -623.2
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-9",
+            "x": 3700,
+            "y": -640,
+            "mode": "smooth",
+            "in": [
+              3466.7,
+              -627.1
+            ],
+            "out": [
+              3786.7,
+              -644.8
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-10",
+            "x": 3960,
+            "y": -672,
+            "mode": "smooth",
+            "in": [
+              3873.3,
+              -672
+            ],
+            "out": [
+              3992,
+              -672
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-11",
+            "x": 4056,
+            "y": -640,
+            "mode": "independent",
+            "in": [
+              4024,
+              -668.8
+            ],
+            "out": [
+              4056,
+              -640
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v8-12",
+            "x": 4060,
+            "y": -560,
+            "mode": "independent",
+            "in": [
+              4060,
+              -560
+            ],
+            "out": [
+              4046.7,
+              -536.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-13",
+            "x": 3980,
+            "y": -420,
+            "mode": "smooth",
+            "in": [
+              4023.3,
+              -463.3
+            ],
+            "out": [
+              3936.7,
+              -376.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-14",
+            "x": 3800,
+            "y": -300,
+            "mode": "smooth",
+            "in": [
+              3863.3,
+              -326.7
+            ],
+            "out": [
+              3736.7,
+              -273.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-15",
+            "x": 3600,
+            "y": -260,
+            "mode": "smooth",
+            "in": [
+              3663.3,
+              -283.3
+            ],
+            "out": [
+              3536.7,
+              -236.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-16",
+            "x": 3420,
+            "y": -160,
+            "mode": "smooth",
+            "in": [
+              3480,
+              -191.7
+            ],
+            "out": [
+              3360,
+              -128.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-17",
+            "x": 3240,
+            "y": -70,
+            "mode": "smooth",
+            "in": [
+              3303.3,
+              -81.7
+            ],
+            "out": [
+              3176.7,
+              -58.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-18",
+            "x": 3040,
+            "y": -90,
+            "mode": "smooth",
+            "in": [
+              3106.7,
+              -91.7
+            ],
+            "out": [
+              2973.3,
+              -88.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-19",
+            "x": 2840,
+            "y": -60,
+            "mode": "smooth",
+            "in": [
+              2903.3,
+              -68.3
+            ],
+            "out": [
+              2776.7,
+              -51.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-20",
+            "x": 2660,
+            "y": -40,
+            "mode": "smooth",
+            "in": [
+              2720,
+              -41.3
+            ],
+            "out": [
+              2600,
+              -38.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-21",
+            "x": 2480,
+            "y": -52,
+            "mode": "smooth",
+            "in": [
+              2540,
+              -47
+            ],
+            "out": [
+              2420,
+              -57
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-22",
+            "x": 2300,
+            "y": -70,
+            "mode": "smooth",
+            "in": [
+              2360,
+              -60.3
+            ],
+            "out": [
+              2240,
+              -79.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-23",
+            "x": 2120,
+            "y": -110,
+            "mode": "smooth",
+            "in": [
+              2176.7,
+              -118.3
+            ],
+            "out": [
+              2063.3,
+              -101.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-24",
+            "x": 1960,
+            "y": -20,
+            "mode": "smooth",
+            "in": [
+              2016.7,
+              -53.3
+            ],
+            "out": [
+              1903.3,
+              13.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-25",
+            "x": 1780,
+            "y": 90,
+            "mode": "smooth",
+            "in": [
+              1846.7,
+              65.3
+            ],
+            "out": [
+              1713.3,
+              114.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-26",
+            "x": 1560,
+            "y": 128,
+            "mode": "smooth",
+            "in": [
+              1640,
+              118
+            ],
+            "out": [
+              1480,
+              138
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-27",
+            "x": 1300,
+            "y": 150,
+            "mode": "smooth",
+            "in": [
+              1383.3,
+              139.7
+            ],
+            "out": [
+              1216.7,
+              160.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-28",
+            "x": 1060,
+            "y": 190,
+            "mode": "smooth",
+            "in": [
+              1133.3,
+              179.3
+            ],
+            "out": [
+              986.7,
+              200.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-29",
+            "x": 860,
+            "y": 214,
+            "mode": "smooth",
+            "in": [
+              930,
+              202
+            ],
+            "out": [
+              790,
+              226
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-30",
+            "x": 640,
+            "y": 262,
+            "mode": "smooth",
+            "in": [
+              713.3,
+              247.7
+            ],
+            "out": [
+              566.7,
+              276.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-31",
+            "x": 420,
+            "y": 300,
+            "mode": "smooth",
+            "in": [
+              493.3,
+              299
+            ],
+            "out": [
+              346.7,
+              301
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-32",
+            "x": 200,
+            "y": 268,
+            "mode": "smooth",
+            "in": [
+              273.3,
+              269.7
+            ],
+            "out": [
+              126.7,
+              266.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-33",
+            "x": -20,
+            "y": 290,
+            "mode": "smooth",
+            "in": [
+              43.3,
+              271.3
+            ],
+            "out": [
+              -83.3,
+              308.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-34",
+            "x": -180,
+            "y": 380,
+            "mode": "smooth",
+            "in": [
+              -145,
+              341.7
+            ],
+            "out": [
+              -215,
+              418.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-35",
+            "x": -230,
+            "y": 520,
+            "mode": "smooth",
+            "in": [
+              -228.3,
+              476.7
+            ],
+            "out": [
+              -231.7,
+              563.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v8-36",
+            "x": -190,
+            "y": 640,
+            "mode": "independent",
+            "in": [
+              -196.7,
+              620
+            ],
+            "out": [
+              -190,
+              640
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v8-37",
+            "x": -190,
+            "y": 1500,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "v9",
+      "material": "basalt",
+      "outer": {
+        "id": "v9o",
+        "nodes": [
+          {
+            "id": "v9-0",
+            "x": -3200,
+            "y": 1500,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v9-1",
+            "x": -3200,
+            "y": 328,
+            "mode": "independent",
+            "in": [
+              -3200,
+              328
+            ],
+            "out": [
+              -2933.3,
+              298.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-2",
+            "x": -2400,
+            "y": 240,
+            "mode": "smooth",
+            "in": [
+              -2666.7,
+              282.9
+            ],
+            "out": [
+              -2166.7,
+              202.4
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-3",
+            "x": -1700,
+            "y": 30,
+            "mode": "smooth",
+            "in": [
+              -1933.3,
+              103.6
+            ],
+            "out": [
+              -1433.3,
+              -54.1
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-4",
+            "x": -900,
+            "y": -236,
+            "mode": "smooth",
+            "in": [
+              -1166.7,
+              -148
+            ],
+            "out": [
+              -706.7,
+              -299.8
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-5",
+            "x": -320,
+            "y": -426,
+            "mode": "smooth",
+            "in": [
+              -513.3,
+              -404.4
+            ],
+            "out": [
+              86.7,
+              -471.4
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-6",
+            "x": 900,
+            "y": -508,
+            "mode": "smooth",
+            "in": [
+              493.3,
+              -488.2
+            ],
+            "out": [
+              1266.7,
+              -525.9
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-7",
+            "x": 2000,
+            "y": -550,
+            "mode": "smooth",
+            "in": [
+              1633.3,
+              -534.9
+            ],
+            "out": [
+              2333.3,
+              -563.8
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-8",
+            "x": 3000,
+            "y": -595,
+            "mode": "smooth",
+            "in": [
+              2666.7,
+              -583.7
+            ],
+            "out": [
+              3233.3,
+              -602.9
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-9",
+            "x": 3700,
+            "y": -614,
+            "mode": "smooth",
+            "in": [
+              3466.7,
+              -603
+            ],
+            "out": [
+              3786.7,
+              -618.1
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-10",
+            "x": 3960,
+            "y": -660,
+            "mode": "smooth",
+            "in": [
+              3873.3,
+              -660
+            ],
+            "out": [
+              3992,
+              -660
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-11",
+            "x": 4056,
+            "y": -633,
+            "mode": "independent",
+            "in": [
+              4024,
+              -661.8
+            ],
+            "out": [
+              4056,
+              -633
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v9-12",
+            "x": 4060,
+            "y": -560,
+            "mode": "independent",
+            "in": [
+              4060,
+              -560
+            ],
+            "out": [
+              4046.7,
+              -536.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-13",
+            "x": 3980,
+            "y": -420,
+            "mode": "smooth",
+            "in": [
+              4023.3,
+              -463.3
+            ],
+            "out": [
+              3936.7,
+              -376.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-14",
+            "x": 3800,
+            "y": -300,
+            "mode": "smooth",
+            "in": [
+              3863.3,
+              -326.7
+            ],
+            "out": [
+              3736.7,
+              -273.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-15",
+            "x": 3600,
+            "y": -260,
+            "mode": "smooth",
+            "in": [
+              3663.3,
+              -283.3
+            ],
+            "out": [
+              3536.7,
+              -236.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-16",
+            "x": 3420,
+            "y": -160,
+            "mode": "smooth",
+            "in": [
+              3480,
+              -191.7
+            ],
+            "out": [
+              3360,
+              -128.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-17",
+            "x": 3240,
+            "y": -70,
+            "mode": "smooth",
+            "in": [
+              3303.3,
+              -81.7
+            ],
+            "out": [
+              3176.7,
+              -58.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-18",
+            "x": 3040,
+            "y": -90,
+            "mode": "smooth",
+            "in": [
+              3106.7,
+              -91.7
+            ],
+            "out": [
+              2973.3,
+              -88.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-19",
+            "x": 2840,
+            "y": -60,
+            "mode": "smooth",
+            "in": [
+              2903.3,
+              -68.3
+            ],
+            "out": [
+              2776.7,
+              -51.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-20",
+            "x": 2660,
+            "y": -40,
+            "mode": "smooth",
+            "in": [
+              2720,
+              -41.3
+            ],
+            "out": [
+              2600,
+              -38.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-21",
+            "x": 2480,
+            "y": -52,
+            "mode": "smooth",
+            "in": [
+              2540,
+              -47
+            ],
+            "out": [
+              2420,
+              -57
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-22",
+            "x": 2300,
+            "y": -70,
+            "mode": "smooth",
+            "in": [
+              2360,
+              -60.3
+            ],
+            "out": [
+              2240,
+              -79.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-23",
+            "x": 2120,
+            "y": -110,
+            "mode": "smooth",
+            "in": [
+              2176.7,
+              -118.3
+            ],
+            "out": [
+              2063.3,
+              -101.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-24",
+            "x": 1960,
+            "y": -20,
+            "mode": "smooth",
+            "in": [
+              2016.7,
+              -53.3
+            ],
+            "out": [
+              1903.3,
+              13.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-25",
+            "x": 1780,
+            "y": 90,
+            "mode": "smooth",
+            "in": [
+              1846.7,
+              65.3
+            ],
+            "out": [
+              1713.3,
+              114.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-26",
+            "x": 1560,
+            "y": 128,
+            "mode": "smooth",
+            "in": [
+              1640,
+              118
+            ],
+            "out": [
+              1480,
+              138
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-27",
+            "x": 1300,
+            "y": 150,
+            "mode": "smooth",
+            "in": [
+              1383.3,
+              139.7
+            ],
+            "out": [
+              1216.7,
+              160.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-28",
+            "x": 1060,
+            "y": 190,
+            "mode": "smooth",
+            "in": [
+              1133.3,
+              179.3
+            ],
+            "out": [
+              986.7,
+              200.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-29",
+            "x": 860,
+            "y": 214,
+            "mode": "smooth",
+            "in": [
+              930,
+              202
+            ],
+            "out": [
+              790,
+              226
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-30",
+            "x": 640,
+            "y": 262,
+            "mode": "smooth",
+            "in": [
+              713.3,
+              247.7
+            ],
+            "out": [
+              566.7,
+              276.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-31",
+            "x": 420,
+            "y": 300,
+            "mode": "smooth",
+            "in": [
+              493.3,
+              299
+            ],
+            "out": [
+              346.7,
+              301
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-32",
+            "x": 200,
+            "y": 268,
+            "mode": "smooth",
+            "in": [
+              273.3,
+              269.7
+            ],
+            "out": [
+              126.7,
+              266.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-33",
+            "x": -20,
+            "y": 290,
+            "mode": "smooth",
+            "in": [
+              43.3,
+              271.3
+            ],
+            "out": [
+              -83.3,
+              308.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-34",
+            "x": -180,
+            "y": 380,
+            "mode": "smooth",
+            "in": [
+              -145,
+              341.7
+            ],
+            "out": [
+              -215,
+              418.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-35",
+            "x": -230,
+            "y": 520,
+            "mode": "smooth",
+            "in": [
+              -228.3,
+              476.7
+            ],
+            "out": [
+              -231.7,
+              563.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-36",
+            "x": -190,
+            "y": 640,
+            "mode": "independent",
+            "in": [
+              -196.7,
+              620
+            ],
+            "out": [
+              -190,
+              640
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v9-37",
+            "x": -190,
+            "y": 1500,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    }
+  ],
+  "timeOfDay": 19,
+  "weather": {
+    "sun": 0.4,
+    "clouds": 0.4,
+    "fog": 0.05,
+    "rain": 0,
+    "snow": 0,
+    "ash": 0.7,
+    "lightning": 0,
+    "wind": 0.3,
+    "windDirection": "left"
+  },
+  "apples": [
+    {
+      "x": 1080,
+      "y": 378
+    },
+    {
+      "x": 1380,
+      "y": 356
+    },
+    {
+      "x": 2352,
+      "y": 62
+    },
+    {
+      "x": 3200,
+      "y": 236
+    },
+    {
+      "x": 4222,
+      "y": -384
+    }
+  ],
+  "medals": {
+    "gold": 21,
+    "silver": 27,
+    "bronze": 37
+  }
+}

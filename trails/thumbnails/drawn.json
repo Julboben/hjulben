@@ -192,6 +192,30 @@
       "file": "thumbnails/official/high-hopes-95caca03.webp",
       "from": "77d1ba625a63814ac1fb4203cb0aa1dd29d1ead541bcbd19dda5d697d185c65b"
     },
+    "official:black-beach": {
+      "file": "thumbnails/official/black-beach-6a6e216c.webp",
+      "from": "072fbc0e9cb2deb32426be5668676746b2cf74fc98b020ceee7aef744403540d"
+    },
+    "official:stepping-stones": {
+      "file": "thumbnails/official/stepping-stones-5889f0d8.webp",
+      "from": "ad1467763a4d8fa414ea2d1984bd27168719b9b4a2f49cef112f57d34db335b3"
+    },
+    "official:lava-tube": {
+      "file": "thumbnails/official/lava-tube-124a5487.webp",
+      "from": "4b4d03baafe3e70d0f6e3ea78a03ab04753adec2d1ee7be5a358405fbaa70fca"
+    },
+    "official:crater-rim": {
+      "file": "thumbnails/official/crater-rim-fd1d1499.webp",
+      "from": "603e97c184e5e44651799cf7b074ee0cb1d60d53860e170fd93a5ef2e003cb9b"
+    },
+    "official:eruption": {
+      "file": "thumbnails/official/eruption-2cf0da29.webp",
+      "from": "c1b64fc3149fae167140a422d374f6980afe5bcab3b9573044b021943944aa61"
+    },
+    "official:lord-of-the-wheels": {
+      "file": "thumbnails/official/lord-of-the-wheels-4fdf275a.webp",
+      "from": "78d7e637078664b9e28e0229becfdd4c0eb28d759a01a08d9b6c094b994feaab"
+    },
     "bonus:the-bonny-tyler": {
       "file": "thumbnails/bonus/the-bonny-tyler-3aa79dfa.webp",
       "from": "49416e6c79c94a6cbd3726ddd7b1c67c7d1f2c777a58511f20ab5f8b3d01bb67"

@@ -1,0 +1,2685 @@
+{
+  "backdrop": "volcano",
+  "world": "The Volcano",
+  "spikes": [],
+  "water": [
+    {
+      "x": 680,
+      "y": 432,
+      "width": 3675,
+      "depth": 160,
+      "kind": "lava",
+      "fireballs": [
+        {
+          "position": 95.5,
+          "height": 256,
+          "every": 3.2,
+          "delay": 1
+        }
+      ]
+    },
+    {
+      "x": 3455,
+      "y": 330,
+      "width": 92,
+      "depth": 12,
+      "kind": "lava"
+    }
+  ],
+  "props": [
+    {
+      "type": "charred-tree",
+      "x": -120,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "scrub-dry",
+      "x": 120,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "charred-tree",
+      "x": 190,
+      "y": null,
+      "layer": "back",
+      "flip": true
+    },
+    {
+      "type": "rock",
+      "x": 385,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "scrub-dry",
+      "x": 440,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "steam-vent",
+      "x": 560,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "pebbles",
+      "x": 630,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "scrub-dry",
+      "x": 930,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "skeleton",
+      "x": 1445,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "pebbles",
+      "x": 1230,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "scrub-dry",
+      "x": 1660,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "steam-vent",
+      "x": 1738,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "scrub-dry",
+      "x": 2435,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "charred-tree",
+      "x": 2590,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "pebbles",
+      "x": 2695,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "pebbles",
+      "x": 2895,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "charred-tree",
+      "x": 3325,
+      "y": null,
+      "layer": "back",
+      "flip": true
+    },
+    {
+      "type": "scrub-dry",
+      "x": 3595,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "rock",
+      "x": 3805,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "steam-vent",
+      "x": 3895,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "charred-tree",
+      "x": 4445,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "scrub-dry",
+      "x": 4575,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "boulder",
+      "x": 4655,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "pebbles",
+      "x": 4735,
+      "y": null,
+      "layer": "back"
+    },
+    {
+      "type": "charred-tree",
+      "x": 4795,
+      "y": null,
+      "layer": "back",
+      "flip": true
+    },
+    {
+      "type": "vulture",
+      "x": 5155,
+      "y": null,
+      "layer": "back"
+    }
+  ],
+  "name": "Stepping Stones",
+  "description": "The one where you hop across a river of lava on broken columns. Nothing forgives a miss here.\n\n1. Off the bank onto the first stone, at any speed.\n2. Three drops, each shorter and lower than the last: the gas that clears one overshoots the next, so brake on the stone. Apple 1 hangs in the first gap, apple 2 in the third.\n3. The causeway: single columns with gaps a wheel falls into when it goes slowly. Carry the speed across.\n4. The anvil: apple 3 is under its overhang. Roll off the end, turn on the low stone and back in under, then make the next jump from its short run-up.\n5. The last stone has a pool of lava in its top, with apple 4 over it.\n6. Down through the dip at full gas and over the widest gap, through apple 5. A fireball leaps through it every 3.2 seconds: a run without a stop gets there while it is down, and anyone else watches the lava swell and goes as the ball falls. The flower floats off the end of the last climb.",
+  "lesson": "Measured hops from stone to stone, with the speed set before each one and lava for every miss, then a gap to time.",
+  "alsoNew": "A river of lava to cross, its glow on the columns, a causeway of single columns, and fireballs.",
+  "start": {
+    "x": 40,
+    "y": null,
+    "facing": 1
+  },
+  "finish": {
+    "x": 5015,
+    "y": 150
+  },
+  "terrainBlocks": [
+    {
+      "id": "v1",
+      "material": "basalt",
+      "outer": {
+        "id": "v1o",
+        "nodes": [
+          {
+            "id": "v1-0",
+            "x": 600,
+            "y": 1000,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v1-1",
+            "x": 600,
+            "y": 580,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v1-2",
+            "x": 1100,
+            "y": 566,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v1-3",
+            "x": 1700,
+            "y": 588,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v1-4",
+            "x": 2400,
+            "y": 570,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v1-5",
+            "x": 3100,
+            "y": 590,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v1-6",
+            "x": 3700,
+            "y": 574,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v1-7",
+            "x": 4400,
+            "y": 580,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v1-8",
+            "x": 4400,
+            "y": 1000,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "v2",
+      "material": "ash",
+      "outer": {
+        "id": "v2o",
+        "nodes": [
+          {
+            "id": "v2-0",
+            "x": -190,
+            "y": 214,
+            "mode": "independent",
+            "in": [
+              -190,
+              214
+            ],
+            "out": [
+              -106.7,
+              214
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v2-1",
+            "x": 60,
+            "y": 218,
+            "mode": "smooth",
+            "in": [
+              -23.3,
+              215.5
+            ],
+            "out": [
+              133.3,
+              220.2
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v2-2",
+            "x": 280,
+            "y": 270,
+            "mode": "smooth",
+            "in": [
+              206.7,
+              251.4
+            ],
+            "out": [
+              343.3,
+              286.1
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v2-3",
+            "x": 470,
+            "y": 322,
+            "mode": "smooth",
+            "in": [
+              406.7,
+              322
+            ],
+            "out": [
+              510,
+              322
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v2-4",
+            "x": 590,
+            "y": 316,
+            "mode": "smooth",
+            "in": [
+              550,
+              319.5
+            ],
+            "out": [
+              626.7,
+              312.8
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v2-5",
+            "x": 700,
+            "y": 278,
+            "mode": "independent",
+            "in": [
+              663.3,
+              293.4
+            ],
+            "out": [
+              700,
+              278
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v2-6",
+            "x": 700,
+            "y": 332,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v2-7",
+            "x": 719,
+            "y": 332,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v2-8",
+            "x": 719,
+            "y": 358,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v2-9",
+            "x": 738,
+            "y": 358,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v2-10",
+            "x": 738,
+            "y": 418,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v2-11",
+            "x": 757,
+            "y": 418,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v2-12",
+            "x": 757,
+            "y": 1000,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v2-13",
+            "x": -190,
+            "y": 1000,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "v3",
+      "material": "basalt",
+      "outer": {
+        "id": "v3o",
+        "nodes": [
+          {
+            "id": "v3-0",
+            "x": -190,
+            "y": 224,
+            "mode": "independent",
+            "in": [
+              -190,
+              224
+            ],
+            "out": [
+              -106.7,
+              224
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v3-1",
+            "x": 60,
+            "y": 240.7,
+            "mode": "smooth",
+            "in": [
+              -23.3,
+              232
+            ],
+            "out": [
+              133.3,
+              248.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v3-2",
+            "x": 280,
+            "y": 292.1,
+            "mode": "smooth",
+            "in": [
+              206.7,
+              273.6
+            ],
+            "out": [
+              343.3,
+              308.2
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v3-3",
+            "x": 470,
+            "y": 344.7,
+            "mode": "smooth",
+            "in": [
+              406.7,
+              344.7
+            ],
+            "out": [
+              510,
+              344.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v3-4",
+            "x": 590,
+            "y": 336.1,
+            "mode": "smooth",
+            "in": [
+              550,
+              341
+            ],
+            "out": [
+              626.7,
+              331.6
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v3-5",
+            "x": 700,
+            "y": 288,
+            "mode": "independent",
+            "in": [
+              663.3,
+              303.4
+            ],
+            "out": [
+              700,
+              288
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v3-6",
+            "x": 700,
+            "y": 332,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v3-7",
+            "x": 719,
+            "y": 332,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v3-8",
+            "x": 719,
+            "y": 358,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v3-9",
+            "x": 738,
+            "y": 358,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v3-10",
+            "x": 738,
+            "y": 418,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v3-11",
+            "x": 757,
+            "y": 418,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v3-12",
+            "x": 757,
+            "y": 1000,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v3-13",
+            "x": -190,
+            "y": 1000,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "v4",
+      "material": "basalt",
+      "outer": {
+        "id": "v4o",
+        "nodes": [
+          {
+            "id": "v4-0",
+            "x": -1700,
+            "y": 1000,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v4-1",
+            "x": -1700,
+            "y": -60,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v4-2",
+            "x": -250,
+            "y": -60,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v4-3",
+            "x": -250,
+            "y": -20,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v4-4",
+            "x": -228,
+            "y": -20,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v4-5",
+            "x": -228,
+            "y": 30,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v4-6",
+            "x": -209,
+            "y": 30,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v4-7",
+            "x": -209,
+            "y": 84,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v4-8",
+            "x": -228,
+            "y": 84,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v4-9",
+            "x": -228,
+            "y": 150,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v4-10",
+            "x": -190,
+            "y": 150,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v4-11",
+            "x": -190,
+            "y": 196,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v4-12",
+            "x": -171,
+            "y": 196,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v4-13",
+            "x": -171,
+            "y": 1000,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "v5",
+      "material": "ash",
+      "outer": {
+        "id": "v5o",
+        "nodes": [
+          {
+            "id": "v5-0",
+            "x": -1700,
+            "y": -74,
+            "mode": "independent",
+            "in": [
+              -1700,
+              -74
+            ],
+            "out": [
+              -1500,
+              -80
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-1",
+            "x": -1100,
+            "y": -92,
+            "mode": "smooth",
+            "in": [
+              -1300,
+              -92
+            ],
+            "out": [
+              -933.3,
+              -92
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-2",
+            "x": -600,
+            "y": -70,
+            "mode": "smooth",
+            "in": [
+              -766.7,
+              -74.1
+            ],
+            "out": [
+              -483.3,
+              -67.1
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-3",
+            "x": -250,
+            "y": -64,
+            "mode": "independent",
+            "in": [
+              -366.7,
+              -66
+            ],
+            "out": [
+              -250,
+              -64
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v5-4",
+            "x": -250,
+            "y": -58,
+            "mode": "independent",
+            "in": [
+              -250,
+              -58
+            ],
+            "out": [
+              -366.7,
+              -54
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-5",
+            "x": -600,
+            "y": -46,
+            "mode": "smooth",
+            "in": [
+              -483.3,
+              -46
+            ],
+            "out": [
+              -766.7,
+              -46
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-6",
+            "x": -1100,
+            "y": -73,
+            "mode": "smooth",
+            "in": [
+              -933.3,
+              -73
+            ],
+            "out": [
+              -1300,
+              -73
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v5-7",
+            "x": -1700,
+            "y": -68,
+            "mode": "independent",
+            "in": [
+              -1500,
+              -69.7
+            ],
+            "out": [
+              -1700,
+              -68
+            ],
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "v6",
+      "material": "basalt",
+      "outer": {
+        "id": "v6o",
+        "nodes": [
+          {
+            "id": "v6-0",
+            "x": 858,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-1",
+            "x": 858,
+            "y": 370,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-2",
+            "x": 877,
+            "y": 370,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-3",
+            "x": 877,
+            "y": 324,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-4",
+            "x": 896,
+            "y": 324,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-5",
+            "x": 896,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-6",
+            "x": 1076,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-7",
+            "x": 1076,
+            "y": 318,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-8",
+            "x": 1095,
+            "y": 318,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-9",
+            "x": 1095,
+            "y": 364,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-10",
+            "x": 1114,
+            "y": 364,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v6-11",
+            "x": 1114,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [],
+      "group": "Stone 1"
+    },
+    {
+      "id": "v7",
+      "material": "basalt",
+      "outer": {
+        "id": "v7o",
+        "nodes": [
+          {
+            "id": "v7-0",
+            "x": 1169,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v7-1",
+            "x": 1169,
+            "y": 390,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v7-2",
+            "x": 1188,
+            "y": 390,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v7-3",
+            "x": 1188,
+            "y": 340,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v7-4",
+            "x": 1284,
+            "y": 340,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v7-5",
+            "x": 1284,
+            "y": 370,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v7-6",
+            "x": 1303,
+            "y": 370,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v7-7",
+            "x": 1303,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [],
+      "group": "Stone 2"
+    },
+    {
+      "id": "v8",
+      "material": "basalt",
+      "outer": {
+        "id": "v8o",
+        "nodes": [
+          {
+            "id": "v8-0",
+            "x": 1373,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v8-1",
+            "x": 1373,
+            "y": 404,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v8-2",
+            "x": 1392,
+            "y": 404,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v8-3",
+            "x": 1392,
+            "y": 374,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v8-4",
+            "x": 1500,
+            "y": 374,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v8-5",
+            "x": 1500,
+            "y": 396,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v8-6",
+            "x": 1519,
+            "y": 396,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v8-7",
+            "x": 1519,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [],
+      "group": "Stone 3"
+    },
+    {
+      "id": "v9",
+      "material": "basalt",
+      "outer": {
+        "id": "v9o",
+        "nodes": [
+          {
+            "id": "v9-0",
+            "x": 1583,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v9-1",
+            "x": 1583,
+            "y": 412,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v9-2",
+            "x": 1602,
+            "y": 412,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v9-3",
+            "x": 1602,
+            "y": 400,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v9-4",
+            "x": 1680,
+            "y": 398,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v9-5",
+            "x": 1700,
+            "y": 398,
+            "mode": "independent",
+            "in": [
+              1700,
+              398
+            ],
+            "out": [
+              1723.3,
+              398
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-6",
+            "x": 1770,
+            "y": 386,
+            "mode": "smooth",
+            "in": [
+              1746.7,
+              392
+            ],
+            "out": [
+              1795.3,
+              379.5
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v9-7",
+            "x": 1846,
+            "y": 348,
+            "mode": "independent",
+            "in": [
+              1820.7,
+              361.9
+            ],
+            "out": [
+              1846,
+              348
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v9-8",
+            "x": 1846,
+            "y": 370,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v9-9",
+            "x": 1865,
+            "y": 370,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v9-10",
+            "x": 1865,
+            "y": 388,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v9-11",
+            "x": 1884,
+            "y": 388,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v9-12",
+            "x": 1884,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [],
+      "group": "Stone 4"
+    },
+    {
+      "id": "v10",
+      "material": "basalt",
+      "outer": {
+        "id": "v10o",
+        "nodes": [
+          {
+            "id": "v10-0",
+            "x": 1990,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v10-1",
+            "x": 1990,
+            "y": 348,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v10-2",
+            "x": 2066,
+            "y": 348,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v10-3",
+            "x": 2066,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [],
+      "group": "Causeway"
+    },
+    {
+      "id": "v11",
+      "material": "basalt",
+      "outer": {
+        "id": "v11o",
+        "nodes": [
+          {
+            "id": "v11-0",
+            "x": 2088,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v11-1",
+            "x": 2088,
+            "y": 342,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v11-2",
+            "x": 2107,
+            "y": 342,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v11-3",
+            "x": 2107,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [],
+      "group": "Causeway"
+    },
+    {
+      "id": "v12",
+      "material": "basalt",
+      "outer": {
+        "id": "v12o",
+        "nodes": [
+          {
+            "id": "v12-0",
+            "x": 2129,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v12-1",
+            "x": 2129,
+            "y": 347,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v12-2",
+            "x": 2148,
+            "y": 347,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v12-3",
+            "x": 2148,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [],
+      "group": "Causeway"
+    },
+    {
+      "id": "v13",
+      "material": "basalt",
+      "outer": {
+        "id": "v13o",
+        "nodes": [
+          {
+            "id": "v13-0",
+            "x": 2170,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v13-1",
+            "x": 2170,
+            "y": 338,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v13-2",
+            "x": 2189,
+            "y": 338,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v13-3",
+            "x": 2189,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [],
+      "group": "Causeway"
+    },
+    {
+      "id": "v14",
+      "material": "basalt",
+      "outer": {
+        "id": "v14o",
+        "nodes": [
+          {
+            "id": "v14-0",
+            "x": 2211,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v14-1",
+            "x": 2211,
+            "y": 344,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v14-2",
+            "x": 2230,
+            "y": 344,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v14-3",
+            "x": 2230,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [],
+      "group": "Causeway"
+    },
+    {
+      "id": "v15",
+      "material": "basalt",
+      "outer": {
+        "id": "v15o",
+        "nodes": [
+          {
+            "id": "v15-0",
+            "x": 2252,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v15-1",
+            "x": 2252,
+            "y": 336,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v15-2",
+            "x": 2271,
+            "y": 336,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v15-3",
+            "x": 2271,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [],
+      "group": "Causeway"
+    },
+    {
+      "id": "v16",
+      "material": "basalt",
+      "outer": {
+        "id": "v16o",
+        "nodes": [
+          {
+            "id": "v16-0",
+            "x": 2293,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v16-1",
+            "x": 2293,
+            "y": 341,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v16-2",
+            "x": 2312,
+            "y": 341,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v16-3",
+            "x": 2312,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [],
+      "group": "Causeway"
+    },
+    {
+      "id": "v17",
+      "material": "basalt",
+      "outer": {
+        "id": "v17o",
+        "nodes": [
+          {
+            "id": "v17-0",
+            "x": 2334,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v17-1",
+            "x": 2334,
+            "y": 332,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v17-2",
+            "x": 2353,
+            "y": 332,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v17-3",
+            "x": 2353,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [],
+      "group": "Causeway"
+    },
+    {
+      "id": "v18",
+      "material": "basalt",
+      "outer": {
+        "id": "v18o",
+        "nodes": [
+          {
+            "id": "v18-0",
+            "x": 2375,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v18-1",
+            "x": 2375,
+            "y": 328,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v18-2",
+            "x": 2395,
+            "y": 328,
+            "mode": "independent",
+            "in": [
+              2395,
+              328
+            ],
+            "out": [
+              2441.7,
+              328
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v18-3",
+            "x": 2535,
+            "y": 318,
+            "mode": "smooth",
+            "in": [
+              2488.3,
+              318
+            ],
+            "out": [
+              2581.7,
+              318
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v18-4",
+            "x": 2675,
+            "y": 322,
+            "mode": "smooth",
+            "in": [
+              2628.3,
+              322
+            ],
+            "out": [
+              2715,
+              322
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v18-5",
+            "x": 2795,
+            "y": 306,
+            "mode": "independent",
+            "in": [
+              2755,
+              310
+            ],
+            "out": [
+              2795,
+              306
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v18-6",
+            "x": 2795,
+            "y": 330,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v18-7",
+            "x": 2755,
+            "y": 340,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v18-8",
+            "x": 2675,
+            "y": 348,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v18-9",
+            "x": 2645,
+            "y": 380,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v18-10",
+            "x": 2637,
+            "y": 410,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v18-11",
+            "x": 2637,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [],
+      "group": "Anvil"
+    },
+    {
+      "id": "v19",
+      "material": "basalt",
+      "outer": {
+        "id": "v19o",
+        "nodes": [
+          {
+            "id": "v19-0",
+            "x": 2630,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v19-1",
+            "x": 2630,
+            "y": 412,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v19-2",
+            "x": 2875,
+            "y": 412,
+            "mode": "independent",
+            "in": [
+              2875,
+              412
+            ],
+            "out": [
+              2895,
+              412
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v19-3",
+            "x": 2935,
+            "y": 402,
+            "mode": "smooth",
+            "in": [
+              2915,
+              407.3
+            ],
+            "out": [
+              2961.7,
+              395
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v19-4",
+            "x": 3015,
+            "y": 352,
+            "mode": "independent",
+            "in": [
+              2988.3,
+              371.2
+            ],
+            "out": [
+              3015,
+              352
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v19-5",
+            "x": 3015,
+            "y": 382,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v19-6",
+            "x": 3034,
+            "y": 382,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v19-7",
+            "x": 3034,
+            "y": 412,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v19-8",
+            "x": 3053,
+            "y": 412,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v19-9",
+            "x": 3053,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [],
+      "group": "Low stone"
+    },
+    {
+      "id": "v20",
+      "material": "basalt",
+      "outer": {
+        "id": "v20o",
+        "nodes": [
+          {
+            "id": "v20-0",
+            "x": 3205,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v20-1",
+            "x": 3205,
+            "y": 352,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v20-2",
+            "x": 3225,
+            "y": 352,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v20-3",
+            "x": 3226,
+            "y": 330,
+            "mode": "independent",
+            "in": [
+              3226,
+              330
+            ],
+            "out": [
+              3259,
+              330
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v20-4",
+            "x": 3325,
+            "y": 328,
+            "mode": "smooth",
+            "in": [
+              3292,
+              329.2
+            ],
+            "out": [
+              3368.3,
+              326.4
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v20-5",
+            "x": 3455,
+            "y": 296,
+            "mode": "independent",
+            "in": [
+              3411.7,
+              310.7
+            ],
+            "out": [
+              3455,
+              296
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v20-6",
+            "x": 3455,
+            "y": 330,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v20-7",
+            "x": 3473,
+            "y": 340,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v20-8",
+            "x": 3535,
+            "y": 340,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v20-9",
+            "x": 3547,
+            "y": 322,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v20-10",
+            "x": 3548,
+            "y": 312,
+            "mode": "independent",
+            "in": [
+              3548,
+              312
+            ],
+            "out": [
+              3573.7,
+              312
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v20-11",
+            "x": 3625,
+            "y": 320,
+            "mode": "smooth",
+            "in": [
+              3599.3,
+              315.8
+            ],
+            "out": [
+              3671.7,
+              327.6
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v20-12",
+            "x": 3765,
+            "y": 372,
+            "mode": "smooth",
+            "in": [
+              3718.3,
+              365.9
+            ],
+            "out": [
+              3798.3,
+              376.4
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v20-13",
+            "x": 3865,
+            "y": 380,
+            "mode": "smooth",
+            "in": [
+              3831.7,
+              380
+            ],
+            "out": [
+              3918.3,
+              380
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v20-14",
+            "x": 4025,
+            "y": 312,
+            "mode": "independent",
+            "in": [
+              3971.7,
+              345.1
+            ],
+            "out": [
+              4025,
+              312
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v20-15",
+            "x": 4025,
+            "y": 350,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v20-16",
+            "x": 4044,
+            "y": 350,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v20-17",
+            "x": 4044,
+            "y": 430,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v20-18",
+            "x": 4063,
+            "y": 430,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v20-19",
+            "x": 4063,
+            "y": 760,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": [],
+      "group": "Last stone"
+    },
+    {
+      "id": "v21",
+      "material": "ash",
+      "outer": {
+        "id": "v21o",
+        "nodes": [
+          {
+            "id": "v21-0",
+            "x": 4355,
+            "y": 312,
+            "mode": "independent",
+            "in": [
+              4355,
+              312
+            ],
+            "out": [
+              4408.3,
+              317.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v21-1",
+            "x": 4515,
+            "y": 340,
+            "mode": "smooth",
+            "in": [
+              4461.7,
+              336.2
+            ],
+            "out": [
+              4575,
+              344.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v21-2",
+            "x": 4695,
+            "y": 348,
+            "mode": "smooth",
+            "in": [
+              4635,
+              348
+            ],
+            "out": [
+              4755,
+              348
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v21-3",
+            "x": 4875,
+            "y": 268,
+            "mode": "smooth",
+            "in": [
+              4815,
+              300.2
+            ],
+            "out": [
+              4901.7,
+              253.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v21-4",
+            "x": 4955,
+            "y": 214,
+            "mode": "independent",
+            "in": [
+              4928.3,
+              235.3
+            ],
+            "out": [
+              4955,
+              214
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v21-5",
+            "x": 4955,
+            "y": 290,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v21-6",
+            "x": 5115,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v21-7",
+            "x": 5115,
+            "y": 1000,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v21-8",
+            "x": 4317,
+            "y": 1000,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v21-9",
+            "x": 4317,
+            "y": 400,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v21-10",
+            "x": 4336,
+            "y": 400,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v21-11",
+            "x": 4336,
+            "y": 340,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v21-12",
+            "x": 4355,
+            "y": 340,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "v22",
+      "material": "basalt",
+      "outer": {
+        "id": "v22o",
+        "nodes": [
+          {
+            "id": "v22-0",
+            "x": 4355,
+            "y": 322,
+            "mode": "independent",
+            "in": [
+              4355,
+              322
+            ],
+            "out": [
+              4408.3,
+              327.3
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v22-1",
+            "x": 4515,
+            "y": 357.8,
+            "mode": "smooth",
+            "in": [
+              4461.7,
+              354.4
+            ],
+            "out": [
+              4575,
+              361.7
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v22-2",
+            "x": 4695,
+            "y": 364.5,
+            "mode": "smooth",
+            "in": [
+              4635,
+              364.5
+            ],
+            "out": [
+              4755,
+              364.5
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v22-3",
+            "x": 4875,
+            "y": 283.5,
+            "mode": "smooth",
+            "in": [
+              4815,
+              317.1
+            ],
+            "out": [
+              4901.7,
+              268.5
+            ],
+            "edge": "curve"
+          },
+          {
+            "id": "v22-4",
+            "x": 4955,
+            "y": 224,
+            "mode": "independent",
+            "in": [
+              4928.3,
+              245.3
+            ],
+            "out": [
+              4955,
+              224
+            ],
+            "edge": "straight"
+          },
+          {
+            "id": "v22-5",
+            "x": 4955,
+            "y": 290,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v22-6",
+            "x": 5115,
+            "y": 300,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v22-7",
+            "x": 5115,
+            "y": 1000,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v22-8",
+            "x": 4317,
+            "y": 1000,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v22-9",
+            "x": 4317,
+            "y": 400,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v22-10",
+            "x": 4336,
+            "y": 400,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v22-11",
+            "x": 4336,
+            "y": 340,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v22-12",
+            "x": 4355,
+            "y": 340,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    },
+    {
+      "id": "v23",
+      "material": "basalt",
+      "outer": {
+        "id": "v23o",
+        "nodes": [
+          {
+            "id": "v23-0",
+            "x": 5095,
+            "y": 1000,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v23-1",
+            "x": 5095,
+            "y": 40,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v23-2",
+            "x": 5076,
+            "y": 40,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v23-3",
+            "x": 5076,
+            "y": -20,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v23-4",
+            "x": 5057,
+            "y": -20,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v23-5",
+            "x": 5057,
+            "y": -90,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v23-6",
+            "x": 5095,
+            "y": -90,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v23-7",
+            "x": 5095,
+            "y": -130,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v23-8",
+            "x": 5235,
+            "y": -130,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v23-9",
+            "x": 5235,
+            "y": -142,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v23-10",
+            "x": 6655,
+            "y": -190,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          },
+          {
+            "id": "v23-11",
+            "x": 6655,
+            "y": 1000,
+            "mode": "corner",
+            "in": null,
+            "out": null,
+            "edge": "straight"
+          }
+        ]
+      },
+      "inner": []
+    }
+  ],
+  "timeOfDay": 19,
+  "weather": {
+    "sun": 0.55,
+    "clouds": 0.25,
+    "fog": 0,
+    "rain": 0,
+    "snow": 0,
+    "ash": 0.35,
+    "lightning": 0,
+    "wind": 0.2,
+    "windDirection": "left"
+  },
+  "apples": [
+    {
+      "x": 1134,
+      "y": 306
+    },
+    {
+      "x": 1552,
+      "y": 366
+    },
+    {
+      "x": 2667,
+      "y": 384
+    },
+    {
+      "x": 3505,
+      "y": 258
+    },
+    {
+      "x": 4190,
+      "y": 232
+    }
+  ],
+  "medals": {
+    "gold": 19,
+    "silver": 25,
+    "bronze": 33
+  }
+}

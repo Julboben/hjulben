@@ -386,6 +386,54 @@
       "thumbnail": "thumbnails/official/high-hopes-95caca03.webp"
     },
     {
+      "id": "official:black-beach",
+      "source": "official",
+      "file": "official/51-black-beach.json",
+      "name": "Black Beach",
+      "hash": "ac9759c1",
+      "thumbnail": "thumbnails/official/black-beach-6a6e216c.webp"
+    },
+    {
+      "id": "official:stepping-stones",
+      "source": "official",
+      "file": "official/52-stepping-stones.json",
+      "name": "Stepping Stones",
+      "hash": "86aaebc0",
+      "thumbnail": "thumbnails/official/stepping-stones-5889f0d8.webp"
+    },
+    {
+      "id": "official:lava-tube",
+      "source": "official",
+      "file": "official/53-lava-tube.json",
+      "name": "Lava Tube",
+      "hash": "e0e284ec",
+      "thumbnail": "thumbnails/official/lava-tube-124a5487.webp"
+    },
+    {
+      "id": "official:crater-rim",
+      "source": "official",
+      "file": "official/54-crater-rim.json",
+      "name": "Crater Rim",
+      "hash": "93429bde",
+      "thumbnail": "thumbnails/official/crater-rim-fd1d1499.webp"
+    },
+    {
+      "id": "official:eruption",
+      "source": "official",
+      "file": "official/55-eruption.json",
+      "name": "Eruption",
+      "hash": "72a15d4a",
+      "thumbnail": "thumbnails/official/eruption-2cf0da29.webp"
+    },
+    {
+      "id": "official:lord-of-the-wheels",
+      "source": "official",
+      "file": "official/56-lord-of-the-wheels.json",
+      "name": "Lord of the Wheels",
+      "hash": "9e8e980a",
+      "thumbnail": "thumbnails/official/lord-of-the-wheels-4fdf275a.webp"
+    },
+    {
       "id": "bonus:the-bonny-tyler",
       "source": "bonus",
       "file": "bonus/01-the-bonny-tyler.json",
