@@ -1,9 +1,10 @@
 // The doors that stand against back walls, the oak barrels beside them, the
-// props of a harbour, the statues and the props of a city at night:
+// props of a harbour, furniture, the statues and the props of a city at night:
 // their art stays on the grid and within the bounds it is cached in, a footing
 // reaches the ground below a slope, and a nisse fits through its own door.
 import assert from 'node:assert/strict';
 import { BARREL_DEPTH, OAK_BARRELS } from '../js/barrel-props.js';
+import { FURNITURE } from '../js/furniture-props.js';
 import { HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_LOAD_BOUNDS, HOIST_REACH, HOIST_ROPE, TIMBER_RAILING_BOUNDS, TIMBER_RAILING_LENGTH, drawHoist, drawHoistLoad, drawHoistRope, drawTimberRailing } from '../js/harbour-props.js';
 import { DOORS, DOOR_DEPTH, NISSE_DOOR_HEART, drawNisseDoorHeart } from '../js/door-props.js';
 import { LIGHTHOUSE_BEAM, LIGHTHOUSE_BOUNDS, LIGHTHOUSE_FLASH, LIGHTHOUSE_LAMP, drawLighthouse, lighthouseBeams } from '../js/lighthouse-props.js';
@@ -36,13 +37,13 @@ function rects(name, draw, [left, top, right, bottom]) {
 
 const extent = (list) => [0, 1, 2, 3].map((side) => Math[side < 2 ? 'min' : 'max'](...list.map((rect) => rect[side])));
 
-const DEPTHS = [[DOORS, DOOR_DEPTH], [OAK_BARRELS, BARREL_DEPTH], [HARBOUR, HARBOUR_DEPTH], [STATUES, STATUE_DEPTH]];
+const DEPTHS = [[DOORS, DOOR_DEPTH], [OAK_BARRELS, BARREL_DEPTH], [HARBOUR, HARBOUR_DEPTH], [FURNITURE, 0], [STATUES, STATUE_DEPTH]];
 const props = Object.fromEntries(DEPTHS.flatMap(([kind, depth]) => Object.entries(kind).map(([type, art]) => [type, { ...art, depth }])));
 for (const [type, { bounds, draw, depth }] of Object.entries(props)) {
   const drawn = extent(rects(type, draw, bounds));
   assert.deepEqual(drawn, bounds, `${type} fills its bounds, so none of its sprite is wasted`);
-  assert.equal(drawn[3], depth, `${type} has a footing for ground that falls away`);
-  assert.ok(PROP_RISE[type] >= -bounds[1] && PROP_HANG[type] >= bounds[3], `${type} is not culled while part of it shows`);
+  assert.equal(drawn[3], depth, `${type} reaches the ground, or as far below it as its footing should`);
+  assert.ok(PROP_RISE[type] >= -bounds[1] && (PROP_HANG[type] ?? 0) >= bounds[3], `${type} is not culled while part of it shows`);
 }
 
 // The nisse's door is taller than the nisse in its hat, and too small for a person.

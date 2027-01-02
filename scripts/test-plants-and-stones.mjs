@@ -13,7 +13,7 @@ import { propWallFit } from '../js/prop-placement.js';
 import { LOOSE_STONES } from '../js/prop-rules.js';
 import { drawStone, stoneBounds, stoneColors, stoneKind } from '../js/stone-props.js';
 import { normalizeTrail } from '../js/trail-schema.js';
-import { rectangle } from './lib/terrain-fixtures.mjs';
+import { blockTrail, polygonBlock, rectangle } from './lib/terrain-fixtures.mjs';
 
 const xs = Array.from({ length: 200 }, (_, i) => i * 13);
 /** Every value `pick` gives along a trail. */
@@ -73,5 +73,18 @@ for (const x of xs)
     assert.ok(crowd.every(Boolean), `three people stand at ${x}`);
     assert.equal(new Set(crowd).size, 6, `nobody stands twice at ${x} and ${x + apart}`);
   }
+
+// Roots grow out of the rock on every row, however the face slants and however
+// they are turned, and where the face ends they end too.
+{
+  const rows = Array.from({ length: 11 }, (_, row) => row * 2 - 9);
+  const facesOn = (points, prop) => propWallFit(normalizeTrail(blockTrail([polygonBlock(points, 'rock')])), { type: 'roots', layer: 'back', ...prop });
+  const slanted = facesOn([[50, 0], [300, 0], [300, 200], [150, 200]], { x: 100, y: 100 });
+  rows.forEach((down, row) => assert.ok(Math.abs(slanted.faces[row] + down / 2) <= 3, `the roots are on the slanted face ${down} from their middle`));
+  const turned = facesOn([[50, 0], [300, 0], [300, 200], [150, 200]], { x: 100, y: 100, rotation: -26.6 });
+  assert.ok(turned.faces.every((face) => Math.abs(face) <= 4), 'roots turned with the face lie flat against it');
+  const edge = facesOn([[100, 96], [300, 96], [300, 300], [100, 300]], { x: 100, y: 100 });
+  rows.forEach((down, row) => assert.equal(edge.faces[row] === null, down < -4, `the roots end with the rock ${down} from their middle`));
+}
 
 console.log('Plant and stone tests passed.');

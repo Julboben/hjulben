@@ -97,6 +97,7 @@ import {
   RABBIT_HEIGHT,
   RABBIT_BOUND_HEIGHT,
 } from "./rabbit-props.js";
+import { FURNITURE } from "./furniture-props.js";
 import { CAT_STEP, CAT_RANGE, CAT_STEP_UP, catIdle, catPhase, CAT_HEIGHT } from "./cat-props.js";
 import { DEER_STEP, DEER_RANGE, DEER_STEP_UP, DEER_HEIGHT, DEER_BOUND_HEIGHT } from "./woods-props.js";
 import { FARM_STEP, FARM_RANGE, FARM_STEP_UP, FARM_BOUNDS } from "./farm-animal-props.js";
@@ -109,6 +110,7 @@ import { ICICLE_REACH } from "./mountain-props.js";
 import { WEB_HANG, COBWEB_HANG, SPIDER_DROP, COCOON_HANG } from "./spider-props.js";
 
 const GROUND_ALIGNED_PROP_SPANS = {
+  ...Object.fromEntries(Object.entries(FURNITURE).map(([type, { feet }]) => [type, feet])),
   bush: [-28, 28],
   fence: [-33, 33],
   rock: [-16, 18],
@@ -316,10 +318,10 @@ export function propWallFit(trail, prop) {
   const row = prop.type in SCAFFOLDS ? trail.props.filter((other) => other.type === prop.type).map((other) => `${other.x},${other.y}`).join(" ") : "";
   const cached = wallFits.get(prop);
   if (cached && cached.x === prop.x && cached.y === prop.y && cached.type === prop.type
-    && cached.geometry === geometry && cached.backWalls === backWalls && cached.row === row) return cached.fit;
+    && cached.geometry === geometry && cached.backWalls === backWalls && cached.row === row && cached.rotation === prop.rotation) return cached.fit;
   if (ROCK_FITTED_PROPS.has(prop.type)) {
     const fit = rockFit(trail, prop);
-    wallFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, geometry, backWalls, row, fit });
+    wallFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, geometry, backWalls, row, rotation: prop.rotation, fit });
     return fit;
   }
 
@@ -376,8 +378,42 @@ export function propWallFit(trail, prop) {
   // Goblin's gold follows the surface round its bends.
   if (prop.type === "goblins-gold")
     fit.surface = goldSurface((dx, dy) => solidAt(prop.x + dx, y + dy), mossSurface(solidAt, prop.x, y));
-  wallFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, geometry, backWalls, row, fit });
+  if (prop.type === "roots" && side) fit.faces = rootFaces(solidAt, prop, y, face, side);
+  wallFits.set(prop, { x: prop.x, y: prop.y, type: prop.type, geometry, backWalls, row, rotation: prop.rotation, fit });
   return fit;
+}
+
+/** The rows roots grow from, 2 apart, the one at their anchor, and how far the rock may step in or out from one to the next. */
+const ROOT_ROWS = { top: -10, count: 11, anchor: 5, step: 10 };
+/** Which of a fit's `faces` is at a height beside the roots' anchor. */
+export const rootRow = (y) => Math.round((y - ROOT_ROWS.top) / ART_PIXEL);
+
+/**
+ * How far out the rock reaches on each row of a clump of roots, from the face
+ * beside its anchor and in the roots' own frame, where +x is out of the rock and
+ * the rows turn with the prop. It is null past where the face ends.
+ * @returns {(number | null)[]}
+ */
+function rootFaces(solidAt, prop, y, face, side) {
+  const turn = propRotation(prop), cos = Math.cos(turn), sin = Math.sin(turn);
+  const solid = (row, out) => {
+    const across = face - side * out, down = ROOT_ROWS.top + row * ART_PIXEL + 1;
+    return solidAt(prop.x + across * cos - down * sin, y + across * sin + down * cos);
+  };
+  /** @type {(number | null)[]} */
+  const faces = Array(ROOT_ROWS.count).fill(null);
+  // Followed up and down from the anchor, so a ledge or a floor nearby is not taken for the face.
+  for (const way of [-1, 1]) {
+    let out = 0;
+    for (let row = ROOT_ROWS.anchor; row >= 0 && row < ROOT_ROWS.count; row += way) {
+      const from = out;
+      while (solid(row, out + 1) && out - from < ROOT_ROWS.step) out += ART_PIXEL;
+      while (!solid(row, out - 1) && from - out < ROOT_ROWS.step) out -= ART_PIXEL;
+      if (Math.abs(out - from) >= ROOT_ROWS.step) break;
+      faces[row] = out;
+    }
+  }
+  return faces;
 }
 
 /**

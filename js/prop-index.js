@@ -40,6 +40,7 @@ import { CAGE_BOUNDS, CAGE_LIGHT, HOOK_LIGHT, TORN_TRACK, WINDING_TOWER_BOUNDS }
 import { GOLD_REACH, SHAFT_REACH, shaftSpan } from "./cave-light-props.js";
 import { BUNTING, CRAB_RANGE } from "./coast-props.js";
 import { WINDOWS } from "./window-props.js";
+import { FURNITURE } from "./furniture-props.js";
 import { HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_REACH } from "./harbour-props.js";
 import { RAINBOW_BOUNDS } from "./rainbow-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
@@ -112,6 +113,12 @@ export const SCENERY_SHADOWS = {
   barrels: { width: 46, alpha: 0.15, thickness: 3, lift: 20 },
   winch: { width: 34, alpha: 0.14, thickness: 3, lift: 40 },
   bollard: { width: 12, alpha: 0.15, thickness: 3, lift: 14 },
+  chair: { width: 12, alpha: 0.13, thickness: 3, lift: 12 },
+  table: { width: 30, alpha: 0.13, thickness: 3, lift: 12 },
+  bed: { width: 38, alpha: 0.15, thickness: 3, lift: 10 },
+  "wing-chair": { width: 20, alpha: 0.15, thickness: 3, lift: 16 },
+  dresser: { width: 24, alpha: 0.15, thickness: 3, lift: 28 },
+  "bornholm-clock": { width: 12, alpha: 0.15, thickness: 3, lift: 28 },
   "fish-rack": { width: 60, alpha: 0.12, thickness: 3, lift: 36 },
   anchor: { width: 48, alpha: 0.15, thickness: 3, lift: 20 },
   "statue-andersen": { width: 42, alpha: 0.15, thickness: 3, lift: 40 },
@@ -219,7 +226,7 @@ export const PROP_RISE = {
   "agave-bloom": -AGAVE_BOUNDS["agave-bloom"][1] + 4,
   "prickly-pear": -PRICKLY_PEAR_BOUNDS[1] + 4,
   aerial: -AERIAL_BOUNDS[1] + 4,
-  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS, ...HARBOUR, ...STATUES }).map(([type, { bounds }]) => [type, -bounds[1] + 4])),
+  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS, ...HARBOUR, ...FURNITURE, ...STATUES }).map(([type, { bounds }]) => [type, -bounds[1] + 4])),
   "loft-hoist": -HOIST_BOUNDS[1] + 4,
   "traffic-light": -TRAFFIC_BOUNDS[1] + 4,
   "bus-stop": -BUS_STOP_BOUNDS[1] + 4,

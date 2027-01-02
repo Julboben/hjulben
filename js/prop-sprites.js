@@ -206,6 +206,7 @@ import { OAK_BARRELS } from "./barrel-props.js";
 import { STATUES } from "./statue-props.js";
 import { POTS } from "./pot-props.js";
 import { WINDOWS } from "./window-props.js";
+import { FURNITURE } from "./furniture-props.js";
 import { drawHoist, drawHoistLoad, drawTimberRailing, HARBOUR, HOIST_BOUNDS, HOIST_LOAD_BOUNDS, TIMBER_RAILING_BOUNDS } from "./harbour-props.js";
 import { drawRainbow, RAINBOW_BOUNDS } from "./rainbow-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
@@ -305,6 +306,7 @@ const CANOPY_SPRITES = {
   ...DOORS,
   ...OAK_BARRELS,
   ...HARBOUR,
+  ...FURNITURE,
   ...STATUES,
   lighthouse: { bounds: LIGHTHOUSE_BOUNDS, draw: drawLighthouse },
   ...NIGHTLIFE,

@@ -290,6 +290,7 @@ import {
   BEAM_HEIGHT,
   BEAM_PACKING,
   propAlignmentSlope,
+  rootRow,
 } from "./prop-placement.js";
 import { ROOF_SPANS, roofLine } from "./roof-line.js";
 import {
@@ -519,6 +520,7 @@ import { HOT_DOG_CART_BOUNDS, HATCH_CENTRE } from "./hot-dog-props.js";
 import { NEON_SIGNS, NEON_HEIGHT } from "./neon-props.js";
 import { POTS, POT_DEPTH, jarsLayout } from "./pot-props.js";
 import { SHOP_AWNINGS, WINDOWS, windowLit } from "./window-props.js";
+import { FURNITURE } from "./furniture-props.js";
 import { drawHoistRope, HARBOUR, HARBOUR_DEPTH, HOIST_BOUNDS, HOIST_HANG, HOIST_REACH, HOIST_ROPE, TIMBER_RAILING_BOUNDS } from "./harbour-props.js";
 import { RAINBOW_BOUNDS, rainbowGlow } from "./rainbow-props.js";
 import { SWAN_BOATS } from "./swan-props.js";
@@ -918,7 +920,7 @@ const PROP_EXTENTS = {
   rabbit: [RABBIT_BOUNDS[0] - 2, RABBIT_BOUNDS[1] - 4, RABBIT_BOUNDS[2] + 2],
   graffiti: [GRAFFITI_BOUNDS[0], GRAFFITI_BOUNDS[1], GRAFFITI_BOUNDS[2]],
   ...Object.fromEntries(Object.entries(GRAFFITI_PIECES).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
-  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS, ...HARBOUR, ...STATUES, ...WINDOWS, ...SWAN_BOATS, ...SHIPS, ...SHIP_PARTS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
+  ...Object.fromEntries(Object.entries({ ...DOORS, ...OAK_BARRELS, ...HARBOUR, ...FURNITURE, ...STATUES, ...WINDOWS, ...SWAN_BOATS, ...SHIPS, ...SHIP_PARTS, ...CLOCKS }).map(([type, { bounds }]) => [type, bounds.slice(0, 3)])),
   chimney: chimneyBounds("chimney").slice(0, 3),
   "chimney-small": chimneyBounds("chimney-small").slice(0, 3),
   "roof-fan": ROOF_FAN_BOUNDS.slice(0, 3),
@@ -1297,19 +1299,25 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
   }
 
   // Drawn growing toward +x; the caller mirrors it for faces the other way.
-  function drawRoots(x) {
-    pixelRect(-2, -10, 6, 22, BARK.dark, 2);
+  // `faceAt(y)` is how far out the rock reaches there, or null where it has ended.
+  function drawRoots(x, faceAt) {
+    for (let y = -10; y < 12; y += 2) {
+      const face = faceAt(y);
+      if (face !== null) pixelRect(face - 4, y, 8, 2, BARK.dark, 2);
+    }
     const roots = [
       { y: -8, reach: 16 + propNoise(x, 1) * 8, droop: -4 },
       { y: 0, reach: 22 + propNoise(x, 2) * 8, droop: 6 },
       { y: 8, reach: 12 + propNoise(x, 3) * 6, droop: 14 },
     ];
     for (const root of roots) {
+      const face = faceAt(root.y);
+      if (face === null) continue;
       const points = [
-        [0, root.y],
-        [root.reach * 0.4, root.y - 2],
-        [root.reach * 0.75, root.y + root.droop * 0.4],
-        [root.reach, root.y + root.droop],
+        [face, root.y],
+        [face + root.reach * 0.4, root.y - 2],
+        [face + root.reach * 0.75, root.y + root.droop * 0.4],
+        [face + root.reach, root.y + root.droop],
       ];
       pixelPath(points, BARK.base, 2, 2);
       pixelPath(points.slice(0, 3).map(([px, py]) => [px, py - 2]), BARK.light, 1, 2);
@@ -1780,7 +1788,7 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
   const PROP_ART = {
     // Still props: a cached sprite and nothing more.
     ...drawnAlike([
-      "crates", "apple", "ladder", "wheelbarrow", "tyre", "christiania-bike", "bench", "cone", "barrier", "dumpster",
+      ...Object.keys(FURNITURE), "crates", "apple", "ladder", "wheelbarrow", "tyre", "christiania-bike", "bench", "cone", "barrier", "dumpster",
       "graffiti", "skull", "car-wreck", "driftwood", "shipwreck", "fallen-log", "log-pile", "snow-rock", "snow-crag",
       "barrel", "barrels", "vent-pipes", "satellite-dish", "bus-stop", "hot-dog-cart", "upturned-boat",
       "lobster-pots", ...SCRUBS, "tyre-wall", "hay-bales", "petrol-can", "pickaxe", "shovel", "bucket",
@@ -3244,7 +3252,7 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     },
     roots({ x, wall }) {
       growFromFace(wall);
-      drawRoots(x);
+      drawRoots(x, (y) => wall?.faces?.[rootRow(y)] ?? (wall?.faces ? null : 0));
     },
     sign({ groundOffset, text }) {
       // Post from -2 to +4: shaded left, lit right, following the slope.

@@ -186,6 +186,8 @@ export const SPIKE_RADIUS = { min: 8, max: 64, default: 18 };
 // animals turn round as they move anyway. A water wheel flipped turns the other
 // way, with the stream.
 export const FACING_PROPS = new Set([
+  "chair",
+  "bed",
   "fish",
   "duck",
   "frog",
@@ -920,6 +922,13 @@ export function validateTrail(trail) {
         "parasol-yellow",
         "lobster-pots",
         "bollard",
+        "chair",
+        "table",
+        "bed",
+        "wing-chair",
+        "dresser",
+        "bornholm-clock",
+        "painting",
         "fish-rack",
         "anchor",
         "loft-hoist",
