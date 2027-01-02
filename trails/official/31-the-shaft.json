@@ -7090,12 +7090,6 @@
       "layer": "back"
     },
     {
-      "type": "gold-vein",
-      "x": 960,
-      "y": 640,
-      "layer": "back"
-    },
-    {
       "type": "beams",
       "x": 300,
       "y": 774.8,
@@ -7162,12 +7156,6 @@
       "layer": "back"
     },
     {
-      "type": "lantern",
-      "x": -1010,
-      "y": 225,
-      "layer": "back"
-    },
-    {
       "type": "bats",
       "x": -760,
       "y": 230,
@@ -7177,12 +7165,6 @@
       "type": "cobweb",
       "x": -1040,
       "y": 200,
-      "layer": "back"
-    },
-    {
-      "type": "gold-vein",
-      "x": -760,
-      "y": 520,
       "layer": "back"
     },
     {
@@ -7373,27 +7355,8 @@
     },
     {
       "type": "flowers",
-      "x": 420,
-      "y": null,
-      "layer": "back"
-    },
-    {
-      "type": "flowers",
       "x": -440,
       "y": null,
-      "layer": "back"
-    },
-    {
-      "type": "wheelbarrow",
-      "x": -262,
-      "y": 93.0,
-      "layer": "back",
-      "flip": true
-    },
-    {
-      "type": "mine-track",
-      "x": -330,
-      "y": 85.3,
       "layer": "back"
     },
     {
@@ -7427,12 +7390,6 @@
       "layer": "back"
     },
     {
-      "type": "roots",
-      "x": -90,
-      "y": 200,
-      "layer": "back"
-    },
-    {
       "type": "moss",
       "x": -420,
       "y": 360,
@@ -7445,9 +7402,113 @@
       "layer": "back"
     },
     {
+      "type": "wheelbarrow",
+      "x": 400,
+      "y": 81.6,
+      "layer": "back"
+    },
+    {
+      "type": "flowers",
+      "x": 450,
+      "y": 75.9,
+      "layer": "back"
+    },
+    {
+      "type": "stump",
+      "x": -385,
+      "y": 73.7,
+      "layer": "back"
+    },
+    {
+      "type": "toadstools",
+      "x": -360,
+      "y": 79.3,
+      "layer": "back"
+    },
+    {
+      "type": "minecart",
+      "x": -715,
+      "y": 4.1,
+      "layer": "back"
+    },
+    {
+      "type": "shovel",
+      "x": -668,
+      "y": 11.9,
+      "layer": "back"
+    },
+    {
+      "type": "sapling",
+      "x": -862,
+      "y": -11.1,
+      "layer": "back"
+    },
+    {
+      "type": "pebbles",
+      "x": -945,
+      "y": -73.3,
+      "layer": "back"
+    },
+    {
+      "type": "pebbles",
+      "x": -835,
+      "y": 2.9,
+      "layer": "back"
+    },
+    {
       "type": "roots",
-      "x": 76,
-      "y": 190,
+      "x": -1104,
+      "y": -292,
+      "layer": "back"
+    },
+    {
+      "type": "roots",
+      "x": -1086,
+      "y": -204,
+      "layer": "back"
+    },
+    {
+      "type": "roots",
+      "x": 676,
+      "y": -205,
+      "layer": "back",
+      "flip": true
+    },
+    {
+      "type": "ivy",
+      "x": 640,
+      "y": -130,
+      "layer": "back"
+    },
+    {
+      "type": "ivy",
+      "x": 618,
+      "y": -62,
+      "layer": "back"
+    },
+    {
+      "type": "roots",
+      "x": -76,
+      "y": 112,
+      "layer": "back"
+    },
+    {
+      "type": "roots",
+      "x": 80,
+      "y": 150,
+      "layer": "back",
+      "flip": true
+    },
+    {
+      "type": "lantern",
+      "x": 965,
+      "y": 125,
+      "layer": "back"
+    },
+    {
+      "type": "lantern",
+      "x": -965,
+      "y": 225,
       "layer": "back"
     }
   ],
