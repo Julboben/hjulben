@@ -132,9 +132,9 @@ Written by `scripts/generate-trails-overview.mjs` from the trail files, so don't
 
 *Rock, back walls, darkness. Teaches tight spaces.*
 
-- **28. Low Bridge:** Overhangs and low ceilings. Keep your head down and don't bounce. *Also new:* Hanging roots, stalactites. (gold 8 s, bot 9.3 s)
+- **28. Low Bridge:** Low ceilings. Keep your head down and don't bounce, and look for the way over as well as under. *Also new:* A mill beside its bridge, an aqueduct that leaks across the route, and the winding tower of the mine below. (gold 24.5 s, bot 23.5 s)
 
-  > Into the hillside. The ceiling drops lower the further in you ride: a hanging overhang, a run of rollers under a low roof, a step down with the rock right above the landing, and a long crawl at the end. Keep your head down, don't wheelie, and don't bounce: ride smoothly and lean forward under the low parts. Hit the rock with your head and the run is over.
+  > Down the old canal to the mine, where the bridges hang lower the further you follow it. The water is shallow enough to ride. Stay low and level under the stone: hit your head and the run is over. 1. Down the bank and under the first bridge, high enough to get used to it. 2. Past the narrowboat and under the mill's bridge, over ridges on the bottom. Apple 2 is under the arch and apple 3 on top of it: climb to the lock keeper's cottage, turn and jump back. 3. Roll down past the lock and under the aqueduct, or take it at full speed and land on top of it, where apple 4 is. If you come up short, turn around and ride up for another go. 4. The canal tunnel. Apple 5 lies where its roof has fallen in. 5. Up the plank ramp and over the deep pool, to the flower in front of the mine.
 
 - **29. Lantern Mine:** The first dark cave, closed off by a back wall. Ride by the headlight and lanterns. *Also new:* The headlight, minecarts, beams, drips. (gold 8 s, bot 6.4 s)
 
