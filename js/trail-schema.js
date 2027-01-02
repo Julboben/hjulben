@@ -209,6 +209,8 @@ export const FACING_PROPS = new Set([
   "pigeon",
   "crow",
   "heron",
+  "peacock",
+  "glazed-lion",
   "fishing-rod",
   "upturned-boat",
   "anchor",
@@ -241,6 +243,7 @@ export const FACING_PROPS = new Set([
   "winch",
   "loft-hoist",
   "water-wheel",
+  "water-screw",
 ]);
 
 export const canFlip = (type) => FACING_PROPS.has(type);
@@ -800,6 +803,7 @@ export function validateTrail(trail) {
         "hanging-flowers-white",
         "column",
         "rosette",
+        "glazed-lion",
         "fern",
         "toadstools",
         "fallen-log",
@@ -893,6 +897,7 @@ export function validateTrail(trail) {
         "pigeon",
         "crow",
         "heron",
+        "peacock",
         "cow",
         "cow-black",
         "sheep",
@@ -1055,6 +1060,7 @@ export function validateTrail(trail) {
         "stall",
         "wind-turbine",
         "water-wheel",
+        "water-screw",
         "lookout-tower",
         ...WATER_PROPS,
       ].includes(prop.type)

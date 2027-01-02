@@ -16,8 +16,10 @@ import {
 import { TALLY_BOUNDS, drawTallyMarks } from "./prison-props.js";
 import { VEIN_BOUNDS, drawGoldVein, veinGlints } from "./mine-props.js";
 import { ROSETTE_BOUNDS, drawRosette } from "./garden-props.js";
+import { GLAZED_LION_BOUNDS, drawGlazedLion } from "./palace-props.js";
 import { terrainAt, terrainCollisionsAt, terrainGeometry, backWallGeometry } from "./terrain.js";
-import { propRotation } from "./prop-rules.js";
+import { WALL_TILES, propRotation } from "./prop-rules.js";
+import { canFlip } from "./trail-schema.js";
 import { ART_PIXEL, createCanvas, createDrawingTools } from "./drawing-tools.js";
 import { terrainSolidAt } from "./terrain-runtime.js";
 
@@ -38,7 +40,18 @@ const PAINTED_ART = {
   "tally-marks": { bounds: TALLY_BOUNDS, draw: drawTallyMarks },
   "gold-vein": { bounds: VEIN_BOUNDS, draw: drawGoldVein },
   rosette: { bounds: ROSETTE_BOUNDS, draw: drawRosette },
+  "glazed-lion": { bounds: GLAZED_LION_BOUNDS, draw: drawGlazedLion },
 };
+/** A painted prop's art, mirrored about its anchor when it is flipped. */
+function paintedArt(prop) {
+  const art = PAINTED_ART[prop.type] ?? PAINTED_ART.graffiti;
+  if (!prop.flip || !canFlip(prop.type)) return art;
+  const [left, top, right, bottom] = art.bounds;
+  return {
+    bounds: [-right, top, -left, bottom],
+    draw: ({ pixelRect }, x) => art.draw({ pixelRect: (px, py, width, ...rest) => pixelRect(-px - width, py, width, ...rest) }, x),
+  };
+}
 /** A painted prop's local bounds, [left, top, right, bottom]. */
 export const paintedBounds = (type) => (PAINTED_ART[type] ?? PAINTED_ART.graffiti).bounds;
 // Props whose `text` the author sets: signs, banners and pit boards.
@@ -68,10 +81,10 @@ function clippedPaint(trail, prop, cache, geometry, kept) {
   const angle = propRotation(prop);
   const cached = cache.get(prop);
   if (cached && cached.x === prop.x && cached.y === y && cached.angle === angle
-    && cached.type === prop.type && cached.geometry === geometry)
+    && cached.flip === prop.flip && cached.type === prop.type && cached.geometry === geometry)
     return cached.sprite;
 
-  const art = PAINTED_ART[prop.type] ?? PAINTED_ART.graffiti;
+  const art = paintedArt(prop);
   const [left, top, right, bottom] = angle ? graffitiTurnedBounds(prop.type) : art.bounds;
   const columns = (right - left) / ART_PIXEL;
   const rows = (bottom - top) / ART_PIXEL;
@@ -101,7 +114,7 @@ function clippedPaint(trail, prop, cache, geometry, kept) {
       .map(([gx, gy]) => [anchorX + gx, anchorY + gy])
       .filter(([gx, gy]) => kept(gx + 1, gy + 1));
   }
-  cache.set(prop, { x: prop.x, y, angle, type: prop.type, geometry, sprite });
+  cache.set(prop, { x: prop.x, y, angle, flip: prop.flip, type: prop.type, geometry, sprite });
   return sprite;
 }
 
@@ -110,7 +123,7 @@ function clippedPaint(trail, prop, cache, geometry, kept) {
  * paint stays on the rock face.
  */
 export function graffitiSprite(trail, prop) {
-  if (prop.type === "rosette" && onBackWall(trail, prop)) return null;
+  if (WALL_TILES.has(prop.type) && onBackWall(trail, prop)) return null;
   const solid = (px, py) => terrainCollisionsAt(trail, px, py, 1).length > 0;
   const { top, side, bottom } = GRAFFITI_INSET;
   return clippedPaint(trail, prop, graffitiPaint, terrainGeometry(trail), (px, py) =>
@@ -126,7 +139,7 @@ export function backWallPaint(trail, prop) {
 }
 
 /**
- * Whether a rosette is on a back wall rather than on the rock: in the back
+ * Whether a wall tile is on a back wall rather than on the rock: in the back
  * layer, with its middle on one. It is only ever on one of them, so a row
  * along a wall goes on behind whatever stands in front of it.
  */

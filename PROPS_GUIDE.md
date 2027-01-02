@@ -107,6 +107,7 @@ Write functions as `export function drawThing({ pixelRect, pixelPath }, …)` an
 |---|---|
 | Something that turns to watch the rider | `riderGaze(scene, x, y, mirrored, eye)` in prop-art.js: sideways and up or down from `eye` (spectators, marshals, camera crew, scarecrow, snowman) |
 | Water dripping from a point | `drawDrip` in cave-props.js (cave drip, icicles) |
+| A tile or relief laid in a wall | Add it to `WALL_TILES` in prop-rules.js and its art to `PAINTED_ART` in painted-props.js, which clips it to the wall |
 | Crumbs falling from a roof | `fallingCrumbs` and `drawFallingDirt` in earth-props.js |
 | Hanging from the rock above | Add the prop to `CEILING_PROPS`; `propWallFit` gives the roof and the drop to the floor |
 | Pine boughs | `PINE_TIERS` in forest-props.js and `drawPineTier` in plant-props.js |

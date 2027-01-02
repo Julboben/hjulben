@@ -220,7 +220,7 @@ export function fogColor(trail = {}) {
   return mixHex(time.sky, time.cloud, 0.65);
 }
 
-export const BACKDROPS = ["hills", "mountains", "forest", "desert", "city", "town", "coast", "volcano"];
+export const BACKDROPS = ["hills", "mountains", "forest", "desert", "city", "town", "coast", "volcano", "babylon"];
 
 // Daylight colours of each theme; the time of day shades them. Hills use the
 // time of day's own hill colours, so they look exactly as before.
@@ -231,6 +231,7 @@ const BACKDROP_COLORS = {
   city: { far: "#9eaab0", near: "#7d8c90", tree: "#6f7d82", window: "#b9c7ca" },
   town: { far: "#9eaab0", near: "#7d8c90", tree: "#6f7d82", window: "#b9c7ca" },
   volcano: { far: "#7d7480", near: "#574f59", tree: "#3b343d", lava: "#ff9a4a", plume: "#8f858e" },
+  babylon: { far: "#c9b184", accent: "#9fc4c0", island: "#b3925f", near: "#7f9a5c", sand: "#d8c08e", tree: "#5f7d4a", tile: "#5d86ad" },
   coast: { far: "#5f9fae", accent: "#a6d3d2", island: "#6a9a72", near: "#6f9668", sand: "#e3d2a6", tree: "#557d5a" },
 };
 
@@ -257,6 +258,7 @@ export function backdropColors(trail, time) {
     farShade: grade(mixHex(theme.island ?? theme.far, "#4f5d66", 0.22), 0.3),
     accent: theme.accent ? grade(theme.accent, 0.3) : null,
     island: theme.island ? grade(theme.island, 0.3) : null,
+    tile: theme.tile ? grade(theme.tile, 0.2) : null,
     sand: theme.sand ? grade(theme.sand, 0.1) : null,
     accentShade: theme.accent ? grade(mixHex(theme.accent, "#9aa8b4", 0.35), 0.3) : null,
     near: grade(theme.near, 0.1),

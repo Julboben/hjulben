@@ -47,6 +47,7 @@ import { FERRIS, GLOBE_LAMP, NIGHTLIFE, WALL_LAMP, metroLights } from "./nightli
 import { LIGHTHOUSE_BEAM, LIGHTHOUSE_BOUNDS, LIGHTHOUSE_LAMP } from "./lighthouse-props.js";
 import { FOUNTAIN, FOUNTAIN_BOUNDS } from "./square-props.js";
 import { CLODS_BOUNDS } from "./earth-props.js";
+import { GLAZED_LION_BOUNDS, PEACOCK_BOUNDS, SCREW_DEPTH, WATER_SCREW_BOUNDS } from "./palace-props.js";
 import { CHARRED_TREE_BOUNDS, VENT, WHEEL_EYE } from "./volcano-props.js";
 
 export const SCENERY_SHADOWS = {
@@ -198,6 +199,8 @@ export const PROP_RISE = {
   "bent-tree-leafy": -LEAFY_BENT_TREE_BOUNDS[1] + 4,
   winch: -WINCH_BOUNDS[1] + 4,
   heron: -BIRD_BOUNDS.heron[1] + 4,
+  peacock: -PEACOCK_BOUNDS[1] + 4,
+  "water-screw": -WATER_SCREW_BOUNDS[1] + 4,
   bulrushes: -BULRUSH_BOUNDS.bulrushes[1],
   "bulrushes-small": -BULRUSH_BOUNDS["bulrushes-small"][1],
   "lyme-grass": -LYME_GRASS_BOUNDS[1],
@@ -250,6 +253,8 @@ export const PROP_HANG = {
   "goblins-gold": GOLD_REACH,
   "floating-clods": CLODS_BOUNDS[3],
   graffiti: 38,
+  "glazed-lion": GLAZED_LION_BOUNDS[3],
+  "water-screw": SCREW_DEPTH,
   chimney: CHIMNEY_DEPTH,
   "chimney-small": CHIMNEY_DEPTH,
   "bathing-hut": BATHING_HUT_DEPTH,

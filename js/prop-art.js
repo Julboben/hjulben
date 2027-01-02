@@ -600,7 +600,18 @@ import {
   isStartSign,
   canRotate,
   isPaintOnly,
+  WALL_TILES,
 } from "./prop-rules.js";
+import {
+  GLAZED_LION_BOUNDS,
+  PEACOCK_BOUNDS,
+  SCREW_DEPTH,
+  WATER_SCREW_BOUNDS,
+  drawWaterScrewPosts,
+  drawWaterScrewPour,
+  peacockPose,
+  waterScrewFrame,
+} from "./palace-props.js";
 import { paintedBounds, graffitiSprite } from "./painted-props.js";
 import { canFlip } from "./trail-schema.js";
 import {
@@ -823,6 +834,8 @@ const PROP_EXTENTS = {
   ...Object.fromEntries(Object.keys(HANGING_FLOWERS).map((type) => [type, HANGING_FLOWERS_BOUNDS.slice(0, 3)])),
   column: [PILLAR_SIDES[0], -PILLAR.reach - 12, PILLAR_SIDES[1]],
   rosette: ROSETTE_BOUNDS.slice(0, 3),
+  "glazed-lion": GLAZED_LION_BOUNDS.slice(0, 3),
+  peacock: PEACOCK_BOUNDS.slice(0, 3),
   // Room for the fronds bent over by the wind or the rider.
   fern: [-66, -56, 66],
   toadstools: TOADSTOOLS_BOUNDS,
@@ -1079,6 +1092,7 @@ const PROP_EXTENTS = {
   // The blades sweep round the hub, above and either side of the tower.
   "wind-turbine": [-TURBINE.blade - 4, TURBINE.hub.y - TURBINE.blade - 4, TURBINE.blade + 4],
   "water-wheel": WATER_WHEEL_BOUNDS.slice(0, 3),
+  "water-screw": WATER_SCREW_BOUNDS.slice(0, 3),
   "lookout-tower": LOOKOUT_BOUNDS.slice(0, 3),
 };
 // How far below its anchor each ceiling prop's art can reach.
@@ -1181,6 +1195,7 @@ function propBounds(type, angle, groundOffset, text, flip = false, fit = null) {
   if (type === "fishing-rod") bottom = Math.max(bottom, ROD_REACH + 8);
   if (type === "winch") bottom = Math.max(bottom, WINCH_BOUNDS[3]);
   if (type === "water-wheel") bottom = Math.max(bottom, (fit?.hub ?? 0) + WATER_WHEEL_BOUNDS[3]);
+  if (type === "water-screw") bottom = Math.max(bottom, SCREW_DEPTH);
   if (HANGING_FLOWERS[type]) bottom = Math.max(bottom, HANGING_FLOWERS_BOUNDS[3]);
   if (type === "wall-torch") bottom = Math.max(bottom, WALL_TORCH_BOUNDS[3]);
   if (NEON_SIGNS[type]) bottom = Math.max(bottom, NEON_SIGNS[type].bounds[3]);
@@ -2151,6 +2166,10 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
         drawSprite(posedSprite(type, at.pose));
       } else drawSprite(posedSprite(type, bird.pose(scene.time || 0, birdPhase(x))));
     }),
+    peacock({ type, x, y, scene }) {
+      const known = Number.isFinite(scene.riderX) && Number.isFinite(scene.riderY);
+      drawSprite(posedSprite(type, peacockPose(scene.time || 0, birdPhase(x), known ? scene.riderX - x : null, known ? scene.riderY - y : null)));
+    },
     ...drawnAlike(FARM_ANIMALS, ({ type, x, y, groundOffset, wall, mirrored, scene }) => {
       // Grazes where it was placed and watches a rider nearby. A sheep or a
       // lamb, startled, trots off in world directions, whichever way it faced.
@@ -2938,10 +2957,11 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     rubble({ type, wall }) {
       drawSprite(rockSprite(type, wall?.colors ?? rockColors(), RUBBLE_BOUNDS, drawRubble));
     },
-    ...drawnAlike(["gold-vein", "rosette"], ({ x, y, wall, scene, rotation }) => {
+    ...drawnAlike(["gold-vein", ...WALL_TILES], ({ x, y, wall, mirrored, scene, rotation }) => {
       // What shows on a back wall; the rest is painted on the rock (see
-      // drawWallPaint). Its sprite is already turned, and placed in the world.
+      // drawWallPaint). Its sprite is already turned and mirrored, and placed in the world.
       if (wall?.paint) {
+        if (mirrored) ctx.scale(-1, 1);
         ctx.rotate(-rotation);
         ctx.translate(-Math.round(x / ART_PIXEL) * ART_PIXEL, -Math.round(y / ART_PIXEL) * ART_PIXEL);
         drawPaint(wall.paint, scene.time || 0, x);
@@ -3038,6 +3058,12 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       ctx.translate(0, wall?.hub ?? 0);
       drawCanopy(type, waterWheelFrame(scene.time || 0, propNoise(x, 90)));
       drawWaterWheelSpray({ pixelRect }, scene.time || 0, wall?.surface ?? null);
+    },
+    "water-screw"({ type, x, groundOffset, scene }) {
+      const time = scene.time || 0;
+      drawWaterScrewPosts({ pixelRect }, groundOffset);
+      drawCanopy(type, waterScrewFrame(time, propNoise(x, 90)));
+      drawWaterScrewPour({ pixelRect }, time);
     },
     "lookout-tower"({ type, groundOffset }) {
       drawCanopy(type);

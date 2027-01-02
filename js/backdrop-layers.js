@@ -205,6 +205,106 @@ function backdropBareTree(tools, x, groundY, height, color) {
   }
 }
 
+// An old city on a river plain: its stepped tower and its blue gate over the
+// walls and flat roofs, repeated every so often along the far bank, and date
+// palms and barley fields on this side. Heights are in the strips' own space.
+const BABYLON = { spacing: 1560, plain: 244, tower: 620, gate: 1180, river: 36 };
+// The tower's steps from the ground up, each half as wide as its first number
+// and as tall as its second.
+const TOWER_STEPS = [[176, 32], [148, 20], [124, 20], [100, 16], [76, 16], [56, 12]];
+const SUNLIT = "#fff3d0";
+
+function babylonLayers(c, key) {
+  const { spacing, plain, river } = BABYLON;
+  const snap4 = (n) => Math.round(n / 4) * 4;
+  // Flat roofs of every height, in blocks.
+  const roofs = (x) => snap4(8 + backdropNoise(Math.floor(x / 36)) * 18);
+  const fields = (x) => 300 + Math.sin(x * 0.007 + 0.6) * 8 + Math.sin(x * 0.021) * 3;
+  const drawTower = (tools, x) => {
+    let y = plain;
+    TOWER_STEPS.forEach(([half, height], i) => {
+      y -= height;
+      const body = mixHex(c.island, c.far, i % 2 ? 0.45 : 0.1);
+      tools.pixelRect(x - half, y, half * 2, height, body, 4);
+      // The side away from the sun, the sunlit edge, and the green along each terrace.
+      tools.pixelRect(x - half, y, snap4(half * 0.5), height, mixHex(body, c.farShade, 0.5), 4);
+      tools.pixelRect(x - half, y, half * 2, 4, mixHex(body, SUNLIT, 0.3), 4);
+      for (let at = 8; at < half * 2 - 8; at += 20) tools.pixelRect(x - half + at, y - 4, 8, 4, mixHex(c.tree, c.far, 0.25), 4);
+    });
+    // One long stair up the front, to the blue shrine.
+    for (let down = 0; y + down < plain; down += 4) {
+      const half = 8 + snap4((down / 4) * 0.25);
+      tools.pixelRect(x - half, y + down, half * 2, 4, mixHex(c.far, SUNLIT, down % 8 ? 0.35 : 0.12), 4);
+    }
+    tools.pixelRect(x - 32, y - 24, 64, 24, c.tile, 4);
+    tools.pixelRect(x - 32, y - 24, 20, 24, mixHex(c.tile, c.farShade, 0.4), 4);
+    tools.pixelRect(x - 36, y - 28, 72, 4, mixHex(c.sand, SUNLIT, 0.4), 4);
+    tools.pixelRect(x - 8, y - 16, 16, 16, mixHex(c.tile, "#263b36", 0.35), 4);
+  };
+  const drawGate = (tools, x) => {
+    for (const side of [-1, 1]) {
+      const left = x + side * 32 - 16;
+      tools.pixelRect(left, plain - 60, 32, 60, c.tile, 4);
+      tools.pixelRect(left, plain - 60, 8, 60, mixHex(c.tile, c.farShade, 0.4), 4);
+      tools.pixelRect(left, plain - 48, 32, 4, mixHex(c.sand, SUNLIT, 0.2), 4);
+      for (let tooth = 0; tooth < 32; tooth += 12) tools.pixelRect(left + tooth, plain - 64, 8, 4, c.tile, 4);
+    }
+    tools.pixelRect(x - 16, plain - 44, 32, 44, mixHex(c.tile, c.farShade, 0.25), 4);
+    tools.pixelRect(x - 8, plain - 28, 16, 28, mixHex(c.tile, "#263b36", 0.45), 4);
+    tools.pixelRect(x - 4, plain - 32, 8, 4, mixHex(c.tile, "#263b36", 0.45), 4);
+  };
+  const repeated = (left, right, offset, draw) => {
+    for (let k = Math.floor((left - offset) / spacing) - 1; k <= Math.ceil((right - offset) / spacing); k++) draw(k * spacing + offset);
+  };
+  return [
+    {
+      key: key(0), color: mixHex(c.far, c.sand, 0.35), parallax: 0.1, step: 4, top: 40,
+      shape: (x) => plain - roofs(x),
+      column(context, x, y, step) {
+        // The roofs, the city wall in front of them, and the river.
+        context.fillStyle = backdropNoise(Math.floor(x / 36) + 70) > 0.55 ? mixHex(c.far, c.farShade, 0.3) : c.far;
+        context.fillRect(x, y, step, plain - y);
+        context.fillStyle = mixHex(c.far, c.island, 0.5);
+        context.fillRect(x, plain - 4 - (Math.floor(x / 8) % 2 ? 4 : 0), step, 16);
+        context.fillStyle = c.farShade;
+        context.fillRect(x, plain + 8, step, 4);
+        context.fillStyle = c.accent;
+        context.fillRect(x, plain + 12, step, river);
+        // This bank, green by the water and dry above it, with old canals across it.
+        context.fillStyle = mixHex(c.near, c.far, 0.45);
+        context.fillRect(x, plain + 12 + river, step, 8 + (backdropNoise(Math.floor(x / 20) + 130) > 0.5 ? 4 : 0));
+        context.fillStyle = mixHex(c.far, c.sand, 0.9);
+        for (const down of [72, 108, 160, 228]) if (backdropNoise(Math.floor(x / 120) + down) > 0.4) context.fillRect(x, plain + down, step, 4);
+      },
+      decorate(tools, left, right) {
+        repeated(left, right, BABYLON.tower, (x) => drawTower(tools, x));
+        repeated(left, right, BABYLON.gate, (x) => drawGate(tools, x));
+        // Light on the river, and palms along its far bank.
+        scatter(left, right, 64, 40, (x, n0, n1) => tools.pixelRect(x, plain + 16 + snap4(n0 * (river - 12)), 12 + snap4(n1 * 24), 4, mixHex(c.accent, SUNLIT, 0.35), 4));
+        scatter(left, right, 118, 100, (x, n0, n1) => {
+          if (n0 > 0.35) backdropPalm(tools, x, plain + 12, 16 + n1 * 12, n1 > 0.5 ? 1 : -1, mixHex(c.tree, c.far, 0.35));
+        });
+      },
+    },
+    {
+      key: key(1), color: c.near, parallax: 0.28, shape: fields,
+      column(context, x, y, step) {
+        context.fillStyle = c.sand;
+        context.fillRect(x, y, step, 4);
+        // Furrows, and a ditch that waters them.
+        context.fillStyle = mixHex(c.near, c.sand, 0.22);
+        for (const down of [20, 44, 76, 116]) context.fillRect(x, y + down, step, 4);
+        context.fillStyle = mixHex(c.accent, c.near, 0.3);
+        context.fillRect(x, y + 92, step, 4);
+      },
+      decorate: (tools, left, right) =>
+        scatter(left, right, 92, 70, (x, n0, n1) => {
+          if (n0 > 0.25) backdropPalm(tools, x, groundAt(fields, x) + 4, 34 + n1 * 34, n0 > 0.6 ? 1 : -1, c.tree);
+        }),
+    },
+  ];
+}
+
 /**
  * The two parallax layers of a theme. Each has a ground `shape(x)`, an
  * optional `column` hook for per-column detail (snow, rock bands) and an
@@ -212,7 +312,7 @@ function backdropBareTree(tools, x, groundY, height, color) {
  */
 export function backdropLayers(theme, c) {
   const key = (i) =>
-    `${theme}|${i}|${c.far}|${c.farShade}|${c.near}|${c.tree}|${c.trunk}|${c.accent}|${c.window}|${c.lit}|${c.night}|${c.island}|${c.sand}|${c.lava}`;
+    `${theme}|${i}|${c.far}|${c.farShade}|${c.near}|${c.tree}|${c.trunk}|${c.accent}|${c.window}|${c.lit}|${c.night}|${c.island}|${c.sand}|${c.lava}|${c.tile}`;
 
   if (theme === "mountains") {
     const base = 300,
@@ -398,6 +498,7 @@ export function backdropLayers(theme, c) {
   }
 
   if (theme === "volcano") return volcanoLayers(c, key);
+  if (theme === "babylon") return babylonLayers(c, key);
 
   if (theme === "forest") {
     const cone = (x) => {

@@ -11,7 +11,7 @@ import {
   terrainCollisionsAt,
   terrainRaycastAt,
 } from "./terrain.js";
-import { propRotation, WALL_PROPS, ROCK_FITTED_PROPS, CEILING_PROPS, LOOSE_STONES } from "./prop-rules.js";
+import { propRotation, WALL_PROPS, ROCK_FITTED_PROPS, CEILING_PROPS, LOOSE_STONES, WALL_TILES } from "./prop-rules.js";
 import { stoneColors } from "./stone-props.js";
 import { canFlip } from "./trail-schema.js";
 import {
@@ -306,7 +306,7 @@ export function propWallFit(trail, prop) {
   if (prop.type === "vulture") return { centre: Number.isFinite(prop.y) ? 0 : -VULTURE_HEIGHT };
   // So do geese, along a line.
   if (prop.type === "gold-vein") return { paint: prop.layer === "front" ? null : backWallPaint(trail, prop) };
-  if (prop.type === "rosette") return { paint: onBackWall(trail, prop) ? backWallPaint(trail, prop) : null };
+  if (WALL_TILES.has(prop.type)) return { paint: onBackWall(trail, prop) ? backWallPaint(trail, prop) : null };
   if (prop.type === "geese") return { centre: Number.isFinite(prop.y) ? 0 : -GEESE_HEIGHT };
   if (!WALL_PROPS.has(prop.type) && !ROCK_FITTED_PROPS.has(prop.type)) return null;
   const geometry = terrainGeometry(trail);

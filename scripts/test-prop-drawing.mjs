@@ -55,7 +55,7 @@ const scenes = [
   { time: 3.3, riderX: 610, riderY: 300, flight: { age: 0.4, dir: -1 } },
 ];
 // These show only on a back wall or under water, which the trail here has none of.
-const UNSEEN = new Set(['gold-vein', 'rosette', 'bubbles']);
+const UNSEEN = new Set(['gold-vein', 'rosette', 'glazed-lion', 'bubbles']);
 const failures = [];
 for (const type of types) {
   const prop = { type, x: 600, y: 320 };

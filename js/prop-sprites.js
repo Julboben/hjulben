@@ -230,6 +230,7 @@ import {
   LOOKOUT_BOUNDS,
   drawLookoutTower,
 } from "./countryside-props.js";
+import { PEACOCK_BOUNDS, WATER_SCREW_BOUNDS, drawPeacock, drawWaterScrew } from "./palace-props.js";
 import { createCanvas, ART_PIXEL, createDrawingTools } from "./drawing-tools.js";
 import {
   BIRD_BOUNDS,
@@ -418,6 +419,7 @@ const CANOPY_SPRITES = {
   "wind-turbine": { bounds: TURBINE_BOUNDS, draw: drawTurbineTower },
   // Its variant is which frame of its turn it is in.
   "water-wheel": { bounds: WATER_WHEEL_BOUNDS, draw: drawWaterWheel },
+  "water-screw": { bounds: WATER_SCREW_BOUNDS, draw: drawWaterScrew },
   "lookout-tower": { bounds: LOOKOUT_BOUNDS, draw: drawLookoutTower },
   "wanted-poster": { bounds: [WANTED.left, WANTED.top, WANTED.left + WANTED.width, WANTED.top + WANTED.height], draw: drawWantedPoster },
 };
@@ -520,6 +522,7 @@ const POSED_PROPS = {
   sheep: { bounds: FARM_BOUNDS.sheep, draw: drawSheep },
   lamb: { bounds: FARM_BOUNDS.lamb, draw: drawLamb },
   lizard: { bounds: LIZARD_BOUNDS, draw: drawLizard },
+  peacock: { bounds: PEACOCK_BOUNDS, draw: drawPeacock },
 };
 const posedSprites = new Map();
 
