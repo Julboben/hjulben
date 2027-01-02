@@ -205,11 +205,11 @@ assert.equal(propAlignmentSlope(hillTrail, tiltedFence), 0, "a rotated prop igno
 assert.equal(propGroundOffset(hillTrail, { ...tree, rotation: -20 })(8), 0, "a rotated prop has a flat base");
 assert.ok(Math.abs(propRotation(tiltedFence) - Math.PI / 6) < 1e-9, "rotation is read in degrees");
 assert.equal(propRotation({ ...fence, rotation: 0 }), 0, "no rotation is no rotation");
-for (const type of ["stalactites", "long-stalactites", "glow-worms", "light-shaft", "stalagmites", "rock-column", "rubble", "mine-lamp", "beams", "minecart", "mine-track", "lift-cage", "winding-tower", "lantern-hook", "lily", "fish", "squirrel", "corgi", "rabbit", "cat", "deer", "goat", "crab", "tumbleweed", "vulture", "bird", "gull", "pigeon", "crow", "heron", "peacock", "flock", "geese", "cow", "cow-black", "sheep", "lamb", "lizard", "fishing-rod", "mooring-posts", "buoy", "buoy-green", "heat-haze", "rainbow", "ski-lift", "icicles", "falling-dirt", "floating-clods", "moss", "goblins-gold", "water-wheel", "water-screw", "loft-hoist"]) {
+for (const type of ["stalactites", "long-stalactites", "glow-worms", "stalagmites", "rock-column", "rubble", "mine-lamp", "beams", "minecart", "mine-track", "lift-cage", "winding-tower", "lantern-hook", "lily", "fish", "squirrel", "corgi", "rabbit", "cat", "deer", "goat", "crab", "tumbleweed", "vulture", "bird", "gull", "pigeon", "crow", "heron", "peacock", "flock", "geese", "cow", "cow-black", "sheep", "lamb", "lizard", "fishing-rod", "mooring-posts", "buoy", "buoy-green", "heat-haze", "rainbow", "ski-lift", "icicles", "falling-dirt", "floating-clods", "moss", "goblins-gold", "water-wheel", "water-screw", "loft-hoist"]) {
   assert.ok(!canRotate(type), `${type} keeps its own angle`);
   assert.equal(propRotation({ x: 0, y: 0, type, rotation: 45 }), 0, `${type} ignores rotation`);
 }
-for (const type of ["tree", "crates", "sign", "lamp", "rock", "vines", "roots", "graffiti"]) assert.ok(canRotate(type), `${type} can rotate`);
+for (const type of ["tree", "crates", "sign", "lamp", "rock", "vines", "roots", "graffiti", "light-shaft"]) assert.ok(canRotate(type), `${type} can rotate`);
 const turnedLamp = propPoint({ x: 100, type: "lamp", rotation: 90 }, 200, 22, -114);
 assert.ok(Math.abs(turnedLamp.x - 214) < 1e-9 && Math.abs(turnedLamp.y - 222) < 1e-9, "a quarter turn clockwise swings the lamp head to the right");
 const flippedLadder = propPoint({ x: 100, type: "ladder", flip: true }, 200, 22, -114);

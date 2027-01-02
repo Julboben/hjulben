@@ -60,10 +60,10 @@ export const ROCK_FITTED_PROPS = new Set([...CEILING_PROPS, "beams", ...TRESTLES
 // angle: ceiling, rock-fitted and water props, and the animals and effects
 // that wander, fly or shimmer, and the ski lift, whose chair hangs plumb, the
 // fishing rod and the loft hoist, whose lines do, and moss and goblin's gold, which lie along whatever surface they find. Other wall props and
-// graffiti turn about their anchor.
+// graffiti turn about their anchor, and a light shaft about the crack it falls through.
 const UNROTATABLE_PROPS = new Set(["squirrel", "corgi", "rabbit", "cat", "deer", "goat", "crab", "beach-ball", "tumbleweed", "vulture", "bird", "gull", "pigeon", "crow", "heron", "peacock", "flock", "geese", ...FARM_ANIMALS, "lizard", "fishing-rod", "heat-haze", "butterflies", "fireflies", "rainbow", "ski-lift", "smoke", "steam-vent", "wheel-eye", "floating-clods", "moss", "goblins-gold", "water-wheel", "water-screw", "loft-hoist"]);
 export const canRotate = (type) =>
-  (!ROCK_FITTED_PROPS.has(type) || LOOSE_STONES.has(type)) &&
+  (!ROCK_FITTED_PROPS.has(type) || LOOSE_STONES.has(type) || type === "light-shaft") &&
   !WATER_PROPS.has(type) &&
   !UNROTATABLE_PROPS.has(type);
 /** A prop's hand-set rotation in radians, clockwise; 0 where it can't turn. */

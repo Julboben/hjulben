@@ -18,7 +18,7 @@ import { isSeeThrough } from "./materials.js";
 import { isLava, waterColumns } from "./water.js";
 import { LANTERN_CENTRE } from "./cave-props.js";
 import { CAGE_LIGHT, HOOK_LIGHT } from "./pit-props.js";
-import { SHAFT_SLANT, amberKind, amberLight } from "./cave-light-props.js";
+import { amberKind, amberLight } from "./cave-light-props.js";
 import { CRANE_LIGHTS, LAMP_HEAD } from "./city-props.js";
 import { BUOY_LAMP, buoyLit } from "./beach-props.js";
 import { POSTER_CENTRE, TRAFFIC_LAMPS, trafficLit } from "./street-props.js";
@@ -678,11 +678,11 @@ export function createLighting(live, { still = false } = {}) {
       } else if (type === "light-shaft") {
         // The beam, reaching past the floor so it is still bright there, and
         // what the floor throws back.
-        const { ceiling, drop } = fit;
+        const { ceiling, drop, slant } = fit;
         const top = y + (ceiling || 0) + 2;
         const color = towardWhite(entry.ambient.sky, 0.4);
-        lights.push({ x: prop.x, y: top, radius: Math.round(drop * 1.5), color, angle: Math.PI / 2 - Math.atan(SHAFT_SLANT), spread: 0.34 });
-        lights.push({ x: prop.x + SHAFT_SLANT * drop, y: top + drop - 14, radius: 80, color, strength: 0.5 });
+        lights.push({ x: prop.x, y: top, radius: Math.round(drop * 1.5), color, angle: Math.PI / 2 - Math.atan(slant), spread: 0.34 });
+        lights.push({ x: prop.x + slant * drop, y: top + drop - 14, radius: 80, color, strength: 0.5 });
       } else if (type === "lamp") {
         const { x: hx, y: hy } = at(LAMP_HEAD.x, LAMP_HEAD.y);
         if (!darkAt(entry, hx, hy)) continue;

@@ -12,7 +12,6 @@ import {
   GOLD_REACH,
   GOLD_SPREAD,
   SHAFT_REACH,
-  SHAFT_SLANT,
   amberKind,
   amberLight,
   amberShardXs,
@@ -20,6 +19,7 @@ import {
   drawGoblinsGold,
   drawGoldGlints,
   drawLightShaft,
+  shaftSlant,
   shaftSpan,
 } from '../js/cave-light-props.js';
 
@@ -105,33 +105,52 @@ function rects(name, draw, [left, top, right, bottom]) {
   // Near the roof's left end it still falls past it to the ground.
   assert.ok(Math.abs(fitOf('light-shaft', 1010, 200).drop - 200) <= 4);
 
-  const shaft = (drop, time) => {
+  const shaft = (drop, time, slant = shaftSlant(0), falls = null) => {
     const drawn = [];
     const ctx = { fillRect: (...rect) => drawn.push([...rect, ctx.fillStyle, ctx.globalAlpha]) };
-    drawLightShaft(ctx, { pixelRect: (...rect) => drawn.push(rect) }, drop, [182, 164, 204], 1200, time);
+    drawLightShaft(ctx, { pixelRect: (...rect) => drawn.push(rect) }, { drop, slant, falls }, [182, 164, 204], 1200, time);
     assert.equal(ctx.globalAlpha, 1);
     assert.equal(ctx.globalCompositeOperation, 'source-over');
     return drawn;
   };
-  for (const drop of [60, 201, SHAFT_REACH]) {
-    const [left, right] = shaftSpan(drop);
-    for (const [x, y, width, height] of shaft(drop, 7)) {
+  for (const [drop, turn] of [[60, 0], [201, 0], [SHAFT_REACH, 0], [201, -16.7], [201, -40], [201, 20]]) {
+    const slant = shaftSlant((turn * Math.PI) / 180), [left, right] = shaftSpan(drop, slant);
+    for (const [x, y, width, height] of shaft(drop, 7, slant)) {
       assert.ok([x, y, width, height].every((value) => value % 2 === 0), 'on the art grid');
       assert.ok(x >= left - 2 && x + width <= right + 2 && y + height <= drop + 2, `within its span (${x}, ${y}, ${width})`);
     }
   }
-  assert.ok(SHAFT_SLANT < 0, 'the sun is on the right');
+  assert.ok(shaftSlant(0) < 0, 'the sun is on the right');
+  // Turned by hand it leans the way it is turned, never nearer level than 45 degrees.
+  const turned = (degrees) => shaftSlant((degrees * Math.PI) / 180);
+  assert.ok(Math.abs(turned(-16.7)) < .001, 'straight down');
+  assert.ok(turned(20) < turned(0) && turned(-30) > 0);
+  for (const degrees of [-180, -90, 90, 180]) assert.ok(Math.abs(Math.abs(turned(degrees)) - 1) < 1e-9);
   assert.deepEqual(shaft(200, 0), shaft(200, 0));
   assert.notDeepEqual(shaft(200, 0), shaft(200, 6), 'its dust drifts');
+
+  // Down a narrow well the walls keep the light between them, and it comes out
+  // no wider than what can be seen of the crack from there.
+  const well = { type: 'light-shaft', x: 1000, y: 20, layer: 'back', rotation: -16.7 };
+  const walls = [[940, 984], [1016, 1060]].map(([left, right], i) => rectangle(left, 0, right, 200, 'stone', `wall${i}`));
+  const { drop, slant, falls } = propWallFit(normalizeTrail({
+    terrainBlocks: [rectangle(900, -60, 1100, 0, 'stone', 'top'), ...walls, rectangle(0, 400, 2000, 600, 'stone', 'floor')],
+    start: { x: 120, y: null, facing: 1 }, props: [well],
+  }), well);
+  assert.ok(Math.abs(drop - 398) <= 4, `to the floor under the well (${drop})`);
+  for (const [x, y, width] of shaft(drop, 7, slant, falls).filter(([, y]) => y >= 0)) {
+    const wide = y < 196 ? 18 : 36;
+    assert.ok(x >= -wide && x + width <= wide, `between the walls (${x}, ${y}, ${width})`);
+  }
 }
 
-// They are known prop types, none faces a way, and only the crystal is turned by hand.
+// They are known prop types, none faces a way, and goblin's gold lies as the rock does.
 {
   const types = ['amber-crystal', 'goblins-gold', 'light-shaft'];
   const warnings = validateTrail(trail(types.map((type, i) => prop(type, 1100 + i * 80, 200)))).map((m) => m.text);
   assert.ok(!warnings.some((text) => /unknown type/.test(text)), warnings.join('\n'));
   assert.deepEqual(types.filter(canFlip), []);
-  assert.deepEqual(types.filter(canRotate), ['amber-crystal']);
+  assert.deepEqual(types.filter(canRotate), ['amber-crystal', 'light-shaft']);
 }
 
 console.log('Cave light tests passed.');

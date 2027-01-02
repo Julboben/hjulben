@@ -13072,16 +13072,11 @@
       "layer": "back"
     },
     {
-      "x": 1930,
+      "x": 1925,
       "y": 366,
       "type": "light-shaft",
-      "layer": "back"
-    },
-    {
-      "x": 1943,
-      "y": 584,
-      "type": "light-shaft",
-      "layer": "back"
+      "layer": "back",
+      "rotation": -16.7
     },
     {
       "x": 2076,

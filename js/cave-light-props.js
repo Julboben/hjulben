@@ -160,20 +160,38 @@ export function drawGoldGlints({ pixelRect }, points, seed, time) {
 
 // --------------------------------------------------------------- light shaft
 
-/** How far a shaft of light moves sideways for each unit it falls: down to the left, as the sun is on the right. */
-export const SHAFT_SLANT = -0.3;
+// How far a shaft of light moves sideways for each unit it falls, as the sun is
+// on the right, and the furthest one turned by hand leans to either side.
+const SHAFT_SLANT = -0.3, SHAFT_LEAN = 1;
+/** The sideways move per unit fallen of a shaft turned `rotation` radians clockwise from its usual slant. */
+export const shaftSlant = (rotation) => {
+  const lean = Math.atan(SHAFT_LEAN);
+  return -Math.tan(Math.max(-lean, Math.min(lean, rotation - Math.atan(SHAFT_SLANT))));
+};
 /** How far down a shaft is looked for a floor, and shows with none. */
-export const SHAFT_REACH = 400;
+export const SHAFT_REACH = 480;
 // The beam, widest band first: half its width at the crack, how much wider it
 // gets per unit it falls and how bright it is.
 const SHAFT_BANDS = [[14, 0.17, 0.07], [9, 0.11, 0.09], [4, 0.05, 0.11]];
 const SHAFT_FADE_STEPS = 8;
 const SHAFT_MOTES = 16;
-/** How far to the left and right of its crack a shaft falling `drop` reaches. */
-export const shaftSpan = (drop) => {
+/** How far to the left and right of its crack a shaft falling `drop` at a `slant` reaches. */
+export const shaftSpan = (drop, slant = SHAFT_SLANT) => {
   const [half, spread] = SHAFT_BANDS[0];
-  return [drop * (SHAFT_SLANT - spread) - half, half + Math.max(0, drop * (SHAFT_SLANT + spread))];
+  return [Math.min(0, drop * (slant - spread)) - half, half + Math.max(0, drop * (slant + spread))];
 };
+/** The furthest to either side any shaft reaches. */
+export const SHAFT_SIDE = shaftSpan(SHAFT_REACH, SHAFT_LEAN)[1];
+const SHAFT_RAYS = 32;
+/**
+ * The rays a shaft at a `slant` is made of, from its left edge to its right:
+ * where each leaves the crack and how far it moves sideways per unit it falls.
+ */
+export const shaftRays = (slant) =>
+  Array.from({ length: SHAFT_RAYS + 1 }, (_, index) => {
+    const [half, spread] = SHAFT_BANDS[0], across = (index / SHAFT_RAYS) * 2 - 1;
+    return { x: across * half, slant: slant + across * spread };
+  });
 // How far each column of the crack in the roof is open.
 const CRACK = [2, 6, 4, 8, 10, 6, 8, 4, 2];
 
@@ -181,19 +199,30 @@ const rgb = (color) => `rgb(${color.join(",")})`;
 const pale = (color, amount) => color.map((value) => Math.round(value + (255 - value) * amount));
 
 /**
- * A beam of daylight from a crack at (0, 0) down to `drop`, fading on the way,
+ * A beam of daylight from a crack at (0, 0) down to `drop` at a `slant`, fading on the way,
  * with dust drifting slowly through it. `sky` is the colour of the light
- * outside, [r, g, b], so it turns with the time of day.
+ * outside, [r, g, b], so it turns with the time of day. `falls` is how far each
+ * of its shaftRays falls before rock stops it, so that the walls of a well or a
+ * narrow shaft keep the light between them; without it nothing is in the way.
  */
-export function drawLightShaft(ctx, { pixelRect }, drop, sky, seed, time) {
+export function drawLightShaft(ctx, { pixelRect }, { drop, slant, falls = null }, sky, seed, time) {
   const tall = snap(drop);
+  const rays = shaftRays(slant);
+  // The left and right edges of what gets down to each row, or null where nothing does.
+  const lit = Array.from({ length: tall / 2 }, (_, row) => {
+    const reaches = (_, index) => !falls || falls[index] > row * 2;
+    const ends = [rays.find(reaches), rays.findLast(reaches)];
+    return ends[0] ? ends.map((ray) => snap(ray.x + ray.slant * row * 2)) : null;
+  });
   ctx.globalCompositeOperation = "screen";
   ctx.fillStyle = rgb(pale(sky, 0.25));
   for (const [half, spread, alpha] of SHAFT_BANDS)
     for (let y = 0; y < tall; y += 2) {
+      const open = lit[y / 2];
+      if (!open) continue;
       ctx.globalAlpha = (alpha * Math.ceil((1 - (y / tall) * 0.75) * SHAFT_FADE_STEPS)) / SHAFT_FADE_STEPS;
-      const left = snap(y * (SHAFT_SLANT - spread) - half), right = snap(y * (SHAFT_SLANT + spread) + half);
-      ctx.fillRect(left, y, right - left, 2);
+      const left = Math.max(open[0], snap(y * (slant - spread) - half)), right = Math.min(open[1], snap(y * (slant + spread) + half));
+      if (right > left) ctx.fillRect(left, y, right - left, 2);
     }
   ctx.fillStyle = rgb(pale(sky, 0.8));
   for (let index = 0; index < SHAFT_MOTES; index++) {
@@ -203,7 +232,8 @@ export function drawLightShaft(ctx, { pixelRect }, drop, sky, seed, time) {
     const across = (noise(2) * 2 - 1 + Math.sin(time * 0.4 + index) * 0.15) * (7 + y * 0.1);
     // Faint as it enters and leaves the beam, so none pops in or out.
     ctx.globalAlpha = (0.35 + noise(3) * 0.5) * Math.min(1, fall * 8, (1 - fall) * 8);
-    ctx.fillRect(snap(y * SHAFT_SLANT + across), snap(y), 2, 2);
+    const open = lit[Math.min(lit.length - 1, snap(y) / 2)], x = snap(y * slant + across);
+    if (open && x >= open[0] && x < open[1]) ctx.fillRect(x, snap(y), 2, 2);
   }
   ctx.globalCompositeOperation = "source-over";
   ctx.globalAlpha = 1;

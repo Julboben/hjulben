@@ -40,7 +40,7 @@ import { backWallPaint, onBackWall } from "./painted-props.js";
 import { GEESE_HEIGHT, GEESE_SPAN } from "./flock-props.js";
 import { SCAFFOLDS, SCAFFOLD_REACH, scaffoldLifts, TRESTLE_BAY, TRESTLES, POSTS, POST_ALONE, POST_REACH, scaffoldTop } from "./scaffold-props.js";
 import { IVY, SQUIRREL_STEP, SQUIRREL_RANGE, SQUIRREL_STEP_UP, SQUIRREL_LENGTH } from "./forest-props.js";
-import { goldSurface, SHAFT_SLANT, SHAFT_REACH } from "./cave-light-props.js";
+import { goldSurface, shaftRays, shaftSlant, SHAFT_REACH } from "./cave-light-props.js";
 import { terrainMaterials } from "./materials.js";
 import {
   FLOWERS_HALF,
@@ -607,8 +607,13 @@ function rockFit(trail, prop) {
     // A light shaft slants, so it is followed down to whatever it lands on.
     if (prop.type === "light-shaft") {
       const top = y + (fit.ceiling ?? 0) + 2;
-      const floor = terrainRaycastAt(trail, prop.x, top, prop.x + SHAFT_SLANT * SHAFT_REACH, top + SHAFT_REACH);
-      fit.drop = floor ? floor.y - top : SHAFT_REACH;
+      fit.slant = shaftSlant(propRotation(prop));
+      const fall = (x, slant) => {
+        const floor = terrainRaycastAt(trail, x, top, x + slant * SHAFT_REACH, top + SHAFT_REACH);
+        return floor ? floor.y - top : SHAFT_REACH;
+      };
+      fit.drop = fall(prop.x, fit.slant);
+      fit.falls = shaftRays(fit.slant).map((ray) => fall(prop.x + ray.x, ray.slant));
     }
     // A lantern with no y hangs a little below the roof of the cave under it.
     if (prop.type === "lantern" && roof && roof.ceiling > 0)

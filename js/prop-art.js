@@ -68,6 +68,7 @@ import {
 import {
   AMBER_EXTENTS,
   GOLD_REACH,
+  shaftSlant,
   shaftSpan,
   SHAFT_REACH,
   AMBER_SHARD_BOUNDS,
@@ -3476,7 +3477,8 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
     }
     ctx.save();
     ctx.translate(Math.round(x / 2) * 2, Math.round(y / 2) * 2);
-    if (rotation && canRotate(type)) ctx.rotate(rotation);
+    // A light shaft turns its beam, and the crack it falls through stays in the roof.
+    if (rotation && canRotate(type) && type !== "light-shaft") ctx.rotate(rotation);
     if (type === "mushrooms") {
       const caps = mushroomCaps(groundOffset);
       const pulse = mushroomPulse(x, time);
@@ -3514,7 +3516,7 @@ export function createPropArt(ctx, { pixelRect, pixelPath, drawPixelDisc, drawPi
       if (fit) drawGoldGlints({ pixelRect }, fit.surface, x, time);
     } else if (type === "light-shaft") {
       ctx.translate(0, Math.round((fit?.ceiling ?? 0) / 2) * 2);
-      drawLightShaft(ctx, { pixelRect }, fit?.drop ?? SHAFT_REACH, sky, x, time);
+      drawLightShaft(ctx, { pixelRect }, fit ?? { drop: SHAFT_REACH, slant: shaftSlant(0) }, sky, x, time);
     } else if (type === "camera-tower") {
       // The tally light, blinking while the camera rolls.
       if (cameraTallyOn(time)) {

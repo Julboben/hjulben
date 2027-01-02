@@ -37,7 +37,7 @@ import { BIRCH_TOP, DEER_RANGE } from "./woods-props.js";
 import { BENT_TREE_BOUNDS, GOAT_RANGE, LEAFY_BENT_TREE_BOUNDS } from "./alpine-props.js";
 import { RUBBLE_BOUNDS, WINCH_BOUNDS, WINCH_REACH } from "./mine-props.js";
 import { CAGE_BOUNDS, CAGE_LIGHT, HOOK_LIGHT, TORN_TRACK, WINDING_TOWER_BOUNDS } from "./pit-props.js";
-import { GOLD_REACH, SHAFT_REACH, shaftSpan } from "./cave-light-props.js";
+import { GOLD_REACH, SHAFT_SIDE } from "./cave-light-props.js";
 import { BUNTING, CRAB_RANGE } from "./coast-props.js";
 import { WINDOWS } from "./window-props.js";
 import { FURNITURE } from "./furniture-props.js";
@@ -417,7 +417,7 @@ export const PROP_GLOWS = {
   fireflies: { reach: FIREFLY_RANGE.x, darkOnly: true, airborne: true },
   "glow-worms": { reach: 40 },
   "goblins-gold": { reach: GOLD_REACH },
-  "light-shaft": { reach: -shaftSpan(SHAFT_REACH)[0], airborne: true },
+  "light-shaft": { reach: SHAFT_SIDE, airborne: true },
   "mine-lamp": { reach: 100 },
   hut: { reach: 60, head: HUT_WINDOW_CENTRE, darkOnly: true },
   lighthouse: { reach: LIGHTHOUSE_BEAM.length + LIGHTHOUSE_BEAM.step, head: [LIGHTHOUSE_LAMP.x, LIGHTHOUSE_LAMP.y], darkOnly: true, beam: LIGHTHOUSE_BEAM.length },
