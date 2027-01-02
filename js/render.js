@@ -15,7 +15,8 @@ import { propRotation } from "./prop-rules.js";
 import { fallLine, terrainAt, groundShadowSamples, terrainGeometry } from "./terrain.js";
 import { FINISH_FLOWER_RADIUS } from "./finish.js";
 import { finishHeight } from "./trail-schema.js";
-import { drawLavaGlow, fallLights, fillLava, poolLights, streamLights } from "./lava-art.js";
+import { drawFireballGlow, drawFireballs, fireballArt } from "./fireball-art.js";
+import { drawLavaGlow, fallLights, fillLava, fireballLights, poolLights, streamLights } from "./lava-art.js";
 import { isLava, risenBy, waterBodies, waterColumns } from "./water.js";
 import { SURFACE_PROPS, waterPropBody } from "./water-props.js";
 import { drawFallOnRider, drawStream, drawWaterfall, drawWaterfallFoot, drawWaterfallMist, waterfallFrame, waterStreams, waterfalls } from "./waterfall.js";
@@ -1452,28 +1453,47 @@ export function createRenderer(canvas, { still = false } = {}) {
     return kept.lights;
   }
 
-  /** The lava in view and what it pours, `falls` among the falls in view, with the lights all of it throws; null without any. */
-  function lavaInView(ride, falls) {
+  /** The fireballs in view, as they are at this moment of the run. */
+  function fireballsInView(ride) {
+    const found = [];
+    for (const body of ride.water ?? []) {
+      const art = body.fireballs && fireballArt(body, ride.waterSteps);
+      if (!art) continue;
+      const glows = art.glows.filter(({ x, y }) => inView(x, 130, y + 130, 260));
+      const cells = art.cells.filter(({ x, y, width, height }) => x < cameraX + W && x + width > cameraX && y < cameraY + H && y + height > cameraY);
+      if (glows.length || cells.length) found.push({ cells, glows });
+    }
+    return found;
+  }
+
+  /** The lava in view, what it pours, `falls` among the falls in view, and its `fireballs`, with the lights all of it throws; null without any. */
+  function lavaInView(ride, falls, fireballs) {
     if (!ride.water?.some(isLava)) return null;
     const pools = ride.water.filter(isLava).map(body => ({ body, columns: columnsInView(body) })).filter(({ columns }) => columns.length);
     const hot = falls.filter(fall => isLava(fall.body));
     const streams = streamsInView(ride).filter(stream => isLava(stream.body));
     return {
-      pools, falls: hot, streams,
+      pools, falls: hot, streams, fireballs,
       lights: [
         ...pools.flatMap(({ body }) => lightsOf(body, body.y, () => poolLights(body, waterColumns(terrainGeometry(trail), body, ART_PIXEL)))),
         ...hot.flatMap(fall => lightsOf(fall, 0, fallLights)),
         ...streams.flatMap(stream => lightsOf(stream, 0, streamLights)),
+        ...fireballs.flatMap(fireballLights),
       ],
     };
   }
 
   // The air over lava glows, the more the darker it is there.
-  function drawGlowOverLava({ pools }) {
+  function drawGlowOverLava({ pools, fireballs }) {
     for (const { body, columns } of pools) {
       if (body.y < cameraY - 20 || body.y > cameraY + H + 240) continue;
       const middle = columns[columns.length >> 1].x;
       drawLavaGlow(ctx, body, columns, propScene.time, 0.25 + 0.75 * lighting.gloomAt(trail, middle, body.y - 20));
+    }
+    for (const art of fireballs) {
+      if (!art.glows.length) continue;
+      const { x, y } = art.glows[0];
+      drawFireballGlow(ctx, art, 0.25 + 0.75 * lighting.gloomAt(trail, x, y));
     }
   }
 
@@ -1671,6 +1691,8 @@ export function createRenderer(canvas, { still = false } = {}) {
     const wetProps = drawProps("front", full, gameArt, null, true);
     drawWater(ride, effects.water);
     drawStreams(ride);
+    const fireballs = fireballsInView(ride);
+    for (const art of fireballs) drawFireballs(ctx, art);
     for (const fall of falls) drawWaterfallFoot(ctx, fall, propScene.time, effects.water.offset);
     // Over the water's tint, not under it: the air in a bubble catches the light.
     drawBubbles({ pixelRect }, effects.bubbles);
@@ -1684,7 +1706,7 @@ export function createRenderer(canvas, { still = false } = {}) {
     }
     // Light the scene, then the glowing parts of props on top. Lava shines by
     // itself, so the shade leaves it alone.
-    const lava = lavaInView(ride, falls);
+    const lava = lavaInView(ride, falls, fireballs);
     lighting.draw(ctx, {
       trail,
       ride,

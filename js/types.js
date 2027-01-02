@@ -17,8 +17,15 @@
  * @property {boolean} [pourRight] the same over its right end
  * @property {boolean} [flowsOn] what it pours keeps flowing where it lands, until it reaches a pool or thick ground; only drawn
  * @property {'lava'} [kind] lava instead of water: it, and whatever it pours, ends the run at a touch (see lava.js)
+ * @property {Fireball[]} [fireballs] the balls of melt that lava throws up
  * @property {{ height: number, speed: number, delay: number }} [rise] how far its surface climbs during a run, in units a second, and how many seconds after the timer starts
  * @property {{ y: number, depth: number }} [rest] on a ride's copy of a body that rises, where it starts from
+ *
+ * @typedef {object} Fireball a ball of melt that lava throws straight up, always on the same beat (see fireballs.js)
+ * @property {number} position where along the body, from 0 at the left end to 100 at the right
+ * @property {number} height how far up it goes
+ * @property {number} every seconds from one throw to the next
+ * @property {number} delay seconds after the timer starts that the first is thrown
  *
  * @typedef {object} Trail
  * @property {string} name
@@ -146,6 +153,7 @@
  *   | { type: 'suspension', end: 'bottom' | 'top', wheel: 'rear' | 'front', speed: number }
  *   | { type: 'crash', cause: 'spike' | 'head' | 'fall' | 'water' | 'lava', x: number, y: number }
  *   | { type: 'splash', x: number, y: number, speed: number, rider: boolean, lava?: boolean }
+ *   | { type: 'fireball', end: 'up' | 'down', x: number, y: number }
  *   | { type: 'helmet', x: number, y: number, speed: number }
  *   | { type: 'scrape', x: number, y: number, speed: number }
  *   | { type: 'wheelBounce', x: number, y: number, speed: number }

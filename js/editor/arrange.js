@@ -86,6 +86,7 @@ export function mirrorSelection(horizontal) {
       if (horizontal) {
         object.x = across(object.x + object.width, px);
         if (object.spill) object.spill = { ...object.spill, position: 100 - object.spill.position };
+        if (object.fireballs) object.fireballs = object.fireballs.map((ball) => ({ ...ball, position: 100 - ball.position }));
         // What poured over one end pours over the other.
         const { pourLeft, pourRight } = object;
         delete object.pourLeft;

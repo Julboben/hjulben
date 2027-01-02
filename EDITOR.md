@@ -23,7 +23,7 @@ Open the visual editor from **Trail Editor** on the game's dashboard, or go stra
 
 - Place apples, the start (and the way it faces), props and the finish anywhere. Props can change type and move between the foreground and background layers.
 - Place spinning spike hazards and set their radius and spin speed.
-- Draw water with the **Water** tool (`W`) by dragging a rectangle. Drag a body by the middle of its surface, resize it with the scale handles, and set its width and depth in the inspector, which says whether it is a rideable ford or deep enough to wipe the rider out. It can be lava instead, which ends the run at any touch, and its surface can climb during the run.
+- Draw water with the **Water** tool (`W`) by dragging a rectangle. Drag a body by the middle of its surface, resize it with the scale handles, and set its width and depth in the inspector, which says whether it is a rideable ford or deep enough to wipe the rider out. It can be lava instead, which ends the run at any touch and can throw fireballs on a steady beat, and its surface can climb during the run.
 
 ## Selecting and moving
 

@@ -35,7 +35,7 @@ import { createRagdoll, ragdollCenter, stepRagdoll } from "./ragdoll.js";
 import { riderMotion } from "./bike-lamps.js";
 import { atan2, cos, exp, hypot, sin } from "./det-math.js";
 import { copyRideTerrain, rideTerrain, shatterGlass } from "./glass.js";
-import { touchedLava } from "./lava.js";
+import { fireballEvents, touchedLava } from "./lava.js";
 import {
   BIKE_WATER,
   CHASSIS_WATER_RADIUS,
@@ -580,7 +580,11 @@ function advanceRide(ride, input, hooks, events) {
     }
   if (running && ride.started) ride.elapsed = ++ride.elapsedSteps * STEP;
   // Water that rises sets off with the timer, and doesn't stop for a crash.
-  if (ride.started) raiseWater(ride.water, ++ride.waterSteps);
+  // Fireballs keep the same time.
+  if (ride.started) {
+    raiseWater(ride.water, ++ride.waterSteps);
+    events.push(...fireballEvents(ride));
+  }
 
   ride.leanControl = lerp(
     ride.leanControl,

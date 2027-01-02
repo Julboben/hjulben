@@ -408,6 +408,22 @@ water: [
 - Start it below the rider and time it from a real run: `node scripts/playtest.mjs` reports the bot's time at each apple, and `(time − delay) × speed` is how far the surface has come by then. A good rider should feel it behind them and a slow one should be caught.
 - What floats on rising water, such as a `boat` or a `lily`, goes up with it.
 
+### Fireballs
+
+`fireballs` makes lava throw balls of melt straight up, each on a beat of its own. A touch of one ends the run like the rest of the lava; the flames behind it do no harm.
+
+```js
+water: [
+  { x: 600, y: 390, width: 400, depth: 90, kind: 'lava', fireballs: [{ position: 50, height: 220, every: 3.2, delay: 1 }] }
+]
+```
+
+- `position` is where along the surface it comes up, from `0` at the left end to `100` at the right (default `50`), and `height` how far up it goes, from `40` to `2000` (default `240`).
+- `every` is how many seconds there are from one throw to the next, up to `60` (default `3.2`), and `delay` when the first one comes, in seconds after the timer starts (at least `0.8`, default `1`). Nothing about it is random: the ball is at the same place at the same time in every run.
+- A ball is in the air for `2 × √(height ÷ 350)` seconds, about `1.6` for one that goes `220` up. The lava swells into a pale dome for `0.8` seconds before each throw, so `every` is at least both together; validation says how soon a ball can come again.
+- It flies through rock, so give it open air all the way up. Validation warns when there is ground in its way. From lava that rises, it starts at the level the lava has come to.
+- Set the beat from a real run: `node scripts/playtest.mjs` lists each fireball and the bot's time at each apple. Pick a `delay` that has the ball down as a rider who never stops comes by, and put the gap where the swelling lava is in view from the run-up, so everyone else can time it.
+
 ### Waterfalls
 
 Water stays in its rectangle unless you tell it to pour: over its left side, its right side or down its front. Wider falls and longer drops sound louder up close. Falling water throws spray and leaves the rider and bike dripping, but never pushes the bike. Drops landing in a pool make small ripples. None of the settings below change the trail's hash, except on lava, where what it pours ends a run.
@@ -428,7 +444,7 @@ water: [
 
 A shallow basin sunk into a ledge, about `10` deep with sloping ends, is enough to feed a fall, and the bike rides through it easily. Stack them, each spilling into the next, for a cascade.
 
-Use the editor's **Water** tool (`W`): drag a rectangle. Drag a body by the middle of its surface, or click open water to select it. The inspector edits width (keeping the body centred) and depth (keeping the surface), and says whether the body is a ford or deep. **Kind** makes it lava, and **Rise during a run** sets how far, how fast and when its surface climbs; a dashed line on the canvas shows the top of the climb. Under **Waterfalls** a checkbox each makes it pour over the left side, the right side and down the front. A side that is set to pour says how far it falls, or why it doesn't; the front has a width and a slider for its position. **Keep flowing where it lands** sets `flowsOn`, and says where the water ends up. Clicking a waterfall selects the water it comes from. The editor warns when water covers the start, or lies entirely inside terrain.
+Use the editor's **Water** tool (`W`): drag a rectangle. Drag a body by the middle of its surface, or click open water to select it. The inspector edits width (keeping the body centred) and depth (keeping the surface), and says whether the body is a ford or deep. **Kind** makes it lava, and **Rise during a run** sets how far, how fast and when its surface climbs; a dashed line on the canvas shows the top of the climb. Lava has **Fireballs** as well: **Add** makes one, which the canvas shows at the top of its flight, and the settings under it say where it comes up, how high it goes, how often and when the first one comes. Under **Waterfalls** a checkbox each makes it pour over the left side, the right side and down the front. A side that is set to pour says how far it falls, or why it doesn't; the front has a width and a slider for its position. **Keep flowing where it lands** sets `flowsOn`, and says where the water ends up. Clicking a waterfall selects the water it comes from. The editor warns when water covers the start, or lies entirely inside terrain.
 
 Trails without water may leave the field out. Water is part of the trail hash only when a trail has some.
 
@@ -765,7 +781,10 @@ Schema, normalization and validation rules (the code is authoritative if it disa
 
 ```js
 import { fallLine, terrainAt, terrainGeometry } from "./terrain.js";
+import { terrainSolidAt } from "./terrain-runtime.js";
 import { hypot } from "./det-math.js";
+import { FIREBALL, MOST_FIREBALLS, normalizeFireballs, shortestBeat } from "./fireballs.js";
+import { fireballX } from "./lava.js";
 import { ART_PIXEL } from "./drawing-tools.js";
 import { signLines, TEXT_PROPS, SIGN_LINE_CHARACTERS, SIGN_MAX_LINES } from "./prop-rules.js";
 import { BACKDROPS } from "./scene-palette.js";
@@ -1349,6 +1368,45 @@ function densestProps(props) {
   return densest;
 }
 
+/**
+ * Checks what a body of lava throws: settings within reach, a beat it has time
+ * for, and nothing but air where each ball flies, since it goes through rock.
+ */
+function checkFireballs(body, name, compiled, error, warning) {
+  const { fireballs } = body;
+  if (fireballs === undefined) return;
+  if (!Array.isArray(fireballs) || fireballs.length > MOST_FIREBALLS) {
+    error(`${name} must have its fireballs in a list of at most ${MOST_FIREBALLS}.`);
+    return;
+  }
+  if (!isLava(body)) {
+    warning(`${name} has fireballs, which only lava throws.`);
+    return;
+  }
+  const normal = normalizeFireballs(fireballs);
+  for (const [index, fireball] of fireballs.entries()) {
+    const ball = `Fireball ${index + 1} of ${name}`;
+    let within = true;
+    for (const [key, { min, max }] of Object.entries(FIREBALL)) {
+      const value = fireball?.[key];
+      if (value === undefined || (value >= min && value <= max)) continue;
+      within = false;
+      error(`${ball} has a ${key} that must be from ${min} to ${max}.`);
+    }
+    if (!within) continue;
+    const { height, every } = normal[index];
+    if (fireball?.every < shortestBeat(height))
+      error(`${ball} goes ${Math.round(height)} up, so it can come again every ${Math.ceil(shortestBeat(height) * 10) / 10} seconds at the soonest.`);
+    if (!compiled) continue;
+    const x = fireballX(body, normal[index]);
+    for (let up = 1; up <= height; up += 4)
+      if (terrainSolidAt(compiled, x, body.y - up)) {
+        warning(up === 1 ? `${ball} comes up under ground.` : `${ball} flies through ground ${Math.round(up)} above the lava, and goes ${Math.round(height)} up.`);
+        break;
+      }
+  }
+}
+
 export function validateTrail(trail) {
   const messages = [];
   // A target names the item a message is about, as the editor's selection
@@ -1897,6 +1955,7 @@ export function validateTrail(trail) {
       if (trail.finish && waterAt([body], trail.finish.x, trail.finish.y))
         warning("The finish flower lies in lava, which ends the run.");
     }
+    checkFireballs(body, name, compiled, (text) => error(text, target), (text) => warning(text, target));
     if (compiled && !waterColumns(compiled, body).length)
       warning(`${name} is completely inside terrain, so it has no effect.`, target);
     else if (compiled) {

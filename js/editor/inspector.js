@@ -16,7 +16,7 @@ import {
 } from "../trail-schema.js";
 import { bindTrailSlider, syncTrailFields } from "./trail-fields.js";
 import { terrainGeometry } from "../terrain.js";
-import { waterBodies } from "../water.js";
+import { isLava, waterBodies } from "../water.js";
 import {
   blocks,
   boundariesOf,
@@ -77,7 +77,7 @@ import {
 } from "./selection.js";
 import { editor, waters } from "./state.js";
 import { rememberToolSetting } from "./tools.js";
-import { moveWaterTo, setWaterKind, setWaterRise, setWaterSpill, toggleWaterRise, toggleWaterSpill, waterDepthHint, waterEndHint, waterFlowHint, waterHandle, waterRiseHint, waterSize } from "./water.js";
+import { addFireball, canAddFireball, fireballHint, moveWaterTo, removeFireball, setFireball, setWaterKind, setWaterRise, setWaterSpill, toggleWaterRise, toggleWaterSpill, waterDepthHint, waterEndHint, waterFlowHint, waterHandle, waterRiseHint, waterSize } from "./water.js";
 import { NISSE_GROUND_LIFT } from "../nisse.js";
 import { stopEditingPreview } from "./preview.js";
 import { setMinimapIssues } from "./minimap.js";
@@ -380,6 +380,7 @@ export function syncInspector({ live = false, selectionOnly = false } = {}) {
   $("selection-water-kind-row").hidden = !selectedWater;
   $("selection-water-rising").hidden = !selectedWater;
   $("selection-water-falls").hidden = !selectedWater;
+  $("selection-water-fireballs").hidden = !selectedWater || !isLava(selectedWater);
   $("selection-water-hint").hidden = !selectedWater;
   $("selection-nisse-hint").hidden = editor.selection?.kind !== "nisse";
   if (selectedWater) {
@@ -391,6 +392,7 @@ export function syncInspector({ live = false, selectionOnly = false } = {}) {
     $("selection-water-rise").hidden = !rise;
     for (const key of ["height", "speed", "delay"]) $(`selection-water-rise-${key}`).value = rise ? String(rise[key]) : "";
     $("selection-water-rise-hint").textContent = waterRiseHint(selectedWater);
+    syncFireballs(selectedWater);
     $("selection-water-pour-front").checked = Boolean(selectedWater.spill);
     $("selection-water-spill").hidden = !selectedWater.spill;
     $("selection-water-spill-width").value = selectedWater.spill ? Math.round(selectedWater.spill.width) : "";
@@ -668,11 +670,35 @@ function putOnGround() {
   });
 }
 
-/** Say where along the pool the waterfall in front is, as its slider stands. */
-function showSpillPosition() {
-  const position = Math.round(Number($("selection-water-spill-position").value));
-  $("selection-water-spill-position-value").textContent =
-    { 0: "Left", 50: "Middle", 100: "Right" }[position] ?? `${position}%`;
+/** Say where along the pool something is, as its slider stands. */
+function showPositionAlong(id) {
+  const position = Math.round(Number($(id).value));
+  $(`${id}-value`).textContent = { 0: "Left", 50: "Middle", 100: "Right" }[position] ?? `${position}%`;
+}
+const showSpillPosition = () => showPositionAlong("selection-water-spill-position");
+const showFireballPosition = () => showPositionAlong("selection-water-fireball-position");
+
+// Which of the selected lava's fireballs the inspector shows.
+let fireballShown = 0;
+
+function syncFireballs({ fireballs = [] }) {
+  fireballShown = Math.max(0, Math.min(fireballShown, fireballs.length - 1));
+  const shown = fireballs[fireballShown];
+  $("selection-water-fireball-settings").hidden = !shown;
+  $("selection-water-fireball-add").disabled = !canAddFireball({ fireballs });
+  $("selection-water-fireball-remove").disabled = !shown;
+  if (!shown) return;
+  const select = $("selection-water-fireball");
+  select.replaceChildren(...fireballs.map((_, index) => {
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = `${index + 1} of ${fireballs.length}`;
+    return option;
+  }));
+  select.value = String(fireballShown);
+  for (const key of ["position", "height", "every", "delay"]) $(`selection-water-fireball-${key}`).value = String(shown[key]);
+  showFireballPosition();
+  $("selection-water-fireball-hint").textContent = fireballHint(shown);
 }
 
 let propTextPending = false;
@@ -942,6 +968,33 @@ export function bindInspector() {
       if (!body?.rise) return;
       editTrail(() => setWaterRise(body, key, event.target.value));
     });
+
+  $("selection-water-fireball").addEventListener("change", (event) => {
+    fireballShown = Number(event.target.value);
+    syncInspector({ selectionOnly: true });
+  });
+  $("selection-water-fireball-add").addEventListener("click", () => {
+    const body =
+      editor.selection?.kind === "water" ? waters()[editor.selection.index] : null;
+    if (body) editTrail(() => { fireballShown = addFireball(body); });
+  });
+  $("selection-water-fireball-remove").addEventListener("click", () => {
+    const body =
+      editor.selection?.kind === "water" ? waters()[editor.selection.index] : null;
+    if (body?.fireballs) editTrail(() => removeFireball(body, fireballShown));
+  });
+  for (const key of ["height", "every", "delay"])
+    $(`selection-water-fireball-${key}`).addEventListener("change", (event) => {
+      const body =
+        editor.selection?.kind === "water" ? waters()[editor.selection.index] : null;
+      if (!body?.fireballs) return;
+      editTrail(() => setFireball(body, fireballShown, key, event.target.value));
+    });
+  bindTrailSlider("selection-water-fireball-position", (value) => {
+    const body =
+      editor.selection?.kind === "water" ? waters()[editor.selection.index] : null;
+    if (body?.fireballs) setFireball(body, fireballShown, "position", value);
+  }, showFireballPosition);
 
   $("selection-water-spill-width").addEventListener("change", (event) => {
     const body =

@@ -535,7 +535,22 @@ if (kind === 'water') {
   const shown = id => !document.getElementById(`selection-water-${id}`).hidden;
   set('kind', 'lava');
   out.lava = [water()[1].kind, document.getElementById('selection-water-hint').textContent];
+  // Lava throws fireballs, added one at a time, which water never does.
+  const click = id => document.getElementById(`selection-water-fireball-${id}`).click();
+  out.fireballsShown = [shown('fireballs'), shown('fireball-settings')];
+  click('add');
+  click('add');
+  set('fireball-position', '25', 'input');
+  set('fireball-position', '25');
+  set('fireball-height', '600');
+  set('fireball', '0');
+  set('fireball-every', '5');
+  out.fireballs = water()[1].fireballs;
+  out.fireballHint = document.getElementById('selection-water-fireball-hint').textContent;
+  click('remove');
+  out.fireballsLeft = water()[1].fireballs.map(({ height }) => height);
   set('kind', 'water');
+  out.fireballsGone = !shown('fireballs') && !('fireballs' in water()[1]);
   out.riseAtFirst = shown('rise');
   set('rises', true);
   set('rise-height', '300');
@@ -828,6 +843,15 @@ if (kind === 'group') {
   field('mirror-horizontal').click();
   out.mirrored = [Math.round(prop().x - (2 * middle - propBefore.x)), Boolean(prop().flip) !== Boolean(propBefore.flip)];
   undo.click();
+  // Lava flipped with a block throws its fireballs from the other side.
+  const body = { x: box.left, y: box.top, width: 100, depth: 20, kind: 'lava', fireballs: [{ position: 20, height: 200, every: 3, delay: 1 }] };
+  editor.trail.water.push(body);
+  editor.selection = { kind: 'items', items: [{ type: 'block', index: 0 }, { type: 'water', index: editor.trail.water.length - 1 }] };
+  syncInspector();
+  field('mirror-horizontal').click();
+  out.fireballMirrored = editor.trail.water.at(-1).fireballs[0].position;
+  undo.click();
+  editor.trail.water.pop();
   // X does the same; Shift+X on props alone does nothing.
   editor.selection = { kind: 'items', items: [{ type: 'block', index: 0 }, { type: 'prop', index: 0 }] };
   key('x', { code: 'KeyX' });

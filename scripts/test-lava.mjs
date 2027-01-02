@@ -1,17 +1,19 @@
-// Lava and rising water: what may be written in a trail, what ends a run and
-// what doesn't, a level that climbs the same way in every replay, and the
-// volcano's props, which hold still at time 0.
+// Lava, its fireballs and rising water: what may be written in a trail, what
+// ends a run and what doesn't, a level and a beat that are the same in every
+// replay, and the volcano's props, which hold still at time 0.
 import assert from 'node:assert/strict';
 import { STEP } from '../js/config.js';
 import { createEffects } from '../js/effects.js';
-import { lavaLevel } from '../js/lava.js';
+import { fireballArt } from '../js/fireball-art.js';
+import { FIREBALL, MOST_FIREBALLS, SWELL, fireballBeat, fireballFlight, shortestBeat } from '../js/fireballs.js';
+import { FIREBALL_RADIUS, flyingFireballs, lavaLevel } from '../js/lava.js';
 import { createRide, cloneRide, simulateRun, stepRide } from '../js/ride.js';
 import { terrainGeometry } from '../js/terrain.js';
 import { trailHash } from '../js/trail-hash.js';
 import { normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { VENT, WHEEL_EYE, drawWheelEye, eyeGaze, steamPuffs } from '../js/volcano-props.js';
 import { WATER_RISE, createWaterSurface, normalizeWater, raiseWater, risenBy, waterBodies, waterColumns } from '../js/water.js';
-import { setWaterKind, setWaterRise, toggleWaterRise, waterDepthHint, waterRiseHint } from '../js/editor/water.js';
+import { addFireball, canAddFireball, fireballHint, removeFireball, setFireball, setWaterKind, setWaterRise, toggleWaterRise, waterDepthHint, waterRiseHint } from '../js/editor/water.js';
 import { rectangle } from './lib/terrain-fixtures.mjs';
 
 const flatTrail = (overrides = {}) => ({
@@ -209,6 +211,126 @@ const rise = { height: 100, speed: 40, delay: 1 };
   assert.match(waterRiseHint(body), /7 s/);
   toggleWaterRise(body, false);
   assert.ok(!('rise' in body));
+}
+
+// Fireballs: only lava keeps them, with what they leave out filled in and a
+// beat they have time for, and the hash counts them.
+const fireball = { position: 50, height: 200, every: 3, delay: 1 };
+const still = { ...lava, fireballs: [fireball] };
+{
+  const [filled] = normalizeWater({ ...lava, fireballs: [{}] }).fireballs;
+  for (const [key, { initial }] of Object.entries(FIREBALL)) assert.equal(filled[key], initial);
+  assert.equal(normalizeWater({ ...lava, fireballs: [{ height: 600, every: 1 }] }).fireballs[0].every, shortestBeat(600));
+  assert.equal(normalizeWater({ ...lava, fireballs: Array(50).fill({}) }).fireballs.length, MOST_FIREBALLS);
+  assert.ok(!('fireballs' in normalizeWater({ ...still, kind: 'water' })) && !('fireballs' in normalizeWater({ ...lava, fireballs: [] })));
+  const trail = normalizeTrail(pitTrail([still]));
+  assert.deepEqual(normalizeTrail(trail), trail);
+  assert.notEqual(trailHash(trail), trailHash(normalizeTrail(pitTrail([lava]))));
+  assert.notEqual(trailHash(trail), trailHash(normalizeTrail(pitTrail([{ ...lava, fireballs: [{ ...fireball, delay: 2 }] }]))));
+}
+
+// Validation: settings out of reach and a beat too short are errors, and a
+// ball that meets ground, or is on water, is pointed out.
+{
+  const said = (body, type) => texts({ ...normalizeTrail(pitTrail([])), water: [body] }, type).filter(text => /ireball/.test(text)).join();
+  const one = overrides => ({ ...lava, fireballs: [{ ...fireball, ...overrides }] });
+  assert.equal(said(still, 'error') + said(still, 'warning'), '');
+  assert.match(said(one({ height: 5000 }), 'error'), /height that must be/);
+  assert.match(said(one({ height: 600, every: 2 }), 'error'), /soonest/);
+  assert.match(said({ ...lava, fireballs: {} }, 'error'), /in a list/);
+  assert.match(said({ ...still, kind: undefined }, 'warning'), /only lava/);
+  assert.match(said({ ...still, x: 500 - 200 }, 'warning'), /comes up under ground/);
+  const roof = normalizeTrail(pitTrail([still], { terrainBlocks: [...pitTrail([]).terrainBlocks, rectangle(700, 240, 900, 260, 'rock', 'roof')] }));
+  assert.match(texts(roof, 'warning').join(), /flies through ground 14\d above/);
+}
+
+// The beat: a swell before each throw, up to the height it is set to and back
+// in time, and the same again every time.
+{
+  const [body] = waterBodies({ water: [still] });
+  const at = seconds => flyingFireballs(body, Math.round(seconds / STEP));
+  assert.equal(at(0.99).length, 0);
+  assert.equal(at(1)[0].y, lava.y);
+  assert.ok(Math.abs(at(1 + fireballFlight(200) / 2)[0].y - (lava.y - 200)) < 0.5);
+  assert.equal(at(1 + fireballFlight(200) + 0.02).length, 0);
+  assert.deepEqual(at(1.5), at(4.5));
+  assert.equal(at(1.5)[0].x, 800);
+  const swell = seconds => fireballBeat(fireball, Math.round(seconds / STEP)).swell;
+  assert.equal(swell(0), 0, 'nothing stirs before the run starts');
+  assert.equal(swell(1 - SWELL), 0);
+  assert.ok(swell(0.9) > swell(0.5) && swell(0.5) > 0 && swell(3.9) > 0);
+}
+
+// From lava that rises, a ball is thrown from the level it has come to, and is
+// gone when the surface is over it.
+{
+  const [body] = waterBodies({ water: [{ ...still, rise: { height: 300, speed: 100, delay: 0 } }] });
+  for (let step = 0; step < 900; step++) {
+    raiseWater([body], step);
+    for (const { y, age } of flyingFireballs(body, step)) {
+      assert.ok(y <= body.y);
+      if (age === 0) assert.equal(y, body.y);
+    }
+  }
+}
+
+// A ball kills whatever part of the bike or rider it meets, the frame between
+// the wheels too, and a rider who comes by in between is safe.
+{
+  const ball = { x: 300, y: 330, width: 200, depth: 40, kind: 'lava', fireballs: [{ position: 50, height: 200, every: 20, delay: 1 }] };
+  // The rider stands over a slit the ball comes up through.
+  const slit = flatTrail({
+    terrainBlocks: [rectangle(0, 320, 392, 620, 'grass', 'a'), rectangle(408, 320, 3000, 620, 'grass', 'b')],
+    start: { x: 400, y: null, facing: 1 }, water: [ball],
+  });
+  const ride = createRide(normalizeTrail(slit));
+  ride.started = true;
+  const ends = [];
+  for (const input of hold(360)) for (const event of stepRide(ride, input)) if (event.type === 'fireball') ends.push([event.end, ride.waterSteps]);
+  assert.equal(ride.crashCause, 'lava');
+  assert.ok(Math.abs(ride.waterSteps - 360) < 1, 'the run goes on after the crash');
+  assert.deepEqual(ends.map(([end]) => end), ['up', 'down'], 'and the ball falls back in');
+  assert.equal(ends[0][1], 120);
+
+  const beside = simulateRun({ ...slit, start: { x: 400 - 25 - FIREBALL_RADIUS - 60, y: null, facing: 1 } }, [...gas(2), ...hold(300, { braking: true })]);
+  assert.notEqual(beside.ride.status, 'crashed', 'out of its way');
+}
+
+// The art: nothing before the run, cells inside the ball's reach in the air,
+// none under the surface, and the same picture for the same moment.
+{
+  const [body] = waterBodies({ water: [still] });
+  assert.equal(fireballArt(body, 0), null);
+  for (let step = 30; step < 800; step += 7) {
+    const art = fireballArt(body, step);
+    assert.deepEqual(fireballArt(body, step), art);
+    for (const { x, y, width, height } of art?.cells ?? []) {
+      assert.ok(x % 2 === 0 && y % 2 === 0 && width > 0 && height > 0);
+      assert.ok(y + height <= lava.y && y > lava.y - 200 - 120);
+    }
+  }
+}
+
+// In the editor fireballs are added, set within reach and taken away, and a
+// body turned back into water has none.
+{
+  const body = { ...lava };
+  assert.equal(addFireball(body), 0);
+  assert.equal(addFireball(body), 1);
+  setFireball(body, 1, 'height', 600);
+  assert.ok(body.fireballs[1].every >= shortestBeat(600));
+  assert.deepEqual(normalizeWater(body).fireballs, body.fireballs);
+  setFireball(body, 1, 'height', '');
+  assert.equal(body.fireballs[1].height, FIREBALL.height.min);
+  assert.match(fireballHint(fireball), /1\.5 s, then gone for 1\.5 s/);
+  removeFireball(body, 0);
+  assert.equal(body.fireballs.length, 1);
+  removeFireball(body, 0);
+  assert.ok(!('fireballs' in body));
+  while (canAddFireball(body)) addFireball(body);
+  assert.equal(body.fireballs.length, MOST_FIREBALLS);
+  setWaterKind(body, 'water');
+  assert.ok(!('fireballs' in body));
 }
 
 // The steam leans downwind, more in a stronger wind, and stays inside the

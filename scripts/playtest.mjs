@@ -49,6 +49,7 @@ import { RIDE_VERSION, bikeSpeed, cloneRide, createRide, seededRandom, simulateR
 import { decodeInputs, encodeInputs } from '../js/replay-codec.js';
 import { DESCRIPTION_MAX_LENGTH, normalizeTrail, validateTrail } from '../js/trail-schema.js';
 import { terrainAt } from '../js/terrain.js';
+import { fireballX } from '../js/lava.js';
 import { hangsBelowWheel } from '../js/vehicle-physics.js';
 import { MILLION, exploreTrail, recordTrail } from './lib/replay-bot.mjs';
 import { optimiseRun } from './lib/optimiser.mjs';
@@ -187,6 +188,7 @@ function survey() {
   const extras = [
     ride.spikes.length && `${ride.spikes.length} spikes`,
     ride.water.length && `${ride.water.length} water bodies`,
+    ...ride.water.flatMap(body => (body.fireballs ?? []).map(ball => `a fireball ${Math.round(ball.height)} up from ${at({ x: fireballX(body, ball), y: body.y })} every ${ball.every} s, first at ${ball.delay} s`)),
     ride.nisse && `a nisse at ${at(ride.nisse)}`,
   ].filter(Boolean);
   if (extras.length) out(`Also: ${extras.join(', ')}`);

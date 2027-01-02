@@ -26,7 +26,7 @@ It runs in the browser with no build step and no runtime dependencies, built wit
 - Achievements for career milestones and stunts
 - Weather and a full day cycle on every trail: sun, fog, rain, snow, falling ash, lightning and wind, from dawn to night, with a headlight for dark caves
 - Water to ride through: shallow fords slow the bike, deep water wipes the rider out
-- Lava that ends the run at any touch, and water and lava that rise while you ride
+- Lava that ends the run at any touch and throws fireballs on a steady beat, and water and lava that rise while you ride
 - Procedural sound effects, and chiptune music with a mood for each world
 - A visual trail editor, with share links that open a trail straight in the game
 - Keyboard, touch and gamepad controls

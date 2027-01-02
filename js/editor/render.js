@@ -5,8 +5,11 @@ import { WINDOWS } from "../window-props.js";
 import { CLOCKS } from "../clock-props.js";
 import { OVERHANGING_PROPS, PAINTED_PROPS, isPaintOnly, propRotation } from "../prop-rules.js";
 import { propAlignmentSlope, propGroundOffset, propWallFit } from "../prop-placement.js";
-import { RADIUS, WHEELBASE } from "../config.js";
+import { RADIUS, STEP, WHEELBASE } from "../config.js";
 import { FINISH_FLOWER_RADIUS } from "../finish.js";
+import { drawFireballs, fireballArt } from "../fireball-art.js";
+import { fireballFlight } from "../fireballs.js";
+import { fireballX } from "../lava.js";
 import { NISSE_GROUND_LIFT, drawNisse } from "../nisse.js";
 import { SPIKE_TIP } from "../spike.js";
 import { fallLine, invalidateTerrain, terrainGeometry, updateTerrain } from "../terrain.js";
@@ -598,6 +601,7 @@ function drawWater(isHidden) {
     ctx.strokeRect(body.x, body.y, body.width, body.depth);
     // Where its surface ends up, for water that rises.
     if (body.rise) ctx.strokeRect(body.x, body.y - body.rise.height, body.width, body.rise.height);
+    for (const fireball of body.fireballs ?? []) drawFireballPath(body, fireball);
     ctx.setLineDash([]);
   });
   const shown = waterBodies(editor.trail).filter((_, index) => !isHidden("water", index));
@@ -607,6 +611,18 @@ function drawWater(isHidden) {
     drawWaterfallMist(ctx, fall, 0);
     drawWaterfallFoot(ctx, fall, 0);
   }
+}
+
+/** A fireball at the top of its flight, over the path it takes there. */
+function drawFireballPath({ rise, ...body }, fireball) {
+  const x = fireballX(body, fireball);
+  ctx.beginPath();
+  ctx.moveTo(x, body.y);
+  ctx.lineTo(x, body.y - fireball.height);
+  ctx.stroke();
+  const top = Math.round((fireball.delay + fireballFlight(fireball.height) / 2) / STEP);
+  const art = fireballArt({ ...body, fireballs: [fireball] }, top);
+  if (art) drawFireballs(ctx, art);
 }
 
 function drawObjects(isHidden) {

@@ -374,6 +374,22 @@ water: [
 - Start it below the rider and time it from a real run: `node scripts/playtest.mjs` reports the bot's time at each apple, and `(time − delay) × speed` is how far the surface has come by then. A good rider should feel it behind them and a slow one should be caught.
 - What floats on rising water, such as a `boat` or a `lily`, goes up with it.
 
+### Fireballs
+
+`fireballs` makes lava throw balls of melt straight up, each on a beat of its own. A touch of one ends the run like the rest of the lava; the flames behind it do no harm.
+
+```js
+water: [
+  { x: 600, y: 390, width: 400, depth: 90, kind: 'lava', fireballs: [{ position: 50, height: 220, every: 3.2, delay: 1 }] }
+]
+```
+
+- `position` is where along the surface it comes up, from `0` at the left end to `100` at the right (default `50`), and `height` how far up it goes, from `40` to `2000` (default `240`).
+- `every` is how many seconds there are from one throw to the next, up to `60` (default `3.2`), and `delay` when the first one comes, in seconds after the timer starts (at least `0.8`, default `1`). Nothing about it is random: the ball is at the same place at the same time in every run.
+- A ball is in the air for `2 × √(height ÷ 350)` seconds, about `1.6` for one that goes `220` up. The lava swells into a pale dome for `0.8` seconds before each throw, so `every` is at least both together; validation says how soon a ball can come again.
+- It flies through rock, so give it open air all the way up. Validation warns when there is ground in its way. From lava that rises, it starts at the level the lava has come to.
+- Set the beat from a real run: `node scripts/playtest.mjs` lists each fireball and the bot's time at each apple. Pick a `delay` that has the ball down as a rider who never stops comes by, and put the gap where the swelling lava is in view from the run-up, so everyone else can time it.
+
 ### Waterfalls
 
 Water stays in its rectangle unless you tell it to pour: over its left side, its right side or down its front. Wider falls and longer drops sound louder up close. Falling water throws spray and leaves the rider and bike dripping, but never pushes the bike. Drops landing in a pool make small ripples. None of the settings below change the trail's hash, except on lava, where what it pours ends a run.
@@ -394,7 +410,7 @@ water: [
 
 A shallow basin sunk into a ledge, about `10` deep with sloping ends, is enough to feed a fall, and the bike rides through it easily. Stack them, each spilling into the next, for a cascade.
 
-Use the editor's **Water** tool (`W`): drag a rectangle. Drag a body by the middle of its surface, or click open water to select it. The inspector edits width (keeping the body centred) and depth (keeping the surface), and says whether the body is a ford or deep. **Kind** makes it lava, and **Rise during a run** sets how far, how fast and when its surface climbs; a dashed line on the canvas shows the top of the climb. Under **Waterfalls** a checkbox each makes it pour over the left side, the right side and down the front. A side that is set to pour says how far it falls, or why it doesn't; the front has a width and a slider for its position. **Keep flowing where it lands** sets `flowsOn`, and says where the water ends up. Clicking a waterfall selects the water it comes from. The editor warns when water covers the start, or lies entirely inside terrain.
+Use the editor's **Water** tool (`W`): drag a rectangle. Drag a body by the middle of its surface, or click open water to select it. The inspector edits width (keeping the body centred) and depth (keeping the surface), and says whether the body is a ford or deep. **Kind** makes it lava, and **Rise during a run** sets how far, how fast and when its surface climbs; a dashed line on the canvas shows the top of the climb. Lava has **Fireballs** as well: **Add** makes one, which the canvas shows at the top of its flight, and the settings under it say where it comes up, how high it goes, how often and when the first one comes. Under **Waterfalls** a checkbox each makes it pour over the left side, the right side and down the front. A side that is set to pour says how far it falls, or why it doesn't; the front has a width and a slider for its position. **Keep flowing where it lands** sets `flowsOn`, and says where the water ends up. Clicking a waterfall selects the water it comes from. The editor warns when water covers the start, or lies entirely inside terrain.
 
 Trails without water may leave the field out. Water is part of the trail hash only when a trail has some.
 

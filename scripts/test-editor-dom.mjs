@@ -399,6 +399,7 @@ const reported = (report, label) => {
   check('whole blocks show the top-left of their box as X and Y', json(report.cornerShown) === json([true, true]), `(${json(report.cornerShown)})`);
   check('and a typed X moves that corner there', report.cornerMoved === 100, `(${report.cornerMoved})`);
   check('a selection with a block can be flipped', report.mirrorShown);
+  check('and a fireball to the other side of its lava', report.fireballMirrored === 80, `(${report.fireballMirrored})`);
   check('flipping carries a prop across and turns it round', json(report.mirrored) === json([0, true]), `(${json(report.mirrored)})`);
   check('X flips it too', report.keyMirrored === 0, `(${report.keyMirrored})`);
   check('a prop alone has no block flip', report.propMirrorHidden);
@@ -451,6 +452,9 @@ const reported = (report, label) => {
   check('clicking a waterfall selects its pool', report.fallSelects?.kind === 'water' && report.fallSelects.index === 2 && report.besideIt?.kind !== 'water', `(${JSON.stringify(report.fallSelects)})`);
   check('unticking them stops the water', report.stillAfter === true);
   check('a body can be made lava, which says it ends the run', report.lava?.[0] === 'lava' && /ends the run/.test(report.lava[1]), `(${JSON.stringify(report.lava)})`);
+  check('lava can be given fireballs', JSON.stringify(report.fireballsShown) === '[true,false]' && report.fireballs?.length === 2, `(${JSON.stringify(report.fireballs)})`);
+  check('each is set on its own, with a beat it has time for', report.fireballs?.[0].every === 5 && report.fireballs[0].position === 50 && report.fireballs[1].position === 25 && report.fireballs[1].height === 600 && report.fireballs[1].every === 3.5 && /In the air/.test(report.fireballHint), `(${JSON.stringify(report.fireballs)})`);
+  check('one can be taken away, and water has none', JSON.stringify(report.fireballsLeft) === '[600]' && report.fireballsGone === true, `(${JSON.stringify(report.fireballsLeft)})`);
   check('its level can be told to climb', report.riseAtFirst === false && JSON.stringify(report.rising) === JSON.stringify([true, { height: 300, speed: 50, delay: 4 }, 'At the top 10 s into the run.']), `(${JSON.stringify(report.rising)})`);
   check('and it goes back to still water', report.stillWater === true);
   check('Delete removes the body and undo brings it back', report.afterDelete === 1 && report.afterUndo === 2, `(${report.afterDelete}, ${report.afterUndo})`);

@@ -10,7 +10,8 @@ export const LAVA_COLORS = ["#fff3be", "#ffe39a", "#f9b950", "#ed774e", "#cf5238
 /** How deep a stream of lava is drawn, which is also how deep it counts as (see lava.js). */
 export const LAVA_STREAM_DEPTH = 8;
 const CRUST = { body: "#3a2a30", top: "#6f5152", under: "#8f3a33" };
-const GLOW = "#e0602f";
+/** What the glow of lava adds onto the air round it. */
+export const LAVA_GLOW = "#e0602f";
 const LIGHT = /** @type {[number, number, number]} */ ([255, 88, 30]);
 
 // Each colour as one little-endian RGBA pixel, for writing straight into an image.
@@ -20,7 +21,7 @@ const PIXELS = LAVA_COLORS.map((color) => {
 });
 
 /** A repeatable 0…1 value for two integers. */
-function noise(a, b = 0) {
+export function noise(a, b = 0) {
   let hash = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) | 0;
   hash = Math.imul(hash ^ (hash >>> 13), 1274126177);
   return ((hash ^ (hash >>> 16)) >>> 0) / 4294967296;
@@ -179,7 +180,7 @@ export function drawLavaGlow(ctx, body, columns, time, strength) {
   const edges = glowEdges(open);
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
-  ctx.fillStyle = GLOW;
+  ctx.fillStyle = LAVA_GLOW;
   ctx.globalAlpha = 0.085 * strength;
   for (let band = 1; band <= GLOW_BANDS; band++)
     for (let index = 0, next; index < open.length; index = next) {
@@ -227,9 +228,10 @@ function drawSparks(ctx, body, open, time) {
  * Fills everywhere lava is drawn with the colour set on `ctx`: the lighting
  * uses it to leave lava as bright as it is, since it shines by itself.
  * @param {CanvasRenderingContext2D} ctx in world space
- * @param {{ pools: { columns: any[] }[], falls: import('./waterfall.js').Waterfall[], streams: import('./waterfall.js').Stream[] }} lava
+ * @param {{ pools: { columns: any[] }[], falls: import('./waterfall.js').Waterfall[], streams: import('./waterfall.js').Stream[], fireballs: { cells: import('./fireball-art.js').Cell[] }[] }} lava
  */
-export function fillLava(ctx, { pools, falls, streams }) {
+export function fillLava(ctx, { pools, falls, streams, fireballs }) {
+  for (const { cells } of fireballs) for (const { x, y, width, height } of cells) ctx.fillRect(x, y, width, height);
   for (const { columns } of pools)
     for (const { x, segments } of columns)
       for (const [top, bottom] of segments) ctx.fillRect(x, snap(top), ART_PIXEL, snap(bottom) - snap(top));
@@ -243,6 +245,7 @@ export function fillLava(ctx, { pools, falls, streams }) {
 const POOL_LIGHT = { apart: 90, radius: 140, strength: 0.75 };
 const FALL_LIGHT = { apart: 80, radius: 90, strength: 0.6 };
 const STREAM_LIGHT = { apart: 72, radius: 70, strength: 0.5 };
+const FIREBALL_LIGHT = { radius: 130, strength: 0.9 };
 
 const light = (x, y, { radius, strength }) =>
   ({ kind: "lantern", phase: x, x, y, radius, color: LIGHT, strength, faint: true });
@@ -270,6 +273,9 @@ export const fallLights = ({ left, right, top, bottom }) => {
   for (let y = top; y < bottom; y += FALL_LIGHT.apart) lights.push(light((left + right) / 2, y, FALL_LIGHT));
   return lights;
 };
+/** The light of each of a body's fireballs, as strong as it glows. */
+export const fireballLights = ({ glows }) =>
+  glows.map(({ x, y, reach }) => light(x, y, { radius: FIREBALL_LIGHT.radius, strength: FIREBALL_LIGHT.strength * reach }));
 export const streamLights = ({ left, ground }) => {
   const lights = [], every = STREAM_LIGHT.apart / ART_PIXEL;
   for (let index = 0; index < ground.length; index += every) lights.push(light(left + index * ART_PIXEL, ground[index] - LAVA_STREAM_DEPTH, STREAM_LIGHT));

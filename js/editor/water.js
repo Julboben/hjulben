@@ -1,5 +1,6 @@
 // Water bodies in the editor: drawing them with the Water tool, and where
 // their handle sits. A body is grabbed and moved by the middle of its surface.
+import { FIREBALL, MOST_FIREBALLS, fireballFlight, normalizeFireballs } from "../fireballs.js";
 import { WATER_RISE, WATER_SIZE, WATER_WIPEOUT_DEPTH, deepWater, isLava, normalizeWater } from "../water.js";
 import { FALL_MIN_DROP, flowEnds, poolEnd } from "../waterfall.js";
 import { editor, waters } from "./state.js";
@@ -67,10 +68,40 @@ export function setWaterSpill(body, key, value) {
   body.spill = { width: tidy(spill.width), position: tidy(spill.position) };
 }
 
-/** Make a body lava, or water again. */
+/** Make a body lava, or water again, which throws no fireballs. */
 export function setWaterKind(body, kind) {
-  if (kind === "lava") body.kind = kind;
-  else delete body.kind;
+  if (kind === "lava") {
+    body.kind = kind;
+    return;
+  }
+  delete body.kind;
+  delete body.fireballs;
+}
+
+export const canAddFireball = (body) => (body.fireballs?.length ?? 0) < MOST_FIREBALLS;
+
+/** Give a body of lava one more fireball, and say which it is. */
+export function addFireball(body) {
+  body.fireballs = normalizeFireballs([...(body.fireballs ?? []), {}]);
+  return body.fireballs.length - 1;
+}
+
+export function removeFireball(body, index) {
+  body.fireballs.splice(index, 1);
+  if (!body.fireballs.length) delete body.fireballs;
+}
+
+/** Set one of a fireball's settings (see FIREBALL); a beat too short for how high it goes is raised to fit. */
+export function setFireball(body, index, key, value) {
+  const wanted = Math.max(Number(value) || 0, FIREBALL[key].min);
+  const [set] = normalizeFireballs([{ ...body.fireballs[index], [key]: wanted }]);
+  body.fireballs[index] = { position: tidy(set.position), height: tidy(set.height), every: Math.ceil(set.every * 10 - 1e-6) / 10, delay: tidy(set.delay) };
+}
+
+/** How long a fireball is in the way, for the inspector. */
+export function fireballHint({ height, every }) {
+  const flight = fireballFlight(height);
+  return `In the air for ${tidy(flight)} s, then gone for ${tidy(every - flight)} s.`;
 }
 
 /** Make the surface climb during a run, or hold it still. */
@@ -93,7 +124,7 @@ export function waterRiseHint({ rise }) {
 
 /** What a body does to a rider, for the inspector. */
 export function waterDepthHint(body) {
-  if (isLava(body)) return "Any touch of it, or of what it pours, ends the run.";
+  if (isLava(body)) return "Any touch of it, or of what it pours or throws, ends the run.";
   return deepWater(body.depth)
     ? `Deep (over ${WATER_WIPEOUT_DEPTH}): wipes the rider out.`
     : `Shallow (up to ${WATER_WIPEOUT_DEPTH}): the bike rides through, slowed.`;

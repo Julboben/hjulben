@@ -39,7 +39,7 @@ import { isNight } from './time-of-day.js';
 import { rideStar } from './shooting-star.js';
 import { hasBrightSky } from './scene-palette.js';
 import { ART_PIXEL } from './drawing-tools.js';
-import { lavaLevel } from './lava.js';
+import { lavaLevel, lavaNearness } from './lava.js';
 import { isLava, waterAt } from './water.js';
 import { createGameDisplay } from './game-display.js';
 import { createRideRewards } from './ride-rewards.js';
@@ -1102,6 +1102,11 @@ export function startGame({ shared = null, challenge = null } = {}) {
           splashSoundCooldown = .15;
         }
         break;
+      case 'fireball': {
+        const near = lavaNearness(event, ride.ragdoll?.points.head ?? ride.front);
+        if (near > 0) sounds.fireball(event.end, near);
+        break;
+      }
       case 'shatter':
         effects.shatter(event);
         sounds.shatter(event.speed);

@@ -9,6 +9,7 @@
 // det-math only, so rides and replays stay deterministic.
 import { GRAVITY, STEP, TAU, clamp } from "./config.js";
 import { hypot } from "./det-math.js";
+import { normalizeFireballs } from "./fireballs.js";
 import { terrainColumnSpans } from "./terrain-runtime.js";
 
 /** @typedef {import('./types.js').Water} Water */
@@ -93,7 +94,7 @@ export const SPLASH_SPEED = 90;
  * below the minimum are raised to it. A `spill` is no wider than the body, in
  * the middle unless it says where, and one with no width is dropped; `pourLeft`,
  * `pourRight` and `flowsOn` are only kept when they are on, `kind` when it is
- * lava, and a `rise` when it climbs.
+ * lava, a `rise` when it climbs, and `fireballs` on lava.
  * @returns {Water}
  */
 export function normalizeWater(body) {
@@ -116,7 +117,11 @@ export function normalizeWater(body) {
   if (body?.pourLeft === true) water.pourLeft = true;
   if (body?.pourRight === true) water.pourRight = true;
   if (body?.flowsOn === true) water.flowsOn = true;
-  if (body?.kind === "lava") water.kind = "lava";
+  if (body?.kind === "lava") {
+    water.kind = "lava";
+    const fireballs = normalizeFireballs(body.fireballs);
+    if (fireballs.length) water.fireballs = fireballs;
+  }
   if (Number(body?.rise?.height) > 0) {
     const setting = (key) => {
       const { min, max, initial } = WATER_RISE[key];

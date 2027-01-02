@@ -832,6 +832,16 @@ export function createAudio(getSnapshot) {
       playNoise(1.1, .05, 4200, .05);
       playNoise(.5, .035, 6400, .2);
     },
+    // A ball of lava bursting out with a whoosh, or falling back in with a plop.
+    fireball(end, near) {
+      if (end === 'up') {
+        playTone(70, .35, 'sine', .09 * near, 0, 190);
+        playNoise(.7, .07 * near, 900);
+      } else {
+        playTone(170, .2, 'sine', .08 * near, 0, 60);
+        playNoise(.5, .03 * near, 3600, .04);
+      }
+    },
     shatter(speed) {
       const volume = Math.min(.16, .07 + speed / 4000);
       playNoise(.2, volume, 6500);

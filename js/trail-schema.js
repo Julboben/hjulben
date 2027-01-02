@@ -1,5 +1,8 @@
 import { fallLine, terrainAt, terrainGeometry } from "./terrain.js";
+import { terrainSolidAt } from "./terrain-runtime.js";
 import { hypot } from "./det-math.js";
+import { FIREBALL, MOST_FIREBALLS, normalizeFireballs, shortestBeat } from "./fireballs.js";
+import { fireballX } from "./lava.js";
 import { ART_PIXEL } from "./drawing-tools.js";
 import { signLines, TEXT_PROPS, SIGN_LINE_CHARACTERS, SIGN_MAX_LINES } from "./prop-rules.js";
 import { BACKDROPS } from "./scene-palette.js";
@@ -583,6 +586,45 @@ function densestProps(props) {
   return densest;
 }
 
+/**
+ * Checks what a body of lava throws: settings within reach, a beat it has time
+ * for, and nothing but air where each ball flies, since it goes through rock.
+ */
+function checkFireballs(body, name, compiled, error, warning) {
+  const { fireballs } = body;
+  if (fireballs === undefined) return;
+  if (!Array.isArray(fireballs) || fireballs.length > MOST_FIREBALLS) {
+    error(`${name} must have its fireballs in a list of at most ${MOST_FIREBALLS}.`);
+    return;
+  }
+  if (!isLava(body)) {
+    warning(`${name} has fireballs, which only lava throws.`);
+    return;
+  }
+  const normal = normalizeFireballs(fireballs);
+  for (const [index, fireball] of fireballs.entries()) {
+    const ball = `Fireball ${index + 1} of ${name}`;
+    let within = true;
+    for (const [key, { min, max }] of Object.entries(FIREBALL)) {
+      const value = fireball?.[key];
+      if (value === undefined || (value >= min && value <= max)) continue;
+      within = false;
+      error(`${ball} has a ${key} that must be from ${min} to ${max}.`);
+    }
+    if (!within) continue;
+    const { height, every } = normal[index];
+    if (fireball?.every < shortestBeat(height))
+      error(`${ball} goes ${Math.round(height)} up, so it can come again every ${Math.ceil(shortestBeat(height) * 10) / 10} seconds at the soonest.`);
+    if (!compiled) continue;
+    const x = fireballX(body, normal[index]);
+    for (let up = 1; up <= height; up += 4)
+      if (terrainSolidAt(compiled, x, body.y - up)) {
+        warning(up === 1 ? `${ball} comes up under ground.` : `${ball} flies through ground ${Math.round(up)} above the lava, and goes ${Math.round(height)} up.`);
+        break;
+      }
+  }
+}
+
 export function validateTrail(trail) {
   const messages = [];
   // A target names the item a message is about, as the editor's selection
@@ -1131,6 +1173,7 @@ export function validateTrail(trail) {
       if (trail.finish && waterAt([body], trail.finish.x, trail.finish.y))
         warning("The finish flower lies in lava, which ends the run.");
     }
+    checkFireballs(body, name, compiled, (text) => error(text, target), (text) => warning(text, target));
     if (compiled && !waterColumns(compiled, body).length)
       warning(`${name} is completely inside terrain, so it has no effect.`, target);
     else if (compiled) {
