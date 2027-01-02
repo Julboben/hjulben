@@ -1122,7 +1122,8 @@ export function normalizeTrail(input) {
   // in the air.
   const finish = trail.finish || fallback.finish;
   trail.finish = {
-    x: Number(finish.x) || fallback.finish.x,
+    // 0 is a valid finish, so only a missing or broken x falls back.
+    x: Number.isFinite(finish.x) ? finish.x : Number(finish.x) || fallback.finish.x,
     y: optionalY(finish.y),
   };
   // Terrain comes from the input only: a trail without blocks has no terrain,

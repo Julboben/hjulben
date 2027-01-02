@@ -100,6 +100,7 @@ for (const entry of [...loadCatalogTrails('official'), ...loadCatalogTrails('bon
   assert.ok(errors(finish).some(text => text.includes('finish flower is inside solid terrain')));
   const flag = normalizeTrail({ ...blank, finish: { x: 1200, y: groundAt(1200) } });
   assert.ok(!errors(flag).some(text => text.includes('inside solid terrain')), 'a finish standing on the ground is fine');
+  assert.equal(normalizeTrail({ ...blank, finish: { x: 0, y: null } }).finish.x, 0, 'x 0 is a place like any other');
   // A finish may float past either end of the terrain, to be reached with a last jump.
   for (const x of [-200, 3000]) {
     assert.deepEqual(errors(normalizeTrail({ ...blank, finish: { x, y: groundAt(1200) - 60 } })), [], 'a finish in the air past the terrain is fine');
